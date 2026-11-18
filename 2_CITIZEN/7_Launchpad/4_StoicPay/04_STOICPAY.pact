@@ -1,5 +1,5 @@
 ;; net: v2   ·   dev: v3   ;; bumped by the StoicSyntax refactor — deploy v3 then set net: v3
-(interface StoicPayV4
+(interface StoicPayV5
 
 
 
@@ -57,7 +57,7 @@
     ;;  [URCi] / [INFO]  (pure-citizen cost preview: Sigma of the sovereign Talos ops' IGNIS)
     ;;
     (defun URCi_BuyStoicPay:decimal (buyer:string kpay-amount:integer iz-native:bool))
-    (defun INFO_BuyStoicPay:object{OuronetInfoV3.ClientInfo} (patron:string buyer:string kpay-amount:integer iz-native:bool))
+    (defun INFO_BuyStoicPay:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string kpay-amount:integer iz-native:bool))
     ;;{5.4}  Validate [UEV/CAP]
     (defun CAP_Acquire (buyer:string amount:integer iz-native:bool))
     ;;{5.5}  Write [W]
@@ -76,7 +76,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements StoicPayV4)
+    (implements StoicPayV5)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -386,7 +386,7 @@
         @doc "Computes how much KPAY can still be bought this Period"
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 ;;
                 (KpayID:string (UR_KpayID))
                 (resident-amount:decimal (ref-DPTF::UR_AccountSupply KpayID DEMIPAD|SC_NAME))
@@ -472,7 +472,7 @@
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 ;;
                 ;;
                 (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
@@ -521,9 +521,9 @@
             \ multi-bulk venture-split transfer."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (KpayID:string (UR_KpayID))
                 (pid:decimal (at "pid" (URC_KpayAmountCosts kpay-amount 0.0)))
                 (type:integer (if iz-native 0 1))
@@ -540,14 +540,14 @@
                           [[twenty-p ten-p ten-p ten-p ten-p]]))))
         )
     )
-    (defun INFO_BuyStoicPay:object{OuronetInfoV3.ClientInfo} (patron:string buyer:string kpay-amount:integer iz-native:bool)
+    (defun INFO_BuyStoicPay:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string kpay-amount:integer iz-native:bool)
         @doc "Cost preview for the KPAY|C_BuyStoicPay pure-citizen buy (sole gas-funded path = the \
             \ TS02-CPAD Talos wrapper). IGNIS = URCi_BuyStoicPay (Sigma of the three Talos ops). \
             \ Launchpad ops carry NO protocol STOA fee; the ACQUISITION cost (dollar pid + STOA wstoa) \
             \ is declared as the good bought (protocol stoa = none)."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (KpayID:string (UR_KpayID))
                 (costs:object{DemiourgosLaunchpadV3.Costs} (URC_KpayAmountCosts kpay-amount 0.0))
                 (pid:decimal (at "pid" costs))
@@ -591,9 +591,9 @@
         (with-capability (KPAY|C>BUY kpay-amount)
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                     ;;
                     (KpayID:string (UR_KpayID))
                     (costs:object{DemiourgosLaunchpadV3.Costs} (URC_KpayAmountCosts kpay-amount 0.0))

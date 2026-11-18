@@ -7,7 +7,7 @@
 ;; REPL: REPL/Stage_01/[6.10]_PYTHIA.repl
 ;;
 ;; net: v7   ·   dev: v8   ;; bumped by the StoicSyntax refactor — deploy v8 then set net: v8
-(interface TalosStageOne_ClientFourV9
+(interface TalosStageOne_ClientFourV10
     @doc "Talos Stage One Client Four V7 — patronless Cronoton A_RevokeLink (no IGNIS); C_RevokeLink still 1 IGNIS."
 
     ;;<=========================================================================>
@@ -109,7 +109,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientFourV9)
+    (implements TalosStageOne_ClientFourV10)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -331,7 +331,7 @@
         (with-capability (P|TS)
             (let 
                 (
-                    (ref-CODEX:module{CodexV4} CODEX)
+                    (ref-CODEX:module{CodexV5} CODEX)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                 )
                 ;;THE GASLESS PATRON, RESOLVED LOCALLY. `GASLESS-PATRON` is a defconst in
@@ -413,7 +413,7 @@
         (with-capability (P|TS)
             (let 
                 (
-                    (ref-CODEX:module{CodexV4} CODEX)
+                    (ref-CODEX:module{CodexV5} CODEX)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 )
                 (ref-CODEX::C_RotateCodexGuard patron executor codex-id new-codex-guard)
@@ -427,7 +427,7 @@
         (with-capability (P|TS)
             (let 
                 (
-                    (ref-CODEX:module{CodexV4} CODEX)
+                    (ref-CODEX:module{CodexV5} CODEX)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 )
                 (ref-CODEX::C_RecordArweaveUpload patron executor codex-id arweave-tx-id uploaded-bytes)
@@ -441,9 +441,9 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-CODEX:module{CodexV4} CODEX)
+                    (ref-CODEX:module{CodexV5} CODEX)
                     (ref-IGNIS|V2:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (stoa-fee:decimal (ref-CODEX::URCi_RegisterStoicTag tag-name))
                 )
                 (ref-CODEX::C_RegisterStoicTag patron executor tag-name)
@@ -458,7 +458,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-CODEX:module{CodexV4} CODEX)
+                    (ref-CODEX:module{CodexV5} CODEX)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (tag-fee:decimal (ref-CODEX::URCi_ReleaseStoicTag tag-name))
                 )

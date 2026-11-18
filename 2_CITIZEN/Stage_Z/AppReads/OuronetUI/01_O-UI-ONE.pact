@@ -172,7 +172,7 @@
             \ so the policy lives in exactly one place."
         (let
             ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF) )
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF) )
             [ (UC_PickId (ref-DPTF::UR_RewardBearingToken (ref-DALOS::UR_AurynID))
                          OuronetIdsV1.IDX_AURYNDEX)
               (UC_PickId (ref-DPTF::UR_RewardBearingToken (ref-DALOS::UR_EliteAurynID))
@@ -200,7 +200,7 @@
               (s:string (at 2 ids))
               (g:string (at 3 ids))
               (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (hid:string (ref-DPTF::UR_Hibernation
                             (ref-ATS::UR_ColdRewardBearingToken g))) )
             {"zone-ok"  : true

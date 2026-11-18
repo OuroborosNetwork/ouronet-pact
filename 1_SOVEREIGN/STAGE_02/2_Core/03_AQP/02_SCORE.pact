@@ -5,7 +5,7 @@
 ;; PRIOR: AcquisitionScoresV2 -> V2 (2026-10-06): five URH_ definition-inspection
 ;; readers added. The bump was affordable only because the canon sweep already redeploys all ten
 ;; modules that name the interface; on its own it would not have been worth the cascade.
-(interface AcquisitionScoresV7
+(interface AcquisitionScoresV8
     @doc "Interface for the AQP scoring layer. Declares readers for score config/totals, \
         \ per-(account,pool,score) user weights, SF nonce weights, and NF trait/class \
         \ definitions with revision nonces; stake-weight URC_ deltas; XE_ hooks for \
@@ -288,7 +288,7 @@
     ;; REPL: REPL/Stage_02/[6.2.2]_AQP-SCORE.repl — intra-tx groups TX-SCORE-nn · mm in ;;==== … ==== lines (mm = 01.. within each begin-tx).
     ;;
     (implements OuronetPolicyV2)
-    (implements AcquisitionScoresV7)
+    (implements AcquisitionScoresV8)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -732,7 +732,7 @@
             (if (= score-class 0)
                 (let
                     (
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     )
                     (ref-DPTF::UEV_id lp-denominator)
                 )
@@ -1070,7 +1070,7 @@
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-DPDC:module{DpdcV3} DPDC)
                 ;;
-                (ref-DPDC-F:module{DpdcFragmentsV3} DPDC-F)
+                (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
                 (precision:integer (UR_SCR|ScorePrecision score-id))
                 (l1:integer (length nonces))
@@ -1250,7 +1250,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 ;;
                 (owner-konto:string (UR_SCR|ScoreOwnerKonto score-id))
             )
@@ -1460,7 +1460,7 @@
         @doc "Forward (AQP-POOL): class-0 LP stake/unstake via DPTF LP (native or frozen). Validates account, pool–score link, SWP pair vs lp-denominator, amount precision."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (ref-DPTF::UEV_id lp-id)
             (ref-DPTF::UEV_Amount lp-id lp-amount)
@@ -1543,7 +1543,7 @@
             \ Alignment of dptf-id with the pool's canonical asset-id is enforced by the composing AQP-POOL path before this cap is installed."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (ref-DPTF::UEV_id dptf-id)
             (ref-DPTF::UEV_Amount dptf-id dptf-amount)
@@ -1793,7 +1793,7 @@
         @doc "Resolves AQP|SC_NAME from canonical AQP-ANK via interface ref."
         (let
             (
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
             )
             (ref-ANK::GOV|AQP|SC_NAME)
         )
@@ -2905,7 +2905,7 @@
             (let
                 (
                     (ref-SWP:module{SwapperV5} SWP)
-                    (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                    (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                     ;;
                     (native-lp:string (URC_StakeLpTokenToNativeLpDptf lp-id))
                     (swpair:string (ref-SWP::UR_GetLpSwpair native-lp))
@@ -2947,7 +2947,7 @@
             \ link to admit a sleeping leg onto a class-0/1 pool."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                 (p2:string (take 2 lp-id))
             )
@@ -3172,7 +3172,7 @@
             \ `URC_SignedBaseDeltaForDpsfStake`, resolves it once from the score."
         (let
             (
-                (ref-EQUITY:module{EquityV5} EQUITY)
+                (ref-EQUITY:module{EquityV6} EQUITY)
                 ;;
                 (l:integer (length nonces))
             )
@@ -3226,7 +3226,7 @@
             \ All three branches are point-read/compute only — statically light (URC), no stake-path scan."
         (let
             (
-                (ref-EQUITY:module{EquityV5} EQUITY)
+                (ref-EQUITY:module{EquityV6} EQUITY)
                 ;;
                 (sft-equality:bool (UR_SCR|ScoreSftEquality score-id))
                 (raw-weight:decimal
@@ -3297,7 +3297,7 @@
             \ — boosted/deb clamped to 0 unless prom x deb > 1000 permille — so every satellite read 0. See DEFECT-LEDGER true-triplet entry."
         (let
             (
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 ;;
                 (scr:object{AcquisitionSchemasV5.SCR|Schema} (UR_SCR|Score score-id))
@@ -4059,7 +4059,7 @@
             (
                 (ref-U|INT:module{OuronetIntegersV2} U|INT)
                 (ref-DPDC:module{DpdcV3} DPDC)
-                (ref-EQUITY:module{EquityV5} EQUITY)
+                (ref-EQUITY:module{EquityV6} EQUITY)
                 ;;
                 (l1:integer (length nonces))
                 (l2:integer (length nonce-score-values))
@@ -4657,7 +4657,7 @@
         ;; SECURE: granted by WU_Score|BoostClassLink (underlying W_).
         (let
             (
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (old-class:string (UR_SCR|ScoreBoostClassLink score-id))
             )
             ;; #13: release the old class's count when re-pointing (−1 old, +1 new below). old == new ⇒ net 0;

@@ -157,7 +157,7 @@
         (let*
             ( (ref-U|CT:module{OuronetConstantsV2} U|CT)
               (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
               (ref-ELITE:module{EliteV2} ELITE)
               (ea:string (ref-DALOS::UR_EliteAurynID))
@@ -204,7 +204,7 @@
             \ one here worth caching across users."
         (let*
             ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (ref-ATS:module{AutostakeV4} ATS)
               (a:string (at 0 (ref-DPTF::UR_RewardToken (ref-DALOS::UR_OuroborosID))))
               (e:string (at 0 (ref-DPTF::UR_RewardToken (ref-DALOS::UR_AurynID))))
@@ -228,8 +228,8 @@
         (let*
             ( (ref-U|DPTF:module{UtilityDptfV2} U|DPTF)
               (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-              (ref-TFT:module{TrueFungibleTransferV3} TFT)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+              (ref-TFT:module{TrueFungibleTransferV4} TFT)
               (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
               (minor:integer (ref-DALOS::UR_Elite-Tier-Minor account))
               (ouro:string (ref-DALOS::UR_OuroborosID))
@@ -363,9 +363,9 @@
             \ loading synchronously."
         (let*
             ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-              (ref-CODEX:module{CodexV4} CODEX)
+              (ref-CODEX:module{CodexV5} CODEX)
               (ouro:string (ref-DALOS::UR_OuroborosID))
               (ea:string (ref-DALOS::UR_EliteAurynID))
               (fea:string (if (!= ea BAR) (ref-DPTF::UR_Frozen ea) BAR))
@@ -461,7 +461,7 @@
                 (ref-U|DEC:module{OuronetDecimalsV2} U|DEC)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 ;;
                 (toggle-cold:bool (ref-ATS::UR_ToggleColdRecovery ats))
                 (toggle-hot:bool (ref-ATS::UR_ToggleHotRecovery ats))
@@ -579,7 +579,7 @@
             \ Replaces DPL-UR::URC_MaxRecoveryAmount."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)

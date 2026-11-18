@@ -569,7 +569,7 @@
             ;; (enforced below, via the composed DPDC-MNG|C>IZ-CLASS-ZERO), so "is it fragmented" reduces
             ;; to "does it have non-zero split-data" — checked directly here, without needing a forward
             ;; reference to DPDC-F (which deploys after this module and cannot be referenced by interface
-            ;; type this early — confirmed live: referencing module{DpdcFragmentsV3} here throws "Cannot
+            ;; type this early — confirmed live: referencing module{DpdcFragmentsV4} here throws "Cannot
             ;; find module" at DPDC-MNG's own deploy step).
             (if (= account (ref-DPDC::GOV|DPDC|SC_NAME))
                 (enforce

@@ -1,7 +1,7 @@
 ;; net: v1   ·   dev: v2   ;; AcquisitionRewardPerShare V4 -> V5 (2026-10-29): 14 declarations
 ;; REMOVED -- the cost/client surface moved to AQP-RPSC (04b_RPSC.pact) to free deploy
 ;; bytes for the AQP|SC_NAME reward ladder. See that file's header for the seam.
-(interface AcquisitionRewardPerShareV8
+(interface AcquisitionRewardPerShareV9
     @doc "RPS reward-per-share ledger interface (extracted from AQP-FVT, #75). Per-field \
         \ global/member/user/stream + member-vault + forced-fix readers, the SECURE-composed \
         \ IMC-gated XE_ writer entrypoints FVT drives, and the royalty-custody XE_/URCi that \
@@ -215,7 +215,7 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     (implements OuronetPolicyV2)
-    (implements AcquisitionRewardPerShareV8)
+    (implements AcquisitionRewardPerShareV9)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -476,7 +476,7 @@
         @doc "Resolves AQP|SC_NAME from canonical AQP-ANK via interface ref."
         (let
             (
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
             )
             (ref-ANK::GOV|AQP|SC_NAME)
         )
@@ -551,11 +551,11 @@
         ;;not exist aborted on "row not found" and this enforce was unreachable for EVERY input.
         ;;URC_TripletExists is deliberately a with-default-read so it can answer for a missing
         ;;row; it just never got the chance. Hoisted above the let so it can do its job.
-        (let ((ref-SCR:module{AcquisitionScoresV7} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV8} AQP-SCORE))
             (enforce (ref-SCR::URC_TripletExists triplet-id) "Triplet must be issued in AQP-SCORE"))
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
                 (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
@@ -1517,7 +1517,7 @@
         (let
             (
                 (ref-SWP:module{SwapperV5} SWP)
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 ;;
                 (staked-amount:decimal
                     (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
@@ -1610,7 +1610,7 @@
         @doc "Vault/treasury Tier-2 member weight: score total-deb or sum of triplet score totals."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (let
@@ -1668,7 +1668,7 @@
             \ weight, and it equals URC_TripletUserDebSum by construction — same basis as the non-true path."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
                 (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
                 (golden-id:string (ref-SCR::UR_SCR|TripletGoldenScoreId triplet-id))
@@ -1696,7 +1696,7 @@
             \ its own aqpool-link. Matches the non-true divisor (Σ of the 3 scores' total-deb) → conservation."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
                 (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
                 (golden-id:string (ref-SCR::UR_SCR|TripletGoldenScoreId triplet-id))
@@ -1723,7 +1723,7 @@
             \ to pay anyone, which is why no admin correction tx is needed to recover the zeroed snapshots."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (URC_TripletUserDebSum user-id score-entity-id)
@@ -1740,7 +1740,7 @@
             \ singular members (BAR for triplets, whose branch ignores it)."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (fold (or) false
                 (map
@@ -1766,7 +1766,7 @@
         @doc "Map employed SCR score-id to score-entity-type + score-entity-id for RPS banking."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (if (ref-SCR::UR_SCR|ScoreTriplet score-id)
                 {"score-entity-type" : CT_SCORE_ENTITY_TRIPLET
@@ -1813,7 +1813,7 @@
         @doc "True when employed score maps to enabled ScoreEntityLink on issued FVT with ≥1 reward DPTF."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (entity:object (URC_ResolveEmployedScoreEntity score-id))
                 (fvt-id:string (ref-SCR::UR_SCR|ScoreFvtLink score-id))
                 (score-entity-id:string (at "score-entity-id" entity))
@@ -1834,7 +1834,7 @@
             \ Used by FVT|C>TRUE-FUNGIBLE-STAKE-FLOW."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                 ;;
                 (employed-ids:[string] (ref-AQP::URC_PoolActiveScoreIds pool-id))
             )
@@ -1851,7 +1851,7 @@
         @doc "Employed scores that run phase 2.1 settle — fvt-link≠BAR and parent ScoreEntityLink enabled."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (filter
                 (lambda (score-id:string)
@@ -1879,7 +1879,7 @@
         @doc "Internal: distinct SCR|ScoreFvtLink values for settle-scores — one FVT entity counted once for IGNIS and settle scope."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (distinct
                 ;; map: settle-eligible scores → SCR fvt-link (dedupe for URD bundle scope)
@@ -1946,7 +1946,7 @@
             \ index = L_i (farm) or G (vault/treasury). deb-user is pre-2.3 OLD SCR deb-score."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 ;;
                 (current-pending:decimal (UR_FVT-RU|PendingRewards user-id fvt-id score-entity-id dptf-id))
                 (last-rps:decimal (UR_FVT-RU|LastRps user-id fvt-id score-entity-id dptf-id))
@@ -2046,7 +2046,7 @@
                 0.0
                 (let*
                     (
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                         (now:time (at "block-time" (chain-data)))
                         (last:time (UR_FVT-RG|StreamLastRelease fvt-id dptf-id))
                         (reward-dec:integer (ref-DPTF::UR_Decimals dptf-id))
@@ -2083,7 +2083,7 @@
         (if (= (UR_FVT|FvtClass fvt-id) 0)
             (let*
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (reward-dec:integer (ref-DPTF::UR_Decimals dptf-id))
                     (s-farm:decimal (URC_FarmInjectDenominatorFresh fvt-id))
                     (w-i:decimal (URC_MemberLevel2Weight fvt-id score-entity-type score-entity-id (UR_FVT-SEL|Swpair fvt-id score-entity-id)))
@@ -2103,7 +2103,7 @@
             \ collect pays the whole available-rewards, so this slightly under-estimates there (a UI hint, not a promise)."
         (let*
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (reward-dec:integer (ref-DPTF::UR_Decimals dptf-id))
                 (deb-user:decimal (URC_ScoreEntityUserWeight user-id fvt-id pool-id score-entity-type score-entity-id))
                 (releasable:decimal (URC_ReleasableToNow fvt-id dptf-id))
@@ -2174,7 +2174,7 @@
         @doc "Distinct score-entity settle plans — triplet members collapse to one triplet-id plan."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (entity-ids:[string]
                     (distinct
                         (map
@@ -2215,7 +2215,7 @@
         @doc "Internal: true when SCR|T|UserScore base, boosted, or deb is > 0 for (beneficiary, pool, score)."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (fold (or) false
                 [
@@ -2247,7 +2247,7 @@
         @doc "Employed SCR score-ids for nz/unclaimed probes — triplet plans expand to bronze/silver/golden."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (entity-type:integer (at "score-entity-type" plan))
                 (entity-id:string (at "score-entity-id" plan))
             )
@@ -2349,7 +2349,7 @@
             \ never refresh. The exemption is therefore gone and ALL members are deb-based."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (triplet:bool (= score-entity-type CT_SCORE_ENTITY_TRIPLET))
             )
             (if triplet
@@ -2400,7 +2400,7 @@
             \ both fold the SAME URH_FvtPresentUsers, so they agree by construction."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (fold (+) 0
                 (map
@@ -2550,7 +2550,7 @@
             \ pre-nz-flags snapshot beneficiary nz state before SCORE."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                 ;;
                 (employed-ids:[string] (ref-AQP::URC_PoolActiveScoreIds pool-id))
                 (settle-scores:[string] (URC_SettleEligibleEmployedScores employed-ids))
@@ -2686,7 +2686,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 ;;
                 (owner-konto:string (UR_FVT|OwnerKonto fvt-id))
             )
@@ -3214,7 +3214,7 @@
         @doc "Under SECURE: insert enabled ScoreEntityLink; farm adds W_i to S; lock membership-mode when non-mosaic."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (WI_ScoreEntityLink fvt-id score-entity-id
                 (UDC_FVT|ScoreEntityLink score-entity-type 0 true swpair ghost-weight 0.0 false 0.0 0.0 STREAM_EPOCH fvt-id score-entity-id)
@@ -3440,10 +3440,10 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (reward-kind:string (UR_FVT-RG|RewardKind fvt-id reward-dptf-id))
                 (payout:decimal (URC_CollectClaimableRewards collector pool-id fvt-id score-entity-type score-entity-id reward-dptf-id))
@@ -3723,7 +3723,7 @@
         ;; SECURE: granted by WU_ScoreEntityLink|TotalLaneWeight / WW_MemberUserWeight (underlying W_).
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (map
                 (lambda (plan:object{AcquisitionSchemasV5.FVT|SettleScorePlan})
@@ -4011,7 +4011,7 @@
         ;; SECURE: granted by WI_RpsMember / WW_RpsMember (underlying W_).
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (member-ids:[string] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
                 (reward-prec:integer (ref-DPTF::UR_Decimals reward-dptf-id))
             )
@@ -4128,7 +4128,7 @@
             )
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     ;;
                     (fvt-class:integer (UR_FVT|FvtClass fvt-id))
                     (G:decimal (UR_FVT-RG|CurrentRps fvt-id reward-dptf-id))
@@ -4231,7 +4231,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (triplet:bool (= score-entity-type CT_SCORE_ENTITY_TRIPLET))
                 (bronze-id:string (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletBronzeScoreId score-entity-id) score-entity-id))
                 (silver-id:string (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id) score-entity-id))
@@ -4308,8 +4308,8 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (triplet:bool (= score-entity-type CT_SCORE_ENTITY_TRIPLET))
                 (triplet-true:bool (and (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletTrueTriplet score-entity-id)))
                 (silver-id:string (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id) score-entity-id))
@@ -4489,7 +4489,7 @@
                 (UC_EmptyOc)                                        ;; fast path — no stream on this lane
                 (let*
                     (
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                         (now:time (at "block-time" (chain-data)))
                         (last:time (UR_FVT-RG|StreamLastRelease fvt-id reward-dptf-id))
                         ;; released amounts must be conformant to the reward token's precision — rate*elapsed is a
@@ -4591,7 +4591,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (owner-konto:string (UR_FVT|OwnerKonto fvt-id))
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
             )
@@ -4654,7 +4654,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (owner-konto:string (UR_FVT|OwnerKonto fvt-id))
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
             )
@@ -4737,7 +4737,7 @@
                 (lambda (acc:object sid:string)
                     (let
                         (
-                            (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                            (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                             (seen-before:integer (at "seen" acc))
                             (fvt:string (ref-SCR::UR_SCR|ScoreFvtLink sid))
                             (member:string
@@ -5202,8 +5202,8 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (bs:[integer] (UR_FVT-QS|BronzeSplit fvt-id reward-dptf-id))
@@ -5303,7 +5303,7 @@
             (if (= reward-dptf-id (ref-DALOS::UR_IgnisID))
                 (let
                     (
-                        (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                        (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     )
                     {"token"  : (ref-DALOS::UR_OuroborosID)
                     ,"amount" : (at 0 (ref-ORBR::URCv_Compress amount))
@@ -5437,7 +5437,7 @@
         (with-capability (FVT|XE>ADMIT-DELEGATION fvt-id triplet-id operator)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 )
                 (ref-SCR::XE_CreateFvtLink (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id) fvt-id)
                 (ref-SCR::XE_CreateFvtLink (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id) fvt-id)
@@ -5460,7 +5460,7 @@
         (with-capability (FVT|XE>DISPOSE-ROYALTY fvt-id reward-dptf-id)
             (let
                 (
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (royalty:decimal (UR_FVT-RG|RoyaltyRewards fvt-id reward-dptf-id))
                 )
@@ -5490,7 +5490,7 @@
         (with-capability (FVT|XE>DISPOSE-ROYALTY fvt-id reward-dptf-id)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (royalty:decimal (UR_FVT-RG|RoyaltyRewards fvt-id reward-dptf-id))
                 )
@@ -5523,7 +5523,7 @@
             (let
                 (
                     (ref-SWP:module{SwapperV5} SWP)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (royalty:decimal (UR_FVT-RG|RoyaltyRewards fvt-id reward-dptf-id))
                 )

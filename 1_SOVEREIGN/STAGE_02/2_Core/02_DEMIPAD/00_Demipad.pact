@@ -1008,7 +1008,7 @@
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 ;;
                 (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
@@ -1131,7 +1131,7 @@
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
                 ;;
                 (prices:object{DemiourgosLaunchpadV3.DEMIPAD|Prices} (URC_Prices asset-id amount-in-dollars type))
@@ -1291,7 +1291,7 @@
         (let
             (
                 (fungibility:[bool] (UR_Fungibility asset-id))
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                 (ref-DPDC:module{DpdcV3} DPDC)
             )
@@ -1620,7 +1620,7 @@
                 (
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
                     ;;
                     (prices:object{DemiourgosLaunchpadV3.DEMIPAD|Prices}  (URC_Prices asset-id amount-in-dollars type))
@@ -1717,7 +1717,7 @@
                 (let
                     (
                         (ref-DALOS:module{OuronetDalosV3} DALOS)
-                        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                         (working-id:string
                             (if (= type 1)
                                 (ref-DALOS::UR_WrappedStoaID)
@@ -1750,7 +1750,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                 (lpad:string DEMIPAD|SC_NAME)
             )
             (if fuel-or-retrieve
@@ -1776,7 +1776,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                 (lpad:string DEMIPAD|SC_NAME)
             )
             (if fuel-or-retrieve

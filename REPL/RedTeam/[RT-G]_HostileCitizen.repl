@@ -106,7 +106,7 @@
 (print "--- [RT-G-001b - the adversary attacks the sovereign core · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ouro:string "OURO-98c486052a51")
         (victim:string KST.ANHD)
         (attacker:string KST.EMMA)

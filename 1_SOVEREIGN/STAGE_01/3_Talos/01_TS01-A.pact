@@ -370,7 +370,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                (ref-ORBR:module{OuroborosV4} OUROBOROS)
             )
             (with-capability (P|TS)
                 (ref-ORBR::C_Fuel GASLESS-PATRON)
@@ -447,7 +447,7 @@
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-DALOS::A_DeploySmartAccount executor guard stoa sovereign public)
@@ -479,7 +479,7 @@
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-DALOS::A_DeployStandardAccount executor guard stoa public)
@@ -561,7 +561,7 @@
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-DALOS::A_UpdatePublicKey GASLESS-PATRON executor new-public)
@@ -624,7 +624,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (ref-DPTF::A_UpdateTreasury GASLESS-PATRON executor type tdp tds)
             )
@@ -636,7 +636,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (ref-DPTF::A_WipeTreasuryDebt GASLESS-PATRON executor)
             )
@@ -648,7 +648,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (ref-DPTF::A_WipeTreasuryDebtPartial GASLESS-PATRON executor debt-to-be-wiped)
             )
@@ -685,8 +685,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -729,7 +729,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
@@ -752,7 +752,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-ATSU::AA_RemoveSecondary patron executor ats reward-token accounts-with-ats-data)
@@ -769,7 +769,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 )
                 ;;A_ on the blessed path: the collection runs EXACTLY as any C_'s does -- it is
                 ;;simply served by GASLESS-PATRON, the one account IGNIS::XE_CollectIgnis exempts. The

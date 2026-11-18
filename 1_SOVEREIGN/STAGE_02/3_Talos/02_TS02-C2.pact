@@ -408,7 +408,7 @@
     (defun UC_ShortAccount:string (account:string)
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UC_ShortAccount account)
         )
@@ -501,7 +501,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-I:module{DpdcIssueV3} DPDC-I)
+                    (ref-DPDC-I:module{DpdcIssueV4} DPDC-I)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DPDC-I::C_IssueDigitalCollection
@@ -863,7 +863,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
                     (sf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (st:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
@@ -881,7 +881,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (ra:string (ref-I|OURONET::OI|UC_ShortAccount executee))
@@ -911,7 +911,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (ra:string (ref-I|OURONET::OI|UC_ShortAccount executee))
@@ -941,7 +941,7 @@
         @doc "Bulk NFT transfer — son=false wrapper over TS02-C1.DPDC|C_BulkTransfer."
         (let
             (
-                (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+                (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
             )
             (ref-TS02-C1::DPDC|C_BulkTransfer patron executor executee-lst id false nonces-array amounts-array method)
         )
@@ -956,7 +956,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPDC:module{DpdcV3} DPDC)
                     (ref-DPDC-S:module{DpdcSetsV3} DPDC-S)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
@@ -976,7 +976,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPDC:module{DpdcV3} DPDC)
                     (ref-DPDC-S:module{DpdcSetsV3} DPDC-S)
                     (set-class:integer (ref-DPDC::UR_NonceClass id false nonce))
@@ -1281,8 +1281,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-DPDC-F:module{DpdcFragmentsV3} DPDC-F)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
                     (sf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (st:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1301,7 +1301,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-F:module{DpdcFragmentsV3} DPDC-F)
+                    (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPDC-F::C_MakeFragments patron executor id false nonce amount)
@@ -1316,7 +1316,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-F:module{DpdcFragmentsV3} DPDC-F)
+                    (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPDC-F::C_MergeFragments patron executor id false nonce amount)
@@ -1331,7 +1331,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC-F:module{DpdcFragmentsV3} DPDC-F)
+                    (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPDC-F::C_EnableNonceFragmentation patron executor id false nonce fragmentation-ind)

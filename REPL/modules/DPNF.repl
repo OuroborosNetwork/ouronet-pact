@@ -122,7 +122,7 @@
 (let
     (
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+        (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)
@@ -235,7 +235,7 @@
 (let
     (
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+        (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
         (nf:string "MOCKN-98c486052a51")
         (patron:string KST.ANHD)

@@ -137,7 +137,7 @@
 )
 
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface OuronetInfoV3
+(interface OuronetInfoV4
     @doc "Holds Information Schemas"
 
     ;;<=========================================================================>
@@ -249,7 +249,7 @@
     ;;
     (implements OuronetPolicyV2)
     (implements IgnisCollectorV4)
-    (implements OuronetInfoV3)
+    (implements OuronetInfoV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -1405,22 +1405,22 @@
             {"primed-cumulator" : folded-obj}
         )
     )
-    (defun OI|UDC_ClientInfo:object{OuronetInfoV3.ClientInfo}
-        (a:[string] b:[string] c:object{OuronetInfoV3.ClientIgnisCosts} d:object{OuronetInfoV3.ClientStoaCosts} e:list)
+    (defun OI|UDC_ClientInfo:object{OuronetInfoV4.ClientInfo}
+        (a:[string] b:[string] c:object{OuronetInfoV4.ClientIgnisCosts} d:object{OuronetInfoV4.ClientStoaCosts} e:list)
         {"pre-text"         : a
         ,"post-text"        : b
         ,"ignis"            : c
         ,"stoa"           : d
         ,"output"           : e}
     )
-    (defun OI|UDC_ClientIgnisCosts:object{OuronetInfoV3.ClientIgnisCosts}
+    (defun OI|UDC_ClientIgnisCosts:object{OuronetInfoV4.ClientIgnisCosts}
         (a:decimal b:decimal c:decimal d:string)
         {"ignis-discount"   : a
         ,"ignis-full"       : b
         ,"ignis-need"       : c
         ,"ignis-text"       : d}
     )
-    (defun OI|UDC_ClientStoaCosts:object{OuronetInfoV3.ClientStoaCosts}
+    (defun OI|UDC_ClientStoaCosts:object{OuronetInfoV4.ClientStoaCosts}
         (a:decimal b:decimal c:decimal d:[decimal] e:[string] f:string)
         {"stoa-discount"  : a
         ,"stoa-full"      : b
@@ -1429,7 +1429,7 @@
         ,"stoa-targets"   : e
         ,"stoa-text"      : f}
     )
-    (defun OI|UDC_FullStoaCosts:object{OuronetInfoV3.ClientStoaCosts} (kfp:decimal)
+    (defun OI|UDC_FullStoaCosts:object{OuronetInfoV4.ClientStoaCosts} (kfp:decimal)
         (let
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
@@ -1453,7 +1453,7 @@
             )
         )
     )
-    (defun OI|UDC_StoaCosts:object{OuronetInfoV3.ClientStoaCosts} (patron:string kfp:decimal)
+    (defun OI|UDC_StoaCosts:object{OuronetInfoV4.ClientStoaCosts} (patron:string kfp:decimal)
         (let
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
@@ -1486,7 +1486,7 @@
             )
         )
     )
-    (defun OI|UDC_NoStoaCosts:object{OuronetInfoV3.ClientStoaCosts} ()
+    (defun OI|UDC_NoStoaCosts:object{OuronetInfoV4.ClientStoaCosts} ()
         (OI|UDC_ClientStoaCosts
             1.0
             0.0
@@ -1496,14 +1496,14 @@
             "Operation is free of native Stoa (STOA)"
         )
     )
-    (defun OI|UDC_DynamicStoaCost:object{OuronetInfoV3.ClientStoaCosts} (patron:string kfp:decimal)
+    (defun OI|UDC_DynamicStoaCost:object{OuronetInfoV4.ClientStoaCosts} (patron:string kfp:decimal)
         (if (= kfp 0.0)
             (OI|UDC_NoStoaCosts)
             (OI|UDC_StoaCosts patron kfp)
         )
     )
     ;;
-    (defun OI|UDC_IgnisCosts:object{OuronetInfoV3.ClientIgnisCosts} (patron:string ifp:decimal)
+    (defun OI|UDC_IgnisCosts:object{OuronetInfoV4.ClientIgnisCosts} (patron:string ifp:decimal)
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -1529,7 +1529,7 @@
             )
         )
     )
-    (defun OI|UDC_NoIgnisCosts:object{OuronetInfoV3.ClientIgnisCosts} ()
+    (defun OI|UDC_NoIgnisCosts:object{OuronetInfoV4.ClientIgnisCosts} ()
         (OI|UDC_ClientIgnisCosts
             1.0
             0.0
@@ -1537,7 +1537,7 @@
             "Operation is free of Ouronet GAS (IGNIS)"
         )
     )
-    (defun OI|UDC_DynamicIgnisCost:object{OuronetInfoV3.ClientIgnisCosts} (patron:string ifp:decimal)
+    (defun OI|UDC_DynamicIgnisCost:object{OuronetInfoV4.ClientIgnisCosts} (patron:string ifp:decimal)
         (if (= ifp 0.0)
             (OI|UDC_NoIgnisCosts)
             (OI|UDC_IgnisCosts patron ifp)

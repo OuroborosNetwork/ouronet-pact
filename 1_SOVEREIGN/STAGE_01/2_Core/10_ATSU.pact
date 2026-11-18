@@ -6,7 +6,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface AutostakeUsageV4
+(interface AutostakeUsageV5
     @doc "Exposes Autostake Usage Functions, which involve Token Transfers"
 
     ;;<=========================================================================>
@@ -132,7 +132,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements AutostakeUsageV4)
+    (implements AutostakeUsageV5)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -857,7 +857,7 @@
         (let
             (
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (reward-tokens:[string] (ref-ATS::UR_RewardTokenList ats))
                 (royalties:[decimal] (ref-ATS::UR_RewardTokenRUR ats 3))
                 (nonzero-idx:[integer]
@@ -885,8 +885,8 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 ;;
                 (rbt-id:string (ref-ATS::UR_ColdRewardBearingToken ats))
                 (rt-lst:[string] (ref-ATS::UR_RewardTokenList ats))
@@ -921,7 +921,7 @@
         (UEV_FuelableIndex ats)
         (let
             (
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
             )
             (ref-TFT::URCi_Transfer reward-token fueler ATS|SC_NAME amount)
         )
@@ -937,8 +937,8 @@
         (let
             (
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 ;;
                 (coil-data:object{AutostakeV4.CoilData}
@@ -980,8 +980,8 @@
         (let
             (
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 ;;
                 (coil-data:object{AutostakeV4.CoilData}
@@ -1011,8 +1011,8 @@
         (let
             (
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 ;;
                 (coil1-data:object{AutostakeV4.CoilData}
@@ -1064,9 +1064,9 @@
             (
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 ;;
                 (usable-cold-recovery-position:integer (ref-ATS::URC_WhichPosition ats ra recoverer))
                 (rt-lst:[string] (ref-ATS::UR_RewardTokenList ats))
@@ -1125,7 +1125,7 @@
                 (ref-U|DEC:module{OuronetDecimalsV2} U|DEC)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 ;;
                 (rt-lst:[string] (ref-ATS::UR_RewardTokenList ats))
                 (c0:[decimal] (at "summed-culled-values" (URC_MultiCull ats culler)))
@@ -1197,10 +1197,10 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 ;;
                 (c-rbt:string (ref-ATS::UR_ColdRewardBearingToken ats))
                 (h-rbt:string (ref-ATS::UR_HotRewardBearingToken ats))
@@ -1238,10 +1238,10 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 ;;
                 (ats:string (ref-DPOF::UR_RewardBearingToken id))
                 (c-rbt:string (ref-ATS::UR_ColdRewardBearingToken ats))
@@ -1272,10 +1272,10 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 ;;
                 (precision:integer (ref-DPOF::UR_Decimals id))
                 (nonce-supply:decimal (ref-DPOF::UR_NonceSupply id nonce))
@@ -1352,9 +1352,9 @@
             (
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 ;;
                 (c-rbt:string (ref-ATS::UR_ColdRewardBearingToken ats))
                 (fee:decimal (ref-ATS::UR_DirectRecoveryFee ats))
@@ -1390,7 +1390,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 ;;
                 (rt-lst:[string] (ref-ATS::UR_RewardTokenList ats))
                 (folded-obj:[object{IgnisCollectorV4.OutputCumulator}]
@@ -1418,7 +1418,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 ;;
                 (rt-lst:[string] (ref-ATS::UR_RewardTokenList ats))
@@ -1455,8 +1455,8 @@
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 ;;
                 (rbt-id:string (ref-ATS::UR_ColdRewardBearingToken ats))
                 (rt-lst:[string] (ref-ATS::UR_RewardTokenList ats))
@@ -1682,9 +1682,9 @@
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ats-sc:string (ref-ATS::GOV|ATS|SC_NAME))
                 ;;
                 (rt-lst:[string] (ref-ATS::UR_RewardTokenList ats))
@@ -1795,7 +1795,7 @@
             (let
                 (
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (reward-tokens:[string] (ref-ATS::UR_RewardTokenList ats))
                     (royalties:[decimal] (ref-ATS::UR_RewardTokenRUR ats 3))
                     (nonzero-idx:[integer]
@@ -1851,7 +1851,7 @@
         (let
             (
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
             )
             (with-capability (ATSU|C>FUEL ats reward-token)
                 (ref-ATS::XE_UpdateRUR ats reward-token 1 true amount)
@@ -1894,8 +1894,8 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     ;;
                     ;;<ats>
                     (coil-data:object{AutostakeV4.CoilData} 
@@ -1951,8 +1951,8 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     ;;
                     ;;<ats>
                     (coil-data:object{AutostakeV4.CoilData} 
@@ -1992,8 +1992,8 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     ;;
                     ;;<ats1>
                     (coil1-data:object{AutostakeV4.CoilData} 
@@ -2057,8 +2057,8 @@
                             (ref-U|LST:module{StringProcessorV2} U|LST)
                             (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                             (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                            (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                            (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                            (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                            (ref-TFT:module{TrueFungibleTransferV4} TFT)
                             ;;
                             (rt-lst:[string] (ref-ATS::UR_RewardTokenList ats))
                             (c-rbt:string (ref-ATS::UR_ColdRewardBearingToken ats))
@@ -2159,7 +2159,7 @@
                     (ref-U|DEC:module{OuronetDecimalsV2} U|DEC)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     ;;
                     (rt-lst:[string] (ref-ATS::UR_RewardTokenList ats))
                     (c0:[decimal] (XI_MultiCull ats executor))
@@ -2222,10 +2222,10 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 ;;
                 (c-rbt:string (ref-ATS::UR_ColdRewardBearingToken ats))
                 (h-rbt:string (ref-ATS::UR_HotRewardBearingToken ats))
@@ -2277,10 +2277,10 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 ;;
                 (ats:string (ref-DPOF::UR_RewardBearingToken id))
                 (c-rbt:string (ref-ATS::UR_ColdRewardBearingToken ats))
@@ -2320,10 +2320,10 @@
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 ;;
                 (precision:integer (ref-DPOF::UR_Decimals id))
                 (nonce-supply:decimal (ref-DPOF::UR_NonceSupply id nonce))
@@ -2414,9 +2414,9 @@
                 (
                     (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     ;;
                     (rt-lst:[string] (ref-ATS::UR_RewardTokenList ats))
                     (c-rbt:string (ref-ATS::UR_ColdRewardBearingToken ats))
@@ -2461,7 +2461,7 @@
                     (ref-U|LST:module{StringProcessorV2} U|LST)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     ;;
                     (rt-lst:[string] (ref-ATS::UR_RewardTokenList ats))
                     (folded-obj:[object{IgnisCollectorV4.OutputCumulator}]

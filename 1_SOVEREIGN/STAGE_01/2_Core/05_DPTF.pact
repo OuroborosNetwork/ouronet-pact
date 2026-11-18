@@ -3,7 +3,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface BrandingUsagePrimaryV3
+(interface BrandingUsagePrimaryV4
     @doc "Exposes Branding Functions for True-Fungibles (T), Orto-Fungibles (M), ATS-Pairs (A) and SWP-Pairs (S)"
 
     ;;<=========================================================================>
@@ -51,7 +51,7 @@
 )
 
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DemiourgosPactTrueFungibleV3
+(interface DemiourgosPactTrueFungibleV4
     @doc "Exposes most of the Functions related to True-Fungibles"
 
     ;;<=========================================================================>
@@ -135,7 +135,6 @@
     (defun UR_Hibernation:string (id:string))
     (defun UR_Frozen:string (id:string))
     (defun UR_Reservation:string (id:string))
-    (defun UR_Blessing:string (id:string))
     (defun UR_IzReservationOpen:bool (id:string))
     (defun UR_IzId:bool (id:string))
     ;;  [1]     DPTF|RoleTable:{DPTF|RoleSchema}
@@ -167,6 +166,10 @@
     (defun URC_HasHibernation:bool (id:string))
     (defun URC_HasFrozen:bool (id:string))
     (defun URC_HasReserved:bool (id:string))
+    ;;ADDED BY HAND. `_ifacemembership.py` flagged UR_Blessing / UEV_Blessing / UEV_FeeIsMutable
+    ;;as gaps but not this one, so `_ifacebump.py` carried three stubs where four were owed. Its
+    ;;siblings URC_HasFrozen and URC_HasReserved are both declared here; leaving this one out
+    ;;would make the Blessed surface the only incomplete one of the three.
     (defun URC_HasBlessing:bool (id:string))
     (defun URCv_Parent:string (dptf:string))
     (defun URC_TreasuryLowestDispo:decimal ())
@@ -229,7 +232,6 @@
     (defun UEV_AccountFreezeState (id:string account:string state:bool))
     (defun UEV_Virgin (id:string))
     (defun UEV_FeeLockState (id:string state:bool))
-    (defun UEV_FeeIsMutable (id:string))
     (defun UEV_FeeToggleState (id:string state:bool))
     (defun UEV_AccountMintState (id:string account:string state:bool))
     (defun UEV_AccountFeeExemptionState (id:string account:string state:bool))
@@ -237,7 +239,6 @@
     (defun UEV_Sleeping (id:string existance:bool))
     (defun UEV_Hibernation (id:string existance:bool))
     (defun UEV_Frozen (id:string existance:bool))
-    (defun UEV_Blessing (id:string existance:bool))
     (defun UEV_Reserved (id:string existance:bool))
     ;;
     ;;  [CAP]
@@ -321,6 +322,15 @@
     (defun C_WipeSlim:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string amount-to-be-wiped:decimal))
     (defun C_Wipe:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string))
 
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun UEV_Blessing (id:string existance:bool))
+    (defun UEV_FeeIsMutable (id:string))
+    (defun UR_Blessing:string (id:string))
 )
 ;;
 (module DPTF GOV
@@ -336,8 +346,8 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements BrandingUsagePrimaryV3)
-    (implements DemiourgosPactTrueFungibleV3)
+    (implements BrandingUsagePrimaryV4)
+    (implements DemiourgosPactTrueFungibleV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE

@@ -138,7 +138,7 @@
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     (defun URC_Value:decimal (id:string amount:decimal price:decimal)
         @doc "Amount times price, floored to the token's own precision."
-        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF))
+        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF))
             (floor (* amount price) (ref-DPTF::UR_Decimals id))
         )
     )
@@ -151,7 +151,7 @@
             \ file header. IGNIS is a fixed 0.01 by definition, not a market price."
         (let*
             ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (ref-ATS:module{AutostakeV4} ATS)
               (ref-SWPI:module{SwapperIssueV5} SWPI)
               (ref-DIA:module{DiaStoaPidV2} U|CT)
@@ -179,8 +179,8 @@
             \ is a credit, and the card shows it as a positive capacity."
         (let*
             ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-              (ref-TFT:module{TrueFungibleTransferV3} TFT)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+              (ref-TFT:module{TrueFungibleTransferV4} TFT)
               (id:string (ref-DALOS::UR_OuroborosID))
               (p:decimal (at 0 (URC_Prices)))
               (held:decimal (ref-DPTF::UR_AccountSupply id account))
@@ -204,7 +204,7 @@
             \ definition rather than by a pool, so this card cannot fail on pricing."
         (let*
             ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (id:string (ref-DALOS::UR_IgnisID))
               (p:decimal 0.01)
               (held:decimal (ref-DPTF::UR_AccountSupply id account))
@@ -229,7 +229,7 @@
         @doc "The AURYN card: held and global supply."
         (let*
             ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (id:string (ref-DALOS::UR_AurynID))
               (p:decimal (at 2 (URC_Prices)))
               (held:decimal (ref-DPTF::UR_AccountSupply id account))
@@ -249,7 +249,7 @@
         (let*
             ( (ref-U|CT:module{OuronetConstantsV2} U|CT)
               (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (ref-ELITE:module{EliteV2} ELITE)
               (id:string (ref-DALOS::UR_EliteAurynID))
               (p:decimal (at 3 (URC_Prices)))
@@ -285,7 +285,7 @@
             \ DPL-UR::URC_0002_PrimordialsSingle verbatim and named so it is visible."
         (let*
             ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (ref-coin:module{stoa-ns.stoic-fungible-v1} coin)
               (ref-urcoin:module{stoa-ns.ur-stoic-fungible-v1} coin)
               (id:string (ref-DALOS::UR_UrStoaID))
@@ -309,7 +309,7 @@
             \ not an error."
         (let*
             ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (ref-coin:module{stoa-ns.stoic-fungible-v1} coin)
               (id:string (ref-DALOS::UR_WrappedStoaID))
               (p:decimal (at 4 (URC_Prices)))
@@ -332,7 +332,7 @@
         @doc "The SSTOA card: held and global supply."
         (let*
             ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (id:string (ref-DALOS::UR_SilverStoaID))
               (p:decimal (at 5 (URC_Prices)))
               (held:decimal (ref-DPTF::UR_AccountSupply id account))
@@ -359,7 +359,7 @@
             \ it here would make this card untriable and take the whole composer down with it."
         (let*
             ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
               (ref-ATS:module{AutostakeV4} ATS)
               (idx-g:string (UC_PickId (ref-DPTF::UR_RewardToken (ref-DALOS::UR_SilverStoaID))
@@ -403,7 +403,7 @@
         (let*
             ( (ref-U|CT:module{OuronetConstantsV2} U|CT)
               (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
               (ref-ATS:module{AutostakeV4} ATS)
               ;;THE DERIVATION IS GUARDED, THE SELECT IS NOT, AND THAT SPLIT IS THE WHOLE POINT.
@@ -449,9 +449,9 @@
             \ or fails outright -- and a failed total is visible, where a quiet undercount is not."
         (let*
             ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-              (ref-TFT:module{TrueFungibleTransferV3} TFT)
+              (ref-TFT:module{TrueFungibleTransferV4} TFT)
               (ref-ATS:module{AutostakeV4} ATS)
               (ref-coin:module{stoa-ns.stoic-fungible-v1} coin)
               (pp:[decimal] (URC_Prices))

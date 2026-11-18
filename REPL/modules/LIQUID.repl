@@ -48,8 +48,8 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV3} TS01-C2)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
         (patron:string KST.ANHD)
         (lq-stoa:string "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI")
     )
@@ -64,7 +64,7 @@
             ;;NOTE the name skew — the preview is `INFO_LIQUID|*` while the Talos op is `LQD|C_*`, so
             ;;the usual `INFO_<MOD>|<Op>` -> `<MOD>|C_<Op>` pairing does NOT hold here. Anything that
             ;;matches previews to ops by name alone will report this family as having no counterpart.
-            (predicted:object{OuronetInfoV3.ClientInfo}
+            (predicted:object{OuronetInfoV4.ClientInfo}
                 (INFO-ONE.INFO_LIQUID|WrapStoa patron patron 5000.0))
             (ignis-before:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
         )
@@ -125,8 +125,8 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV3} TS01-C2)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
         (patron:string KST.ANHD)
         (lq-stoa:string "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI")
     )
@@ -163,7 +163,7 @@
 ;; installed" instead -- that is what LIQUID.pact:516's commented-out install would have avoided.)
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV3} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
         (patron:string KST.ANHD)
     )
     (map print
@@ -179,8 +179,8 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV3} TS01-C2)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
         (patron:string KST.ANHD)
     )
     (let ((held:decimal (ref-DPTF::UR_AccountSupply (ref-DALOS::UR_WrappedStoaID) patron)))
@@ -291,7 +291,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         (ref-coin:module{stoa-ns.fungible-v1} coin)
         (lq-stoa:string "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI")
@@ -514,7 +514,7 @@
 )
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV3} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -529,7 +529,7 @@
     (ref-TS01-C2::LQD|C_WrapStoa patron patron 100.0)
     (let
         (
-            (predicted:object{OuronetInfoV3.ClientInfo} (INFO-ONE.INFO_LIQUID|UnwrapStoa patron patron 100.0))
+            (predicted:object{OuronetInfoV4.ClientInfo} (INFO-ONE.INFO_LIQUID|UnwrapStoa patron patron 100.0))
             (ignis-before:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (m (ref-TS01-C2::LQD|C_UnwrapStoa patron patron 100.0))
         )
@@ -570,7 +570,7 @@
 )
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV3} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -581,7 +581,7 @@
     (ref-TS01-A::DALOS|A_ToggleGAP KST.ANHD false)
     (let
         (
-            (predicted:object{OuronetInfoV3.ClientInfo} (INFO-ONE.INFO_LIQUID|WrapUrStoa patron patron 1.0))
+            (predicted:object{OuronetInfoV4.ClientInfo} (INFO-ONE.INFO_LIQUID|WrapUrStoa patron patron 1.0))
             (ignis-before:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (m (ref-TS01-C2::LQD|C_WrapUrStoa patron patron 1.0))
         )
@@ -624,7 +624,7 @@
 )
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV3} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -636,7 +636,7 @@
     (ref-TS01-C2::LQD|C_WrapUrStoa patron patron 1.0)
     (let
         (
-            (predicted:object{OuronetInfoV3.ClientInfo} (INFO-ONE.INFO_LIQUID|UnwrapUrStoa patron patron 1.0))
+            (predicted:object{OuronetInfoV4.ClientInfo} (INFO-ONE.INFO_LIQUID|UnwrapUrStoa patron patron 1.0))
             (ignis-before:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (m (ref-TS01-C2::LQD|C_UnwrapUrStoa patron patron 1.0))
         )

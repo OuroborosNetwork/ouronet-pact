@@ -1,5 +1,5 @@
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface SparksV3
+(interface SparksV4
 
 
 
@@ -57,9 +57,9 @@
     ;;  [URCi] / [INFO]  (pure-citizen cost preview: Sigma of the sovereign Talos ops' IGNIS)
     ;;
     (defun URCi_BuySparks:decimal (buyer:string sparks-amount:integer iz-native:bool))
-    (defun INFO_BuySparks:object{OuronetInfoV3.ClientInfo} (patron:string buyer:string sparks-amount:integer iz-native:bool))
+    (defun INFO_BuySparks:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string sparks-amount:integer iz-native:bool))
     (defun URCi_RedeemSparks:decimal (redemption-payer:string account-to-redeem:string redemption-quantity:decimal))
-    (defun INFO_RedeemSparks:object{OuronetInfoV3.ClientInfo} (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal))
+    (defun INFO_RedeemSparks:object{OuronetInfoV4.ClientInfo} (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal))
     ;;{5.4}  Validate [UEV/CAP]
     (defun CAP_Acquire (buyer:string amount:integer iz-native:bool))
     ;;{5.5}  Write [W]
@@ -86,7 +86,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements SparksV3)
+    (implements SparksV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -293,7 +293,7 @@
         @event
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (spark-id:string (UR_SparkID))
                 (remaining-supply:decimal (ref-DPTF::UR_AccountSupply spark-id DEMIPAD|SC_NAME))
                 (amount:decimal (dec sparks-amount))
@@ -307,7 +307,7 @@
         @event
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (spark-id:string (UR_SparkID))
                 (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
             )
@@ -322,7 +322,7 @@
         (compose-capability (GOV|SPARK_ADMIN))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (spark-id:string (UR_SparkID))
                 (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
             )
@@ -377,7 +377,7 @@
     (defun UR_FrozenSparkID:string ()
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (ref-DPTF::UR_Frozen (UR_SparkID))
         )
@@ -386,7 +386,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (spark-id:string (UR_SparkID))
                 (f-spark-id:string (UR_FrozenSparkID))
             )
@@ -421,7 +421,7 @@
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 ;;
                 (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
@@ -496,7 +496,7 @@
         (let
             (
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (spark-id:string (UR_SparkID))
                 (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account))
                 (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
@@ -530,9 +530,9 @@
             \ amount-independent; the transfer cost depends only on the DPTF fee class of Sparks."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (spark-id:string (UR_SparkID))
                 (pid:decimal (at "pid" (URC_SparkAmountCosts sparks-amount)))
                 (type:integer (if iz-native 0 1))
@@ -543,14 +543,14 @@
                    (ref-TFT::URCi_Transfer spark-id DEMIPAD|SC_NAME buyer (dec sparks-amount))))
         )
     )
-    (defun INFO_BuySparks:object{OuronetInfoV3.ClientInfo} (patron:string buyer:string sparks-amount:integer iz-native:bool)
+    (defun INFO_BuySparks:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string sparks-amount:integer iz-native:bool)
         @doc "Cost preview for the SPARK|C_BuySparks pure-citizen buy (sole gas-funded path = the \
             \ TS02-CPAD Talos wrapper). IGNIS = URCi_BuySparks (Sigma of the two Talos ops). Launchpad \
             \ ops carry NO protocol STOA fee; the ACQUISITION cost (dollar pid + STOA wstoa) is declared \
             \ in the description as the good being bought, not a fee-to-execute (protocol stoa = none)."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (spark-id:string (UR_SparkID))
                 (costs:object{DemiourgosLaunchpadV3.Costs} (URC_SparkAmountCosts sparks-amount))
                 (pid:decimal (at "pid" costs))
@@ -575,11 +575,11 @@
             \ Per-op costs are fee-class based; fed the same redemption-quantity the exec receives."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                (ref-VST:module{VestingV3} VST)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-VST:module{VestingV4} VST)
                 (spark-id:string (UR_SparkID))
                 (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
                 (redemption-value:decimal (floor (* (URC_SparkRedemptionCost) redemption-quantity) 12))
@@ -595,13 +595,13 @@
                       (ref-VST::URCi_Freeze DEMIPAD|SC_NAME account-to-redeem spark-id redemption-quantity)) ])
         )
     )
-    (defun INFO_RedeemSparks:object{OuronetInfoV3.ClientInfo} (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal)
+    (defun INFO_RedeemSparks:object{OuronetInfoV4.ClientInfo} (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal)
         @doc "Cost preview for the SPARK|C_RedemAll/FewSparks pure-citizen redeem (sole gas-funded path = \
             \ the TS02-CPAD Talos wrapper). IGNIS = URCi_RedeemSparks (Sigma of the six Talos ops). No \
             \ protocol STOA fee; the redeem RETURNS wSTOA to the account (a refund, not a cost)."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (spark-id:string (UR_SparkID))
                 (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
@@ -655,9 +655,9 @@
             (
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
-                (ref-TS01-C2:module{TalosStageOne_ClientTwoV3} TS01-C2)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
                 (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
                 ;;
                 (spark-id:string (UR_SparkID))
@@ -692,9 +692,9 @@
             (
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
-                (ref-TS01-C2:module{TalosStageOne_ClientTwoV3} TS01-C2)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
                 (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
                 ;;
                 (spark-id:string (UR_SparkID))
@@ -732,9 +732,9 @@
         (with-capability (SPARK|C>BUY sparks-amount)
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                     ;;
                     (spark-id:string (UR_SparkID))
                     (costs:object{DemiourgosLaunchpadV3.Costs} (URC_SparkAmountCosts sparks-amount))
@@ -754,7 +754,7 @@
         (with-capability (SPARK|C>REEDEM-ALL account-to-redeem)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (spark-id:string (UR_SparkID))
                     (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
                 )
@@ -766,7 +766,7 @@
         (with-capability (SPARK|C>REEDEM-ALL account-to-redeem)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (spark-id:string (UR_SparkID))
                     (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
                 )

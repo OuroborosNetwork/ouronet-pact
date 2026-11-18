@@ -777,7 +777,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         (std:string KST.ANHD)
     )
@@ -1074,7 +1074,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1082,7 +1082,7 @@
     )
     (let
         (
-            (predicted:object{OuronetInfoV3.ClientInfo} (INFO-ONE.INFO_DALOS|UpdateEliteAccount patron patron))
+            (predicted:object{OuronetInfoV4.ClientInfo} (INFO-ONE.INFO_DALOS|UpdateEliteAccount patron patron))
             (ignis-before:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (m (ref-TS01-C1::DALOS|C_UpdateEliteAccount patron patron))
         )
@@ -1112,7 +1112,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1120,7 +1120,7 @@
     )
     (let
         (
-            (predicted:object{OuronetInfoV3.ClientInfo} (INFO-ONE.INFO_DALOS|UpdateEliteAccountSquared patron patron patron))
+            (predicted:object{OuronetInfoV4.ClientInfo} (INFO-ONE.INFO_DALOS|UpdateEliteAccountSquared patron patron patron))
             (ignis-before:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (m (ref-TS01-C1::DALOS|C_UpdateEliteAccountSquared patron patron patron))
         )
@@ -1153,7 +1153,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1161,7 +1161,7 @@
     )
     (let
         (
-            (predicted:object{OuronetInfoV3.ClientInfo} (INFO-ONE.INFO_DALOS|RotateGuard patron emma))
+            (predicted:object{OuronetInfoV4.ClientInfo} (INFO-ONE.INFO_DALOS|RotateGuard patron emma))
             (ignis-before:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (m (ref-TS01-C1::DALOS|C_RotateGuard patron emma (keyset-ref-guard "ouronet-ns.us-0001_emma-keyset") true))
         )
@@ -1191,7 +1191,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1199,7 +1199,7 @@
     )
     (let
         (
-            (predicted:object{OuronetInfoV3.ClientInfo} (INFO-ONE.INFO_DALOS|RotateStoa patron emma))
+            (predicted:object{OuronetInfoV4.ClientInfo} (INFO-ONE.INFO_DALOS|RotateStoa patron emma))
             (ignis-before:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (m (ref-TS01-C1::DALOS|C_RotateStoa patron emma KC.KADN_NAME_000d))
         )
@@ -1231,7 +1231,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_BM", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1239,7 +1239,7 @@
     )
     (let
         (
-            (predicted:object{OuronetInfoV3.ClientInfo} (INFO-ONE.INFO_DALOS|ControlSmartAccount patron bj))
+            (predicted:object{OuronetInfoV4.ClientInfo} (INFO-ONE.INFO_DALOS|ControlSmartAccount patron bj))
             (ignis-before:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (m (ref-TS01-C1::DALOS|C_ControlSmartAccount patron bj true false true))
         )
@@ -1282,7 +1282,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (new-stoa:string "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e")
     )
     (let

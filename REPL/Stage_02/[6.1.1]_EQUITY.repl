@@ -73,8 +73,8 @@
 (let
     (
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-EQUITY:module{EquityV5} EQUITY)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+        (ref-EQUITY:module{EquityV6} EQUITY)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (owner:string KST.ANHD)
         (links:[string] (make-list 24 "ipfs://EquityTestLink"))
     )
@@ -140,8 +140,8 @@
 (let
     (
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-EQUITY:module{EquityV5} EQUITY)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+        (ref-EQUITY:module{EquityV6} EQUITY)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (owner:string KST.ANHD)
         (id:string "E|TSEQ-98c486052a51")
     )
@@ -174,7 +174,7 @@
 (let
     (
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (owner:string KST.ANHD)
         (id:string "E|TSEQ-98c486052a51")
     )
@@ -203,8 +203,8 @@
 (let
     (
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-EQUITY:module{EquityV5} EQUITY)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+        (ref-EQUITY:module{EquityV6} EQUITY)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (owner:string KST.ANHD)
         (id:string "E|TSEQ-98c486052a51")
     )
@@ -255,7 +255,7 @@
 (print "--- [TX-EQUITY-003 - negative paths: capacity, modulo, invalid nonce/tier · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (owner:string KST.ANHD)
         (id:string "E|TSEQ-98c486052a51")
     )
@@ -320,7 +320,7 @@
 ;;client route to exercise it does not exist yet.
 (let
     (
-        (ref-EQ:module{EquityV5} EQUITY)
+        (ref-EQ:module{EquityV6} EQUITY)
         (eq-id:string "E|TSEQ-98c486052a51")
     )
     (map print
@@ -345,8 +345,8 @@
 ;;share count moves.
 (let
     (
-        (ref-EQ:module{EquityV5} EQUITY)
-        (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+        (ref-EQ:module{EquityV6} EQUITY)
+        (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
         (eq-id:string "E|TSEQ-98c486052a51")
         (t3:integer (ref-EQ::URC_SingleSharePerMillions "E|TSEQ-98c486052a51" 3))
     )
@@ -414,7 +414,7 @@
 (let
     (
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
         (eq-id:string "E|TSEQ-98c486052a51")
     )
     (map print
@@ -432,7 +432,7 @@
 (update DPDC.DPSF|T|Nonces (concat ["E|TSEQ-98c486052a51" "|" "1"]) { "nonce-supply" : 10000000 })
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
         (eq-id:string "E|TSEQ-98c486052a51")
     )
     (map print
@@ -455,7 +455,7 @@
 (update DPDC.DPSF|T|Nonces (concat ["E|TSEQ-98c486052a51" "|" "1"]) { "nonce-supply" : 1000000 })
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
         (eq-id:string "E|TSEQ-98c486052a51")
     )
     (map print

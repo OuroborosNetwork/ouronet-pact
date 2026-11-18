@@ -34,7 +34,7 @@
 (print "--- [EQUITY-G1 — the share-tier guard family · 02 · let / invocation] ---")
 (let
     (
-        (ref-EQ:module{EquityV5} EQUITY)
+        (ref-EQ:module{EquityV6} EQUITY)
         (eq:string "E|TSEQ-98c486052a51")
     )
     (map print
@@ -78,7 +78,7 @@
 ;;delegated guard and prove nothing about these functions at all.
 (let
     (
-        (ref-EQ:module{EquityV5} EQUITY)
+        (ref-EQ:module{EquityV6} EQUITY)
         (eq:string "E|TSEQ-98c486052a51")
     )
     (let
@@ -165,7 +165,7 @@
 (print "--- [EQ-G1 - C_IssueShareholderCollection rejects a wrong ipfs-links count · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (owner:string KST.ANHD)
     )
     (map print
@@ -244,7 +244,7 @@
 (print "--- [EQ-G2 - C_IssueShareholderCollection refuses an executor the caller cannot sign for · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (links:[string] (make-list 24 "ipfs://EquityTestLink"))
@@ -294,9 +294,9 @@
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-DPDC-I:module{DpdcIssueV3} DPDC-I)
-        (ref-EQUITY:module{EquityV5} EQUITY)
-        (ref-U|VST:module{UtilityVstV2} U|VST)
+        (ref-DPDC-I:module{DpdcIssueV4} DPDC-I)
+        (ref-EQUITY:module{EquityV6} EQUITY)
+        (ref-U|VST:module{UtilityVstV3} U|VST)
     )
     (let
         (
@@ -452,14 +452,14 @@
         (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
         (links:[string] (make-list 24 "ipfs://EquityCostProbe"))
     )
     (let
         (
-            (predicted:object{OuronetInfoV3.ClientInfo}
+            (predicted:object{OuronetInfoV4.ClientInfo}
                 (INFO-TWO.INFO_EQUITY|IssueCompany patron patron "EqCostProbe"))
             (stoa-acct:string (ref-DALOS::UR_AccountStoa patron))
         )
@@ -541,16 +541,16 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (eq:string "E|TSEQ-98c486052a51")
         (patron:string KST.ANHD)
     )
     (let
         (
-            (predicted:object{OuronetInfoV3.ClientInfo}
+            (predicted:object{OuronetInfoV4.ClientInfo}
                 (INFO-TWO.INFO_EQUITY|MorphEquity patron patron eq 1 20000 6))
-            (aliased:object{OuronetInfoV3.ClientInfo}
+            (aliased:object{OuronetInfoV4.ClientInfo}
                 (INFO-TWO.INFO_DPSF|MorphEquity patron patron eq 1 20000 6))
             (ignis-before:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (m (ref-TS02-C1::DPSF|C_MorphEquity patron patron eq 1 20000 6))

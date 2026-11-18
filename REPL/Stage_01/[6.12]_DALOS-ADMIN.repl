@@ -207,8 +207,8 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (emma:string KST.EMMA)
         (patron:string KST.ANHD)
     )
@@ -284,7 +284,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
     )
     (ref-TS01-C1::DALOS|C_RotateStoa KST.ANHD KST.EMMA KC.KADN_NAME_000b)
     (map print
@@ -306,8 +306,8 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (emma:string KST.EMMA)
         (patron:string KST.ANHD)
     )
@@ -360,8 +360,8 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (bj:string KC.BJ)
         (patron:string KST.ANHD)
     )
@@ -416,7 +416,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_BM", "caps": [] }])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
     )
     (map print
         [
@@ -451,7 +451,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
     )
     (ref-TS01-C1::DALOS|C_RotateSovereign KST.ANHD KC.BJ KC.BM)
     (map print
@@ -506,7 +506,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (patron:string KST.ANHD)
         (cap-gov:guard (create-capability-guard (ref-DALOS::SECURE)))
         (key-gov:guard (keyset-ref-guard "ouronet-ns.us-0008_bnjr-keyset"))
@@ -536,7 +536,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (patron:string KST.ANHD)
         (user-g:guard (create-user-guard (DALOS.P|UEV_IMC)))
     )

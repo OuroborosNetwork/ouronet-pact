@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_02/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface BrandingUsageTertiaryV3
+(interface BrandingUsageTertiaryV4
     @doc "Exposes Branding Functions for Semi-Fungibles (S) and Non-Fungibles (N)"
 
     ;;<=========================================================================>
@@ -306,7 +306,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements BrandingUsageTertiaryV3)
+    (implements BrandingUsageTertiaryV4)
     (implements DpdcV3)
 
     ;;<=========================================================================>
@@ -1194,7 +1194,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 ;;
                 (ignis-id:string (ref-DALOS::UR_IgnisID))
                 (ignis-pr:integer (ref-DPTF::UR_Decimals ignis-id))
@@ -1319,7 +1319,7 @@
                 )
                 (let
                     (
-                        (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                        (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                         (nft-holder:string (UR_NonceHolder id false nonce))
                         (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
                     )
@@ -1572,7 +1572,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (iz-bar:bool (if (= new-holder-account BAR) true false))
                 (sh:string
                     (if iz-bar

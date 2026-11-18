@@ -100,7 +100,7 @@
 ;; partial run returns only what is left.
 ;; ==============================================================================
 
-(interface AcquisitionRewardEvictionV2
+(interface AcquisitionRewardEvictionV3
     @doc "Reward eviction for an FVT: the owner collects on behalf of every staker with a \
         \ positive claimable. Plan readers, the slice partitioner, cost readers and THREE \
         \ owner-gated client entrypoints that differ only in how many legs one transaction \
@@ -147,7 +147,7 @@
 
     ;;{0}  IMPLEMENTERS
     (implements OuronetPolicyV2)
-    (implements AcquisitionRewardEvictionV2)
+    (implements AcquisitionRewardEvictionV3)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -600,7 +600,7 @@
             \ live stream, since the payout is read pre-drip. An eviction slice inherits that per leg."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
             )
             (fold (+) 0.0
                 (map
@@ -635,7 +635,7 @@
             \ pre-drip."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
             )
             (ref-RPSC::URCi_CollectFull patron beneficiary fvt-id
                 score-entity-type score-entity-id reward-dptf-id)
@@ -687,7 +687,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         )
@@ -715,7 +715,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV7} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
                     ;;LADDER LEGS CANNOT BE BULKED -- they MINT through ATS hops rather than
                     ;;transferring, with per-beneficiary split amounts, so no receiver list
                     ;;expresses them. The predicate lives in AQP-FVT beside the branch it
@@ -813,7 +813,7 @@
                 ;;NO `ref-IGNIS` HERE. It was bound and never used once the cumulator
                 ;;concatenation moved up into `XI_EvictLegs` -- a resolved modref read by nothing,
                 ;;which `_conformance.py`'s dead-modref-binding rule is there to catch.
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV7} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
                 (paid:[object]
                     (fold
                         (lambda (acc:[object] leg:object)

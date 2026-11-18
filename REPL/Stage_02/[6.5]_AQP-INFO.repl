@@ -618,7 +618,7 @@
 ;;assertion positioned to care.
 (let
     (
-        (info:object{OuronetInfoV3.ClientInfo}
+        (info:object{OuronetInfoV4.ClientInfo}
             (AQP-INFO.INFO_AQP-FVT|IssueGenericEarningVault
                 KST.ANHD KST.ANHD "PreviewVault"
                 "OURO-98c486052a51" "AURYN-98c486052a51")

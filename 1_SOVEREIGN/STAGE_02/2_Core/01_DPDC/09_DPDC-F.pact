@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_02/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DpdcFragmentsV3
+(interface DpdcFragmentsV4
     @doc "Exposes Collectables Fragmentation related Functions"
 
     ;;<=========================================================================>
@@ -89,7 +89,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements DpdcFragmentsV3)
+    (implements DpdcFragmentsV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE

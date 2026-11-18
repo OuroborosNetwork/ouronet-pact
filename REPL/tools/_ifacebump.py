@@ -128,6 +128,15 @@ KNOWN_SHARED = {
 # NOT guessed, and refuses outright (plan() raises) if a function needs this and isn't listed.
 MANUAL_ROUTE = {
     ("ATS", "UR_Properties"): "AutostakeV3",
+    # `05_DPTF.pact` hosts TWO interfaces -- BrandingUsagePrimaryV3 beside
+    # DemiourgosPactTrueFungibleV3 -- and these take only a bare `id:string`, so there is no
+    # type reference to route on. Both belong to the true-fungible surface: the Blessed <B|>
+    # special-link guards, and the refusal that makes a Blessed token's fee innate. Branding
+    # has nothing to do with either.
+    ("DPTF", "UEV_Blessing"): "DemiourgosPactTrueFungibleV3",
+    ("DPTF", "UEV_FeeIsMutable"): "DemiourgosPactTrueFungibleV3",
+    ("DPTF", "UR_Blessing"): "DemiourgosPactTrueFungibleV3",
+    ("DPTF", "URC_HasBlessing"): "DemiourgosPactTrueFungibleV3",
     ("PYTHIA", "UC_AutonomousConsumerLane"): "PythiaV5",
     ("PYTHIA", "UC_MaxDay"): "PythiaLedgerV3",
     ("PYTHIA", "UC_PythDayOrdinal"): "PythiaLedgerV3",

@@ -55,8 +55,8 @@
         (vst:string KST.VESTG)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
 
         (cum1:object{IgnisCollectorV4.ModularCumulator} (ref-IGNIS::UDC_MakeModularCumulator 5.0 patron false))
         (cum2:object{IgnisCollectorV4.ModularCumulator} (ref-IGNIS::UDC_MakeModularCumulator 7.0 receiver false))
@@ -374,7 +374,7 @@
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-ATS:module{AutostakeV4} ATS)
     )
@@ -417,7 +417,7 @@
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
         (ouro:string (ref-DALOS::UR_OuroborosID))
     )
@@ -451,7 +451,7 @@
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ouro:string (ref-DALOS::UR_OuroborosID))
     )
     (map (print)
@@ -528,7 +528,7 @@
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
         ;;the AURYN reward-bearing pair — deterministic, exists right after deploy-stage01
         (atspair:string (at 0 (ref-DPTF::UR_RewardBearingToken (ref-DALOS::UR_AurynID))))
@@ -610,8 +610,8 @@
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-        (ref-VST:module{VestingV3} VST)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-VST:module{VestingV4} VST)
         (ouro:string (ref-DALOS::UR_OuroborosID))
     )
     (map (print)

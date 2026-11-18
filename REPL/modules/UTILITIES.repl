@@ -771,7 +771,7 @@
 (print "--- [UTIL-11 · 02 · vesting milestones and the inverse swap bound] ---")
 (let
     (
-        (ref-U|VST:module{UtilityVstV2} U|VST)
+        (ref-U|VST:module{UtilityVstV3} U|VST)
         (ref-U|SWP:module{UtilitySwpV3} U|SWP)
     )
     (map print
@@ -924,7 +924,7 @@
 (print "--- [UTIL-13 — UCv_SplitBalanceForVesting: two live guards, and one that CANNOT fire · 02 · let / invocation] ---")
 (let
     (
-        (ref-U|VST:module{UtilityVstV2} U|VST)
+        (ref-U|VST:module{UtilityVstV3} U|VST)
     )
     (map print
         [

@@ -37,7 +37,7 @@
         (ref-DPDC-R:module{DpdcRolesV3} DPDC-R)
         (ref-DPDC-MNG:module{DpdcManagementV3} DPDC-MNG)
         (ref-DPDC-S:module{DpdcSetsV3} DPDC-S)
-        (ref-DPDC-F:module{DpdcFragmentsV3} DPDC-F)
+        (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
         (sft:string "TSFS-98c486052a51")
         (nft:string "CNF-98c486052a51")
     )

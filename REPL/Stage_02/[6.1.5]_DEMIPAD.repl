@@ -149,7 +149,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
         (id:string "COF-98c486052a51")
         (patron:string KST.ANHD)

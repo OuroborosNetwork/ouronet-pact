@@ -1,5 +1,5 @@
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface UtilityVstV2
+(interface UtilityVstV3
     @doc "Exported Utility Functions for the VST Module"
 
     ;;<=========================================================================>
@@ -44,7 +44,6 @@
         ;;
     (defun UC_FrozenID:[string] (dptf-name:string dptf-ticker:string))
     (defun UC_ReservedID:[string] (dptf-name:string dptf-ticker:string))
-    (defun UC_BlessedID:[string] (dptf-name:string dptf-ticker:string))
         ;;
     (defun UC_EquityID:[string] (sft-name:string sft-ticker:string))
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
@@ -56,10 +55,17 @@
     ;;{5.6}  Aux/X
     ;;{5.7}  User [A/C]
 
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun UC_BlessedID:[string] (dptf-name:string dptf-ticker:string))
 )
 
 (module U|VST GOV
-    @doc "Vesting (VST) utility library (implements UtilityVstV2). Builds milestone date \
+    @doc "Vesting (VST) utility library (implements UtilityVstV3). Builds milestone date \
         \ lists and splits balances across milestones, and generates special token \
         \ name/ticker id pairs for the various locked states — Vested, Sleeping, \
         \ Hibernating, Frozen, Reserved, and Equity — via a shared helper. Validators bound \
@@ -68,7 +74,7 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     ;;
-    (implements UtilityVstV2)
+    (implements UtilityVstV3)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE

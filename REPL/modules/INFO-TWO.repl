@@ -57,8 +57,8 @@
     (
         (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TFT:module{TrueFungibleTransferV3} TFT)
-        (ref-I:module{OuronetInfoV3} IGNIS)
+        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-I:module{OuronetInfoV4} IGNIS)
         (asset:string "TSFS-98c486052a51")
         (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
         (amount:decimal (ref-DEMIPAD::URv_Funds asset 1))
@@ -67,9 +67,9 @@
         (charged:decimal
             (ref-I::OI|UC_IfpFromOutputCumulator
                 (ref-TFT::URCi_Transfer working-id lpad KST.ANHD amount)))
-        (preview:object{OuronetInfoV3.ClientInfo}
+        (preview:object{OuronetInfoV4.ClientInfo}
             (INFO-TWO.INFO_DEMIPAD|Withdraw KST.ANHD asset 1 KST.ANHD))
-        (ig:object{OuronetInfoV3.ClientIgnisCosts} (at "ignis" preview))
+        (ig:object{OuronetInfoV4.ClientIgnisCosts} (at "ignis" preview))
     )
     (map print
         [

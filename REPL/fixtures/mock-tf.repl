@@ -62,7 +62,7 @@
 (print "--- [FIXTURE mock-tf · 03 · issue] ---")
     (let
         (
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
             (issued-ids:[string]
                 (ref-TS01-C1::DPTF|C_Issue
                     patron patron
@@ -94,7 +94,7 @@
 (print "--- [FIXTURE mock-tf — postcondition · 02 · let / invocation] ---")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (a:string (ref-U|DALOS::UDC_Makeid "MOCKA"))
         (b:string (ref-U|DALOS::UDC_Makeid "MOCKB"))

@@ -57,7 +57,7 @@
             (ref-P|STOAICO:module{OuronetPolicyV2} STOAICO)
             ;;
             (ref-U|G:module{OuronetGuardsV2} U|G)
-            (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
             (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
             ;;
             (mg:guard (create-capability-guard (TS02-DPAD.P|TALOS-SUMMONER)))
@@ -358,7 +358,7 @@
     (
         (emma:string KST.EMMA)
         (lumy:string KST.LUMY)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (wstoa-id:string (STOAICO.UR_Global8))
     )
     ;; Preflight lists exactly the straggler; the admin flush push-collects it (last => dust sweep).
@@ -493,7 +493,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-CPAD:module{CitizenLaunchpadTalosV1} TS02-CPAD)
         (emma:string KST.EMMA)
         (lumy:string KST.LUMY)
@@ -584,7 +584,7 @@
 )
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-TS02-CPAD:module{CitizenLaunchpadTalosV1} TS02-CPAD)
     )

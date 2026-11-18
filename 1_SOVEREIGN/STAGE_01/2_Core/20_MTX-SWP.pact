@@ -66,7 +66,7 @@
     ;; closes the gap between what the module DOES and what its interface SAYS it does.
     ;;<=========================================================================>
     (defun UC_AddLiquidityChurnKey:string (asymmetric-collection:bool gaseous-collection:bool))
-    (defun UR_PoolState:object{SwapperLiquidityV3.PoolState} (swpair:string))
+    (defun UR_PoolState:object{SwapperLiquidityV4.PoolState} (swpair:string))
 )
 ;;
 ;;HISTORICAL NOTE (owner, 2026-08-17, during SWP audit #C9): this module's whole reason to exist is
@@ -379,62 +379,62 @@
         )
     )
     ;;
-    (defcap MTX-SWP|C>ADD-STANDARD-LQ (swpair:string ld:object{SwapperLiquidityV3.LiquidityData})
+    (defcap MTX-SWP|C>ADD-STANDARD-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
         @event
         (compose-capability (MTX-SWP|C>X-ADD-LQ swpair ld))
     )
-    (defcap MTX-SWP|C>ADD-ICED-LQ (swpair:string ld:object{SwapperLiquidityV3.LiquidityData})
+    (defcap MTX-SWP|C>ADD-ICED-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
         @event
         (compose-capability (MTX-SWP|C-ADD-CHILLED-LQ swpair ld))
     )
-    (defcap MTX-SWP|C>ADD-GLACIAL-LQ (swpair:string ld:object{SwapperLiquidityV3.LiquidityData})
+    (defcap MTX-SWP|C>ADD-GLACIAL-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
         @event
         (compose-capability (MTX-SWP|C-ADD-CHILLED-LQ swpair ld))
     )
     (defcap MTX-SWP|C>ADD-FROZEN-LQ 
-        (swpair:string frozen-dptf:string ld:object{SwapperLiquidityV3.LiquidityData})
+        (swpair:string frozen-dptf:string ld:object{SwapperLiquidityV4.LiquidityData})
         @event
         (let
             (
-                (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC) 
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC) 
             )
             (ref-SWPLC::UEV_AddFrozenLiquidity swpair frozen-dptf)
             (compose-capability (MTX-SWP|C-ADD-CHILLED-LQ swpair ld))
         )
     )
     (defcap MTX-SWP|C>ADD-SLEEPING-LQ 
-        (account:string swpair:string sleeping-dpof:string nonce:integer ld:object{SwapperLiquidityV3.LiquidityData})
+        (account:string swpair:string sleeping-dpof:string nonce:integer ld:object{SwapperLiquidityV4.LiquidityData})
         @event
         (let
             (
-                (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
             )
             (ref-SWPLC::UEV_AddSleepingLiquidity account swpair sleeping-dpof nonce)
             (compose-capability (MTX-SWP|C-ADD-DORMANT-LQ swpair ld))
         )
     )
-    (defcap MTX-SWP|C-ADD-DORMANT-LQ (swpair:string ld:object{SwapperLiquidityV3.LiquidityData})
+    (defcap MTX-SWP|C-ADD-DORMANT-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
         (let
             (
-                (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
             )
             (ref-SWPLC::UEV_AddDormantLiquidity swpair)
             (compose-capability (MTX-SWP|C>X-ADD-LQ swpair ld))
         )
     )
-    (defcap MTX-SWP|C-ADD-CHILLED-LQ (swpair:string ld:object{SwapperLiquidityV3.LiquidityData})
+    (defcap MTX-SWP|C-ADD-CHILLED-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
         (let
             (
-                (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC) 
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC) 
             )
             (ref-SWPLC::UEV_AddChilledLiquidity swpair ld)
             (compose-capability (MTX-SWP|C>X-ADD-LQ swpair ld))
         )
     )
-    (defcap MTX-SWP|C>X-ADD-LQ (swpair:string ld:object{SwapperLiquidityV3.LiquidityData})
+    (defcap MTX-SWP|C>X-ADD-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
         (let
             (
-                (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC) 
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC) 
             )
             (ref-SWPLC::UEV_AddLiquidity swpair ld)
             (compose-capability (P|DT))
@@ -465,11 +465,11 @@
     ;;{5.2}  Compute [UC]
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     ;;
-    (defun UR_PoolState:object{SwapperLiquidityV3.PoolState} (swpair:string)
+    (defun UR_PoolState:object{SwapperLiquidityV4.PoolState} (swpair:string)
         (let
             (
                 (ref-SWP:module{SwapperV5} SWP)
-                (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                (ref-SWPL:module{SwapperLiquidityV4} SWPL)
             )
             (ref-SWPL::UDC_PoolState
                 (ref-SWP::UR_Amplifier swpair)
@@ -662,15 +662,15 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                    (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                     ;;
-                    (pool-state:object{SwapperLiquidityV3.PoolState}
+                    (pool-state:object{SwapperLiquidityV4.PoolState}
                         (UR_PoolState swpair)
                     )
-                    (ld:object{SwapperLiquidityV3.LiquidityData}
+                    (ld:object{SwapperLiquidityV4.LiquidityData}
                         (ref-SWPL::URC_LD swpair input-amounts)
                     )
-                    (clad:object{SwapperLiquidityV3.CompleteLiquidityAdditionData}
+                    (clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
                         (ref-SWPL::URC_STOA-PID|CLAD 
                             account swpair ld asymmetric-collection gaseous-collection stoa-pid
                         )
@@ -709,9 +709,9 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                        (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                         ;;
-                        (current-pool-state:object{SwapperLiquidityV3.PoolState} (UR_PoolState swpair))
+                        (current-pool-state:object{SwapperLiquidityV4.PoolState} (UR_PoolState swpair))
                         (primary:decimal (at "primary-lp" clad))
                         (secondary:decimal (at "secondary-lp" clad))
                         (sum-lp:decimal (+ primary secondary))
@@ -791,10 +791,10 @@
                     (let
                         (
                             (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                            (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                            (ref-VST:module{VestingV3} VST)
+                            (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                            (ref-VST:module{VestingV4} VST)
                             (ref-SWP:module{SwapperV5} SWP)
-                            (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                            (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                             ;;
                             (lp-id:string (ref-SWP::UR_TokenLP swpair))
                             (ico1:object{IgnisCollectorV4.OutputCumulator}
@@ -840,21 +840,21 @@
                 (
                     (ref-U|SWP:module{UtilitySwpV3} U|SWP)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-SWP:module{SwapperV5} SWP)
-                    (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                    (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                     ;;
-                    (pool-state:object{SwapperLiquidityV3.PoolState}
+                    (pool-state:object{SwapperLiquidityV4.PoolState}
                         (UR_PoolState swpair)
                     )
                     ;;
                     (dptf:string (ref-DPTF::UR_Frozen frozen-dptf))
                     (ptp:integer (ref-SWP::URv_PoolTokenPosition swpair dptf))
                     (lq-lst:[decimal] (ref-U|SWP::UC_MakeLiquidityList swpair ptp input-amount))
-                    (ld:object{SwapperLiquidityV3.LiquidityData}
+                    (ld:object{SwapperLiquidityV4.LiquidityData}
                         (ref-SWPL::URC_LD swpair lq-lst)
                     )
-                    (clad:object{SwapperLiquidityV3.CompleteLiquidityAdditionData}
+                    (clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
                         (ref-SWPL::URC_STOA-PID|CLAD account swpair ld false false stoa-pid)
                     )
                 )
@@ -885,7 +885,7 @@
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         ;;
-                        (current-pool-state:object{SwapperLiquidityV3.PoolState} (UR_PoolState swpair))
+                        (current-pool-state:object{SwapperLiquidityV4.PoolState} (UR_PoolState swpair))
                         (secondary:decimal (at "secondary-lp" clad))
                     )
                     (enforce 
@@ -896,9 +896,9 @@
                         (let
                             (
                                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                                (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                                (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                                (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                                 (vst-sc:string (ref-DALOS::GOV|VST|SC_NAME))
                                 ;;
                                 ;;Move F|DPTF to vst-sc and burn it
@@ -953,9 +953,9 @@
                     (let
                         (
                             (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                            (ref-VST:module{VestingV3} VST)
+                            (ref-VST:module{VestingV4} VST)
                             (ref-SWP:module{SwapperV5} SWP)
-                            (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                            (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                             ;;
                             (lp-id:string (ref-SWP::UR_TokenLP swpair))
                             (ico:object{IgnisCollectorV4.OutputCumulator}
@@ -986,9 +986,9 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                     (ref-SWP:module{SwapperV5} SWP)
-                    (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                    (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                     ;;
-                    (pool-state:object{SwapperLiquidityV3.PoolState}
+                    (pool-state:object{SwapperLiquidityV4.PoolState}
                         (UR_PoolState swpair)
                     )
                     ;;
@@ -996,10 +996,10 @@
                     (ptp:integer (ref-SWP::URv_PoolTokenPosition swpair dptf))
                     (batch-amount:decimal (ref-DPOF::UR_NonceSupply sleeping-dpof nonce))
                     (lq-lst:[decimal] (ref-U|SWP::UC_MakeLiquidityList swpair ptp batch-amount))
-                    (ld:object{SwapperLiquidityV3.LiquidityData}
+                    (ld:object{SwapperLiquidityV4.LiquidityData}
                         (ref-SWPL::URC_LD swpair lq-lst)
                     )
-                    (clad:object{SwapperLiquidityV3.CompleteLiquidityAdditionData}
+                    (clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
                         (ref-SWPL::URC_STOA-PID|CLAD account swpair ld true true stoa-pid)
                     )
                 )
@@ -1032,7 +1032,7 @@
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         ;;
-                        (current-pool-state:object{SwapperLiquidityV3.PoolState} (UR_PoolState swpair))
+                        (current-pool-state:object{SwapperLiquidityV4.PoolState} (UR_PoolState swpair))
                         (primary:decimal (at "primary-lp" clad))
                     )
                     (enforce 
@@ -1044,8 +1044,8 @@
                             (
                                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                                (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                                (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                                (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                                 ;;
                                 (vst-sc:string (ref-DALOS::GOV|VST|SC_NAME))
                                 (ignis-id:string (ref-DALOS::UR_IgnisID))
@@ -1114,9 +1114,9 @@
                     (let
                         (
                             (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                            (ref-VST:module{VestingV3} VST)
+                            (ref-VST:module{VestingV4} VST)
                             (ref-SWP:module{SwapperV5} SWP)
-                            (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                            (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                             ;;
                             (lp-id:string (ref-SWP::UR_TokenLP swpair))
                             (ico:object{IgnisCollectorV4.OutputCumulator}
@@ -1211,7 +1211,7 @@
                 )
                 (let
                     (
-                        (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                        (ref-ORBR:module{OuroborosV4} OUROBOROS)
                         (auto-fuel:bool (ref-DALOS::UR_AutoFuel))
                     )
                     (if auto-fuel

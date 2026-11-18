@@ -285,7 +285,7 @@
         (let
             (
                 (ref-DPDC:module{DpdcV3} DPDC)
-                (ref-DPDC-F:module{DpdcFragmentsV3} DPDC-F)
+                (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
                 ;;
                 (l:integer (length selected-nonces))
                 (first-two:string (take 2 dpdc-id))

@@ -252,7 +252,7 @@
         (patron:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV8} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV9} TS02-C3)
         (ref-SWP:module{SwapperV5} SWP)
         (split-smart:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (* 8.0 (ref-DALOS::UR_UsagePrice "smart")))
@@ -336,7 +336,7 @@
         (patron:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV8} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV9} TS02-C3)
         (split-smart:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (* 6.0 (ref-DALOS::UR_UsagePrice "smart")))
         )
@@ -403,7 +403,7 @@
         (patron:string KST.ANHD)
         (owner-konto:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
         (pool-ouro-lp:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
         (farm-skip:string
             (if (try false (!= (ref-AQP::UR_AQP|PoolAqpClass pool-ouro-lp) -1))
@@ -451,7 +451,7 @@
         (patron:string KST.ANHD)
         (swpair:string "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-TS01-C3:module{TalosStageOne_ClientThreeV5} TS01-C3)
+        (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (stoa-pre:decimal (ref-SWP::UR_StoaValue swpair))
     )
     (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
@@ -589,7 +589,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV7} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
         (farm-id:string
             (let ((fid:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm")))
                 (if (try false (= (ref-FVT::UR_FVT|FvtClass fid) 0)) fid "skipped")
@@ -1283,9 +1283,9 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV7} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
         ;;
         (ouro:string        (ref-DALOS::UR_OuroborosID))
         (auryn:string       (ref-DALOS::UR_AurynID))
@@ -1415,9 +1415,9 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV7} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
         ;;
         (ouro:string        (ref-DALOS::UR_OuroborosID))
         (auryn:string       (ref-DALOS::UR_AurynID))
@@ -1534,9 +1534,9 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV7} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV8} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV9} TS02-C3)
         (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
         (members:[string] (ref-FVT::URH_FvtEnabledScoreEntityIdsForFvt farm-id))
         (m:string (at 0 members))
@@ -1600,8 +1600,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
-        (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+        (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
+        (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
     )
     (let
         (
@@ -1725,7 +1725,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
     )
     (let
         (
@@ -2427,7 +2427,7 @@
 (print "--- [TX-BOOT-14 · 02 · mint the three stand-in scores] ---")
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV8} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV9} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
         (owner:string KST.ANHD)

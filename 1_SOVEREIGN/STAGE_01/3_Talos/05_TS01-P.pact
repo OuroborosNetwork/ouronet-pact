@@ -5,7 +5,7 @@
 ;; retired the frozen-copy convention in favour of git history. The comment that claimed the
 ;; archive was 'frozen here' outlived the archive by two weeks — documentation that survives
 ;; what it describes is indistinguishable from correct, from the outside. See DEFECT-LEDGER §8.6.
-(interface TalosStageOne_ClientPactsV5
+(interface TalosStageOne_ClientPactsV6
     @doc "Exposes Ouronet Stage One Client Multistep Functions \
         \ Currently including functions from SWP Module. \
         \ V3: pooled issue caps use SwapperV4.PoolTokens (interface bump per versioning rule)."
@@ -70,7 +70,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientPactsV5)
+    (implements TalosStageOne_ClientPactsV6)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE

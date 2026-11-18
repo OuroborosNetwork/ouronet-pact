@@ -40,7 +40,7 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-        (ref-SPARK:module{SparksV3} DEMIPAD-SPARK)
+        (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
         (patron:string KST.ANHD)
         (spark-id:string "SPARK-98c486052a51")
         (amount:integer 25)
@@ -79,7 +79,7 @@
                         "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" a4) ] } ])
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-TS02-CPAD:module{CitizenLaunchpadTalosV1} TS02-CPAD)
                 (predicted:decimal (at "ignis-need" (at "ignis" (ref-SPARK::INFO_BuySparks patron patron amount iz-native))))
                 (pre-gas:decimal (ref-DPTF::UR_AccountSupply "GAS-98c486052a51" patron))
@@ -134,7 +134,7 @@
 (print "--- [TX-SPARK-REDEEM-URCi - URCi_RedeemSparks / INFO_RedeemSparks compute the 6-leg Sigma cost · 02 · let / invocation] ---")
 (let
     (
-        (ref-SPARK:module{SparksV3} DEMIPAD-SPARK)
+        (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
         (patron:string KST.ANHD)
         (qty:decimal 5.0)
         ;; payer (patron) != account-to-redeem (a distinct k: account) so the leg-1 wSTOA transfer is valid
@@ -166,7 +166,7 @@
 (let
     (
         (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-        (ref-KPAY:module{StoicPayV4} DEMIPAD-STOICPAY)
+        (ref-KPAY:module{StoicPayV5} DEMIPAD-STOICPAY)
         (patron:string KST.ANHD)
         (kpay-id:string (DEMIPAD-STOICPAY.UR_KpayID))
         (amount:integer 100)
@@ -202,7 +202,7 @@
                         "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" a4) ] } ])
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-TS02-CPAD:module{CitizenLaunchpadTalosV1} TS02-CPAD)
                 (predicted:decimal (at "ignis-need" (at "ignis" (ref-KPAY::INFO_BuyStoicPay patron patron amount iz-native))))
                 (pre-gas:decimal (ref-DPTF::UR_AccountSupply "GAS-98c486052a51" patron))
@@ -269,7 +269,7 @@
 (let
     (
         (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-        (ref-SNAKES:module{SaleSnakesV3} DEMIPAD-SNAKES)
+        (ref-SNAKES:module{SaleSnakesV4} DEMIPAD-SNAKES)
         (patron:string KST.EMMA)
         (asset-id:string "E|DH-98c486052a51")
         (nonce:integer 1)
@@ -314,7 +314,7 @@
                                 "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" a4) ] } ])
                 (let
                     (
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                         (ref-CPAD:module{CitizenLaunchpadTalosV1} TS02-CPAD)
                         (gas-id:string "GAS-98c486052a51")
                     )
@@ -382,7 +382,7 @@
 (let
     (
         (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-        (ref-CUST:module{SaleCustodiansV3} DEMIPAD-CUSTODIANS)
+        (ref-CUST:module{SaleCustodiansV4} DEMIPAD-CUSTODIANS)
         (patron:string KST.EMMA)
         (asset-id:string "DHOC-98c486052a51")
         (nonce:integer -1)
@@ -427,7 +427,7 @@
                                 "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" a4) ] } ])
                 (let
                     (
-                        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                         (ref-CPAD:module{CitizenLaunchpadTalosV1} TS02-CPAD)
                         (gas-id:string "GAS-98c486052a51")
                     )

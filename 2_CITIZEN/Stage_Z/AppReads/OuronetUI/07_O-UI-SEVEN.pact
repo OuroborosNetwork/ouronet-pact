@@ -104,7 +104,7 @@
                     (let
                         (
                             (ref-coin:module{stoa-ns.fungible-v1} coin)
-                            (ref-CODEX:module{CodexV4} CODEX)
+                            (ref-CODEX:module{CodexV5} CODEX)
                             ;;
                             (payment-key:string
                                 (if iz-activated (ref-DALOS::UR_AccountStoa account) bar))
@@ -195,7 +195,7 @@
         (let
             (
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                (ref-CODEX:module{CodexV4} CODEX)
+                (ref-CODEX:module{CodexV5} CODEX)
                 ;;
                 (row-exists:bool (!= (try false (ref-CODEX::UR_STG|Data tag-name)) false))
             )
@@ -262,7 +262,7 @@
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (let
                 (
@@ -270,12 +270,12 @@
                         (!= (try (ref-U|CT::CT_BAR)
                                  (ref-DALOS::UR_AccountPublicKey selected-ouronet-account))
                             (ref-U|CT::CT_BAR)))
-                    (no-costs:object{OuronetInfoV3.ClientStoaCosts}
+                    (no-costs:object{OuronetInfoV4.ClientStoaCosts}
                         (ref-I|OURONET::OI|UDC_NoStoaCosts))
                 )
                 (let
                     (
-                        (stoa-costs:object{OuronetInfoV3.ClientStoaCosts}
+                        (stoa-costs:object{OuronetInfoV4.ClientStoaCosts}
                             (if (or iz-activated (ref-IGNIS::URC_IsNativeGasZero))
                                 no-costs
                                 (ref-I|OURONET::OI|UDC_FullStoaCosts

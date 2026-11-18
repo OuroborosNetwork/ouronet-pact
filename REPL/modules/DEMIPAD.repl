@@ -300,7 +300,7 @@
     )
     (let
         (
-            (predicted-f:object{OuronetInfoV3.ClientInfo} (INFO-TWO.INFO_DEMIPAD|FuelTrueFungible patron patron asset 100.0))
+            (predicted-f:object{OuronetInfoV4.ClientInfo} (INFO-TWO.INFO_DEMIPAD|FuelTrueFungible patron patron asset 100.0))
             (ignis-before-f:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (mf (ref-DPAD::DEMIPAD|C_FuelTrueFungible patron patron asset 100.0))
         )
@@ -316,7 +316,7 @@
     )
     (let
         (
-            (predicted-r:object{OuronetInfoV3.ClientInfo} (INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible patron patron asset 100.0))
+            (predicted-r:object{OuronetInfoV4.ClientInfo} (INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible patron patron asset 100.0))
             (ignis-before-r:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (mr (ref-DPAD::DEMIPAD|C_RetrieveTrueFungible patron patron asset 100.0))
         )
@@ -365,7 +365,7 @@
     )
     (let
         (
-            (predicted-f:object{OuronetInfoV3.ClientInfo} (INFO-TWO.INFO_DEMIPAD|FuelOrtoFungible patron patron asset [1]))
+            (predicted-f:object{OuronetInfoV4.ClientInfo} (INFO-TWO.INFO_DEMIPAD|FuelOrtoFungible patron patron asset [1]))
             (ignis-before-f:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (mf (ref-DPAD::DEMIPAD|C_FuelOrtoFungible patron patron asset [1]))
         )
@@ -381,7 +381,7 @@
     )
     (let
         (
-            (predicted-r:object{OuronetInfoV3.ClientInfo} (INFO-TWO.INFO_DEMIPAD|RetrieveOrtoFungible patron patron asset [1]))
+            (predicted-r:object{OuronetInfoV4.ClientInfo} (INFO-TWO.INFO_DEMIPAD|RetrieveOrtoFungible patron patron asset [1]))
             (ignis-before-r:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (mr (ref-DPAD::DEMIPAD|C_RetrieveOrtoFungible patron patron asset [1]))
         )
@@ -425,7 +425,7 @@
     )
     (let
         (
-            (predicted-f:object{OuronetInfoV3.ClientInfo} (INFO-TWO.INFO_DEMIPAD|FuelSemiFungible patron patron asset [5] [100]))
+            (predicted-f:object{OuronetInfoV4.ClientInfo} (INFO-TWO.INFO_DEMIPAD|FuelSemiFungible patron patron asset [5] [100]))
             (ignis-before-f:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (mf (ref-DPAD::DEMIPAD|C_FuelSemiFungible patron patron asset [5] [100]))
         )
@@ -441,7 +441,7 @@
     )
     (let
         (
-            (predicted-r:object{OuronetInfoV3.ClientInfo} (INFO-TWO.INFO_DEMIPAD|RetrieveSemiFungible patron patron asset [5] [100]))
+            (predicted-r:object{OuronetInfoV4.ClientInfo} (INFO-TWO.INFO_DEMIPAD|RetrieveSemiFungible patron patron asset [5] [100]))
             (ignis-before-r:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (mr (ref-DPAD::DEMIPAD|C_RetrieveSemiFungible patron patron asset [5] [100]))
         )
@@ -485,7 +485,7 @@
     )
     (let
         (
-            (predicted-f:object{OuronetInfoV3.ClientInfo} (INFO-TWO.INFO_DEMIPAD|FuelNonFungible patron patron asset [2] [1]))
+            (predicted-f:object{OuronetInfoV4.ClientInfo} (INFO-TWO.INFO_DEMIPAD|FuelNonFungible patron patron asset [2] [1]))
             (ignis-before-f:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (mf (ref-DPAD::DEMIPAD|C_FuelNonFungible patron patron asset [2] [1]))
         )
@@ -501,7 +501,7 @@
     )
     (let
         (
-            (predicted-r:object{OuronetInfoV3.ClientInfo} (INFO-TWO.INFO_DEMIPAD|RetrieveNonFungible patron patron asset [2] [1]))
+            (predicted-r:object{OuronetInfoV4.ClientInfo} (INFO-TWO.INFO_DEMIPAD|RetrieveNonFungible patron patron asset [2] [1]))
             (ignis-before-r:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (mr (ref-DPAD::DEMIPAD|C_RetrieveNonFungible patron patron asset [2] [1]))
         )

@@ -5,7 +5,7 @@
 ;; retired the frozen-copy convention in favour of git history. The comment that claimed the
 ;; archive was 'frozen here' outlived the archive by two weeks — documentation that survives
 ;; what it describes is indistinguishable from correct, from the outside. See DEFECT-LEDGER §8.6.
-(interface TalosStageOne_ClientThreeV5
+(interface TalosStageOne_ClientThreeV6
     @doc "Exposes Ouronet Stage One Third Batch of Client Functions \
         \ Modules: SWP are included in the Second Batch\
         \ V2: Added Smart Swap entry points - SWP|CC_SmartSwapWithSlippage and SWP|CC_SmartSwapNoSlippage \
@@ -115,7 +115,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientThreeV5)
+    (implements TalosStageOne_ClientThreeV6)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -344,7 +344,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-B|SWP:module{BrandingUsagePrimaryV3} SWP)
+                    (ref-B|SWP:module{BrandingUsagePrimaryV4} SWP)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-B|SWP::C_UpdatePendingBranding patron executor entity-id logo description website social)
@@ -357,7 +357,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-B|SWP:module{BrandingUsagePrimaryV3} SWP)
+                    (ref-B|SWP:module{BrandingUsagePrimaryV4} SWP)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (ref-B|SWP::C_UpgradeBranding patron executor entity-id months)
@@ -374,7 +374,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-B|SWPLC:module{BrandingUsageSecondaryV3} SWPLC)
+                    (ref-B|SWPLC:module{BrandingUsageSecondaryV4} SWPLC)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-B|SWPLC::C_UpdatePendingBrandingLPs patron executor swpair entity-pos logo description website social)
@@ -387,7 +387,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-B|SWPLC:module{BrandingUsageSecondaryV3} SWPLC)
+                    (ref-B|SWPLC:module{BrandingUsageSecondaryV4} SWPLC)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (ref-B|SWPLC::C_UpgradeBrandingLPs patron executor swpair entity-pos months)
@@ -416,7 +416,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     ;;
@@ -447,7 +447,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     ;;
@@ -579,7 +579,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-SWPLC::C_ToggleAddLiquidity patron executor swpair toggle)
@@ -690,7 +690,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                 )
@@ -721,7 +721,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
@@ -754,7 +754,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
@@ -785,7 +785,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
@@ -815,7 +815,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
@@ -845,7 +845,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
@@ -869,7 +869,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
@@ -890,9 +890,9 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
-                    (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                    (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPU:module{SwapperUsageV4} SWPU)
                     ;;

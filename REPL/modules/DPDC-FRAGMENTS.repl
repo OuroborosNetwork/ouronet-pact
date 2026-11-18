@@ -50,9 +50,9 @@
 (let
     (
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-DPDC-F:module{DpdcFragmentsV3} DPDC-F)
+        (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
         (ref-UDC:module{DpdcUdcV2} DPDC-UDC)
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (frg:string "TFRG-98c486052a51")
     )
     (map print
@@ -104,7 +104,7 @@
 (let
     (
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-DPDC-F:module{DpdcFragmentsV3} DPDC-F)
+        (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
         (frg:string "TFRG-98c486052a51")
     )
     (let
@@ -154,7 +154,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (fr:string "TFRG-98c486052a51")
         (patron:string KST.ANHD)
@@ -163,7 +163,7 @@
     )
     (let
         (
-            (predicted:object{OuronetInfoV3.ClientInfo} (INFO-TWO.INFO_DPSF|MakeFragments patron patron fr 1 100))
+            (predicted:object{OuronetInfoV4.ClientInfo} (INFO-TWO.INFO_DPSF|MakeFragments patron patron fr 1 100))
             (ignis-before:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (m (ref-TS02-C1::DPSF|C_MakeFragments patron patron fr 1 100))
         )
@@ -195,7 +195,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (fr:string "TFRG-98c486052a51")
         (patron:string KST.ANHD)
@@ -208,7 +208,7 @@
     (ref-TS02-C1::DPSF|C_MakeFragments patron patron fr 1 100)
     (let
         (
-            (predicted:object{OuronetInfoV3.ClientInfo} (INFO-TWO.INFO_DPSF|MergeFragments patron patron fr -1 100000))
+            (predicted:object{OuronetInfoV4.ClientInfo} (INFO-TWO.INFO_DPSF|MergeFragments patron patron fr -1 100000))
             (ignis-before:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (m (ref-TS02-C1::DPSF|C_MergeFragments patron patron fr -1 100000))
         )
@@ -241,7 +241,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (fr:string "TFRG-98c486052a51")
         (patron:string KST.ANHD)
@@ -250,7 +250,7 @@
     )
     (let
         (
-            (predicted:object{OuronetInfoV3.ClientInfo} (INFO-TWO.INFO_DPSF|RepurposeFragments patron fr emma lumy [-1] [100000]))
+            (predicted:object{OuronetInfoV4.ClientInfo} (INFO-TWO.INFO_DPSF|RepurposeFragments patron fr emma lumy [-1] [100000]))
             (ignis-before:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             ;;patron IS the collection owner here (the tx is signed by ANHD), so patron and
             ;;executor read the same -- but they are answering different questions: who pays,
@@ -286,7 +286,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (fr:string "TFRG-98c486052a51")
         (patron:string KST.ANHD)
@@ -295,7 +295,7 @@
     )
     (let
         (
-            (predicted:object{OuronetInfoV3.ClientInfo} (INFO-TWO.INFO_DPSF|TransferNonce patron fr patron lumy 1 100 false))
+            (predicted:object{OuronetInfoV4.ClientInfo} (INFO-TWO.INFO_DPSF|TransferNonce patron fr patron lumy 1 100 false))
             (ignis-before:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
             (m (ref-TS02-C1::DPSF|C_TransferNonce patron patron lumy fr 1 100 false))
         )

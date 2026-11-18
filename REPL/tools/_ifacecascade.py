@@ -103,13 +103,54 @@ def find_drifted(seed):
     return drifted
 
 
+def live_interface_names():
+    """Interface names this repo has CONFIRMED on chain, from `_liveinterfaces.py --probe`.
+
+    Empty when the artefact is absent -- in which case every drifted interface is bumped, which
+    is the old behaviour and the safe direction: an unnecessary bump wastes a version number, a
+    missing one aborts a transaction on chain.
+    """
+    path = os.path.join(ROOT, "Deploy", "LIVE-INTERFACES.json")
+    if not os.path.exists(path):
+        return None
+    import json
+    with open(path, encoding="utf8") as fh:
+        blob = json.load(fh)
+    ifs = blob.get("interfaces", {})
+    if isinstance(ifs, dict):
+        return {k for k, v in ifs.items() if (v.get("live") if isinstance(v, dict) else v)}
+    return set(ifs)
+
+
 def plan():
     drifted = find_drifted(SEED_38)
     # EquityV3 is seeded (no rename needed) -- never appears in `drifted` since it's excluded
     # from the walk target set by construction (`name in known` check above).
+    #
+    # AN INTERFACE THAT IS NOT YET ON CHAIN IS EDITED, NOT BUMPED -- added 2026-11-18.
+    #
+    # This tool bumps anything whose body drifted. That is right for a LIVE interface, which
+    # Pact refuses to upgrade. It is wrong for one created earlier in the same session and never
+    # deployed: there is nothing on chain to collide with, so the body can simply change, and
+    # bumping it instead SKIPS A VERSION NUMBER THAT NEVER EXISTED.
+    # `INTERFACE_VERSIONING.md` reserves that for "exceptional off-chain policy, not routine
+    # bumps" -- a repo shipping V5 where V4 was never deployed is a repo nobody can read a
+    # history out of.
+    #
+    # FOUND BY THE BLESSED <B|> CASCADE: DemiourgosPactTrueFungibleV3 -> V4 had just been made
+    # by `_ifacebump.py`, and this tool's next pass proposed V4 -> V5 for it, plus VestingV4 and
+    # TalosStageOne_ClientTwoV4, purely because they name each other. 3 of 36 entries.
+    #
+    # THE DEFAULT IS STILL TO BUMP. With no live artefact this filter does nothing, because the
+    # two errors are not symmetrical: a surplus bump costs a version number, a missing one
+    # aborts the transaction and deploys nothing (the V26 outage).
+    live = live_interface_names()
     renames = {}
     for name, (f, text, block) in drifted.items():
+        if live is not None and name not in live:
+            continue
         renames[name] = ib.bumped_name(name)
+    drifted = {k: v for k, v in drifted.items() if k in renames}
     return drifted, renames
 
 

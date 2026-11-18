@@ -158,7 +158,7 @@
 
     (defun URC_ShortAccounts:[string] (accounts:[string])
         @doc "Abbreviated account strings for display, via the INFO-ZERO shortener."
-        (let ((ref-INFO:module{OuronetInfoV3} IGNIS))
+        (let ((ref-INFO:module{OuronetInfoV4} IGNIS))
             (map (lambda (a:string) (ref-INFO::OI|UC_ShortAccount a)) accounts)
         )
     )
@@ -253,7 +253,7 @@
             \ on top of everything the public dashboard shows. Supplies are floored to each \
             \ token's own precision here, which the public panel does not do."
         (let*
-            ( (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+            ( (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (ref-SWP:module{SwapperV5} SWP)
               (core:object (URC_PoolCore swpair))
               (raw:[decimal] (at "pool-token-supplies" core))
@@ -303,8 +303,8 @@
             \ resident IGNIS -- everything the add-liquidity form needs to bound its inputs."
         (let*
             ( (ref-DALOS:module{OuronetDalosV3} DALOS)
-              (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-              (ref-TFT:module{TrueFungibleTransferV3} TFT)
+              (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+              (ref-TFT:module{TrueFungibleTransferV4} TFT)
               (ref-SWP:module{SwapperV5} SWP)
               (tokens:[string] (ref-SWP::UR_PoolTokens swpair)) )
             {"panel-ok" : true
@@ -321,7 +321,7 @@
         @doc "The management panel: ownership, toggles, and the frozen/sleeping links of the LP \
             \ token and every pool token."
         (let*
-            ( (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+            ( (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (ref-SWP:module{SwapperV5} SWP)
               (ref-SWPI:module{SwapperIssueV5} SWPI)
               (lp-id:string (ref-SWP::UR_TokenLP swpair))
@@ -425,7 +425,7 @@
             ( (ref-U|SWP:module{UtilitySwpV3} U|SWP)
               (ref-SWP:module{SwapperV5} SWP)
               (ref-SWPI:module{SwapperIssueV5} SWPI)
-              (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+              (ref-SWPL:module{SwapperLiquidityV4} SWPL)
               (dsid:object{UtilitySwpV3.DirectSwapInputData}
                 (ref-U|SWP::UDC_DirectSwapInputData input-ids input-amounts output-id)) )
             (at "o-id-netto"
@@ -456,7 +456,7 @@
             ( (ref-U|SWP:module{UtilitySwpV3} U|SWP)
               (ref-SWP:module{SwapperV5} SWP)
               (ref-SWPI:module{SwapperIssueV5} SWPI)
-              (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+              (ref-SWPL:module{SwapperLiquidityV4} SWPL)
               (rsid:object{UtilitySwpV3.ReverseSwapInputData}
                 (ref-U|SWP::UDC_ReverseSwapInputData output-id output-amount input-id)) )
             (at "i-id-brutto"
@@ -482,7 +482,7 @@
             \ ADVISORY, NOT A GUARANTEE. It bounds the FIELD, not the trade: the pool's own \
             \ refusal is the real limit, and this number does not consult it. A UI that treats \
             \ it as a promise will let a user submit a swap that the contract still declines."
-        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+        (let ((ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
               (ref-SWP:module{SwapperV5} SWP))
             (floor (* (/ promille 1000.0) (ref-SWP::UR_PoolTokenSupply swpair output-id))
                    (ref-DPTF::UR_Decimals output-id))

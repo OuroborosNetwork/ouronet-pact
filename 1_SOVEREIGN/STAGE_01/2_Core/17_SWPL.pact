@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface SwapperLiquidityV3
+(interface SwapperLiquidityV4
     @doc "Exposes Liquidity Functions;"
 
     ;;<=========================================================================>
@@ -210,7 +210,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements SwapperLiquidityV3)
+    (implements SwapperLiquidityV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -635,27 +635,27 @@
             (ref-U|SWP::UDC_SwapFeez lp-fee special-fee boost-fee)
         )
     )
-    (defun UDC_OutputLP:object{SwapperLiquidityV3.OutputLP} (a:decimal b:decimal)
+    (defun UDC_OutputLP:object{SwapperLiquidityV4.OutputLP} (a:decimal b:decimal)
         {"primary"                  : a
         ,"secondary"                : b}
     )
-    (defun UDC_LiquiditySplit:object{SwapperLiquidityV3.LiquiditySplit} (a:[decimal] b:[decimal])
+    (defun UDC_LiquiditySplit:object{SwapperLiquidityV4.LiquiditySplit} (a:[decimal] b:[decimal])
         {"balanced"                 : a
         ,"asymmetric"               : b}
     )
-    (defun UDC_LiquiditySplitType:object{SwapperLiquidityV3.LiquiditySplitType} (a:bool b:bool)
+    (defun UDC_LiquiditySplitType:object{SwapperLiquidityV4.LiquiditySplitType} (a:bool b:bool)
         {"iz-balanced"              : a
         ,"iz-asymmetric"            : b}
     )
-    (defun UDC_LiquidityData:object{SwapperLiquidityV3.LiquidityData}
-        (a:object{SwapperLiquidityV3.LiquiditySplit} b:object{SwapperLiquidityV3.LiquiditySplitType} c:decimal d:decimal e:decimal)
+    (defun UDC_LiquidityData:object{SwapperLiquidityV4.LiquidityData}
+        (a:object{SwapperLiquidityV4.LiquiditySplit} b:object{SwapperLiquidityV4.LiquiditySplitType} c:decimal d:decimal e:decimal)
         {"sorted-lq"                : a
         ,"sorted-lq-type"           : b
         ,"balanced"                 : c
         ,"asymmetric"               : d
         ,"asymmetric-fee"           : e}
     )
-    (defun UDC_LiquidityComputationData:object{SwapperLiquidityV3.LiquidityComputationData}
+    (defun UDC_LiquidityComputationData:object{SwapperLiquidityV4.LiquidityComputationData}
         (a:integer b:string c:integer d:decimal e:decimal f:[decimal])
         {"li"                       : a
         ,"pool-type"                : b
@@ -664,7 +664,7 @@
         ,"lp-supply"                : e
         ,"pool-token-supplies"      : f}
     )
-    (defun UDC_AsymmetricTax:object{SwapperLiquidityV3.AsymmetricTax}
+    (defun UDC_AsymmetricTax:object{SwapperLiquidityV4.AsymmetricTax}
         (a:decimal b:decimal c:decimal d:decimal e:decimal f:decimal)
         {"tad"                      : a
         ,"tad-diff"                 : b
@@ -673,14 +673,14 @@
         ,"boost"                    : e
         ,"fuel-to-lp"               : f}
     )
-    (defun UDC_CompleteLiquidityAdditionData:object{SwapperLiquidityV3.CompleteLiquidityAdditionData}
+    (defun UDC_CompleteLiquidityAdditionData:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
         (
             a:[decimal] b:[decimal] c:[decimal] d:[decimal]
             e:decimal f:decimal
             g:decimal
             h:decimal i:decimal j:decimal k:decimal l:decimal
             m:string n:string o:string p:string q:string
-            r:object{SwapperLiquidityV3.CladOperation}
+            r:object{SwapperLiquidityV4.CladOperation}
         )
         {"total-input-liquidity"    : a
         ,"balanced-liquidity"       : b
@@ -706,7 +706,7 @@
         ;;
         ,"clad-op"                  : r}
     )
-    (defun UDC_CladOperation:object{SwapperLiquidityV3.CladOperation}
+    (defun UDC_CladOperation:object{SwapperLiquidityV4.CladOperation}
         (a:object{IgnisCollectorV4.OutputCumulator} b:[string] c:[decimal] d:bool e:[string] f:[decimal] g:[decimal] h:[decimal])
         {"perfect-ignis-fee"        : a
         ;;
@@ -719,7 +719,7 @@
         ,"ppb"                      : g
         ,"ppa"                      : h}
     )
-    (defun UDC_PoolState:object{SwapperLiquidityV3.PoolState}
+    (defun UDC_PoolState:object{SwapperLiquidityV4.PoolState}
         (a:decimal b:object{UtilitySwpV3.SwapFeez} c:[decimal] d:[decimal] e:decimal f:[string] g:[decimal])
         {"A"    : a
         ,"F"    : b
@@ -731,8 +731,8 @@
         ,"FTP"  : g}
     )
     ;;{5.2}  Compute [UC]
-    (defun UC_DetermineLiquidity:object{SwapperLiquidityV3.LiquiditySplitType}
-        (input-lqs:object{SwapperLiquidityV3.LiquiditySplit})
+    (defun UC_DetermineLiquidity:object{SwapperLiquidityV4.LiquiditySplitType}
+        (input-lqs:object{SwapperLiquidityV4.LiquiditySplit})
         (UDC_LiquiditySplitType
             (!= (at "balanced" input-lqs) (make-list (length (at "balanced" input-lqs)) 0.0))
             (!= (at "asymmetric" input-lqs) (make-list (length (at "asymmetric" input-lqs)) 0.0))
@@ -837,9 +837,9 @@
             (floor (fold (*) 1.0 [100.0 a-price amount]) ignis-prec)
         )
     )
-    (defun URC_STOA-PID|CLAD:object{SwapperLiquidityV3.CompleteLiquidityAdditionData}
+    (defun URC_STOA-PID|CLAD:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
         (
-            account:string swpair:string ld:object{SwapperLiquidityV3.LiquidityData} 
+            account:string swpair:string ld:object{SwapperLiquidityV4.LiquidityData} 
             asymmetric-collection:bool gaseous-collection:bool stoa-pid:decimal
         )
         (let
@@ -847,8 +847,8 @@
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 ;;
@@ -931,7 +931,7 @@
                                 (ignis-prec:integer (ref-DPTF::UR_Decimals ignis-id))
                                 (sstoa-id:string (ref-DALOS::UR_SilverStoaID))
                                 ;;Compute Asymetric Tax
-                                (asymmetric-tax:object{SwapperLiquidityV3.AsymmetricTax} (URC_AsymmetricTax account swpair ld))
+                                (asymmetric-tax:object{SwapperLiquidityV4.AsymmetricTax} (URC_AsymmetricTax account swpair ld))
                                 ;;
                                 (a-id:string (at 0 pt-ids))
                                 (a-prec:integer (ref-DPTF::UR_Decimals a-id))
@@ -1200,7 +1200,7 @@
     (defun URC_TokenPrecision (id:string)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (ref-DPTF::UR_Decimals id)
         )
@@ -1214,7 +1214,7 @@
         )
     )
     ;;
-    (defun URC_LD:object{SwapperLiquidityV3.LiquidityData} (swpair:string input-amounts:[decimal])
+    (defun URC_LD:object{SwapperLiquidityV4.LiquidityData} (swpair:string input-amounts:[decimal])
         @doc "Computes the LP amounts, valid for all 3 pool types, outputing a TripleLP object containing: \
         \ 1st Value: A Liquidity Split Object, containing the Liquidity Split \
         \ 2nd Value: The Type of Liquidity existing in the input \
@@ -1224,11 +1224,11 @@
         (let
             (
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
-                (sorted-lq:object{SwapperLiquidityV3.LiquiditySplit} (URC_SortLiquidity swpair input-amounts))
-                (sorted-lq-type:object{SwapperLiquidityV3.LiquiditySplitType} (UC_DetermineLiquidity sorted-lq))
+                (sorted-lq:object{SwapperLiquidityV4.LiquiditySplit} (URC_SortLiquidity swpair input-amounts))
+                (sorted-lq-type:object{SwapperLiquidityV4.LiquiditySplitType} (UC_DetermineLiquidity sorted-lq))
                 (balanced-lq:[decimal] (at "balanced" sorted-lq))
                 (asymmetric-lq:[decimal] (at "asymmetric" sorted-lq))
                 (iz-balanced:bool (at "iz-balanced" sorted-lq-type))
@@ -1247,7 +1247,7 @@
                         (ref-SWP::UR_PoolTokenSupplies swpair)
                     )
                 )
-                (lcd:object{SwapperLiquidityV3.LiquidityComputationData}
+                (lcd:object{SwapperLiquidityV4.LiquidityComputationData}
                     (UDC_LiquidityComputationData
                         (length input-amounts)
                         (ref-U|SWP::UC_PoolType swpair)
@@ -1288,7 +1288,7 @@
             )
         )
     )
-    (defun URCx_BalancedLP:decimal (lcd:object{SwapperLiquidityV3.LiquidityComputationData} balanced-lq:[decimal])
+    (defun URCx_BalancedLP:decimal (lcd:object{SwapperLiquidityV4.LiquidityComputationData} balanced-lq:[decimal])
         (let
             (
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
@@ -1301,12 +1301,12 @@
             )
         )
     )
-    (defun URCx_AsymmetricLP:[decimal] (swpair:string asymmetric-lq:[decimal] lcd:object{SwapperLiquidityV3.LiquidityComputationData})
+    (defun URCx_AsymmetricLP:[decimal] (swpair:string asymmetric-lq:[decimal] lcd:object{SwapperLiquidityV4.LiquidityComputationData})
         @doc "Computes the Full LP (at 0) and Reduced LP (at 1) from Liquidity Fee for asymmetric-liquidity"
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-U|VST:module{UtilityVstV2} U|VST)
+                (ref-U|VST:module{UtilityVstV3} U|VST)
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
@@ -1453,13 +1453,13 @@
             (fold (+) 0.0 input-values)
         )
     )
-    (defun URC_AsymmetricTax:object{SwapperLiquidityV3.AsymmetricTax}
-        (account:string swpair:string ld:object{SwapperLiquidityV3.LiquidityData})
+    (defun URC_AsymmetricTax:object{SwapperLiquidityV4.AsymmetricTax}
+        (account:string swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 ;;
@@ -1638,7 +1638,7 @@
             )
         )
     )
-    (defun URC_SortLiquidity:object{SwapperLiquidityV3.LiquiditySplit} (swpair:string input-amounts:[decimal])
+    (defun URC_SortLiquidity:object{SwapperLiquidityV4.LiquiditySplit} (swpair:string input-amounts:[decimal])
         @doc "Sorts Liquidity into a balanced part and an asymmetric part"
         (let
             (
@@ -1780,7 +1780,7 @@
         (let
             (
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 (input-position:integer (ref-SWP::URv_PoolTokenPosition swpair input-id))
@@ -1849,7 +1849,7 @@
     )
     ;;{5.4}  Validate [UEV/CAP]
     (defun UEV_Liquidity:[decimal]
-        (swpair:string ld:object{SwapperLiquidityV3.LiquidityData})
+        (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
             @doc "Validates the asymmetric Liquidity amount, if it exists within the LD Object. \
             \ Validation means that it doesent produce a Share Deviation \
             \ greater than 40% of the Maximum Pool Deviation \
@@ -1899,7 +1899,7 @@
     (defun UEV_BalancedLiquidity (swpair:string input-id:string input-amount:decimal)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 (pool-tokens:[string] (ref-SWP::UR_PoolTokens swpair))
                 (iz-on-pool:bool (contains input-id pool-tokens))
@@ -1916,7 +1916,7 @@
     (defun XE_STOA-PID|AddLiquidity
         (patron:string 
             account:string swpair:string asymmetric-collection:bool gaseous-collection:bool stoa-pid:decimal
-            ld:object{SwapperLiquidityV3.LiquidityData} clad:object{SwapperLiquidityV3.CompleteLiquidityAdditionData}
+            ld:object{SwapperLiquidityV4.LiquidityData} clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
         )
         @doc "#59L note: every branch below calls XE_UpdateSupplies (reserve bump) BEFORE \
             \ XI_AddLiqSendAndMint (the actual token transfer-in + LP mint). That ordering \
@@ -1970,9 +1970,9 @@
                             (
                                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
                                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                                (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                                (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                                (ref-ORBR:module{OuroborosV4} OUROBOROS)
                                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                                 ;;
                                 (ignis-id:string (ref-DALOS::UR_IgnisID))
@@ -2054,13 +2054,13 @@
     (defun XI_AddLiqSendAndMint 
         (patron:string 
             account:string lp-id:string lp-amount:decimal 
-            clad:object{SwapperLiquidityV3.CompleteLiquidityAdditionData}
+            clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
         )
         (require-capability (SECURE))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
             )
             (ref-TFT::C_MultiTransfer
                 patron

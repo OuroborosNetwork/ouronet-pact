@@ -1,5 +1,5 @@
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface SaleCustodiansV3
+(interface SaleCustodiansV4
 
 
 
@@ -59,7 +59,7 @@
     ;;  [URCi] / [INFO]  (pure-citizen cost preview: Sigma of the sovereign Talos ops' IGNIS)
     ;;
     (defun URCi_Acquire:decimal (buyer:string nonce:integer amount:integer iz-native:bool))
-    (defun INFO_Acquire:object{OuronetInfoV3.ClientInfo} (patron:string buyer:string nonce:integer amount:integer iz-native:bool))
+    (defun INFO_Acquire:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string nonce:integer amount:integer iz-native:bool))
     ;;{5.4}  Validate [UEV/CAP]
     (defun CAP_Acquire (buyer:string nonce:integer amount:integer iz-native:bool))
     ;;
@@ -83,7 +83,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements SaleCustodiansV3)
+    (implements SaleCustodiansV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -358,7 +358,7 @@
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 ;;
                 (q-pid:decimal (UR_QuitessencePrice))
@@ -377,7 +377,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 ;;
                 (q-costs:object{DemiourgosLaunchpadV3.Costs} (URC_QuintessenceCosts))
@@ -396,7 +396,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 ;;
                 (nonce-costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceCosts nonce))
@@ -415,7 +415,7 @@
             \ IGNIS (each self-collects): DEMIPAD deposit + DPDC-T SFT nonce transfer."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
                 (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
@@ -439,14 +439,14 @@
                    (ref-DPDC-T::URC_SummedIgnisRoyalty DEMIPAD|SC_NAME asset true [nonce] [amount])))
         )
     )
-    (defun INFO_Acquire:object{OuronetInfoV3.ClientInfo} (patron:string buyer:string nonce:integer amount:integer iz-native:bool)
+    (defun INFO_Acquire:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string nonce:integer amount:integer iz-native:bool)
         @doc "Cost preview for the CUSTODIANS|C_Acquire pure-citizen buy (sole gas-funded path = the \
             \ TS02-CPAD Talos wrapper). IGNIS = URCi_Acquire (Sigma of the two Talos ops). Launchpad ops \
             \ carry NO protocol STOA fee; the ACQUISITION cost (dollar pid + STOA wstoa) is declared as \
             \ the good bought (protocol stoa = none)."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (asset:string (UR_AssetID))
                 (costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceAmountCosts nonce amount))
                 (pid:decimal (at "pid" costs))
@@ -551,9 +551,9 @@
         (with-capability (CUSTODIANS|ACQUIRE nonce amount)
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
-                    (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)
+                    (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
                     ;;
                     (asset:string (UR_AssetID))
                     (costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceAmountCosts nonce amount))

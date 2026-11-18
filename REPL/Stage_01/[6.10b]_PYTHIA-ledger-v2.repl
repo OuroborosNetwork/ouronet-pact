@@ -23,7 +23,7 @@
 (print "--- [TX009 - A_Flush batch day 82 incomplete · 01 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C4:module{TalosStageOne_ClientFourV9} TS01-C4)
+        (ref-TS01-C4:module{TalosStageOne_ClientFourV10} TS01-C4)
         (ref-LEDGER:module{PythiaLedgerV4} PYTHIA)
         (cal-day:integer 82)
         (flushed-at:time TV.TIME00)
@@ -73,7 +73,7 @@
 (print "--- [TX010 - A_Flush same day 82 accumulate incomplete · 01 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C4:module{TalosStageOne_ClientFourV9} TS01-C4)
+        (ref-TS01-C4:module{TalosStageOne_ClientFourV10} TS01-C4)
         (ref-LEDGER:module{PythiaLedgerV4} PYTHIA)
         (entries:[object{PythiaLedgerV4.PYTHIA|S|PythFlushEntry}]
             [
@@ -107,7 +107,7 @@
 (print "--- [TX011 - A_Flush seal 82 + open day 83 batch · 01 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C4:module{TalosStageOne_ClientFourV9} TS01-C4)
+        (ref-TS01-C4:module{TalosStageOne_ClientFourV10} TS01-C4)
         (ref-LEDGER:module{PythiaLedgerV4} PYTHIA)
         (entries:[object{PythiaLedgerV4.PYTHIA|S|PythFlushEntry}]
             [
@@ -144,7 +144,7 @@
 (print "--- [TX012 - A_Flush reject sealed day 82 · 01 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C4:module{TalosStageOne_ClientFourV9} TS01-C4)
+        (ref-TS01-C4:module{TalosStageOne_ClientFourV10} TS01-C4)
         (bad:[object{PythiaLedgerV4.PYTHIA|S|PythFlushEntry}]
             [{ "day": 82, "iz-complete": false, "petitions": 1, "pondus": 1.0
              , "transactions": 1, "gas-reserved": 1, "failed-transactions": 0, "wasted-gas-reserved": 0 }])
@@ -175,7 +175,7 @@
 (print "--- [TX013 - A_Flush out-of-order day 50 then day 10 · 01 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C4:module{TalosStageOne_ClientFourV9} TS01-C4)
+        (ref-TS01-C4:module{TalosStageOne_ClientFourV10} TS01-C4)
         (ref-LEDGER:module{PythiaLedgerV4} PYTHIA)
         (e50:[object{PythiaLedgerV4.PYTHIA|S|PythFlushEntry}]
             [{ "day": 50, "iz-complete": true, "petitions": 5, "pondus": 1.0
@@ -210,7 +210,7 @@
 (print "--- [TX014 - A_Flush reject bad pondus · 01 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C4:module{TalosStageOne_ClientFourV9} TS01-C4)
+        (ref-TS01-C4:module{TalosStageOne_ClientFourV10} TS01-C4)
         (bad:[object{PythiaLedgerV4.PYTHIA|S|PythFlushEntry}]
             [{ "day": 84, "iz-complete": false, "petitions": 1, "pondus": 1.2345
              , "transactions": 1, "gas-reserved": 1, "failed-transactions": 0, "wasted-gas-reserved": 0 }])

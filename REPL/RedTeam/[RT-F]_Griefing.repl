@@ -89,7 +89,7 @@
 (print "--- [RT-F-001 - destroy a stranger's add-liquidity fee with one ordinary swap · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-CP:module{TalosStageOne_ClientPactsV5} TS01-CP)
+        (ref-TS01-CP:module{TalosStageOne_ClientPactsV6} TS01-CP)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
         (victim:string KST.ANHD)
@@ -150,7 +150,7 @@
 (print "--- [RT-F-001b - a stranger swaps, and the victim's paid-for operation dies · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C3:module{TalosStageOne_ClientThreeV5} TS01-C3)
+        (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-SWP:module{SwapperV5} SWP)
         (attacker:string KST.ANHD)
@@ -229,7 +229,7 @@
 (env-sigs [{ "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-TS01-CP:module{TalosStageOne_ClientPactsV5} TS01-CP)
+        (ref-TS01-CP:module{TalosStageOne_ClientPactsV6} TS01-CP)
         (stranger:string KST.EMMA)
         (pool-tokens:[object{SwapperV5.PoolTokens}]
             [

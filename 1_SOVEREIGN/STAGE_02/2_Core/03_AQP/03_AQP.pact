@@ -1,5 +1,5 @@
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface AcquisitionPoolsV3
+(interface AcquisitionPoolsV4
     @doc "Interface for AQP acquisition pools and staking. Declares tracker key builders and \
         \ readers for pool config, per-(pool,asset,owner,beneficiary) stake trackers \
         \ (DPTF/DPOF/DPSF/DPNF), and per-beneficiary rollups/anchor-sync state; URC_ \
@@ -317,7 +317,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements AcquisitionPoolsV3)
+    (implements AcquisitionPoolsV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -790,7 +790,7 @@
         ;;the same binding is made here from the reader that is.
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (enforce
                 (= executor (ref-SCR::UR_SCR|ScoreOwnerKonto score-id))
@@ -880,7 +880,7 @@
         )
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (enforce
                 (and
@@ -969,7 +969,7 @@
         @doc "Resolves AQP|SC_NAME from canonical AQP-ANK via interface ref."
         (let
             (
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
             )
             (ref-ANK::GOV|AQP|SC_NAME)
         )
@@ -1247,8 +1247,8 @@
             \ gate and becomes the test for whether the sweep is NEEDED."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 ;;
                 (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
             )
@@ -1426,7 +1426,7 @@
             \ than were applied at last sync — UI signal for C_SyncTrueFungibleAnchors."
         (let
             (
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 ;;
                 (total:decimal (UR_AQP|BenDptfTotalBalance beneficiary-id dptf-id))
                 (last-sync:integer (UR_AQP|BenDptfLastAnkSyncCount beneficiary-id dptf-id))
@@ -1482,7 +1482,7 @@
         @doc "True when beneficiary has active DPSF stake and ANK has more live anchors on dpsf-id than at last sync."
         (let
             (
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 ;;
                 (last-sync:integer (UR_AQP|BenDpsfLastAnkSyncCount beneficiary-id dpsf-id))
                 (live-count:integer (ref-ANK::UR_AA|AnchorsActive dpsf-id))
@@ -1537,7 +1537,7 @@
         @doc "True when beneficiary has active DPNF stake and ANK has more live anchors on dpnf-id than at last sync."
         (let
             (
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 ;;
                 (last-sync:integer (UR_AQP|BenDpnfLastAnkSyncCount beneficiary-id dpnf-id))
                 (live-count:integer (ref-ANK::UR_AA|AnchorsActive dpnf-id))
@@ -1683,10 +1683,10 @@
         (let
             (
                 (ref-SWP:module{SwapperV5} SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                 (ref-DPDC:module{DpdcV3} DPDC)
-                (ref-EQUITY:module{EquityV5} EQUITY)
+                (ref-EQUITY:module{EquityV6} EQUITY)
             )
             (if (= aqp-class 0)
                 (ref-SWP::UR_OwnerKonto (ref-SWP::UR_GetLpSwpair asset-id))
@@ -1743,7 +1743,7 @@
             \ for the reverse direction. DEFECT-LEDGER."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (c:integer (UR_AQP|PoolAqpClass pool-id))
                 (asset-id:string (UR_AQP|PoolAssetId pool-id))
                 (core-ok:bool
@@ -1872,7 +1872,7 @@
         @doc "True when no other employed pool score has boost-link pointing at score-id (triplet hub protection)."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 ;;
                 (active-ids:[string] (URC_PoolActiveScoreIds pool-id))
             )
@@ -2368,7 +2368,7 @@
             \ the callers branch on -- an absent twin contributes nothing rather than refusing."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (asset:string (UR_AQP|PoolAssetId pool-id))
             )
             {"native"   : asset
@@ -2421,7 +2421,7 @@
             \    go stale and the EXISTING deb-staleness sweep is what repairs them."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (fold (and) true
                 [
@@ -2461,7 +2461,7 @@
             \ inherited."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (and
                 (URC_AQP|ScoreBackfillSupported pool-id score-id)
@@ -2486,7 +2486,7 @@
             \ pool never populates, and the LP arithmetic is left BYTE-IDENTICAL here on purpose."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             ;;THREE FAMILIES NOW, AND THE ORDER OF THE TESTS IS NOT ARBITRARY: class 3 and class 4
             ;;are both single-leg collectable families and must be taken BEFORE the LP fall-through,
@@ -2523,7 +2523,7 @@
             \ union exists to reach: base non-zero, nothing staked, target zero."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (pairs:object (UC_AQP|BackfillNoncePairsForBeneficiary beneficiary-id nat-rows))
             )
             (if (= (length (at "nonces" pairs)) 0)
@@ -2557,7 +2557,7 @@
             \ staked, target zero, so the sweep drives the stale weight out rather than leaving it."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (pairs:object (UC_AQP|BackfillNoncePairsForBeneficiary beneficiary-id nat-rows))
             )
             (if (= (length (at "nonces" pairs)) 0)
@@ -2589,7 +2589,7 @@
             \ all call ONE function -- `URC_SCR|SleepingLegHeldWeight` -- so they cannot drift."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (legs:object (URC_AQP|PoolLiquidityLegs pool-id))
                 (slp-mine:[object] (UC_AQP|BackfillRowsForBeneficiary beneficiary-id slp-rows))
             )
@@ -2727,7 +2727,7 @@
             )
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 )
                 (ref-SCR::URH_SCR|ScoreHolderAccounts pool-id score-id)
             )
@@ -2749,7 +2749,7 @@
             []
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                     (leg-rows:object (URH_AQP|ScoreBackfillLegRows pool-id))
                 )
                 (filter
@@ -2805,7 +2805,7 @@
             \ employed by the same pool and carries the weight that makes this true."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (> (length
                    (filter
@@ -2826,7 +2826,7 @@
             \ transaction's writes."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (employed:[string] (URC_PoolActiveScoreIds pool-id))
             )
             (filter
@@ -2847,7 +2847,7 @@
             []
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 )
                 (ref-SCR::URH_SCR|ScoreHolderAccounts pool-id score-id)
             )
@@ -3119,9 +3119,9 @@
             \ ico-meta = the biggest-tier sync-count stamp (XB_SetBenDptfAnkSyncCount); ico-gas = URCi_SyncTrueFungibleAnchors."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 ;;
                 (n-live:integer (length (ref-ANK::UR_ANK|AnchorsForAsset dptf-id)))
             )
@@ -3144,9 +3144,9 @@
             \ the biggest-tier sync-count stamp (XB_SetBenCollectableAnkSyncCount); ico-gas = URCi_SyncCollectableAnchors."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 ;;
                 (n-live:integer (length (ref-ANK::UR_ANK|AnchorsForAsset collectable-id)))
             )
@@ -3187,7 +3187,7 @@
             \ carries, which no id comparison can detect."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 ;;
                 (aqpool:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
             )
@@ -3204,7 +3204,7 @@
         @doc "aqp-class 0..4 and asset-id existence / shape for that class (native id only at issue)."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                 (ref-DPDC:module{DpdcV3} DPDC)
@@ -3288,7 +3288,7 @@
             \ score exists with BAR aqpool-link; score-class matches pool; class-0 lp-denominator fits pool LP pair."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 (aqp-class:integer (UR_AQP|PoolAqpClass pool-id))
@@ -3344,7 +3344,7 @@
             \ and no employed peer has boost-link = score-id (revoke dependents before hub)."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (enforce (!= slot-index -1) "score-id is not assigned to pool")
             (enforce
@@ -3476,7 +3476,7 @@
             \ still have to be zero before the link goes -- just later, and reachably."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (enforce (!= slot-index -1) "score-id is not assigned to pool")
             (enforce
@@ -3507,7 +3507,7 @@
         @doc "Reject R| reserved; validate DPTF id exists via DPTF::UEV_id."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (enforce (not (URC_DptfStakeIsReservedLeg dptf-id)) "Reserved DPTF (R|) cannot be staked")
             (ref-DPTF::UEV_id dptf-id)
@@ -4153,7 +4153,7 @@
         (with-capability (AQP|XE>TRUE-FUNGIBLE-POOL-CUSTODY pool-id owner-id beneficiary-id dptf-id amount direction)
             (let
                 (
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     ;;
                     (vault:string AQP|SC_NAME)
                 )
@@ -4411,7 +4411,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     ;;
                     (row:object{AcquisitionSchemasV5.AQP|BenDptfTotal} (UR_AQP|BenDptfTotal beneficiary-id dptf-id))
                     (live-count:integer (ref-ANK::UR_AA|AnchorsActive dptf-id))
@@ -4433,7 +4433,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     ;;
                     (live-count:integer (ref-ANK::UR_AA|AnchorsActive collectable-id))
                 )
@@ -4496,7 +4496,7 @@
             (with-capability (AQP|C>ADD-SCORE executor pool-id score-id slot-index)
                 (let
                     (
-                        (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                        (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         ;;
                         (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
@@ -4552,7 +4552,7 @@
             (with-capability (AQP|C>REVOKE-SCORE executor pool-id score-id slot-index)
                 (let
                     (
-                        (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                        (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         ;;
                         (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
@@ -4632,7 +4632,7 @@
             (AQP|C>UPDATE-SCORE-MULTIPLIERS patron executor score-id mx-frozen mx-sleeping mx-hibernated)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 )
                 (ref-SCR::XE_SetScoreMultipliers score-id mx-frozen mx-sleeping mx-hibernated)
             )
@@ -4681,7 +4681,7 @@
         (with-capability (AQP|C>BACKFILL-SCORE-SLICE patron pool-id score-id beneficiaries)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                     ;;Scanned ONCE per transaction and threaded through every holder: the trackers
                     ;;cannot change inside this tx, so a per-holder rescan would be identical work.
                     (leg-rows:object (URH_AQP|ScoreBackfillLegRows pool-id))
@@ -4773,7 +4773,7 @@
         (with-capability (AQP|C>DRAIN-SCORE-SLICE patron pool-id score-id accounts)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 )
                 (map
                     (lambda (a:string) (ref-SCR::XE_DrainBase a pool-id score-id))
@@ -4800,7 +4800,7 @@
         (with-capability (AQP|C>FINALIZE-SCORE-REVOKE patron executor pool-id score-id)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 )
                 (ref-SCR::XE_RevokeAqpoolLink score-id pool-id)
             )
@@ -4834,7 +4834,7 @@
         (with-capability (AQP|C>SYNC-TF-ANCHORS patron executee dptf-id)
             (let
                 (
-                    (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     ;;
                     (total:decimal (UR_AQP|BenDptfTotalBalance executee dptf-id))
@@ -4888,7 +4888,7 @@
             (with-capability (AQP|C>SYNC-COLLECTABLE-ANCHORS patron executee collectable-id son)
                 (let
                     (
-                        (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                        (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         ;;
                         (nonces:[integer] (map (at "nonce") supplies))

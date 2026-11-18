@@ -331,8 +331,8 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-        (ref-TFT:module{TrueFungibleTransferV3} TFT)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-TFT:module{TrueFungibleTransferV4} TFT)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (mocka:string (ref-U|DALOS::UDC_Makeid "MOCKA"))

@@ -1,5 +1,5 @@
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface AcquisitionAnchorsV3
+(interface AcquisitionAnchorsV4
     @doc "Interface for the AQP anchor layer. Declares the public surface for \
         \ issuing/revoking anchors (per-user boost multipliers on DPTF/DPSF/DPNF holdings) \
         \ and heterogeneous BoostClasses that group up to 7 anchors for score boosting. \
@@ -185,7 +185,7 @@
     ;; REPL observability: REPL/Stage_02/[6.2.1]_AQP-ANK.repl tags each intra-tx group as TXnnn · mm · <slug> in ;;==== … ==== and (print "--- [TXnnn · mm · …] ---"); mm is 01.. within each begin-tx.
     ;;
     (implements OuronetPolicyV2)
-    (implements AcquisitionAnchorsV3)
+    (implements AcquisitionAnchorsV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -441,7 +441,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             ;;1]<total-dptf-amount> must be non-negative (0.0 allowed — vacate/unstake refresh)
             ;;
@@ -516,7 +516,7 @@
         (let
             (
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             ;;LIQUIDITY-POOL TOKENS ARE ANCHORABLE AS OF 2026-10-03. The enforce that used to
             ;;stand here blocked them, in two clauses that together implemented lines 4] and 5]
@@ -1646,7 +1646,7 @@
             \ tooling was built to prevent."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (first-two:string (take 2 dptf-id))
             )
             (cond
@@ -1681,7 +1681,7 @@
             \ account. Anchoring now draws the same distinction every other LP operation does."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 ;;Specials first. An `F|`/`R|` id resolves through the back-link that

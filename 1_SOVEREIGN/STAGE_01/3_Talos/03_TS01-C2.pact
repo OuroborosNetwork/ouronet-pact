@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TalosStageOne_ClientTwoV3
+(interface TalosStageOne_ClientTwoV4
     @doc "Exposes Ouronet Stage One Second Batch of Client Functions \
         \ Modules: ATS, VST, LQD and ORBR are included in the Second Batch"
 
@@ -101,14 +101,12 @@
     ;;
     ;;
     (defun VST|C_CreateFrozenLink:[string] (patron:string executor:string dptf:string))
-    (defun VST|C_CreateBlessedLink:[string] (patron:string executor:string dptf:string))
     (defun VST|C_CreateReservationLink:[string] (patron:string executor:string dptf:string))
     (defun VST|C_CreateVestingLink:[string] (patron:string executor:string dptf:string))
     (defun VST|C_CreateSleepingLink:[string] (patron:string executor:string dptf:string))
     (defun VST|C_CreateHibernatingLink:[string] (patron:string executor:string dptf:string))
         ;;Frozen
     (defun VST|C_Freeze (patron:string executor:string freeze-output:string dptf:string amount:decimal))
-    (defun VST|C_Bless (patron:string executor:string bless-output:string dptf:string amount:decimal))
     (defun VST|C_RepurposeFrozen (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string))
     (defun VST|C_ToggleTransferRoleFrozenDPTF (patron:string executor:string s-dptf:string target:string toggle:bool))
         ;;Reservation
@@ -149,6 +147,14 @@
     (defun ORBR|C_SublimateV2 (executor:string executee:string ouro-amount:decimal))
     (defun ORBR|C_WithdrawFees (patron:string executor:string executee:string id:string))
 
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun VST|C_Bless (patron:string executor:string bless-output:string dptf:string amount:decimal))
+    (defun VST|C_CreateBlessedLink:[string] (patron:string executor:string dptf:string))
 )
 ;;
 (module TS01-C2 GOV
@@ -158,7 +164,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientTwoV3)
+    (implements TalosStageOne_ClientTwoV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -395,7 +401,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-B|ATS:module{BrandingUsagePrimaryV3} ATS)
+                    (ref-B|ATS:module{BrandingUsagePrimaryV4} ATS)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-B|ATS::C_UpdatePendingBranding patron executor entity-id logo description website social)
@@ -408,7 +414,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-B|ATS:module{BrandingUsagePrimaryV3} ATS)
+                    (ref-B|ATS:module{BrandingUsagePrimaryV4} ATS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (ref-B|ATS::C_UpgradeBranding patron executor entity-id months)
@@ -450,7 +456,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -809,7 +815,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-ATSU::CC_RemoveSecondary patron executor ats reward-token)
@@ -824,8 +830,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (st:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -842,7 +848,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ATSU::C_KickStart patron executor ats rt-amounts rbt-request-amount)
                     )
@@ -859,7 +865,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (prev-index:decimal (ref-ATS::URC_Index ats))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -878,7 +884,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ATSU::C_Coil patron executor ats rt amount)
                     )
@@ -896,7 +902,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ATSU::C_Curl patron executor ats1 ats2 rt amount)
                     )
@@ -922,8 +928,8 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
+                    (ref-VST:module{VestingV4} VST)
                     ;;
                     (coil-data:object{AutostakeV4.CoilData} 
                         (ref-ATS::URC_RewardBearingTokenAmounts ats coil-token amount)
@@ -957,8 +963,8 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
+                    (ref-VST:module{VestingV4} VST)
                     ;;
                     (coil1-data:object{AutostakeV4.CoilData} 
                         (ref-ATS::URC_RewardBearingTokenAmounts ats1 curl-token amount)
@@ -990,7 +996,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_Constrict patron executor ats rt amount dayz)
                     )
@@ -1010,7 +1016,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_Brumate patron executor ats1 ats2 rt amount dayz)
                     )
@@ -1029,8 +1035,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (st:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1048,7 +1054,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-ATSU::C_ColdRecovery patron executor ats ra)
@@ -1066,7 +1072,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ATSU::C_Cull patron executor ats)
                     )
@@ -1089,7 +1095,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-ATSU::C_HotRecovery patron executor ats ra)
@@ -1106,7 +1112,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ats:string (ref-DPOF::UR_RewardBearingToken id))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1123,7 +1129,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ats:string (ref-DPOF::UR_RewardBearingToken id))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1140,7 +1146,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-ATSU::C_DirectRecovery patron executor ats ra)
@@ -1172,7 +1178,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateFrozenLink patron executor dptf)
@@ -1211,7 +1217,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateBlessedLink patron executor dptf)
@@ -1250,7 +1256,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateReservationLink patron executor dptf)
@@ -1289,7 +1295,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateVestingLink patron executor dptf)
@@ -1328,7 +1334,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateSleepingLink patron executor dptf)
@@ -1364,7 +1370,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateHibernatingLink patron executor dptf)
@@ -1389,8 +1395,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (sfa:string (ref-I|OURONET::OI|UC_ShortAccount freeze-output))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1406,8 +1412,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (sba:string (ref-I|OURONET::OI|UC_ShortAccount bless-output))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1423,8 +1429,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1441,7 +1447,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_ToggleTransferRoleFrozenDPTF patron executor s-dptf target toggle)
@@ -1457,8 +1463,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (sr:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1474,8 +1480,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1491,8 +1497,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1509,7 +1515,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_ToggleTransferRoleReservedDPTF patron executor s-dptf target toggle)
@@ -1525,8 +1531,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (sv:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (sta:string (ref-I|OURONET::OI|UC_ShortAccount target-account))
                 )
@@ -1543,8 +1549,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1560,8 +1566,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1579,8 +1585,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sta:string (ref-I|OURONET::OI|UC_ShortAccount target-account))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1596,8 +1602,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1615,8 +1621,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (sm:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1632,8 +1638,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1652,8 +1658,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1672,7 +1678,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_ToggleTransferRoleSleepingDPOF patron executor s-dpof target toggle)
@@ -1688,8 +1694,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sta:string (ref-I|OURONET::OI|UC_ShortAccount target-account))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1705,8 +1711,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_Awake patron executor dpof nonce)
@@ -1732,8 +1738,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (sm:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1749,8 +1755,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1769,8 +1775,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -1789,7 +1795,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_ToggleTransferRoleHibernatingDPOF patron executor s-dpof target toggle)
@@ -1805,7 +1811,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -1822,7 +1828,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
                     (sw:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -1846,7 +1852,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -1870,7 +1876,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
                     (sw:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -1890,7 +1896,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                    (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ORBR::C_Compress executor ignis-amount)
                     )
@@ -1908,7 +1914,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                    (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ORBR::C_Sublimate executor executee ouro-amount)
                     )
@@ -1926,7 +1932,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                    (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ORBR::C_SublimateV2 executor executee ouro-amount)
                     )
@@ -1944,8 +1950,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ORBR:module{OuroborosV3} OUROBOROS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-ORBR:module{OuroborosV4} OUROBOROS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (st:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron

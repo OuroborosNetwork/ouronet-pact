@@ -275,7 +275,7 @@
     (defun UC_ShortAccount:string (account:string)
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UC_ShortAccount account)
         )
@@ -293,7 +293,7 @@
             (let
                 (
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-SPARK:module{SparksV3} DEMIPAD-SPARK)
+                    (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
                 )
                 (ref-SPARK::C_BuySparks patron buyer sparks-amount iz-native max-cost)
                 (ref-TS01-A::XB_DynamicFuelSTOA)
@@ -304,7 +304,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-SPARK:module{SparksV3} DEMIPAD-SPARK)
+                    (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
                 )
                 (ref-SPARK::C_RedemAllSparks patron redemption-payer account-to-redeem)
             )
@@ -314,7 +314,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-SPARK:module{SparksV3} DEMIPAD-SPARK)
+                    (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
                 )
                 (ref-SPARK::C_RedemFewSparks patron redemption-payer account-to-redeem redemption-quantity)
             )
@@ -327,7 +327,7 @@
             (let
                 (
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-SNAKES:module{SaleSnakesV3} DEMIPAD-SNAKES)
+                    (ref-SNAKES:module{SaleSnakesV4} DEMIPAD-SNAKES)
                 )
                 (ref-SNAKES::C_Acquire patron buyer nonce amount iz-native max-cost)
                 (ref-TS01-A::XB_DynamicFuelSTOA)
@@ -340,7 +340,7 @@
             (let
                 (
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-CUSTODIANS:module{SaleCustodiansV3} DEMIPAD-CUSTODIANS)
+                    (ref-CUSTODIANS:module{SaleCustodiansV4} DEMIPAD-CUSTODIANS)
                 )
                 (ref-CUSTODIANS::C_Acquire patron buyer nonce amount iz-native max-cost)
                 (ref-TS01-A::XB_DynamicFuelSTOA)
@@ -353,7 +353,7 @@
             (let
                 (
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-KPAY:module{StoicPayV4} DEMIPAD-STOICPAY)
+                    (ref-KPAY:module{StoicPayV5} DEMIPAD-STOICPAY)
                     (acquisition-text:string (ref-KPAY::C_BuyStoicPay patron buyer kpay-amount iz-native max-cost))
                 )
                 (ref-TS01-A::XB_DynamicFuelSTOA)

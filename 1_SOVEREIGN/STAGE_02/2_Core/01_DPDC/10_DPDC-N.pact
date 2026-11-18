@@ -486,7 +486,7 @@
             (let
                 (
                     (ref-DPDC:module{DpdcV3} DPDC)
-                    (ref-DPDC-F:module{DpdcFragmentsV3} DPDC-F)
+                    (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
                 )
                 (ref-DPDC::UEV_Nonce id son nosc)
                 (if (not nos)

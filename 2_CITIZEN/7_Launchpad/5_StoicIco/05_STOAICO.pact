@@ -287,7 +287,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (v-usd-id:string (UR_Global10))
             )
             (ref-DALOS::UEV_EnforceAccountExists account)
@@ -300,7 +300,7 @@
         (compose-capability (STOAICO|ADMIN))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (v-usd-id:string (UR_Global10))
                 (user-score:decimal (UR_User1 account))
             )
@@ -571,9 +571,9 @@
             \ is non-zero, else a single wSTOA Transfer. Data-dependent, dirty-read-fed from the live vault."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (wSTOA-supply:decimal (URC_ClaimableRewards account))
                 (urSTOA-supply:decimal (dec (UR_User2 account)))
                 (wSTOA-id:string (UR_Global8))
@@ -597,13 +597,13 @@
                     (ref-TFT::URCi_Transfer wSTOA-id DEMIPAD|SC_NAME account wSTOA-supply)))
         )
     )
-    (defun INFO_Collect:object{OuronetInfoV3.ClientInfo} (patron:string account:string)
+    (defun INFO_Collect:object{OuronetInfoV4.ClientInfo} (patron:string account:string)
         @doc "Cost preview for the STOAICO|C_Collect pure-citizen reward collect (sole gas-funded path = \
             \ the TS02-CPAD Talos wrapper). IGNIS = URCi_Collect. No protocol STOA fee; the collect DELIVERS \
             \ wSTOA + urSTOA rewards to the account (a payout, not a cost)."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (wSTOA-supply:decimal (URC_ClaimableRewards account))
                 (urSTOA-supply:decimal (dec (UR_User2 account)))
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
@@ -631,8 +631,8 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                 (wSTOA-supply:decimal (URC_ClaimableRewards account))
                 (urSTOA-supply:decimal (dec (UR_User2 account)))
                 (wSTOA-id:string (UR_Global8))
@@ -939,7 +939,7 @@
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                     (dptf-ids:list 
                         (ref-TS01-C1::DPTF|C_Issue account account
                             ["WrappedUrStoa" "VirtualIcoDollars"]
@@ -1003,7 +1003,7 @@
         (with-capability (STOAICO|INJECT account)
             (let
                 (
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                     (wSTOA-ID:string (UR_Global8))
                     ;;
                     (vault-score:decimal (UR_Global1))
@@ -1058,8 +1058,8 @@
         (with-capability (STOAICO|ADD-CONTRIBUTION account v-usd-amount)
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                     (v-usd-id:string (UR_Global10))
                     (user-score:decimal (UR_User1 account))
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
@@ -1111,8 +1111,8 @@
         (with-capability (STOAICO|REMOVE-CONTRIBUTION account v-usd-amount)
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                     (v-usd-id:string (UR_Global10))
                     (user-score:decimal (UR_User1 account))
                     (remaining:decimal (- user-score v-usd-amount))
@@ -1151,7 +1151,7 @@
         (with-capability (STOAICO|FLUSH)
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (cur-round:integer (UR_Global11))
                 )
                 (map

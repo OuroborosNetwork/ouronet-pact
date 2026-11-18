@@ -1,5 +1,5 @@
 {
- "probed": "2026-11-11",
+ "probed": "2026-11-18",
  "node": "https://node2.stoachain.com",
  "note": "Written ONLY by _liveinterfaces.py --probe. Hand-editing reintroduces the assumption that aborted the V26 round at transaction 01.",
  "interfaces": {
@@ -52,20 +52,36 @@
    "repo_bytes": 2617
   },
   "AcquisitionRewardPerShareV8": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_bytes": 15166,
+   "repo_bytes": 15166
   },
   "AcquisitionSchemasV5": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_bytes": 62406,
+   "repo_bytes": 62406
   },
   "AcquisitionScoresV7": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_bytes": 18572,
+   "repo_bytes": 18572
   },
   "AcquisitionVacateV6": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_bytes": 7459,
+   "repo_bytes": 7459
   },
   "AgeOfZalmoxis": {
    "live": true,
@@ -194,10 +210,10 @@
   "DemiourgosPactTrueFungibleV3": {
    "live": true,
    "source": "1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact",
-   "identical": true,
-   "signatures_match": true,
+   "identical": false,
+   "signatures_match": false,
    "live_bytes": 13357,
-   "repo_bytes": 13357
+   "repo_bytes": 13538
   },
   "DiaStoaPidV2": {
    "live": true,
@@ -698,10 +714,10 @@
   "TalosStageOne_ClientTwoV3": {
    "live": true,
    "source": "1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact",
-   "identical": true,
-   "signatures_match": true,
+   "identical": false,
+   "signatures_match": false,
    "live_bytes": 10050,
-   "repo_bytes": 10050
+   "repo_bytes": 10242
   },
   "TalosStageTwo_ClientOneV5": {
    "live": true,
@@ -712,8 +728,12 @@
    "repo_bytes": 13019
   },
   "TalosStageTwo_ClientThreeV8": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_bytes": 23269,
+   "repo_bytes": 23269
   },
   "TalosStageTwo_ClientTwoV3": {
    "live": true,
@@ -782,18 +802,18 @@
   "UtilityVstV2": {
    "live": true,
    "source": "1_SOVEREIGN/STAGE_01/1_Utilities/11_U_VST.pact",
-   "identical": true,
-   "signatures_match": true,
+   "identical": false,
+   "signatures_match": false,
    "live_bytes": 2102,
-   "repo_bytes": 2102
+   "repo_bytes": 2174
   },
   "VestingV3": {
    "live": true,
    "source": "1_SOVEREIGN/STAGE_01/2_Core/11_VST.pact",
-   "identical": true,
-   "signatures_match": true,
+   "identical": false,
+   "signatures_match": false,
    "live_bytes": 9717,
-   "repo_bytes": 9717
+   "repo_bytes": 9974
   }
  }
 }

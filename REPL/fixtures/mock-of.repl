@@ -52,7 +52,7 @@
     )
 (print "--- [FIXTURE mock-of · 03 · issue] ---")
     (let
-        ((ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1))
+        ((ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1))
         (print (format "<(FIXTURE mock-of)> issued => {}"
             [(ref-TS01-C1::DPOF|C_Issue
                 patron patron ["MockOrto"] ["MOCKO"] [24]

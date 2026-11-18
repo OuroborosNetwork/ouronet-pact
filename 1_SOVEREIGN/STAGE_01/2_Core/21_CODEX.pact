@@ -5,7 +5,7 @@
 ;; Mnemosyne operator: ouronet-ns.codex-keyset (define before A_RegisterCodexIdentity).
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface CodexV4
+(interface CodexV5
     @doc "CodexV2 is the interface for the CODEX module — the on-chain Codex Identity \
         \ registry, Arweave upload audit log, and StoicTag name registry. It declares UC \
         \ validators (Apollo composite id, Arweave tx-id, StoicTag name/fee), UR field \
@@ -116,7 +116,7 @@
           codex-guard:guard
           registered-by:string ))
     ;;
-    ;;#24H fix: these four were already live/actively-called via TS01-C4's module{CodexV4}-typed
+    ;;#24H fix: these four were already live/actively-called via TS01-C4's module{CodexV5}-typed
     ;;ref, but missing from the interface itself. Added here, purely additive - the module already
     ;;implements all four with matching signatures.
     ;; [C]
@@ -148,7 +148,7 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     ;;
-    (implements CodexV4)
+    (implements CodexV5)
     (implements OuronetPolicyV2)
 
     ;;<=========================================================================>
@@ -898,12 +898,12 @@
         )
     )
     ;;
-    (defun INFO_CODEX|RegisterStoicTag:object{OuronetInfoV3.ClientInfo}
+    (defun INFO_CODEX|RegisterStoicTag:object{OuronetInfoV4.ClientInfo}
         (patron:string tag-name:string account-address:string)
         @doc "ClientInfo preview for TS01-C4 CODEX|C_RegisterStoicTag — STOA from patron; Elite discount on account-address."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 ;;single-source: the SAME reader the TS01-C4 exec path collects from
                 (stoa-fee:decimal (URCi_RegisterStoicTag tag-name))
                 (glyph-count:integer (length tag-name))
@@ -921,12 +921,12 @@
             )
         )
     )
-    (defun INFO_CODEX|RotateCodexGuard:object{OuronetInfoV3.ClientInfo}
+    (defun INFO_CODEX|RotateCodexGuard:object{OuronetInfoV4.ClientInfo}
         (patron:string codex-id:string)
         
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
                 [(format "Operation: Rotate the Codex Guard of Codex {}." [codex-id])]
@@ -938,14 +938,14 @@
             )
         )
     )
-    (defun INFO_CODEX|RecordArweaveUpload:object{OuronetInfoV3.ClientInfo}
+    (defun INFO_CODEX|RecordArweaveUpload:object{OuronetInfoV4.ClientInfo}
         (patron:string codex-id:string arweave-tx-id:string uploaded-bytes:integer)
         @doc "ClientInfo preview for TS01-C4 CODEX|C_RecordArweaveUpload — deter(usage) + \
             \ components via URCi_RecordArweaveUpload, so preview and execution cannot drift. \
             \ Records the Arweave transaction id and the uploaded byte count."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
                 [(format "Operation: Record Arweave upload {} ({} bytes) for Codex {}."
@@ -958,13 +958,13 @@
             )
         )
     )
-    (defun INFO_CODEX|ReleaseStoicTag:object{OuronetInfoV3.ClientInfo}
+    (defun INFO_CODEX|ReleaseStoicTag:object{OuronetInfoV4.ClientInfo}
         (patron:string tag-name:string)
         @doc "ClientInfo preview for TS01-C4 CODEX|C_ReleaseStoicTag (IGNIS = UC_StoicTagStoaFee per glyph)."
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 ;;single-source: the SAME reader the TS01-C4 exec path collects from
                 (tag-fee:decimal (URCi_ReleaseStoicTag tag-name))
                 (glyph-count:integer (length tag-name))

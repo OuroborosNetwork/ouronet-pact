@@ -56,7 +56,7 @@
 (print "--- [TX-SPK-KPAY-PRICE - the StoicPay price curve is total and strictly positive · 02 · let / invocation] ---")
 (let
     (
-        (ref-KPAY:module{StoicPayV4} DEMIPAD-STOICPAY)
+        (ref-KPAY:module{StoicPayV5} DEMIPAD-STOICPAY)
     )
     (let
         (
@@ -184,7 +184,7 @@
 (let
     (
         (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
-        (ref-SPARK:module{SparksV3} DEMIPAD-SPARK)
+        (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
         (spark-id:string "SPARK-98c486052a51")
         (amount:integer 20)
     )
@@ -221,7 +221,7 @@
                             "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" a4) ] } ])
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-CPAD:module{CitizenLaunchpadTalosV1} TS02-CPAD)
                 )
                 (let
@@ -285,8 +285,8 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-        (ref-SPARK:module{SparksV3} DEMIPAD-SPARK)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
         (spark-id:string "SPARK-98c486052a51")
         (frozen:string "F|SPARK-98c486052a51")
         (pad:string DEMIPAD-SPARK.DEMIPAD|SC_NAME)
@@ -377,8 +377,8 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-        (ref-SPARK:module{SparksV3} DEMIPAD-SPARK)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
         (spark-id:string "SPARK-98c486052a51")
         (frozen:string "F|SPARK-98c486052a51")
         (custom-pid:decimal 0.1)
@@ -463,8 +463,8 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-        (ref-SPARK:module{SparksV3} DEMIPAD-SPARK)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
         (spark-id:string "SPARK-98c486052a51")
     )
     (map print
@@ -530,7 +530,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_LPAD", "caps": [] }])
 (let
     (
-        (ref-SNAKES:module{SaleSnakesV3} DEMIPAD-SNAKES)
+        (ref-SNAKES:module{SaleSnakesV4} DEMIPAD-SNAKES)
     )
     (let
         (
@@ -598,7 +598,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_LPAD", "caps": [] }])
 (let
     (
-        (ref-CUSTODIANS:module{SaleCustodiansV3} DEMIPAD-CUSTODIANS)
+        (ref-CUSTODIANS:module{SaleCustodiansV4} DEMIPAD-CUSTODIANS)
     )
     (let
         (
