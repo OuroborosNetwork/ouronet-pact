@@ -568,27 +568,28 @@
 (commit-tx)
 
 ;;|| NEXT >
-;;|| VST-B6 — THE OTHER VARIANTS. Asked of Blessed, the same question had to be asked of Frozen
-;;|| and Reserved: is their defining property locked, or merely set? It was merely set.
+;;|| VST-B6 — the transfer role, from both ends. Frozen's may be LIFTED, deliberately.
+;;|| Blessed's may never be GRANTED, deliberately. Two opposite rules, both on purpose.
 ;;
-(begin-tx "VST-B6 — a Special token cannot have its LAST transfer role removed")
+(begin-tx "VST-B6 — Frozen's transfer role may be lifted; Blessed's may never be granted")
 (env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
 (namespace "ouronet-ns")
 (print "--- [VST-B6 · 01 · env-sigs (caps)] ---")
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
-;;==== VST-B6 · 02 · the floor ====
-(print "--- [VST-B6 · 02 · the floor] ---")
-;;WHAT THIS WOULD HAVE ALLOWED. A Frozen token is transfer-restricted for exactly one reason:
-;;VST|SC_NAME holds the only transfer role. `09_TFT.pact` reads the role list and treats [BAR]
-;;-- an emptied list -- as a count of ZERO, so removing that one role makes the token freely
-;;transferable. `VST|C_ToggleTransferRoleFrozenDPTF` puts that toggle in the hands of the
-;;PARENT token's owner. Measured on this very fixture before the floor existed:
+;;==== VST-B6 · 02 · Frozen: the lift is a FEATURE ====
+(print "--- [VST-B6 · 02 · Frozen: the lift is a feature] ---")
+;;PINNED AS DELIBERATE, BECAUSE IT LOOKS LIKE A BUG AND IS NOT.
 ;;
-;;    F| r-transfer BEFORE = ["Σ.şZïζ..."]     (restricted)
-;;    F| r-transfer AFTER  = ["|"]             (= BAR -> unrestricted)
+;;A Frozen token is transfer-restricted for exactly one reason: VST|SC_NAME holds the only
+;;transfer role. `09_TFT.pact` counts an emptied role list ([BAR]) as ZERO, so lifting that one
+;;role makes the token freely transferable -- and `VST|C_ToggleTransferRoleFrozenDPTF` puts
+;;that toggle in the parent owner's hands.
 ;;
-;;The Frozen documentation promises that freezing an LP "permanently locks liquidity". Without
-;;this floor, "permanently" lasted until its owner said otherwise.
+;;THIS WAS "FIXED" ONCE, WITH A FLOOR REFUSING THE LAST REMOVAL, AND THE FIX WAS WRONG. Owner,
+;;2026-11-18: *"if there is a function specially created to lift the role, then that must be
+;;permitted."* The wrapper exists for exactly this; a capability built on purpose is not a gap.
+;;The floor is reverted and this assertion stands in its place, so the next reader who notices
+;;what the lift allows finds a RECORDED DECISION rather than an oversight to close.
 (let
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
@@ -598,31 +599,73 @@
     (let ((vst:string (ref-DPTF::UR_Konto f)))
         (map print
             [
-                ;;NON-VACUITY FIRST. If the fixture's Frozen token were already unrestricted the
-                ;;refusal below would be meaningless, so the starting state is asserted.
+                ;;NON-VACUITY. If it were already unrestricted the lift below would prove nothing.
                 (expect "<<VST-B6>> the fixture's Frozen token starts transfer-restricted"
                     1 (ref-DPTF::URC_ActiveTransferRoles f))
-                (expect-failure "<<VST-B6>> its LAST transfer role cannot be removed"
-                    "A Special Token cannot have its last Transfer Role removed -- it would stop being transfer restricted"
-                    (ouronet-ns.TS01-C2.VST|C_ToggleTransferRoleFrozenDPTF patron KST.ANHD f vst false))
-                ;;...AND NOTHING MOVED. A refusal that half-applied would leave the token
-                ;;unrestricted anyway.
-                (expect "<<VST-B6>> ...and it is still restricted afterwards"
-                    1 (ref-DPTF::URC_ActiveTransferRoles f))
-                ;;THE FEATURE SURVIVES. The wrapper exists so an owner can say WHO may move a
-                ;;frozen token; a blanket refusal would have broken that. Granting is still open.
-                (expect "<<VST-B6>> granting the role to a further account is still allowed"
+                (expect "<<VST-B6>> the parent owner MAY lift the last transfer role -- by design"
                     true (!= "" (format "{}"
-                        [(ouronet-ns.TS01-C2.VST|C_ToggleTransferRoleFrozenDPTF patron KST.ANHD f KST.EMMA true)])))
-                (expect "<<VST-B6>> ...which raises the count to two"
-                    2 (ref-DPTF::URC_ActiveTransferRoles f))
-                ;;...and now that there are two, revoking ONE is permitted again. This is what
-                ;;makes it a floor rather than a lock.
-                (expect "<<VST-B6>> with two holders, revoking one is permitted"
+                        [(ouronet-ns.TS01-C2.VST|C_ToggleTransferRoleFrozenDPTF patron KST.ANHD f vst false)])))
+                ;;...and it really reaches zero. [BAR] is not [] -- a reader counting `length`
+                ;;would see 1 here where the transfer path sees 0.
+                (expect "<<VST-B6>> ...and the count really reaches zero"
+                    0 (ref-DPTF::URC_ActiveTransferRoles f))
+                ;;RESTORED, so the suite leaves the fixture as it found it. Later blocks and
+                ;;other suites read this token's restricted state.
+                (expect "<<VST-B6>> ...and it can be restored"
                     true (!= "" (format "{}"
-                        [(ouronet-ns.TS01-C2.VST|C_ToggleTransferRoleFrozenDPTF patron KST.ANHD f KST.EMMA false)])))
-                (expect "<<VST-B6>> ...leaving the token still restricted"
+                        [(ouronet-ns.TS01-C2.VST|C_ToggleTransferRoleFrozenDPTF patron KST.ANHD f vst true)])))
+                (expect "<<VST-B6>> ...leaving the fixture restricted again"
                     1 (ref-DPTF::URC_ActiveTransferRoles f))
+            ]
+        )
+    )
+    ""
+)
+(commit-tx)
+
+;;|| NEXT >
+;;|| VST-B7 — and the opposite rule for Blessed: a transfer role may NEVER be granted.
+;;
+(begin-tx "VST-B7 — a Blessed token can never be made transfer restricted")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+(print "--- [VST-B7 · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== VST-B7 · 02 · granting is refused, for good ====
+(print "--- [VST-B7 · 02 · granting is refused, for good] ---")
+;;THE ASYMMETRY IS THE POINT. Frozen's role may be lifted because the restriction is the
+;;owner's to manage. Blessed has no restriction to manage: it is freely transferable by design
+;;and carries a 25% tax instead, and a tax on a token nobody may move collects from nobody.
+;;
+;;SO IT IS NOT ENOUGH TO LEAVE THE ROLE UNSET AT CREATION -- that would mean "not restricted
+;;YET". `UEV_TransferRoleIsMutable` refuses every toggle for the lifetime of the token, which
+;;is what makes free transferability a property of the TYPE rather than a starting condition.
+(let
+    (
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (a:string "MOCKA-98c486052a51")
+        (patron:string KST.ANHD)
+    )
+    (let ((b:string (ref-DPTF::UR_Blessing a)))
+        (map print
+            [
+                ;;NON-VACUITY: it starts with no roles at all, so the refusals below are about
+                ;;keeping it that way rather than about an already-impossible state.
+                (expect "<<VST-B7>> a Blessed token starts with NO transfer roles"
+                    0 (ref-DPTF::URC_ActiveTransferRoles b))
+                (expect-failure "<<VST-B7>> the guard refuses a Blessed token outright"
+                    "Blessed Tokens are freely transferable and cannot be transfer restricted"
+                    (ref-DPTF::UEV_TransferRoleIsMutable b))
+                (expect "<<VST-B7>> ...and permits an ordinary DPTF"
+                    true (try true (do (ref-DPTF::UEV_TransferRoleIsMutable a) true)))
+                ;;THE DOOR, not just the guard. Granting to any account must fail.
+                (expect-failure "<<VST-B7>> granting the role to an account is refused"
+                    (ref-DPTF::C_ToggleTransferRole patron (ref-DPTF::UR_Konto b) KST.EMMA b true))
+                (expect-failure "<<VST-B7>> ...and so is granting it to VST itself"
+                    (ref-DPTF::C_ToggleTransferRole patron (ref-DPTF::UR_Konto b) (ref-DPTF::UR_Konto b) b true))
+                ;;...so nothing changed, and it is still freely transferable.
+                (expect "<<VST-B7>> ...leaving it with no roles, still freely transferable"
+                    0 (ref-DPTF::URC_ActiveTransferRoles b))
             ]
         )
     )
