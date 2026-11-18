@@ -414,6 +414,18 @@
                 ;;Innate means there is no price.
                 (expect-failure "<<VST-B3>> ...and the fee-lock does not open at any price"
                     (ref-DPTF::C_ToggleFeeLock patron owner b false))
+                ;;TRANSFERABILITY IS LOCKED THE OTHER WAY ROUND, and it is the twin of the fee
+                ;;lock rather than an afterthought: a 25% tax on a token nobody may move
+                ;;collects from nobody, so "freely transferable" has to be as unchangeable as
+                ;;the fee is. Pinned directly, for the same reason the fee guard is -- CAP_Owner
+                ;;shadows it inside the capability.
+                (expect-failure "<<VST-B3>> UEV_TransferRoleIsMutable refuses a Blessed token"
+                    "Blessed Tokens are freely transferable and cannot be transfer restricted"
+                    (ref-DPTF::UEV_TransferRoleIsMutable b))
+                (expect "<<VST-B3>> ...and permits an ordinary DPTF"
+                    true (try true (do (ref-DPTF::UEV_TransferRoleIsMutable a) true)))
+                (expect-failure "<<VST-B3>> a Blessed token cannot be made transfer-restricted"
+                    (ref-DPTF::C_ToggleTransferRole patron owner KST.EMMA b true))
             ]
         )
     )
@@ -469,20 +481,16 @@
         )
         ;;==== VST-B4 · 03 · and an ORDINARY move IS taxed ====
         (print "--- [VST-B4 · 03 · an ordinary move is taxed] ---")
-        ;;AN ORDINARY ACCOUNT CANNOT MOVE IT AT ALL -- and that is a FINDING, not a feature
-        ;;this test was written to confirm.
+        ;;THE 25% ACTUALLY BITES, which is the assertion the whole variant exists for.
         ;;
-        ;;This block was written to prove the 25% bites on a normal transfer. It cannot, because
-        ;;a Blessed token is TRANSFER-RESTRICTED: `XI_CreateSpecialTrueFungibleLink` ends by
-        ;;granting VST|SC_NAME the transfer role, which is what makes F|, R| and now B| movable
-        ;;only by an account holding that role. KST.EMMA is an ordinary account and the transfer
-        ;;is refused before any fee is computed.
+        ;;IT COULD NOT, UNTIL BLESSED STOPPED BEING TRANSFER-RESTRICTED. Built as Frozen's exact
+        ;;twin, a B| token inherited the transfer role VST grants itself at creation, and an
+        ;;ordinary holder could not move it at all -- so the fee was unreachable and therefore
+        ;;decorative. Owner, 2026-11-18: *"blessed variant must not be transfer restricted, it's
+        ;;freely transferable, but it has this 25 percent tax."* The two are one requirement.
         ;;
-        ;;SO THE INNATE 25% IS, TODAY, UNREACHABLE BY AN ORDINARY HOLDER. Both properties were
-        ;;specified -- "created similarly to the frozen variant" gives the restriction, "has a
-        ;;flat 25% transfer fee" presumes transfers happen -- and together they do not hold.
-        ;;Pinned here as the restriction that actually exists, so the contradiction is recorded
-        ;;rather than discovered later by someone wondering why the fee never collects.
+        ;;KST.EMMA is an ordinary account: no autonomic role, not the token owner, no granted
+        ;;exemption. Nothing stands between the transfer and the fee.
         (let
             (
                 (b2:string (ref-DPTF::UR_Blessing a))
@@ -492,17 +500,14 @@
                     (emma0:decimal (ref-DPTF::UR_AccountSupply b2 KST.EMMA))
                     (dalos0:decimal (ref-DPTF::UR_AccountSupply b2 (ref-DALOS::GOV|DALOS|SC_NAME)))
                 )
+                (ouronet-ns.TS01-C1.DPTF|C_Transfer patron KST.ANHD KST.EMMA b2 100.0 true)
                 (map print
                     [
-                        (expect-failure "<<VST-B4>> a Blessed token is transfer-restricted, like Frozen"
-                            "Incompatible Transfer Roles"
-                            (ouronet-ns.TS01-C1.DPTF|C_Transfer patron KST.ANHD KST.EMMA b2 100.0 true))
-                        ;;...so nothing moved, and no fee was taken. Asserted so the line above
-                        ;;cannot pass on a transfer that half-happened.
-                        (expect "<<VST-B4>> ...so the receiver got nothing"
-                            emma0 (ref-DPTF::UR_AccountSupply b2 KST.EMMA))
-                        (expect "<<VST-B4>> ...and no fee was collected"
-                            dalos0 (ref-DPTF::UR_AccountSupply b2 (ref-DALOS::GOV|DALOS|SC_NAME)))
+                        (expect "<<VST-B4>> a Blessed token transfers freely between ordinary accounts"
+                            (+ emma0 75.0) (ref-DPTF::UR_AccountSupply b2 KST.EMMA))
+                        (expect "<<VST-B4>> ...and the innate 25% landed where IGNIS gas lands"
+                            (+ dalos0 25.0)
+                            (ref-DPTF::UR_AccountSupply b2 (ref-DALOS::GOV|DALOS|SC_NAME)))
                     ]
                 )
             )

@@ -1827,8 +1827,23 @@
                     (ref-DPTF::XE_UpdateSpecialTrueFungible dptf special-dptf fr-tag)
                     ;;Required Roles are on by default for VST|SC_NAME and dont need to be set except for the active transfer role
                     ;;Which technically isnt needed, but when set, makes the issued special token transfer restricted.
-                    ;;Frozen, Reserved and Blessed Tokens are transfer restricted
-                    (ref-DPTF::C_ToggleTransferRole patron (ref-DPTF::UR_Konto special-dptf) VST|SC_NAME special-dptf true)
+                    ;;Frozen and Reserved Tokens are transfer restricted
+                    ;;
+                    ;;BLESSED IS NOT, AND THAT IS THE ONE PLACE IT DIVERGES FROM FROZEN. Owner,
+                    ;;2026-11-18: *"blessed variant must not be transfer restricted, it's freely
+                    ;;transferable, but it has this 25 percent tax."* The two properties are not
+                    ;;independent -- a restricted token cannot be transferred by an ordinary
+                    ;;holder at all, so a transfer fee on one is unreachable and therefore
+                    ;;decorative. Granting the role here would have made the 25% collect from
+                    ;;nobody.
+                    ;;
+                    ;;AND IT CANNOT BE ADDED LATER: `UEV_TransferRoleIsMutable` refuses every
+                    ;;toggle on a B| token, so free transferability is as innate as the fee is.
+                    ;;Leaving it merely UNSET would have left it settable by the owner.
+                    (if (= fr-tag 3)
+                        EOC
+                        (ref-DPTF::C_ToggleTransferRole patron (ref-DPTF::UR_Konto special-dptf) VST|SC_NAME special-dptf true)
+                    )
                 ] 
                 [special-dptf]
             )

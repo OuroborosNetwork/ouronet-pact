@@ -330,6 +330,7 @@
     ;;<=========================================================================>
     (defun UEV_Blessing (id:string existance:bool))
     (defun UEV_FeeIsMutable (id:string))
+    (defun UEV_TransferRoleIsMutable (id:string))
     (defun UR_Blessing:string (id:string))
 )
 ;;
@@ -957,11 +958,18 @@
                 ;;in this file keyed on a literal variant list that the Blessed work had to widen
                 ;;(see DPTF|C>UPDATE-SPECIAL's fr-tag), and both were invisible until a test
                 ;;actually created a B| token.
-                (special:[string] ["F|" "R|" "B|"])
+                (special:[string] ["F|" "R|"])
                 (ft:string (take 2 id))
                 (iz-special:bool (contains ft special))
             )
-            ;;Frozen, Reserved and Blessed Special Tokens can use Core Smart Ouronet Accounts for Transfer Roles Setup.
+            ;;Frozen and Reserved Special Tokens can use Core Smart Ouronet Accounts for Transfer Roles Setup.
+            ;;
+            ;;BLESSED IS REFUSED OUTRIGHT, not exempted. It is FREELY TRANSFERABLE by design
+            ;;(owner, 2026-11-18) and that has to be as innate as its fee: a transfer role set
+            ;;after the fact would restrict it, and a 25% tax on a token nobody can move
+            ;;collects from nobody. So the toggle is not merely skipped at creation -- it is
+            ;;closed for the lifetime of the token.
+            (UEV_TransferRoleIsMutable id)
             (if (not iz-special)
                 (do
                     (ref-DALOS::UEV_NotSmartOuronetAccount account)
@@ -2203,6 +2211,15 @@
                 (format "Origin Mint for {} is offline" [id])
             )
         )
+    )
+    (defun UEV_TransferRoleIsMutable (id:string)
+        @doc "Refuses any transfer-role mutation on a Blessed <B|> true fungible."
+        ;;FREE TRANSFERABILITY IS A PROPERTY OF THE TYPE, exactly as the 25% fee is, and for the
+        ;;same reason: the two only make sense together. `XI_CreateSpecialTrueFungibleLink`
+        ;;declines to grant the role for fr-tag 3; this is what stops anyone granting it
+        ;;afterwards. Without it, "not restricted" would mean "not restricted YET".
+        (enforce (!= (take 2 id) BLESSED|PREFIX)
+            "Blessed Tokens are freely transferable and cannot be transfer restricted")
     )
     (defun UEV_FeeIsMutable (id:string)
         @doc "Refuses any fee mutation on a Blessed <B|> true fungible."
