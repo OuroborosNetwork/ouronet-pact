@@ -9,7 +9,7 @@
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact
 ;;
-;; TOTAL: 1 interface(s), 2 module(s), 12 table(s)
+;; TOTAL: 2 interface(s), 2 module(s), 12 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact
 ;;      module     DEMIPAD
@@ -20,6 +20,7 @@
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact
 ;;      interface  AcquisitionSchemasV5
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact
+;;      interface  AcquisitionAnchorsV4
 ;;      module     AQP-ANK
 ;;      table      P|T
 ;;      table      P|MT
@@ -837,7 +838,7 @@
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 ;;
                 (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
@@ -960,7 +961,7 @@
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
                 ;;
                 (prices:object{DemiourgosLaunchpadV3.DEMIPAD|Prices} (URC_Prices asset-id amount-in-dollars type))
@@ -1120,7 +1121,7 @@
         (let
             (
                 (fungibility:[bool] (UR_Fungibility asset-id))
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                 (ref-DPDC:module{DpdcV3} DPDC)
             )
@@ -1449,7 +1450,7 @@
                 (
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
                     ;;
                     (prices:object{DemiourgosLaunchpadV3.DEMIPAD|Prices}  (URC_Prices asset-id amount-in-dollars type))
@@ -1546,7 +1547,7 @@
                 (let
                     (
                         (ref-DALOS:module{OuronetDalosV3} DALOS)
-                        (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                         (working-id:string
                             (if (= type 1)
                                 (ref-DALOS::UR_WrappedStoaID)
@@ -1579,7 +1580,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                 (lpad:string DEMIPAD|SC_NAME)
             )
             (if fuel-or-retrieve
@@ -1605,7 +1606,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-TS01-C1:module{TalosStageOne_ClientOneV3} TS01-C1)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                 (lpad:string DEMIPAD|SC_NAME)
             )
             (if fuel-or-retrieve
@@ -2681,8 +2682,179 @@
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact ==============
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-;; AcquisitionAnchorsV3: already deployed and unchanged -- see LIVE_INTERFACES
+(interface AcquisitionAnchorsV4
+    @doc "Interface for the AQP anchor layer. Declares the public surface for \
+        \ issuing/revoking anchors (per-user boost multipliers on DPTF/DPSF/DPNF holdings) \
+        \ and heterogeneous BoostClasses that group up to 7 anchors for score boosting. \
+        \ Exposes UR_/URC_ readers of anchor definitions, per-user promile, and boost-class \
+        \ score-links, plus XE_ update/sync/sweep hooks and C_Issue/C_Revoke client \
+        \ entrypoints returning IGNIS OutputCumulators."
 
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    ;;{G2}  schemas
+    ;;{G3}  tables  ⟨cannot exist in an interface⟩
+    ;;{G4}  capabilities
+    ;;{G5}  functions
+    (defun GOV|AqpKey ())
+    (defun GOV|AQP|SC_NAME ())
+    (defun GOV|AQP|PBL ())
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;{P1}  constants
+    ;;{P2}  schemas
+    ;;{P3}  tables  ⟨cannot exist in an interface⟩
+    ;;{P4}  capabilities
+    ;;{P5}  functions
+    ;;
+    (defun P|UEV_IMC ())
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;{3.1}  constants
+    ;;{3.2}  schemas
+    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  Trivial [bronze]
+    ;;
+    (defcap AQP|GOV ())
+    ;;{C2}  Simple
+    ;;{C3}  Composed
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    ;;{5.2}  Compute [UC]
+    ;; [UC]  compute
+    ;;
+    (defun UCk_Anchors:string (account:string anchor-id:string))
+    (defun UCk_UserBoost:string (account:string boost-class-id:string))
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    ;; [UR]  read
+    ;;
+    (defun UR_ANK|AnchoredAsset:string (anchor-id:string))
+    (defun UR_ANK|Fungibility:[bool] (anchor-id:string))
+    (defun UR_ANK|BoostClassId:string (anchor-id:string))
+    (defun UR_ANK|Precision:decimal (anchor-id:string))
+    (defun UR_ANK|State:bool (anchor-id:string))
+    (defun UR_ANK|Promile:decimal (anchor-id:string))
+    (defun UR_ANK|TFAmount:decimal (anchor-id:string))
+    (defun UR_ANK|SFNonce:integer (anchor-id:string))
+    (defun UR_ANK|NFTraitKey:string (anchor-id:string))
+    (defun UR_ANK|NFTraitValue:string (anchor-id:string))
+    (defun UR_ANK|NFNonceClass:integer (anchor-id:string))
+    (defun UR_ANK|ID:string (anchor-id:string))
+    (defun UR_ANK|AnchorsForAsset:[string] (asset-id:string))
+    (defun UR_BC|Anchors:integer (boost-class-id:string))
+    (defun UR_BC|Active:bool (boost-class-id:string))
+    (defun UR_BC|ScoreLinks:[string] (boost-class-id:string))
+    (defun UR_BC|ScoreLinkCount:integer (boost-class-id:string))
+    (defun UR_BC|ID:string (boost-class-id:string))
+    (defun UR_AA|GroupsActive:integer (asset-id:string))
+    (defun UR_AA|AnchorsActive:integer (asset-id:string))
+    (defun UR_ANK-U|Promile:decimal (account:string anchor-id:string))
+    (defun UR_ANK-U|Account:string (account:string anchor-id:string))
+    (defun UR_ANK-U|ID:string (account:string anchor-id:string))
+    (defun UR_UB|AggregatePromile:decimal (account:string boost-class-id:string))
+    ;;
+    (defun URC_TrueFungibleAnchorPromile:decimal
+        (anchor-id:string total-dptf-amount:decimal)
+    )
+    (defun URC_SemiFungibleAnchorPromile:decimal
+        (account:string anchor-id:string nonces:[integer] nonce-amounts:[integer] direction:bool)
+    )
+    (defun URC_NonFungibleAnchorPromile:decimal
+        (account:string anchor-id:string nonces:[integer] direction:bool)
+    )
+    (defun URC_SemiFungibleAnchorPromileAbsolute:decimal
+        (anchor-id:string nonces:[integer] nonce-amounts:[integer])
+    )
+    (defun URC_NonFungibleAnchorPromileAbsolute:decimal
+        (anchor-id:string nonces:[integer])
+    )
+    (defun URC_TraitOrClass:bool (anchor-id:string))
+    (defun URC_ConformNonces:integer (dpnf-id:string nonces:[integer] trait-key:string trait-value:string))
+    (defun URC_ConformNoncesByClass:integer (dpnf-id:string nonces:[integer] nonce-class:integer))
+    (defun URC_TrueFungibleStakeAnchorRefreshIgnis:decimal (n-live:integer))
+    ;; [URH] heavy-read
+    (defun URH_ANK|AllAnchorIds:[string] ())
+    (defun URH_BC|AllBoostClassIds:[string] ())
+    ;;
+    ;; [URCi]   cost readers — single source for exec billing + INFO preview
+    (defun URCi_IssueAnchor:object{IgnisCollectorV4.OutputCumulator} (op-key:string output:[string]))
+    (defun URCi_IssueAnchorStoa:decimal (acnoi:bool))
+    (defun URCi_RevokeAnchor:object{IgnisCollectorV4.OutputCumulator} ())
+    (defun URCi_RevokeBoostClass:object{IgnisCollectorV4.OutputCumulator} ())
+    (defun URC_AnchorableAssetOwner:string (ank-asset:string asset-fungibility:[bool]))
+    (defun URCv_CoreDptf:string (dptf-id:string))
+    ;;{5.4}  Validate [UEV/CAP]
+    ;; [UEV] enforce
+    (defun UEV_AnkFungibility (asset-fungibility:[bool]))
+    (defun UEV_Promile (anchor-precision:integer anchor-promile:decimal))
+    (defun UEV_IssueAnchor (ank-asset:string boost-class-id:string))
+    (defun UEV_ExecutorIzAssetAuthority (executor:string ank-asset:string asset-fungibility:[bool]))
+    (defun UEV_ExecutorIzAnchorAuthority (executor:string anchor-id:string))
+    (defun UEV_ExecutorIzClassOwner (executor:string boost-class-id:string))
+    (defun UEV_AssetAnchorCap (ank-asset:string))
+    (defun UEV_LiveAnchor (anchor-id:string))
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;; [XE]
+    ;;
+    (defun XE_UpdateTrueFungibleUserAnchorValues:object{IgnisCollectorV4.OutputCumulator}
+        (account:string dptf-id:string total-dptf-amount:decimal)
+    )
+    (defun XE_UpdateSemiFungibleUserAnchorValues
+        (account:string dpsf-id:string nonces:[integer] nonce-amounts:[integer] direction:bool)
+    )
+    (defun XE_UpdateNonFungibleUserAnchorValues
+        (account:string dpnf-id:string nonces:[integer] direction:bool)
+    )
+    (defun XE_BumpBoostClassScoreLinks:string (boost-class-id:string score-id:string))
+    (defun XE_UnbumpBoostClassScoreLinks:string (boost-class-id:string score-id:string))
+    (defun XE_RecomputeUserBoostAggregates:string (account:string boost-class-ids:[string]))
+    (defun XE_SweepRevokeAnchor:string (anchor-id:string))
+    (defun XE_ResyncSemiFungibleUserAnchorValues:object{IgnisCollectorV4.OutputCumulator}
+        (account:string dpsf-id:string nonces:[integer] nonce-amounts:[integer])
+    )
+    (defun XE_ResyncNonFungibleUserAnchorValues:object{IgnisCollectorV4.OutputCumulator}
+        (account:string dpnf-id:string nonces:[integer])
+    )
+    ;;{5.7}  User [A/C]
+    ;; [C]   client
+    ;;
+    (defun C_RevokeBoostClass:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string boost-class-id:string)
+    )
+    (defun C_IssueTrueFungibleAnchor:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string anchor-name:string dptf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dptf-amount:decimal)
+    )
+    (defun C_IssueSemiFungibleAnchor:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string anchor-name:string dpsf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpsf-nonce:integer)
+    )
+    (defun C_IssueNonFungibleAnchor:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string anchor-name:string dpnf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpnf-trait-key:string dpnf-trait-value:string)
+    )
+    (defun C_IssueNonFungibleSetAnchor:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string anchor-name:string dpnf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpnf-nonce-class:integer)
+    )
+    (defun C_RevokeAnchor:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string anchor-id:string))
+
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun CAP_Owner (anchor-id:string))
+    (defun CAP_TF|Owner (dptf-id:string))
+    (defun UEV_ExecutorNotCustodial (executor:string))
+)
 (module AQP-ANK GOV
     @doc "Sovereign anchor module for AQP. Stores anchor definitions, BoostClasses (7-slot \
         \ groupings), per-asset anchor bookkeeping, per-user anchor promile, \
@@ -2696,7 +2868,7 @@
     ;; REPL observability: REPL/Stage_02/[6.2.1]_AQP-ANK.repl tags each intra-tx group as TXnnn · mm · <slug> in ;;==== … ==== and (print "--- [TXnnn · mm · …] ---"); mm is 01.. within each begin-tx.
     ;;
     (implements OuronetPolicyV2)
-    (implements AcquisitionAnchorsV3)
+    (implements AcquisitionAnchorsV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -2952,7 +3124,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             ;;1]<total-dptf-amount> must be non-negative (0.0 allowed — vacate/unstake refresh)
             ;;
@@ -3027,7 +3199,7 @@
         (let
             (
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             ;;LIQUIDITY-POOL TOKENS ARE ANCHORABLE AS OF 2026-10-03. The enforce that used to
             ;;stand here blocked them, in two clauses that together implemented lines 4] and 5]
@@ -4157,7 +4329,7 @@
             \ tooling was built to prevent."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (first-two:string (take 2 dptf-id))
             )
             (cond
@@ -4192,7 +4364,7 @@
             \ account. Anchoring now draws the same distinction every other LP operation does."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 ;;Specials first. An `F|`/`R|` id resolves through the back-link that

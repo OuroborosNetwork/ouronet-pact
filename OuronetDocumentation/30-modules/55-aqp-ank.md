@@ -19,7 +19,7 @@ Below the scoring module, which reads a single aggregated value from it.
 
 | | |
 |---|---|
-| module hash | `6qLDPdrTAFXif19SRAEyilQd6Uhz1Bu_64pYEb-xmmw` |
+| module hash | `vauj8nYOICzzo_COvv8xMb5jU4XgGKRrsLRX0s7D91E` |
 | deployed size | 129,132 characters |
 | implements | `OuronetPolicyV2`, `AcquisitionAnchorsV3` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact` |

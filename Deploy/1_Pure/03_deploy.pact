@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 3 of 25
 ;; This is STEP 3 of 26 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-2 must have run first, including the init steps between deploys.
-;; 3 source file(s), 367,880 gas measured in the REPL gas model, 312,375 bytes
+;; 3 source file(s), 367,880 gas measured in the REPL gas model, 312,572 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/06_DPOF.pact
@@ -352,7 +352,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements BrandingUsagePrimaryV3)
+    (implements BrandingUsagePrimaryV4)
     (implements DemiourgosPactOrtoFungibleV3)
 
     ;;<=========================================================================>
@@ -1076,7 +1076,7 @@
         (enforce (contains vzh-tag [1 2 3]) "Invalid Vesting|Sleeping|Hibernation Tag")
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (main-special-id:string
                     (cond
                         ((= vzh-tag 1) (ref-DPTF::UR_Vesting main-dptf))
@@ -1750,7 +1750,7 @@
             \ computation, named once and callable, so a call site never has to branch."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (parent:string (URCv_Parent entity-id))
             )
             (if (= parent entity-id) (UR_Konto entity-id) (ref-DPTF::UR_Konto parent))
@@ -1924,7 +1924,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (ref-IGNIS::UDC_LegCumulator "special-of-link" (ref-DPTF::UR_Konto main-dptf))
         )
@@ -2072,7 +2072,7 @@
             (enforce (!= fourth BAR) "Sleeping LP Tokens not allowed for this operation")
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (parent:string (URCv_Parent id))
                 )
                 (if (= parent id)
@@ -2273,7 +2273,7 @@
     (defun UEV_MoveRoleCheck (id:string sender:string receiver:string)
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (verum-five:[string] (UR_Verum5 id))
                 (lvf:integer (length verum-five))
                 (transfer-roles:integer
@@ -2724,7 +2724,7 @@
         (with-capability (DPOF|C>UPDATE-SPECIAL main-dptf secondary-dpof vzh-tag)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (cond
                     ((= vzh-tag 1)
@@ -2938,7 +2938,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-BRD:module{BrandingV3} BRD)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (parent:string (URCv_Parent entity-id))
                 (parent-owner:string
                     (if (= parent entity-id)
@@ -3654,7 +3654,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                 (ea-id:string (ref-DALOS::UR_EliteAurynID))
             )
@@ -3708,7 +3708,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ea-id:string (ref-DALOS::UR_EliteAurynID))
                 (fea:string (ref-DPTF::UR_Frozen ea-id))
                 (rea:string (ref-DPTF::UR_Reservation ea-id))
@@ -4150,7 +4150,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements BrandingUsagePrimaryV3)
+    (implements BrandingUsagePrimaryV4)
     (implements AutostakeV4)
     ;;
     ;; [AutostakeComputer]
@@ -4454,7 +4454,7 @@
         (if hibernate
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (c-rbt:string (UR_ColdRewardBearingToken atspair))
                 )
                 (ref-DPTF::UEV_Hibernation c-rbt true)
@@ -4664,7 +4664,7 @@
         @event
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (n:integer (length (UR_RewardTokens atspair)))
             )
             (enforce (<= n 6) "An ATS Pair can have a maximum of 7 RTs")
@@ -4692,7 +4692,7 @@
         (let
             (
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (c-rbt-prec:integer (ref-DPTF::UR_Decimals (UR_ColdRewardBearingToken atspair)))
             )
             (ref-U|ATS::UEV_CRF|Positions fee-positions)
@@ -4930,7 +4930,7 @@
             \ This object also points the ats-pairs towards which the <dptf> can be coiled."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (can-coil:bool (ref-DPTF::URC_IzRT dptf))
             )
             (if (not can-coil)
@@ -4952,7 +4952,7 @@
         @doc "Like coil, but <where-constrict> lists only hibernating ATS pairs where <dptf> is RT."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (can-constrict:bool (ref-DPTF::URC_IzRT dptf))
             )
             (if (not can-constrict)
@@ -4974,7 +4974,7 @@
             \ ats-pair-1; that pair's cold RBT is a reward token in non-hibernating ats-pair-2."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (if (not (ref-DPTF::URC_IzRT dptf))
                 (UDC_CanCurl false [])
@@ -4991,7 +4991,7 @@
         @doc "Like curl, but ats-pair-1 is non-hibernating and ats-pair-2 must be hibernating."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (if (not (ref-DPTF::URC_IzRT dptf))
                 (UDC_CanBrumate false [])
@@ -5011,7 +5011,7 @@
             \ only; false: hibernating ats2 only). Enforces ats1 != ats2."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (pair1-candidates:[string] (UCx_RewardTokenPairsByHibernate dptf true))
             )
             (fold
@@ -5051,7 +5051,7 @@
             \ <non-hibernate> true keeps non-hibernating pairs only; false keeps hibernating only."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (UCx_FilterHibernatedAts (ref-DPTF::UR_RewardToken dptf) non-hibernate)
         )
@@ -5364,7 +5364,7 @@
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (fold
                 (lambda
@@ -5440,7 +5440,7 @@
             \ Also inludes the Hot-RBT amount"
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                 (c-rbt:string (UR_ColdRewardBearingToken atspair))
                 (c-rbt-supply:decimal (ref-DPTF::UR_Supply c-rbt))
@@ -5461,7 +5461,7 @@
         @doc "Computes the value in RBT of a given <rt> Token <rt-amount> for an <atspair>"
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (index:decimal (abs (URC_Index atspair)))
                 (c-rbt:string (UR_ColdRewardBearingToken atspair))
                 (p-rbt:integer (ref-DPTF::UR_Decimals c-rbt))
@@ -5522,7 +5522,7 @@
             (
                 (ref-U|INT:module{OuronetIntegersV2} U|INT)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (index:decimal (URC_Index atspair))
                 (syphon:decimal (UR_Syphon atspair))
                 (resident-amounts:[decimal] (UR_RewardTokenRUR atspair 1))
@@ -5646,7 +5646,7 @@
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-ELITE:module{EliteV2} ELITE)
                 (positions:integer (UR_ColdRecoveryPositions atspair))
                 (c-rbt:string (UR_ColdRewardBearingToken atspair))
@@ -5861,7 +5861,7 @@
             (
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 ;;
                 (h:bool (ref-ATS::UR_Hibernate ats))
                 (royalty:decimal (ref-ATS::UR_Royalty ats))
@@ -6237,7 +6237,7 @@
     (defun UEV_RewardTokenExistance (atspair:string reward-token:string existance:bool)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (existance-check:bool (ref-DPTF::URC_IzRTg atspair reward-token))
             )
             (enforce 
@@ -6249,7 +6249,7 @@
     (defun UEV_RewardBearingTokenExistance (atspair:string reward-bearing-token:string existance:bool cold-or-hot:bool)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                 (existance-check:bool
                     (if cold-or-hot
@@ -6306,7 +6306,7 @@
             (
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (rt-ftc:string (take 2 reward-token))
                 (rbt-ftc:string (take 2 reward-bearing-token))
             )
@@ -6321,11 +6321,13 @@
             (ref-DPTF::CAP_Owner reward-bearing-token)
             ;;2]Cannot register the Same Token as RT and RBT
             (enforce (!= reward-token reward-bearing-token) "RT must be different from RBT")
-            ;;3]RTs and RBTs cannot be F|, R|, or LP Tokens (S|, W|, P|, - Tokens)
+            ;;3]RTs and RBTs cannot be F|, R|, B|, or LP Tokens (S|, W|, P|, - Tokens)
+            ;;  B| ADDED with the Blessed variant: a Blessed token exists to be held in a vault,
+            ;;  not to back a pool. Same refusal as F|/R|, same list, one more entry.
             (enforce
                 (and
-                    (not (contains rt-ftc ["F|" "R|" "S|" "W|" "P|"]))
-                    (not (contains rbt-ftc ["F|" "R|" "S|" "W|" "P|"]))
+                    (not (contains rt-ftc ["F|" "R|" "B|" "S|" "W|" "P|"]))
+                    (not (contains rbt-ftc ["F|" "R|" "B|" "S|" "W|" "P|"]))
                 )
                 "An Autostake Pool cannot be issued when either the RT or RBT are Special or LP Tokens"
             )
@@ -6358,7 +6360,7 @@
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-BRD:module{BrandingV3} BRD)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (fold
                 (lambda
@@ -6403,7 +6405,7 @@
         (let
             (
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                 (ats-sc:string ATS|SC_NAME)
                 (id:string (ref-U|DALOS::UDC_Makeid atspair))
@@ -6899,7 +6901,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-B|DPOF:module{BrandingUsagePrimaryV3} DPOF)
+                (ref-B|DPOF:module{BrandingUsagePrimaryV4} DPOF)
             )
             (with-capability (ATS|C>HOT-RBT-UPDATE-BRD entity-id)
                 (ref-B|DPOF::C_UpdatePendingBranding patron executor entity-id logo description website social)
@@ -6910,7 +6912,7 @@
         (P|UEV_IMC)
         (let
             (
-                (ref-B|DPOF:module{BrandingUsagePrimaryV3} DPOF)
+                (ref-B|DPOF:module{BrandingUsagePrimaryV4} DPOF)
             )
             (with-capability (ATS|C>HOT-RBT-UPGRADE-BRD entity-id)
                 (ref-B|DPOF::C_UpgradeBranding patron executor entity-id months)
@@ -7065,7 +7067,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 ;;
                 (price:decimal (ref-IGNIS::UC_IgnisPrice "ATS|C_AddSecondary" "ats-secondary"))
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))

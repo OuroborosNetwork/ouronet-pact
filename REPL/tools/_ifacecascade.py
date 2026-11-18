@@ -42,6 +42,19 @@ _spec.loader.exec_module(ib)
 
 # The 38 originally-bumped names -- the seed wave. Any OTHER interface whose own body names one
 # of these (or a later wave) via `object{}`/`module{}` has drifted and needs its own bump.
+#
+# THIS SEED IS THE 2026-10-12 SWEEP'S, HARDCODED, AND IT DOES NOT TRANSFER TO A LATER CASCADE.
+# A name in here is treated as ALREADY HANDLED -- never a candidate -- which is right for the
+# sweep that produced it and wrong afterwards. The Blessed <B|> cascade (2026-11-18) hit this:
+# `InfoOneV3` is a member, its body was rewritten to name DemiourgosPactTrueFungibleV4, and this
+# tool could not propose it because membership excludes it. It shipped as a changed-but-pinned
+# interface and was caught only by `_deploybundle.py`'s md5 comparison against LIVE_INTERFACES.
+#
+# The durable fix is to DERIVE the seed from the bump actually being performed rather than carry
+# one sweep's list forever. Not done here, because changing the seed mid-cascade would re-walk a
+# tree already half-rewritten; recorded so the next cascade does not rediscover it the same way.
+# Until then: after running this tool, ALWAYS run `_deploybundle.py --check` and treat any
+# "interface X has CHANGED" as a target this tool was structurally unable to see.
 SEED_38 = {
     "UtilitySwpV3", "OuronetDalosV3", "IgnisCollectorV4", "BrandingV3",
     "DemiourgosPactOrtoFungibleV3", "AutostakeComputerV3", "AutostakeV4",

@@ -3,17 +3,17 @@
 > **This page is GENERATED.** Edit `REPL/tools/_docsref.py`, never this file — the
 > gate regenerates it and diffs the result. It carries no prose for that reason.
 
-Every client entrypoint Ouronet exposes — **447** of them — with the preview
+Every client entrypoint Ouronet exposes — **448** of them — with the preview
 that prices it and whether the gas station pays for it.
 
 **Bind preview arguments by NAME, never by position.** A preview's parameter list
-differs from its entrypoint's in **431**
+differs from its entrypoint's in **432**
 cases. Positional binding does not fail — the values are mostly strings, so a wrong
 mapping type-checks and returns a confident price for a different question.
 
 | sponsorship | entrypoints |
 |---|---:|
-| fully sponsored | 429 |
+| fully sponsored | 430 |
 | step-0-only | 10 |
 | not sponsored | 8 |
 
@@ -494,6 +494,7 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-SCR|C_IssueTrueFungibleScore` | `AQP-INFO.INFO_AQP-SCR|IssueTrueFungibleScore` | yes |
 | `AQP-SCR|C_LockScoreDrift` | `AQP-INFO.INFO_AQP-SCR|LockScoreDrift` | yes |
 | `AQP-SCR|C_RotateScoreOwnership` | `AQP-INFO.INFO_AQP-SCR|RotateScoreOwnership` | yes |
+| `AQP-SCR|C_SetSingleShareWeight` | `AQP-INFO.INFO_AQP-SCR|SetSingleShareWeight` | yes |
 | `MTX-AQP|2|CC_Inject` | `AQP-INFO.INFO_AQP-MTX|2Inject` | *step-0-only* |
 | `MTX-AQP|2|CC_SweepRevokeAnchor` | `AQP-INFO.INFO_AQP-MTX|2SweepRevokeAnchor` | *step-0-only* |
 

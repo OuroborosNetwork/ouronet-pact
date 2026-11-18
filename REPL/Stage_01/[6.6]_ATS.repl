@@ -139,7 +139,7 @@
 (print "--- [Init STEP 001 · 02 · let / invocation] ---")
 (let 
     (
-        (ref-INFO-ONE:module{InfoOneV3} INFO-ONE)
+        (ref-INFO-ONE:module{InfoOneV4} INFO-ONE)
         (aoz:string KST.AOZT)
         ;(atsc:string KST.ATSTK)
         ;(ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)

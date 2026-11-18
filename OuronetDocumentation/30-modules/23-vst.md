@@ -50,6 +50,8 @@ A Stage-1 core above the token modules. It owns the transitions; the link fields
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
 > - **schemas** in the repository only: `VST|HibernatingSchema`, `VST|MetaDataSchema`
+> - **capabilities** in the repository only: `VST|C>BLESS`, `VST|C>BLESSED-LINK`
+> - **functions** in the repository only: `C_Bless`, `C_CreateBlessedLink`
 
 **Capabilities** -- 43
 

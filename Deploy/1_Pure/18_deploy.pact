@@ -7,9 +7,10 @@
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact
 ;;
-;; TOTAL: 0 interface(s), 1 module(s), 5 table(s)
+;; TOTAL: 1 interface(s), 1 module(s), 5 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact
+;;      interface  AcquisitionFarmsVaultsTreasuriesV8
 ;;      module     AQP-FVT
 ;;      table      P|T
 ;;      table      P|MT
@@ -28,8 +29,311 @@
 ;; latch -- UR_FVT|StreamEligible, UEV_DriftLockedScoreEntity, UEV_StreamEligibleMemberOk,
 ;; CC_LatchStreamEligible, URCi_LatchStreamEligible. CC_InjectStream now refuses on an un-latched
 ;; FVT. PRIOR: bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-;; AcquisitionFarmsVaultsTreasuriesV7: already deployed and unchanged -- see LIVE_INTERFACES
+(interface AcquisitionFarmsVaultsTreasuriesV8
+    @doc "Interface for the AQP reward-distribution layer (Farms/Vaults/Treasuries). \
+        \ Declares readers for FVT config, member score-entity links, RPS (reward-per-share) \
+        \ global/member/user/stream accumulators, and per-user presence/weight state; UC_ \
+        \ key builders; and the CC_*StakeFlow, CC_Inject/InjectStream/InjectFinalize, \
+        \ CC_Collect, CC_SweepRevokeAnchor/SweepBegin, CC_UnstaleMyScores and FVT config C_ \
+        \ entrypoints returning IGNIS OutputCumulators."
 
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    ;;{G2}  schemas
+    ;;{G3}  tables  ⟨cannot exist in an interface⟩
+    ;;{G4}  capabilities
+    ;;{G5}  functions
+    (defun GOV|Demiurgoi ())
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;{P1}  constants
+    ;;{P2}  schemas
+    ;;{P3}  tables  ⟨cannot exist in an interface⟩
+    ;;{P4}  capabilities
+    ;;{P5}  functions
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;{3.1}  constants
+    ;;{3.2}  schemas
+    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  Trivial [bronze]
+    ;;{C2}  Simple
+    ;;{C3}  Composed
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    ;;{5.2}  Compute [UC]
+    ;; [UC]  compute
+    ;;
+    (defun UCk_ScoreEntityLink:string (fvt-id:string score-entity-id:string))
+    (defun UCk_RpsGlobal:string (fvt-id:string dptf-id:string))
+    (defun UCk_RpsMember:string (fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UCk_RpsUser:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string))
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    ;; [UR]  read
+    ;;
+    (defun UR_FVT|CanUpgrade:bool (fvt-id:string))
+    (defun UR_FVT|CanChangeOwner:bool (fvt-id:string))
+    (defun UR_FVT|VacateFrozen:bool (fvt-id:string))
+    (defun UR_FVT|CommonDenominator:string (fvt-id:string))
+    (defun UR_FVT|OracleOn:bool (fvt-id:string))
+    (defun UR_FVT|FvtId:string (fvt-id:string))
+    ;;
+    ;;
+    ;;
+    ;;
+    ;;
+    (defun UR_FVT|SweepActive:bool (anchor-id:string))
+    ;; [URH] heavy-read
+    ;;
+    ;; [URCi]   cost readers — single source for exec billing + INFO preview
+    (defun URCi_Issue:object{IgnisCollectorV4.OutputCumulator} (owner-konto:string output:[string]))
+    (defun URCi_IssueStoa:decimal ())
+    (defun URCi_IssueMultipletFamily:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    ;;{5.4}  Validate [UEV/CAP]
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;; [XE]
+    ;;REWARD EVICTION, 2026-10-29. The FVT owner runs a collect FOR a beneficiary who is not
+    ;;signing, so these two exist instead of CC_Collect -- which enforces the claimant's own
+    ;;ownership and therefore cannot serve. They call the SAME XI_CollectDrip / XI_CollectPay the
+    ;;collect path calls, which is what makes the two paths identical by construction rather than
+    ;;by test. TWO entrypoints, not one, because the claimable ENFORCE sits between them and an
+    ;;XE_ may not enforce: AQP-EVCT drips, checks, then pays.
+    (defun XE_EvictDrip:string
+        (evictor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun XE_EvictPay:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string evictor:string beneficiary:string fvt-id:string score-entity-type:integer
+         score-entity-id:string reward-dptf-id:string))
+    (defun XE_SweepBegin:string (anchor-id:string))
+    (defun XE_SweepEnd:string (anchor-id:string))
+    (defun XE_SetFvtVacateFrozen:string (fvt-id:string frozen:bool))
+    (defun XE_SetFvtOracleOn:string (fvt-id:string oracle-on:bool))
+    (defun XE_RefreshTrueFungibleStakeAnchors:object{IgnisCollectorV4.OutputCumulator}
+        (beneficiary-id:string dptf-id:string)
+    )
+    (defun XE_RefreshCollectableStakeAnchors:object{IgnisCollectorV4.OutputCumulator}
+        (
+            beneficiary-id:string
+            collectable-id:string
+            son:bool
+            nonces:[integer]
+            nonce-amounts:[integer]
+            direction:bool
+        )
+    )
+    ;; [XB]
+    (defun XB_FvtInject:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+    )
+    ;;{5.7}  User [A/C]
+    (defun C_SetQualitySplit:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer])
+    )
+    ;; [C]   client
+    ;;
+    (defun CC_TrueFungibleStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal direction:bool)
+    )
+    (defun CC_OrtoFungibleStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string nonces:[integer] nonce-amounts:[decimal] direction:bool)
+    )
+    (defun CC_CollectableStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            son:bool
+            nonces:[integer]
+            nonce-amounts:[integer]
+            direction:bool
+        )
+    )
+    ;;
+    (defun C_Issue:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-name:string fvt-class:integer common-denominator:string)
+    )
+    (defun C_RotateOwnership:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string fvt-id:string)
+    )
+    (defun C_Control:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string new-can-upgrade:bool new-can-change-owner:bool)
+    )
+    (defun C_SetCommonDenominator:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string common-denominator:string)
+    )
+    (defun C_SetMosaic:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string mosaic:bool)
+    )
+    (defun C_SetSplitMode:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string split-mode:string)
+    )
+    (defun C_AddScoreEntity:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
+    )
+    (defun C_ToggleScoreEntityLink:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string enabled:bool)
+    )
+    (defun C_IssueMultipletFamily:object{IgnisCollectorV4.OutputCumulator}
+        (
+            patron:string
+            executor:string
+            token-0-id:string
+            token-1-id:string
+            token-2-id:string
+            ats-0-1-id:string
+            ats-1-2-id:string
+        )
+    )
+    (defun C_AddRewardLink:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string segmentation:bool multiplet-family-id:string)
+    )
+    (defun C_ToggleRewardLink:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string enabled:bool)
+    )
+    (defun C_SetMinInjectAmount:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
+    )
+    (defun UR_FVT-RG|MinInjectAmount:decimal (fvt-id:string dptf-id:string))
+    (defun CC_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string)
+    )
+    (defun CC_InjectStream:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
+    )
+    (defun CC_Inject:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+    )
+    (defun CCp_InjectFixChunk:string
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+    )
+    (defun CC_InjectFinalize:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+    )
+    (defun CCp_UnstaleAll:string
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+    )
+    (defun CC_SweepRevokeAnchor (patron:string executor:string anchor-id:string))
+    (defun CC_SweepBegin:integer (patron:string executor:string anchor-id:string))
+    (defun CCp_SweepRecomputeChunk:string (patron:string anchor-id:string chunk:integer))
+    (defun CC_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-ids:[string]))
+    (defun CC_Collect:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+    )
+
+
+    ;;<=====================================================================>
+    ;;  #75 FACADE — reward-engine readers re-exported from RPS (see 04_RPS.pact)
+    (defun URC_CollectClaimableRewards:decimal (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URC_FvtUserStillPresent:bool (fvt-id:string user-id:string))
+    (defun URC_InjectDenominator:decimal (fvt-id:string))
+    (defun URC_LiveClaimable:decimal (user-id:string fvt-id:string pool-id:string score-entity-type:integer score-entity-id:string dptf-id:string))
+    (defun URC_MemberEffectiveCapture:decimal (fvt-id:string score-entity-id:string))
+    (defun URC_MemberLevel2Weight:decimal (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string))
+    (defun URC_PoolEmployedScoresFvtStakeReady:bool (pool-id:string))
+    (defun URC_ScoreEntityUserWeight:decimal (user-id:string fvt-id:string pool-id:string score-entity-type:integer score-entity-id:string))
+    (defun URC_StakeScoreDeltaSum:decimal (pool-id:string))
+    (defun URC_StreamStatus:object (fvt-id:string dptf-id:string))
+    (defun URC_UserTier1AvailableRewards:decimal (user-id:string fvt-id:string score-entity-id:string dptf-id:string deb-user:decimal))
+    (defun URCi_CollectFull:decimal (patron:string collector:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URH_FvtEnabledScoreEntityIdsForFvt:[string] (fvt-id:string))
+    (defun URH_FvtPresentUsers:[string] (fvt-id:string))
+    (defun URH_FvtStalePresentUsers:[string] (fvt-id:string))
+    (defun UR_ExternalOracle:bool ())
+    (defun UR_FVT-FFC|Count:integer (fvt-id:string dptf-id:string user-id:string))
+    (defun UR_FVT-MV|AvailableRewards:decimal (fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UR_FVT-QS|BronzeSplit:[integer] (fvt-id:string dptf-id:string))
+    (defun UR_FVT-QS|GoldSplit:[integer] (fvt-id:string dptf-id:string))
+    (defun UR_FVT-QS|Mode:string (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|AvailableRewards:decimal (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|CurrentRps:decimal (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|RewardEnabled:bool (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|RewardKind:string (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|RoyaltyRewards:decimal (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|StreamCount:integer (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|StreamUnreleased:decimal (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|UnclaimedCount:integer (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|DormantClaimCount:integer (fvt-id:string dptf-id:string))
+    (defun UR_FVT|EarningLegCount:integer (fvt-id:string))
+    (defun UR_FVT-SEL|EarningUserCount:integer (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-MV|DormantClaimCount:integer (fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UR_FVT-RG|ZombieRewards:decimal (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RM|LastFarmRpsG:decimal (fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UR_FVT-RM|MemberDebRps:decimal (fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UR_FVT-RU|LastRps:decimal (user-id:string fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UR_FVT-RU|PendingRewards:decimal (user-id:string fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UR_FVT-SEL|CaptureUnits:decimal (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|CaptureWeight:decimal (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|Delegation:bool (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|Enabled:bool (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|GhostTvlWeight:decimal (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|OracleTs:time (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|ScoreEntityType:integer (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|Swpair:string (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|TotalLaneWeight:decimal (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-UP|IsPresent:bool (fvt-id:string ouronet-account:string))
+    (defun UR_FVT|EnabledRewardCount:integer (fvt-id:string))
+    (defun UR_FVT|FvtClass:integer (fvt-id:string))
+    (defun UR_FVT|MembershipMode:string (fvt-id:string))
+    (defun UR_FVT|Mosaic:bool (fvt-id:string))
+    (defun UR_FVT|OwnerKonto:string (fvt-id:string))
+    (defun UR_FVT|SplitMode:string (fvt-id:string))
+    (defun UR_FVT|StreamEligible:bool (fvt-id:string))
+    (defun AA_MigrateStreamEligible:string ())
+    (defun UR_FVT|TotalDebScore:decimal (fvt-id:string))
+    (defun UR_FVT|TotalGhostTvlWeight:decimal (fvt-id:string))
+    (defun UR_OracleValidity:integer ())
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun CC_ClearPoolSweep:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string))
+    (defun CC_ReassignCollectableStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
+         current-beneficiary:string new-beneficiary:string))
+    (defun CC_ReassignOrtoStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dpof-id:string nonce:integer
+         current-beneficiary:string new-beneficiary:string))
+    (defun CC_ReassignTrueFungibleStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dptf-id:string amount:decimal
+         current-beneficiary:string new-beneficiary:string))
+    (defun CCp_FvtFixSlice:string (patron:string fvt-id:string reward-dptf-id:string users:[string]))
+    (defun CCp_ReleaseSpecialCustodial:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string executee:string dpof-id:string nonce:integer))
+    (defun CCp_StakeSpecialCustodial:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal]))
+    (defun UC_EmptyOc:object{IgnisCollectorV4.OutputCumulator} ())
+    (defun UEV_AddScoreEntityContext (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal))
+    (defun UEV_DriftLockedScoreEntity (score-entity-type:integer score-entity-id:string))
+    (defun UEV_StreamEligibleMemberOk (fvt-id:string score-entity-type:integer score-entity-id:string))
+    (defun UEV_AddScoreEntityScoreContext (fvt-id:string score-id:string swpair:string ghost-weight:decimal))
+    (defun UEV_AddScoreEntityTripletContext (fvt-id:string triplet-id:string swpair:string ghost-weight:decimal))
+    (defun UEV_CollectContext (patron:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun UEV_ExecutorIzFvtOwner (executor:string fvt-id:string))
+    (defun UEV_FVT|PoolReleasable (pool-id:string))
+    (defun UEV_InjectContext (patron:string fvt-id:string reward-dptf-id:string amount:decimal))
+    (defun UEV_IssueMultipletFamilyContext (
+            token-0-id:string
+            token-1-id:string
+            token-2-id:string
+            ats-0-1-id:string
+            ats-1-2-id:string
+        ))
+    (defun UEV_SetCommonDenominatorContext (fvt-id:string common-denominator:string))
+    (defun UEV_SetMosaicContext (fvt-id:string mosaic:bool))
+    (defun UEV_StreamParams:bool (reward-dptf-id:string amount:decimal duration:integer))
+    (defun URH_FVT|ActiveSweepCoversPool:bool (pool-id:string))
+)
 (module AQP-FVT GOV
     @doc "Large sovereign reward-accounting module for AQP farms (class 0), vaults (1) and \
         \ treasuries (2). Uses a UrStoa-style RPS (reward-per-share) model across \
@@ -43,7 +347,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements AcquisitionFarmsVaultsTreasuriesV7)
+    (implements AcquisitionFarmsVaultsTreasuriesV8)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -412,7 +716,7 @@
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                (ref-VST:module{VestingV3} VST)
+                (ref-VST:module{VestingV4} VST)
             )
             (ref-DALOS::UEV_EnforceAccountExists executee)
             ;;MATURITY, CHECKED HERE TOO -- AS A FAIL-FAST, NOT AS A SECOND RULE. `VST|XE>UNSLEEP`
@@ -583,14 +887,14 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 ;;
                 (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
             )
@@ -632,7 +936,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
@@ -659,7 +963,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
@@ -717,7 +1021,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 ;;
                 (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
@@ -768,7 +1072,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
@@ -793,7 +1097,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (UEV_ExecutorIzFvtOwner executor fvt-id)
             (ref-RPS::UEV_AddRewardLinkContext fvt-id reward-dptf-id reward-kind multiplet-family-id)
@@ -806,7 +1110,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (UEV_ExecutorIzFvtOwner executor fvt-id)
             (ref-RPS::UEV_QualitySplitContext fvt-id reward-dptf-id mode bronze-split silver-split gold-split)
@@ -820,7 +1124,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
@@ -848,7 +1152,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
@@ -871,7 +1175,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
@@ -958,7 +1262,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (enforce (not (UR_FVT|VacateFrozen fvt-id)) "FVT is frozen: a pool it serves is mid-vacate")
         (enforce (and (ref-RPS::URC_FvtRpsGlobalRowExists fvt-id reward-dptf-id) (ref-RPS::UR_FVT-RG|RewardEnabled fvt-id reward-dptf-id))
@@ -981,7 +1285,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
@@ -1008,7 +1312,7 @@
         @event
         (let
             (
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
             )
             (ref-ANK::UEV_ExecutorIzAnchorAuthority executor anchor-id)
         )
@@ -1071,11 +1375,11 @@
             \ Phase 1 transfer/custody/balance: AQP|XE>TRUE-FUNGIBLE-POOL-CUSTODY."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                 ;;
                 (pool-class-ok:bool (ref-AQP::URC_StakeTrueFungiblePoolClassOk pool-id))
                 (stake-admission-ok:bool (if direction (ref-AQP::URC_PoolStakeAdmissionOk pool-id) (ref-AQP::URC_PoolUnstakeAdmissionOk pool-id)))
@@ -1148,12 +1452,12 @@
             \ Phase 1 custody: AQP|XE>ORTO-FUNGIBLE-POOL-CUSTODY."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 ;;
                 ;;THE TWO HALVES OF THE CUSTODY RULE.
                 ;;
@@ -1313,11 +1617,11 @@
             \ Phase 1 custody: AQP|XE>COLLECTABLE-POOL-CUSTODY."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                 ;;
                 (stake-admission-ok:bool (if direction (ref-AQP::URC_PoolStakeAdmissionOk pool-id) (ref-AQP::URC_PoolUnstakeAdmissionOk pool-id)))
                 (fvt-ready:bool (if direction (ref-RPS::URC_PoolEmployedScoresFvtStakeReady pool-id) true))
@@ -1366,7 +1670,7 @@
         @doc "Resolves AQP|SC_NAME from canonical AQP-ANK via interface ref."
         (let
             (
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
             )
             (ref-ANK::GOV|AQP|SC_NAME)
         )
@@ -1561,8 +1865,8 @@
         @doc "Farm class-0: SWP pair from native LP (score) or silver-score pool (triplet); vault/treasury |."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (ref-SWP:module{SwapperV5} SWP)
                 (sentinel:string "|")
                 (pool-score-id:string
@@ -1593,7 +1897,7 @@
         @doc "Pool id for collect/settle SCR reads: score pool or triplet silver pool."
         (let 
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_SCORE)
                 (ref-SCR::UR_SCR|ScoreAqpoolLink score-entity-id)
@@ -1628,7 +1932,7 @@
         (let
             (
                 (r:module{IgnisCollectorV4} IGNIS)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (r::UDC_ConstructOutputCumulator
                 (r::UC_IgnisPrice "AQP-FVT|CC_LatchStreamEligible" "setup")
@@ -1682,7 +1986,7 @@
             \ account the caller never names (see 01_ANK, 2026-09-20)."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (enforce (= executor (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 (format "Executor {} is not the owner of FVT {} (owner is {})"
@@ -1693,7 +1997,7 @@
         @doc "C_SetMosaic: owner, can-upgrade, zero member-link-count."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
@@ -1724,7 +2028,7 @@
             \ the whole member. See AQP-SCORE's SCR|C>LOCK-SCORE-DRIFT for what the latch proves."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (enforce
@@ -1778,11 +2082,11 @@
             \ ghost-weight) vs the vault/treasury rule (swpair | + zero ghost-weight). Enforces FVT-owner ownership."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 (fvt-class:integer (ref-RPS::UR_FVT|FvtClass fvt-id))
@@ -1841,15 +2145,15 @@
         ;;eagerly, so a triplet that does not exist aborted on "row not found" and the guard was
         ;;unreachable for EVERY input. URC_TripletExists is a with-default-read written precisely
         ;;to answer for a missing row -- it simply never got the chance. Hoisted here.
-        (let ((ref-SCR:module{AcquisitionScoresV7} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV8} AQP-SCORE))
             (enforce (ref-SCR::URC_TripletExists triplet-id) "Triplet must be issued in AQP-SCORE"))
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 (fvt-class:integer (ref-RPS::UR_FVT|FvtClass fvt-id))
@@ -1945,7 +2249,7 @@
             \ row, i.e. an AutostakeV4 schema change. Recorded, not attempted."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
             )
             ;; FIRST, and deliberately so. Hibernation is a property of the PAIR alone, so it is
@@ -2004,12 +2308,12 @@
             \ vault deb-sum are both computed there); this defcap only validates the token + amount + row."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (enforce (not (UR_FVT|VacateFrozen fvt-id)) "FVT is frozen: a pool it serves is mid-vacate")
             (enforce (> amount 0.0) "Inject amount must be positive")
@@ -2050,7 +2354,7 @@
             \ in XIv_FvtAddStream AFTER the drip — a finished stream frees its slot only once the drip prunes it."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (reward-dec:integer (ref-DPTF::UR_Decimals reward-dptf-id))
                 (min-rate:decimal (/ (dec STREAM_MIN_UPS) (dec (^ 10 reward-dec))))
                 (rate:decimal (/ amount (dec duration)))
@@ -2068,14 +2372,14 @@
         @doc "CC_Collect: dispatch by score-entity-type; MULTIPLET_BASE triplet collect requires matching global."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                 (reward-kind:string (ref-RPS::UR_FVT-RG|RewardKind fvt-id reward-dptf-id))
                 ;; the score's employing pool (triplet ⇒ silver leg's pool — mirrors CC_Collect's resolution)
                 (pool-id:string
@@ -2139,12 +2443,12 @@
         @doc "C_SetCommonDenominator: farm only, can-upgrade, no ScoreEntityLinks yet, valid DPTF id."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 ;;
                 (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 (can-upgrade:bool (UR_FVT|CanUpgrade fvt-id))
@@ -2285,7 +2589,7 @@
         ;; SECURE: granted by WI_Fvt (underlying W_).
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (WI_Fvt fvt-id
             (UDC_FVT|Schema true true common-denominator false false fvt-id)
@@ -2362,8 +2666,8 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 ;;
                 (total-dptf-amount:decimal (ref-AQP::UR_AQP|BenDptfTotalBalance beneficiary-id dptf-id))
@@ -2397,8 +2701,8 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
             )
             (if son
@@ -2438,9 +2742,9 @@
         (with-capability (FVT|XE>SWEEP-BRACKET anchor-id)
             (let
                 (
-                    (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
-                    (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                     (score-ids:[string]
                         (ref-ANK::UR_BC|ScoreLinks (ref-ANK::UR_ANK|BoostClassId anchor-id)))
                 )
@@ -2462,9 +2766,9 @@
         (with-capability (FVT|XE>SWEEP-BRACKET anchor-id)
             (let
                 (
-                    (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
-                    (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                     (score-ids:[string]
                         (ref-ANK::UR_BC|ScoreLinks (ref-ANK::UR_ANK|BoostClassId anchor-id)))
                 )
@@ -2536,7 +2840,7 @@
             \ collapsed onto this one XB entry."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT patron fvt-id reward-dptf-id amount)
@@ -2594,8 +2898,8 @@
             \ (patron/executor canon 2.2, 2026-09-22.)"
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -2614,8 +2918,8 @@
         @doc "Set can-upgrade and can-change-owner on FVT. Medium IGNIS on owner-konto."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -2635,8 +2939,8 @@
         @doc "Farm-only: set common-denominator before any ScoreEntityLinks. GAS|SET-COMMON-DENOMINATOR on owner."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -2658,8 +2962,8 @@
         @doc "Toggle mosaic membership policy when FVT has no ScoreEntityLink rows. GAS|SET-MOSAIC on owner."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -2683,8 +2987,8 @@
             \ checkpoint-based, past rewards untouched). GAS|SET-SPLIT-MODE on owner."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -2707,13 +3011,13 @@
         @doc "Register score (type 1) or triplet (type 3) on FVT; insert ScoreEntityLink; SCR fvt-links. GAS|ADD-SCORE-ENTITY."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (fvt-class:integer (ref-RPS::UR_FVT|FvtClass fvt-id))
                 (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
@@ -2746,8 +3050,8 @@
         @doc "Turn ScoreEntityLink.enabled on/off; farm adjusts S when toggling. GAS|TOGGLE-SCORE-ENTITY-LINK."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -2776,7 +3080,7 @@
         @doc "Issue one chain-wide MultipletFamily reward ladder F|t0|t1|t2."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -2801,8 +3105,8 @@
             \ One inject feeds all membership tranches; collect branches on anchor-id (score vs triplet)."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -2830,8 +3134,8 @@
         @doc "Toggle reward-enabled; ±1 enabled-reward-count on flip. GAS|TOGGLE-REWARD-LINK on owner."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -2858,8 +3162,8 @@
             \ creating one — a lane is never unprotected while its owner has not thought about it."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -2884,8 +3188,8 @@
             \ (each row sums to 1000). FVT owner; O(1) reprice (no per-delegator recompute). GAS|SET-QUALITY-SPLIT."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3013,7 +3317,7 @@
             \ (patron/executor canon 2.2, 2026-09-22.)"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT-STREAM patron fvt-id reward-dptf-id amount duration)
@@ -3041,7 +3345,7 @@
             \ <injector>. (patron/executor canon 2.2, 2026-09-22.)"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT patron fvt-id reward-dptf-id amount)
@@ -3170,7 +3474,7 @@
             \ accounts named are subjects of a refresh, not signatories."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT-FIX patron fvt-id reward-dptf-id (length users))
@@ -3222,7 +3526,7 @@
             \ enforces zero-stale at inject."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT-FIX patron fvt-id reward-dptf-id chunk)
@@ -3269,7 +3573,7 @@
             \ from <injector>. (patron/executor canon 2.2, 2026-09-22.)"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT patron fvt-id reward-dptf-id amount)
@@ -3302,7 +3606,7 @@
             \ subsidised like the inject-fix pages; cost is recovered from the fixed users' 2e)."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>UNSTALE-ALL patron fvt-id reward-dptf-id chunk)
@@ -3354,15 +3658,15 @@
             \ FVT|C>SWEEP-REVOKE. `patron` is retained for symmetry / future IGNIS."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>SWEEP-REVOKE patron executor anchor-id)
             (let
                 (
-                    (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
-                    (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                     ;;
                     (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
                     (score-ids:[string] (ref-ANK::UR_BC|ScoreLinks boost-class-id))
@@ -3408,16 +3712,16 @@
             \ owner signs; CAP_Owner enforced inside ANK|XE>SWEEP-REVOKE). P|UEV_IMC + FVT|C>SWEEP-REVOKE."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>SWEEP-REVOKE patron executor anchor-id)
             (enforce (not (UR_FVT|SweepActive anchor-id)) "A sweep is already in progress for this anchor")
             (let
                 (
-                    (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
-                    (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                     ;;
                     (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
                 )
@@ -3474,9 +3778,9 @@
             \ is what holds a custodial position, and the native asset is sent on to the staker."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                (ref-VST:module{VestingV3} VST)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-VST:module{VestingV4} VST)
             )
             (+ (ref-RPSC::URCi_OrtoFungibleStakeFlow
                    pool-id AQP|SC_NAME beneficiary-id dpof-id [nonce] false)
@@ -3506,7 +3810,7 @@
             \ RPS and presence bookkeeping cannot drift between the two paths."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (with-capability
@@ -3550,8 +3854,8 @@
             \ released on a fact, and the recipient is read from the tracker, not supplied."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
             )
             (P|UEV_IMC)
         (let
@@ -3564,7 +3868,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-VST:module{VestingV3} VST)
+                        (ref-VST:module{VestingV4} VST)
                     )
                     (ref-IGNIS::UDC_ConcatenateOutputCumulators
                         [
@@ -3598,7 +3902,7 @@
             \ out, because an under-quote leaves the caller short at execution."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
             )
             (+ (ref-RPSC::URCi_OrtoFungibleStakeFlow
                    pool-id owner current-beneficiary dpof-id [nonce] false)
@@ -3639,8 +3943,8 @@
             \ Talos shell → AQP-FVT::CC_ReassignOrtoStakeBeneficiary."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
             )
             (P|UEV_IMC)
         (let
@@ -3686,7 +3990,7 @@
             \ phase chain run twice, same shape as the orto pricer above."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
             )
             (+ (ref-RPSC::URCi_CollectableStakeFlow
                    pool-id owner current-beneficiary collectable-id son [nonce] [nonce-amount] false)
@@ -3704,8 +4008,8 @@
             \ Talos shell → AQP-FVT::CC_ReassignCollectableStakeBeneficiary."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
             )
             (P|UEV_IMC)
         (let
@@ -3755,7 +4059,7 @@
             \ never happens."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
             )
             (+ (ref-RPSC::URCi_TrueFungibleStakeFlow
                    pool-id owner current-beneficiary dptf-id amount false)
@@ -3799,8 +4103,8 @@
             \ Talos shell → AQP-FVT::CC_ReassignTrueFungibleStakeBeneficiary."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
             )
             (P|UEV_IMC)
         (let
@@ -3859,7 +4163,7 @@
         (with-capability (FVT|C>CLEAR-POOL-SWEEP patron pool-id)
             (let
                 (
-                    (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                 )
                 (ref-AQP::XE_SetSweepInProgress pool-id false)
             )
@@ -3877,15 +4181,15 @@
             \ size (bounded by the loose SWEEP-CHUNK-MAX backstop). P|UEV_IMC + FVT|C>SWEEP-DRAIN (active-gated)."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>SWEEP-DRAIN patron anchor-id chunk)
             (let
                 (
-                    (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
-                    (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                     ;;
                     (cursor:object{AcquisitionSchemasV5.FVT|SweepProgress} (UR_FVT|SweepProgress anchor-id))
                     (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
@@ -3943,7 +4247,7 @@
             \ stakes. No fund movement (pending is banked, not paid). P|UEV_IMC + FVT|C>UNSTALE-MY-SCORES (owner)."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>UNSTALE-MY-SCORES executor)
@@ -4012,7 +4316,7 @@
             \ always used. Lifted out of <CC_Collect>'s let so the evict path derives it identically."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (ref-SCR::UR_SCR|ScoreAqpoolLink (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id))
@@ -4034,7 +4338,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (ref-RPS::XE_ReleaseStream fvt-id reward-dptf-id)
             (if (= (ref-RPS::UR_FVT|FvtClass fvt-id) 0)
@@ -4080,8 +4384,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
-                (ref-RPSC:module{AcquisitionRewardCostsV1} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
             )
             (ref-IGNIS::UDC_ConcatenateOutputCumulators
                 [
@@ -4224,7 +4528,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         )
@@ -4264,7 +4568,7 @@
         (with-capability (FVT|XE>EVICT-REWARD evictor fvt-id score-entity-type score-entity-id reward-dptf-id)
             (let
                 (
-                    (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                    (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
                     ;;
                     (oc:object{IgnisCollectorV4.OutputCumulator}
                         (XI_CollectPay patron beneficiary
@@ -4299,7 +4603,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         )
@@ -4326,7 +4630,7 @@
         (with-capability (FVT|XE>EVICT-BULK-PAY evictor fvt-id)
             (let
                 (
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 )
                 (ref-TFT::C_MultiBulkTransfer patron AQP|SC_NAME executee-array id-lst
                     transfer-amount-array)
@@ -4350,7 +4654,7 @@
             \ expresses it."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (and
                 (= (ref-RPS::UR_FVT-RG|RewardKind fvt-id reward-dptf-id) CT_REWARD_KIND_MULTIPLET_BASE)
@@ -4387,7 +4691,7 @@
         (with-capability (FVT|XE>EVICT-REWARD evictor fvt-id score-entity-type score-entity-id reward-dptf-id)
             (let
                 (
-                    (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                    (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
                     (pool-id:string (URC_CollectPoolId score-entity-type score-entity-id))
                 )
                 (let
@@ -4420,7 +4724,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
             )
             ;;===>PHASE 7=== (M3 #12 2e) inject-forced-fix penalty: `count × RATE` NON-discountable IGNIS,
@@ -4452,7 +4756,7 @@
         @doc "Collect reward DPTF — phases 0 → 5 — see canonical collect map above. UrStoa ≡ C_URV|Collect."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -4573,7 +4877,7 @@
             \ TWICE with the asset pinned instead of carrying its own copy."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>TRUE-FUNGIBLE-STAKE-FLOW pool-id executor executee dptf-id amount direction)
@@ -4628,9 +4932,9 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators
                     [
@@ -4699,7 +5003,7 @@
             \ name and reported this as unproven. Registered there with this route. (canon 2.2.)"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>ORTO-FUNGIBLE-STAKE-FLOW pool-id executor executor executee dpof-id nonces nonce-amounts direction)
@@ -4767,9 +5071,9 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators
                     [
@@ -4842,7 +5146,7 @@
             \ reaches `CAP_StakeOwner` on it. Registered with this route. (canon 2.2.)"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (P|UEV_IMC)
         (with-capability
@@ -4889,9 +5193,9 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
-                (ref-RPS:module{AcquisitionRewardPerShareV8} RPS)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (ref-IGNIS::UDC_ConcatenateOutputCumulators
                 [
@@ -5013,8 +5317,8 @@
             \ That is the entire reason this reader, and the release that uses it, live here."
         (let
             (
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
             )
             (> (length
                    (filter
@@ -5039,7 +5343,7 @@
             \ with \"Operation disallowed in read-only or sys-only mode\"."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV3} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
             )
             (let
                 (

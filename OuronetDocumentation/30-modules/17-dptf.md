@@ -58,7 +58,9 @@ A Stage-1 core, deployed after the account and gas cores and before everything t
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 11 | carries no StoicSyntax prefix | `AU_TrueFungible`, `AU_TrueFungibleAccount`, `AU_TrueFungibleAccounts`, `AU_TrueFungibles`, `CT_Bar`, `GOV|Demiurgoi` …+5 |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **functions** in the repository only: `UEV_Blessing`, `UEV_FeeIsMutable`, `URC_HasBlessing`, `UR_Blessing`, `XI_UpdateBlessing`
 
 **Capabilities** -- 40
 

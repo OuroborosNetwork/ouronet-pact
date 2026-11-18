@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 9 of 25
 ;; This is STEP 9 of 26 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-8 must have run first, including the init steps between deploys.
-;; 6 source file(s), 340,232 gas measured in the REPL gas model, 288,074 bytes
+;; 6 source file(s), 340,232 gas measured in the REPL gas model, 291,458 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/3_Talos/02_TS01-C1.pact
@@ -12,27 +12,30 @@
 ;;   1_SOVEREIGN/STAGE_01/3_Talos/05_TS01-P.pact
 ;;   1_SOVEREIGN/STAGE_01/Z_Reads/01_INFO-ZERO.pact
 ;;
-;; TOTAL: 2 interface(s), 6 module(s), 10 table(s)
+;; TOTAL: 5 interface(s), 6 module(s), 10 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/3_Talos/02_TS01-C1.pact
+;;      interface  TalosStageOne_ClientOneV4
 ;;      module     TS01-C1
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact
+;;      interface  TalosStageOne_ClientTwoV4
 ;;      module     TS01-C2
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact
-;;      interface  TalosStageOne_ClientThreeV5
+;;      interface  TalosStageOne_ClientThreeV6
 ;;      module     TS01-C3
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/3_Talos/06_TS01-C4.pact
+;;      interface  TalosStageOne_ClientFourV10
 ;;      module     TS01-C4
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/3_Talos/05_TS01-P.pact
-;;      interface  TalosStageOne_ClientPactsV5
+;;      interface  TalosStageOne_ClientPactsV6
 ;;      module     TS01-CP
 ;;      table      P|T
 ;;      table      P|MT
@@ -50,8 +53,129 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-;; TalosStageOne_ClientOneV3: already deployed and unchanged -- see LIVE_INTERFACES
+(interface TalosStageOne_ClientOneV4
+    @doc "Exposes Ouronets Stage One First Batch of Client Functions \
+        \ Modules: DALOS, DPTF and DPOF are included in the First Batch"
 
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    ;;{G2}  schemas
+    ;;{G3}  tables  ⟨cannot exist in an interface⟩
+    ;;{G4}  capabilities
+    ;;{G5}  functions
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;{P1}  constants
+    ;;{P2}  schemas
+    ;;{P3}  tables  ⟨cannot exist in an interface⟩
+    ;;{P4}  capabilities
+    ;;{P5}  functions
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;{3.1}  constants
+    ;;{3.2}  schemas
+    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  Trivial [bronze]
+    ;;{C2}  Simple
+    ;;{C3}  Composed
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    ;;{5.2}  Compute [UC]
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    ;;{5.4}  Validate [UEV/CAP]
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;;{5.7}  User [A/C]
+    ;;
+    (defun DALOS|C_ControlSmartAccount (patron:string executor:string payable-as-smart-contract:bool payable-by-smart-contract:bool payable-by-method:bool))
+    (defun DALOS|C_DeploySmartAccount (executor:string guard:guard stoa:string sovereign:string public:string))
+    (defun DALOS|C_DeployStandardAccount (executor:string guard:guard stoa:string public:string))
+    (defun DALOS|C_RotateGovernor (patron:string executor:string governor:guard))
+    (defun DALOS|C_RotateGuard (patron:string executor:string new-guard:guard safe:bool))
+    (defun DALOS|C_RotateStoa (patron:string executor:string stoa:string))
+    (defun DALOS|C_RotateSovereign (patron:string executor:string new-sovereign:string))
+    (defun DALOS|C_UpdateEliteAccount (patron:string account:string))
+    (defun DALOS|C_UpdateEliteAccountSquared (patron:string sender:string receiver:string))
+    ;;
+    ;;
+    (defun DPTF|C_UpdatePendingBranding (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
+    (defun DPTF|C_UpgradeBranding (patron:string executor:string entity-id:string months:integer))
+    ;;
+    (defun DPTF|C_Issue:list (patron:string executor:string name:[string] ticker:[string] decimals:[integer] can-change-owner:[bool] can-upgrade:[bool] can-add-special-role:[bool] can-freeze:[bool] can-wipe:[bool] can-pause:[bool]))
+    (defun DPTF|C_RotateOwnership (patron:string executor:string executee:string id:string))
+    (defun DPTF|C_Control (patron:string executor:string id:string cu:bool cco:bool casr:bool cf:bool cw:bool cp:bool))
+    (defun DPTF|C_TogglePause (patron:string executor:string id:string toggle:bool))
+    (defun DPTF|C_ToggleReservation (patron:string executor:string id:string toggle:bool))
+        ;;
+    (defun DPTF|C_ToggleFee (patron:string executor:string id:string toggle:bool))
+    (defun DPTF|C_SetMinMove (patron:string executor:string id:string min-move-value:decimal))
+    (defun DPTF|C_SetFee (patron:string executor:string id:string fee:decimal))
+    (defun DPTF|C_SetFeeTarget (patron:string executor:string id:string target:string))
+    (defun DPTF|C_DonateFees (patron:string executor:string id:string))
+    (defun DPTF|C_ResetFeeTarget (patron:string executor:string id:string))
+    (defun DPTF|C_ToggleFeeLock (patron:string executor:string id:string toggle:bool))
+        ;;
+    (defun DPTF|C_DeployAccount (patron:string executor:string id:string))
+    (defun DPTF|C_ToggleFreezeAccount (patron:string executor:string executee:string id:string toggle:bool))
+    (defun DPTF|C_ToggleBurnRole (patron:string executor:string executee:string id:string toggle:bool))
+    (defun DPTF|C_ToggleMintRole (patron:string executor:string executee:string id:string toggle:bool))
+    (defun DPTF|C_ToggleFeeExemptionRole (patron:string executor:string executee:string id:string toggle:bool))
+    (defun DPTF|C_ToggleTransferRole (patron:string executor:string executee:string id:string toggle:bool))
+        ;;
+    (defun DPTF|C_ClearDispo (patron:string executor:string))
+    (defun DPTF|C_ClearDispoForeign (patron:string executor:string executee:string))
+    (defun DPTF|C_Burn (patron:string executor:string id:string amount:decimal))
+    (defun DPTF|C_Mint (patron:string executor:string id:string amount:decimal origin:bool))
+    (defun DPTF|C_WipeSlim (patron:string executor:string executee:string id:string amtbw:decimal))
+    (defun DPTF|C_Wipe (patron:string executor:string executee:string id:string))
+        ;;
+    (defun DPTF|C_Transmute (patron:string executor:string id:string transmute-amount:decimal))
+    (defun DPTF|C_Transfer (patron:string executor:string executee:string id:string transfer-amount:decimal method:bool))
+    (defun DPTF|C_MultiTransfer (patron:string executor:string executee:string id-lst:[string] transfer-amount-lst:[decimal] method:bool))
+    (defun DPTF|C_BulkTransfer (patron:string executor:string executee-lst:[string] id:string transfer-amount-lst:[decimal]))
+    (defun DPTF|C_MultiBulkTransfer (patron:string executor:string executee-array:[[string]] id-lst:[string] transfer-amount-array:[[decimal]]))
+    ;;
+    ;;
+    (defun DPOF|C_UpdatePendingBranding (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
+    (defun DPOF|C_UpgradeBranding (patron:string executor:string entity-id:string months:integer))
+    ;;
+    (defun DPOF|C_Issue:list (patron:string executor:string name:[string] ticker:[string] decimals:[integer] can-upgrade:[bool] can-change-owner:[bool] can-add-special-role:[bool] can-transfer-oft-create-role:[bool] can-freeze:[bool] can-wipe:[bool] can-pause:[bool]))
+    (defun DPOF|C_RotateOwnership (patron:string executor:string executee:string id:string))
+    (defun DPOF|C_Control (patron:string executor:string id:string cu:bool cco:bool casr:bool ctocr:bool cf:bool cw:bool cp:bool sg:bool))
+    (defun DPOF|C_TogglePause (patron:string executor:string id:string toggle:bool))
+        ;;
+    (defun DPOF|C_DeployAccount (patron:string executor:string id:string))
+    (defun DPOF|C_ToggleFreezeAccount (patron:string executor:string executee:string id:string toggle:bool))
+    (defun DPOF|C_ToggleAddQuantityRole (patron:string executor:string executee:string id:string toggle:bool))
+    (defun DPOF|C_ToggleBurnRole (patron:string executor:string executee:string id:string toggle:bool))
+    (defun DPOF|C_MoveCreateRole (patron:string executor:string executee:string id:string))
+    (defun DPOF|C_ToggleTransferRole (patron:string executor:string executee:string id:string toggle:bool))
+        ;;
+    (defun DPOF|C_AddQuantity (patron:string executor:string id:string nonce:integer amount:decimal))
+    (defun DPOF|C_Burn (patron:string executor:string id:string nonce:integer amount:decimal))
+    (defun DPOF|C_Mint (patron:string executor:string id:string amount:decimal meta-data-chain:[object]))
+    (defun DPOF|C_WipeSlim (patron:string executor:string executee:string id:string nonce:integer amount:decimal))
+    (defun DPOF|CC_WipeHeavy (patron:string executor:string executee:string id:string))
+    (defun DPOF|C_WipePure (patron:string executor:string executee:string id:string removable-nonces-obj:object{DpofUdcV2.RemovableNonces}))
+    (defun DPOF|C_WipeClean (patron:string executor:string executee:string id:string nonces:[integer]))
+    (defun DPOF|Cp_WipeSlice (patron:string id:string account:string removable-nonces-obj:object{DpofUdcV2.RemovableNonces}))
+        ;;
+    (defun DPOF|C_Transmit (patron:string executor:string executee:string id:string nonces:[integer] amounts:[decimal] method:bool))
+    (defun DPOF|C_Transfer (patron:string executor:string executee:string id:string nonces:[integer] method:bool))    
+    (defun DPOF|C_BulkTransfer
+        (patron:string executor:string executee-lst:[string] id:string nonces-array:[[integer]] method:bool)
+    )
+
+)
 ;;
 (module TS01-C1 GOV
     @doc "TALOS Stage 1 Client Functiones Part 1"
@@ -60,7 +184,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientOneV3)
+    (implements TalosStageOne_ClientOneV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -274,7 +398,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                 )
@@ -307,7 +431,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
@@ -346,7 +470,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
@@ -368,7 +492,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                 )
@@ -383,7 +507,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                 )
@@ -399,7 +523,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                 )
@@ -415,7 +539,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                 )
@@ -444,7 +568,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (ref-ELITE:module{EliteV2} ELITE)
@@ -477,7 +601,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (ref-ELITE:module{EliteV2} ELITE)
@@ -498,7 +622,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-B|DPTF:module{BrandingUsagePrimaryV3} DPTF)
+                    (ref-B|DPTF:module{BrandingUsagePrimaryV4} DPTF)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-B|DPTF::C_UpdatePendingBranding patron executor entity-id logo description website social)
@@ -513,7 +637,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-B|DPTF:module{BrandingUsagePrimaryV3} DPTF)
+                    (ref-B|DPTF:module{BrandingUsagePrimaryV4} DPTF)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (ref-B|DPTF::C_UpgradeBranding patron executor entity-id months)
@@ -530,7 +654,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DPTF::C_Issue patron executor name ticker decimals can-change-owner can-upgrade can-add-special-role can-freeze can-wipe can-pause)
@@ -548,8 +672,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -566,7 +690,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_Control patron executor id cu cco casr cf cw cp)
@@ -581,7 +705,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_TogglePause patron executor id toggle)
@@ -599,7 +723,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_ToggleReservation patron executor id toggle)
@@ -619,7 +743,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_ToggleFee patron executor id toggle)
@@ -637,7 +761,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_SetMinMove patron executor id min-move-value)
@@ -652,7 +776,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_SetFee patron executor id fee)
@@ -667,8 +791,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount target))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -686,8 +810,8 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount (ref-DALOS::GOV|DALOS|SC_NAME)))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -705,8 +829,8 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount (ref-DALOS::GOV|OUROBOROS|SC_NAME)))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -722,7 +846,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DPTF::C_ToggleFeeLock patron executor id toggle)
@@ -765,8 +889,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -785,8 +909,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -805,7 +929,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_ToggleBurnRole patron executor executee id toggle)
@@ -819,7 +943,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_ToggleMintRole patron executor executee id toggle)
@@ -833,7 +957,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DPTF::C_ToggleFeeExemptionRole patron executor executee id toggle)
@@ -847,8 +971,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -873,7 +997,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-TFT::C_ClearDispo patron executor executor)
@@ -895,7 +1019,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-TFT::C_ClearDispo patron executor executee)
@@ -909,8 +1033,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -926,8 +1050,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -946,8 +1070,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-ELITE:module{EliteV2} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -967,8 +1091,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-ELITE:module{EliteV2} ELITE)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -996,7 +1120,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-TFT::C_Transmute patron executor id transmute-amount)
@@ -1021,8 +1145,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (receiver-amount:decimal (ref-TFT::URC_ReceiverAmount id executor executee transfer-amount))
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (sa-r:string (ref-I|OURONET::OI|UC_ShortAccount executee))
@@ -1045,8 +1169,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (sa-r:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -1079,8 +1203,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1096,8 +1220,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1114,7 +1238,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-B|DPOF:module{BrandingUsagePrimaryV3} DPOF)
+                    (ref-B|DPOF:module{BrandingUsagePrimaryV4} DPOF)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-B|DPOF::C_UpdatePendingBranding patron executor entity-id logo description website social)
@@ -1128,7 +1252,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-B|DPOF:module{BrandingUsagePrimaryV3} DPOF)
+                    (ref-B|DPOF:module{BrandingUsagePrimaryV4} DPOF)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (ref-B|DPOF::C_UpgradeBranding patron executor entity-id months)
@@ -1227,7 +1351,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
@@ -1249,7 +1373,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -1327,7 +1451,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -1344,7 +1468,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -1362,7 +1486,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (with-capability (P|TS)
@@ -1488,7 +1612,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                     (ref-ELITE:module{EliteV2} ELITE)
                     ;;
@@ -1511,7 +1635,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                     (ref-ELITE:module{EliteV2} ELITE)
                     ;;
@@ -1535,7 +1659,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                     (ref-ELITE:module{EliteV2} ELITE)
                     ;;
@@ -1573,8 +1697,160 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-;; TalosStageOne_ClientTwoV3: already deployed and unchanged -- see LIVE_INTERFACES
+(interface TalosStageOne_ClientTwoV4
+    @doc "Exposes Ouronet Stage One Second Batch of Client Functions \
+        \ Modules: ATS, VST, LQD and ORBR are included in the Second Batch"
 
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    ;;{G2}  schemas
+    ;;{G3}  tables  ⟨cannot exist in an interface⟩
+    ;;{G4}  capabilities
+    ;;{G5}  functions
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;{P1}  constants
+    ;;{P2}  schemas
+    ;;{P3}  tables  ⟨cannot exist in an interface⟩
+    ;;{P4}  capabilities
+    ;;{P5}  functions
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;{3.1}  constants
+    ;;{3.2}  schemas
+    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  Trivial [bronze]
+    ;;{C2}  Simple
+    ;;{C3}  Composed
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    ;;{5.2}  Compute [UC]
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    ;;{5.4}  Validate [UEV/CAP]
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;;{5.7}  User [A/C]
+    ;;
+    (defun ATS|C_UpdatePendingBranding (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
+    (defun ATS|C_UpgradeBranding (patron:string executor:string entity-id:string months:integer))
+    ;;
+    ;;Hot Rbt Management
+    (defun ATS|HOT-RBT|C_UpdatePendingBranding (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
+    (defun ATS|HOT-RBT|C_UpgradeBranding (patron:string executor:string entity-id:string months:integer))
+    (defun ATS|HOT-RBT|C_Repurpose (patron:string executor:string executee:string hot-rbt:string nonce:integer))
+        ;;
+    (defun ATS|C_Issue:list (patron:string executor:string ats:[string] index-decimals:[integer] reward-token:[string] rt-nfr:[bool] reward-bearing-token:[string] rbt-nfr:[bool]))
+    (defun ATS|C_RotateOwnership (patron:string executor:string executee:string ats:string))
+    (defun ATS|C_Control (patron:string executor:string ats:string can-change-owner:bool syphoning:bool hibernate:bool))
+    (defun ATS|C_UpdateRoyalty (patron:string executor:string ats:string royalty:decimal))
+    (defun ATS|C_UpdateSyphon (patron:string executor:string ats:string syphon:decimal))
+    (defun ATS|C_SetHibernationFees (patron:string executor:string ats:string peak:decimal decay:decimal))
+        ;;
+    (defun ATS|C_ToggleParameterLock (patron:string executor:string ats:string toggle:bool))
+    (defun ATS|C_AddSecondary (patron:string executor:string ats:string reward-token:string rt-nfr:bool))
+        ;;
+    (defun ATS|C_ControlColdRecoveryFees (patron:string executor:string ats:string c-nfr:bool c-fr:bool))
+    (defun ATS|C_SetColdRecoveryFees (patron:string executor:string ats:string fee-positions:integer fee-thresholds:[decimal] fee-array:[[decimal]]))
+    (defun ATS|C_SetColdRecoveryDuration (patron:string executor:string ats:string soft-or-hard:bool base:integer growth:integer))
+    (defun ATS|C_ToggleElite (patron:string executor:string ats:string toggle:bool))
+    (defun ATS|C_ToggleUpgrade (patron:string executor:string ats:string toggle:bool))
+    (defun ATS|C_SwitchColdRecovery (patron:string executor:string ats:string toggle:bool))
+        ;;
+    (defun ATS|C_AddHotRBT (patron:string executor:string ats:string hot-rbt:string))
+    (defun ATS|C_ControlHotRecoveryFee (patron:string executor:string ats:string h-fr:bool))
+    (defun ATS|C_SetHotRecoveryFee (patron:string executor:string ats:string promile:decimal decay:integer))
+    (defun ATS|C_SwitchHotRecovery (patron:string executor:string ats:string toggle:bool))
+        ;;
+    (defun ATS|C_SetDirectRecoveryFee (patron:string executor:string ats:string promile:decimal))
+    (defun ATS|C_SwitchDirectRecovery (patron:string executor:string ats:string toggle:bool))
+        ;;
+    (defun ATS|CC_RemoveSecondary (patron:string executor:string ats:string reward-token:string))
+    (defun ATS|C_WithdrawRoyalties (patron:string executor:string executee:string ats:string))
+    (defun ATS|C_KickStart (patron:string executor:string ats:string rt-amounts:[decimal] rbt-request-amount:decimal))
+    (defun ATS|C_Fuel (patron:string executor:string ats:string reward-token:string amount:decimal))
+    (defun ATS|C_Coil (patron:string executor:string ats:string rt:string amount:decimal))
+    (defun ATS|C_Curl (patron:string executor:string ats1:string ats2:string rt:string amount:decimal))
+    (defun ATS|C_VestedCoil (patron:string executor:string ats:string coil-token:string amount:decimal target-account:string offset:integer duration:integer milestones:integer))
+    (defun ATS|C_VestedCurl (patron:string executor:string ats1:string ats2:string curl-token:string amount:decimal target-account:string offset:integer duration:integer milestones:integer))
+    (defun ATS|C_Constrict (patron:string executor:string ats:string rt:string amount:decimal dayz:integer))
+    (defun ATS|C_Brumate (patron:string executor:string ats1:string ats2:string rt:string amount:decimal dayz:integer))
+    (defun ATS|C_Syphon (patron:string executor:string executee:string ats:string syphon-amounts:[decimal]))
+        ;;
+    (defun ATS|C_ColdRecovery (patron:string executor:string ats:string ra:decimal))
+    (defun ATS|C_Cull (patron:string executor:string ats:string))
+        ;;
+    (defun ATS|C_HotRecovery (patron:string executor:string ats:string ra:decimal))
+    (defun ATS|C_Reverse (patron:string executor:string id:string nonce:integer))
+    (defun ATS|C_Redeem (patron:string executor:string id:string nonce:integer))
+        ;;
+    (defun ATS|C_DirectRecovery (patron:string executor:string ats:string ra:decimal))
+    ;;
+    ;;
+    (defun VST|C_CreateFrozenLink:[string] (patron:string executor:string dptf:string))
+    (defun VST|C_CreateReservationLink:[string] (patron:string executor:string dptf:string))
+    (defun VST|C_CreateVestingLink:[string] (patron:string executor:string dptf:string))
+    (defun VST|C_CreateSleepingLink:[string] (patron:string executor:string dptf:string))
+    (defun VST|C_CreateHibernatingLink:[string] (patron:string executor:string dptf:string))
+        ;;Frozen
+    (defun VST|C_Freeze (patron:string executor:string freeze-output:string dptf:string amount:decimal))
+    (defun VST|C_RepurposeFrozen (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string))
+    (defun VST|C_ToggleTransferRoleFrozenDPTF (patron:string executor:string s-dptf:string target:string toggle:bool))
+        ;;Reservation
+    (defun VST|C_Reserve (patron:string executor:string dptf:string amount:decimal))
+    (defun VST|C_Unreserve (patron:string executor:string r-dptf:string amount:decimal))
+    (defun VST|C_RepurposeReserved (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string))
+    (defun VST|C_ToggleTransferRoleReservedDPTF (patron:string executor:string s-dptf:string target:string toggle:bool))
+        ;;Vesting
+    (defun VST|C_Vest (patron:string executor:string target-account:string dptf:string amount:decimal offset:integer seconds:integer milestones:integer))
+    (defun VST|C_Unvest (patron:string executor:string dpof:string nonce:integer))
+    (defun VST|C_RepurposeVested (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string))
+        ;;Sleeping
+    (defun VST|C_Sleep (patron:string executor:string target-account:string dptf:string amount:decimal seconds:integer))
+    (defun VST|C_Unsleep (patron:string executor:string dpof:string nonce:integer))
+    (defun VST|C_Merge(patron:string executor:string dpof:string nonces:[integer]))
+    (defun VST|C_RepurposeMerge (patron:string executor:string executee:string dpof-to-repurpose:string nonces:[integer] repurpose-to:string))
+    (defun VST|C_RepurposeSleeping (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string))
+    (defun VST|C_ToggleTransferRoleSleepingDPOF (patron:string executor:string s-dpof:string target:string toggle:bool))
+        ;;Hibernating
+    (defun VST|C_Hibernate (patron:string executor:string target-account:string dptf:string amount:decimal dayz:integer))
+    (defun VST|C_Awake (patron:string executor:string dpof:string nonce:integer))
+    (defun VST|C_Slumber (patron:string executor:string dpof:string nonces:[integer]))
+    (defun VST|C_RepurposeSlumber (patron:string executor:string executee:string dpof-to-repurpose:string nonces:[integer] repurpose-to:string))
+    (defun VST|C_RepurposeHibernating (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string))
+    (defun VST|C_ToggleTransferRoleHibernatingDPOF (patron:string executor:string s-dpof:string target:string toggle:bool))
+    ;;
+    ;;
+    (defun LQD|C_UnwrapStoa (patron:string executor:string amount:decimal))
+    (defun LQD|C_WrapStoa (patron:string executor:string amount:decimal))
+    ;;#13H fix: LQD|C_RegisterOuronetAccountForUrstoaHoldings removed (2026-08-27) - see
+    ;;12_LIQUID.pact's matching note; account creation is UI-constructed, not a Pact function.
+    (defun LQD|C_UnwrapUrStoa (patron:string executor:string amount:decimal))
+    (defun LQD|C_WrapUrStoa (patron:string executor:string amount:decimal))
+    ;;
+    ;;
+    (defun ORBR|C_Compress (executor:string ignis-amount:decimal))
+    (defun ORBR|C_Sublimate (executor:string executee:string ouro-amount:decimal))
+    (defun ORBR|C_SublimateV2 (executor:string executee:string ouro-amount:decimal))
+    (defun ORBR|C_WithdrawFees (patron:string executor:string executee:string id:string))
+
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun VST|C_Bless (patron:string executor:string bless-output:string dptf:string amount:decimal))
+    (defun VST|C_CreateBlessedLink:[string] (patron:string executor:string dptf:string))
+)
 ;;
 (module TS01-C2 GOV
     @doc "TALOS Client Module for Stage 1, namely ATS VST LIQUID and OUROBOROS Modules"
@@ -1583,7 +1859,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientTwoV3)
+    (implements TalosStageOne_ClientTwoV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -1820,7 +2096,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-B|ATS:module{BrandingUsagePrimaryV3} ATS)
+                    (ref-B|ATS:module{BrandingUsagePrimaryV4} ATS)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-B|ATS::C_UpdatePendingBranding patron executor entity-id logo description website social)
@@ -1833,7 +2109,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-B|ATS:module{BrandingUsagePrimaryV3} ATS)
+                    (ref-B|ATS:module{BrandingUsagePrimaryV4} ATS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (ref-B|ATS::C_UpgradeBranding patron executor entity-id months)
@@ -1875,7 +2151,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -2234,7 +2510,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-ATSU::CC_RemoveSecondary patron executor ats reward-token)
@@ -2249,8 +2525,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (st:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2267,7 +2543,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ATSU::C_KickStart patron executor ats rt-amounts rbt-request-amount)
                     )
@@ -2284,7 +2560,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (prev-index:decimal (ref-ATS::URC_Index ats))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2303,7 +2579,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ATSU::C_Coil patron executor ats rt amount)
                     )
@@ -2321,7 +2597,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ATSU::C_Curl patron executor ats1 ats2 rt amount)
                     )
@@ -2347,8 +2623,8 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
+                    (ref-VST:module{VestingV4} VST)
                     ;;
                     (coil-data:object{AutostakeV4.CoilData} 
                         (ref-ATS::URC_RewardBearingTokenAmounts ats coil-token amount)
@@ -2382,8 +2658,8 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
+                    (ref-VST:module{VestingV4} VST)
                     ;;
                     (coil1-data:object{AutostakeV4.CoilData} 
                         (ref-ATS::URC_RewardBearingTokenAmounts ats1 curl-token amount)
@@ -2415,7 +2691,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_Constrict patron executor ats rt amount dayz)
                     )
@@ -2435,7 +2711,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_Brumate patron executor ats1 ats2 rt amount dayz)
                     )
@@ -2454,8 +2730,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (st:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2473,7 +2749,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-ATSU::C_ColdRecovery patron executor ats ra)
@@ -2491,7 +2767,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ATSU::C_Cull patron executor ats)
                     )
@@ -2514,7 +2790,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-ATSU::C_HotRecovery patron executor ats ra)
@@ -2531,7 +2807,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ats:string (ref-DPOF::UR_RewardBearingToken id))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2548,7 +2824,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                     (ats:string (ref-DPOF::UR_RewardBearingToken id))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2565,7 +2841,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-ATSU::C_DirectRecovery patron executor ats ra)
@@ -2597,7 +2873,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateFrozenLink patron executor dptf)
@@ -2613,6 +2889,44 @@
                     output-id
                 ]
                 
+            )
+        )
+    )
+    (defun VST|C_CreateBlessedLink:[string] (patron:string executor:string dptf:string)
+        @doc "Creates a Blessed Link, issuing a Special-DPTF as a blessed counterpart for another DPTF \
+            \ A Blessed Link is immutable, and noted in the Token Properties of both DPTFs \
+            \ \
+            \ A Blessed Token carries an INNATE transfer fee of 25%, collected to the same account \
+            \ as IGNIS gas. That fee is written when the token is issued and cannot afterwards be \
+            \ changed, re-targeted, switched off, or unlocked at any price -- it is a property of \
+            \ the type rather than a setting on an instance. \
+            \ \
+            \ Blessed Tokens can never be converted back to the original <dptf> they were created \
+            \ from, exactly as Frozen Tokens cannot. \
+            \ \
+            \ A Blessed Token cannot form a Liquidity Pool and cannot back an Autostake Pool. It \
+            \ CAN be staked in an Acquisition Pool, which is what it exists for. \
+            \ \
+            \ VESTA will be the first Token that will be making use of this functionality"
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-VST::C_CreateBlessedLink patron executor dptf)
+                    )
+                    (output-id:string (at 0 (at "output" ico)))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                [
+                    (format "Succesfully generated a Blessed Link for the DPTF {}, issuing the Blessed DPTF {}"
+                        [dptf output-id]
+                    )
+                    output-id
+                ]
             )
         )
     )
@@ -2637,7 +2951,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateReservationLink patron executor dptf)
@@ -2676,7 +2990,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateVestingLink patron executor dptf)
@@ -2715,7 +3029,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateSleepingLink patron executor dptf)
@@ -2751,7 +3065,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateHibernatingLink patron executor dptf)
@@ -2776,8 +3090,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (sfa:string (ref-I|OURONET::OI|UC_ShortAccount freeze-output))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2787,14 +3101,31 @@
             )
         )
     )
+    (defun VST|C_Bless (patron:string executor:string bless-output:string dptf:string amount:decimal)
+        @doc "Blesses a DPTF Token"
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (sba:string (ref-I|OURONET::OI|UC_ShortAccount bless-output))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-VST::C_Bless patron executor bless-output dptf amount)
+                )
+                (format "Succesfully blessed {} DPTF {} to Account {}" [amount dptf sba])
+            )
+        )
+    )
     (defun VST|C_RepurposeFrozen (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string)
         @doc "Repurposes a Frozen DPTF to another account"
         (with-capability (P|TS)
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -2811,7 +3142,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_ToggleTransferRoleFrozenDPTF patron executor s-dptf target toggle)
@@ -2827,8 +3158,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (sr:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2844,8 +3175,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2861,8 +3192,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -2879,7 +3210,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_ToggleTransferRoleReservedDPTF patron executor s-dptf target toggle)
@@ -2895,8 +3226,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (sv:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (sta:string (ref-I|OURONET::OI|UC_ShortAccount target-account))
                 )
@@ -2913,8 +3244,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2930,8 +3261,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -2949,8 +3280,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sta:string (ref-I|OURONET::OI|UC_ShortAccount target-account))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2966,8 +3297,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2985,8 +3316,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (sm:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -3002,8 +3333,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -3022,8 +3353,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -3042,7 +3373,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_ToggleTransferRoleSleepingDPOF patron executor s-dpof target toggle)
@@ -3058,8 +3389,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sta:string (ref-I|OURONET::OI|UC_ShortAccount target-account))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -3075,8 +3406,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_Awake patron executor dpof nonce)
@@ -3102,8 +3433,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
                     (sm:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -3119,8 +3450,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -3139,8 +3470,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV4} VST)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -3159,7 +3490,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-VST:module{VestingV4} VST)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_ToggleTransferRoleHibernatingDPOF patron executor s-dpof target toggle)
@@ -3175,7 +3506,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -3192,7 +3523,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
                     (sw:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -3216,7 +3547,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -3240,7 +3571,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
                     (sw:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -3260,7 +3591,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                    (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ORBR::C_Compress executor ignis-amount)
                     )
@@ -3278,7 +3609,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                    (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ORBR::C_Sublimate executor executee ouro-amount)
                     )
@@ -3296,7 +3627,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                    (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-ORBR::C_SublimateV2 executor executee ouro-amount)
                     )
@@ -3314,8 +3645,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ORBR:module{OuroborosV3} OUROBOROS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-ORBR:module{OuroborosV4} OUROBOROS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (st:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -3344,7 +3675,7 @@
 ;; retired the frozen-copy convention in favour of git history. The comment that claimed the
 ;; archive was 'frozen here' outlived the archive by two weeks — documentation that survives
 ;; what it describes is indistinguishable from correct, from the outside. See DEFECT-LEDGER §8.6.
-(interface TalosStageOne_ClientThreeV5
+(interface TalosStageOne_ClientThreeV6
     @doc "Exposes Ouronet Stage One Third Batch of Client Functions \
         \ Modules: SWP are included in the Second Batch\
         \ V2: Added Smart Swap entry points - SWP|CC_SmartSwapWithSlippage and SWP|CC_SmartSwapNoSlippage \
@@ -3454,7 +3785,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientThreeV5)
+    (implements TalosStageOne_ClientThreeV6)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -3683,7 +4014,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-B|SWP:module{BrandingUsagePrimaryV3} SWP)
+                    (ref-B|SWP:module{BrandingUsagePrimaryV4} SWP)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-B|SWP::C_UpdatePendingBranding patron executor entity-id logo description website social)
@@ -3696,7 +4027,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-B|SWP:module{BrandingUsagePrimaryV3} SWP)
+                    (ref-B|SWP:module{BrandingUsagePrimaryV4} SWP)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (ref-B|SWP::C_UpgradeBranding patron executor entity-id months)
@@ -3713,7 +4044,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-B|SWPLC:module{BrandingUsageSecondaryV3} SWPLC)
+                    (ref-B|SWPLC:module{BrandingUsageSecondaryV4} SWPLC)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-B|SWPLC::C_UpdatePendingBrandingLPs patron executor swpair entity-pos logo description website social)
@@ -3726,7 +4057,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-B|SWPLC:module{BrandingUsageSecondaryV3} SWPLC)
+                    (ref-B|SWPLC:module{BrandingUsageSecondaryV4} SWPLC)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (ref-B|SWPLC::C_UpgradeBrandingLPs patron executor swpair entity-pos months)
@@ -3755,7 +4086,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     ;;
@@ -3786,7 +4117,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     ;;
@@ -3918,7 +4249,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-SWPLC::C_ToggleAddLiquidity patron executor swpair toggle)
@@ -4029,7 +4360,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                 )
@@ -4060,7 +4391,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
@@ -4093,7 +4424,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
@@ -4124,7 +4455,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
@@ -4154,7 +4485,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
@@ -4184,7 +4515,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
@@ -4208,7 +4539,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                    (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPI:module{SwapperIssueV5} SWPI)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
@@ -4229,9 +4560,9 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
-                    (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                    (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPU:module{SwapperUsageV4} SWPU)
                     ;;
@@ -4718,8 +5049,100 @@
 ;; REPL: REPL/Stage_01/[6.10]_PYTHIA.repl
 ;;
 ;; net: v7   ·   dev: v8   ;; bumped by the StoicSyntax refactor — deploy v8 then set net: v8
-;; TalosStageOne_ClientFourV9: already deployed and unchanged -- see LIVE_INTERFACES
+(interface TalosStageOne_ClientFourV10
+    @doc "Talos Stage One Client Four V7 — patronless Cronoton A_RevokeLink (no IGNIS); C_RevokeLink still 1 IGNIS."
 
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    ;;{G2}  schemas
+    ;;{G3}  tables  ⟨cannot exist in an interface⟩
+    ;;{G4}  capabilities
+    ;;{G5}  functions
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;{P1}  constants
+    ;;{P2}  schemas
+    ;;{P3}  tables  ⟨cannot exist in an interface⟩
+    ;;{P4}  capabilities
+    ;;{P5}  functions
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;{3.1}  constants
+    ;;{3.2}  schemas
+    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  Trivial [bronze]
+    ;;{C2}  Simple
+    ;;{C3}  Composed
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    ;;{5.2}  Compute [UC]
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    ;;{5.4}  Validate [UEV/CAP]
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;;{5.7}  User [A/C]
+    ;;
+    (defun CODEX|A_RegisterCodexIdentity:string
+        (
+            executor:string
+            codex-id:string
+            public-standard:string
+            public-smart:string
+            codex-guard:guard
+            registered-by:string
+        ))
+    (defun CODEX|C_RotateCodexGuard:string (patron:string executor:string codex-id:string new-codex-guard:guard))
+    (defun CODEX|C_RecordArweaveUpload:string (patron:string executor:string codex-id:string arweave-tx-id:string uploaded-bytes:integer))
+    (defun CODEX|C_RegisterStoicTag:string (patron:string executor:string tag-name:string))
+    (defun CODEX|C_ReleaseStoicTag:string (patron:string executor:string tag-name:string))
+    ;;
+    (defun PYTHIA|C_DeployApiKey:string
+        (
+            patron:string
+            executor:string
+            apollo-account:string
+            public:string
+        ))
+    (defun PYTHIA|C_UpdateDualConsumerLane:string
+        (
+            patron:string
+            executor:string
+            dual-link-key:string
+            new-name:string
+        ))
+    (defun PYTHIA|C_Link:string
+        (
+            executor:string
+            standard-apollo:string
+            smart-apollo:string
+            consumer-lane:string
+        ))
+    (defun PYTHIA|A_Link:string (executor:string standard-apollo:string smart-apollo:string))
+    (defun PYTHIA|C_RevokeLink:string
+        (
+            patron:string
+            executor:string
+            dual-link-key:string
+        ))
+    (defun PYTHIA|A_RevokeLink:string (executor:string dual-link-key:string))
+    (defun PYTHIA|A_Flush:string
+        (executor:string entries:[object{PythiaLedgerV4.PYTHIA|S|PythFlushEntry}]))
+    ;;#17H fix: PYTHIA|A_UpdateDeployPrice/A_UpdateRenamePrice were never wired into any Talos
+    ;;module - the core PYTHIA functions (GOV|PYTHIA_ADMIN-gated) existed but had no reachable
+    ;;client path, permanently frozen at their hardcoded defaults for anyone, even the admin.
+    (defun PYTHIA|A_UpdateDeployPrice:string (executor:string new-price:decimal))
+    (defun PYTHIA|A_UpdateRenamePrice:string (executor:string new-price:decimal))
+
+)
 ;;
 (module TS01-C4 GOV
     @doc "TALOS Client Module for Stage 1 — CODEX + PYTHIA (Apollo keys + Pyth ledger flush)."
@@ -4728,7 +5151,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientFourV9)
+    (implements TalosStageOne_ClientFourV10)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -4950,7 +5373,7 @@
         (with-capability (P|TS)
             (let 
                 (
-                    (ref-CODEX:module{CodexV4} CODEX)
+                    (ref-CODEX:module{CodexV5} CODEX)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                 )
                 ;;THE GASLESS PATRON, RESOLVED LOCALLY. `GASLESS-PATRON` is a defconst in
@@ -5032,7 +5455,7 @@
         (with-capability (P|TS)
             (let 
                 (
-                    (ref-CODEX:module{CodexV4} CODEX)
+                    (ref-CODEX:module{CodexV5} CODEX)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 )
                 (ref-CODEX::C_RotateCodexGuard patron executor codex-id new-codex-guard)
@@ -5046,7 +5469,7 @@
         (with-capability (P|TS)
             (let 
                 (
-                    (ref-CODEX:module{CodexV4} CODEX)
+                    (ref-CODEX:module{CodexV5} CODEX)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 )
                 (ref-CODEX::C_RecordArweaveUpload patron executor codex-id arweave-tx-id uploaded-bytes)
@@ -5060,9 +5483,9 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-CODEX:module{CodexV4} CODEX)
+                    (ref-CODEX:module{CodexV5} CODEX)
                     (ref-IGNIS|V2:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (stoa-fee:decimal (ref-CODEX::URCi_RegisterStoicTag tag-name))
                 )
                 (ref-CODEX::C_RegisterStoicTag patron executor tag-name)
@@ -5077,7 +5500,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-CODEX:module{CodexV4} CODEX)
+                    (ref-CODEX:module{CodexV5} CODEX)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (tag-fee:decimal (ref-CODEX::URCi_ReleaseStoicTag tag-name))
                 )
@@ -5197,7 +5620,7 @@
 ;; retired the frozen-copy convention in favour of git history. The comment that claimed the
 ;; archive was 'frozen here' outlived the archive by two weeks — documentation that survives
 ;; what it describes is indistinguishable from correct, from the outside. See DEFECT-LEDGER §8.6.
-(interface TalosStageOne_ClientPactsV5
+(interface TalosStageOne_ClientPactsV6
     @doc "Exposes Ouronet Stage One Client Multistep Functions \
         \ Currently including functions from SWP Module. \
         \ V3: pooled issue caps use SwapperV4.PoolTokens (interface bump per versioning rule)."
@@ -5262,7 +5685,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientPactsV5)
+    (implements TalosStageOne_ClientPactsV6)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -5598,7 +6021,7 @@
 ;;     OI|UDC_*IgnisCosts / *StoaCosts, OI|UC_IfpFromOutputCumulator, …) was
 ;;     RELOCATED into the IGNIS module (02_IGNIS.pact) — the pre-Talos cost hub,
 ;;     so Talos + every cost module + the Z_Reads presentation layer can reach it.
-;;     Callers now bind `module{OuronetInfoV3} IGNIS`.
+;;     Callers now bind `module{OuronetInfoV4} IGNIS`.
 ;;   - Phase 1.2 (INFO consolidation): the 9 DALOS client-op previews that then
 ;;     lived here (DALOS-INFO|URC_ControlSmartAccount / DeploySmartAccount /
 ;;     DeployStandardAccount / RotateGovernor / RotateGuard / RotateStoa /

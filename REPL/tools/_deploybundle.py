@@ -2765,8 +2765,21 @@ LIVE_INTERFACES = {
     # round; they are co-hosted in files whose MODULES have to redeploy because
     # `AutostakeUsageV3 -> V4` reached them, which is the same shape as the 2026-10-12 bulk add.
     "OuroborosV3": "500137b57698add66440eff63eca6271",
-    "TalosStageOne_ClientTwoV3": "1d95f52eaa98b7ed22a7c8d6e0ef829c",
-    "InfoOneV3": "1c37b8e9c5f3452cf706ebb3e9e83e0f",
+    # REMOVED 2026-11-18 by the Blessed <B|> cascade -- BOTH must now SHIP, not be stripped.
+    #
+    #   TalosStageOne_ClientTwoV3  -> V4, because it gained VST|C_CreateBlessedLink / VST|C_Bless.
+    #   InfoOneV3                  -> V4, because its body names DemiourgosPactTrueFungibleV4.
+    #
+    # A PIN MEANS "UNCHANGED, SO STRIP AND SKIP". Leaving either here would strip a CHANGED
+    # interface from the round, and every module in that round would then deploy against a
+    # contract the chain does not have -- which is worse than the abort it is meant to prevent,
+    # because it does not fail loudly.
+    #
+    # InfoOneV3 WAS CAUGHT BY THIS FILE'S OWN md5 CHECK AND BY NOTHING ELSE.
+    # `_ifacecascade.py` missed it: its SEED_38 is hardcoded to the 2026-10-12 sweep's seed
+    # wave, InfoOneV3 is a MEMBER of that set, and a member is treated as already-handled
+    # rather than as a candidate. That is correct for the sweep it was written for and wrong
+    # for every cascade after it. See the note added at SEED_38.
     "AcquisitionPoolBootV2": "228080b382a6b1475bcf0b1ef327d12f",
     "DispenserV3": "748c97e552905b0d817c4d9cde1d43f2",
     # REMOVED 2026-10-12 (second pass): OuronetInfoV2, BrandingUsagePrimaryV2,

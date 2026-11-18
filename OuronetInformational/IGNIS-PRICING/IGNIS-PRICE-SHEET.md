@@ -620,6 +620,8 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 | Talos function | core op | role | IGNIS | STOA | $ (ignis) | charge breakdown |
 |----------------|---------|------|------:|-----:|----------:|------------------|
 | `C_Awake` | `C_Awake` | SETUP | **≥ 128** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_Burn 45 + deter:usage 1 + components:DPTF|C_Burn 71 + small 2 + smallest 1 + medium 3 |
+| `C_Bless` | `C_Bless` | USAGE | **≥ 93** | — | COMPLEX | composes other client ops (legs may repeat — floor); legs: deter:usage 1 + components:DPTF|C_Mint 86 + smallest 1 + small 2 + medium 3 |
+| `C_CreateBlessedLink` | `C_CreateBlessedLink` | ISSUE | **≥ 1338** | — | COMPLEX | charge multiplies by an item count; legs: deter:vst-link 250 + components:VST|C_CreateFrozenLink 29 + deter:usage 1 + components:DPTF|C_ToggleTransferRole 58 + deter:issue-tf 1000 |
 | `C_CreateFrozenLink` | `C_CreateFrozenLink` | ISSUE | **≥ 1338** | — | COMPLEX | charge multiplies by an item count; legs: deter:vst-link 250 + components:VST|C_CreateFrozenLink 29 + deter:usage 1 + components:DPTF|C_ToggleTransferRole 58 + deter:issue-tf 1000 |
 | `C_CreateHibernatingLink` | `C_CreateHibernatingLink` | ISSUE | **≥ 1333** | — | COMPLEX | charge multiplies by an item count; legs: deter:vst-link 250 + components:VST|C_CreateVestingLink 29 + deter:usage 1 + components:DPOF|C_ToggleTransferRole 53 + deter:issue-of 1000 |
 | `C_CreateReservationLink` | `C_CreateReservationLink` | ISSUE | **≥ 1338** | — | COMPLEX | charge multiplies by an item count; legs: deter:vst-link 250 + components:VST|C_CreateFrozenLink 29 + deter:usage 1 + components:DPTF|C_ToggleTransferRole 58 + deter:issue-tf 1000 |
@@ -674,7 +676,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 | P\|A_SetIMP | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 
 ---
-205 simple (exact price) · 190 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 15 unpriced · 463 Talos client functions
+205 simple (exact price) · 192 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 15 unpriced · 465 Talos client functions
 
 `×N` on a core op = the wrapper drives N priced core ops in a FIXED composition (still exactly knowable).
 

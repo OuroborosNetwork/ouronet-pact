@@ -89,9 +89,9 @@ def figures():
 
 # (file, the exact substring the prose must contain, key into figures(), how it is written)
 CLAIMS = [
-    ("03-cost-preview.md", "**431 of the 447 entrypoints have a preview", "preview_params_diff", 431),
+    ("03-cost-preview.md", "**432 of the 448 entrypoints have a preview", "preview_params_diff", 432),
     ("03-cost-preview.md", "Only 16 match",                          "preview_params_same", 16),
-    ("03-cost-preview.md", "carries **460** of them",                "previews",            460),
+    ("03-cost-preview.md", "carries **461** of them",                "previews",            461),
     # PAIRED IS NOT THE ENTRYPOINT COUNT, and conflating them is how this line went stale once
     # already. CORRECTED 2026-10-10: the gap it described is CLOSED -- all 437 entrypoints now
     # have an `INFO_` preview, because PureV6 gave the four `CC_Vacate*` the previews they had
@@ -99,16 +99,16 @@ CLAIMS = [
     # the two look interchangeable the first time. They are still different questions; this row
     # checks `paired`, and it will diverge again the next time an entrypoint ships ahead of its
     # preview.
-    ("03-cost-preview.md", "**all 447** client",                     "paired",              447),
+    ("03-cost-preview.md", "**all 448** client",                     "paired",              448),
     ("03-cost-preview.md", "**Twenty-one** entrypoints have a reader", "alias_paired",      21),
-    ("02-signing-and-caps.md", "439 of the 447 client entrypoints",  "sponsored",           439),
-    ("02-signing-and-caps.md", "Every one of those 439",             "sponsored",           439),
+    ("02-signing-and-caps.md", "440 of the 448 client entrypoints",  "sponsored",           440),
+    ("02-signing-and-caps.md", "Every one of those 440",             "sponsored",           440),
     ("02-signing-and-caps.md", "### The eight that are NOT sponsored", "unsponsored",        8),
-    ("02-signing-and-caps.md", "**407 of 447** entrypoints",         "ownership_resolved",  407),
+    ("02-signing-and-caps.md", "**408 of 448** entrypoints",         "ownership_resolved",  408),
     ("02-signing-and-caps.md", "The remaining 40 reach an ownership", "ownership_unresolved", 40),
     ("02-signing-and-caps.md", "200 requirements always bind",       "ownership_always",    200),
-    ("02-signing-and-caps.md", "402 are reached inside an `if`",     "ownership_cond",      402),
-    ("02-signing-and-caps.md", "432 requirements name an account",   "own_via_parameter",   432),
+    ("02-signing-and-caps.md", "403 are reached inside an `if`",     "ownership_cond",      403),
+    ("02-signing-and-caps.md", "433 requirements name an account",   "own_via_parameter",   433),
     ("02-signing-and-caps.md", "170 name one the contract",          "own_via_reader",      170),
     ("02-signing-and-caps.md", "Four launchpad purchases require",   "external_caps",       4),
     ("05-reading-data.md", "It contains\n**zero reader functions**",     "readers_indexed",     0),

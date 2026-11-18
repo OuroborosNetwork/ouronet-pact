@@ -15,7 +15,7 @@ arrange.
   interface and no module.
 - **fn / cap** — counts of `defun` and `defcap` **forms** in the module body. A function declared in
   an interface and defined in the module is counted once here (the interface half is excluded),
-  which is why these sum lower than the tree-wide 9,563 on the front page. Different question,
+  which is why these sum lower than the tree-wide 9,582 on the front page. Different question,
   different number, both stated.
 - **sch/tbl** — `defschema` and `deftable` forms in the file.
 - **`@doc`** — the module author's own first clause, truncated. It is orientation, not a
@@ -38,7 +38,7 @@ is*; that section answers *what it does and why*.
 <!-- @generated:module-map -- do not edit; run REPL/tools/_docsmodules.py --write -->
 ### Utilities
 
-13 file(s) · 13 module(s) · 15 interface(s) · 5,134 lines
+13 file(s) · 13 module(s) · 15 interface(s) · 5,146 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -52,13 +52,13 @@ is*; that section answers *what it does and why*.
 | `U|DALOS` | `STAGE_01/1_Utilities/08_U_DALOS.pact` | 675 | 22 | 2 | 0/0 | DALOS glyph/format utility (implements UtilityDalosV2 and UtilityDalosGlyphsV3). |
 | `U|ATS` | `STAGE_01/1_Utilities/09_U_ATS.pact` | 764 | 24 | 2 | 1/0 | Autostake (ATS/ATSU) utility library (implements UtilityAtsV3). |
 | `U|DPTF` | `STAGE_01/1_Utilities/10_U_DPTF.pact` | 242 | 7 | 2 | 1/0 | DPTF fungible-token utility library (implements UtilityDptfV2). |
-| `U|VST` | `STAGE_01/1_Utilities/11_U_VST.pact` | 247 | 12 | 2 | 0/0 | Vesting (VST) utility library (implements UtilityVstV2). |
+| `U|VST` | `STAGE_01/1_Utilities/11_U_VST.pact` | 259 | 13 | 2 | 0/0 | Vesting (VST) utility library (implements UtilityVstV3). |
 | `U|SWP` | `STAGE_01/1_Utilities/12_U_SWP.pact` | 1,112 | 39 | 2 | 8/0 | Swap-pool math and helper library (implements UtilitySwpV3). |
 | `U|BFS` | `STAGE_01/1_Utilities/13_U_BFS.pact` | 506 | 16 | 2 | 3/0 | Breadth-first-search library over token graphs (implements BreadthFirstSearchV2), used by the SWP modules to find swap paths between pool tokens. |
 
 ### Core — Stage 1
 
-22 file(s) · 22 module(s) · 29 interface(s) · 42,919 lines
+22 file(s) · 22 module(s) · 29 interface(s) · 43,122 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -66,18 +66,18 @@ is*; that section answers *what it does and why*.
 | `DALOS` | `STAGE_01/2_Core/01_DALOS.pact` | 2,177 | 159 | 22 | 10/7 | DALOS — the sovereign identity, executor and ledger core of Ouronet. |
 | `IGNIS` | `STAGE_01/2_Core/02_IGNIS.pact` | 2,134 | 78 | 12 | 7/2 | IGNIS — the virtual-chain gas collector, implementing IgnisCollectorV3 and OuronetInfoV2. |
 | `BRD` | `STAGE_01/2_Core/04_BRD.pact` | 656 | 34 | 7 | 3/3 | BRD — the branding core for all Ouronet entities (DPTF, DPOF, ATS pairs, SWP pairs and future ones), implementing BrandingV2. |
-| `DPTF` | `STAGE_01/2_Core/05_DPTF.pact` | 3,352 | 200 | 40 | 2/5 | DPTF — the True-Fungible token core, implementing DemiourgosPactTrueFungibleV2 and the primary branding interface. |
+| `DPTF` | `STAGE_01/2_Core/05_DPTF.pact` | 3,467 | 205 | 40 | 2/5 | DPTF — the True-Fungible token core, implementing DemiourgosPactTrueFungibleV2 and the primary branding interface. |
 | `DPOF` | `STAGE_01/2_Core/06_DPOF.pact` | 3,487 | 197 | 39 | 7/6 | DPOF — the OrtoFungible token core, the modern successor to DPMF for metadata-rich, NFT-like fungibles; |
 | `ELITE` | `STAGE_01/2_Core/07_ELITE.pact` | 400 | 16 | 5 | 0/2 | ELITE — the Elite-account helper core, implementing EliteV2. |
-| `ATS` | `STAGE_01/2_Core/08_ATS.pact` | 3,453 | 201 | 39 | 9/4 | ATS — the autostake pool core, implementing AutostakeV3, AutostakeComputerV2 and branding. |
+| `ATS` | `STAGE_01/2_Core/08_ATS.pact` | 3,455 | 201 | 39 | 9/4 | ATS — the autostake pool core, implementing AutostakeV3, AutostakeComputerV2 and branding. |
 | `TFT` | `STAGE_01/2_Core/09_TFT.pact` | 2,089 | 73 | 26 | 1/2 | TFT — the True-Fungible transfer core, the movement layer over DPTF, implementing TrueFungibleTransferV2. |
 | `ATSU` | `STAGE_01/2_Core/10_ATSU.pact` | 2,494 | 55 | 27 | 0/2 | ATSU — the Autostake usage core, performing the token-moving operations on ATS pools; |
-| `VST` | `STAGE_01/2_Core/11_VST.pact` | 2,726 | 84 | 43 | 2/2 | VST — the vesting/lockup core that mints special DPTF/DPOF derivative tokens; |
+| `VST` | `STAGE_01/2_Core/11_VST.pact` | 2,790 | 86 | 45 | 2/2 | VST — the vesting/lockup core that mints special DPTF/DPOF derivative tokens; |
 | `LIQUID` | `STAGE_01/2_Core/12_LIQUID.pact` | 733 | 28 | 14 | 0/2 | LIQUID — the Stoa liquid-staking core, implementing StoaLiquidStakingV2. |
 | `OUROBOROS` | `STAGE_01/2_Core/13_OUROBOROS.pact` | 927 | 31 | 14 | 0/2 | OUROBOROS — the OURO token / exchange core at the top of the Stage 1 stack, implementing OuroborosV2. |
 | `SWPT` | `STAGE_01/2_Core/14_SWPT.pact` | 1,376 | 45 | 4 | 5/5 | SWPT (SwapTracerV3) is the swap-graph tracer for the SWP liquidity-pool family. |
 | `SWP` | `STAGE_01/2_Core/15_SWP.pact` | 2,463 | 130 | 29 | 7/7 | SWP (SwapperV4) is the core swapper/liquidity-pool module holding all per-pool state in SWP\|Pairs (owner, weights, token supplies, fees, amplifier, ST… |
-| `SWPI` | `STAGE_01/2_Core/16_SWPI.pact` | 2,868 | 77 | 9 | 1/2 | SWPI (SwapperIssueV4) handles SWP pool issuance and the swap-math/pricing engine. |
+| `SWPI` | `STAGE_01/2_Core/16_SWPI.pact` | 2,890 | 77 | 9 | 1/2 | SWPI (SwapperIssueV4) handles SWP pool issuance and the swap-math/pricing engine. |
 | `SWPL` | `STAGE_01/2_Core/17_SWPL.pact` | 2,098 | 47 | 12 | 9/2 | Exposes Liquidity Functions |
 | `SWPLC` | `STAGE_01/2_Core/18_SWPLC.pact` | 1,611 | 46 | 20 | 0/2 | SWPLC (SwapperLiquidityClientV2 + BrandingUsageSecondaryV2) is the liquidity-client module for SWP pools. |
 | `SWPU` | `STAGE_01/2_Core/19_SWPU.pact` | 2,496 | 48 | 24 | 5/2 | SWPU (SwapperUsageV3) is the user-facing swapping module for SWP. |
@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-24 file(s) · 23 module(s) · 24 interface(s) · 50,307 lines
+24 file(s) · 23 module(s) · 24 interface(s) · 50,323 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -106,7 +106,7 @@ is*; that section answers *what it does and why*.
 | *AcquisitionSchemasV5* | `STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact` | 1,013 | 0 | 0 | 63/0 | General Anchor Definition Each Anchor is defined via a so called Anchored-Asset This may be a DPTF, DPSF or DPNF; |
 | `AQP-ANK` | `STAGE_02/2_Core/03_AQP/01_ANK.pact` | 2,692 | 126 | 21 | 0/8 | Sovereign anchor module for AQP. |
 | `AQP-SCORE` | `STAGE_02/2_Core/03_AQP/02_SCORE.pact` | 5,745 | 259 | 41 | 1/13 | AQP-SCORE — sovereign acquisition scoring for AQP pools. |
-| `AQP-POOL` | `STAGE_02/2_Core/03_AQP/03_AQP.pact` | 4,918 | 250 | 24 | 0/13 | Sovereign acquisition-pool module. |
+| `AQP-POOL` | `STAGE_02/2_Core/03_AQP/03_AQP.pact` | 4,934 | 250 | 24 | 0/13 | Sovereign acquisition-pool module. |
 | `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 5,912 | 335 | 10 | 0/16 | Reward-per-share (RPS) ledger/accountant extracted from AQP-FVT (task #75). |
 | `AQP-RPSC` | `STAGE_02/2_Core/03_AQP/04b_RPSC.pact` | 766 | 28 | 2 | 0/0 | AQP reward-engine COST and CLIENT surface. |
 | `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 5,612 | 186 | 40 | 0/5 | Large sovereign reward-accounting module for AQP farms (class 0), vaults (1) and treasuries (2). |
@@ -118,13 +118,13 @@ is*; that section answers *what it does and why*.
 
 ### Talos
 
-11 file(s) · 11 module(s) · 11 interface(s) · 14,937 lines
+11 file(s) · 11 module(s) · 11 interface(s) · 15,000 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
 | `TS01-A` | `STAGE_01/3_Talos/01_TS01-A.pact` | 940 | 42 | 8 | 0/2 | TALOS Stage 1 Administrator Functions Contains All Administrator functions [DALOS BRD ORBR SWP] Also contains Fueling Functions needed in all subseque… |
 | `TS01-C1` | `STAGE_01/3_Talos/02_TS01-C1.pact` | 1,636 | 73 | 5 | 0/2 | TALOS Stage 1 Client Functiones Part 1 |
-| `TS01-C2` | `STAGE_01/3_Talos/03_TS01-C2.pact` | 1,904 | 88 | 5 | 0/2 | TALOS Client Module for Stage 1, namely ATS VST LIQUID and OUROBOROS Modules |
+| `TS01-C2` | `STAGE_01/3_Talos/03_TS01-C2.pact` | 1,967 | 90 | 5 | 0/2 | TALOS Client Module for Stage 1, namely ATS VST LIQUID and OUROBOROS Modules |
 | `TS01-C3` | `STAGE_01/3_Talos/04_TS01-C3.pact` | 1,364 | 45 | 5 | 0/2 | TALOS Administrator and Client Module for Stage 1 |
 | `TS01-CP` | `STAGE_01/3_Talos/05_TS01-P.pact` | 386 | 18 | 5 | 0/2 | TALOS Administrator and Client Module for Stage 1 |
 | `TS01-C4` | `STAGE_01/3_Talos/06_TS01-C4.pact` | 566 | 25 | 5 | 0/2 | TALOS Client Module for Stage 1 — CODEX + PYTHIA (Apollo keys + Pyth ledger flush). |
@@ -201,9 +201,9 @@ is*; that section answers *what it does and why*.
 | files | 109 |
 | module forms | 103 |
 | interface forms | 102 |
-| lines | 135,507 |
-| `defun` forms | 5,874 |
-| `defcap` forms | 1039 |
+| lines | 135,801 |
+| `defun` forms | 5,884 |
+| `defcap` forms | 1041 |
 | schemas / tables | 207 / 234 |
 <!-- @end:module-map -->
 
@@ -220,9 +220,9 @@ because two generated numbers disagreeing in the same folder reads as one of the
 
 | figure | front page | this page | why |
 |---|---|---|---|
-| `defun` forms | 9,563 | **5,719** | the front page counts the whole file; this page counts the module BODY only. The difference is interface declarations — the same function named in an interface and defined in the module. **CORRECTED 2026-10-09: this row quoted 5,607 and a difference of 3,344, and 9,014 − 5,607 is 3,344 only if the 5,607 is right — it was not.** 5,718 is what the generated table twenty lines above this one reports, which is the figure this row is supposed to be explaining. A hand-written row that paraphrases a generated one drifts the moment the generator moves, and the arithmetic stays internally consistent while being wrong — which is why it survived. **RE-MEASURED 2026-10-12, and the difference moved for the first time since the note above: 9,020/5,718 (3,302) → 9,322/5,718 (3,604).** The interface-membership sweep (StoicSyntax-Prefixes.md §5, owner ruling) added 302 `defun` STUBS directly to interfaces across 36 sovereign modules, each one a declaration of a function that already existed in its module body — so the front-page total rose by exactly that much while the module-BODY-only count correctly held at 5,718. This is the one case where the gap widening is expected, not drift: it is what "close the membership gap" means in this count. **RE-MEASURED AGAIN 2026-10-12, same day, different cause: 9,322/5,718 (3,604) → 9,563/5,719 (3,604).** A STOAICO production hotfix (`A_MigrateGeneralFields`, a one-off admin migration function) added exactly one `defun` to a CITIZEN module body with no interface declaration at all — citizen modules are out of scope for the membership canon (owner ruling, 2026-09-26), so this function has no interface stub to inflate the front-page count separately. Both sides move by the same 1 and the difference holds at 3,604 — the opposite shape from the sweep's own entry above, where only the front page moved. |
+| `defun` forms | 9,582 | **5,719** | the front page counts the whole file; this page counts the module BODY only. The difference is interface declarations — the same function named in an interface and defined in the module. **CORRECTED 2026-10-09: this row quoted 5,607 and a difference of 3,344, and 9,014 − 5,607 is 3,344 only if the 5,607 is right — it was not.** 5,718 is what the generated table twenty lines above this one reports, which is the figure this row is supposed to be explaining. A hand-written row that paraphrases a generated one drifts the moment the generator moves, and the arithmetic stays internally consistent while being wrong — which is why it survived. **RE-MEASURED 2026-10-12, and the difference moved for the first time since the note above: 9,020/5,718 (3,302) → 9,322/5,718 (3,604).** The interface-membership sweep (StoicSyntax-Prefixes.md §5, owner ruling) added 302 `defun` STUBS directly to interfaces across 36 sovereign modules, each one a declaration of a function that already existed in its module body — so the front-page total rose by exactly that much while the module-BODY-only count correctly held at 5,718. This is the one case where the gap widening is expected, not drift: it is what "close the membership gap" means in this count. **RE-MEASURED AGAIN 2026-10-12, same day, different cause: 9,322/5,718 (3,604) → 9,582/5,719 (3,604).** A STOAICO production hotfix (`A_MigrateGeneralFields`, a one-off admin migration function) added exactly one `defun` to a CITIZEN module body with no interface declaration at all — citizen modules are out of scope for the membership canon (owner ruling, 2026-09-26), so this function has no interface stub to inflate the front-page count separately. Both sides move by the same 1 and the difference holds at 3,604 — the opposite shape from the sweep's own entry above, where only the front page moved. |
 | `defcap` forms | 1018 | **1017** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. Verified by scanning every file's pre-`(module …)` head. Unchanged by the 2026-10-12 interface-membership sweep, which added `defun` stubs only. **+1/+1 2026-10-12** from the same STOAICO hotfix above: one new module-body `defcap` (`GOV|MIGRATE-GENERAL-FIELDS`), no interface involved, so the one-interface-declared-`defcap` exception this row documents is still exactly one. |
-| lines | 135,507 | 135,507 | agree, deliberately. Both count newlines — `wc -l` semantics. A file whose last line carries no terminating newline contributes one line `wc -l` does not see, so a LOGICAL line count gives **135,507 — exactly 73 more**, and 73 is precisely the number of such files (re-measured 2026-10-12 AFTER the interface-membership sweep landed: still 73, unchanged, because the sweep inserts stubs before each bumped interface's own closing paren and none of the 36 touched files happened to be one of the 73 lacking a final newline). **CORRECTED 2026-10-09: this row had been flattened by a blanket figure replace** — all four numbers in it had become identical, leaving the sentence "128,671 against a `wc -l` of 128,671 — 57 more" and the arithmetic "128,671 − 128,671 = 73". Both are self-refuting, and they sat side by side long enough to be quoted onward. The lesson is the one the neighbouring note already drew and this row then suffered: a blanket replace across prose destroys the figures that exist to CHECK each other. Re-measured 2026-10-09: `wc -l` 125,957, files lacking a final newline 73, logical lines 128,744. **RE-MEASURED AGAIN 2026-10-12: 129,563 → 129,627, +56 lines, the STOAICO hotfix above (one new `defcap` + one new `defun`, with `@doc`, comments, and -- after a first design was found broken against the live chain and rebuilt twice over -- a longer explanatory comment than the +44 an earlier measurement this same day had caught mid-edit) landing in a single file. The 73-files-lacking-a-final-newline count is unaffected — the touched file already ends in a newline — so the +56 carries straight through to the logical count (129,644 → 129,700) unchanged otherwise.** **RE-MEASURED AGAIN 2026-10-14: 129,627 → 129,678, +51 lines — PureV11's event de-duplication in `04_TS02-C3.pact` (14 `@event` annotations REMOVED, which is −14, against a +65 of `{C3}`-banner comment and the two-line `NOT EVENTED:` clause added to each of those 14 `@doc`s). The 73-files-lacking-a-final-newline count is unaffected — TS02-C3 is itself one of the 73 and still is, the edit having preserved its ending — so the +51 carries straight through to the logical count (129,700 → 135,507).**  **RE-MEASURED AGAIN 2026-10-30: 135,507 → 135,507, +111 lines — the vacate stake-lock ruling. AQP-VCT gains the guarded `XB_SetPoolStakeEnabled … false` in `CC_FullVacate` and loses the two `… true` calls that re-opened a pool on the SUCCESSFUL exits (net −1 statement, +35 lines of the @doc that records why); TS02-C3 converts the three drain wrappers and the finaliser to the gasless-admin shape (+76). The 73-files-lacking-a-final-newline count is unaffected — neither touched file is one of the 73 — so the +111 carries straight through to the logical count.**  **RE-MEASURED AGAIN 2026-10-31: 135,507 → 135,507, −1 line, and the cause is worth naming because it is not a code change at all.** `_xprotect.py --write` collapsed a two-line `;;Protection:` continuation in `06_VCT.pact` into one: V18's vacate ruling removed `XB_SetPoolStakeEnabled` from `XI_MaybeFinalizeVacate`, leaving the declared class naming a callee the source no longer reaches, and the regenerated line fits on one. So a GENERATED COMMENT is part of this count — which is the argument for never hand-maintaining it, and the reason `_docsfigures.py` caught a one-line move across 135,507 at all. The 73 count is unaffected; `06_VCT.pact` is not one of them.  **RE-MEASURED AGAIN 2026-11-06: 135,507 → 135,507, +23 lines, and every one of them is an `@doc`.** `DALOS::UR_AccountCreationStoa` was corrected (PureV21): the function binds a whole-row read, the row predates one of the schema's fields, and Pact fails the BINDING before the body runs — so the `contains` guard added in October never executed and the reader has been dead on mainnet since. The code delta is ONE line (a type annotation removed); the other 22 record the four read forms measured against such a row, because the previous correction to this same function was reasoned rather than measured and fixed the wrong step. The 73-files-lacking-a-final-newline count is unaffected — `01_DALOS.pact` is not one of them — so the +23 carries straight through to the logical count. |
+| lines | 135,801 | 135,801 | agree, deliberately. Both count newlines — `wc -l` semantics. A file whose last line carries no terminating newline contributes one line `wc -l` does not see, so a LOGICAL line count gives **135,801 — exactly 73 more**, and 73 is precisely the number of such files (re-measured 2026-10-12 AFTER the interface-membership sweep landed: still 73, unchanged, because the sweep inserts stubs before each bumped interface's own closing paren and none of the 36 touched files happened to be one of the 73 lacking a final newline). **CORRECTED 2026-10-09: this row had been flattened by a blanket figure replace** — all four numbers in it had become identical, leaving the sentence "128,671 against a `wc -l` of 128,671 — 57 more" and the arithmetic "128,671 − 128,671 = 73". Both are self-refuting, and they sat side by side long enough to be quoted onward. The lesson is the one the neighbouring note already drew and this row then suffered: a blanket replace across prose destroys the figures that exist to CHECK each other. Re-measured 2026-10-09: `wc -l` 125,957, files lacking a final newline 73, logical lines 128,744. **RE-MEASURED AGAIN 2026-10-12: 129,582 → 129,627, +56 lines, the STOAICO hotfix above (one new `defcap` + one new `defun`, with `@doc`, comments, and -- after a first design was found broken against the live chain and rebuilt twice over -- a longer explanatory comment than the +44 an earlier measurement this same day had caught mid-edit) landing in a single file. The 73-files-lacking-a-final-newline count is unaffected — the touched file already ends in a newline — so the +56 carries straight through to the logical count (129,644 → 129,700) unchanged otherwise.** **RE-MEASURED AGAIN 2026-10-14: 129,627 → 129,678, +51 lines — PureV11's event de-duplication in `04_TS02-C3.pact` (14 `@event` annotations REMOVED, which is −14, against a +65 of `{C3}`-banner comment and the two-line `NOT EVENTED:` clause added to each of those 14 `@doc`s). The 73-files-lacking-a-final-newline count is unaffected — TS02-C3 is itself one of the 73 and still is, the edit having preserved its ending — so the +51 carries straight through to the logical count (129,700 → 135,801).**  **RE-MEASURED AGAIN 2026-10-30: 135,801 → 135,801, +111 lines — the vacate stake-lock ruling. AQP-VCT gains the guarded `XB_SetPoolStakeEnabled … false` in `CC_FullVacate` and loses the two `… true` calls that re-opened a pool on the SUCCESSFUL exits (net −1 statement, +35 lines of the @doc that records why); TS02-C3 converts the three drain wrappers and the finaliser to the gasless-admin shape (+76). The 73-files-lacking-a-final-newline count is unaffected — neither touched file is one of the 73 — so the +111 carries straight through to the logical count.**  **RE-MEASURED AGAIN 2026-10-31: 135,801 → 135,801, −1 line, and the cause is worth naming because it is not a code change at all.** `_xprotect.py --write` collapsed a two-line `;;Protection:` continuation in `06_VCT.pact` into one: V18's vacate ruling removed `XB_SetPoolStakeEnabled` from `XI_MaybeFinalizeVacate`, leaving the declared class naming a callee the source no longer reaches, and the regenerated line fits on one. So a GENERATED COMMENT is part of this count — which is the argument for never hand-maintaining it, and the reason `_docsfigures.py` caught a one-line move across 135,801 at all. The 73 count is unaffected; `06_VCT.pact` is not one of them.  **RE-MEASURED AGAIN 2026-11-06: 135,801 → 135,801, +23 lines, and every one of them is an `@doc`.** `DALOS::UR_AccountCreationStoa` was corrected (PureV21): the function binds a whole-row read, the row predates one of the schema's fields, and Pact fails the BINDING before the body runs — so the `contains` guard added in October never executed and the reader has been dead on mainnet since. The code delta is ONE line (a type annotation removed); the other 22 record the four read forms measured against such a row, because the previous correction to this same function was reasoned rather than measured and fixed the wrong step. The 73-files-lacking-a-final-newline count is unaffected — `01_DALOS.pact` is not one of them — so the +23 carries straight through to the logical count. |
 
 The line-count case is the instructive one. Counting a final unterminated line *as a line* is
 arguably more correct, and it was the wrong choice: it put a 73-line discrepancy between two

@@ -1,5 +1,5 @@
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface InfoOneV3
+(interface InfoOneV4
     @doc "Exposes Functions from Information One Module"
 
     ;;<=========================================================================>
@@ -266,7 +266,7 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     ;;
-    (implements InfoOneV3)
+    (implements InfoOneV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE

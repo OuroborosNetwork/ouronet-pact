@@ -36,7 +36,9 @@ A utility below the vesting core, which performs the transitions.
 | `UC_` pure compute | 7 | arguments only -- no reads, no enforce | `UC_EquityID`, `UC_FrozenID`, `UC_HibernationID`, `UC_MakeVestingDateList`, `UC_ReservedID`, `UC_SleepingID` …+1 |
 | *(unclassified)* | 1 | carries no StoicSyntax prefix | `CT_Bar` |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **functions** in the repository only: `UC_BlessedID`
 
 **Capabilities** -- 2
 

@@ -24,20 +24,20 @@ A leaf module extracted from the distributor when that grew undeployable. The di
 
 | | |
 |---|---|
-| module hash | `1jq_2TQM5lSqNYB_s2BUGlBv4Vk0jPcfzeub4QvLpGs` |
-| deployed size | 327,424 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionRewardPerShareV7` |
+| module hash | `TtgDw9mIdOnL0QWdaa-MBDYhIyRiUrbkxW3LwV-JEqw` |
+| deployed size | 319,453 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionRewardPerShareV8` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact` |
 
 **Tables it owns** — 16
 
 `FVT|T|AgencyFee`, `FVT|T|DsaOracleConfig`, `FVT|T|ForcedFixCount`, `FVT|T|MemberUserWeight`, `FVT|T|MemberVault`, `FVT|T|MultipletFamily`, `FVT|T|QualitySplit`, `FVT|T|RPS|Global`, `FVT|T|RPS|Member`, `FVT|T|RPS|Stream`, `FVT|T|RPS|User`, `FVT|T|RewardAggregate`, `FVT|T|ScoreEntityLink`, `FVT|T|UserPresence`, `P|MT`, `P|T`
 
-**Capabilities** — 11
+**Capabilities** — 10
 
-`FVT|XE>ADMIT-DELEGATION`, `FVT|XE>DISPOSE-ROYALTY`, `FVT|XE>SWEEP-FIX`, `GOV`, `GOV|RPS_ADMIN`, `P|RPS|CALLER`, `P|RPS|REMOTE-GOV`, `P|SECURE-CALLER`, `RPS|UM>BACKFILL-S1`, `RPS|XE>WRITE`, `SECURE`
+`FVT|XE>ADMIT-DELEGATION`, `FVT|XE>DISPOSE-ROYALTY`, `FVT|XE>SWEEP-FIX`, `GOV`, `GOV|RPS_ADMIN`, `P|RPS|CALLER`, `P|RPS|REMOTE-GOV`, `P|SECURE-CALLER`, `RPS|XE>WRITE`, `SECURE`
 
-**Functions** — 336, grouped by what their prefix promises
+**Functions** — 335, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
@@ -56,18 +56,15 @@ A leaf module extracted from the distributor when that grew undeployable. The di
 | `XE_` protected (external) | 42 | for other modules; opens with the IMC gate | `XE_AddRewardLink`, `XE_AddScoreEntity`, `XE_AdmitDelegationMember`, `XE_BankScorePendingRewards`, `XE_BookCollectUnclaimed`, `XE_BookStakeUnclaimedCounts` …+36 |
 | `AA_` admin (heavy) | 1 | admin key; reaches a scan somewhere in its tree | `AA_MigrateMinInject` |
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
-| *(unclassified)* | 154 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `GOV|Demiurgoi`, `UDC_FVT|MultipletFamily`, `UDC_FVT|RPS|Global`, `UDC_FVT|RPS|Member` …+148 |
+| *(unclassified)* | 153 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `GOV|Demiurgoi`, `UDC_FVT|MultipletFamily`, `UDC_FVT|RPS|Global`, `UDC_FVT|RPS|Member` …+147 |
 
-> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
->
-> - **capabilities** on chain only: `RPS|UM>BACKFILL-S1`
-> - **functions** on chain only: `UM_FVT|BackfillS1Counters`
+> Repository and chain agree on every declared shape.
 
-**Capabilities** -- 11
+**Capabilities** -- 10
 
-`FVT|XE>ADMIT-DELEGATION`, `FVT|XE>DISPOSE-ROYALTY`, `FVT|XE>SWEEP-FIX`, `GOV`, `GOV|RPS_ADMIN`, `P|RPS|CALLER`, `P|RPS|REMOTE-GOV`, `P|SECURE-CALLER`, `RPS|UM>BACKFILL-S1`, `RPS|XE>WRITE`, `SECURE`
+`FVT|XE>ADMIT-DELEGATION`, `FVT|XE>DISPOSE-ROYALTY`, `FVT|XE>SWEEP-FIX`, `GOV`, `GOV|RPS_ADMIN`, `P|RPS|CALLER`, `P|RPS|REMOTE-GOV`, `P|SECURE-CALLER`, `RPS|XE>WRITE`, `SECURE`
 
-**Functions** -- 336, grouped by what the prefix promises
+**Functions** -- 335, grouped by what the prefix promises
 
 *Cost readers* (1) — price an operation; the exec path and the preview both call these
 
@@ -125,9 +122,9 @@ A leaf module extracted from the distributor when that grew undeployable. The di
 
 `GOV|Demiurgoi`
 
-*Unclassified* (60) — no known prefix -- worth asking why
+*Unclassified* (59) — no known prefix -- worth asking why
 
-`CT_AqpScName`, `CT_Bar`, `UCk_ForcedFixCount`, `UCk_MemberUserWeight`, `UCk_MultipletFamily`, `UCk_RpsGlobal`, `UCk_RpsMember`, `UCk_RpsStream`, `UCk_RpsUser`, `UCk_ScoreEntityLink`, `UCk_UserPresence`, `UM_FVT|BackfillS1Counters`, `WI_FvtRewardAggregate`, `WI_MultipletFamily`, `WI_QualitySplit`, `WI_RpsGlobal`, `WI_RpsMember`, `WI_RpsUser`, `WI_ScoreEntityLink`, `WU2_Fvt|MosaicPolicy`, `WU_AgencyFee`, `WU_FvtForcedFixCount|Add`, `WU_FvtForcedFixCount|Zero`, `WU_Fvt|EarningLegCount`, `WU_Fvt|EnabledRewardCount`, `WU_Fvt|MemberLinkCount`, `WU_Fvt|MembershipMode`, `WU_Fvt|Mosaic`, `WU_Fvt|OwnerKonto`, `WU_Fvt|SplitMode`, `WU_Fvt|TotalDebScore`, `WU_Fvt|TotalGhostTvlWeight`, `WU_MemberVault|AvailableRewards`, `WU_MemberVault|DormantClaimCount`, `WU_MemberVault|UnclaimedCount`, `WU_MemberVault|UnclaimedCountSet`, `WU_RpsGlobal|AvailableRewards`, `WU_RpsGlobal|CurrentRps`, `WU_RpsGlobal|DormantClaimCount`, `WU_RpsGlobal|MinInjectAmount`, `WU_RpsGlobal|RewardEnabled`, `WU_RpsGlobal|RoyaltyRewards`, `WU_RpsGlobal|StreamCount`, `WU_RpsGlobal|StreamLastRelease`, `WU_RpsGlobal|StreamUnreleased`, `WU_RpsGlobal|UnclaimedCount`, `WU_RpsGlobal|ZombieRewards`, `WU_RpsUser|LastRps`, `WU_RpsUser|PendingRewards`, `WU_SEL|EarningUserCount`, `WU_ScoreEntityLink|Capture`, `WU_ScoreEntityLink|Delegation`, `WU_ScoreEntityLink|Enabled`, `WU_ScoreEntityLink|GhostTvlWeight`, `WU_ScoreEntityLink|TotalLaneWeight`, `WW_MemberUserWeight`, `WW_RpsMember`, `WW_RpsStream`, `WW_UserPresence`, `XIv_FvtAddStream`
+`CT_AqpScName`, `CT_Bar`, `UCk_ForcedFixCount`, `UCk_MemberUserWeight`, `UCk_MultipletFamily`, `UCk_RpsGlobal`, `UCk_RpsMember`, `UCk_RpsStream`, `UCk_RpsUser`, `UCk_ScoreEntityLink`, `UCk_UserPresence`, `WI_FvtRewardAggregate`, `WI_MultipletFamily`, `WI_QualitySplit`, `WI_RpsGlobal`, `WI_RpsMember`, `WI_RpsUser`, `WI_ScoreEntityLink`, `WU2_Fvt|MosaicPolicy`, `WU_AgencyFee`, `WU_FvtForcedFixCount|Add`, `WU_FvtForcedFixCount|Zero`, `WU_Fvt|EarningLegCount`, `WU_Fvt|EnabledRewardCount`, `WU_Fvt|MemberLinkCount`, `WU_Fvt|MembershipMode`, `WU_Fvt|Mosaic`, `WU_Fvt|OwnerKonto`, `WU_Fvt|SplitMode`, `WU_Fvt|TotalDebScore`, `WU_Fvt|TotalGhostTvlWeight`, `WU_MemberVault|AvailableRewards`, `WU_MemberVault|DormantClaimCount`, `WU_MemberVault|UnclaimedCount`, `WU_MemberVault|UnclaimedCountSet`, `WU_RpsGlobal|AvailableRewards`, `WU_RpsGlobal|CurrentRps`, `WU_RpsGlobal|DormantClaimCount`, `WU_RpsGlobal|MinInjectAmount`, `WU_RpsGlobal|RewardEnabled`, `WU_RpsGlobal|RoyaltyRewards`, `WU_RpsGlobal|StreamCount`, `WU_RpsGlobal|StreamLastRelease`, `WU_RpsGlobal|StreamUnreleased`, `WU_RpsGlobal|UnclaimedCount`, `WU_RpsGlobal|ZombieRewards`, `WU_RpsUser|LastRps`, `WU_RpsUser|PendingRewards`, `WU_SEL|EarningUserCount`, `WU_ScoreEntityLink|Capture`, `WU_ScoreEntityLink|Delegation`, `WU_ScoreEntityLink|Enabled`, `WU_ScoreEntityLink|GhostTvlWeight`, `WU_ScoreEntityLink|TotalLaneWeight`, `WW_MemberUserWeight`, `WW_RpsMember`, `WW_RpsStream`, `WW_UserPresence`, `XIv_FvtAddStream`
 <!-- @end:module-page:RPS -->
 
 ## Traps

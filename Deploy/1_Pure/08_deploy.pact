@@ -18,7 +18,7 @@
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/21_CODEX.pact
-;;      interface  CodexV4
+;;      interface  CodexV5
 ;;      module     CODEX
 ;;      table      P|T
 ;;      table      P|MT
@@ -117,7 +117,7 @@
     ;; closes the gap between what the module DOES and what its interface SAYS it does.
     ;;<=========================================================================>
     (defun UC_AddLiquidityChurnKey:string (asymmetric-collection:bool gaseous-collection:bool))
-    (defun UR_PoolState:object{SwapperLiquidityV3.PoolState} (swpair:string))
+    (defun UR_PoolState:object{SwapperLiquidityV4.PoolState} (swpair:string))
 )
 ;;
 ;;HISTORICAL NOTE (owner, 2026-08-17, during SWP audit #C9): this module's whole reason to exist is
@@ -430,62 +430,62 @@
         )
     )
     ;;
-    (defcap MTX-SWP|C>ADD-STANDARD-LQ (swpair:string ld:object{SwapperLiquidityV3.LiquidityData})
+    (defcap MTX-SWP|C>ADD-STANDARD-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
         @event
         (compose-capability (MTX-SWP|C>X-ADD-LQ swpair ld))
     )
-    (defcap MTX-SWP|C>ADD-ICED-LQ (swpair:string ld:object{SwapperLiquidityV3.LiquidityData})
+    (defcap MTX-SWP|C>ADD-ICED-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
         @event
         (compose-capability (MTX-SWP|C-ADD-CHILLED-LQ swpair ld))
     )
-    (defcap MTX-SWP|C>ADD-GLACIAL-LQ (swpair:string ld:object{SwapperLiquidityV3.LiquidityData})
+    (defcap MTX-SWP|C>ADD-GLACIAL-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
         @event
         (compose-capability (MTX-SWP|C-ADD-CHILLED-LQ swpair ld))
     )
     (defcap MTX-SWP|C>ADD-FROZEN-LQ 
-        (swpair:string frozen-dptf:string ld:object{SwapperLiquidityV3.LiquidityData})
+        (swpair:string frozen-dptf:string ld:object{SwapperLiquidityV4.LiquidityData})
         @event
         (let
             (
-                (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC) 
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC) 
             )
             (ref-SWPLC::UEV_AddFrozenLiquidity swpair frozen-dptf)
             (compose-capability (MTX-SWP|C-ADD-CHILLED-LQ swpair ld))
         )
     )
     (defcap MTX-SWP|C>ADD-SLEEPING-LQ 
-        (account:string swpair:string sleeping-dpof:string nonce:integer ld:object{SwapperLiquidityV3.LiquidityData})
+        (account:string swpair:string sleeping-dpof:string nonce:integer ld:object{SwapperLiquidityV4.LiquidityData})
         @event
         (let
             (
-                (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
             )
             (ref-SWPLC::UEV_AddSleepingLiquidity account swpair sleeping-dpof nonce)
             (compose-capability (MTX-SWP|C-ADD-DORMANT-LQ swpair ld))
         )
     )
-    (defcap MTX-SWP|C-ADD-DORMANT-LQ (swpair:string ld:object{SwapperLiquidityV3.LiquidityData})
+    (defcap MTX-SWP|C-ADD-DORMANT-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
         (let
             (
-                (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
             )
             (ref-SWPLC::UEV_AddDormantLiquidity swpair)
             (compose-capability (MTX-SWP|C>X-ADD-LQ swpair ld))
         )
     )
-    (defcap MTX-SWP|C-ADD-CHILLED-LQ (swpair:string ld:object{SwapperLiquidityV3.LiquidityData})
+    (defcap MTX-SWP|C-ADD-CHILLED-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
         (let
             (
-                (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC) 
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC) 
             )
             (ref-SWPLC::UEV_AddChilledLiquidity swpair ld)
             (compose-capability (MTX-SWP|C>X-ADD-LQ swpair ld))
         )
     )
-    (defcap MTX-SWP|C>X-ADD-LQ (swpair:string ld:object{SwapperLiquidityV3.LiquidityData})
+    (defcap MTX-SWP|C>X-ADD-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
         (let
             (
-                (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC) 
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC) 
             )
             (ref-SWPLC::UEV_AddLiquidity swpair ld)
             (compose-capability (P|DT))
@@ -516,11 +516,11 @@
     ;;{5.2}  Compute [UC]
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     ;;
-    (defun UR_PoolState:object{SwapperLiquidityV3.PoolState} (swpair:string)
+    (defun UR_PoolState:object{SwapperLiquidityV4.PoolState} (swpair:string)
         (let
             (
                 (ref-SWP:module{SwapperV5} SWP)
-                (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                (ref-SWPL:module{SwapperLiquidityV4} SWPL)
             )
             (ref-SWPL::UDC_PoolState
                 (ref-SWP::UR_Amplifier swpair)
@@ -713,15 +713,15 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                    (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                     ;;
-                    (pool-state:object{SwapperLiquidityV3.PoolState}
+                    (pool-state:object{SwapperLiquidityV4.PoolState}
                         (UR_PoolState swpair)
                     )
-                    (ld:object{SwapperLiquidityV3.LiquidityData}
+                    (ld:object{SwapperLiquidityV4.LiquidityData}
                         (ref-SWPL::URC_LD swpair input-amounts)
                     )
-                    (clad:object{SwapperLiquidityV3.CompleteLiquidityAdditionData}
+                    (clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
                         (ref-SWPL::URC_STOA-PID|CLAD 
                             account swpair ld asymmetric-collection gaseous-collection stoa-pid
                         )
@@ -760,9 +760,9 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                        (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                         ;;
-                        (current-pool-state:object{SwapperLiquidityV3.PoolState} (UR_PoolState swpair))
+                        (current-pool-state:object{SwapperLiquidityV4.PoolState} (UR_PoolState swpair))
                         (primary:decimal (at "primary-lp" clad))
                         (secondary:decimal (at "secondary-lp" clad))
                         (sum-lp:decimal (+ primary secondary))
@@ -842,10 +842,10 @@
                     (let
                         (
                             (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                            (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                            (ref-VST:module{VestingV3} VST)
+                            (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                            (ref-VST:module{VestingV4} VST)
                             (ref-SWP:module{SwapperV5} SWP)
-                            (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                            (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                             ;;
                             (lp-id:string (ref-SWP::UR_TokenLP swpair))
                             (ico1:object{IgnisCollectorV4.OutputCumulator}
@@ -891,21 +891,21 @@
                 (
                     (ref-U|SWP:module{UtilitySwpV3} U|SWP)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-SWP:module{SwapperV5} SWP)
-                    (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                    (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                     ;;
-                    (pool-state:object{SwapperLiquidityV3.PoolState}
+                    (pool-state:object{SwapperLiquidityV4.PoolState}
                         (UR_PoolState swpair)
                     )
                     ;;
                     (dptf:string (ref-DPTF::UR_Frozen frozen-dptf))
                     (ptp:integer (ref-SWP::URv_PoolTokenPosition swpair dptf))
                     (lq-lst:[decimal] (ref-U|SWP::UC_MakeLiquidityList swpair ptp input-amount))
-                    (ld:object{SwapperLiquidityV3.LiquidityData}
+                    (ld:object{SwapperLiquidityV4.LiquidityData}
                         (ref-SWPL::URC_LD swpair lq-lst)
                     )
-                    (clad:object{SwapperLiquidityV3.CompleteLiquidityAdditionData}
+                    (clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
                         (ref-SWPL::URC_STOA-PID|CLAD account swpair ld false false stoa-pid)
                     )
                 )
@@ -936,7 +936,7 @@
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         ;;
-                        (current-pool-state:object{SwapperLiquidityV3.PoolState} (UR_PoolState swpair))
+                        (current-pool-state:object{SwapperLiquidityV4.PoolState} (UR_PoolState swpair))
                         (secondary:decimal (at "secondary-lp" clad))
                     )
                     (enforce 
@@ -947,9 +947,9 @@
                         (let
                             (
                                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                                (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                                (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                                (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                                 (vst-sc:string (ref-DALOS::GOV|VST|SC_NAME))
                                 ;;
                                 ;;Move F|DPTF to vst-sc and burn it
@@ -1004,9 +1004,9 @@
                     (let
                         (
                             (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                            (ref-VST:module{VestingV3} VST)
+                            (ref-VST:module{VestingV4} VST)
                             (ref-SWP:module{SwapperV5} SWP)
-                            (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                            (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                             ;;
                             (lp-id:string (ref-SWP::UR_TokenLP swpair))
                             (ico:object{IgnisCollectorV4.OutputCumulator}
@@ -1037,9 +1037,9 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                     (ref-SWP:module{SwapperV5} SWP)
-                    (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                    (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                     ;;
-                    (pool-state:object{SwapperLiquidityV3.PoolState}
+                    (pool-state:object{SwapperLiquidityV4.PoolState}
                         (UR_PoolState swpair)
                     )
                     ;;
@@ -1047,10 +1047,10 @@
                     (ptp:integer (ref-SWP::URv_PoolTokenPosition swpair dptf))
                     (batch-amount:decimal (ref-DPOF::UR_NonceSupply sleeping-dpof nonce))
                     (lq-lst:[decimal] (ref-U|SWP::UC_MakeLiquidityList swpair ptp batch-amount))
-                    (ld:object{SwapperLiquidityV3.LiquidityData}
+                    (ld:object{SwapperLiquidityV4.LiquidityData}
                         (ref-SWPL::URC_LD swpair lq-lst)
                     )
-                    (clad:object{SwapperLiquidityV3.CompleteLiquidityAdditionData}
+                    (clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
                         (ref-SWPL::URC_STOA-PID|CLAD account swpair ld true true stoa-pid)
                     )
                 )
@@ -1083,7 +1083,7 @@
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         ;;
-                        (current-pool-state:object{SwapperLiquidityV3.PoolState} (UR_PoolState swpair))
+                        (current-pool-state:object{SwapperLiquidityV4.PoolState} (UR_PoolState swpair))
                         (primary:decimal (at "primary-lp" clad))
                     )
                     (enforce 
@@ -1095,8 +1095,8 @@
                             (
                                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                                (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                                (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                                (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                                 ;;
                                 (vst-sc:string (ref-DALOS::GOV|VST|SC_NAME))
                                 (ignis-id:string (ref-DALOS::UR_IgnisID))
@@ -1165,9 +1165,9 @@
                     (let
                         (
                             (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                            (ref-VST:module{VestingV3} VST)
+                            (ref-VST:module{VestingV4} VST)
                             (ref-SWP:module{SwapperV5} SWP)
-                            (ref-SWPL:module{SwapperLiquidityV3} SWPL)
+                            (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                             ;;
                             (lp-id:string (ref-SWP::UR_TokenLP swpair))
                             (ico:object{IgnisCollectorV4.OutputCumulator}
@@ -1262,7 +1262,7 @@
                 )
                 (let
                     (
-                        (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                        (ref-ORBR:module{OuroborosV4} OUROBOROS)
                         (auto-fuel:bool (ref-DALOS::UR_AutoFuel))
                     )
                     (if auto-fuel
@@ -1332,7 +1332,7 @@
 ;; Mnemosyne operator: ouronet-ns.codex-keyset (define before A_RegisterCodexIdentity).
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface CodexV4
+(interface CodexV5
     @doc "CodexV2 is the interface for the CODEX module — the on-chain Codex Identity \
         \ registry, Arweave upload audit log, and StoicTag name registry. It declares UC \
         \ validators (Apollo composite id, Arweave tx-id, StoicTag name/fee), UR field \
@@ -1443,7 +1443,7 @@
           codex-guard:guard
           registered-by:string ))
     ;;
-    ;;#24H fix: these four were already live/actively-called via TS01-C4's module{CodexV4}-typed
+    ;;#24H fix: these four were already live/actively-called via TS01-C4's module{CodexV5}-typed
     ;;ref, but missing from the interface itself. Added here, purely additive - the module already
     ;;implements all four with matching signatures.
     ;; [C]
@@ -1475,7 +1475,7 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     ;;
-    (implements CodexV4)
+    (implements CodexV5)
     (implements OuronetPolicyV2)
 
     ;;<=========================================================================>
@@ -2225,12 +2225,12 @@
         )
     )
     ;;
-    (defun INFO_CODEX|RegisterStoicTag:object{OuronetInfoV3.ClientInfo}
+    (defun INFO_CODEX|RegisterStoicTag:object{OuronetInfoV4.ClientInfo}
         (patron:string tag-name:string account-address:string)
         @doc "ClientInfo preview for TS01-C4 CODEX|C_RegisterStoicTag — STOA from patron; Elite discount on account-address."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 ;;single-source: the SAME reader the TS01-C4 exec path collects from
                 (stoa-fee:decimal (URCi_RegisterStoicTag tag-name))
                 (glyph-count:integer (length tag-name))
@@ -2248,12 +2248,12 @@
             )
         )
     )
-    (defun INFO_CODEX|RotateCodexGuard:object{OuronetInfoV3.ClientInfo}
+    (defun INFO_CODEX|RotateCodexGuard:object{OuronetInfoV4.ClientInfo}
         (patron:string codex-id:string)
         
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
                 [(format "Operation: Rotate the Codex Guard of Codex {}." [codex-id])]
@@ -2265,14 +2265,14 @@
             )
         )
     )
-    (defun INFO_CODEX|RecordArweaveUpload:object{OuronetInfoV3.ClientInfo}
+    (defun INFO_CODEX|RecordArweaveUpload:object{OuronetInfoV4.ClientInfo}
         (patron:string codex-id:string arweave-tx-id:string uploaded-bytes:integer)
         @doc "ClientInfo preview for TS01-C4 CODEX|C_RecordArweaveUpload — deter(usage) + \
             \ components via URCi_RecordArweaveUpload, so preview and execution cannot drift. \
             \ Records the Arweave transaction id and the uploaded byte count."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
                 [(format "Operation: Record Arweave upload {} ({} bytes) for Codex {}."
@@ -2285,13 +2285,13 @@
             )
         )
     )
-    (defun INFO_CODEX|ReleaseStoicTag:object{OuronetInfoV3.ClientInfo}
+    (defun INFO_CODEX|ReleaseStoicTag:object{OuronetInfoV4.ClientInfo}
         (patron:string tag-name:string)
         @doc "ClientInfo preview for TS01-C4 CODEX|C_ReleaseStoicTag (IGNIS = UC_StoicTagStoaFee per glyph)."
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 ;;single-source: the SAME reader the TS01-C4 exec path collects from
                 (tag-fee:decimal (URCi_ReleaseStoicTag tag-name))
                 (glyph-count:integer (length tag-name))
@@ -3705,7 +3705,7 @@
         )
     )
     ;;
-    (defun INFO_PYTHIA|DeployApiKey:object{OuronetInfoV3.ClientInfo}
+    (defun INFO_PYTHIA|DeployApiKey:object{OuronetInfoV4.ClientInfo}
         (
             patron:string
             owner-account:string
@@ -3715,7 +3715,7 @@
         @doc "ClientInfo for TS01-C4 PYTHIA|C_DeployApiKey (500 STOA per half)."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 ;;
                 (deploy-fee:decimal (UR_DeployPrice))
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount owner-account))
@@ -3737,7 +3737,7 @@
             )
         )
     )
-    (defun INFO_PYTHIA|Link:object{OuronetInfoV3.ClientInfo}
+    (defun INFO_PYTHIA|Link:object{OuronetInfoV4.ClientInfo}
         (
             standard-apollo:string
             smart-apollo:string
@@ -3746,7 +3746,7 @@
         @doc "ClientInfo for TS01-C4 PYTHIA|C_Link (inactive dual row; no fee)."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 ;;
                 (dlk:string (UC_DualLinkKey standard-apollo smart-apollo))
                 (std-owner:string (UR_OwnerAccount standard-apollo))
@@ -3769,7 +3769,7 @@
             )
         )
     )
-    (defun INFO_PYTHIA|RevokeLink:object{OuronetInfoV3.ClientInfo}
+    (defun INFO_PYTHIA|RevokeLink:object{OuronetInfoV4.ClientInfo}
         (
             patron:string
             dual-link-key:string
@@ -3778,7 +3778,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 ;;
                 (revoke-fee:decimal (UC_RevokeIgnisFee))
                 (is-ignis-zero:bool (ref-IGNIS::URC_IsVirtualGasZero))
@@ -3806,7 +3806,7 @@
             )
         )
     )
-    (defun INFO_PYTHIA|UpdateDualConsumerLane:object{OuronetInfoV3.ClientInfo}
+    (defun INFO_PYTHIA|UpdateDualConsumerLane:object{OuronetInfoV4.ClientInfo}
         (
             patron:string
             dual-link-key:string
@@ -3815,7 +3815,7 @@
         @doc "ClientInfo for TS01-C4 PYTHIA|C_UpdateDualConsumerLane."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 ;;
                 (rename-fee:decimal (UR_RenamePrice))
                 (row:object{PYTHIA|S|DualLink} (UR_DLK|Data dual-link-key))
@@ -4744,7 +4744,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                (ref-ORBR:module{OuroborosV4} OUROBOROS)
             )
             (with-capability (P|TS)
                 (ref-ORBR::C_Fuel GASLESS-PATRON)
@@ -4821,7 +4821,7 @@
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-DALOS::A_DeploySmartAccount executor guard stoa sovereign public)
@@ -4853,7 +4853,7 @@
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-DALOS::A_DeployStandardAccount executor guard stoa public)
@@ -4935,7 +4935,7 @@
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-DALOS::A_UpdatePublicKey GASLESS-PATRON executor new-public)
@@ -4998,7 +4998,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (ref-DPTF::A_UpdateTreasury GASLESS-PATRON executor type tdp tds)
             )
@@ -5010,7 +5010,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (ref-DPTF::A_WipeTreasuryDebt GASLESS-PATRON executor)
             )
@@ -5022,7 +5022,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (ref-DPTF::A_WipeTreasuryDebtPartial GASLESS-PATRON executor debt-to-be-wiped)
             )
@@ -5059,8 +5059,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                 )
@@ -5103,7 +5103,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
@@ -5126,7 +5126,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-ATSU::AA_RemoveSecondary patron executor ats reward-token accounts-with-ats-data)
@@ -5143,7 +5143,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                    (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 )
                 ;;A_ on the blessed path: the collection runs EXACTLY as any C_'s does -- it is
                 ;;simply served by GASLESS-PATRON, the one account IGNIS::XE_CollectIgnis exempts. The

@@ -19,7 +19,7 @@ The family's state module for staking.
 
 | | |
 |---|---|
-| module hash | `V5UbbMFyC95m0U93_WNTC_V8YAPWKoGfuzCWZ8QwpNM` |
+| module hash | `AMgHG2yhZBgyusMWLYP3ZQLp9my90n0XZxHheamwhrU` |
 | deployed size | 250,452 characters |
 | implements | `OuronetPolicyV2`, `AcquisitionPoolsV3` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact` |

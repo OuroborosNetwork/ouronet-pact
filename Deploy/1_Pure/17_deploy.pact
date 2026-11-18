@@ -7,9 +7,10 @@
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact
 ;;
-;; TOTAL: 0 interface(s), 1 module(s), 0 table(s)
+;; TOTAL: 1 interface(s), 1 module(s), 0 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact
+;;      interface  AcquisitionRewardCostsV2
 ;;      module     AQP-RPSC
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
@@ -60,8 +61,47 @@
 ;; is reached by modref rather than by dot call.
 ;; ==============================================================================
 
-;; AcquisitionRewardCostsV1: already deployed and unchanged -- see LIVE_INTERFACES
+(interface AcquisitionRewardCostsV2
+    @doc "The cost-preview and client surface for the AQP reward engine: every URCi_* IGNIS \
+        \ reader, the collect ladder's cost mirrors and amount preview, and the stake-flow cost \
+        \ readers. Split out of AcquisitionRewardPerShareV4 on 2026-10-29 for deploy-size \
+        \ reasons recorded in the file header; the members are unchanged."
 
+    ;;{1}  CAP
+    ;;{2}  FUN
+    ;;{5.1}  Compute [UC/UCv]
+    ;;{5.2}  Read [UR]
+    ;;{5.3}  Read-Compute [URC/URCv]
+    (defun UDC_LadderPreview:object ( mode:string payout:decimal token-0-id:string token-0-amount:decimal token-1-id:string token-1-amount:decimal token-2-id:string token-2-amount:decimal ))
+    (defun URCi_RotateOwnership:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string))
+    (defun URCi_Control:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string))
+    (defun URCi_SetCommonDenominator:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_SetMosaic:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_SetSplitMode:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_AddScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_ToggleScoreEntityLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_AddRewardLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_ToggleRewardLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_SetQualitySplit:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_InjectFull:decimal (op-key:string patron:string fvt-id:string reward-dptf-id:string amount:decimal))
+    (defun URCi_Collect:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_WithdrawRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string destination:string))
+    (defun URCi_BurnRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string))
+    (defun URCi_FuelRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string swpair:string))
+    (defun URC_CollectXferIgnis:decimal (id:string collector:string amount:decimal))
+    (defun URC_HeterogeneousLaneRouteIgnis:decimal (collector:string fvt-id:string reward-dptf-id:string mf-id:string amt-b:decimal amt-s:decimal amt-g:decimal prec:integer))
+    (defun URC_CollectLadderPreview:object (collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URC_CollectTransferLegIgnis:decimal (collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URC_CollectForcedFixIgnis:decimal (patron:string collector:string fvt-id:string reward-dptf-id:string))
+    (defun URCi_CollectFull:decimal (patron:string collector:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URCi_TrueFungibleStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool))
+    (defun URCi_OrtoFungibleStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer] direction:bool))
+    (defun URCi_CollectableStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string collectable-id:string son:bool nonces:[integer] nonce-amounts:[integer] direction:bool))
+    ;;{5.4}  Validate [UEV/CAP]
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;;{5.7}  User [A/C]
+)
 
 (module AQP-RPSC GOV
     @doc "AQP reward-engine COST and CLIENT surface. Reads RPS's state through its interface and \
@@ -70,7 +110,7 @@
 
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
-    (implements AcquisitionRewardCostsV1)
+    (implements AcquisitionRewardCostsV2)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -123,7 +163,7 @@
         @doc "Resolves AQP|SC_NAME from canonical AQP-ANK via interface ref."
         (let
             (
-                (ref-ANK:module{AcquisitionAnchorsV3} AQP-ANK)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
             )
             (ref-ANK::GOV|AQP|SC_NAME)
         )
@@ -261,7 +301,7 @@
             \ Module-only, like <URCi_Inject> itself -- the INFO module reaches it dotted."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (xfer-type:integer
                     (at "type" (TFT.URC_TransferClasses reward-dptf-id patron AQP|SC_NAME amount)))
             )
@@ -288,10 +328,10 @@
             \ royalty balance from AQP|SC_NAME to <destination>."
         (let*
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
-                (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-ORBR:module{OuroborosV4} OUROBOROS)
                 ;;
                 (royalty:decimal   (RPS.UR_FVT-RG|RoyaltyRewards fvt-id reward-dptf-id))
                 (is-ignis:bool     (= reward-dptf-id (ref-DALOS::UR_IgnisID)))
@@ -308,10 +348,10 @@
             \ reward-dptf is IGNIS, else none) + a DPTF burn of the normalized live royalty balance from AQP|SC_NAME."
         (let*
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-ORBR:module{OuroborosV4} OUROBOROS)
                 ;;
                 (royalty:decimal (RPS.UR_FVT-RG|RoyaltyRewards fvt-id reward-dptf-id))
                 (is-ignis:bool   (= reward-dptf-id (ref-DALOS::UR_IgnisID)))
@@ -326,11 +366,11 @@
             \ into <swpair> (amount in the normalized token's slot, 0 elsewhere; direct)."
         (let*
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-ORBR:module{OuroborosV3} OUROBOROS)
+                (ref-ORBR:module{OuroborosV4} OUROBOROS)
                 (ref-SWP:module{SwapperV5} SWP)
-                (ref-SWPLC:module{SwapperLiquidityClientV3} SWPLC)
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
                 ;;
                 (royalty:decimal (RPS.UR_FVT-RG|RoyaltyRewards fvt-id reward-dptf-id))
                 (is-ignis:bool   (= reward-dptf-id (ref-DALOS::UR_IgnisID)))
@@ -349,8 +389,8 @@
             0.0
             (let
                 (
-                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 )
                 (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
                     (ref-TFT::URCi_TransferCumulator
@@ -364,8 +404,8 @@
             \ the leg list here and the leg list there are the same three branches."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (bs:[integer] (RPS.UR_FVT-QS|BronzeSplit fvt-id reward-dptf-id))
                 (ss:[integer] (RPS.UR_FVT-QS|SilverSplit fvt-id reward-dptf-id))
@@ -447,7 +487,7 @@
         (let
             (
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (reward-kind:string (RPS.UR_FVT-RG|RewardKind fvt-id reward-dptf-id))
                 (payout:decimal (RPS.URC_CollectClaimableRewards collector pool-id fvt-id score-entity-type score-entity-id reward-dptf-id))
             )
@@ -541,10 +581,10 @@
         @doc "IGNIS ifp mirror of XI_TransferRewardDptfFromVault (PHASE 1.1 collect payout leg)."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                (ref-ATSU:module{AutostakeUsageV4} ATSU)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-ATSU:module{AutostakeUsageV5} ATSU)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (reward-kind:string (RPS.UR_FVT-RG|RewardKind fvt-id reward-dptf-id))
                 (payout:decimal (RPS.URC_CollectClaimableRewards collector pool-id fvt-id score-entity-type score-entity-id reward-dptf-id))
             )
@@ -634,8 +674,8 @@
             \ tier — exact only for un-streamed / already-settled lanes."
         (let
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
-                (ref-SCR:module{AcquisitionScoresV7} AQP-SCORE)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
                 ;;
                 (pool-id:string
                     (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
@@ -665,7 +705,7 @@
             \ direction=true stake (owner→vault), false unstake (vault→owner)."
         (let*
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (bundle           (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id))
                 (settle-scores:[string] (at "settle-scores" bundle))
                 (distinct-fvts:[string] (at "distinct-fvts" bundle))
@@ -696,7 +736,7 @@
             \ book + checkpoint. NO 1.3 rollup, NO anchor leg."
         (let*
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (bundle           (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id))
                 (settle-scores:[string] (at "settle-scores" bundle))
                 (distinct-fvts:[string] (at "distinct-fvts" bundle))
@@ -721,7 +761,7 @@
             \ (class == son?3:4) + book + checkpoint. nonce-amounts is caller-supplied."
         (let*
             (
-                (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (bundle           (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id))
                 (settle-scores:[string] (at "settle-scores" bundle))
                 (distinct-fvts:[string] (at "distinct-fvts" bundle))

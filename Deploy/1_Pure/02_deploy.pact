@@ -2,16 +2,17 @@
 ;; OURONET DEPLOY -- file 2 of 25
 ;; This is STEP 2 of 26 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-1 must have run first, including the init steps between deploys.
-;; 3 source file(s), 277,735 gas measured in the REPL gas model, 273,836 bytes
+;; 3 source file(s), 277,735 gas measured in the REPL gas model, 280,756 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/04_BRD.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact
 ;;
-;; TOTAL: 3 interface(s), 3 module(s), 10 table(s)
+;; TOTAL: 4 interface(s), 3 module(s), 10 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
+;;      interface  OuronetInfoV4
 ;;      module     IGNIS
 ;;      table      P|T
 ;;      table      P|MT
@@ -22,8 +23,8 @@
 ;;      table      P|MT
 ;;      table      BRD|BrandingTable
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact
-;;      interface  BrandingUsagePrimaryV3
-;;      interface  DemiourgosPactTrueFungibleV3
+;;      interface  BrandingUsagePrimaryV4
+;;      interface  DemiourgosPactTrueFungibleV4
 ;;      module     DPTF
 ;;      table      P|T
 ;;      table      P|MT
@@ -44,8 +45,103 @@
 
 
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-;; OuronetInfoV3: already deployed and unchanged -- see LIVE_INTERFACES
+(interface OuronetInfoV4
+    @doc "Holds Information Schemas"
 
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    ;;{G2}  schemas
+    ;;{G3}  tables  ⟨cannot exist in an interface⟩
+    ;;{G4}  capabilities
+    ;;{G5}  functions
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;{P1}  constants
+    ;;{P2}  schemas
+    ;;{P3}  tables  ⟨cannot exist in an interface⟩
+    ;;{P4}  capabilities
+    ;;{P5}  functions
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;{3.1}  constants
+    ;;{3.2}  schemas
+    ;;
+    ;;  SCHEMAS
+    ;;
+    (defschema ClientInfo
+        pre-text:[string]
+        post-text:[string]
+        ignis:object{ClientIgnisCosts}
+        stoa:object{ClientStoaCosts}
+        output:list
+    )
+    (defschema ClientIgnisCosts
+        ignis-discount:decimal
+        ignis-full:decimal
+        ignis-need:decimal
+        ignis-text:string
+    )
+    (defschema ClientStoaCosts
+        stoa-discount:decimal
+        stoa-full:decimal
+        stoa-need:decimal
+        stoa-split:[decimal]
+        stoa-targets:[string]
+        stoa-text:string
+    )
+    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  Trivial [bronze]
+    ;;{C2}  Simple
+    ;;{C3}  Composed
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    ;;
+    ;;
+    ;;  [UDC] Functions
+    ;;
+    (defun OI|UDC_ClientInfo:object{ClientInfo} (a:[string] b:[string] c:object{ClientIgnisCosts} d:object{ClientStoaCosts} e:list))
+    (defun OI|UDC_ClientIgnisCosts:object{ClientIgnisCosts} (a:decimal b:decimal c:decimal d:string))
+    (defun OI|UDC_ClientStoaCosts:object{ClientStoaCosts} (a:decimal b:decimal c:decimal d:[decimal] e:[string] f:string))
+        ;;
+    (defun OI|UDC_FullStoaCosts:object{ClientStoaCosts} (kfp:decimal))
+    (defun OI|UDC_StoaCosts:object{ClientStoaCosts} (patron:string kfp:decimal))
+    (defun OI|UDC_NoStoaCosts:object{ClientStoaCosts} ())
+    (defun OI|UDC_DynamicStoaCost:object{ClientStoaCosts} (patron:string kfp:decimal))
+        ;;
+    (defun OI|UDC_IgnisCosts:object{ClientIgnisCosts} (patron:string ifp:decimal))
+    (defun OI|UDC_NoIgnisCosts:object{ClientIgnisCosts} ())
+    (defun OI|UDC_DynamicIgnisCost:object{ClientIgnisCosts} (patron:string ifp:decimal))
+    ;;{5.2}  Compute [UC]
+    ;;
+    ;;
+    ;;  [UC] Functions
+    ;;
+    (defun OI|UC_IfpFromOutputCumulator:decimal (input:object{IgnisCollectorV4.OutputCumulator}))
+    (defun OI|UC_ShortAccount:string (account:string))
+    (defun OI|UC_ConvertPrice:string (input-price:decimal))
+    (defun OI|UC_FormatIndex:string (index:decimal))
+    (defun OI|UC_FormatTokenAmount:string (amount:decimal))
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    ;;
+    ;;
+    ;;  [UR] Functions
+    ;;
+    (defun OI|UR_StoaTargets:[string] ())
+    ;;{5.4}  Validate [UEV/CAP]
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;;{5.7}  User [A/C]
+
+)
 
 (module IGNIS GOV
     @doc "IGNIS — the virtual-chain gas collector, implementing IgnisCollectorV3 and \
@@ -61,7 +157,7 @@
     ;;
     (implements OuronetPolicyV2)
     (implements IgnisCollectorV4)
-    (implements OuronetInfoV3)
+    (implements OuronetInfoV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -1217,22 +1313,22 @@
             {"primed-cumulator" : folded-obj}
         )
     )
-    (defun OI|UDC_ClientInfo:object{OuronetInfoV3.ClientInfo}
-        (a:[string] b:[string] c:object{OuronetInfoV3.ClientIgnisCosts} d:object{OuronetInfoV3.ClientStoaCosts} e:list)
+    (defun OI|UDC_ClientInfo:object{OuronetInfoV4.ClientInfo}
+        (a:[string] b:[string] c:object{OuronetInfoV4.ClientIgnisCosts} d:object{OuronetInfoV4.ClientStoaCosts} e:list)
         {"pre-text"         : a
         ,"post-text"        : b
         ,"ignis"            : c
         ,"stoa"           : d
         ,"output"           : e}
     )
-    (defun OI|UDC_ClientIgnisCosts:object{OuronetInfoV3.ClientIgnisCosts}
+    (defun OI|UDC_ClientIgnisCosts:object{OuronetInfoV4.ClientIgnisCosts}
         (a:decimal b:decimal c:decimal d:string)
         {"ignis-discount"   : a
         ,"ignis-full"       : b
         ,"ignis-need"       : c
         ,"ignis-text"       : d}
     )
-    (defun OI|UDC_ClientStoaCosts:object{OuronetInfoV3.ClientStoaCosts}
+    (defun OI|UDC_ClientStoaCosts:object{OuronetInfoV4.ClientStoaCosts}
         (a:decimal b:decimal c:decimal d:[decimal] e:[string] f:string)
         {"stoa-discount"  : a
         ,"stoa-full"      : b
@@ -1241,7 +1337,7 @@
         ,"stoa-targets"   : e
         ,"stoa-text"      : f}
     )
-    (defun OI|UDC_FullStoaCosts:object{OuronetInfoV3.ClientStoaCosts} (kfp:decimal)
+    (defun OI|UDC_FullStoaCosts:object{OuronetInfoV4.ClientStoaCosts} (kfp:decimal)
         (let
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
@@ -1265,7 +1361,7 @@
             )
         )
     )
-    (defun OI|UDC_StoaCosts:object{OuronetInfoV3.ClientStoaCosts} (patron:string kfp:decimal)
+    (defun OI|UDC_StoaCosts:object{OuronetInfoV4.ClientStoaCosts} (patron:string kfp:decimal)
         (let
             (
                 (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
@@ -1298,7 +1394,7 @@
             )
         )
     )
-    (defun OI|UDC_NoStoaCosts:object{OuronetInfoV3.ClientStoaCosts} ()
+    (defun OI|UDC_NoStoaCosts:object{OuronetInfoV4.ClientStoaCosts} ()
         (OI|UDC_ClientStoaCosts
             1.0
             0.0
@@ -1308,14 +1404,14 @@
             "Operation is free of native Stoa (STOA)"
         )
     )
-    (defun OI|UDC_DynamicStoaCost:object{OuronetInfoV3.ClientStoaCosts} (patron:string kfp:decimal)
+    (defun OI|UDC_DynamicStoaCost:object{OuronetInfoV4.ClientStoaCosts} (patron:string kfp:decimal)
         (if (= kfp 0.0)
             (OI|UDC_NoStoaCosts)
             (OI|UDC_StoaCosts patron kfp)
         )
     )
     ;;
-    (defun OI|UDC_IgnisCosts:object{OuronetInfoV3.ClientIgnisCosts} (patron:string ifp:decimal)
+    (defun OI|UDC_IgnisCosts:object{OuronetInfoV4.ClientIgnisCosts} (patron:string ifp:decimal)
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -1341,7 +1437,7 @@
             )
         )
     )
-    (defun OI|UDC_NoIgnisCosts:object{OuronetInfoV3.ClientIgnisCosts} ()
+    (defun OI|UDC_NoIgnisCosts:object{OuronetInfoV4.ClientIgnisCosts} ()
         (OI|UDC_ClientIgnisCosts
             1.0
             0.0
@@ -1349,7 +1445,7 @@
             "Operation is free of Ouronet GAS (IGNIS)"
         )
     )
-    (defun OI|UDC_DynamicIgnisCost:object{OuronetInfoV3.ClientIgnisCosts} (patron:string ifp:decimal)
+    (defun OI|UDC_DynamicIgnisCost:object{OuronetInfoV4.ClientIgnisCosts} (patron:string ifp:decimal)
         (if (= ifp 0.0)
             (OI|UDC_NoIgnisCosts)
             (OI|UDC_IgnisCosts patron ifp)
@@ -2621,7 +2717,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface BrandingUsagePrimaryV3
+(interface BrandingUsagePrimaryV4
     @doc "Exposes Branding Functions for True-Fungibles (T), Orto-Fungibles (M), ATS-Pairs (A) and SWP-Pairs (S)"
 
     ;;<=========================================================================>
@@ -2669,7 +2765,7 @@
 )
 
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DemiourgosPactTrueFungibleV3
+(interface DemiourgosPactTrueFungibleV4
     @doc "Exposes most of the Functions related to True-Fungibles"
 
     ;;<=========================================================================>
@@ -2784,6 +2880,11 @@
     (defun URC_HasHibernation:bool (id:string))
     (defun URC_HasFrozen:bool (id:string))
     (defun URC_HasReserved:bool (id:string))
+    ;;ADDED BY HAND. `_ifacemembership.py` flagged UR_Blessing / UEV_Blessing / UEV_FeeIsMutable
+    ;;as gaps but not this one, so `_ifacebump.py` carried three stubs where four were owed. Its
+    ;;siblings URC_HasFrozen and URC_HasReserved are both declared here; leaving this one out
+    ;;would make the Blessed surface the only incomplete one of the three.
+    (defun URC_HasBlessing:bool (id:string))
     (defun URCv_Parent:string (dptf:string))
     (defun URC_TreasuryLowestDispo:decimal ())
     ;;
@@ -2935,6 +3036,15 @@
     (defun C_WipeSlim:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string amount-to-be-wiped:decimal))
     (defun C_Wipe:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string))
 
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun UEV_Blessing (id:string existance:bool))
+    (defun UEV_FeeIsMutable (id:string))
+    (defun UR_Blessing:string (id:string))
 )
 ;;
 (module DPTF GOV
@@ -2950,8 +3060,8 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements BrandingUsagePrimaryV3)
-    (implements DemiourgosPactTrueFungibleV3)
+    (implements BrandingUsagePrimaryV4)
+    (implements DemiourgosPactTrueFungibleV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -3205,6 +3315,19 @@
             (ref-DALOS::GOV|DALOS|SC_NAME)
         )
     )
+    ;;THE BLESSED TYPE'S INNATE FEE. Owner, 2026-11-18: *"has a flat 25% transfer fee, collected
+    ;;similary (same target) as Ignis gas"* and *"must be innate and unchangeable ... set at link
+    ;;definition and is later unchangeable for the blessed type."*
+    ;;
+    ;;IT IS SET WHERE THE ROW IS BORN, in XB_IssueFree below, not applied afterwards by a setter.
+    ;;That is what makes it innate rather than configured: there is no moment at which a B| token
+    ;;exists without it, so there is no window and no sequencing to get wrong. `UEV_FeeIsMutable`
+    ;;then refuses every later mutation.
+    ;;
+    ;;250.0 promile = 25%. The target is DALOS|SC_NAME, which is where IGNIS gas is collected --
+    ;;the same destination, as specified, rather than a parallel pot.
+    (defconst BLESSED|FEE_PROMILE                       250.0)
+    (defconst BLESSED|PREFIX                            "B|")
     (defconst OUROBOROS|SC_NAME
         (let
             (
@@ -3252,6 +3375,12 @@
         hibernation-link:string
         frozen-link:string
         reservation-link:string
+        ;;ADDED with the Blessed <B|> variant. A LATE FIELD ON A DEPLOYED SCHEMA, which does not
+        ;;retroactively backfill existing rows -- the same situation `hibernation-link` was in,
+        ;;and `UR_Blessing` carries the identical in-memory default so a row written before this
+        ;;field existed reads BAR instead of failing. The repair transaction populates them for
+        ;;real; the reader is what makes the two orderings both safe.
+        blessing-link:string
         reservation:bool
     )
     (defschema DPTF|RoleSchema
@@ -3314,6 +3443,7 @@
             )
             (ref-U|DALOS::UEV_Fee fee)
             (CAP_Owner id)
+            (UEV_FeeIsMutable id)
             (UEV_FeeLockState id false)
         )
     )
@@ -3327,6 +3457,7 @@
                 (dalos-sc:string (ref-DALOS::GOV|DALOS|SC_NAME))
                 (orbr-sc:string (ref-DALOS::GOV|OUROBOROS|SC_NAME))
             )
+            (UEV_FeeIsMutable id)
             (enforce (!= target current-fee-target) "New Fee Target must be different than the current <fee-target>")
             (if target-type
                 (enforce (or (= target dalos-sc)(= target orbr-sc)) "As Smart OURONET Accounts, only DALOS and OUROBOROS can be set as as fee Target")
@@ -3360,12 +3491,19 @@
             )
             (enforce (or (= fee-promile -1.0) (and (>= fee-promile 0.0) (<= fee-promile 1000.0))) "Please Set up Fee Promile before Turning Fee Collection on !")
             (ref-DALOS::UEV_EnforceAccountExists (UR_FeeTarget id))
+            (UEV_FeeIsMutable id)
             (CAP_Owner id)
             (UEV_FeeLockState id false)
             (UEV_FeeToggleState id (not toggle))
         )
     )
     (defcap DPTF|S>X_TG_FEE-LOCK (id:string toggle:bool)
+        ;;THE UNLOCK PATH IS THE ONE THAT MATTERS MOST HERE. `fee-lock` alone is a DETERRENT, not
+        ;;a guarantee: `C_ToggleFeeLock` with toggle=false reopens the fee for
+        ;;`UC_FeeUnlockPrice` and increments `fee-unlocks`, which permanently raises the
+        ;;secondary fee. For a Blessed token the 25% is INNATE -- a property of the type, fixed
+        ;;at link definition -- so the lock must not be openable at any price.
+        (UEV_FeeIsMutable id)
         (CAP_Owner id)
         (UEV_FeeLockState id (not toggle))
     )
@@ -3902,6 +4040,26 @@
     (defun UR_Reservation:string (id:string)
         (at "reservation-link" (read DPTF|PropertiesTable id ["reservation-link"]))
     )
+    (defun UR_Blessing:string (id:string)
+        @doc "Blessed <B|> sibling of <id>, or BAR when it has none."
+        ;;THE IN-MEMORY DEFAULT IS NOT OPTIONAL, and `UR_Hibernation` above is the precedent that
+        ;;says why: `blessing-link` is a field added to an ALREADY-DEPLOYED schema, and a field
+        ;;added to a deployed schema does not retroactively appear on existing rows. Every DPTF
+        ;;issued before this round has a row with no such field, and `read` returns {} for it.
+        ;;Read it bare and every one of those rows fails -- not this token's reads, EVERY token's.
+        ;;
+        ;;NO WRITE HERE. `UR_Hibernation` used to backfill from inside the reader and that was
+        ;;removed as a read/write-separation violation of the UR_ contract. The repair
+        ;;transaction owns the write; this owns only the answer.
+        (let
+            (
+                (default-value:string BAR)
+                (temp (read DPTF|PropertiesTable id ["blessing-link"]))
+                (needs-populate:bool (= temp {}))
+            )
+            (if needs-populate default-value (at "blessing-link" temp))
+        )
+    )
     (defun UR_IzReservationOpen:bool (id:string)
         (at "reservation" (read DPTF|PropertiesTable id ["reservation"]))
     )
@@ -4176,6 +4334,13 @@
             true
         )
     )
+    (defun URC_HasBlessing:bool (id:string)
+        @doc "Returns a boolean if DPTF has a blessed counterpart"
+        (if (= (UR_Blessing id) BAR)
+            false
+            true
+        )
+    )
     (defun URC_HasFrozen:bool (id:string)
         @doc "Returns a boolean if DPTF has a frozen counterpart"
         (if (= (UR_Frozen id) BAR)
@@ -4204,6 +4369,7 @@
                 (cond
                     ((= first-two "F|") (UR_Frozen dptf))
                     ((= first-two "R|") (UR_Reservation dptf))
+                    ((= first-two "B|") (UR_Blessing dptf))
                     dptf
                 )
             )
@@ -4731,6 +4897,24 @@
             )
         )
     )
+    (defun UEV_FeeIsMutable (id:string)
+        @doc "Refuses any fee mutation on a Blessed <B|> true fungible."
+        ;;THE BLESSED FEE IS INNATE, NOT CONFIGURED. Owner, 2026-11-18: *"The fee for the bless
+        ;;variant must be innate and unchangeable. That's how it should work, so it's set at link
+        ;;definition and is later unchangeable for the blessed type."*
+        ;;
+        ;;A STRUCTURAL REFUSAL, NOT `fee-lock`. The lock was the obvious lever and it is the
+        ;;wrong one: it can be reopened through `DPTF|S>X_TG_FEE-LOCK` for a price. Innate means
+        ;;there is no price, so the refusal keys on what the token IS -- its `B|` prefix -- and
+        ;;is composed into all four fee-mutating capabilities (SET_FEE, SET_FEE-TARGET,
+        ;;TOGGLE_FEE, X_TG_FEE-LOCK). Missing any one of them would leave a way around the
+        ;;other three.
+        ;;
+        ;;`(take 2 id)` is this module's own prefix idiom -- see `URCv_Parent`, which dispatches
+        ;;F| / R| / B| the same way.
+        (enforce (!= (take 2 id) "B|")
+            "Blessed Tokens carry an innate transfer fee that cannot be changed")
+    )
     (defun UEV_FeeLockState (id:string state:bool)
         (let
             (
@@ -4785,6 +4969,14 @@
                 (has-hibernation:bool (URC_HasHibernation id))
             )
             (enforce (= has-hibernation existance) (format "Hibernation for the Token {} is not satisfied with existance {}" [id existance]))
+        )
+    )
+    (defun UEV_Blessing (id:string existance:bool)
+        (let
+            (
+                (has-blessing:bool (URC_HasBlessing id))
+            )
+            (enforce (= has-blessing existance) (format "Blessing for the Token {} is not satisfied with existance {}" [id existance]))
         )
     )
     (defun UEV_Frozen (id:string existance:bool)
@@ -5014,11 +5206,16 @@
                 ,"origin-mint"          : false
                 ,"origin-mint-amount"   : 0.0
                 ;;
-                ,"fee-toggle"           : false
+                ;;THE BLESSED BRANCH IS THE WHOLE INNATE-FEE MECHANISM. Every other token is
+                ;;issued fee-less and configured later by its owner; a B| token is issued WITH
+                ;;its fee, because for that type the fee is not a setting, it is what the type
+                ;;IS. `fee-lock` goes on in the same breath, and `UEV_FeeIsMutable` refuses the
+                ;;unlock -- lock alone is only a price, not a guarantee.
+                ,"fee-toggle"           : (= (take 2 id) BLESSED|PREFIX)
                 ,"min-move"             : -1.0
-                ,"fee-promile"          : 0.0
-                ,"fee-target"           : OUROBOROS|SC_NAME
-                ,"fee-lock"             : false
+                ,"fee-promile"          : (if (= (take 2 id) BLESSED|PREFIX) BLESSED|FEE_PROMILE 0.0)
+                ,"fee-target"           : (if (= (take 2 id) BLESSED|PREFIX) DALOS|SC_NAME OUROBOROS|SC_NAME)
+                ,"fee-lock"             : (= (take 2 id) BLESSED|PREFIX)
                 ,"fee-unlocks"          : 0
                 ,"primary-fee-volume"   : 0.0
                 ,"secondary-fee-volume" : 0.0
@@ -5029,6 +5226,7 @@
                 ,"vesting-link"         : BAR
                 ,"sleeping-link"        : BAR
                 ,"frozen-link"          : BAR
+                ,"blessing-link"        : BAR
                 ,"reservation-link"     : BAR
                 ,"hibernation-link"     : BAR
                 ,"reservation"          : false}
@@ -5303,6 +5501,13 @@
         )
     )
     ;;Protection: Class 2 — SECURE
+    (defun XI_UpdateBlessing (core-dptf:string blessed-dptf:string)
+        (require-capability (SECURE))
+        (update DPTF|PropertiesTable core-dptf
+            {"blessing-link" : blessed-dptf}
+        )
+    )
+    ;;Protection: Class 2 — SECURE
     (defun XI_UpdateReserved (core-dptf:string reserved-dptf:string)
         (require-capability (SECURE))
         (update DPTF|PropertiesTable core-dptf
@@ -5333,6 +5538,12 @@
                     (do
                         (XI_UpdateReserved main-dptf secondary-dptf)
                         (XI_UpdateReserved secondary-dptf main-dptf)
+                    )
+                )
+                ((= fr-tag 3)
+                    (do
+                        (XI_UpdateBlessing main-dptf secondary-dptf)
+                        (XI_UpdateBlessing secondary-dptf main-dptf)
                     )
                 )
                 true

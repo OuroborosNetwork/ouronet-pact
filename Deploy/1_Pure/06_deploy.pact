@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 6 of 25
 ;; This is STEP 6 of 26 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-5 must have run first, including the init steps between deploys.
-;; 2 source file(s), 265,585 gas measured in the REPL gas model, 260,808 bytes
+;; 2 source file(s), 265,585 gas measured in the REPL gas model, 262,140 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/15_SWP.pact
@@ -233,7 +233,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements BrandingUsagePrimaryV3)
+    (implements BrandingUsagePrimaryV4)
     (implements SwapperV5)
 
     ;;<=========================================================================>
@@ -631,7 +631,7 @@
         (let
             (
                 (ref-U|INT:module{OuronetIntegersV2} U|INT)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (pool-tokens:[string] (UR_PoolTokens swpair))
                 (l0:integer (length pool-tokens))
                 (l1:integer (length new-supplies))
@@ -667,7 +667,7 @@
     (defcap SWP|S>UPDATE-SUPPLY (swpair:string id:string new-supply:decimal)
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (ref-DPTF::UEV_Amount id new-supply)
             (UEV_id swpair)
@@ -786,7 +786,7 @@
         (compose-capability (GOV|SWP_ADMIN))
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (current:[string] (UR_Principals))
                 (current-count:integer (if (= current [BAR]) 0 (length current)))
             )
@@ -823,7 +823,7 @@
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (current:[string] (UR_Principals))
             )
             (ref-DPTF::UEV_id new)
@@ -1016,7 +1016,7 @@
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 ;;
                 (pool-tokens:[string] (ref-U|SWP::UC_TokensFromSwpairString swpair))
                 (l:integer (length pool-tokens))
@@ -1163,7 +1163,7 @@
         (let
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 ;;
                 (pool-tokens:[string] (UR_PoolTokens swpair))
                 (l:integer (length pool-tokens))
@@ -1219,7 +1219,7 @@
         @doc "Computes the LP Capacity of a Given Swap Pair"
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (ref-DPTF::UR_Supply (UR_TokenLP swpair))
         )
@@ -1305,7 +1305,7 @@
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (pool-token-ids:[string] (UC_ExtractTokens pool-tokens))
                 (l:integer (length pool-token-ids))
                 (pool-token-names:[string]
@@ -1459,8 +1459,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                (ref-VST:module{VestingV3} VST)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-VST:module{VestingV4} VST)
                 (lp-id:string (UR_TokenLP swpair))
                 (current-frozen-link:string (ref-DPTF::UR_Frozen lp-id))
             )
@@ -1483,8 +1483,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                (ref-VST:module{VestingV3} VST)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-VST:module{VestingV4} VST)
                 (lp-id:string (UR_TokenLP swpair))
                 (current-sleeping-link:string (ref-DPTF::UR_Sleeping lp-id))
             )
@@ -1510,7 +1510,7 @@
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (biggest:decimal (ref-IGNIS::UC_IgnisLeg "tier-biggest"))
                 (price:decimal (* 5.0 biggest))
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
@@ -1799,7 +1799,7 @@
         (let
             (
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (n:integer (length pool-tokens))
                 (what:bool (if (= amp -1.0) true false))
                 (pool-token-ids:[string] (UC_ExtractTokens pool-tokens))
@@ -2149,7 +2149,7 @@
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     ;;
                     (ignis-id:string (ref-DALOS::UR_IgnisID))
                     (ouro-id:string (ref-DALOS::UR_OuroborosID))
@@ -2256,8 +2256,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-VST:module{VestingV4} VST)
                     (lp-id:string (UR_TokenLP swpair))
                     (current-frozen-link:string (ref-DPTF::UR_Frozen lp-id))
                 )
@@ -2290,8 +2290,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                    (ref-VST:module{VestingV3} VST)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-VST:module{VestingV4} VST)
                     (lp-id:string (UR_TokenLP swpair))
                     (current-sleeping-link:string (ref-DPTF::UR_Sleeping lp-id))
                 )
@@ -2356,7 +2356,7 @@
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (biggest:decimal (ref-IGNIS::UC_IgnisLeg "tier-biggest"))
                 (price:decimal (* 5.0 biggest))
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
@@ -3022,7 +3022,7 @@
                 (output-id:string (at "output-id" dsid))
                 ;;
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (ref-U|SWP::UDC_DirectRawSwapInput
                 A
@@ -3047,7 +3047,7 @@
                 (input-id:string (at "input-id" rsid))
                 ;;
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             )
             (ref-U|SWP::UDC_InverseRawSwapInput
                 A
@@ -3081,7 +3081,7 @@
             (enforce iz-asymmetric "Invalid Values to Compute Deviation In Value Shares")
             (let
                 (
-                    (ref-U|VST:module{UtilityVstV2} U|VST)
+                    (ref-U|VST:module{UtilityVstV3} U|VST)
                     (sw:decimal (fold (+) 0.0 w))
                     (iz-weigthed:bool (if (= sw 1.0) true false))
                     ;;
@@ -3693,7 +3693,7 @@
                 (output-id:string (at "output-id" dsid))
                 ;;
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
             )
             (ref-U|SWP::UDC_DirectRawSwapInput
@@ -3717,7 +3717,7 @@
                 (input-id:string (at "input-id" rsid))
                 ;;
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
             )
             (ref-U|SWP::UDC_InverseRawSwapInput
@@ -4279,7 +4279,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (sstoa:string (ref-DALOS::UR_SilverStoaID))
                 (ats-pairs-with-sstoa-id:[string] (ref-DPTF::UR_RewardBearingToken sstoa))
@@ -4307,7 +4307,7 @@
             \ Internal only, not on the public interface."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 ;;
@@ -4394,7 +4394,7 @@
         ;;This function is structured like this, to allow price retrieval from any source.
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (id-in-stoa:decimal (URC_SingleWorthWSTOA id))
                 (id-precision:integer (ref-DPTF::UR_Decimals id))
             )
@@ -4443,7 +4443,7 @@
                 (if (= id sstoa)
                     (let
                         (
-                            (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                            (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                             (index-value:decimal (URC_SingleSSTOAWorthWSTOA))
                             (sstoa-prec:integer (ref-DPTF::UR_Decimals sstoa))
                         )
@@ -4452,7 +4452,7 @@
                     (if (and (= id ouro) (!= (ref-SWP::UR_PrimordialPool) BAR))
                         (let
                             (
-                                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                                 (ouro-worth-per-unit:decimal (URC_SingleOuroWorthWSTOA ouro wstoa))
                                 (ouro-prec:integer (ref-DPTF::UR_Decimals ouro))
                             )
@@ -4472,7 +4472,7 @@
                         ;;isn't meaningful once atomic-unit precision is reached.
                         (let
                             (
-                                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                                 (h-obj:object{SwapperIssueV5.Hopper} (URC_Hopper id wstoa 1.0))
                                 (ovs:[decimal] (at "output-values" h-obj))
                                 (per-unit-worth:decimal (if (= (length ovs) 0) 0.0 (at 0 (take -1 ovs))))
@@ -4510,7 +4510,7 @@
                 (if (= id sstoa)
                     (let
                         (
-                            (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                            (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                             (index-value:decimal (URC_SingleSSTOAWorthWSTOA))
                             (sstoa-prec:integer (ref-DPTF::UR_Decimals sstoa))
                         )
@@ -4519,7 +4519,7 @@
                     (if (and (= id ouro) (!= (ref-SWP::UR_PrimordialPool) BAR))
                         (let
                             (
-                                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                                 (ouro-worth-per-unit:decimal (URC_SingleOuroWorthWSTOA ouro wstoa))
                                 (ouro-prec:integer (ref-DPTF::UR_Decimals ouro))
                             )
@@ -4529,7 +4529,7 @@
                         ;;own comment on this same branch for the full rationale.
                         (let
                             (
-                                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                                 (h-obj:object{SwapperIssueV5.Hopper} (URC_HopperFromRaw id wstoa 1.0 raw-graph))
                                 (ovs:[decimal] (at "output-values" h-obj))
                                 (per-unit-worth:decimal (if (= (length ovs) 0) 0.0 (at 0 (take -1 ovs))))
@@ -4568,7 +4568,7 @@
                 (if (= id sstoa)
                     (let
                         (
-                            (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                            (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                             (index-value:decimal (URC_SingleSSTOAWorthWSTOA))
                             (sstoa-prec:integer (ref-DPTF::UR_Decimals sstoa))
                         )
@@ -4577,7 +4577,7 @@
                     (if (and (= id ouro) (!= (ref-SWP::UR_PrimordialPool) BAR))
                         (let
                             (
-                                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                                 (ouro-worth-per-unit:decimal (URC_SingleOuroWorthWSTOA ouro wstoa))
                                 (ouro-prec:integer (ref-DPTF::UR_Decimals ouro))
                             )
@@ -4587,7 +4587,7 @@
                         ;;own comment on this same branch for the full rationale.
                         (let
                             (
-                                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                                 (h-obj:object{SwapperIssueV5.Hopper} (URC_HopperFromGraph id wstoa 1.0 graph))
                                 (ovs:[decimal] (at "output-values" h-obj))
                                 (per-unit-worth:decimal (if (= (length ovs) 0) 0.0 (at 0 (take -1 ovs))))
@@ -4610,7 +4610,7 @@
         (let
             (
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 (current-lp-supply:decimal (ref-SWP::URC_LpCapacity swpair))
@@ -4673,7 +4673,7 @@
         (let
             (
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 (current-lp-supply:decimal (ref-SWP::URC_LpCapacity swpair))
@@ -4737,7 +4737,7 @@
         (let
             (
                 (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 (current-lp-supply:decimal (ref-SWP::URC_LpCapacity swpair))
@@ -4938,7 +4938,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 (pool-token-ids:[string] (ref-SWP::UC_ExtractTokens pool-tokens))
@@ -4977,8 +4977,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 (pool-token-ids:[string] (ref-SWP::UC_ExtractTokens pool-tokens))
@@ -5048,7 +5048,7 @@
                 (output-amount:decimal (at "output-amount" rsid))
                 (input-id:string (at "input-id" rsid))
                 ;;
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 (pool-tokens:[string] (ref-SWP::UR_PoolTokens swpair))
                 (t1:bool (contains input-id pool-tokens))
@@ -5083,7 +5083,7 @@
             (
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 (ref-SWP:module{SwapperV5} SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (fee-precision:integer (ref-U|CT::CT_FEE_PRECISION))
                 (principals:[string] (ref-SWP::UR_Principals))
                 (l1:integer (length pool-tokens))
@@ -5122,6 +5122,28 @@
                     (ref-DPTF::CAP_Owner id)
                 )
                 ptte
+            )
+            ;;BLESSED TOKENS CANNOT FORM A LIQUIDITY POOL -- added with the B| variant, 2026-11-18.
+            ;;
+            ;;GENUINELY NEW LOGIC, not an extension of an existing gate. A full read of the SWP
+            ;;family found NO prefix or eligibility filtering anywhere: this function checks weight
+            ;;precision and account ownership and nothing about what a token IS. ATS has such a
+            ;;list (`08_ATS.pact`, "F|" "R|" "B|" "S|" "W|" "P|") and AQP has
+            ;;`URC_DptfStakeIsReservedLeg`; SWP had neither, so the refusal has to be built here.
+            ;;
+            ;;SHAPED ON AQP'S, deliberately -- a prefix test, which is the house idiom for this
+            ;;question (`URC_DptfStakeIsReservedLeg` is `(= (URC_DptfLegPrefix dptf-id) "R|")`).
+            ;;It needs no DPTF reader and therefore no interface involvement.
+            ;;
+            ;;EVERY LEG IS CHECKED, not just the first: a pool is issued from a LIST, and a rule
+            ;;that inspects one member of a list is a rule a second member walks around.
+            (map
+                (lambda
+                    (id:string)
+                    (enforce (!= (take 2 id) "B|")
+                        "Blessed Tokens cannot be used to issue a Liquidity Pool")
+                )
+                pt-ids
             )
             ;;#11C fix: real per-weight enforce — the original computed this exact precision check via
             ;;`=` and discarded the result (same dead-map pattern independently flagged as H5/#23H;
@@ -5233,8 +5255,8 @@
             (let
                 (
                     (ref-BRD:module{BrandingV3} BRD)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
-                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     ;;#21H: SWPT no longer needs a principal list.
                     (ref-SWPT:module{SwapTracerV4} SWPT)
                     (ref-SWP:module{SwapperV5} SWP)

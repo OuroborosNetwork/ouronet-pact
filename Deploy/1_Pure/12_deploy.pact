@@ -26,7 +26,7 @@
 ;;      table      DPSF|SetsTable
 ;;      table      DPNF|SetsTable
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/09_DPDC-F.pact
-;;      interface  DpdcFragmentsV3
+;;      interface  DpdcFragmentsV4
 ;;      module     DPDC-F
 ;;      table      P|T
 ;;      table      P|MT
@@ -36,7 +36,7 @@
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact
-;;      interface  EquityV5
+;;      interface  EquityV6
 ;;      module     EQUITY
 ;;      table      P|T
 ;;      table      P|MT
@@ -3010,7 +3010,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_02/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DpdcFragmentsV3
+(interface DpdcFragmentsV4
     @doc "Exposes Collectables Fragmentation related Functions"
 
     ;;<=========================================================================>
@@ -3097,7 +3097,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements DpdcFragmentsV3)
+    (implements DpdcFragmentsV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -4179,7 +4179,7 @@
             (let
                 (
                     (ref-DPDC:module{DpdcV3} DPDC)
-                    (ref-DPDC-F:module{DpdcFragmentsV3} DPDC-F)
+                    (ref-DPDC-F:module{DpdcFragmentsV4} DPDC-F)
                 )
                 (ref-DPDC::UEV_Nonce id son nosc)
                 (if (not nos)
@@ -4644,7 +4644,7 @@
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact =========
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface EquityV5
+(interface EquityV6
     @doc "EquityV5 is the interface contract for the EQUITY shareholder/equity-collection \
         \ policy, declaring the signatures every implementer must provide. It specifies \
         \ compute helpers, read/cost-preview functions (tier supplies, share \
@@ -4770,7 +4770,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements EquityV5)
+    (implements EquityV6)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -5312,7 +5312,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DPDC:module{DpdcV3} DPDC)
-                (ref-DPDC-I:module{DpdcIssueV3} DPDC-I)
+                (ref-DPDC-I:module{DpdcIssueV4} DPDC-I)
                 ;;
                 (dpdc:string (ref-DPDC::GOV|DPDC|SC_NAME))
                 (populate-price:decimal (/ (* (ref-IGNIS::UC_IgnisLeg "tier-smallest") 1000000.0) 1000.0))
@@ -6017,12 +6017,12 @@
             "24 IPFS links must be provided for an Equity Collection")
         (let
             (
-                (ref-U|VST:module{UtilityVstV2} U|VST)
+                (ref-U|VST:module{UtilityVstV3} U|VST)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
                 (ref-DPDC:module{DpdcV3} DPDC)
                 (ref-DPDC-C:module{DpdcCreateV3} DPDC-C)
-                (ref-DPDC-I:module{DpdcIssueV3} DPDC-I)
+                (ref-DPDC-I:module{DpdcIssueV4} DPDC-I)
                 ;;
                 (special-sft:[string] (ref-U|VST::UC_EquityID collection-name collection-ticker))
                 (name:string (at 0 special-sft))
