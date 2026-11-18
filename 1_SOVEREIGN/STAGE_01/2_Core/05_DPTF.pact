@@ -945,11 +945,23 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (special:[string] ["F|" "R|"])
+                ;;B| ADDED 2026-11-18 with the Blessed variant. Every special true fungible is
+                ;;issued BY, and owned by, VST|SC_NAME -- a Smart Ouronet Account -- and the last
+                ;;act of creating the link is VST granting itself the transfer role so the token
+                ;;is transfer-restricted. Without B| here that final step refused its own creator
+                ;;with "Non Smart Ouronet Accounts required for exec", and the whole link
+                ;;creation aborted.
+                ;;
+                ;;FOUND BY RUNNING IT, NOT BY READING IT. `Z.repl` loaded green with this list
+                ;;reading ["F|" "R|"] -- loading never reaches the branch. It is the second guard
+                ;;in this file keyed on a literal variant list that the Blessed work had to widen
+                ;;(see DPTF|C>UPDATE-SPECIAL's fr-tag), and both were invisible until a test
+                ;;actually created a B| token.
+                (special:[string] ["F|" "R|" "B|"])
                 (ft:string (take 2 id))
                 (iz-special:bool (contains ft special))
             )
-            ;;Frozen and Reserved Special Tokens can use Core Smart Ouronet Accounts for Transfer Roles Setup.
+            ;;Frozen, Reserved and Blessed Special Tokens can use Core Smart Ouronet Accounts for Transfer Roles Setup.
             (if (not iz-special)
                 (do
                     (ref-DALOS::UEV_NotSmartOuronetAccount account)
@@ -1079,16 +1091,24 @@
         ;;UNREACHABLE BY CONSTRUCTION, and a DUPLICATE. The only path in is
         ;;VST::XI_CreateSpecialTrueFungibleLink -> XE_UpdateSpecialTrueFungible, and VST already
         ;;runs the identical check under the identical message in VST|C>REPURPOSE-TRUE-FUNGIBLE.
-        ;;Every caller passes a literal 1 or 2 and no client supplies <fr-tag>. Kept as this
+        ;;Every caller passes a literal 1, 2 or 3 and no client supplies <fr-tag>. Kept as this
         ;;module's own fail-closed backstop for a future external caller; because the wording is
         ;;shared with VST it also cannot be pinned distinctly by message.
-        (enforce (contains fr-tag [1 2]) "Invalid Frozen|Reserve Tag")
+        ;;
+        ;;TAG 3 (BLESSED) ADDED 2026-11-18 -- and this guard is the reason the Blessed link could
+        ;;not be created at all until it was. It is described above as "UNREACHABLE BY
+        ;;CONSTRUCTION", which was true of tags 1 and 2 and made it easy to miss: nothing in the
+        ;;gate can reach an unreachable guard, and `Z.repl` loaded green with this still reading
+        ;;[1 2]. Only running the Blessed path found it. A backstop that no test can reach is a
+        ;;backstop nobody updates.
+        (enforce (contains fr-tag [1 2 3]) "Invalid Frozen|Reserve Tag")
         (let
             (
                 (main-special-id:string
                     (cond
                         ((= fr-tag 1) (UR_Frozen main-dptf))
                         ((= fr-tag 2) (UR_Reservation main-dptf))
+                        ((= fr-tag 3) (UR_Blessing main-dptf))
                         BAR
                     )
                 )
@@ -1096,6 +1116,7 @@
                     (cond
                         ((= fr-tag 1) (UR_Frozen secondary-dptf))
                         ((= fr-tag 2) (UR_Reservation secondary-dptf))
+                        ((= fr-tag 3) (UR_Blessing secondary-dptf))
                         BAR
                     )
                 )
@@ -1107,7 +1128,7 @@
             (CAP_Owner secondary-dptf)
             (enforce
                 (and (= main-special-id BAR) (= secondary-special-id BAR) )
-                "Special True Fungible Links (Frozen or Reserved) are immutable !"
+                "Special True Fungible Links (Frozen, Reserved or Blessed) are immutable !"
             )
             ;;UNREACHABLE -- <secondary-dptf> is ALWAYS a token issued moments earlier, and a
             ;;just-issued token can be neither an RT nor a Cold-RBT (both require registration on

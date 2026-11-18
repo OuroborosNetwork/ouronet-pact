@@ -79,6 +79,7 @@
     (defun URCi_Constrict:object{IgnisCollectorV4.OutputCumulator} (constricter:string ats:string rt:string amount:decimal dayz:integer))
     (defun URCi_Brumate:object{IgnisCollectorV4.OutputCumulator} (brumator:string ats1:string ats2:string rt:string amount:decimal dayz:integer))
     (defun URCi_Freeze:object{IgnisCollectorV4.OutputCumulator} (freezer:string freeze-output:string dptf:string amount:decimal))
+    (defun URCi_Bless:object{IgnisCollectorV4.OutputCumulator} (blesser:string bless-output:string dptf:string amount:decimal))
     (defun URCi_ToggleTransferRoleFrozenDPTF:object{IgnisCollectorV4.OutputCumulator} (s-dptf:string))
     (defun URCi_ToggleTransferRoleReservedDPTF:object{IgnisCollectorV4.OutputCumulator} (s-dptf:string))
     (defun URCi_ToggleTransferRoleSleepingDPOF:object{IgnisCollectorV4.OutputCumulator} (s-dpof:string))
@@ -1226,6 +1227,35 @@
         )
     )
     ;;  [Frozen Token Actions]
+    (defun URCi_Bless:object{IgnisCollectorV4.OutputCumulator}
+        (blesser:string bless-output:string dptf:string amount:decimal)
+        @doc "Cost preview for C_Bless: (conditional) blesser->VST transfer + mint of \
+            \ the blessed wrapper + VST->bless-output transfer, re-derived purely. \
+            \ \
+            \ MIRRORS URCi_Freeze LEG FOR LEG because C_Bless mirrors C_Freeze leg for leg. \
+            \ The 25% innate fee is NOT a leg here: it is levied by the DPTF transfer machinery \
+            \ on the B| token itself, and URCi_Transfer already prices a transfer of whatever \
+            \ token it is handed."
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (b-dptf:string (ref-DPTF::UR_Blessing dptf))
+            )
+            (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                [
+                    (if (!= blesser VST|SC_NAME)
+                        (ref-TFT::URCi_Transfer dptf blesser VST|SC_NAME amount)
+                        EOC
+                    )
+                    (ref-DPTF::URCi_Mint b-dptf VST|SC_NAME false)
+                    (ref-TFT::URCi_Transfer b-dptf VST|SC_NAME bless-output amount)
+                ]
+                []
+            )
+        )
+    )
     (defun URCi_Freeze:object{IgnisCollectorV4.OutputCumulator}
         (freezer:string freeze-output:string dptf:string amount:decimal)
         @doc "Cost preview for C_Freeze: (conditional) freezer->VST transfer + mint of \

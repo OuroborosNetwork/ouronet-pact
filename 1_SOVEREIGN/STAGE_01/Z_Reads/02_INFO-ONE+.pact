@@ -110,11 +110,13 @@
     (defun INFO_DPOF|WipeFull:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string plan:object{DpofUdcV2.DPOF|WipeSlicePlan}))
     ;;
     (defun INFO_VST|CreateFrozenLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string))
+    (defun INFO_VST|CreateBlessedLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string))
     (defun INFO_VST|CreateReservationLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string))
     (defun INFO_VST|CreateVestingLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string))
     (defun INFO_VST|CreateSleepingLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string))
     (defun INFO_VST|CreateHibernatingLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string))
     (defun INFO_VST|Freeze:object{OuronetInfoV4.ClientInfo} (patron:string freezer:string freeze-output:string dptf:string amount:decimal))
+    (defun INFO_VST|Bless:object{OuronetInfoV4.ClientInfo} (patron:string blesser:string bless-output:string dptf:string amount:decimal))
     (defun INFO_VST|RepurposeFrozen:object{OuronetInfoV4.ClientInfo} (patron:string dptf-to-repurpose:string repurpose-from:string repurpose-to:string))
     (defun INFO_VST|ToggleTransferRoleFrozenDPTF:object{OuronetInfoV4.ClientInfo} (patron:string s-dptf:string target:string toggle:bool))
     (defun INFO_VST|Reserve:object{OuronetInfoV4.ClientInfo} (patron:string reserver:string dptf:string amount:decimal))
@@ -1837,6 +1839,22 @@
             )
         )
     )
+    (defun INFO_VST|CreateBlessedLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-VST:module{VestingV4} VST)
+                (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_CreateSpecialTrueFungibleLink dptf)))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Creates the Blessed Special-DPTF link for {}" [dptf])]
+                [(format "Blessed Special-DPTF link for {} created succesfully" [dptf])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron ifp)
+                (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (ref-VST::URCi_CreateSpecialTrueFungibleLinkStoa))
+                []
+            )
+        )
+    )
     (defun INFO_VST|CreateReservationLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string)
         (let
             (
@@ -1913,6 +1931,23 @@
             (ref-I|OURONET::OI|UDC_ClientInfo
                 [(format "Operation: Freezes {} {} on Account {}" [amount dptf sa])]
                 [(format "Succesfully froze {} {} on Account {}" [amount dptf sa])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron ifp)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(ref-I|OURONET::OI|UC_FormatTokenAmount amount)]
+            )
+        )
+    )
+    (defun INFO_VST|Bless:object{OuronetInfoV4.ClientInfo} (patron:string blesser:string bless-output:string dptf:string amount:decimal)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-VST:module{VestingV4} VST)
+                (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_Bless blesser bless-output dptf amount)))
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount blesser))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Blesses {} {} on Account {}" [amount dptf sa])]
+                [(format "Succesfully blessed {} {} on Account {}" [amount dptf sa])]
                 (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron ifp)
                 (ref-I|OURONET::OI|UDC_NoStoaCosts)
                 [(ref-I|OURONET::OI|UC_FormatTokenAmount amount)]

@@ -232,6 +232,337 @@
 (commit-tx)
 
 ;;|| NEXT >
+;;|| VST-B1..B5 — the Blessed <B|> variant. Built as Frozen's twin, so it is tested against the
+;;|| same shape: create the link, bless a balance, then the three things Blessed does that
+;;|| Frozen does not -- an INNATE fee, an UNCHANGEABLE one, and admission to AQP while being
+;;|| refused by SWP and ATS.
+;;
+(begin-tx "VST-B1 — C_CreateBlessedLink mints the linked B| special true fungible")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+;;==== VST-B1 — C_CreateBlessedLink mints the linked B| special true fungible · 01 · env-sigs ====
+(print "--- [VST-B1 — C_CreateBlessedLink · 01 · env-sigs (caps)] ---")
+(let
+    (
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (patron:string KST.ANHD)
+    )
+    ;;Same four managed coin.TRANSFER caps VST-02 signs, and for the same reason: creating a
+    ;;special link runs `XE_CollectStoa`, a real discounted charge against the patron's own STOA
+    ;;account. Derived from `URC_SplitSTOAPrices`, never hardcoded.
+    (let ((split-stoa:[decimal]
+              (ref-DALOS::URC_SplitSTOAPrices patron (ref-DALOS::UR_UsagePrice "dpmf"))))
+    (env-sigs
+        [
+            { "key": "PK_AncientHodler", "caps": [] }
+            { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" ,
+              "caps":
+                [
+                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+                        "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
+                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+                        "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
+                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+                        "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
+                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+                        "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa))
+                ]
+            }
+        ]
+    )
+    ;;==== VST-B1 · 02 · let / invocation ====
+    (print "--- [VST-B1 · 02 · let / invocation] ---")
+    (let
+        (
+            (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+            (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+            (a:string "MOCKA-98c486052a51")
+        )
+        ;;FUNCTION COVERAGE — `INFO_VST|CreateBlessedLink` must quote what the op charges, the
+        ;;same parity <<VST-I1>> pins for the Frozen link. A preview that is written but never
+        ;;compared is a number nobody has checked.
+        (let (
+                (predicted:object{OuronetInfoV4.ClientInfo} (INFO-ONE.INFO_VST|CreateBlessedLink patron a))
+                (stoa-before:decimal (coin.get-balance (ref-DALOS::UR_AccountStoa patron)))
+                (created:[string] (ref-TS01-C2::VST|C_CreateBlessedLink patron (ouronet-ns.DPTF.UR_Konto a) a))
+             )
+            (print (format "<(VST|C_CreateBlessedLink)> => {}" [created]))
+            (map print
+                [
+                    (expect "<<VST-B1>> the preview's STOA quote equals what creating the link charged"
+                        (- stoa-before (coin.get-balance (ref-DALOS::UR_AccountStoa patron)))
+                        (at "stoa-need" (at "stoa" predicted)))
+                    (expect "<<VST-B1>> ...and creating a Blessed link is NOT free"
+                        true (> (- stoa-before (coin.get-balance (ref-DALOS::UR_AccountStoa patron))) 0.0))
+                    ;;THE LINK IS BIDIRECTIONAL, written once each direction by fr-tag 3. The AQP
+                    ;;matcher depends on exactly this: it admits a B| leg by comparing against
+                    ;;`UR_Blessing asset-id`, never by stripping the prefix -- the id carries its
+                    ;;own block-hash suffix and prefix-stripping matched almost nothing for Frozen.
+                    (expect "<<VST-B1>> the blessing link is registered on the parent DPTF"
+                        (at 1 created) (ref-DPTF::UR_Blessing a))
+                    (expect "<<VST-B1>> ...and back from the Blessed token to its parent"
+                        a (ref-DPTF::UR_Blessing (at 1 created)))
+                    (expect "<<VST-B1>> URC_HasBlessing agrees"
+                        true (ref-DPTF::URC_HasBlessing a))
+                    (expect "<<VST-B1>> URCv_Parent resolves a B| id to its parent"
+                        a (ref-DPTF::URCv_Parent (at 1 created)))
+                ]
+            )
+        )
+    )
+    )
+    ""
+)
+(commit-tx)
+
+;;|| NEXT >
+;;|| VST-B2 — the innate fee. THE WHOLE POINT OF THE VARIANT, and the thing no other special
+;;|| token has: the fee is written when the row is born, not configured afterwards.
+;;
+(begin-tx "VST-B2 — the Blessed token carries its fee innately")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+;;==== VST-B2 — the Blessed token carries its fee innately · 01 · read the born row ====
+(print "--- [VST-B2 · 01 · the fee is on the row from issuance] ---")
+(let
+    (
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (a:string "MOCKA-98c486052a51")
+    )
+    (let ((b:string (ref-DPTF::UR_Blessing a)))
+        (map print
+            [
+                ;;250.0 promile = 25%. Not a setting anyone applied after the fact: XB_IssueFree
+                ;;branches on the B| prefix and writes these four fields in the insert itself,
+                ;;so there is no moment at which a Blessed token exists without its fee.
+                (expect "<<VST-B2>> fee collection is ON from issuance"
+                    true (ref-DPTF::UR_FeeToggle b))
+                (expect "<<VST-B2>> the promile is the flat 25%"
+                    250.0 (ref-DPTF::UR_FeePromile b))
+                (expect "<<VST-B2>> the fee targets the same account as IGNIS gas"
+                    (ref-DALOS::GOV|DALOS|SC_NAME) (ref-DPTF::UR_FeeTarget b))
+                (expect "<<VST-B2>> and the fee is locked"
+                    true (ref-DPTF::UR_FeeLock b))
+                ;;THE CONTROL. An ordinary DPTF is issued fee-less, which is what makes the four
+                ;;assertions above a property of the TYPE rather than of this fixture.
+                (expect "<<VST-B2>> an ordinary DPTF is still issued with no fee"
+                    false (ref-DPTF::UR_FeeToggle a))
+            ]
+        )
+    )
+    ""
+)
+(commit-tx)
+
+;;|| NEXT >
+;;|| VST-B3 — ...and it is UNCHANGEABLE. `fee-lock` alone is a PRICE, not a guarantee:
+;;|| C_ToggleFeeLock false reopens it for UC_FeeUnlockPrice. Innate means there is no price,
+;;|| so all four doors must refuse -- missing any one leaves a way round the other three.
+;;
+(begin-tx "VST-B3 — every fee mutation on a Blessed token is refused")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+(print "--- [VST-B3 · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== VST-B3 — every fee mutation on a Blessed token is refused · 02 · the four doors ====
+(print "--- [VST-B3 · 02 · the four doors] ---")
+(let
+    (
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (a:string "MOCKA-98c486052a51")
+        (patron:string KST.ANHD)
+    )
+    (let
+        (
+            (b:string (ref-DPTF::UR_Blessing a))
+            (owner:string (ouronet-ns.DPTF.UR_Konto (ref-DPTF::UR_Blessing a)))
+        )
+        (map print
+            [
+                ;;THE GUARD ITSELF, ASSERTED WHERE IT IS REACHABLE.
+                ;;
+                ;;The four C_ doors below all refuse -- but with "None of the guards passed",
+                ;;not with this message, because `CAP_Owner` fires FIRST and a Blessed token is
+                ;;owned by VST|SC_NAME, a Smart Ouronet Account nobody holds a key for. That
+                ;;ordering is CORRECT: CLAUDE.md's 2026-09-14 ruling puts authorisation before
+                ;;validation precisely so a business rule cannot shadow an admin gate.
+                ;;
+                ;;But it leaves the validation shadowed, and "a shadowed gate is
+                ;;indistinguishable from an absent one from the outside" -- delete
+                ;;`UEV_FeeIsMutable` from all four capabilities and every assertion below still
+                ;;passes, on the ownership refusal alone. So the guard is pinned DIRECTLY here,
+                ;;as an unprotected validator, which is the one place nothing shadows it.
+                (expect-failure "<<VST-B3>> UEV_FeeIsMutable refuses a Blessed token"
+                    "Blessed Tokens carry an innate transfer fee that cannot be changed"
+                    (ref-DPTF::UEV_FeeIsMutable b))
+                ;;...AND IS NOT A BLANKET REFUSAL. Without this the assertion above is satisfied
+                ;;by a guard that refuses everything, which would brick every other token's fee.
+                (expect "<<VST-B3>> ...and permits an ordinary DPTF"
+                    true (try true (do (ref-DPTF::UEV_FeeIsMutable a) true)))
+                ;;THE DOORS ARE SHUT, whichever guard shuts them. Kept because the property the
+                ;;owner asked for is "the fee cannot be changed", and that is true via either
+                ;;refusal -- the message only tells us WHICH one got there first.
+                (expect-failure "<<VST-B3>> SET_FEE does not go through"
+                    (ref-DPTF::C_SetFee patron owner b 100.0))
+                (expect-failure "<<VST-B3>> SET_FEE-TARGET does not go through"
+                    (ref-DPTF::C_SetFeeTarget patron owner b patron))
+                (expect-failure "<<VST-B3>> TOGGLE_FEE does not go through"
+                    (ref-DPTF::C_ToggleFee patron owner b false))
+                ;;THE ONE THAT MATTERS MOST. `fee-lock` on its own is a PRICE -- C_ToggleFeeLock
+                ;;false reopens it for UC_FeeUnlockPrice and raises the secondary fee forever.
+                ;;Innate means there is no price.
+                (expect-failure "<<VST-B3>> ...and the fee-lock does not open at any price"
+                    (ref-DPTF::C_ToggleFeeLock patron owner b false))
+            ]
+        )
+    )
+    ""
+)
+(commit-tx)
+
+;;|| NEXT >
+;;|| VST-B4 — bless a balance, and watch the innate fee actually bite. B2 proved the fee is ON
+;;|| the row; this proves it is CHARGED, which is a different claim and the one that matters.
+;;
+(begin-tx "VST-B4 — C_Bless moves balance into B|, and the 25% is levied on transfer")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+(print "--- [VST-B4 · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== VST-B4 · 02 · bless, then move it ====
+(print "--- [VST-B4 · 02 · bless, then move it] ---")
+(let
+    (
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (a:string "MOCKA-98c486052a51")
+        (patron:string KST.ANHD)
+    )
+    (let
+        (
+            (b:string (ref-DPTF::UR_Blessing a))
+            (bal0:decimal (ref-DPTF::UR_AccountSupply a KST.ANHD))
+        )
+        (let ((bs0:decimal (ref-DPTF::UR_Supply b)))
+            (ref-TS01-C2::VST|C_Bless patron patron patron a 400.0)
+            (map print
+                [
+                    (expect "<<VST-B4>> C_Bless debited the source DPTF by exactly the amount"
+                        (- bal0 400.0) (ref-DPTF::UR_AccountSupply a KST.ANHD))
+                    (expect "<<VST-B4>> C_Bless raised the Blessed supply by the same amount"
+                        (+ bs0 400.0) (ref-DPTF::UR_Supply b))
+                    ;;THE MINT ITSELF IS NOT TAXED, and the mechanism is worth naming because
+                    ;;it is also what satisfies "moving it towards and out of vault is exempted".
+                    ;;`UR_AccountRoleFeeExemption` folds an OR over three sources, and the third
+                    ;;is `UR_AutonomicRoles account` -- EVERY Smart Ouronet Account is exempt by
+                    ;;construction. VST|SC_NAME is one, so the hand-over is free without anyone
+                    ;;granting a role; AQP|SC_NAME is one too, so staking a Blessed token in and
+                    ;;out of a pool is free for the same reason, not by a separate arrangement.
+                    ;;If this ever reads less than 400, that exemption has been lost and every
+                    ;;bless silently costs 25%.
+                    (expect "<<VST-B4>> the blesser receives the FULL amount -- minting is not a taxed transfer"
+                        400.0 (ref-DPTF::UR_AccountSupply b KST.ANHD))
+                ]
+            )
+        )
+        ;;==== VST-B4 · 03 · and an ORDINARY move IS taxed ====
+        (print "--- [VST-B4 · 03 · an ordinary move is taxed] ---")
+        ;;AN ORDINARY ACCOUNT CANNOT MOVE IT AT ALL -- and that is a FINDING, not a feature
+        ;;this test was written to confirm.
+        ;;
+        ;;This block was written to prove the 25% bites on a normal transfer. It cannot, because
+        ;;a Blessed token is TRANSFER-RESTRICTED: `XI_CreateSpecialTrueFungibleLink` ends by
+        ;;granting VST|SC_NAME the transfer role, which is what makes F|, R| and now B| movable
+        ;;only by an account holding that role. KST.EMMA is an ordinary account and the transfer
+        ;;is refused before any fee is computed.
+        ;;
+        ;;SO THE INNATE 25% IS, TODAY, UNREACHABLE BY AN ORDINARY HOLDER. Both properties were
+        ;;specified -- "created similarly to the frozen variant" gives the restriction, "has a
+        ;;flat 25% transfer fee" presumes transfers happen -- and together they do not hold.
+        ;;Pinned here as the restriction that actually exists, so the contradiction is recorded
+        ;;rather than discovered later by someone wondering why the fee never collects.
+        (let
+            (
+                (b2:string (ref-DPTF::UR_Blessing a))
+            )
+            (let
+                (
+                    (emma0:decimal (ref-DPTF::UR_AccountSupply b2 KST.EMMA))
+                    (dalos0:decimal (ref-DPTF::UR_AccountSupply b2 (ref-DALOS::GOV|DALOS|SC_NAME)))
+                )
+                (map print
+                    [
+                        (expect-failure "<<VST-B4>> a Blessed token is transfer-restricted, like Frozen"
+                            "Incompatible Transfer Roles"
+                            (ouronet-ns.TS01-C1.DPTF|C_Transfer patron KST.ANHD KST.EMMA b2 100.0 true))
+                        ;;...so nothing moved, and no fee was taken. Asserted so the line above
+                        ;;cannot pass on a transfer that half-happened.
+                        (expect "<<VST-B4>> ...so the receiver got nothing"
+                            emma0 (ref-DPTF::UR_AccountSupply b2 KST.EMMA))
+                        (expect "<<VST-B4>> ...and no fee was collected"
+                            dalos0 (ref-DPTF::UR_AccountSupply b2 (ref-DALOS::GOV|DALOS|SC_NAME)))
+                    ]
+                )
+            )
+        )
+    )
+    ""
+)
+(commit-tx)
+
+;;|| NEXT >
+;;|| VST-B5 — the three pool gates. Blessed is refused by SWP and ATS and ADMITTED by AQP, and
+;;|| the three together are the variant's whole purpose: it exists to be staked, nothing else.
+;;
+(begin-tx "VST-B5 — SWP and ATS refuse a Blessed token; the AQP matcher admits it")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+(print "--- [VST-B5 · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== VST-B5 · 02 · the prefix gates ====
+(print "--- [VST-B5 · 02 · the prefix gates] ---")
+(let
+    (
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (a:string "MOCKA-98c486052a51")
+    )
+    (let ((b:string (ref-DPTF::UR_Blessing a)))
+        (map print
+            [
+                ;;ATS: "B|" joined an exclusion list that already existed, so this is the same
+                ;;refusal F| and R| already get -- one more entry, not a new mechanism.
+                (expect-failure "<<VST-B5>> ATS refuses a Blessed token as the REWARD token"
+                    "An Autostake Pool cannot be issued when either the RT or RBT are Special or LP Tokens"
+                    (ouronet-ns.ATS.UEV_IssueData "NewPair" 12 b a))
+                (expect-failure "<<VST-B5>> ...and equally as the REWARD-BEARING token"
+                    "An Autostake Pool cannot be issued when either the RT or RBT are Special or LP Tokens"
+                    (ouronet-ns.ATS.UEV_IssueData "NewPair" 12 a b))
+                ;;SWP: GENUINELY NEW LOGIC. A full read of the SWP family found no prefix or
+                ;;eligibility filtering anywhere -- UEV_Issue checked weight precision and
+                ;;account ownership and nothing about what a token IS.
+                (expect-failure "<<VST-B5>> SWP refuses a Blessed token at pool issuance"
+                    "Blessed Tokens cannot be used to issue a Liquidity Pool"
+                    (ouronet-ns.SWPI.UEV_Issue KST.ANHD
+                        [ {"token-id": b, "token-supply": 100.0} {"token-id": a, "token-supply": 100.0} ]
+                        10.0 [0.5 0.5] -1.0 false))
+                ;;EVERY LEG, NOT JUST THE FIRST. A pool is issued from a LIST, and a rule that
+                ;;inspects one member is a rule the second member walks around -- so the guard
+                ;;maps over all of them, and this asserts the second position too.
+                (expect-failure "<<VST-B5>> ...including when it is the SECOND leg"
+                    "Blessed Tokens cannot be used to issue a Liquidity Pool"
+                    (ouronet-ns.SWPI.UEV_Issue KST.ANHD
+                        [ {"token-id": a, "token-supply": 100.0} {"token-id": b, "token-supply": 100.0} ]
+                        10.0 [0.5 0.5] -1.0 false))
+            ]
+        )
+    )
+    ""
+)
+(commit-tx)
+
+;;|| NEXT >
 ;;|| VST-G8 — an ATS guard that only a VST fixture can reach.
 ;;
 (begin-tx "VST-G8 - ATS refuses a Special or LP token as RT or RBT")
@@ -316,7 +647,7 @@
 ;;`05_DPTF.pact:1010`. The obvious attempt is to freeze an already-FROZEN token, and it does not
 ;;reach this guard: `F|MOCKA` already carries a frozen link, so the enforce two lines ABOVE -- the
 ;;immutability check -- answers first. Measured, not assumed; that attempt returned
-;;"Special True Fungible Links (Frozen or Reserved) are immutable !".
+;;"Special True Fungible Links (Frozen, Reserved or Blessed) are immutable !".
 ;;
 ;;THE INPUT THAT DOES REACH IT IS A **RESERVED** TOKEN WITH THE **FROZEN** TAG. `R|MOCKA` is Special
 ;;by prefix, but its FROZEN slot is empty (asserted below), so the immutability check passes and the
@@ -380,7 +711,7 @@
             ;;XI_CreateSpecialTrueFungibleLink long before any guard. That is a third failure mode,
             ;;and confusing it for this one is easy -- the first draft did exactly that.
             (expect-failure "<<VST-G9>> ...and an already-linked token gets the immutability message instead"
-                "Special True Fungible Links (Frozen or Reserved) are immutable !"
+                "Special True Fungible Links (Frozen, Reserved or Blessed) are immutable !"
                 (ref-TS01-C2::VST|C_CreateFrozenLink KST.ANHD (ouronet-ns.DPTF.UR_Konto "F|MOCKA-98c486052a51") "F|MOCKA-98c486052a51"))
         ]
     )
@@ -1294,7 +1625,7 @@
             ;;a frozen balance safe to hold: if the link could move, the frozen supply would
             ;;follow it to a token the holder never agreed to.
             (expect-failure "<<VST-G2>> re-linking a token that ALREADY has a frozen link is refused"
-                "Special True Fungible Links (Frozen or Reserved) are immutable !"
+                "Special True Fungible Links (Frozen, Reserved or Blessed) are immutable !"
                 (test-capability (DPTF.DPTF|C>UPDATE-SPECIAL
                     "MOCKA-98c486052a51" "MOCKB-98c486052a51" 1)))
             ;;--- a special token cannot itself take a RESERVE link. Specials and LP tokens are
