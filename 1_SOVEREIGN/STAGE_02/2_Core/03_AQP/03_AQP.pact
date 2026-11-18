@@ -1749,9 +1749,25 @@
                 (core-ok:bool
                     (or
                         (= dptf-id asset-id)
-                        (and
-                            (= (URC_DptfLegPrefix dptf-id) "F|")
-                            (= dptf-id (ref-DPTF::UR_Frozen asset-id))
+                        (or
+                            (and
+                                (= (URC_DptfLegPrefix dptf-id) "F|")
+                                (= dptf-id (ref-DPTF::UR_Frozen asset-id))
+                            )
+                            ;;BLESSED IS ADMITTED HERE, and by the STORED LINK for exactly the
+                            ;;reason this function's own doc gives about Frozen: a B| token is
+                            ;;separately minted with its own suffix, so stripping the prefix and
+                            ;;comparing would match almost nothing. `blessing-link` is written
+                            ;;bidirectionally by `XE_UpdateSpecialTrueFungible` (fr-tag 3), so
+                            ;;`UR_Blessing asset-id` IS the real counterpart id.
+                            ;;
+                            ;;THIS IS THE OPPOSITE SIGN FROM SWP AND ATS, deliberately: Blessed
+                            ;;is refused a liquidity pool and an autostake pool, and admitted to
+                            ;;an acquisition pool. Being stakeable here is its whole purpose.
+                            (and
+                                (= (URC_DptfLegPrefix dptf-id) "B|")
+                                (= dptf-id (ref-DPTF::UR_Blessing asset-id))
+                            )
                         )
                     )
                 )

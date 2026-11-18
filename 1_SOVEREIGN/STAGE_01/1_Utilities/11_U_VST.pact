@@ -44,6 +44,7 @@
         ;;
     (defun UC_FrozenID:[string] (dptf-name:string dptf-ticker:string))
     (defun UC_ReservedID:[string] (dptf-name:string dptf-ticker:string))
+    (defun UC_BlessedID:[string] (dptf-name:string dptf-ticker:string))
         ;;
     (defun UC_EquityID:[string] (sft-name:string sft-ticker:string))
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
@@ -195,6 +196,11 @@
     )
     (defun UC_ReservedID:[string] (dptf-name:string dptf-ticker:string)
         (UCx_SpecialID dptf-name dptf-ticker "Reserved" "R")
+    )
+    (defun UC_BlessedID:[string] (dptf-name:string dptf-ticker:string)
+        @doc "Blessed <B|> special true-fungible id. Mirrors Frozen exactly in SHAPE; the two \
+            \ differ in what the variant is FOR, not in how its id is built."
+        (UCx_SpecialID dptf-name dptf-ticker "Blessed" "B")
     )
     ;;
     (defun UC_EquityID:[string] (sft-name:string sft-ticker:string)

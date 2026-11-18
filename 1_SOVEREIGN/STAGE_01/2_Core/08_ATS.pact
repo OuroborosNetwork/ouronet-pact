@@ -2538,11 +2538,13 @@
             (ref-DPTF::CAP_Owner reward-bearing-token)
             ;;2]Cannot register the Same Token as RT and RBT
             (enforce (!= reward-token reward-bearing-token) "RT must be different from RBT")
-            ;;3]RTs and RBTs cannot be F|, R|, or LP Tokens (S|, W|, P|, - Tokens)
+            ;;3]RTs and RBTs cannot be F|, R|, B|, or LP Tokens (S|, W|, P|, - Tokens)
+            ;;  B| ADDED with the Blessed variant: a Blessed token exists to be held in a vault,
+            ;;  not to back a pool. Same refusal as F|/R|, same list, one more entry.
             (enforce
                 (and
-                    (not (contains rt-ftc ["F|" "R|" "S|" "W|" "P|"]))
-                    (not (contains rbt-ftc ["F|" "R|" "S|" "W|" "P|"]))
+                    (not (contains rt-ftc ["F|" "R|" "B|" "S|" "W|" "P|"]))
+                    (not (contains rbt-ftc ["F|" "R|" "B|" "S|" "W|" "P|"]))
                 )
                 "An Autostake Pool cannot be issued when either the RT or RBT are Special or LP Tokens"
             )

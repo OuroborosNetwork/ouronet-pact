@@ -102,12 +102,14 @@
     ;;  [C]
     ;;
     (defun C_CreateFrozenLink:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dptf:string))
+    (defun C_CreateBlessedLink:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dptf:string))
     (defun C_CreateReservationLink:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dptf:string))
     (defun C_CreateVestingLink:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dptf:string))
     (defun C_CreateSleepingLink:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dptf:string))
     (defun C_CreateHibernatingLink:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dptf:string))
         ;;
     (defun C_Freeze:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string freeze-output:string dptf:string amount:decimal))
+    (defun C_Bless:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string bless-output:string dptf:string amount:decimal))
     (defun C_RepurposeFrozen:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string))
     (defun C_ToggleTransferRoleFrozenDPTF:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string s-dptf:string target:string toggle:bool))
         ;;
@@ -399,6 +401,22 @@
     (defcap VST|C>FROZEN-LINK (executor:string dptf:string)
         @event
         (compose-capability (VST|C>LINK executor dptf))
+    )
+    (defcap VST|C>BLESSED-LINK (executor:string dptf:string)
+        @event
+        (compose-capability (VST|C>LINK executor dptf))
+    )
+    (defcap VST|C>BLESS (executor:string bless-output:string dptf:string amount:decimal)
+        @event
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+            )
+            (ref-DALOS::UEV_EnforceAccountType bless-output false)
+            (ref-DPTF::UEV_Blessing dptf true)
+            (compose-capability (P|TT))
+        )
     )
     (defcap VST|C>FREEZE (executor:string freeze-output:string dptf:string amount:decimal)
         @event
@@ -1729,6 +1747,7 @@
                     (cond
                         ((= fr-tag 1) (ref-U|VST::UC_FrozenID dptf-name dptf-ticker))
                         ((= fr-tag 2) (ref-U|VST::UC_ReservedID dptf-name dptf-ticker))
+                        ((= fr-tag 3) (ref-U|VST::UC_BlessedID dptf-name dptf-ticker))
                         [BAR]
                     )
                 )
@@ -1772,7 +1791,7 @@
                     (ref-DPTF::XE_UpdateSpecialTrueFungible dptf special-dptf fr-tag)
                     ;;Required Roles are on by default for VST|SC_NAME and dont need to be set except for the active transfer role
                     ;;Which technically isnt needed, but when set, makes the issued special token transfer restricted.
-                    ;;Frozen and Reserved Tokens are transfer restricted
+                    ;;Frozen, Reserved and Blessed Tokens are transfer restricted
                     (ref-DPTF::C_ToggleTransferRole patron (ref-DPTF::UR_Konto special-dptf) VST|SC_NAME special-dptf true)
                 ] 
                 [special-dptf]
@@ -2092,6 +2111,13 @@
             (XI_CreateSpecialTrueFungibleLink patron dptf 1)
         )
     )
+    (defun C_CreateBlessedLink:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string dptf:string)
+        (P|UEV_IMC)
+        (with-capability (VST|C>BLESSED-LINK executor dptf)
+            (XI_CreateSpecialTrueFungibleLink patron dptf 3)
+        )
+    )
     (defun C_CreateReservationLink:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string dptf:string)
         (P|UEV_IMC)
@@ -2142,6 +2168,38 @@
                         (ref-DPTF::C_Mint patron VST|SC_NAME f-dptf amount false)
                         ;;3|VST|SC_Name sends F|dptf to freeze-output
                         (ref-TFT::C_Transfer patron VST|SC_NAME freeze-output f-dptf amount true)
+                    ]
+                    []
+                )
+            )
+        )
+    )
+    (defun C_Bless:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string bless-output:string dptf:string amount:decimal)
+        @doc "Blesses <amount> of <dptf>, minting the B| sibling to <bless-output>. \
+            \ Mirrors C_Freeze exactly -- and, like freezing, is ONE-WAY: there is no C_Unbless, \
+            \ just as there is no C_Unfreeze. Reserve/Vest/Sleep/Hibernate all carry a reverse; \
+            \ these two do not, and that is the line between a conversion and a commitment."
+        (P|UEV_IMC)
+        (with-capability (VST|C>BLESS executor bless-output dptf amount)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV3} DPTF)
+                    (ref-TFT:module{TrueFungibleTransferV3} TFT)
+                    (b-dptf:string (ref-DPTF::UR_Blessing dptf))
+                )
+                (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                    [
+                        ;;1]Blesser sends dptf to VST|SC_NAME, if its not already there
+                        (if (!= executor VST|SC_NAME)
+                            (ref-TFT::C_Transfer patron executor VST|SC_NAME dptf amount true)
+                            EOC
+                        )
+                        ;;2]VST|SC_NAME mints B|dptf
+                        (ref-DPTF::C_Mint patron VST|SC_NAME b-dptf amount false)
+                        ;;3|VST|SC_Name sends B|dptf to bless-output
+                        (ref-TFT::C_Transfer patron VST|SC_NAME bless-output b-dptf amount true)
                     ]
                     []
                 )

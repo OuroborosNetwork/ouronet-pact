@@ -2617,6 +2617,28 @@
                 )
                 ptte
             )
+            ;;BLESSED TOKENS CANNOT FORM A LIQUIDITY POOL -- added with the B| variant, 2026-11-18.
+            ;;
+            ;;GENUINELY NEW LOGIC, not an extension of an existing gate. A full read of the SWP
+            ;;family found NO prefix or eligibility filtering anywhere: this function checks weight
+            ;;precision and account ownership and nothing about what a token IS. ATS has such a
+            ;;list (`08_ATS.pact`, "F|" "R|" "B|" "S|" "W|" "P|") and AQP has
+            ;;`URC_DptfStakeIsReservedLeg`; SWP had neither, so the refusal has to be built here.
+            ;;
+            ;;SHAPED ON AQP'S, deliberately -- a prefix test, which is the house idiom for this
+            ;;question (`URC_DptfStakeIsReservedLeg` is `(= (URC_DptfLegPrefix dptf-id) "R|")`).
+            ;;It needs no DPTF reader and therefore no interface involvement.
+            ;;
+            ;;EVERY LEG IS CHECKED, not just the first: a pool is issued from a LIST, and a rule
+            ;;that inspects one member of a list is a rule a second member walks around.
+            (map
+                (lambda
+                    (id:string)
+                    (enforce (!= (take 2 id) "B|")
+                        "Blessed Tokens cannot be used to issue a Liquidity Pool")
+                )
+                pt-ids
+            )
             ;;#11C fix: real per-weight enforce — the original computed this exact precision check via
             ;;`=` and discarded the result (same dead-map pattern independently flagged as H5/#23H;
             ;;fixing this map in place closes both, since it's the one place the check lives). Combines

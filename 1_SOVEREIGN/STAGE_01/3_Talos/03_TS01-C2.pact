@@ -101,12 +101,14 @@
     ;;
     ;;
     (defun VST|C_CreateFrozenLink:[string] (patron:string executor:string dptf:string))
+    (defun VST|C_CreateBlessedLink:[string] (patron:string executor:string dptf:string))
     (defun VST|C_CreateReservationLink:[string] (patron:string executor:string dptf:string))
     (defun VST|C_CreateVestingLink:[string] (patron:string executor:string dptf:string))
     (defun VST|C_CreateSleepingLink:[string] (patron:string executor:string dptf:string))
     (defun VST|C_CreateHibernatingLink:[string] (patron:string executor:string dptf:string))
         ;;Frozen
     (defun VST|C_Freeze (patron:string executor:string freeze-output:string dptf:string amount:decimal))
+    (defun VST|C_Bless (patron:string executor:string bless-output:string dptf:string amount:decimal))
     (defun VST|C_RepurposeFrozen (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string))
     (defun VST|C_ToggleTransferRoleFrozenDPTF (patron:string executor:string s-dptf:string target:string toggle:bool))
         ;;Reservation
@@ -1189,6 +1191,44 @@
             )
         )
     )
+    (defun VST|C_CreateBlessedLink:[string] (patron:string executor:string dptf:string)
+        @doc "Creates a Blessed Link, issuing a Special-DPTF as a blessed counterpart for another DPTF \
+            \ A Blessed Link is immutable, and noted in the Token Properties of both DPTFs \
+            \ \
+            \ A Blessed Token carries an INNATE transfer fee of 25%, collected to the same account \
+            \ as IGNIS gas. That fee is written when the token is issued and cannot afterwards be \
+            \ changed, re-targeted, switched off, or unlocked at any price -- it is a property of \
+            \ the type rather than a setting on an instance. \
+            \ \
+            \ Blessed Tokens can never be converted back to the original <dptf> they were created \
+            \ from, exactly as Frozen Tokens cannot. \
+            \ \
+            \ A Blessed Token cannot form a Liquidity Pool and cannot back an Autostake Pool. It \
+            \ CAN be staked in an Acquisition Pool, which is what it exists for. \
+            \ \
+            \ VESTA will be the first Token that will be making use of this functionality"
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-VST:module{VestingV3} VST)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-VST::C_CreateBlessedLink patron executor dptf)
+                    )
+                    (output-id:string (at 0 (at "output" ico)))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                [
+                    (format "Succesfully generated a Blessed Link for the DPTF {}, issuing the Blessed DPTF {}"
+                        [dptf output-id]
+                    )
+                    output-id
+                ]
+            )
+        )
+    )
     (defun VST|C_CreateReservationLink:[string] (patron:string executor:string dptf:string)
         @doc "Creates a Reservation Link, issuing a Special-DPTF as a reserved counterpart for another DPTF \
             \ A Reservation Link is immutable, and noted in the Token Properties of both DPTFs \
@@ -1357,6 +1397,23 @@
                     (ref-VST::C_Freeze patron executor freeze-output dptf amount)
                 )
                 (format "Succesfully freeze {} DPTF {} to Account {}" [amount dptf sfa])
+            )
+        )
+    )
+    (defun VST|C_Bless (patron:string executor:string bless-output:string dptf:string amount:decimal)
+        @doc "Blesses a DPTF Token"
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV3} IGNIS)
+                    (ref-VST:module{VestingV3} VST)
+                    (sba:string (ref-I|OURONET::OI|UC_ShortAccount bless-output))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-VST::C_Bless patron executor bless-output dptf amount)
+                )
+                (format "Succesfully blessed {} DPTF {} to Account {}" [amount dptf sba])
             )
         )
     )
