@@ -331,6 +331,8 @@
     (defun UEV_Blessing (id:string existance:bool))
     (defun UEV_FeeIsMutable (id:string))
     (defun UEV_TransferRoleIsMutable (id:string))
+    (defun UEV_SpecialTransferRoleFloor (id:string toggle:bool))
+    (defun URC_ActiveTransferRoles:integer (id:string))
     (defun UR_Blessing:string (id:string))
 )
 ;;
@@ -970,6 +972,7 @@
             ;;collects from nobody. So the toggle is not merely skipped at creation -- it is
             ;;closed for the lifetime of the token.
             (UEV_TransferRoleIsMutable id)
+            (UEV_SpecialTransferRoleFloor id toggle)
             (if (not iz-special)
                 (do
                     (ref-DALOS::UEV_NotSmartOuronetAccount account)
@@ -2209,6 +2212,65 @@
             (enforce
                 (and (= om false) (= oma 0.0))
                 (format "Origin Mint for {} is offline" [id])
+            )
+        )
+    )
+    (defun URC_ActiveTransferRoles:integer (id:string)
+        @doc "How many accounts actually hold the transfer role -- BAR-aware."
+        ;;THE BAR-AWARE COUNT, AND IT IS NOT THE LIST LENGTH. `09_TFT.pact` decides whether a
+        ;;token is transfer-restricted with
+        ;;    (if (and (= lvf 1) (= verum-five [BAR])) 0 lvf)
+        ;;because a role list that has been emptied reads [BAR], not []. Any guard that counted
+        ;;`length` instead would see 1 where the transfer path sees 0, and would be guarding a
+        ;;number nothing else uses. Duplicated here rather than imported because DPTF cannot
+        ;;call forward into TFT.
+        (let
+            (
+                (v5:[string] (UR_Verum5 id))
+            )
+            (if (and (= (length v5) 1) (= v5 [BAR]))
+                0
+                (length v5)
+            )
+        )
+    )
+    (defun UEV_SpecialTransferRoleFloor (id:string toggle:bool)
+        @doc "Refuses the toggle that would leave a restricted special variant with no transfer \
+            \ roles at all -- which would silently make it freely transferable."
+        ;;A GAP FOUND BY ASKING THE QUESTION OF THE OTHER VARIANTS, 2026-11-18. Owner: *"we
+        ;;should check if such locks are also present for the other special tokens ... if they
+        ;;are not, it means it's a gap in logic that must be corrected."* They were not.
+        ;;
+        ;;MEASURED, NOT INFERRED. A Frozen token's restriction comes entirely from VST|SC_NAME
+        ;;holding the only transfer role. `VST|C_ToggleTransferRoleFrozenDPTF` lets the PARENT
+        ;;token's owner toggle that role, and passing toggle=false on the last holder leaves
+        ;;`r-transfer` = [BAR], which TFT counts as ZERO. Run against the live fixture:
+        ;;
+        ;;    F| r-transfer BEFORE = ["Σ.şZïζ..."]     (restricted)
+        ;;    F| r-transfer AFTER  = ["|"]             (= BAR -> unrestricted)
+        ;;
+        ;;So the defining property of Frozen -- and of Reserved, which shares the same wrapper
+        ;;through VST|X>TOGGLE-SPECIAL-TF-TR -- could be lifted by one call. The Frozen doc
+        ;;promises "Existing LPs can also be frozen, permanently locking liquidity"; without
+        ;;this floor, "permanently" was untrue.
+        ;;
+        ;;A FLOOR, NOT A BLANKET REFUSAL. Granting the role to further accounts, and revoking it
+        ;;from any one of several, stay available -- that is the feature the wrapper exists for
+        ;;("used by that account, for specific purposes only, defined by the <dptf> owner").
+        ;;What is refused is the single toggle that takes the count to zero.
+        ;;
+        ;;B| IS NOT HERE, and deliberately: a Blessed token is FREELY TRANSFERABLE by design, so
+        ;;it has no restriction to preserve. `UEV_TransferRoleIsMutable` refuses its toggles
+        ;;outright, from the other direction, so it never reaches this floor at all.
+        (let
+            (
+                (ft:string (take 2 id))
+                (restricted-variants:[string] ["F|" "R|"])
+            )
+            (if (and (contains ft restricted-variants) (not toggle))
+                (enforce (> (URC_ActiveTransferRoles id) 1)
+                    "A Special Token cannot have its last Transfer Role removed -- it would stop being transfer restricted")
+                true
             )
         )
     )

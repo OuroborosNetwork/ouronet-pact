@@ -568,6 +568,69 @@
 (commit-tx)
 
 ;;|| NEXT >
+;;|| VST-B6 — THE OTHER VARIANTS. Asked of Blessed, the same question had to be asked of Frozen
+;;|| and Reserved: is their defining property locked, or merely set? It was merely set.
+;;
+(begin-tx "VST-B6 — a Special token cannot have its LAST transfer role removed")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+(print "--- [VST-B6 · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== VST-B6 · 02 · the floor ====
+(print "--- [VST-B6 · 02 · the floor] ---")
+;;WHAT THIS WOULD HAVE ALLOWED. A Frozen token is transfer-restricted for exactly one reason:
+;;VST|SC_NAME holds the only transfer role. `09_TFT.pact` reads the role list and treats [BAR]
+;;-- an emptied list -- as a count of ZERO, so removing that one role makes the token freely
+;;transferable. `VST|C_ToggleTransferRoleFrozenDPTF` puts that toggle in the hands of the
+;;PARENT token's owner. Measured on this very fixture before the floor existed:
+;;
+;;    F| r-transfer BEFORE = ["Σ.şZïζ..."]     (restricted)
+;;    F| r-transfer AFTER  = ["|"]             (= BAR -> unrestricted)
+;;
+;;The Frozen documentation promises that freezing an LP "permanently locks liquidity". Without
+;;this floor, "permanently" lasted until its owner said otherwise.
+(let
+    (
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (f:string "F|MOCKA-98c486052a51")
+        (patron:string KST.ANHD)
+    )
+    (let ((vst:string (ref-DPTF::UR_Konto f)))
+        (map print
+            [
+                ;;NON-VACUITY FIRST. If the fixture's Frozen token were already unrestricted the
+                ;;refusal below would be meaningless, so the starting state is asserted.
+                (expect "<<VST-B6>> the fixture's Frozen token starts transfer-restricted"
+                    1 (ref-DPTF::URC_ActiveTransferRoles f))
+                (expect-failure "<<VST-B6>> its LAST transfer role cannot be removed"
+                    "A Special Token cannot have its last Transfer Role removed -- it would stop being transfer restricted"
+                    (ouronet-ns.TS01-C2.VST|C_ToggleTransferRoleFrozenDPTF patron KST.ANHD f vst false))
+                ;;...AND NOTHING MOVED. A refusal that half-applied would leave the token
+                ;;unrestricted anyway.
+                (expect "<<VST-B6>> ...and it is still restricted afterwards"
+                    1 (ref-DPTF::URC_ActiveTransferRoles f))
+                ;;THE FEATURE SURVIVES. The wrapper exists so an owner can say WHO may move a
+                ;;frozen token; a blanket refusal would have broken that. Granting is still open.
+                (expect "<<VST-B6>> granting the role to a further account is still allowed"
+                    true (!= "" (format "{}"
+                        [(ouronet-ns.TS01-C2.VST|C_ToggleTransferRoleFrozenDPTF patron KST.ANHD f KST.EMMA true)])))
+                (expect "<<VST-B6>> ...which raises the count to two"
+                    2 (ref-DPTF::URC_ActiveTransferRoles f))
+                ;;...and now that there are two, revoking ONE is permitted again. This is what
+                ;;makes it a floor rather than a lock.
+                (expect "<<VST-B6>> with two holders, revoking one is permitted"
+                    true (!= "" (format "{}"
+                        [(ouronet-ns.TS01-C2.VST|C_ToggleTransferRoleFrozenDPTF patron KST.ANHD f KST.EMMA false)])))
+                (expect "<<VST-B6>> ...leaving the token still restricted"
+                    1 (ref-DPTF::URC_ActiveTransferRoles f))
+            ]
+        )
+    )
+    ""
+)
+(commit-tx)
+
+;;|| NEXT >
 ;;|| VST-G8 — an ATS guard that only a VST fixture can reach.
 ;;
 (begin-tx "VST-G8 - ATS refuses a Special or LP token as RT or RBT")
