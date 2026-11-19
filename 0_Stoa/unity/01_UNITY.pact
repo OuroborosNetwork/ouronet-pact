@@ -93,7 +93,10 @@
 ;;  "is this a wedge?" is the single test (< node 15).
 ;;<=========================================================================>
 
+    ;;ERA -- 7^7 * 637 blocks. One White camel; the curve repeats identically after it.
     (defconst UNITY|ERA:integer                  524596891)
+    ;;PURPLE -- blocks in the smallest interval, and the unit the descent locates. A
+    ;;block's position splits into (which interval, where inside it) by dividing by this.
     (defconst UNITY|PURPLE:integer               637)
     (defconst UNITY|PREMINE:decimal              500000000.0)
     (defconst UNITY|ERA-EMISSION:decimal         99999500000000.0)
@@ -109,6 +112,11 @@
     ;;representable at 12 decimals, so paying it introduces no new rounding; and the
     ;;curve repeats identically every Era, so one constant closes every Era for ever.
     (defconst UNITY|ERA-DUST:decimal             0.000262297788)
+    ;;THE PEAK, by exhaustive argmax over a full Era: one block, no ties. Declared
+    ;;because it is a published figure, and a reader should be able to check it against
+    ;;the contract rather than against a document.
+    (defconst UNITY|PEAK-BLOCK:integer           101230320)
+    (defconst UNITY|PEAK-REWARD:decimal          363280.028626142501)
     ;;WHERE THE RESIDUE IS PAID: AT THE TIP -- the single highest-paying block of an
     ;;Era.
     ;;
@@ -128,12 +136,13 @@
     ;;is NOT the maximum, so it fires at the wrong block. Locating a position by
     ;;comparing decimals is the bug -- and here it would be a tempting one, because the
     ;;tip genuinely IS identifiable by value. Use the index.
-    (defconst UNITY|DUST-BLOCK:integer           101230320)
-    ;;THE PEAK, by exhaustive argmax over a full Era: one block, no ties. Declared
-    ;;because it is a published figure, and a reader should be able to check it against
-    ;;the contract rather than against a document.
-    (defconst UNITY|PEAK-BLOCK:integer           101230320)
-    (defconst UNITY|PEAK-REWARD:decimal          363280.028626142501)
+    ;;DERIVED, not a second literal. `UNITY|PEAK-BLOCK` is a FACT about the curve;
+    ;;`UNITY|DUST-BLOCK` is the DECISION to pay the residue there. Writing the decision
+    ;;in terms of the fact says exactly that, and means the two can never drift apart
+    ;;by someone editing one of two identical literals.
+    (defconst UNITY|DUST-BLOCK:integer           UNITY|PEAK-BLOCK)
+    ;;START-BR -- the curve's floor. A block pays this PLUS the scaled height, so the
+    ;;very first and very last blocks of an Era pay almost exactly this.
     (defconst UNITY|START-BR:decimal             100.0)
     (defconst UNITY|DECIMALS:integer             12)
     ;;The three 40-decimal seeds (Cryptoplasm-Core BlockChainParameters.go).
@@ -141,11 +150,18 @@
     (defconst UNITY|BASE-HEIGHT:decimal          1.4825609685127402547871571491544300304798)
     (defconst UNITY|AREA-RATIO:decimal           0.0061411618911384368190200232738753822284)
 
-    ;;Span of every node, in Purple intervals. Wedges are 1 by definition.
+    ;;SPAN -- how many 637-block intervals each node covers. A WEDGE is one interval by
+    ;;definition, so the first fifteen entries are 1; a camel grade covers seven times
+    ;;its child, so the rest climb 1,7,49,...,823543. The descent uses this to decide
+    ;;whether a block falls inside a run or past it: `span = SPAN[child] * count`.
     (defconst UNITY|SPAN:[integer]
         [1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 7 7 49 49 343 343 2401 2401 16807 16807 117649 117649 823543]
     )
-    ;;Net height change across every node.
+    ;;RISE -- how far the curve has climbed (or fallen) by the END of each node, relative
+    ;;to where it started. THIS IS WHAT MAKES THE DESCENT CONSTANT TIME: stepping over a
+    ;;run of entire sub-camels adds `count * RISE[child]` in one multiplication instead
+    ;;of summing their millions of blocks. Negative for the DOWN grades (PD, ID, BD, ...),
+    ;;which is why the camel returns to its floor at an Era's end.
     (defconst UNITY|RISE:[decimal]
         [
             909.7302802947269378763139749440449711467316
@@ -180,11 +196,15 @@
             -0.0000000000000000000000000000000000009493
         ]
     )
-    ;;Per-wedge peak INDEX (1-based position of the apex inside the 637).
+    ;;PEAK-INDEX -- where each wedge's apex sits inside its 637 blocks, 1-based. It is
+    ;;the branch point of `UC_UnityWedgeValue`: below it the wedge rises, at it the value
+    ;;is the stored apex, above it the wedge falls.
     (defconst UNITY|PEAK-INDEX:[integer]
         [626 72 474 448 157 339 357 465 417 410 380 414 381 508 191]
     )
-    ;;Per-wedge APEX value -- the residual that makes the wedge's area exact.
+    ;;APEX -- the value AT each wedge's peak index. Not computed from the rise/fall lines:
+    ;;it is the RESIDUAL that makes the wedge's total area come out exactly right, which
+    ;;is why it is a stored constant rather than a formula.
     (defconst UNITY|APEX:[decimal]
         [
             926.6368792463187524595525240796216190462843
@@ -204,7 +224,9 @@
             281.7017430571879573158485318744846501128118
         ]
     )
-    ;;Per-wedge net rise (the `d` of the three-branch wedge function).
+    ;;WEDGE-RISE -- each wedge's net height change end to end. Positive wedges climb,
+    ;;negative ones fall; the falling branch of `UC_UnityWedgeValue` adds it so the wedge
+    ;;lands at the right height for whatever follows.
     (defconst UNITY|WEDGE-RISE:[decimal]
         [
             909.7302802947269378763139749440449711467316
@@ -224,7 +246,10 @@
             -380.1281559433085894190653590677886632087970
         ]
     )
-    ;;The camel tree: for each grade PU..W, its ordered [child count] runs.
+    ;;RUNS -- the camel tree itself. One row per grade PU..W, in the order PU,PD,IU,ID,
+    ;;BU,BD,GU,GD,YU,YD,OU,OD,RU,RD,W, each an ordered list of `[child count]` pairs
+    ;;meaning "then `count` copies of node `child`". Every grade is exactly seven camels
+    ;;of the grade below, spread across these runs. Row 15 (W) is a whole Era.
     (defconst UNITY|RUNS:[[[integer]]]
         [
             [[0 1]]
@@ -520,20 +545,6 @@
             (+ 1 (mod (- block 1) UNITY|ERA))
         )
     )
-    (defun UC_UnityIzEraStart:bool (block:integer)
-        @doc "Is <block> the FIRST block of an Era OTHER than Era 1? \
-            \ \
-            \ That block mints the Era's 500,000,000 seed. Era 1 is excluded because its seed is \
-            \ the GENESIS mint at Unity block 0, which goes to the foundation rather than into \
-            \ the ordinary split. \
-            \ \
-            \ WHY THE START AND NOT THE PREVIOUS ERA'S END. Seeding at the \
-            \ end means Era N+1's premine is already issued when Era N closes, so supply at an \
-            \ Era boundary reads N x 10^14 + 500,000,000 -- 200 trillion AND A HALF at the end \
-            \ of Era 2. Seeding at the START makes every boundary read exactly N x 10^14. The \
-            \ difference is ONE BLOCK."
-        (and (> block UNITY|ERA) (= 1 (UC_UnityEraIndex block)))
-    )
     (defun UC_UnityIzEraEnd:bool (block:integer)
         @doc "Is <block> the LAST block of an Era? That block mints the next Era's 500,000,000 \
             \ seed ON TOP of its ordinary emission, following the ordinary split -- each Era \
@@ -554,22 +565,6 @@
                    UNITY|DECIMALS)
         )
     )
-    (defun UC_UnityEraBonus:decimal (block:integer)
-        @doc "The 500,000,000 an Era mints at its START, or zero. Era 1 is excluded -- its seed is \
-            \ UC_UnityGenesis. Kept separate from UC_UnityEmission so the two are independently \
-            \ assertable and neither hides the other inside a total."
-        (if (UC_UnityIzEraStart block) UNITY|PREMINE 0.0)
-    )
-    (defun UC_UnityGenesis:decimal (block:integer)
-        @doc "The genesis 500,000,000, minted at Unity block 0 and ONLY there. \
-            \ \
-            \ IT DOES NOT ENTER THE 90/10 SPLIT. The whole amount goes to UNITY|FOUNDATION; the \
-            \ coinbase routes it there instead of paying miners and the vault. That is why it is \
-            \ its own reader and its own field in UnityEmissionSchema rather than being folded \
-            \ into block-emission and silently mis-split -- a record claiming a stake share for \
-            \ a block that pays none would be a false entry in an audit trail."
-        (if (= block 0) UNITY|PREMINE 0.0)
-    )
     (defun UC_UnityEraDust:decimal (block:integer)
         @doc "The Era's accumulated rounding residue, paid by its LAST block, or zero. \
             \ \
@@ -588,13 +583,37 @@
             0.0
         )
     )
+    (defun UC_UnityIzEraSeed:bool (block:integer)
+        @doc "Is <block> the one that mints an Era's 500,000,000 premine? \
+            \ \
+            \ TRUE at Unity block 0 -- Era 1's premine, the genesis supply -- and at the FIRST \
+            \ block of every later Era. One rule, two readings of the same event: each Era is \
+            \ seeded at its own start, and Era 1's start is block 0."
+        (or (= block 0)
+            (and (> block UNITY|ERA) (= 1 (UC_UnityEraIndex block)))
+        )
+    )
+    (defun UC_UnityPremine:decimal (block:integer)
+        @doc "The 500,000,000 that seeds an Era, or zero. \
+            \ \
+            \ IT GOES WHOLE TO THE FOUNDATION AND NEVER INTO THE SPLIT. Paying it as ordinary \
+            \ emission would hand one lucky miner a tenth of it and whoever happened to be \
+            \ staked the rest -- a lottery, not an emission. It funds the Era; it is not mined. \
+            \ \
+            \ This was two functions while genesis went to the foundation and later seeds were \
+            \ split. With both now routed the same way they are the same event, and one reader \
+            \ says so."
+        (if (UC_UnityIzEraSeed block) UNITY|PREMINE 0.0)
+    )
     (defun UC_UnityBlockTotal:decimal (block:integer)
         @doc "Everything minted at <block>: the curve, plus the Era's rounding residue at the \
             \ TIP, plus an Era's 500,000,000 seed at its START, plus the genesis 500,000,000 at \
             \ block 0. Four separate readers so none can hide inside another's total."
-        (+ (UC_UnityEmission block)
-           (+ (UC_UnityEraDust block)
-              (+ (UC_UnityEraBonus block) (UC_UnityGenesis block))))
+        (fold (+) 0.0
+            [ (UC_UnityEmission block)
+              (UC_UnityEraDust block)
+              (UC_UnityPremine block) ]
+        )
     )
 
 
@@ -606,7 +625,7 @@
         stake-emission:decimal          ;;the 90% part -- lands in the Vesta Vault, CHAIN 0 ONLY
         chains:integer                  ;;chain count AT THE TIME OF COMPUTATION
         chain-emission:decimal          ;;what ONE chain credits its producer
-        foundation-emission:decimal     ;;block 0 only: the genesis 500,000,000, UNSPLIT
+        foundation-emission:decimal     ;;an Era's 500,000,000 premine, UNSPLIT, to the foundation
     )
 
     ;;{5.3}  Read [URC] -- the per-block split
@@ -631,24 +650,29 @@
             \ computation time and a reader three years later should not have to guess what it \
             \ was then. \
             \ \
-            \ TOTAL: every branch returns. Division is by `(length VALID_CHAIN_IDS)`, a non-empty \
+            \ TOTAL: every branch returns. Division is by `(length coin.VALID_CHAIN_IDS)`, a non-empty \
             \ constant, so it cannot divide by zero."
         (let
             (
                 (uh:integer     (UC_UnityIndex stoa-height))
-                (chains:integer (length VALID_CHAIN_IDS))
+                ;;THE CHAIN COUNT IS READ FROM `coin`, NOT COPIED. It is the chain's own
+                ;;definition of how many chains exist, and a second copy here would be a second
+                ;;thing to update when the fleet grows -- with no error when somebody updates
+                ;;only one of them. Reading it also means a chain-count change needs no UNITY
+                ;;redeploy at all.
+                (chains:integer (length coin.VALID_CHAIN_IDS))
             )
             (let
                 (
                     (total:decimal      (UC_UnityBlockTotal uh))
-                    (foundation:decimal (UC_UnityGenesis uh))
+                    (foundation:decimal (UC_UnityPremine uh))
                 )
                 (let
                     (
-                        ;;THE FOUNDATION SHARE IS TAKEN OFF THE TOP, BEFORE THE SPLIT. The genesis
-                        ;;500,000,000 is not mined and is not staked -- it goes whole to
-                        ;;UNITY|FOUNDATION. Splitting it 90/10 would pay miners 50,000,000 for a
-                        ;;block nobody mined.
+                        ;;THE FOUNDATION SHARE IS TAKEN OFF THE TOP, BEFORE THE SPLIT. An Era's
+                        ;;500,000,000 premine is not mined and is not staked -- it goes whole to
+                        ;;UNITY|FOUNDATION. Splitting it would hand one lucky miner 50,000,000
+                        ;;for a block nobody worked harder on than any other.
                         (splittable:decimal (- total foundation))
                     )
                     (let
@@ -716,9 +740,6 @@
     )
     (defconst MAXIMUM_ACCOUNT_LENGTH                256
         "<ORIGINAL> - Maximum account name length admissible for coin accounts"    
-    )
-    (defconst VALID_CHAIN_IDS                       (map (int-to-str 10) (enumerate 0 9))
-        "<ORIGINAL> - List of all valid Chainweb chain ids (10 Chains for STOA)"
     )
     (defconst CSK                                   (CoinSupplyKey))
     (defconst STOA_PREC                             MINIMUM_PRECISION)
@@ -1023,7 +1044,7 @@
     (defun UEV_AcrossChainID (across-chain-id:string)
         (enforce (!= "" across-chain-id) "Empty target-chain!")
         (enforce (!= (at "chain-id" (chain-data)) across-chain-id) "Cannot run cross-chain transfers to the same chain")
-        (enforce (contains across-chain-id VALID_CHAIN_IDS) "Target Chain is not a valid chainweb chain id")
+        (enforce (contains across-chain-id coin.VALID_CHAIN_IDS) "Target Chain is not a valid chainweb chain id")
     )
     (defun UEV_Reserved:bool (account:string guard:guard)
         (enforce-reserved account guard)
