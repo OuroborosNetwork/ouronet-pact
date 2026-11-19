@@ -56,13 +56,23 @@ explanation*, because stating precisely what an assertion proved exposed that it
 
 | | |
 |---|---:|
-| **distinct assertions written** | **6,891** |
-| **assertions executed per full gate run** | **32,339** |
-| &nbsp;&nbsp;positive (`expect`) | 26,256 |
-| &nbsp;&nbsp;negative (`expect-failure`) | 6,083 |
+| **distinct assertions written** | **7,162** |
+| **assertions executed per full gate run** | **32,347** |
+| &nbsp;&nbsp;positive (`expect`) | 26,262 |
+| &nbsp;&nbsp;negative (`expect-failure`) | 6,085 |
 | gate entrypoints | **100** |
 | `.repl` files reachable from the gate | 321 |
-| orphaned asserting files (written but never run) | **0** |
+| orphaned asserting files (written but never run) | **1** |
+
+<sub>**+271 distinct / +8 executed on 2026-11-19 (UNITY).** The gap between those two numbers
+IS the orphan row above. `unity-harness.repl` writes 284 assertions and **the gate does not run a
+single one** — it is referenced by no gated file, so it contributes to "written" and almost nothing
+to "executed". That is deliberate while UNITY is pre-deploy (it needs two signing keys and a Stoa
+sandbox the gate does not stage), but it means **a green gate says nothing whatever about UNITY**;
+the only thing that does is `cd REPL && pact unity-harness.repl`. The orphan count had read `0`
+since this table was written and nothing re-derives it — `_figuresync.py` checks the four assertion
+rows above it and not this one — so it stayed `0` through every one of those 284 assertions being
+added. Wire the harness into the gate when UNITY deploys, and this returns to `0` honestly.</sub>
 
 <sub>**+4 distinct / +5 executed on 2026-11-06 (PureV21).** `_scratch_dalos_schemadrift_readforms.repl` pins the four read forms against a row written before its schema gained a field — the case no other suite can construct, because the harness builds tables fresh from the current schema. It is the only executable evidence for that round; the gate was green at 29,536 across the whole correction without it.</sub>
 

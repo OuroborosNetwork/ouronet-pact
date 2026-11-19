@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""_unityderive.py -- WHICH of `coin`'s definitions UNITY carries, and which it must not.
+r"""_unityderive.py -- WHICH of `coin`'s definitions UNITY carries, and which it must not.
 
     python3 REPL/tools/_unityderive.py        print the classification
 
@@ -14,8 +14,13 @@ spelled `UR|` / `UR_UR|` / `C_UR|`, which that pattern never matched, and two va
 character. Names lie; references do not. So after classifying by name this CLOSES over
 references, iterating to a fixpoint -- any kept definition that calls a dropped one is itself
 dropped. That took 145 down to 90 and turned a failing load into a clean one.
-import io,re
-src = io.open("00_StoaSandbox/coin.pact", encoding="utf8").read().split("\n")
+"""
+import io,os,re
+# RESOLVE OWN PATH. This read `"00_StoaSandbox/coin.pact"` relative to the CWD, so it worked from
+# the repo root and nowhere else -- the failure `_toolpaths.py` exists to catch.
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+src = io.open(os.path.join(ROOT, "00_StoaSandbox", "coin.pact"),
+              encoding="utf8").read().split("\n")
 defs=[]
 for i,l in enumerate(src):
     m=re.match(r'^    \((def\w+)\s+([^\s():]+)', l)

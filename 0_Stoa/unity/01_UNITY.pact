@@ -30,7 +30,7 @@
     ;;THE INTER-MODULE CONTRACT. `coin` must be able to call UNITY's mint from `coinbase`, and
     ;;`coinbase` HAS NO SIGNER -- so the gate cannot be a signature. OuronetPolicyV2's guard
     ;;chain is satisfied by a CAPABILITY GUARD being in scope on the call stack, which is exactly
-    ;;what `(with-capability (UNITY|MINT) (UNITY::credit ...))` provides. IMC is direction-
+    ;;what `(with-capability (UNITY|MINT) (UNITY::XE_Credit ...))` provides. IMC is direction-
     ;;agnostic; nothing in it cares which module is "forward".
     (implements ouronet-ns.OuronetPolicyV2)
     (implements stoa-ns.fungible-v1)
@@ -38,9 +38,11 @@
     (implements stoa-ns.stoic-fungible-v1)
     (implements stoa-ns.stoic-bulk-fungible-v2)
 
+
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
     ;;{G1}  constants
+    ;;<=========================================================================>
     ;;
     ;;THE SAME KEYSETS AS `coin`, deliberately. Two modules sit on the
     ;;coinbase path; ONE key governs them. That removes the only genuine advantage the
@@ -52,7 +54,9 @@
     (defconst STOA|MasterFive                       "stoa-ns.stoa_master_five")
     (defconst STOA|MasterSix                        "stoa-ns.stoa_master_six")
     (defconst STOA|MasterSeven                      "stoa-ns.stoa_master_seven")
+
     ;;{G4}  capabilities
+    ;;<=========================================================================>
     (defcap GOVERNANCE ()
         (compose-capability (GOV|STOA_MASTERS))
     )
@@ -71,27 +75,135 @@
             ]
         )
     )
-    (defcap SECURE ()
-        true
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;<=========================================================================>
+    ;;
+    ;;WHY UNITY CARRIES THIS AT ALL. `coin.coinbase` calls into UNITY to mint, and a coinbase has
+    ;;no signer, so the gate has to be satisfiable from the CALL STACK rather than from a
+    ;;signature. A `create-capability-guard` is exactly that: `coin` registers a guard built from
+    ;;its own capability, and `(with-capability (coin.UNITY|MINT) (UNITY::...))` satisfies it.
+    ;;
+    (defun P|Info ()                                    (at 0 ["InterModulePolicies"]))
+    (defconst P|I                                       (P|Info))
+    (deftable P|T:{ouronet-ns.OuronetPolicyV2.P|S})
+    (deftable P|MT:{ouronet-ns.OuronetPolicyV2.P|MS})
+    (defun P|UR:guard (policy-name:string)
+        (at "policy" (read P|T policy-name ["policy"]))
+    )
+    (defun P|UR_IMP:[guard] ()
+        @doc "The inter-module guard chain. DEFAULTS to this module's own SECURE guard, so the \
+            \ reader and `P|A_AddIMP`'s seed agree about what an unregistered chain contains and \
+            \ the gate answers the same before and after the first registration: satisfiable \
+            \ only from inside this module. A bare `read` here would RAISE on the missing row."
+        (with-default-read P|MT P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := mp}
+            mp
+        )
+    )
+    (defun P|UEV_IMC ()
+        @doc "The gate every protected UNITY entrypoint opens with. Succeeds if ANY registered \
+            \ guard is satisfied."
+        (let
+            (
+    ;;FULLY QUALIFIED. UNITY lives in `stoa-ns`, so a bare `U|G` resolves to
+                ;;`stoa-ns.U|G`, which does not exist. The guard helpers are Ouronet's.
+                (ref-U|G:module{ouronet-ns.OuronetGuardsV2} ouronet-ns.U|G)
+            )
+            (ref-U|G::UEV_Any (P|UR_IMP))
+        )
+    )
+    (defun P|A_Add (policy-name:string policy-guard:guard)
+        @doc "Writes a NAMED policy. This touches `P|T`, not the inter-module chain, so it cannot \
+            \ affect the mint -- and is therefore left live rather than latched."
+        (with-capability (GOV|STOA_MASTERS)
+            (write P|T policy-name {"policy" : policy-guard})
+        )
+    )
+    (defun P|A_AddIMP (policy-guard:guard)
+        @doc "Registers <policy-guard> as a trusted inter-module caller. IDEMPOTENT: a guard \
+            \ already in the chain is left alone rather than appended twice. \
+            \ \
+            \ REFUSED ONCE THE CHAIN IS SEALED -- see UNITY|IMP-SEALED."
+        (with-capability (GOV|STOA_MASTERS)
+            (if (UR_ImpSealed)
+                "IMP chain is SEALED -- registration refused"
+                (let
+                    (
+                        (dg:guard (create-capability-guard (SECURE)))
+                    )
+                    (with-default-read P|MT P|I
+                        {"m-policies" : [dg]}
+                        {"m-policies" := mp}
+                        (write P|MT P|I
+                            {"m-policies" :
+                                (if (contains policy-guard mp) mp (+ mp [policy-guard]))}
+                        )
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_RemoveIMP (policy-guard:guard)
+        @doc "A NO-OP. Deliberately. \
+            \ \
+            \ OuronetPolicyV2 DECLARES this, so it cannot simply be omitted -- `implements` would \
+            \ fail. But UNITY sits on the coinbase path with NO KILL SWITCH by owner decision, \
+            \ and `P|UEV_IMC` is an `enforce`: revoke `coin`'s guard and the mint aborts, the \
+            \ coinbase aborts, and block production STOPS. Inheriting the ordinary implementation \
+            \ would leave a live halt-the-chain button in the admin surface, which is the exact \
+            \ opposite of what the no-kill-switch rule asks for. \
+            \ \
+            \ A no-op keeps interface conformance while making the button inert."
+        policy-guard
+        "P|A_RemoveIMP is a NO-OP on UNITY -- the inter-module chain is append-only"
+    )
+    (defun P|A_SetIMP (policy-guards:[guard])
+        @doc "Replaces the whole chain -- and is REFUSED once sealed. \
+            \ \
+            \ THIS IS THE DOOR A NEUTERED `P|A_RemoveIMP` WOULD HAVE LEFT OPEN. Making removal a \
+            \ no-op stops nobody who can call SetIMP with a list that simply omits `coin`'s \
+            \ guard: same outcome, same halted chain, one function along. The interface's own \
+            \ guarantee -- that the module's SECURE seed survives -- says nothing about `coin`'s."
+        (with-capability (GOV|STOA_MASTERS)
+            (if (UR_ImpSealed)
+                "IMP chain is SEALED -- replacement refused"
+                (write P|MT P|I {"m-policies" : policy-guards})
+            )
+        )
+    )
+    (defun P|A_Define ()
+        @doc "UNITY registers no outbound policies: it calls DOWN into nothing. The inbound \
+            \ direction -- `coin` calling IN -- is registered by `P|A_AddIMP`, from `coin`'s \
+            \ side, at deploy step 3."
+        (with-capability (GOV|STOA_MASTERS)
+            "UNITY defines no outbound inter-module policies"
+        )
     )
 
-    ;;{GEN-EMISSION-BEGIN};;<=========================================================================>
-;;{U}  UNITY EMISSION -- the seven-fold camel, in closed form
-;;
-;;  GENERATED by REPL/tools/_unityemission.py. DO NOT EDIT BY HAND: every
-;;  constant below is a 40-decimal seed or an apex residual, this code mints
-;;  for ever and has no kill switch, and a single transposed digit in an apex
-;;  changes one block in every 637 for the life of the chain.
-;;
-;;  A block's reward is  100 + AREA_RATIO * height(block).  `height` is a camel
-;;  fractal: 15 wedges (A..O) composed seven-at-a-time into 15 camel grades
-;;  (PU..W). Locating a block is a DESCENT of at most 9 levels through a fixed
-;;  table -- constant time, no recursion, no iteration over data. That shape is
-;;  the only reason this curve can live in Pact.
-;;
-;;  NODE INDEX SPACE: wedges A..O are 0..14, camels PU..W are 15..29, so
-;;  "is this a wedge?" is the single test (< node 15).
-;;<=========================================================================>
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;<=========================================================================>
+    ;;{GEN-EMISSION-BEGIN}
+    ;;<=========================================================================>
+    ;;{U}  UNITY EMISSION -- the seven-fold camel, in closed form
+    ;;
+    ;;  GENERATED by REPL/tools/_unityemission.py. DO NOT EDIT BY HAND: every
+    ;;  constant below is a 40-decimal seed or an apex residual, this code mints
+    ;;  for ever and has no kill switch, and a single transposed digit in an apex
+    ;;  changes one block in every 637 for the life of the chain.
+    ;;
+    ;;  A block's reward is  100 + AREA_RATIO * height(block).  `height` is a camel
+    ;;  fractal: 15 wedges (A..O) composed seven-at-a-time into 15 camel grades
+    ;;  (PU..W). Locating a block is a DESCENT of at most 9 levels through a fixed
+    ;;  table -- constant time, no recursion, no iteration over data. That shape is
+    ;;  the only reason this curve can live in Pact.
+    ;;
+    ;;  NODE INDEX SPACE: wedges A..O are 0..14, camels PU..W are 15..29, so
+    ;;  "is this a wedge?" is the single test (< node 15).
+    ;;<=========================================================================>
 
     ;;ERA -- 7^7 * 637 blocks. One White camel; the curve repeats identically after it.
     (defconst UNITY|ERA:integer                  524596891)
@@ -270,180 +382,289 @@
         ]
     )
     ;;{GEN-EMISSION-END}
-
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY -- inter-module communication (ouronet-ns.OuronetPolicyV2)
-    ;;
-    ;;WHY UNITY CARRIES THIS AT ALL. `coin.coinbase` calls into UNITY to mint, and a coinbase has
-    ;;no signer, so the gate has to be satisfiable from the CALL STACK rather than from a
-    ;;signature. A `create-capability-guard` is exactly that: `coin` registers a guard built from
-    ;;its own capability, and `(with-capability (coin.UNITY|MINT) (UNITY::...))` satisfies it.
-    ;;
-    ;;{P1}  constants
-    (defun P|Info ()                                    (at 0 ["InterModulePolicies"]))
-    (defconst P|I                                       (P|Info))
-    ;;{P3}  tables
-    (deftable P|T:{ouronet-ns.OuronetPolicyV2.P|S})
-    (deftable P|MT:{ouronet-ns.OuronetPolicyV2.P|MS})
-    ;;{P2}  schemas -- the seal
     (defschema UnitySealSchema
         @doc "A one-way latch over the inter-module guard chain."
         sealed:bool
     )
     (deftable UNITY|SealTable:{UnitySealSchema})
-    ;;{P5}  functions
-    (defun UR_ImpSealed:bool ()
-        @doc "Is the inter-module guard chain frozen? \
-            \ \
-            \ THE LATCH EXISTS BECAUSE THERE IS NO KILL SWITCH. `P|UEV_IMC` is an `enforce` on \
-            \ the coinbase path: if `coin`'s guard ever leaves this module's chain, the mint \
-            \ aborts, `coinbase` aborts, and block production stops. So once the wiring is \
-            \ confirmed, the chain is frozen and BOTH doors that could change it -- \
-            \ `P|A_AddIMP` and `P|A_SetIMP` -- refuse. (`P|A_RemoveIMP` is a no-op regardless.) \
-            \ \
-            \ DEFAULTS TO FALSE, which is what makes the four-step deploy possible: steps 1-3 \
-            \ run with the latch OPEN, so `coin`'s guard can be registered at all. \
-            \ \
-            \ A READ, NEVER A WRITE, ON THE COINBASE PATH. Sealing is an explicit admin act \
-            \ (A_SealImp), not a side effect of the first mint -- a latch that writes on first \
-            \ use would put a table write on the one path that must never fail."
-        (with-default-read UNITY|SealTable P|I
-            {"sealed" : false}
-            {"sealed" := s}
-            s
-        )
+    ;;<=========================================================================>
+    (defconst UNITY|GENESIS-STOA-HEIGHT:integer     1000000)
+    (defconst UNITY|FOUNDATION:string               "stoa-foundation")
+    (defschema UnityEmissionSchema
+        @doc "Everything a coinbase needs for one Unity block, and nothing it has to re-derive."
+        unity-block-height:integer      ;;stoa height - 1,000,000
+        block-emission:decimal          ;;EVERYTHING minted at this height
+        stake-emission:decimal          ;;the 90% part -- lands in the Vesta Vault, CHAIN 0 ONLY
+        chains:integer                  ;;chain count AT THE TIME OF COMPUTATION
+        chain-emission:decimal          ;;what ONE chain credits its producer
+        foundation-emission:decimal     ;;an Era's 500,000,000 premine, UNSPLIT, to the foundation
     )
-    (defun A_SealImp ()
-        @doc "Freeze the inter-module guard chain, FOR EVER. \
-            \ \
-            \ Run it as the last act of wiring, after `coin`'s guard is registered and a block \
-            \ has demonstrably minted. There is no unseal: that is the point. Idempotent, so a \
-            \ second call is harmless rather than an error."
-        (with-capability (GOV|STOA_MASTERS)
-            (write UNITY|SealTable P|I {"sealed" : true})
-            "UNITY inter-module guard chain SEALED -- permanently"
-        )
+    ;;<=========================================================================>
+    ;;  THE FUNGIBLE SURFACE -- carried from `coin` (00_StoaSandbox/coin.pact).
+    ;;  90 of coin's 207 definitions, closed under reference. The rest are absent
+    ;;  deliberately:
+    ;;    UrStoa VAULT   -- the MODEL for Unity's own vault, adapted, never inherited
+    ;;    UrStoa TOKEN   -- Unity has NO UR-companion token at all
+    ;;    GAS            -- Unity is not the gas token; STOA is
+    ;;    chain-level    -- coinbase/genesis/remediate/allocations belong to `coin`
+    ;;    STOA emission  -- wall-clock, chain-count immune; Unity's is BLOCK-indexed
+    ;;<=========================================================================>
+    (defschema coin-schema
+        @doc "\
+            \ The STOA contract token schema"
+        balance:decimal
+        guard:guard
     )
-    (defun P|UR:guard (policy-name:string)
-        (at "policy" (read P|T policy-name ["policy"]))
+    (defschema crosschain-schema
+        @doc "\
+            \ Schema for yielded value in cross-chain transfers"
+        receiver:string
+        receiver-guard:guard
+        amount:decimal
+        source-chain:string
     )
-    (defun P|UR_IMP:[guard] ()
-        @doc "The inter-module guard chain. DEFAULTS to this module's own SECURE guard, so the \
-            \ reader and `P|A_AddIMP`'s seed agree about what an unregistered chain contains and \
-            \ the gate answers the same before and after the first registration: satisfiable \
-            \ only from inside this module. A bare `read` here would RAISE on the missing row."
-        (with-default-read P|MT P|I
-            {"m-policies" : [(create-capability-guard (SECURE))]}
-            {"m-policies" := mp}
-            mp
-        )
+    (deftable coin-table:{coin-schema})             ;;<ORIGINAL>
+    (deftable LocalSupply:{stoa-ns.stoic-fungible-v1.LocalSupplySchema})
+    (defconst COIN_CHARSET                          CHARSET_LATIN1
+        "The default coin contract character set"
     )
-    (defun P|UEV_IMC ()
-        @doc "The gate every protected UNITY entrypoint opens with. Succeeds if ANY registered \
-            \ guard is satisfied."
-        (let
-            (
-;;FULLY QUALIFIED. UNITY lives in `stoa-ns`, so a bare `U|G` resolves to
-                ;;`stoa-ns.U|G`, which does not exist. The guard helpers are Ouronet's.
-                (ref-U|G:module{ouronet-ns.OuronetGuardsV2} ouronet-ns.U|G)
-            )
-            (ref-U|G::UEV_Any (P|UR_IMP))
-        )
+    (defconst MINIMUM_PRECISION                     12
+        "Minimum allowed precision for coin transactions"
     )
-    (defun P|A_Add (policy-name:string policy-guard:guard)
-        @doc "Writes a NAMED policy. This touches `P|T`, not the inter-module chain, so it cannot \
-            \ affect the mint -- and is therefore left live rather than latched."
-        (with-capability (GOV|STOA_MASTERS)
-            (write P|T policy-name {"policy" : policy-guard})
-        )
+    (defconst MINIMUM_ACCOUNT_LENGTH                3
+        "Minimum account length admissible for coin accounts"
     )
-    (defun P|A_AddIMP (policy-guard:guard)
-        @doc "Registers <policy-guard> as a trusted inter-module caller. IDEMPOTENT: a guard \
-            \ already in the chain is left alone rather than appended twice. \
-            \ \
-            \ REFUSED ONCE THE CHAIN IS SEALED -- see UNITY|IMP-SEALED."
-        (with-capability (GOV|STOA_MASTERS)
-            (if (UR_ImpSealed)
-                "IMP chain is SEALED -- registration refused"
-                (let
-                    (
-                        (dg:guard (create-capability-guard (SECURE)))
-                    )
-                    (with-default-read P|MT P|I
-                        {"m-policies" : [dg]}
-                        {"m-policies" := mp}
-                        (write P|MT P|I
-                            {"m-policies" :
-                                (if (contains policy-guard mp) mp (+ mp [policy-guard]))}
-                        )
-                    )
-                )
-            )
-        )
+    (defconst MAXIMUM_ACCOUNT_LENGTH                256
+        "Maximum account name length admissible for coin accounts"    
     )
-    (defun P|A_RemoveIMP (policy-guard:guard)
-        @doc "A NO-OP. Deliberately. \
-            \ \
-            \ OuronetPolicyV2 DECLARES this, so it cannot simply be omitted -- `implements` would \
-            \ fail. But UNITY sits on the coinbase path with NO KILL SWITCH by owner decision, \
-            \ and `P|UEV_IMC` is an `enforce`: revoke `coin`'s guard and the mint aborts, the \
-            \ coinbase aborts, and block production STOPS. Inheriting the ordinary implementation \
-            \ would leave a live halt-the-chain button in the admin surface, which is the exact \
-            \ opposite of what the no-kill-switch rule asks for. \
-            \ \
-            \ A no-op keeps interface conformance while making the button inert."
-        policy-guard
-        "P|A_RemoveIMP is a NO-OP on UNITY -- the inter-module chain is append-only"
-    )
-    (defun P|A_SetIMP (policy-guards:[guard])
-        @doc "Replaces the whole chain -- and is REFUSED once sealed. \
-            \ \
-            \ THIS IS THE DOOR A NEUTERED `P|A_RemoveIMP` WOULD HAVE LEFT OPEN. Making removal a \
-            \ no-op stops nobody who can call SetIMP with a list that simply omits `coin`'s \
-            \ guard: same outcome, same halted chain, one function along. The interface's own \
-            \ guarantee -- that the module's SECURE seed survives -- says nothing about `coin`'s."
-        (with-capability (GOV|STOA_MASTERS)
-            (if (UR_ImpSealed)
-                "IMP chain is SEALED -- replacement refused"
-                (write P|MT P|I {"m-policies" : policy-guards})
-            )
-        )
-    )
-    (defun P|A_Define ()
-        @doc "UNITY registers no outbound policies: it calls DOWN into nothing. The inbound \
-            \ direction -- `coin` calling IN -- is registered by `P|A_AddIMP`, from `coin`'s \
-            \ side, at deploy step 3."
-        (with-capability (GOV|STOA_MASTERS)
-            "UNITY defines no outbound inter-module policies"
-        )
+    (defconst CSK                                   (CoinSupplyKey))
+    (defconst STOA_PREC                             MINIMUM_PRECISION)
+    ;;
+    (defconst MAX_BULK_BATCH                        5000
+        "Maximum recipients per bulk transfer call"
     )
 
     ;;<=========================================================================>
-    ;;{3}  CST -- the Unity index
-    (defconst UNITY|GENESIS-STOA-HEIGHT:integer     1000000)
-    (defconst UNITY|FOUNDATION:string               "stoa-foundation")
+    ;;{4}  CAPABILITIES
+    ;;{C1}  true / composes only true
+    ;;<=========================================================================>
+    (defcap SECURE ()
+        true
+    )
+    ;;
+    ;;<=========================================================================>
+    ;;CAPABILITIES
+    (defcap UPDATE-LOCAL-SUPPLY:bool ()
+        @doc "Required for Local Supply Update"
+        true
+    )
+    (defcap ROTATE (account:string)
+        @doc "Autonomously managed capability for guard rotation"
+        @event
+        true
+    )
+    (defcap TRANSFER_XCHAIN_RECD:bool
+        (sender:string receiver:string amount:decimal source-chain:string)
+        @event
+        true
+    )
+    (defcap BULK|X>SPEND:bool ()
+        @doc "Write gate for bulk coin-table updates; composed only from BULK_TRANSFER_DETAIL"
+        true
+    )
 
-;;<=========================================================================>
-;;{U}  UNITY EMISSION -- the closed form (the FUNCTIONS; the constants above are
-;;     GENERATED by REPL/tools/_unityemission.py).
-;;
-;;  A block's reward is  100 + AREA-RATIO * height(block).  `height` is a camel
-;;  fractal: fifteen 637-block wedges (A..O) composed seven-at-a-time into fifteen
-;;  camel grades (PU..W), one White camel spanning an Era of 7^7 * 637 blocks.
-;;
-;;  LOCATING A BLOCK IS A DESCENT, not a walk. At most nine levels, each a scan of
-;;  a fixed table of at most fifteen runs, and every step adds the PRECOMPUTED total
-;;  rise of an entire sub-camel rather than summing its blocks. Constant time, no
-;;  recursion, no iteration over data -- which is the only reason this curve fits in
-;;  Pact at all, and why one block costs ~216 gas.
-;;
-;;  TOTAL BY CONSTRUCTION: every branch RETURNS, none enforces. That is the invariant
-;;  the coinbase path needs -- with no kill switch, an abort in the mint stops block
-;;  production.
-;;<=========================================================================>
+    ;;{C2}  custom, non-composing
+    (defcap CREDIT (receiver:string)
+        @doc "Capability for managing crediting operations"
+        (enforce (!= receiver "") "valid receiver")
+    )
+
+    ;;{C3}  custom, composing
+    (defcap BULK_TRANSFER_DETAIL:bool
+        (sender:string receivers:[string] amounts:[decimal])
+        @doc "Explorer detail + receiver/amount validations for bulk line items"
+        @event
+        (UEV_Account sender)
+        (UEV_BulkListShape receivers amounts)
+        (UEV_BulkUniqueReceivers receivers)
+        (UEV_BulkReceiversNotSender sender receivers)
+        (UEV_BulkValidateReceivers receivers)
+        (UEV_SufficientBalance sender (UEV_BulkFoldAmounts amounts))
+        (compose-capability (BULK|X>SPEND))
+    )
+    (defcap BULK_TRANSFER_DETAIL_ANEW:bool
+        (sender:string receivers:[string] receiver-guards:[guard] amounts:[decimal])
+        @doc "Bulk anew detail gate: guard list shape then compose line-item detail"
+        ;;RESTORED FROM THE LIVE CHAIN 2026-11-09. This `@event` is present in the DEPLOYED coin and
+        ;;was absent from this repo copy -- the single divergence between the two, found by fetching
+        ;;`(at "code" (describe-module "coin"))` and diffing. Deploying the repo version as-is would
+        ;;have SILENTLY REMOVED an event from a live capability, which is not a no-op: anything
+        ;;watching the event stream for bulk-transfer detail would simply stop seeing it, with no
+        ;;error anywhere.
+        ;;
+        ;;NOTHING IN THE GATE CAN SEE THIS. `_livemodules.py --diff` and the parity rule in
+        ;;CLAUDE.md cover `1_SOVEREIGN/`; `00_StoaSandbox/coin.pact` is treated as a sandbox fixture
+        ;;and has no parity check at all, so it drifted from the chain unnoticed. See
+        ;;FINDINGS-2026-11-08.md F9.
+        @event
+        (enforce
+            (= (length receivers) (length receiver-guards))
+            "Receivers and receiver-guards length mismatch"
+        )
+        (compose-capability (BULK_TRANSFER_DETAIL sender receivers amounts))
+    )
+    (defcap BULK_TRANSFER_DETAIL_HYBRID:bool
+        (sender:string receivers:[[string]] receiver-guards:[guard] amounts:[[decimal]])
+        @doc "Hybrid bulk detail: [[existing][anew]] receivers and amounts; guards for anew partition only"
+        @event
+        (let
+            (
+                (l1:integer (length receivers))
+                (l2:integer (length amounts))
+            )
+            (enforce (= l1 2) "Hybrid bulk receivers must be [[existing][anew]]")
+            (enforce (= l2 2) "Hybrid bulk amounts must be [[existing][anew]]")
+            (let
+                (
+                    (existing-rcv:[string] (at 0 receivers))
+                    (anew-rcv:[string] (at 1 receivers))
+                    (existing-amt:[decimal] (at 0 amounts))
+                    (anew-amt:[decimal] (at 1 amounts))
+                    (l3:integer (length existing-rcv))
+                    (l4:integer (length existing-amt))
+                    (l5:integer (length anew-rcv))
+                    (l6:integer (length anew-amt))
+                    (l7:integer (length receiver-guards))
+                    ;;
+                    (all-rcv:[string] (+ existing-rcv anew-rcv))
+                    (all-amt:[decimal] (+ existing-amt anew-amt))
+                    (total-rcv:integer (+ l3 l5))
+                    ;;
+                    (are-equal-l3l4:bool (= l3 l4))
+                    (are-equal-l5l6:bool (= l5 l6))
+                    (iz-l3:bool (>= l3 1))
+                    (iz-l5:bool (>= l5 1))
+                    (iz-l5l7:bool (= l5 l7))
+                    (iz-batch:bool (<= total-rcv MAX_BULK_BATCH))
+                    (iz-hybrid:bool
+                        (fold (and) true
+                            [
+                                are-equal-l3l4
+                                are-equal-l5l6
+                                iz-l5l7
+                                iz-l3
+                                iz-l5
+                                iz-batch
+                            ]
+                        )
+                    )
+                )
+                (enforce iz-hybrid "Hybrid bulk receivers and amounts shape violation")
+                (UEV_Account sender)
+                ;;
+                (UEV_BulkListShape all-rcv all-amt)
+                (UEV_BulkUniqueReceivers all-rcv)
+                (UEV_BulkReceiversNotSender sender all-rcv)
+                (UEV_BulkValidateReceivers all-rcv)
+                (UEV_SufficientBalance sender (UEV_BulkFoldAmounts all-amt))
+                (compose-capability (BULK|X>SPEND))
+            )
+        )
+    )
+    (defcap TRANSMIT:bool (sender:string receiver:string amount:decimal)
+        @doc "Similar to TRANSFER, but unmanaged"
+        @event
+        (compose-capability (X_TRANSFER sender receiver amount))
+    )
+    (defcap TRANSFER:bool (sender:string receiver:string amount:decimal)
+        @doc "TRANSFER Capability"
+        @managed amount TRANSFER-mgr
+        (compose-capability (X_TRANSFER sender receiver amount))
+    )
+    (defcap X_TRANSFER:bool (sender:string receiver:string amount:decimal)
+        (UEV_Account sender)
+        (UEV_Account receiver)
+        (UEV_SenderWithReceiver sender receiver)
+        (UEV_Amount amount "Transfer requires a positive amount")
+        (UEV_CoinPrecision amount)
+        (compose-capability (DEBIT sender))
+        (compose-capability (CREDIT receiver))
+    )
+    (defcap TRANSFER_XCHAIN:bool (sender:string receiver:string amount:decimal target-chain:string)
+        @doc "TRANSFER_XCHAIN Capability"
+        @managed amount TRANSFER_XCHAIN-mgr
+        (UEV_Account sender)
+        (UEV_Account receiver)
+        (UEV_Amount amount "Transfer-Across requires a positive amount")
+        (UEV_CoinPrecision amount)
+        (UEV_AcrossChainID target-chain)
+        (compose-capability (DEBIT sender))
+        (compose-capability (UPDATE-LOCAL-SUPPLY))
+    )
+    (defcap TRANSMIT_BULK:bool (sender:string total:decimal)
+        @doc "Unmanaged bulk transfer capability"
+        @event
+        (UEV_Account sender)
+        (UEV_Amount total "Bulk total must be positive")
+        (compose-capability (DEBIT sender))
+    )
+    (defcap TRANSFER_BULK:bool (sender:string total:decimal)
+        @doc "Managed capability authorizing aggregate bulk spend from <sender>"
+        @managed total TRANSFER_BULK-mgr
+        (UEV_Account sender)
+        (UEV_Amount total "Bulk total must be positive")
+        (compose-capability (DEBIT sender))
+    )
+
+    ;;{C4}  ownership / governance
+    (defcap DEBIT (sender:string)
+        @doc "Capability for managing debiting operations"
+        (enforce-guard (UR_Guard sender))
+        (enforce (!= sender "") "valid sender")
+    )
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [UDC]
+    ;;<=========================================================================>
+    (defun UDC_AccountDetails:object{stoa-ns.fungible-v1.account-details}
+        (a:string b:decimal c:guard)
+        {"account"          : a
+        ,"balance"          : b
+        ,"guard"            : c}
+    )
+    (defun UDC_AccountData:object{coin-schema} 
+        (a:decimal b:guard)
+        {"balance"          : a
+        ,"guard"            : b}
+    )
+    (defun UDC_AcrossData:object{crosschain-schema}
+        (a:string b:guard c:decimal d:string)
+        {"receiver"         : a
+        ,"receiver-guard"   : b
+        ,"amount"           : c
+        ,"source-chain"     : d}
+    )
 
     ;;{5.2}  Compute [UC]
+    ;;<=========================================================================>
+    ;;{U}  UNITY EMISSION -- the closed form (the FUNCTIONS; the constants above are
+    ;;     GENERATED by REPL/tools/_unityemission.py).
+    ;;
+    ;;  A block's reward is  100 + AREA-RATIO * height(block).  `height` is a camel
+    ;;  fractal: fifteen 637-block wedges (A..O) composed seven-at-a-time into fifteen
+    ;;  camel grades (PU..W), one White camel spanning an Era of 7^7 * 637 blocks.
+    ;;
+    ;;  LOCATING A BLOCK IS A DESCENT, not a walk. At most nine levels, each a scan of
+    ;;  a fixed table of at most fifteen runs, and every step adds the PRECOMPUTED total
+    ;;  rise of an entire sub-camel rather than summing its blocks. Constant time, no
+    ;;  recursion, no iteration over data -- which is the only reason this curve fits in
+    ;;  Pact at all, and why one block costs ~216 gas.
+    ;;
+    ;;  TOTAL BY CONSTRUCTION: every branch RETURNS, none enforces. That is the invariant
+    ;;  the coinbase path needs -- with no kill switch, an abort in the mint stops block
+    ;;  production.
+    ;;<=========================================================================>
     (defun UCx_UnityRunStep:object (acc:object run:[integer])
         @doc "ONE [child count] run of one camel grade. Either the segment falls inside this run \
             \ -- in which case we descend into <child> and stop -- or it does not, and we step \
@@ -615,20 +836,53 @@
               (UC_UnityPremine block) ]
         )
     )
-
-
-    ;;{3.2}  schemas
-    (defschema UnityEmissionSchema
-        @doc "Everything a coinbase needs for one Unity block, and nothing it has to re-derive."
-        unity-block-height:integer      ;;stoa height - 1,000,000
-        block-emission:decimal          ;;EVERYTHING minted at this height
-        stake-emission:decimal          ;;the 90% part -- lands in the Vesta Vault, CHAIN 0 ONLY
-        chains:integer                  ;;chain count AT THE TIME OF COMPUTATION
-        chain-emission:decimal          ;;what ONE chain credits its producer
-        foundation-emission:decimal     ;;an Era's 500,000,000 premine, UNSPLIT, to the foundation
+    (defun UC_UnityIndex:integer (stoa-height:integer)
+        @doc "Unity block 1 IS Stoa block 1,000,001. The identity this preserves \
+            \ -- `unity-height = stoa-height - 1,000,000` -- is the whole reason there is no kill \
+            \ switch: it must be DERIVABLE, never recorded, so a Unity-mode explorer can compute \
+            \ it rather than trust a ledger."
+        (- stoa-height UNITY|GENESIS-STOA-HEIGHT)
+    )
+    ;;
+    ;;<=========================================================================>
+    ;;FUNCTIONS
+    ;;
+    (defun UC_CheckReserved:string (account:string)
+        @doc "Checks <account> for reserved name and returns type if found or empty string. \
+            \ Reserved names start with a single char and colon, e.g. 'c:foo', which would return 'c' as type."
+        (let
+            (
+                (pfx:string (take 2 account))
+            )
+            (if (= ":" (take -1 pfx))
+                (take 1 pfx)
+                ""
+            )
+        )
     )
 
-    ;;{5.3}  Read [URC] -- the per-block split
+    ;;{5.3}  Read [UR/URC/URCi]
+    (defun UR_ImpSealed:bool ()
+        @doc "Is the inter-module guard chain frozen? \
+            \ \
+            \ THE LATCH EXISTS BECAUSE THERE IS NO KILL SWITCH. `P|UEV_IMC` is an `enforce` on \
+            \ the coinbase path: if `coin`'s guard ever leaves this module's chain, the mint \
+            \ aborts, `coinbase` aborts, and block production stops. So once the wiring is \
+            \ confirmed, the chain is frozen and BOTH doors that could change it -- \
+            \ `P|A_AddIMP` and `P|A_SetIMP` -- refuse. (`P|A_RemoveIMP` is a no-op regardless.) \
+            \ \
+            \ DEFAULTS TO FALSE, which is what makes the four-step deploy possible: steps 1-3 \
+            \ run with the latch OPEN, so `coin`'s guard can be registered at all. \
+            \ \
+            \ A READ, NEVER A WRITE, ON THE COINBASE PATH. Sealing is an explicit admin act \
+            \ (A_SealImp), not a side effect of the first mint -- a latch that writes on first \
+            \ use would put a table write on the one path that must never fail."
+        (with-default-read UNITY|SealTable P|I
+            {"sealed" : false}
+            {"sealed" := s}
+            s
+        )
+    )
     (defun URC_Emissions:object{UnityEmissionSchema} (stoa-height:integer)
         @doc "The emission record for the Stoa block <stoa-height>. Takes the STOA height, not a \
             \ Unity index, because that is what a coinbase has in hand. \
@@ -691,284 +945,6 @@
             )
         )
     )
-
-    ;;{5.2}  Compute [UC] -- the index
-    (defun UC_UnityIndex:integer (stoa-height:integer)
-        @doc "Unity block 1 IS Stoa block 1,000,001. The identity this preserves \
-            \ -- `unity-height = stoa-height - 1,000,000` -- is the whole reason there is no kill \
-            \ switch: it must be DERIVABLE, never recorded, so a Unity-mode explorer can compute \
-            \ it rather than trust a ledger."
-        (- stoa-height UNITY|GENESIS-STOA-HEIGHT)
-    )
-
-;;<=========================================================================>
-;;  THE FUNGIBLE SURFACE -- carried from `coin` (00_StoaSandbox/coin.pact).
-;;  90 of coin's 207 definitions, closed under reference. The rest are absent
-;;  deliberately:
-;;    UrStoa VAULT   -- the MODEL for Unity's own vault, adapted, never inherited
-;;    UrStoa TOKEN   -- Unity has NO UR-companion token at all
-;;    GAS            -- Unity is not the gas token; STOA is
-;;    chain-level    -- coinbase/genesis/remediate/allocations belong to `coin`
-;;    STOA emission  -- wall-clock, chain-count immune; Unity's is BLOCK-indexed
-;;<=========================================================================>
-    (defschema coin-schema
-        @doc "<ORIGINAL> \
-            \ The STOA contract token schema"
-        balance:decimal
-        guard:guard
-    )
-    (defschema crosschain-schema
-        @doc "<ORIGINAL> \
-            \ Schema for yielded value in cross-chain transfers"
-        receiver:string
-        receiver-guard:guard
-        amount:decimal
-        source-chain:string
-    )
-    ;;{2}
-    (deftable coin-table:{coin-schema})             ;;<ORIGINAL>
-    (deftable LocalSupply:{stoa-ns.stoic-fungible-v1.LocalSupplySchema})
-    ;;{3}
-    (defconst COIN_CHARSET                          CHARSET_LATIN1
-        "<ORIGINAL> - The default coin contract character set"
-    )
-    (defconst MINIMUM_PRECISION                     12
-        "<ORIGINAL> - Minimum allowed precision for coin transactions"
-    )
-    (defconst MINIMUM_ACCOUNT_LENGTH                3
-        "<ORIGINAL> - Minimum account length admissible for coin accounts"
-    )
-    (defconst MAXIMUM_ACCOUNT_LENGTH                256
-        "<ORIGINAL> - Maximum account name length admissible for coin accounts"    
-    )
-    (defconst CSK                                   (CoinSupplyKey))
-    (defconst STOA_PREC                             MINIMUM_PRECISION)
-    ;;
-    (defconst MAX_BULK_BATCH                        5000
-        "Maximum recipients per bulk transfer call"
-    )
-    ;;
-    (defun precision:integer ()
-        @doc "<ORIGINAL> - Returns the Minimum Precision"
-        MINIMUM_PRECISION
-    )
-    (defun CoinSupplyKey ()
-        stoa-ns.stoic-fungible-v1.CSK
-    )
-    ;;
-    ;;<==========>
-    ;;CAPABILITIES
-    ;;{C1}
-    (defcap UPDATE-LOCAL-SUPPLY:bool ()
-        @doc "Required for Local Supply Update"
-        true
-    )
-    (defcap ROTATE (account:string)
-        @doc "<ORIGINAL> - Autonomously managed capability for guard rotation"
-        @event
-        true
-    )
-    (defcap TRANSFER_XCHAIN_RECD:bool
-        (sender:string receiver:string amount:decimal source-chain:string)
-        @event
-        true
-    )
-    (defcap DEBIT (sender:string)
-        @doc "<ORIGINAL> - Capability for managing debiting operations"
-        (enforce-guard (UR_Guard sender))
-        (enforce (!= sender "") "valid sender")
-    )
-    (defcap CREDIT (receiver:string)
-        @doc "<ORIGINAL> - Capability for managing crediting operations"
-        (enforce (!= receiver "") "valid receiver")
-    )
-    ;;{C3}
-    ;;{C4}
-    (defcap TRANSMIT:bool (sender:string receiver:string amount:decimal)
-        @doc "Similar to TRANSFER, but unmanaged"
-        @event
-        (compose-capability (X_TRANSFER sender receiver amount))
-    )
-    (defcap TRANSFER:bool (sender:string receiver:string amount:decimal)
-        @doc "<ORIGINAL> - TRANSFER Capability"
-        @managed amount TRANSFER-mgr
-        (compose-capability (X_TRANSFER sender receiver amount))
-    )
-    (defun TRANSFER-mgr:decimal (managed:decimal requested:decimal)
-        (let
-            (
-                (newbal:decimal (- managed requested))
-            )
-            (enforce 
-                (>= newbal 0.0)
-                (format "STOA TRANSFER exceeded for balance {}" [managed])
-            )
-            newbal
-        )
-    )
-    (defcap X_TRANSFER:bool (sender:string receiver:string amount:decimal)
-        (UEV_Account sender)
-        (UEV_Account receiver)
-        (UEV_SenderWithReceiver sender receiver)
-        (UEV_Amount amount "Transfer requires a positive amount")
-        (UEV_CoinPrecision amount)
-        (compose-capability (DEBIT sender))
-        (compose-capability (CREDIT receiver))
-    )
-    (defcap TRANSFER_XCHAIN:bool (sender:string receiver:string amount:decimal target-chain:string)
-        @doc "<ORIGINAL> - TRANSFER_XCHAIN Capability"
-        @managed amount TRANSFER_XCHAIN-mgr
-        (UEV_Account sender)
-        (UEV_Account receiver)
-        (UEV_Amount amount "Transfer-Across requires a positive amount")
-        (UEV_CoinPrecision amount)
-        (UEV_AcrossChainID target-chain)
-        (compose-capability (DEBIT sender))
-        (compose-capability (UPDATE-LOCAL-SUPPLY))
-    )
-    (defun TRANSFER_XCHAIN-mgr:decimal (managed:decimal requested:decimal)
-        (enforce 
-            (>= managed requested)
-            (format "STOA TRANSFER_XCHAIN exceeded for balance {}" [managed])
-        )
-        0.0
-    )
-    (defcap TRANSMIT_BULK:bool (sender:string total:decimal)
-        @doc "Unmanaged bulk transfer capability"
-        @event
-        (UEV_Account sender)
-        (UEV_Amount total "Bulk total must be positive")
-        (compose-capability (DEBIT sender))
-    )
-    (defcap TRANSFER_BULK:bool (sender:string total:decimal)
-        @doc "Managed capability authorizing aggregate bulk spend from <sender>"
-        @managed total TRANSFER_BULK-mgr
-        (UEV_Account sender)
-        (UEV_Amount total "Bulk total must be positive")
-        (compose-capability (DEBIT sender))
-    )
-    (defun TRANSFER_BULK-mgr:decimal (managed:decimal requested:decimal)
-        (enforce
-            (<= requested managed)
-            (format "bulk total {} exceeds authorized {}" [requested managed])
-        )
-        (- managed requested)
-    )
-    (defcap BULK|X>SPEND:bool ()
-        @doc "Write gate for bulk coin-table updates; composed only from BULK_TRANSFER_DETAIL"
-        true
-    )
-    (defcap BULK_TRANSFER_DETAIL:bool
-        (sender:string receivers:[string] amounts:[decimal])
-        @doc "Explorer detail + receiver/amount validations for bulk line items"
-        @event
-        (UEV_Account sender)
-        (UEV_BulkListShape receivers amounts)
-        (UEV_BulkUniqueReceivers receivers)
-        (UEV_BulkReceiversNotSender sender receivers)
-        (UEV_BulkValidateReceivers receivers)
-        (UEV_SufficientBalance sender (UEV_BulkFoldAmounts amounts))
-        (compose-capability (BULK|X>SPEND))
-    )
-    (defcap BULK_TRANSFER_DETAIL_ANEW:bool
-        (sender:string receivers:[string] receiver-guards:[guard] amounts:[decimal])
-        @doc "Bulk anew detail gate: guard list shape then compose line-item detail"
-        ;;RESTORED FROM THE LIVE CHAIN 2026-11-09. This `@event` is present in the DEPLOYED coin and
-        ;;was absent from this repo copy -- the single divergence between the two, found by fetching
-        ;;`(at "code" (describe-module "coin"))` and diffing. Deploying the repo version as-is would
-        ;;have SILENTLY REMOVED an event from a live capability, which is not a no-op: anything
-        ;;watching the event stream for bulk-transfer detail would simply stop seeing it, with no
-        ;;error anywhere.
-        ;;
-        ;;NOTHING IN THE GATE CAN SEE THIS. `_livemodules.py --diff` and the parity rule in
-        ;;CLAUDE.md cover `1_SOVEREIGN/`; `00_StoaSandbox/coin.pact` is treated as a sandbox fixture
-        ;;and has no parity check at all, so it drifted from the chain unnoticed. See
-        ;;FINDINGS-2026-11-08.md F9.
-        @event
-        (enforce
-            (= (length receivers) (length receiver-guards))
-            "Receivers and receiver-guards length mismatch"
-        )
-        (compose-capability (BULK_TRANSFER_DETAIL sender receivers amounts))
-    )
-    (defcap BULK_TRANSFER_DETAIL_HYBRID:bool
-        (sender:string receivers:[[string]] receiver-guards:[guard] amounts:[[decimal]])
-        @doc "Hybrid bulk detail: [[existing][anew]] receivers and amounts; guards for anew partition only"
-        @event
-        (let
-            (
-                (l1:integer (length receivers))
-                (l2:integer (length amounts))
-            )
-            (enforce (= l1 2) "Hybrid bulk receivers must be [[existing][anew]]")
-            (enforce (= l2 2) "Hybrid bulk amounts must be [[existing][anew]]")
-            (let
-                (
-                    (existing-rcv:[string] (at 0 receivers))
-                    (anew-rcv:[string] (at 1 receivers))
-                    (existing-amt:[decimal] (at 0 amounts))
-                    (anew-amt:[decimal] (at 1 amounts))
-                    (l3:integer (length existing-rcv))
-                    (l4:integer (length existing-amt))
-                    (l5:integer (length anew-rcv))
-                    (l6:integer (length anew-amt))
-                    (l7:integer (length receiver-guards))
-                    ;;
-                    (all-rcv:[string] (+ existing-rcv anew-rcv))
-                    (all-amt:[decimal] (+ existing-amt anew-amt))
-                    (total-rcv:integer (+ l3 l5))
-                    ;;
-                    (are-equal-l3l4:bool (= l3 l4))
-                    (are-equal-l5l6:bool (= l5 l6))
-                    (iz-l3:bool (>= l3 1))
-                    (iz-l5:bool (>= l5 1))
-                    (iz-l5l7:bool (= l5 l7))
-                    (iz-batch:bool (<= total-rcv MAX_BULK_BATCH))
-                    (iz-hybrid:bool
-                        (fold (and) true
-                            [
-                                are-equal-l3l4
-                                are-equal-l5l6
-                                iz-l5l7
-                                iz-l3
-                                iz-l5
-                                iz-batch
-                            ]
-                        )
-                    )
-                )
-                (enforce iz-hybrid "Hybrid bulk receivers and amounts shape violation")
-                (UEV_Account sender)
-                ;;
-                (UEV_BulkListShape all-rcv all-amt)
-                (UEV_BulkUniqueReceivers all-rcv)
-                (UEV_BulkReceiversNotSender sender all-rcv)
-                (UEV_BulkValidateReceivers all-rcv)
-                (UEV_SufficientBalance sender (UEV_BulkFoldAmounts all-amt))
-                (compose-capability (BULK|X>SPEND))
-            )
-        )
-    )
-    ;;
-    ;;<=======>
-    ;;FUNCTIONS
-    (defun UC_CheckReserved:string (account:string)
-        (check-reserved account)
-    )
-    ;;
-    (defun check-reserved:string (account:string)
-        @doc "<ORIGINAL> - Checks <account> for reserved name and returns type if found or empty string. \
-            \ Reserved names start with a single char and colon, e.g. 'c:foo', which would return 'c' as type."
-        (let
-            (
-                (pfx:string (take 2 account))
-            )
-            (if (= ":" (take -1 pfx))
-                (take 1 pfx)
-                ""
-            )
-        )
-    )
     ;;
     (defun UR_Precision:integer ()
         @doc "Returns the precision of the Stoa Coin"
@@ -991,26 +967,19 @@
             supply
         )
     )
-    ;;
-    (defun get-balance:decimal (account:string)
-        @doc "<ORIGINAL> - Gets the balance of a Stoa Account"
-        (with-read coin-table account
-            { "balance" := balance }
-            balance
+    (defun UR_BulkTotal:decimal (amounts:[decimal])
+        @doc "Sum bulk line amounts; no validation — use only after BULK_TRANSFER_DETAIL"
+        (fold (+) 0.0 amounts)
+    )
+    (defun UR_BulkHybridTotal:decimal (amounts:[[decimal]])
+        @doc "Sum hybrid bulk partitions; no validation — use only after BULK_TRANSFER_DETAIL_HYBRID"
+        (+
+            (UR_BulkTotal (at 0 amounts))
+            (UR_BulkTotal (at 1 amounts))
         )
     )
-    (defun details:object{stoa-ns.fungible-v1.account-details} (account:string)
-        @doc "<ORIGINAL> - Gets full details of a Stoa Account"
-        (with-read coin-table account
-            {"balance"  := bal
-            ,"guard"    := g}
-            (UDC_AccountDetails account bal g)
-        )
-    )
-    ;;{F1}  [URC]
-    (defun UEV_Account (account:string)
-        (validate-account account)
-    )
+
+    ;;{5.4}  Validate [UEV/CAP]
     (defun UEV_SenderWithReceiver (sender:string receiver:string)
         @doc "Enforces <sender> is different from <receiver>"
         (enforce (!= sender receiver) "Sender and Receiver must be different for execution!")
@@ -1037,7 +1006,7 @@
             )
             (enforce 
                 (<= amount account-balance)
-                (format "The amount of {} is to great to debit from Account {}" [amount account])
+                (format "The amount of {} is to great to XI_Debit from Account {}" [amount account])
             )
         )
     )
@@ -1045,9 +1014,6 @@
         (enforce (!= "" across-chain-id) "Empty target-chain!")
         (enforce (!= (at "chain-id" (chain-data)) across-chain-id) "Cannot run cross-chain transfers to the same chain")
         (enforce (contains across-chain-id coin.VALID_CHAIN_IDS) "Target Chain is not a valid chainweb chain id")
-    )
-    (defun UEV_Reserved:bool (account:string guard:guard)
-        (enforce-reserved account guard)
     )
     (defun UEV_Rotate:bool (account:string new-guard:guard)
         @doc "Validation for Rotation"
@@ -1113,23 +1079,12 @@
     )
     (defun UEV_BulkValidateReceivers (receivers:[string])
         @doc "Per-item account-name validation only"
-        (map (validate-account) receivers)
+        (map (UEV_Account) receivers)
         true
     )
-    (defun UR_BulkTotal:decimal (amounts:[decimal])
-        @doc "Sum bulk line amounts; no validation — use only after BULK_TRANSFER_DETAIL"
-        (fold (+) 0.0 amounts)
-    )
-    (defun UR_BulkHybridTotal:decimal (amounts:[[decimal]])
-        @doc "Sum hybrid bulk partitions; no validation — use only after BULK_TRANSFER_DETAIL_HYBRID"
-        (+
-            (UR_BulkTotal (at 0 amounts))
-            (UR_BulkTotal (at 1 amounts))
-        )
-    )
     ;;
-    (defun validate-account (account:string)
-        @doc "<ORIGINAL> \
+    (defun UEV_Account (account:string)
+        @doc "\
             \ Enforce that an account name conforms to the coin contract \
             \ minimum and maximum length requirements, as well as the    \
             \ latin-1 character set."
@@ -1153,21 +1108,8 @@
             )
         )
     )
-    (defun enforce-unit:bool (amount:decimal)
-        @doc "<ORIGINAL> - Enforce minimum precision allowed for coin transactions"
-        (enforce
-            (= 
-                (floor amount STOA_PREC)
-                amount
-            )
-            (format 
-                "Amount {} violates Stoa Precision of {}" 
-                [amount STOA_PREC]
-            )
-        )
-    )
-    (defun enforce-reserved:bool (account:string guard:guard)
-        @doc "<ORIGINAL> - Enforce reserved account name protocols"
+    (defun UEV_Reserved:bool (account:string guard:guard)
+        @doc "Enforce reserved account name protocols"
         (if (validate-principal guard account)
             true
             (let
@@ -1184,225 +1126,23 @@
             )
         )
     )
-    ;;{F3}  [UDC]
-    (defun UDC_AccountDetails:object{stoa-ns.fungible-v1.account-details}
-        (a:string b:decimal c:guard)
-        {"account"          : a
-        ,"balance"          : b
-        ,"guard"            : c}
-    )
-    (defun UDC_AccountData:object{coin-schema} 
-        (a:decimal b:guard)
-        {"balance"          : a
-        ,"guard"            : b}
-    )
-    (defun UDC_AcrossData:object{crosschain-schema}
-        (a:string b:guard c:decimal d:string)
-        {"receiver"         : a
-        ,"receiver-guard"   : b
-        ,"amount"           : c
-        ,"source-chain"     : d}
-    )
-    ;;{F4}  [CAP]
     (defun CAP_Account (account:string)
         (enforce-guard (UR_Guard account))
     )
     ;;
-    ;;{F5}  [A]
-    (defun C_CreateAccount:string (account:string guard:guard)
-        (create-account account guard)
-    )
-    (defun C_RotateAccount:string (account:string new-guard:guard)
-        (rotate account new-guard)
-    )
-    (defun C_Transfer:string (sender:string receiver:string amount:decimal)
-        (transfer sender receiver amount)
-    )
-    (defun C_TransferAnew:string (sender:string receiver:string receiver-guard:guard amount:decimal)
-        (transfer-create sender receiver receiver-guard amount)
-    )
-    (defun C_TransferAcross:string 
-        (sender:string receiver:string receiver-guard:guard target-chain:string amount:decimal)
-        (transfer-crosschain sender receiver receiver-guard target-chain amount)
-    )
-    (defun C_Transmit:string (sender:string receiver:string amount:decimal)
-        (with-capability (TRANSMIT sender receiver amount)
-            (debit sender amount)
-            (credit receiver (UR_Guard receiver) amount)
-        )
-    )
-    (defun C_TransmitAnew:string (sender:string receiver:string receiver-guard:guard amount:decimal)
-        (with-capability (TRANSMIT sender receiver amount)
-            (debit sender amount)
-            (credit receiver receiver-guard amount)
-        )
-    )
-    (defun C_BulkTransfer:string (sender:string receivers:[string] amounts:[decimal])
-        @doc "Bulk transfer to existing accounts on this chain"
-        (with-capability (BULK_TRANSFER_DETAIL sender receivers amounts)
-            (let
-                (
-                    (total:decimal (UR_BulkTotal amounts))
-                    (count:integer (length receivers))
-                )
-                (with-capability (TRANSFER_BULK sender total)
-                    (X_BulkSpend sender total receivers amounts [] false)
-                )
-                (format "BulkTransfer: {} recipients, total {}" [count total])
-            )
-        )
-    )
-    (defun C_BulkTransferAnew:string
-        (sender:string receivers:[string] receiver-guards:[guard] amounts:[decimal])
-        @doc "Bulk transfer with account creation when recipients are absent"
-        (with-capability (BULK_TRANSFER_DETAIL_ANEW sender receivers receiver-guards amounts)
-            (let
-                (
-                    (total:decimal (UR_BulkTotal amounts))
-                    (count:integer (length receivers))
-                )
-                (with-capability (TRANSFER_BULK sender total)
-                    (X_BulkSpend sender total receivers amounts receiver-guards true)
-                )
-                (format "BulkTransferAnew: {} recipients, total {}" [count total])
-            )
-        )
-    )
-    (defun C_BulkTransmit:string (sender:string receivers:[string] amounts:[decimal])
-        @doc "Unmanaged bulk transfer to existing accounts"
-        (with-capability (BULK_TRANSFER_DETAIL sender receivers amounts)
-            (let
-                (
-                    (total:decimal (UR_BulkTotal amounts))
-                    (count:integer (length receivers))
-                )
-                (with-capability (TRANSMIT_BULK sender total)
-                    (X_BulkSpend sender total receivers amounts [] false)
-                )
-                (format "BulkTransmit: {} recipients, total {}" [count total])
-            )
-        )
-    )
-    (defun C_BulkTransmitAnew:string
-        (sender:string receivers:[string] receiver-guards:[guard] amounts:[decimal])
-        @doc "Unmanaged bulk transfer with account creation when recipients are absent"
-        (with-capability (BULK_TRANSFER_DETAIL_ANEW sender receivers receiver-guards amounts)
-            (let
-                (
-                    (total:decimal (UR_BulkTotal amounts))
-                    (count:integer (length receivers))
-                )
-                (with-capability (TRANSMIT_BULK sender total)
-                    (X_BulkSpend sender total receivers amounts receiver-guards true)
-                )
-                (format "BulkTransmitAnew: {} recipients, total {}" [count total])
-            )
-        )
-    )
-    (defun C_HybridBulkTransmit:string
-        (sender:string receivers:[[string]] receiver-guards:[guard] amounts:[[decimal]])
-        @doc "Unmanaged bulk transmit: [[existing]][[anew]] receivers, guards for anew partition only"
-        (with-capability (BULK_TRANSFER_DETAIL_HYBRID sender receivers receiver-guards amounts)
-            (let
-                (
-                    (existing-rcv:[string] (at 0 receivers))
-                    (anew-rcv:[string] (at 1 receivers))
-                    (total:decimal (UR_BulkHybridTotal amounts))
-                    (count:integer (+ (length existing-rcv) (length anew-rcv)))
-                )
-                (with-capability (TRANSMIT_BULK sender total)
-                    (X_BulkSpendHybrid sender total receivers amounts receiver-guards)
-                )
-                (format "HybridBulkTransmit: {} recipients, total {}" [count total])
-            )
-        )
-    )
-    ;;
-    (defun create-account:string (account:string guard:guard)
-        @doc "<ORIGINAL> - <C_CreateAccount>: Creates a new Stoa Account"
-        (UEV_Account account)
-        (UEV_Reserved account guard)
-        (insert coin-table account
-            (UDC_AccountData 0.0 guard)
-        )
-    )
-    (defun rotate:string (account:string new-guard:guard)
-        @doc "<ORIGINAL> - <C_RotateAccount>: Rotates the guard of an existing Stoa Account"
-        (with-capability (ROTATE account)
-            (UEV_Rotate account new-guard)
-            (update coin-table account
-                { "guard" : new-guard }
-            )
-        )
-    )
-    (defun transfer:string (sender:string receiver:string amount:decimal)
-        @doc "<ORIGINAL> - <C_Transfer>: Transfers <amount> from <sender> to <receiver>"
-        (with-capability (TRANSFER sender receiver amount)
-            (debit sender amount)
-            (credit receiver (UR_Guard receiver) amount)
-        )
-    )
-    (defun transfer-create:string (sender:string receiver:string receiver-guard:guard amount:decimal)
-        @doc "<ORIGINAL> - <C_TransferAnew>: Transfers <amount> from <sender> to <receiver> \
-            \ when <receiver> doesnt exist; It is being created with the <receiver-guard>"
-        (with-capability (TRANSFER sender receiver amount)
-            (debit sender amount)
-            (credit receiver receiver-guard amount)
-        )
-    )
-    (defpact transfer-crosschain:string 
-        (sender:string receiver:string receiver-guard:guard target-chain:string amount:decimal)
-        (step
-            (with-capability (TRANSFER_XCHAIN sender receiver amount target-chain)
-                (emit-event (TRANSFER sender "" amount))
-                (debit sender amount)
-                (X_UpdateLocalSupply amount false)
-                (yield
-                    (UDC_AcrossData receiver receiver-guard amount (at "chain-id" (chain-data)))
-                    target-chain
-                )
-            )
-        )
-        (step
-            (resume
-                {"receiver"         := receiver
-                ,"receiver-guard"   := receiver-guard
-                ,"amount"           := amount
-                ,"source-chain"     := source-chain}
-                (emit-event (TRANSFER "" receiver amount))
-                (emit-event (TRANSFER_XCHAIN_RECD "" receiver amount source-chain))
-                (with-capability (CREDIT receiver)
-                    (credit receiver receiver-guard amount)
-                )
-                (with-capability (UPDATE-LOCAL-SUPPLY)
-                    (X_UpdateLocalSupply amount true)
-                )
-            )
-        )
-    )
-    ;;{F7}  [X]
-    ;;
-    (defun X_UpdateLocalSupply (amount:decimal direction:bool)
-        (require-capability (UPDATE-LOCAL-SUPPLY))
-        (UEV_CoinPrecision amount)
+    (defun UEV_ChainZero ()
         (let
             (
-                (current-supply:decimal (UR_LocalCoinSupply))
-                (updated-supply:decimal
-                    (if direction
-                        (+ current-supply amount)
-                        (- current-supply amount)
-                    )
-                )
+                (chain-id:string (at "chain-id" (chain-data)))
             )
-            (write LocalSupply CSK
-                {"local-circulating" : updated-supply}
-            )
+            (enforce (= chain-id "0") "UR-STOA Operations are restricted to ChainId 0")
         )
     )
+
+    ;;{5.6}  Aux/X [XI/XE/XB]
     ;;
-    (defun debit:string (account:string amount:decimal)
-        @doc "<ORIGINAL> - Debits <amount> from <account> balance"
+    (defun XI_Debit:string (account:string amount:decimal)
+        @doc "Debits <amount> from <account> balance"
         (UEV_Account account)
         (UEV_Amount amount "Debit Amount must be positive")
         (UEV_CoinPrecision amount)
@@ -1415,13 +1155,13 @@
             )
         )
     )
-    (defun credit:string (account:string guard:guard amount:decimal)
-        @doc "<ORIGINAL> - Credits <amount> to <account> balance"
+    (defun XI_Credit:string (account:string guard:guard amount:decimal)
+        @doc "Credits <amount> to <account> balance"
         (UEV_Account account)
         (UEV_Amount amount "Credit Amount must be positive")
         (UEV_CoinPrecision amount)
         (enforce-one
-            "Valid credit guard was not found"
+            "Valid XI_Credit guard was not found"
             [
                 (require-capability (CREDIT account))
                 (require-capability (BULK|X>SPEND))
@@ -1448,20 +1188,21 @@
             )
         )
     )
-    (defun X_BulkCreditExisting (receivers:[string] amounts:[decimal])
-        @doc "Bulk credit each existing receiver (BULK|X>SPEND gated)"
+    (defun XI_BulkCreditExisting (receivers:[string] amounts:[decimal])
+        @doc "Credits each EXISTING receiver in a bulk leg. Gated by BULK|X>SPEND."
         (require-capability (BULK|X>SPEND))
         (zip
             (lambda (receiver:string amount:decimal)
-                (credit receiver (UR_Guard receiver) amount)
+                (XI_Credit receiver (UR_Guard receiver) amount)
             )
             receivers
             amounts
         )
     )
-    (defun X_BulkCreditAnew
+    (defun XI_BulkCreditAnew
         (receivers:[string] receiver-guards:[guard] amounts:[decimal])
-        @doc "Bulk credit each receiver with supplied guard (BULK|X>SPEND gated)"
+        @doc "Credits each receiver in a bulk leg, creating the account from the supplied guard. \
+            \ Gated by BULK|X>SPEND."
         (require-capability (BULK|X>SPEND))
         (fold
             (lambda (_:bool idx:integer)
@@ -1471,7 +1212,7 @@
                         (receiver-guard:guard (at idx receiver-guards))
                         (amount:decimal (at idx amounts))
                     )
-                    (credit receiver receiver-guard amount)
+                    (XI_Credit receiver receiver-guard amount)
                 )
                 true
             )
@@ -1479,7 +1220,7 @@
             (enumerate 0 (- (length receivers) 1))
         )
     )
-    (defun X_BulkSpendHybrid
+    (defun XI_BulkSpendHybrid
         (
             sender:string
             total:decimal
@@ -1487,12 +1228,13 @@
             amounts:[[decimal]]
             receiver-guards:[guard]
         )
-        @doc "Bulk debit + partitioned hybrid line credits"
-        (debit sender total)
-        (X_BulkCreditExisting (at 0 receivers) (at 0 amounts))
-        (X_BulkCreditAnew (at 1 receivers) receiver-guards (at 1 amounts))
+        @doc "Debits the sender once, then credits a HYBRID bulk line -- existing receivers and \
+            \ brand-new ones in one pass, guards supplied for the new partition only."
+        (XI_Debit sender total)
+        (XI_BulkCreditExisting (at 0 receivers) (at 0 amounts))
+        (XI_BulkCreditAnew (at 1 receivers) receiver-guards (at 1 amounts))
     )
-    (defun X_BulkSpend
+    (defun XI_BulkSpend
         ( 
             sender:string
             total:decimal
@@ -1501,20 +1243,356 @@
             receiver-guards:[guard]
             iz-anew:bool
         )
-        @doc "Bulk debit + line credits; writes gated by debit and X_BulkCredit* callees"
-        (debit sender total)
+        @doc "Debits the sender once, then credits every receiver on the line. The writes are \
+            \ gated by XI_Debit and the XI_BulkCredit* callees rather than here."
+        (XI_Debit sender total)
         (if iz-anew
-            (X_BulkCreditAnew receivers receiver-guards amounts)
-            (X_BulkCreditExisting receivers amounts)
+            (XI_BulkCreditAnew receivers receiver-guards amounts)
+            (XI_BulkCreditExisting receivers amounts)
+        )
+    )
+
+    ;;{5.7}  User [A/C]
+    (defun A_SealImp ()
+        @doc "Freeze the inter-module guard chain, FOR EVER. \
+            \ \
+            \ Run it as the last act of wiring, after `coin`'s guard is registered and a block \
+            \ has demonstrably minted. There is no unseal: that is the point. Idempotent, so a \
+            \ second call is harmless rather than an error."
+        (with-capability (GOV|STOA_MASTERS)
+            (write UNITY|SealTable P|I {"sealed" : true})
+            "UNITY inter-module guard chain SEALED -- permanently"
         )
     )
     ;;
-    (defun UEV_ChainZero ()
-        (let
-            (
-                (chain-id:string (at "chain-id" (chain-data)))
-            )
-            (enforce (= chain-id "0") "UR-STOA Operations are restricted to ChainId 0")
+    (defun C_CreateAccount:string (account:string guard:guard)
+        @doc "Open a Unity account under `guard`, with a zero balance. \
+            \ \
+            \ The Ouronet-named face of the interface-mandated `create-account`. Both exist \
+            \ because the lower-case name is a CONTRACT with `stoa-ns.fungible-v1` and cannot \
+            \ be renamed, while every Ouronet caller reaches a module through its `C_` surface. \
+            \ Use this one; `create-account` is there for wallets and generic fungible tooling."
+        (create-account account guard)
+    )
+    (defun C_RotateAccount:string (account:string new-guard:guard)
+        @doc "Replace an account's guard with `new-guard` -- the key-rotation path. \
+            \ \
+            \ Requires the CURRENT guard, so a rotation is authorised by the key being \
+            \ retired. An account whose guard is lost cannot be rotated and its Unity is \
+            \ unreachable; there is no administrative recovery, by design."
+        (rotate account new-guard)
+    )
+    (defun C_Transfer:string (sender:string receiver:string amount:decimal)
+        @doc "Move `amount` Unity between two accounts that BOTH ALREADY EXIST. \
+            \ \
+            \ Signature-scoped: `TRANSFER` is `@managed`, so the sender signs for a specific \
+            \ sender/receiver/amount and the managed balance decrements as it is spent. This \
+            \ is the transfer a wallet sends. Compare `C_Transmit`, which is the same movement \
+            \ with the UNMANAGED capability, for callers authorised by the call stack instead. \
+            \ Fails if the receiver has no account -- use `C_TransferAnew` to create one."
+        (transfer sender receiver amount)
+    )
+    (defun C_TransferAnew:string (sender:string receiver:string receiver-guard:guard amount:decimal)
+        @doc "Move `amount` Unity, CREATING the receiver under `receiver-guard` if absent. \
+            \ \
+            \ Signature-scoped, exactly as `C_Transfer`. `Anew` throughout this module means \
+            \ 'and open the destination if it is not there yet'. If the receiver DOES exist, \
+            \ its stored guard wins and `receiver-guard` is required to match it -- so this \
+            \ cannot be used to re-guard somebody else's account."
+        (transfer-create sender receiver receiver-guard amount)
+    )
+    (defun C_TransferAcross:string 
+        (sender:string receiver:string receiver-guard:guard target-chain:string amount:decimal)
+        @doc "Move `amount` Unity to `receiver` on ANOTHER Chainweb chain. \
+            \ \
+            \ A two-step defpact: step 1 burns on this chain and yields; step 2 is submitted on \
+            \ `target-chain` with an SPV proof of step 1 and mints there. The two chains' local \
+            \ supplies move in opposite directions, so the global supply is unchanged. The \
+            \ receiving account is created from `receiver-guard` if it does not exist, because \
+            \ step 2 runs on a chain that may never have seen the account."
+        (transfer-crosschain sender receiver receiver-guard target-chain amount)
+    )
+    (defun C_Transmit:string (sender:string receiver:string amount:decimal)
+        @doc "Move `amount` Unity between existing accounts WITHOUT a managed signature. \
+            \ \
+            \ Identical movement to `C_Transfer`; the difference is the capability. `TRANSMIT` \
+            \ is unmanaged and `@event`, so authority comes from whatever already holds the \
+            \ sender's `DEBIT` in scope -- a vault paying out, a Talos flow acting for a user \
+            \ who signed once for the whole sequence. A wallet should NOT call this; it is the \
+            \ in-protocol movement path and it has no per-transfer spending limit."
+        (with-capability (TRANSMIT sender receiver amount)
+            (XI_Debit sender amount)
+            (XI_Credit receiver (UR_Guard receiver) amount)
         )
     )
+    (defun C_TransmitAnew:string (sender:string receiver:string receiver-guard:guard amount:decimal)
+        @doc "Unmanaged move that CREATES the receiver under `receiver-guard` if absent. \
+            \ \
+            \ `C_Transmit` plus the `Anew` destination-opening of `C_TransferAnew`. This is the \
+            \ shape a distribution uses: it must not fail merely because one recipient has \
+            \ never held Unity before."
+        (with-capability (TRANSMIT sender receiver amount)
+            (XI_Debit sender amount)
+            (XI_Credit receiver receiver-guard amount)
+        )
+    )
+    (defun C_BulkTransfer:string (sender:string receivers:[string] amounts:[decimal])
+        @doc "Pay a LIST of existing accounts from one sender, in one transaction. \
+            \ \
+            \ `receivers` and `amounts` are parallel lists. Signature-scoped: the sender signs \
+            \ `TRANSFER_BULK` for the AGGREGATE, so one signature authorises the whole payout \
+            \ and the managed total caps it. One debit of the sum and N credits -- which is why \
+            \ it is far cheaper than N separate `C_Transfer` calls. Fails whole if ANY receiver \
+            \ is missing; use `C_BulkTransferAnew` when some may be new."
+        (with-capability (BULK_TRANSFER_DETAIL sender receivers amounts)
+            (let
+                (
+                    (total:decimal (UR_BulkTotal amounts))
+                    (count:integer (length receivers))
+                )
+                (with-capability (TRANSFER_BULK sender total)
+                    (XI_BulkSpend sender total receivers amounts [] false)
+                )
+                (format "BulkTransfer: {} recipients, total {}" [count total])
+            )
+        )
+    )
+    (defun C_BulkTransferAnew:string
+        (sender:string receivers:[string] receiver-guards:[guard] amounts:[decimal])
+        @doc "Pay a list of accounts from one sender, OPENING any that do not exist. \
+            \ \
+            \ `C_BulkTransfer` with a parallel `receiver-guards` list used only for recipients \
+            \ that must be created; an existing recipient keeps its stored guard. Still one \
+            \ aggregate `TRANSFER_BULK` signature. This is the airdrop / reward-distribution \
+            \ entrypoint, where the sender cannot know in advance who already holds Unity."
+        (with-capability (BULK_TRANSFER_DETAIL_ANEW sender receivers receiver-guards amounts)
+            (let
+                (
+                    (total:decimal (UR_BulkTotal amounts))
+                    (count:integer (length receivers))
+                )
+                (with-capability (TRANSFER_BULK sender total)
+                    (XI_BulkSpend sender total receivers amounts receiver-guards true)
+                )
+                (format "BulkTransferAnew: {} recipients, total {}" [count total])
+            )
+        )
+    )
+    (defun C_BulkTransmit:string (sender:string receivers:[string] amounts:[decimal])
+        @doc "`C_BulkTransfer` under the UNMANAGED capability -- the in-protocol payout. \
+            \ \
+            \ Same parallel-list payout, but gated by `TRANSMIT_BULK` rather than the managed \
+            \ `TRANSFER_BULK`, so authority comes from the call stack rather than a signature \
+            \ carrying a spend limit. This is what a vault or a reward eviction calls when it \
+            \ pays many accounts at once."
+        (with-capability (BULK_TRANSFER_DETAIL sender receivers amounts)
+            (let
+                (
+                    (total:decimal (UR_BulkTotal amounts))
+                    (count:integer (length receivers))
+                )
+                (with-capability (TRANSMIT_BULK sender total)
+                    (XI_BulkSpend sender total receivers amounts [] false)
+                )
+                (format "BulkTransmit: {} recipients, total {}" [count total])
+            )
+        )
+    )
+    (defun C_BulkTransmitAnew:string
+        (sender:string receivers:[string] receiver-guards:[guard] amounts:[decimal])
+        @doc "`C_BulkTransferAnew` under the UNMANAGED capability. \
+            \ \
+            \ The in-protocol mass payout that must not fail on a first-time recipient: it \
+            \ opens absent accounts from `receiver-guards` and is authorised by the sender's \
+            \ `DEBIT` already being in scope. The eviction path for staking rewards."
+        (with-capability (BULK_TRANSFER_DETAIL_ANEW sender receivers receiver-guards amounts)
+            (let
+                (
+                    (total:decimal (UR_BulkTotal amounts))
+                    (count:integer (length receivers))
+                )
+                (with-capability (TRANSMIT_BULK sender total)
+                    (XI_BulkSpend sender total receivers amounts receiver-guards true)
+                )
+                (format "BulkTransmitAnew: {} recipients, total {}" [count total])
+            )
+        )
+    )
+    (defun C_HybridBulkTransmit:string
+        (sender:string receivers:[[string]] receiver-guards:[guard] amounts:[[decimal]])
+        @doc "One payout to BOTH kinds of recipient at once, partitioned by the caller. \
+            \ \
+            \ WHY IT EXISTS. `C_BulkTransmit` refuses an absent recipient and \
+            \ `C_BulkTransmitAnew` demands a guard for every recipient including the ones that \
+            \ already exist -- which a distributor does not have and must not need. So the \
+            \ caller splits the payout itself: `receivers` is `[[existing] [new]]`, `amounts` \
+            \ matches that shape, and `receiver-guards` covers the SECOND partition only. \
+            \ \
+            \ The partitioning is the caller's claim, not a fact this module trusts: an \
+            \ `existing` entry that does not exist still fails, and a `new` entry that does \
+            \ exist keeps its stored guard. Sorting them correctly buys cheapness, not \
+            \ authority. One debit of the combined total, one `TRANSMIT_BULK`."
+        (with-capability (BULK_TRANSFER_DETAIL_HYBRID sender receivers receiver-guards amounts)
+            (let
+                (
+                    (existing-rcv:[string] (at 0 receivers))
+                    (anew-rcv:[string] (at 1 receivers))
+                    (total:decimal (UR_BulkHybridTotal amounts))
+                    (count:integer (+ (length existing-rcv) (length anew-rcv)))
+                )
+                (with-capability (TRANSMIT_BULK sender total)
+                    (XI_BulkSpendHybrid sender total receivers amounts receiver-guards)
+                )
+                (format "HybridBulkTransmit: {} recipients, total {}" [count total])
+            )
+        )
+    )
+
+    ;;{5.8}  the interface-mandated fungible surface
+    ;;
+    (defun precision:integer ()
+        @doc "Returns the Minimum Precision"
+        MINIMUM_PRECISION
+    )
+    (defun CoinSupplyKey ()
+        stoa-ns.stoic-fungible-v1.CSK
+    )
+    (defun TRANSFER-mgr:decimal (managed:decimal requested:decimal)
+        (let
+            (
+                (newbal:decimal (- managed requested))
+            )
+            (enforce 
+                (>= newbal 0.0)
+                (format "STOA TRANSFER exceeded for balance {}" [managed])
+            )
+            newbal
+        )
+    )
+    (defun TRANSFER_XCHAIN-mgr:decimal (managed:decimal requested:decimal)
+        (enforce 
+            (>= managed requested)
+            (format "STOA TRANSFER_XCHAIN exceeded for balance {}" [managed])
+        )
+        0.0
+    )
+    (defun TRANSFER_BULK-mgr:decimal (managed:decimal requested:decimal)
+        (enforce
+            (<= requested managed)
+            (format "bulk total {} exceeds authorized {}" [requested managed])
+        )
+        (- managed requested)
+    )
+    ;;
+    (defun get-balance:decimal (account:string)
+        @doc "Gets the balance of a Stoa Account"
+        (with-read coin-table account
+            { "balance" := balance }
+            balance
+        )
+    )
+    (defun details:object{stoa-ns.fungible-v1.account-details} (account:string)
+        @doc "Gets full details of a Stoa Account"
+        (with-read coin-table account
+            {"balance"  := bal
+            ,"guard"    := g}
+            (UDC_AccountDetails account bal g)
+        )
+    )
+    (defun enforce-unit:bool (amount:decimal)
+        @doc "Enforce minimum precision allowed for coin transactions"
+        (enforce
+            (= 
+                (floor amount STOA_PREC)
+                amount
+            )
+            (format 
+                "Amount {} violates Stoa Precision of {}" 
+                [amount STOA_PREC]
+            )
+        )
+    )
+    ;;
+    (defun create-account:string (account:string guard:guard)
+        @doc "<C_CreateAccount>: Creates a new Stoa Account"
+        (UEV_Account account)
+        (UEV_Reserved account guard)
+        (insert coin-table account
+            (UDC_AccountData 0.0 guard)
+        )
+    )
+    (defun rotate:string (account:string new-guard:guard)
+        @doc "<C_RotateAccount>: Rotates the guard of an existing Stoa Account"
+        (with-capability (ROTATE account)
+            (UEV_Rotate account new-guard)
+            (update coin-table account
+                { "guard" : new-guard }
+            )
+        )
+    )
+    (defun transfer:string (sender:string receiver:string amount:decimal)
+        @doc "<C_Transfer>: Transfers <amount> from <sender> to <receiver>"
+        (with-capability (TRANSFER sender receiver amount)
+            (XI_Debit sender amount)
+            (XI_Credit receiver (UR_Guard receiver) amount)
+        )
+    )
+    (defun transfer-create:string (sender:string receiver:string receiver-guard:guard amount:decimal)
+        @doc "<C_TransferAnew>: Transfers <amount> from <sender> to <receiver> \
+            \ when <receiver> doesnt exist; It is being created with the <receiver-guard>"
+        (with-capability (TRANSFER sender receiver amount)
+            (XI_Debit sender amount)
+            (XI_Credit receiver receiver-guard amount)
+        )
+    )
+    (defpact transfer-crosschain:string 
+        (sender:string receiver:string receiver-guard:guard target-chain:string amount:decimal)
+        (step
+            (with-capability (TRANSFER_XCHAIN sender receiver amount target-chain)
+                (emit-event (TRANSFER sender "" amount))
+                (XI_Debit sender amount)
+                (X_UpdateLocalSupply amount false)
+                (yield
+                    (UDC_AcrossData receiver receiver-guard amount (at "chain-id" (chain-data)))
+                    target-chain
+                )
+            )
+        )
+        (step
+            (resume
+                {"receiver"         := receiver
+                ,"receiver-guard"   := receiver-guard
+                ,"amount"           := amount
+                ,"source-chain"     := source-chain}
+                (emit-event (TRANSFER "" receiver amount))
+                (emit-event (TRANSFER_XCHAIN_RECD "" receiver amount source-chain))
+                (with-capability (CREDIT receiver)
+                    (XI_Credit receiver receiver-guard amount)
+                )
+                (with-capability (UPDATE-LOCAL-SUPPLY)
+                    (X_UpdateLocalSupply amount true)
+                )
+            )
+        )
+    )
+    ;;
+    (defun X_UpdateLocalSupply (amount:decimal direction:bool)
+        (require-capability (UPDATE-LOCAL-SUPPLY))
+        (UEV_CoinPrecision amount)
+        (let
+            (
+                (current-supply:decimal (UR_LocalCoinSupply))
+                (updated-supply:decimal
+                    (if direction
+                        (+ current-supply amount)
+                        (- current-supply amount)
+                    )
+                )
+            )
+            (write LocalSupply CSK
+                {"local-circulating" : updated-supply}
+            )
+        )
+    )
+
 )
