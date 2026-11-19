@@ -56,23 +56,26 @@ explanation*, because stating precisely what an assertion proved exposed that it
 
 | | |
 |---|---:|
-| **distinct assertions written** | **7,162** |
-| **assertions executed per full gate run** | **32,347** |
-| &nbsp;&nbsp;positive (`expect`) | 26,262 |
-| &nbsp;&nbsp;negative (`expect-failure`) | 6,085 |
-| gate entrypoints | **100** |
+| **distinct assertions written** | **7,188** |
+| **assertions executed per full gate run** | **32,689** |
+| &nbsp;&nbsp;positive (`expect`) | 26,588 |
+| &nbsp;&nbsp;negative (`expect-failure`) | 6,101 |
+| gate entrypoints | **101** |
 | `.repl` files reachable from the gate | 321 |
-| orphaned asserting files (written but never run) | **1** |
+| orphaned asserting files (written but never run) | **0** |
 
-<sub>**+271 distinct / +8 executed on 2026-11-19 (UNITY).** The gap between those two numbers
-IS the orphan row above. `unity-harness.repl` writes 284 assertions and **the gate does not run a
-single one** — it is referenced by no gated file, so it contributes to "written" and almost nothing
-to "executed". That is deliberate while UNITY is pre-deploy (it needs two signing keys and a Stoa
-sandbox the gate does not stage), but it means **a green gate says nothing whatever about UNITY**;
-the only thing that does is `cd REPL && pact unity-harness.repl`. The orphan count had read `0`
-since this table was written and nothing re-derives it — `_figuresync.py` checks the four assertion
-rows above it and not this one — so it stayed `0` through every one of those 284 assertions being
-added. Wire the harness into the gate when UNITY deploys, and this returns to `0` honestly.</sub>
+<sub>**+271 distinct on 2026-11-19 (UNITY), and the orphan it exposed is now CLOSED.** When
+UNITY's harness was written it was reachable from no gated file, so it contributed to "written"
+and nothing to "executed" — a green gate said nothing whatever about the module, and the orphan
+row above had read `0` through all 284 of its assertions because nothing re-derives it
+(`_figuresync.py` checks the four assertion rows and not this one). Two things were wrong, both
+found by actually running the gate: `unity-harness.repl` was an orphan, and
+`modules/UNITY-EMISSION.repl` was being globbed into the entrypoint list and reported **BROKEN**
+— it is an INCLUDE that needs the Stoa sandbox staged, so standalone it dies on
+`Namespace not found: stoa-ns` with 0 assertions. The harness is now gate entrypoint 101 (it
+stages its own sandboxes and runs in ~3s) and the include is excluded from the glob, so UNITY's
+coverage — the module, the 214 emission oracle vectors, the IMC gate, the fee maths and the
+escrow — is inside the gate and the orphan count is 0 honestly.</sub>
 
 <sub>**+4 distinct / +5 executed on 2026-11-06 (PureV21).** `_scratch_dalos_schemadrift_readforms.repl` pins the four read forms against a row written before its schema gained a field — the case no other suite can construct, because the harness builds tables fresh from the current schema. It is the only executable evidence for that round; the gate was green at 29,536 across the whole correction without it.</sub>
 

@@ -59,7 +59,20 @@ def signatures():
     """{module: {fn: arity}} from the MODULE body (not the interface declaration)."""
     sigs = collections.defaultdict(dict)
     owners = collections.defaultdict(set)      # fn -> {modules that define it}
-    for top in ("1_SOVEREIGN", "2_CITIZEN"):
+    # THE DEFINITION SCAN MUST COVER EVERY TREE THE CALL-SITE SCAN DOES. It walked
+    # 1_SOVEREIGN + 2_CITIZEN while `scan()` reads all of REPL/, so a REPL call into a module
+    # that lives anywhere else was resolved against OTHER modules' definitions of the same bare
+    # name. Measured 2026-11-19: `(UNITY.C_Transmit sender receiver amount)` was reported as
+    # "wants 7, got 3" because the only `C_Transmit` in the symbol table was DPOF's seven-argument
+    # one -- UNITY lives in 0_Stoa/ and was invisible. Had UNITY's arity been WRONG the same
+    # blindness would have reported clean. This is `_bandplan.py`'s failure one directory over:
+    # a tool whose definition scope is narrower than its call-site scope does not report less,
+    # it reports WRONG.
+    #
+    # `0_Stoa/genesis` and `0_Stoa/coin-contract` are deliberately NOT here: they are historical
+    # copies of `coin` under the same module name, and folding them in would add a second
+    # conflicting arity for names that today resolve exactly.
+    for top in ("1_SOVEREIGN", "2_CITIZEN", os.path.join("0_Stoa", "unity"), "00_StoaSandbox"):
         for d, _, fs in os.walk(os.path.join(ROOT, top)):
             if os.sep + "Audit" in d + os.sep:
                 continue
@@ -136,6 +149,18 @@ def scan(paths, sigs, owners, want_fns):
                 cand = amap.get(am.group(1)) or am.group(1)[4:]
                 if cand in sigs and fn in sigs[cand]:
                     alias = cand
+            else:
+                # A DIRECT `MODULE.fn` CALL NAMES ITS MODULE AS PLAINLY AS A MODREF DOES, and
+                # only the modref form was being read. REPL suites call this way constantly --
+                # `(UNITY.C_Transmit ...)`, `(coin.transfer ...)`, `(ouronet-ns.DPTF.C_Mint ...)`
+                # -- so every one of them whose bare name lived on more than one module was
+                # parked in UNCHECKED while the module was sitting in the prefix. Take the last
+                # dotted segment before the function; a namespace qualifier is simply skipped.
+                dm2 = re.match(r'\(\s*((?:[A-Za-z0-9|_\-]+\.)+)', src[m.start():m.start() + 120])
+                if dm2:
+                    cand = dm2.group(1).rstrip(".").split(".")[-1]
+                    if cand in sigs and fn in sigs[cand]:
+                        alias = cand
             # A name on several modules is still checkable when EVERY definition agrees on
             # arity -- which is the case for the `P|` policy boilerplate each of the 59 modules
             # carries. That collapsed 607 "unchecked" sites to the handful that genuinely differ.

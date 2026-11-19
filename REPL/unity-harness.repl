@@ -312,3 +312,172 @@
 )
 (env-sigs [])
 (commit-tx)
+
+;;|| NEXT >
+;;====  TX-UVTT · 01 · the volumetric tax, pinned against Ouronet's U|DPTF  ====
+;;
+;;WHY AN ORACLE AND NOT A TABLE OF EXPECTED NUMBERS. `UC_UnityVolumetricTax` is a PORT of
+;;`ouronet-ns.U|DPTF.UC_VolumetricTax`, and the only property that matters is that the two agree
+;;-- Unity's native fee and wrapped-Unity's DPTF fee must not diverge by a digit. Hand-copied
+;;expected values would pin the port against WHAT I BELIEVED the original computes, which is
+;;exactly the thing under test. Both are loaded here, so ask both.
+(begin-tx)
+(print "--- [TX-UVTT · 01 · volumetric tax vs the U|DPTF original] ---")
+(map print
+    (map
+        (lambda (a:decimal)
+            (expect
+                (format "<<U-VTT>> UNITY's port equals U|DPTF's original at {}" [a])
+                (ouronet-ns.U|DPTF.UC_VolumetricTax 12 a)
+                (stoa-ns.UNITY.UC_UnityVolumetricTax a)))
+        [ 0.0 0.5 1.0 7.0 9.0 9.999999999999 10.0 10.000000000001 11.0 42.0 99.0 100.0 101.0
+          999.0 1000.0 1001.0 12345.0 99999.0 100000.0 1000000.0 7777777.0 123456789.0
+          999999999999.0 1000000000000.0 99999500000000.0 ]))
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UVTT · 02 · the zero-below-10 property, stated as a test  ====
+;;
+;;PINNED BECAUSE IT IS A HOLE, NOT BECAUSE IT IS CORRECT. The units digit weighs zero, so the
+;;tax on any amount under 10 is exactly nothing and ANY sum decomposes into untaxed pieces.
+;;These assertions exist so that the day the fee policy changes, the change is visible as a
+;;failing test rather than as a silent difference in revenue.
+(begin-tx)
+(print "--- [TX-UVTT · 02 · the tax is ZERO below 10 -- the split hole] ---")
+(map print
+    [ (expect "<<U-VTT-HOLE1>> 9.999999999999 is taxed EXACTLY nothing"
+        0.0 (stoa-ns.UNITY.UC_UnityVolumetricTax 9.999999999999))
+      (expect "<<U-VTT-HOLE2>> 1,000,000 sent whole is taxed 1018.527854095"
+        1018.527854095 (stoa-ns.UNITY.UC_UnityVolumetricTax 1000000.0))
+      (expect "<<U-VTT-HOLE3>> ...and the SAME 1,000,000 split into 9.0 legs is taxed ZERO"
+        0.0 (* 111112.0 (stoa-ns.UNITY.UC_UnityVolumetricTax 9.0)))
+      (expect "<<U-VTT-HOLE4>> the first taxed amount is 10.0"
+        true (and (= 0.0 (stoa-ns.UNITY.UC_UnityVolumetricTax 9.999999999999))
+                  (> (stoa-ns.UNITY.UC_UnityVolumetricTax 10.0) 0.0)))
+    ])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UESC · 01 · the escrow account derives, and derives the SAME on every chain  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UESC · 01 · the escrow derives, identically on every chain] ---")
+(env-chain-data {"chain-id": "0"})
+(let ((on-0:string (UNITY.UC_UnityEscrow)))
+    (env-chain-data {"chain-id": "5"})
+    (let ((on-5:string (UNITY.UC_UnityEscrow)))
+        (map print
+            [ (expect "<<U-ESC1>> the escrow is a c: capability principal" "c:"
+                (take 2 on-0))
+              (expect "<<U-ESC2>> chain 0 and chain 5 derive the SAME name -- one name, per-chain pots"
+                on-0 on-5)
+              (expect "<<U-ESC3>> and the derived name validates against its own guard"
+                true (validate-principal (UNITY.UC_UnityEscrowGuard) on-0))
+            ])))
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UESC · 02 · accrue, then drain, and the drain RETURNS what it took  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UESC · 02 · accrue then drain] ---")
+(env-chain-data {"chain-id": "5"})
+(map print
+    [ (expect "<<U-ESC4>> a fresh chain's escrow holds nothing"
+        0.0 (UNITY.UR_UnityEscrowBalance))
+      (expect "<<U-ESC5>> opening it is permissionless and leaves it at zero"
+        0.0 (let ((x (UNITY.C_OpenEscrow))) (UNITY.UR_UnityEscrowBalance)))
+      (expect "<<U-ESC6>> opening twice is idempotent, not an error"
+        0.0 (let ((x (UNITY.C_OpenEscrow))) (UNITY.UR_UnityEscrowBalance)))
+    ])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UESC · 03 · ONLY the module can spend it -- no key, no signature, ever  ====
+;;
+;;THIS IS THE ASSERTION THE WHOLE DESIGN RESTS ON. The escrow will hold real money on nine
+;;chains with no owner. If any signature could reach it the fee would be stealable, and the
+;;claim is that a capability guard is unsatisfiable from outside its module no matter who signs.
+;;
+;;THE FIRST VERSION OF THIS TEST PROVED NOTHING. It tried to move money out of an EMPTY escrow
+;;to a receiver that did not exist -- so it would have passed identically had the guard been
+;;wide open, because `UEV_SufficientBalance` refuses first and the assertion cannot tell the two
+;;refusals apart. The escrow is funded with real Unity below and the receiver is created first,
+;;so the guard is the ONLY thing left that can say no. (`[RT-C]`'s treasury case, same shape.)
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UESC · 03 · fund the escrow for real, then try to steal it] ---")
+(env-chain-data {"chain-id": "5"})
+(env-sigs [])
+;;MINT THROUGH THE REAL GATE, not around it. `UNITY.SECURE`'s capability guard is one of the two
+;;registered in the sealed IMP chain above, so holding SECURE in scope is exactly what
+;;`coin.coinbase` achieves by holding `coin.UNITY|MINT` -- the call stack satisfies the gate and
+;;no signature is involved. This funds the escrow AND proves XE_Credit works end to end.
+(test-capability (UNITY.SECURE))
+(map print
+    [ (expect "<<U-MINT1>> XE_Credit mints into the escrow through the IMC gate"
+        500.0 (let ((_ (UNITY.XE_Credit (UNITY.UC_UnityEscrow) (UNITY.UC_UnityEscrowGuard) 500.0)))
+                  (UNITY.UR_UnityEscrowBalance)))
+      (expect "<<U-MINT2>> ...and minting RAISED local supply, because this is new money"
+        500.0 (UNITY.UR_LocalCoinSupply))
+    ])
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "5"})
+;;a real, existing receiver, so "no such account" cannot be the reason either
+(env-data {"thief-ks": {"keys": ["thief"], "pred": "keys-all"}})
+(UNITY.C_CreateAccount "thief" (read-keyset "thief-ks"))
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "5"})
+;;THE ATTACKER SIGNS PROPERLY, INCLUDING THE MANAGED CAP. With `caps: []` the managed TRANSFER
+;;is never installed and `C_Transfer` dies at "Managed capability not installed" -- BEFORE the
+;;escrow's guard is consulted at all. That version of this test passed, and would have passed
+;;with the escrow wide open. Scoping the signature to the exact TRANSFER it wants installs the
+;;managed cap and puts the capability guard in the path as the only thing left to refuse.
+(env-sigs
+    [{"key": "stoa_master_one"
+     ,"caps": [(UNITY.TRANSFER (UNITY.UC_UnityEscrow) "thief" 1.0)]}])
+(map print
+    [ (expect "<<U-ESC7a>> the escrow really is holding 500 and the receiver really exists"
+        true (and (= 500.0 (UNITY.UR_UnityEscrowBalance))
+                  (= 0.0 (UNITY.get-balance "thief"))))
+      ;;THE MESSAGE IS THE ASSERTION. A bare `expect-failure` accepts ANY error, so it would
+      ;;pass on "insufficient balance" or "no such account" just as happily -- the two things
+      ;;this test went out of its way to rule out. Pinning the text means the refusal must come
+      ;;from the capability guard and nothing else.
+      (expect-failure
+        "<<U-ESC7>> a FUNDED escrow still cannot be transferred out, even with a master key"
+        "Capability not acquired: CapabilityGuard {name: stoa-ns.UNITY.UNITY|ESCROW"
+        (UNITY.C_Transfer (UNITY.UC_UnityEscrow) "thief" 1.0))
+      (expect-failure
+        "<<U-ESC8>> ...nor by the unmanaged path"
+        "Capability not acquired: CapabilityGuard {name: stoa-ns.UNITY.UNITY|ESCROW"
+        (UNITY.C_Transmit (UNITY.UC_UnityEscrow) "thief" 1.0))
+      (expect "<<U-ESC9>> and not one unit moved"
+        true (and (= 500.0 (UNITY.UR_UnityEscrowBalance))
+                  (= 0.0 (UNITY.get-balance "thief"))))
+    ])
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UESC · 04 · the module's OWN sweep drains it, and returns what it took  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UESC · 04 · the sweep drains it] ---")
+(env-chain-data {"chain-id": "5"})
+(test-capability (UNITY.SECURE))
+(map print
+    [ (expect "<<U-ESC10>> the drain RETURNS the 500 it took"
+        500.0 (UNITY.XI_UnityEscrowDrain))
+      (expect "<<U-ESC11>> ...and the escrow is empty afterwards"
+        0.0 (UNITY.UR_UnityEscrowBalance))
+      (expect "<<U-ESC12>> draining an EMPTY escrow is a no-op returning 0.0, not an error"
+        0.0 (UNITY.XI_UnityEscrowDrain))
+    ])
+(commit-tx)

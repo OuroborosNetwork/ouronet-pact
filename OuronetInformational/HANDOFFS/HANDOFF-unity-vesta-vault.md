@@ -533,9 +533,21 @@ transfers (`m -> 0`, then `0 -> n`) means the second leg is indistinguishable fr
 routed transfers pay twice. Inside ONE defpact there is no second transfer to exempt: the fee is
 taken once, at the only hop where injection is possible.
 
-> **Unverified assumption, flagged:** a 3-step defpact with TWO cross-chain yields needs two SPV
-> proofs. Every xchain defpact in this tree today is 2-step/one-yield. Prove it in the REPL
-> before the transfer surface is designed around it.
+> **RESOLVED 2026-11-19 — the shape is legal and the routing is ENFORCED.** Proof:
+> `REPL/_probe_unity_3step_xchain.repl`. A 3-step defpact whose step 0 yields to chain 0 and
+> whose step 1 both `resume`s **and** `yield`s again to chain 3 loads, and runs `5 -> 0 -> 3`
+> with each step executing on its own chain. Both targets are provenance-bound: resuming the
+> middle leg on chain 7 when step 0 targeted 0, or the final leg on chain 9 when the middle hop
+> targeted 3, is refused with *"Yield provenance does not match"*. So the middle hop really is
+> the only place the fee can be taken, which is the property §4.1c depends on.
+>
+> **The obvious way to write that probe proves NOTHING, and this is the part worth remembering.**
+> `continue-pact` takes an optional 4th argument, the yielded object — the natural stand-in for
+> an SPV proof. Supplying it **also skips the provenance check**: measured, the pact resumed
+> happily on a chain the yield never targeted. A probe written that way passes identically
+> whether or not Pact enforces the route at all. Drop the 4th argument and Pact uses the STORED
+> yield, and the check is real. The first version of this probe used the 4-argument form and
+> its negative assertion failed — which is the only reason the trap was found.
 
 #### Same-chain transfers on chains 1–9 — the case the route table does not cover
 
@@ -550,6 +562,32 @@ escrows drain autonomously as traffic flows, with no scheduled job and no privil
 
 The alternative — making local transfers on non-zero chains fee-free — is not viable: it is an
 open arbitrage (move to chain 5, transact untaxed).
+
+**BUILT 2026-11-19, and the sweep's shape is FORCED, not chosen.** The escrow is
+`UC_UnityEscrow` — a `c:` principal over `create-capability-guard (UNITY|ESCROW)`. Because the
+chain is not an input to that hash, **every chain derives the identical account string**, and the
+balances are per-chain because each chain has its own `coin-table`: one name, twenty independent
+pots, nothing to initialise per chain. `XI_UnityEscrowAccrue` creates the row on first use, so
+there is no bootstrap step that can be forgotten on one chain; `C_OpenEscrow` is a permissionless
+idempotent convenience for rollout.
+
+The consequence worth writing down: **the escrow can never initiate its own cross-chain
+transfer.** `TRANSFER_XCHAIN` is `@managed`, so it requires an installed managed capability, which
+requires a *signature* — and a capability-guarded account has no key and can never produce one.
+So "sweep it to chain 0" cannot be a transfer sent by the escrow, and no amount of design
+preference changes that. The sweep must ride an EXISTING cross-chain hop as extra payload:
+`XI_UnityEscrowDrain` empties the escrow inside step 0 and returns the amount, which goes into
+the yield alongside the transfer, and chain 0's step injects fee and swept escrow together. That
+is what §4.1c's "the next crosschain that involves this chain sweeps it" has to mean mechanically.
+
+Pinned in `unity-harness.repl` as `<<U-ESC1..12>>`. Two of those assertions passed while proving
+nothing before being fixed, both the same shape as the `[RT-C]` treasury case: the first tried to
+drain an EMPTY escrow to a NONEXISTENT receiver (so `UEV_SufficientBalance` refused first), and
+the second signed with `caps: []`, so `C_Transfer` died at *"Managed capability not installed"*
+**before the guard was ever consulted**. Both would have passed with the escrow wide open. They
+now fund the escrow with real Unity, create the receiver, sign scoped to the exact transfer, and
+pin the error text to `Capability not acquired: CapabilityGuard {name: stoa-ns.UNITY.UNITY|ESCROW`
+so the capability guard is the only thing that can be refusing.
 
 #### Bulk, and the Ouronet side
 

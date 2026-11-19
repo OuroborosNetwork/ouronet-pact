@@ -107,7 +107,19 @@ GATE = (["ZALL.repl", "AQP-FULL.repl", "AQP-core-vct.repl", "triplet-collect-gol
          # rollback. This file is the one place that failure is reproducible offline.
          "CANARY-coin-upgrade.repl"]
         + sorted(glob.glob("deb-staleness-*.repl"))
-        + sorted(glob.glob("modules/*.repl"))
+        # modules/UNITY-EMISSION.repl is DROPPED here: it is an INCLUDE, loaded by
+        # unity-harness.repl after the Stoa sandbox and UNITY are staged. Run standalone by this
+        # glob it dies on line 27, `Namespace not found: stoa-ns`, and reports BROKEN with 0
+        # assertions -- which is how it sat from the day it was generated, because the gate had
+        # not been run since. Its 214 oracle vectors ARE coverage; they reach the gate through
+        # the harness entrypoint added below, not through this glob.
+        + sorted(f for f in glob.glob("modules/*.repl")
+                 if os.path.basename(f) != "UNITY-EMISSION.repl")
+        # UNITY. Added 2026-11-19, and it closes the orphan this gate had been reporting: the
+        # harness was "written, passing, executed by NOTHING", so a green gate said nothing
+        # whatever about the module. It stages its own sandboxes (Stage 00 -> Stage 01 -> UNITY)
+        # and runs standalone in ~3s, so there is no reason for it to sit outside.
+        + ["unity-harness.repl"]
         # RED TEAM. Globbed like modules/, so a new attack file is gated the moment it exists and
         # cannot sit outside the suite unnoticed -- which for adversarial work matters more than
         # for constructive work: an attack nobody runs is indistinguishable from an attack that

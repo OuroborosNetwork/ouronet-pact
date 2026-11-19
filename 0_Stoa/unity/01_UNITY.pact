@@ -472,6 +472,17 @@
         @doc "Write gate for bulk coin-table updates; composed only from BULK_TRANSFER_DETAIL"
         true
     )
+    (defcap UNITY|ESCROW:bool ()
+        @doc "Owns the per-chain fee escrow, and is the ONLY thing that can spend it. \
+            \ \
+            \ `true`-bodied on purpose: the protection is not in this body, it is in WHO CAN \
+            \ ACQUIRE IT. A capability can only be brought into scope by code inside its own \
+            \ module, so no signature, no keyset and no external module can ever satisfy the \
+            \ escrow's guard -- the escrow is spendable by UNITY's own sweep path and by \
+            \ nothing else in the system. Do NOT add this to the interface; exporting it would \
+            \ hand every caller the drain."
+        true
+    )
 
     ;;{C2}  custom, non-composing
     (defcap CREDIT (receiver:string)
@@ -480,6 +491,16 @@
     )
 
     ;;{C3}  custom, composing
+    (defcap UNITY|XE>CREDIT:bool (account:string amount:decimal)
+        @doc "Gate for the inter-module mint. Holds every check `XE_Credit` needs, so the \
+            \ defun body is writes only."
+        @event
+        (UEV_Account account)
+        (UEV_Amount amount "Mint amount must be positive")
+        (UEV_CoinPrecision amount)
+        (compose-capability (CREDIT account))
+        (compose-capability (UPDATE-LOCAL-SUPPLY))
+    )
     (defcap BULK_TRANSFER_DETAIL:bool
         (sender:string receivers:[string] amounts:[decimal])
         @doc "Explorer detail + receiver/amount validations for bulk line items"
@@ -836,6 +857,77 @@
               (UC_UnityPremine block) ]
         )
     )
+    ;;<=========================================================================>
+    ;;THE TRANSFER FEE. Unity's transfers are taxed, and the tax funds the Vesta Vault.
+    ;;
+    ;;ONE FUNCTION OWNS THE RATE. `URC_UnityTransferFee` is the ONLY place the fee formula is
+    ;;decided; every route -- local, 0->n, n->0, m->n, and every bulk leg -- asks it and nothing
+    ;;else. That is deliberate: the formula is a live policy question (see the WARNING below) and
+    ;;a policy that is spelled out in six places is a policy that will disagree with itself.
+    ;;<=========================================================================>
+    (defun UC_UnityEscrowGuard:guard ()
+        @doc "The guard the fee escrow is held under: a capability guard on UNITY|ESCROW."
+        (create-capability-guard (UNITY|ESCROW))
+    )
+    (defun UC_UnityEscrow:string ()
+        @doc "The fee-escrow account for THIS chain -- a `c:` principal derived from \
+            \ UNITY|ESCROW. \
+            \ \
+            \ THE NAME IS THE SAME ON EVERY CHAIN, AND THAT IS THE POINT, not an oversight. A \
+            \ capability guard hashes the module, the capability name and its arguments -- the \
+            \ chain is not an input, so every chain derives the identical string. The BALANCES \
+            \ are still per-chain, because each chain has its own `coin-table` and the same key \
+            \ names a different row on each one. One name, twenty independent pots. \
+            \ \
+            \ Deriving it rather than storing it means there is no row to initialise, nothing \
+            \ to get wrong per chain, and no way for two chains to disagree about where the \
+            \ fees went."
+        (create-principal (UC_UnityEscrowGuard))
+    )
+    (defun UCx_UnityVolumetricPermile:decimal (unit:integer)
+        @doc "The per-mille weight of ONE decimal position of the amount. Auxiliary to \
+            \ `UC_UnityVolumetricTax`; see there for what the weights mean. \
+            \ \
+            \ `unit` is the digit's position, 0 = units. The weight is built from the repunit of \
+            \ sevens of that length -- 7, 77, 777 -- as `10^unit * log_(7..7)(10^unit) / 1000`. \
+            \ Position 0 weighs ZERO, which is the whole of the warning on the function below."
+        (let*
+            (
+                (base:decimal
+                    (if (= unit 0) 0.0 (dec (str-to-int 10 (concat (make-list unit "7"))))))
+                (number:decimal (dec (^ 10 unit)))
+                (logarithm:decimal (floor (log base number) UNITY|DECIMALS))
+            )
+            (floor (* number (/ logarithm 1000.0)) UNITY|DECIMALS)
+        )
+    )
+    (defun UC_UnityVolumetricTax:decimal (amount:decimal)
+        @doc "The Volumetric Transaction Tax on <amount> -- PORTED from Ouronet's \
+            \ `U|DPTF.UC_VolumetricTax`, not re-derived, and pinned against it as an oracle in \
+            \ `unity-harness.repl`. \
+            \ \
+            \ HOW IT WORKS. The amount's INTEGER part is read digit by digit, each digit \
+            \ weighted by its position, and the weighted digits summed. The result is a little \
+            \ over 1 per mille and very slowly regressive -- 0.1183% at 10, 0.1060% at 100, \
+            \ 0.1019% at 1,000,000. \
+            \ \
+            \ WARNING -- IT IS ZERO BELOW 10, AND THAT IS NOT A ROUNDING ARTEFACT. The units \
+            \ digit carries weight zero, so every amount under 10 is taxed EXACTLY NOTHING, and \
+            \ any sum can be decomposed into sub-10 pieces. Ported as-is so that UNITY and \
+            \ Ouronet agree digit for digit; whether a native coin SHOULD charge this is a \
+            \ policy question answered in `URC_UnityTransferFee`, not here."
+        (let*
+            (
+                (digits:[decimal]
+                    (map (lambda (x:string) (dec (str-to-int 10 x)))
+                         (reverse (str-to-list (int-to-str 10 (floor amount))))))
+                (weights:[decimal]
+                    (map (lambda (u:integer) (UCx_UnityVolumetricPermile u))
+                         (enumerate 0 (- (length digits) 1))))
+            )
+            (floor (fold (+) 0.0 (zip (*) digits weights)) UNITY|DECIMALS)
+        )
+    )
     (defun UC_UnityIndex:integer (stoa-height:integer)
         @doc "Unity block 1 IS Stoa block 1,000,001. The identity this preserves \
             \ -- `unity-height = stoa-height - 1,000,000` -- is the whole reason there is no kill \
@@ -955,6 +1047,14 @@
     )
     (defun UR_Balance:decimal (account:string)
         (get-balance account)
+    )
+    (defun UR_UnityEscrowBalance:decimal ()
+        @doc "What this chain's fee escrow is holding, 0.0 if it has never been credited."
+        (with-default-read coin-table (UC_UnityEscrow)
+            {"balance" : 0.0}
+            {"balance" := b}
+            b
+        )
     )
     (defun UR_Guard:guard (account:string)
         (at "guard" (read coin-table account ["guard"]))
@@ -1141,6 +1241,90 @@
 
     ;;{5.6}  Aux/X [XI/XE/XB]
     ;;
+    (defun XE_Credit:string (account:string guard:guard amount:decimal)
+        @doc "MINT <amount> of Unity to <account>. The one way Unity comes into existence. \
+            \ \
+            \ WHO CALLS IT. `coin.coinbase`, once per block, under \
+            \ `(with-capability (coin.UNITY|MINT) (UNITY::XE_Credit ...))`. A coinbase has no \
+            \ signer, which is the whole reason the gate below is `P|UEV_IMC` and not a \
+            \ keyset: a capability guard registered by `coin` is satisfiable from the CALL \
+            \ STACK, and a signature is not available to satisfy anything. \
+            \ \
+            \ IT RAISES LOCAL SUPPLY, because minted Unity is new money on this chain -- unlike \
+            \ the cross-chain path, where the two chains' local supplies move in opposite \
+            \ directions and the global total does not change. \
+            \ \
+            \ THERE IS NO BURN COUNTERPART AND THERE WILL NOT BE ONE. Unity has no kill \
+            \ switch; a function that can destroy supply is one, and `coin` already holds the \
+            \ only key that reaches this."
+        (P|UEV_IMC)
+        (with-capability (UNITY|XE>CREDIT account amount)
+            (XI_Credit account guard amount)
+            (X_UpdateLocalSupply amount true)
+        )
+    )
+    (defun XI_UnityEscrowAccrue:string (amount:decimal)
+        @doc "Park <amount> of fee in this chain's escrow, because it cannot be injected here. \
+            \ \
+            \ Used by every fee-bearing path on a NON-ZERO chain. The vault lives on chain 0, \
+            \ so a fee taken on chain 5 has nowhere to go at the moment it is taken; it waits \
+            \ here until cross-chain traffic involving chain 5 sweeps it. Creates the escrow \
+            \ row on first use -- there is no bootstrap step that can be forgotten on one chain."
+        (require-capability (SECURE))
+        (with-capability (CREDIT (UC_UnityEscrow))
+            (XI_Credit (UC_UnityEscrow) (UC_UnityEscrowGuard) amount)
+        )
+    )
+    (defun XI_UnityEscrowDrain:decimal ()
+        @doc "Empty this chain's fee escrow and RETURN what was in it; 0.0 if it was empty. \
+            \ \
+            \ The caller decides where the money goes -- injected directly when this is chain \
+            \ 0, or carried in a cross-chain yield when it is not. Returning the amount rather \
+            \ than moving it keeps this function ignorant of the routes, so a new route does \
+            \ not need a new drain. \
+            \ \
+            \ Acquiring UNITY|ESCROW here is what satisfies the escrow's own guard inside \
+            \ DEBIT: `enforce-guard` on a capability guard succeeds exactly when that \
+            \ capability is in scope. Draining an empty escrow is a NO-OP, not an error, \
+            \ because the sweep rides along with ordinary traffic and most transfers will find \
+            \ nothing to sweep."
+        (require-capability (SECURE))
+        (let
+            (
+                (escrow:string (UC_UnityEscrow))
+                (held:decimal (UR_UnityEscrowBalance))
+            )
+            (if (> held 0.0)
+                (with-capability (UNITY|ESCROW)
+                    (with-capability (DEBIT escrow)
+                        (XI_Debit escrow held)
+                    )
+                )
+                ""
+            )
+            held
+        )
+    )
+    (defun XI_UnityEscrowOpen:string ()
+        @doc "Create this chain's escrow row if it is absent. Idempotent."
+        (require-capability (SECURE))
+        (let
+            (
+                (escrow:string (UC_UnityEscrow))
+                (g:guard (UC_UnityEscrowGuard))
+            )
+            (with-default-read coin-table escrow
+                {"balance" : -1.0}
+                {"balance" := bal}
+                (if (= bal -1.0)
+                    (let ((ignore:bool (UEV_Reserved escrow g)))
+                        (write coin-table escrow (UDC_AccountData 0.0 g))
+                    )
+                    (format "already open, holding {}" [bal])
+                )
+            )
+        )
+    )
     (defun XI_Debit:string (account:string amount:decimal)
         @doc "Debits <amount> from <account> balance"
         (UEV_Account account)
@@ -1265,6 +1449,18 @@
         )
     )
     ;;
+    (defun C_OpenEscrow:string ()
+        @doc "Open this chain's fee escrow. Permissionless and idempotent. \
+            \ \
+            \ Run it once per chain at rollout so the escrow exists before the first fee is \
+            \ taken there. It is a convenience, not a prerequisite: `XI_UnityEscrowAccrue` \
+            \ creates the row on first use, so a chain nobody opened still collects correctly. \
+            \ Permissionless because there is nothing to protect -- the account it opens can \
+            \ only ever be spent by UNITY|ESCROW, which no caller can acquire."
+        (with-capability (SECURE)
+            (XI_UnityEscrowOpen)
+        )
+    )
     (defun C_CreateAccount:string (account:string guard:guard)
         @doc "Open a Unity account under `guard`, with a zero balance. \
             \ \
