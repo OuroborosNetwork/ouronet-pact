@@ -3,34 +3,35 @@
 (module UNITY GOVERNANCE
     @doc "UNITY -- the staking money of StoaChain, and the Vesta Vault it funds. \
         \ \
-        \ WHAT IT IS. A full STOA-shaped coin (not a UrStoa-style accounting unit): Unity has its \
-        \ own tables, its own transfer surface, and NO UR-companion token, because its vault \
-        \ weight comes entirely from an EXTERNAL UMI score push and never from users staking \
-        \ Unity into the vault. See HANDOFF-unity-vesta-vault.md Sec4.0. \
+        \ WHAT IT IS. A full STOA-shaped coin rather than a vault-internal accounting unit: \
+        \ Unity has its own tables and its own transfer surface, and there is NO UR-companion \
+        \ token, because its vault weight comes entirely from an external score push and never \
+        \ from users staking Unity into the vault. \
         \ \
-        \ WHY IT IS ITS OWN MODULE AND NOT PART OF `coin` (owner, 2026-11-19). The root namespace \
-        \ is closed -- the chain refuses `Cannot install modules in the root namespace` -- so the \
-        \ only way to be beside `coin` was to be INSIDE it. In-module would not have removed the \
-        \ coinbase risk (the V26 halt WAS in-module vault coupling); it would only have \
-        \ guaranteed that every Unity fix is a `coin` redeploy across ten chains. Separate, Unity \
-        \ is fixable in place, atomically, without a block missed -- and it can implement \
-        \ INTERFACES, so consumers bind `module{...}` and reach it by `::` instead of hardcoding \
-        \ an unversioned root module for ever. \
+        \ WHY IT IS ITS OWN MODULE AND NOT PART OF `coin`. The root namespace is closed -- the \
+        \ chain refuses to install modules there -- so the only way to sit beside `coin` was to \
+        \ sit INSIDE it. That would not have removed the risk it appears to: a broken `coin` \
+        \ deploy halts block production whether the vault logic is in-module or not. What it \
+        \ WOULD have guaranteed is that every Unity fix becomes a `coin` redeploy across every \
+        \ chain. Separate, Unity is fixable in place, atomically, without a block missed -- and \
+        \ it can implement INTERFACES, so consumers bind `module{...}` and reach it by `::` \
+        \ instead of hardcoding an unversioned root module for ever. \
         \ \
-        \ DEPLOY POSITION: between Ouronet STAGE 1 and STAGE 2. It NEEDS DALOS (Collect resolves \
-        \ an Ouronet account's payment key); it must NOT know AQP; AQP must know it, because a \
-        \ score flagged `is-unity` pushes into the vault. \
+        \ DEPLOY POSITION: above Ouronet Stage 1, below Stage 2. It NEEDS DALOS, because \
+        \ collecting resolves an Ouronet account's payment key; it must NOT know the \
+        \ acquisition layer; and the acquisition layer must know IT, because a score flagged \
+        \ for Unity pushes weight into the vault. \
         \ \
-        \ THE COINBASE PATH IS TOTAL, AND THAT IS NOT A STYLE NOTE. There is NO KILL SWITCH by \
-        \ owner decision -- a single paused block would break `unity-height = stoa-height - \
-        \ 1,000,000` for ever and nothing could repair it. So every branch reachable from the \
-        \ mint RETURNS; none enforces. An abort there stops block production."
+        \ THE COINBASE PATH IS TOTAL, AND THAT IS NOT A STYLE NOTE. There is no kill switch, by \
+        \ design: a single paused block would break `unity-height = stoa-height - 1,000,000` for \
+        \ ever and nothing could repair it. So every branch reachable from the mint RETURNS; \
+        \ none enforces. An abort there stops the chain."
 
     ;;THE INTER-MODULE CONTRACT. `coin` must be able to call UNITY's mint from `coinbase`, and
     ;;`coinbase` HAS NO SIGNER -- so the gate cannot be a signature. OuronetPolicyV2's guard
     ;;chain is satisfied by a CAPABILITY GUARD being in scope on the call stack, which is exactly
     ;;what `(with-capability (UNITY|MINT) (UNITY::credit ...))` provides. IMC is direction-
-    ;;agnostic; nothing in it cares which module is "forward" (HANDOFF Sec4.1a).
+    ;;agnostic; nothing in it cares which module is "forward".
     (implements ouronet-ns.OuronetPolicyV2)
     (implements stoa-ns.fungible-v1)
     (implements stoa-ns.fungible-xchain-v1)
@@ -41,7 +42,7 @@
     ;;{1}  GOVERNANCE
     ;;{G1}  constants
     ;;
-    ;;THE SAME KEYSETS AS `coin`, deliberately (owner, 2026-11-19). Two modules sit on the
+    ;;THE SAME KEYSETS AS `coin`, deliberately. Two modules sit on the
     ;;coinbase path; ONE key governs them. That removes the only genuine advantage the
     ;;in-module variant had -- a single governance surface -- at no cost.
     (defconst STOA|MasterOne                        "stoa-ns.stoa_master_one")
@@ -77,11 +78,10 @@
     ;;{GEN-EMISSION-BEGIN};;<=========================================================================>
 ;;{U}  UNITY EMISSION -- the seven-fold camel, in closed form
 ;;
-;;  GENERATED by REPL/tools/_unityemission.py from the verified reference
-;;  AncientClients/StoicEngine/tools/unity_emission.py. DO NOT EDIT BY HAND:
-;;  every constant below is a 40-decimal seed or an apex residual, this code
-;;  MINTS FOREVER and has NO KILL SWITCH, and a single transposed digit in an
-;;  apex changes one block in every 637 for the life of the chain.
+;;  GENERATED by REPL/tools/_unityemission.py. DO NOT EDIT BY HAND: every
+;;  constant below is a 40-decimal seed or an apex residual, this code mints
+;;  for ever and has no kill switch, and a single transposed digit in an apex
+;;  changes one block in every 637 for the life of the chain.
 ;;
 ;;  A block's reward is  100 + AREA_RATIO * height(block).  `height` is a camel
 ;;  fractal: 15 wedges (A..O) composed seven-at-a-time into 15 camel grades
@@ -97,48 +97,41 @@
     (defconst UNITY|PURPLE:integer               637)
     (defconst UNITY|PREMINE:decimal              500000000.0)
     (defconst UNITY|ERA-EMISSION:decimal         99999500000000.0)
-    ;;THE ROUNDING RESIDUE OF A WHOLE ERA, paid by the Era's LAST block so the total is
-    ;;EXACT rather than nearly right.
+    ;;THE ROUNDING RESIDUE OF A WHOLE ERA, so the total is EXACT rather than nearly
+    ;;right.
     ;;
-    ;;Every block floors to 12 decimals, and a sum of floors is not the floor of a sum:
-    ;;524,596,891 blocks each shed up to 1e-12, so the curve lands 0.000262297788 SHORT
-    ;;of 99,999,500,000,000. Measured EXHAUSTIVELY, not sampled -- every block of a full
-    ;;Era summed in 5.6 minutes by `_unityera.py --verify`, which is affordable only
-    ;;because the closed form runs `locate` once per SEGMENT rather than once per block.
-    ;;(The original construction materialised the sequence; that is the 16 GB file.)
+    ;;Every block floors to 12 decimals, and A SUM OF FLOORS IS NOT THE FLOOR OF A SUM:
+    ;;524,596,891 blocks each shed up to 1e-12, so the curve lands 0.000262297788 short
+    ;;of 99,999,500,000,000. The figure is measured exhaustively -- every block of a
+    ;;full Era summed -- by `_unityera.py --verify`, which re-derives it in minutes.
     ;;
-    ;;The residue is itself exactly representable at 12 decimals, so adding it closes the
-    ;;sum with no new rounding. The curve REPEATS identically every Era, so one constant
-    ;;serves for ever and anyone can re-derive it in six minutes.
+    ;;Two properties make it usable rather than merely known: it is exactly
+    ;;representable at 12 decimals, so paying it introduces no new rounding; and the
+    ;;curve repeats identically every Era, so one constant closes every Era for ever.
     (defconst UNITY|ERA-DUST:decimal             0.000262297788)
-    ;;WHERE THE RESIDUE IS PAID: AT THE TIP. One constant, because the Era total is the
-    ;;same wherever a single constant is added -- the choice is only about where the
-    ;;correction can be SEEN and ATTRIBUTED.
+    ;;WHERE THE RESIDUE IS PAID: AT THE TIP -- the single highest-paying block of an
+    ;;Era.
     ;;
-    ;;OWNER, 2026-11-19, and the reason is identifiability, not taste: *the tip is unique
-    ;;in its value; the last block of an Era and the first block of the next are equal
-    ;;except for the 500 million on the last one.* THE CAMEL IS SYMMETRIC AT ITS TAILS,
-    ;;and this file's own vectors show it: block 1 and block 524,596,891 both pay
-    ;;100.004552323460; block 2 and block 524,596,890 both pay 100.013656970381. A residue
-    ;;parked on the Era's last block is therefore INDISTINGUISHABLE from the curve -- you
-    ;;could not tell `last block of Era N` from `first block of Era N+1` by value. The
-    ;;peak is the ONE block in 524,596,891 whose value is unique (argmax verified
-    ;;exhaustively, zero ties), so a correction placed there is self-evident.
+    ;;The Era total is identical wherever one constant is added, so the only question is
+    ;;where the correction can be SEEN. THE CAMEL IS SYMMETRIC AT ITS TAILS: block 1 and
+    ;;block 524,596,891 both pay 100.004552323460, and block 2 and block 524,596,890
+    ;;both pay 100.013656970381. A residue parked on an Era's last block is therefore
+    ;;INDISTINGUISHABLE from the ordinary curve -- nothing in the value would reveal it.
+    ;;The peak is the one block in 524,596,891 whose value is unique, so a correction
+    ;;placed there is self-evident to anyone reading the chain.
     ;;
-    ;;An earlier draft put it on the Era's last block to keep the published peak figure
-    ;;clean. That objection was weaker than it looked: UC_UnityEmission is the CURVE and
-    ;;returns 363280.028626142501 either way. Only UC_UnityBlockTotal -- what is actually
-    ;;MINTED -- carries the residue.
+    ;;`UC_UnityEmission` is the CURVE and returns the published peak figure either way.
+    ;;Only `UC_UnityBlockTotal` -- what is actually MINTED -- carries the residue.
     ;;
-    ;;KEYED ON THE INDEX, NEVER ON A REWARD VALUE. The Go original fires its closing dust
-    ;;correction by testing `BR == HighestComputedBR`, a constant that is NOT the maximum,
-    ;;so it fires at the wrong block. Comparing decimals to find a position is the bug --
-    ;;and at THIS placement it would be a tempting one, since the tip is identifiable by
-    ;;value. Use the index.
+    ;;KEYED ON THE INDEX, NEVER ON A REWARD VALUE. The original Go implementation fires
+    ;;its closing dust correction by testing `BR == HighestComputedBR`, a constant that
+    ;;is NOT the maximum, so it fires at the wrong block. Locating a position by
+    ;;comparing decimals is the bug -- and here it would be a tempting one, because the
+    ;;tip genuinely IS identifiable by value. Use the index.
     (defconst UNITY|DUST-BLOCK:integer           101230320)
-    ;;THE PEAK. Verified by exhaustive argmax over a full Era, not quoted: one block, no
-    ;;ties. Declared because it is a published figure and a reader should be able to check
-    ;;it against the contract rather than against a PDF.
+    ;;THE PEAK, by exhaustive argmax over a full Era: one block, no ties. Declared
+    ;;because it is a published figure, and a reader should be able to check it against
+    ;;the contract rather than against a document.
     (defconst UNITY|PEAK-BLOCK:integer           101230320)
     (defconst UNITY|PEAK-REWARD:decimal          363280.028626142501)
     (defconst UNITY|START-BR:decimal             100.0)
@@ -407,18 +400,22 @@
     (defconst UNITY|FOUNDATION:string               "stoa-foundation")
 
 ;;<=========================================================================>
-;;{U}  UNITY EMISSION -- the closed form (the FUNCTIONS; constants are in
-;;     unity-emission.inc.pact, which is GENERATED by _unityemission.py).
+;;{U}  UNITY EMISSION -- the closed form (the FUNCTIONS; the constants above are
+;;     GENERATED by REPL/tools/_unityemission.py).
 ;;
-;;  VERIFIED AGAINST THE ORACLE: 199 blocks diffed against
-;;  AncientClients/StoicEngine/tools/unity_emission.py with ZERO mismatches --
-;;  14 boundaries plus 185 seeded-random draws across the full 524,596,891-block
-;;  Era. Block 95,021,127 returns 341281.048829773462, matching the whitepaper.
-;;  216 gas per evaluation.
+;;  A block's reward is  100 + AREA-RATIO * height(block).  `height` is a camel
+;;  fractal: fifteen 637-block wedges (A..O) composed seven-at-a-time into fifteen
+;;  camel grades (PU..W), one White camel spanning an Era of 7^7 * 637 blocks.
 ;;
-;;  TOTAL BY CONSTRUCTION: every branch RETURNS, none enforces. That is the
-;;  invariant the coinbase path needs -- with no kill switch, an abort in the
-;;  mint stops block production (HANDOFF-unity-vesta-vault.md Sec4.1a).
+;;  LOCATING A BLOCK IS A DESCENT, not a walk. At most nine levels, each a scan of
+;;  a fixed table of at most fifteen runs, and every step adds the PRECOMPUTED total
+;;  rise of an entire sub-camel rather than summing its blocks. Constant time, no
+;;  recursion, no iteration over data -- which is the only reason this curve fits in
+;;  Pact at all, and why one block costs ~216 gas.
+;;
+;;  TOTAL BY CONSTRUCTION: every branch RETURNS, none enforces. That is the invariant
+;;  the coinbase path needs -- with no kill switch, an abort in the mint stops block
+;;  production.
 ;;<=========================================================================>
 
     ;;{5.2}  Compute [UC]
@@ -509,9 +506,10 @@
     (defun UC_UnityEraIndex:integer (block:integer)
         @doc "The block's position INSIDE its Era, in 1..ERA. \
             \ \
-            \ THE CURVE REPEATS (owner, 2026-11-19). The reference implementation returns a flat \
-            \ height of zero past the Era -- it never had to model a second one -- so a direct \
-            \ transcription would have paid a bare 100 for ever after year 498.7. It does not: \
+            \ THE CURVE REPEATS. A direct transcription of the reference returns a flat \
+            \ height of zero past the Era, because the reference never had to model a second \
+            \ one, and would therefore pay a bare 100 for ever after the first Era closes. \
+            \ This does not: \
             \ every Era runs the same camel again, so cumulative supply is N x 10^14 after Era N \
             \ (Era 2 tops at 200 trillion). \
             \ \
@@ -529,19 +527,17 @@
             \ the GENESIS mint at Unity block 0, which goes to the foundation rather than into \
             \ the ordinary split. \
             \ \
-            \ WHY THE START AND NOT THE PREVIOUS ERA'S END (owner, 2026-11-19). Seeding at the \
+            \ WHY THE START AND NOT THE PREVIOUS ERA'S END. Seeding at the \
             \ end means Era N+1's premine is already issued when Era N closes, so supply at an \
             \ Era boundary reads N x 10^14 + 500,000,000 -- 200 trillion AND A HALF at the end \
-            \ of Era 2. Seeding at the start makes every boundary read exactly N x 10^14. The \
-            \ difference is ONE BLOCK. Sec1.2b of the original handoff says both things (\"the \
-            \ last block of the previous Era mints it\" and \"500,000,000 at the Era's start\"), \
-            \ so the source could not settle it and the owner did."
+            \ of Era 2. Seeding at the START makes every boundary read exactly N x 10^14. The \
+            \ difference is ONE BLOCK."
         (and (> block UNITY|ERA) (= 1 (UC_UnityEraIndex block)))
     )
     (defun UC_UnityIzEraEnd:bool (block:integer)
         @doc "Is <block> the LAST block of an Era? That block mints the next Era's 500,000,000 \
             \ seed ON TOP of its ordinary emission, following the ordinary split -- each Era \
-            \ hands the next one its premine (HANDOFF Sec1.2b). Era 1's seed is the genesis \
+            \ hands the next one its premine. Era 1's seed is the genesis \
             \ mint instead, which is a one-shot to the foundation account and not this."
         (and (> block 0) (= 0 (mod block UNITY|ERA)))
     )
@@ -674,7 +670,7 @@
 
     ;;{5.2}  Compute [UC] -- the index
     (defun UC_UnityIndex:integer (stoa-height:integer)
-        @doc "Unity block 1 IS Stoa block 1,000,001 (HANDOFF Sec1.2). The identity this preserves \
+        @doc "Unity block 1 IS Stoa block 1,000,001. The identity this preserves \
             \ -- `unity-height = stoa-height - 1,000,000` -- is the whole reason there is no kill \
             \ switch: it must be DERIVABLE, never recorded, so a Unity-mode explorer can compute \
             \ it rather than trust a ledger."
@@ -685,8 +681,8 @@
 ;;  THE FUNGIBLE SURFACE -- carried from `coin` (00_StoaSandbox/coin.pact).
 ;;  90 of coin's 207 definitions, closed under reference. The rest are absent
 ;;  deliberately:
-;;    UrStoa VAULT   -- the model for UVV, adapted separately, never inherited
-;;    UrStoa TOKEN   -- Sec4.0: Unity has NO UR-companion at all
+;;    UrStoa VAULT   -- the MODEL for Unity's own vault, adapted, never inherited
+;;    UrStoa TOKEN   -- Unity has NO UR-companion token at all
 ;;    GAS            -- Unity is not the gas token; STOA is
 ;;    chain-level    -- coinbase/genesis/remediate/allocations belong to `coin`
 ;;    STOA emission  -- wall-clock, chain-count immune; Unity's is BLOCK-indexed

@@ -500,6 +500,66 @@ match the closed form, 413 segments match the tree walk, and block 95,021,127 re
 `UC_UnityEmission` is checked against an oracle rather than reviewed by eye. Code that mints
 forever with no kill switch is not code to eyeball.
 
+### 4.1c SETTLED 2026-11-19 — the transfer fee across chains, and `UnityMakerV1`
+
+#### The interface
+
+`UnityMakerV1` carries three functions, with three different protections:
+
+| function | who may call | why |
+|---|---|---|
+| `credit` | **IMC-gated** (`P\|UEV_IMC`) | this is what `coin.coinbase` calls; a coinbase has no signer, so the gate is a capability guard in scope, not a signature |
+| `inject` | **anyone** | which is what makes the escrow sweep below permissionless |
+| `collect` | anyone with something owed | resolves the Ouronet payment key via DALOS — the dependency that fixes the deploy position |
+
+It must deploy with `UNITY` itself, before the `coin` upgrade, so `coin` can bind `module{UnityMakerV1}` and reach it by `::`.
+
+#### The problem: the vault is on chain 0, the fee is not
+
+Unity's transfer fee must land in the vault. The vault lives on chain 0. So any fee taken on
+chain 1–9 cannot be injected where it is taken.
+
+#### The routes, and where the fee is taken
+
+| route | shape | fee taken + injected |
+|---|---|---|
+| `0 -> n` | 2-step defpact | step 0, at source (chain 0) |
+| `n -> 0` | 2-step defpact | step 1, at target (chain 0) |
+| `m -> n` | **3-step defpact via chain 0** | step 1, the middle hop |
+
+**The three-step shape is what kills double-taxing.** Routing `m -> n` as two independent
+transfers (`m -> 0`, then `0 -> n`) means the second leg is indistinguishable from an ordinary
+`0 -> n`, which pays a fee. Either everyone avoids the fee by claiming to be a second leg, or
+routed transfers pay twice. Inside ONE defpact there is no second transfer to exempt: the fee is
+taken once, at the only hop where injection is possible.
+
+> **Unverified assumption, flagged:** a 3-step defpact with TWO cross-chain yields needs two SPV
+> proofs. Every xchain defpact in this tree today is 2-step/one-yield. Prove it in the REPL
+> before the transfer surface is designed around it.
+
+#### Same-chain transfers on chains 1–9 — the case the route table does not cover
+
+A local `alice -> bob` on chain 5 takes a fee that cannot be injected. Routing a local transfer
+through chain 0 to collect it would be absurd.
+
+**Settled: accumulate in a `c:` escrow account on that chain, and let cross-chain traffic drain
+it.** Any cross-chain transfer that passes through chain 0 and involves that chain sweeps its
+escrow on the way — `n -> 0` sweeps `n`'s, and `m -> n` sweeps `m`'s at the chain-0 hop. So
+escrows drain autonomously as traffic flows, with no scheduled job and no privileged caller.
+`inject` being permissionless is what makes that possible.
+
+The alternative — making local transfers on non-zero chains fee-free — is not viable: it is an
+open arbitrage (move to chain 5, transact untaxed).
+
+#### Bulk, and the Ouronet side
+
+Bulk transfers aggregate per-leg fees and perform **one** inject (chain 0) or **one** escrow
+credit (elsewhere) at the end. That is the entire reason the bulk variant exists.
+
+Wrapped Unity on Ouronet needs no new mechanism: Ouronet is chain 0, so unwrap-and-inject works
+directly, and `09_TFT.pact` already carries `URC_UnityTransferIgnisPrice` and the
+`DPTF|C>CLASS-0/1/2-...-UNITY` capabilities. That is a port, not a design.
+
 ### 4.2 Cold start — zombie-rewards escrow, not a genesis-seed account
 
 **Decided: do not copy `UrStoaVault`'s genesis-seed pattern** (a permanent 1.0-weight foundation row
