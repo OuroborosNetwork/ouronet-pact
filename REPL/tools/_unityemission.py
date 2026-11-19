@@ -43,7 +43,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 # input would be a check nobody can keep green, which is a check that gets disabled.
 _WS = os.path.dirname(os.path.dirname(os.path.dirname(ROOT)))     # .../ClaudeWS
 REF = os.path.join(_WS, "AncientClients", "StoicEngine", "tools", "unity_emission.py")
-OUT_PACT = os.path.join(ROOT, "0_Stoa", "unity", "unity-emission.inc.pact")
+# The constants are written INTO the module, between markers, rather than into a side file that
+# gets spliced. One artefact, one place to read, and `--check` compares the live region -- a
+# separate include is a copy, and a copy is a thing that drifts.
+MODULE = os.path.join(ROOT, "0_Stoa", "unity", "01_UNITY.pact")
+MARK_A = "    ;;{GEN-EMISSION-BEGIN}"
+MARK_B = "    ;;{GEN-EMISSION-END}"
 OUT_REPL = os.path.join(ROOT, "REPL", "modules", "UNITY-EMISSION.repl")
 
 # Wedges A..O are node indices 0..14; camels PU..W are 15..29. One flat index space keeps
@@ -179,14 +184,12 @@ def emit_repl(ue, vectors):
     w(";;|| oracle with ZERO mismatches, boundaries plus 185 seeded-random draws across the")
     w(";;|| full 524,596,891-block Era. Wire this suite in when UNITY lands.")
     w(";;||")
-    w(";;|| OPEN QUESTION, and it is a CONTRACT question rather than a far-future one:")
-    w(";;|| blocks past the Era return 100.0, because that is exactly what the reference does")
-    w(";;|| (`geometric_height` is 0 outside [1, ERA], so the reward is the bare START_BR).")
-    w(";;|| But HANDOFF Sec1.2b says every Era delivers 10^14, which means the curve REPEATS --")
-    w(";;|| so Era 2 should presumably wrap the index, `((block - 1) mod ERA) + 1`, not pay a")
-    w(";;|| flat 100 for ever after year 498.7. The reference never had to model this. Decide")
-    w(";;|| it before UNITY ships: it is one line, and it is unfixable afterwards without a")
-    w(";;|| coin redeploy.")
+    w(";;|| THE CURVE REPEATS -- ANSWERED by the owner 2026-11-19. Every Era runs the same")
+    w(";;|| camel again, so cumulative supply is N x 10^14 after Era N (Era 2 tops at 200")
+    w(";;|| trillion). The reference CANNOT express this: `geometric_height` is zero outside")
+    w(";;|| [1, ERA], so a direct transcription would pay a flat 100 for ever after year 498.7.")
+    w(";;|| The Era-2/3 vectors below are therefore the oracle applied to the WRAPPED index --")
+    w(";;|| the one part of the contract the reference does not itself define.")
     w(";;<=========================================================================>")
     w("")
     w("(begin-tx \"UE — the Unity emission curve against its oracle\")")
@@ -197,8 +200,11 @@ def emit_repl(ue, vectors):
     w("(map print")
     w("    [")
     for i, (blk, val) in enumerate(vectors, 1):
-        w(f"        (expect \"<<UE-{i:03d}>> block {blk:,} pays {val}\"")
-        w(f"            {val} (UNITY.UC_UnityEmission {blk}))")
+        # dec(), NOT the bare Decimal: str(Decimal(0)) is "0", which Pact reads as an INTEGER
+        # and then `(expect ... 0 0.0)` fails on type rather than on value. Caught by the two
+        # below-Era vectors, which are the only ones whose expected value is exactly zero.
+        w(f"        (expect \"<<UE-{i:03d}>> block {blk:,} pays {dec(val)}\"")
+        w(f"            {dec(val)} (UNITY.UC_UnityEmission {blk}))")
     w("    ]")
     w(")")
     w("(commit-tx)")
@@ -227,7 +233,38 @@ def vectors(ue, places=12, n_random=185, seed=7):
     ]
     rnd = random.Random(seed)
     picks += [rnd.randint(1, ue.ERA) for _ in range(n_random)]
-    return [(b, q(D(100) + ue.AREA_RATIO * ue.geometric_height(b))) for b in picks]
+    # ERA 2 AND 3. The curve REPEATS (owner, 2026-11-19), and the reference cannot model that --
+    # `geometric_height` is zero outside [1, ERA], so a direct transcription pays a flat 100 for
+    # ever after year 498.7. These vectors are the oracle applied to the WRAPPED index, which is
+    # the only part of the contract the reference does not itself define.
+    picks += [ue.ERA + 1, ue.ERA + 637, 2 * ue.ERA, 2 * ue.ERA + 1, 3 * ue.ERA - 1]
+    picks += [ue.ERA + rnd.randint(1, ue.ERA) for _ in range(10)]
+    out = []
+    for b in picks:
+        idx = b if b < 1 else 1 + ((b - 1) % ue.ERA)
+        r = D(0) if b < 1 else q(D(100) + ue.AREA_RATIO * ue.geometric_height(idx))
+        out.append((b, r))
+    return out
+
+
+def region(path):
+    """The current generated region of the module, or None if the markers are missing."""
+    if not os.path.exists(path):
+        return None
+    txt = io.open(path, encoding="utf8").read()
+    if MARK_A not in txt or MARK_B not in txt:
+        return None
+    return txt.split(MARK_A, 1)[1].split(MARK_B, 1)[0]
+
+
+def splice(path, body):
+    txt = io.open(path, encoding="utf8").read()
+    if MARK_A not in txt or MARK_B not in txt:
+        sys.exit(f"_unityemission: markers {MARK_A.strip()} / {MARK_B.strip()} not found in "
+                 f"{os.path.relpath(path, ROOT)} -- the generated region has no home.")
+    head, rest = txt.split(MARK_A, 1)
+    _, tail = rest.split(MARK_B, 1)
+    io.open(path, "w", encoding="utf8").write(head + MARK_A + body + MARK_B + tail)
 
 
 def main():
@@ -248,9 +285,15 @@ def main():
     pact, repl = emit_pact(c), emit_repl(ue, vectors(ue))
     if want_check:
         bad = []
-        for path, want in ((OUT_PACT, pact), (OUT_REPL, repl)):
+        for path, want in ((MODULE, pact), (OUT_REPL, repl)):
             rel = os.path.relpath(path, ROOT)
-            if not os.path.exists(path):
+            if path == MODULE:
+                cur = region(path)
+                if cur is None:
+                    bad.append(f"MISSING  {rel} (generated region or its markers)")
+                elif cur != want:
+                    bad.append(f"STALE    {rel} (generated region)")
+            elif not os.path.exists(path):
                 bad.append(f"MISSING  {rel}")
             elif io.open(path, encoding="utf8").read() != want:
                 bad.append(f"STALE    {rel}")
@@ -263,10 +306,11 @@ def main():
         print("unity emission: clean -- Pact constants and REPL vectors match the reference")
         return 0
     if want_write:
-        for path, text in ((OUT_PACT, pact), (OUT_REPL, repl)):
-            os.makedirs(os.path.dirname(path), exist_ok=True)
-            io.open(path, "w", encoding="utf8").write(text)
-            print(f"wrote {os.path.relpath(path, ROOT)}  ({len(text):,} bytes)")
+        splice(MODULE, pact)
+        print(f"wrote the generated region of {os.path.relpath(MODULE, ROOT)}")
+        os.makedirs(os.path.dirname(OUT_REPL), exist_ok=True)
+        io.open(OUT_REPL, "w", encoding="utf8").write(repl)
+        print(f"wrote {os.path.relpath(OUT_REPL, ROOT)}  ({len(repl):,} bytes)")
         return 0
     print(__doc__)
     return 0

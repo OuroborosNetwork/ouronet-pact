@@ -14,14 +14,12 @@
 ;;|| oracle with ZERO mismatches, boundaries plus 185 seeded-random draws across the
 ;;|| full 524,596,891-block Era. Wire this suite in when UNITY lands.
 ;;||
-;;|| OPEN QUESTION, and it is a CONTRACT question rather than a far-future one:
-;;|| blocks past the Era return 100.0, because that is exactly what the reference does
-;;|| (`geometric_height` is 0 outside [1, ERA], so the reward is the bare START_BR).
-;;|| But HANDOFF Sec1.2b says every Era delivers 10^14, which means the curve REPEATS --
-;;|| so Era 2 should presumably wrap the index, `((block - 1) mod ERA) + 1`, not pay a
-;;|| flat 100 for ever after year 498.7. The reference never had to model this. Decide
-;;|| it before UNITY ships: it is one line, and it is unfixable afterwards without a
-;;|| coin redeploy.
+;;|| THE CURVE REPEATS -- ANSWERED by the owner 2026-11-19. Every Era runs the same
+;;|| camel again, so cumulative supply is N x 10^14 after Era N (Era 2 tops at 200
+;;|| trillion). The reference CANNOT express this: `geometric_height` is zero outside
+;;|| [1, ERA], so a direct transcription would pay a flat 100 for ever after year 498.7.
+;;|| The Era-2/3 vectors below are therefore the oracle applied to the WRAPPED index --
+;;|| the one part of the contract the reference does not itself define.
 ;;<=========================================================================>
 
 (begin-tx "UE — the Unity emission curve against its oracle")
@@ -53,12 +51,12 @@
             100.013656970381 (UNITY.UC_UnityEmission 524596890))
         (expect "<<UE-011>> block 524,596,891 pays 100.004552323460"
             100.004552323460 (UNITY.UC_UnityEmission 524596891))
-        (expect "<<UE-012>> block 524,596,892 pays 100.000000000000"
-            100.000000000000 (UNITY.UC_UnityEmission 524596892))
-        (expect "<<UE-013>> block 0 pays 100.000000000000"
-            100.000000000000 (UNITY.UC_UnityEmission 0))
-        (expect "<<UE-014>> block -1 pays 100.000000000000"
-            100.000000000000 (UNITY.UC_UnityEmission -1))
+        (expect "<<UE-012>> block 524,596,892 pays 100.004552323460"
+            100.004552323460 (UNITY.UC_UnityEmission 524596892))
+        (expect "<<UE-013>> block 0 pays 0.0"
+            0.0 (UNITY.UC_UnityEmission 0))
+        (expect "<<UE-014>> block -1 pays 0.0"
+            0.0 (UNITY.UC_UnityEmission -1))
         (expect "<<UE-015>> block 173,856,392 pays 311431.923501862674"
             311431.923501862674 (UNITY.UC_UnityEmission 173856392))
         (expect "<<UE-016>> block 508,881,341 pays 28866.416397151387"
@@ -429,6 +427,36 @@
             260188.252623872620 (UNITY.UC_UnityEmission 231134551))
         (expect "<<UE-199>> block 463,848,130 pays 100104.468285153895"
             100104.468285153895 (UNITY.UC_UnityEmission 463848130))
+        (expect "<<UE-200>> block 524,596,892 pays 100.004552323460"
+            100.004552323460 (UNITY.UC_UnityEmission 524596892))
+        (expect "<<UE-201>> block 524,597,528 pays 105.591353252021"
+            105.591353252021 (UNITY.UC_UnityEmission 524597528))
+        (expect "<<UE-202>> block 1,049,193,782 pays 100.004552323460"
+            100.004552323460 (UNITY.UC_UnityEmission 1049193782))
+        (expect "<<UE-203>> block 1,049,193,783 pays 100.004552323460"
+            100.004552323460 (UNITY.UC_UnityEmission 1049193783))
+        (expect "<<UE-204>> block 1,573,790,672 pays 100.013656970381"
+            100.013656970381 (UNITY.UC_UnityEmission 1573790672))
+        (expect "<<UE-205>> block 819,993,767 pays 181141.972420924125"
+            181141.972420924125 (UNITY.UC_UnityEmission 819993767))
+        (expect "<<UE-206>> block 674,073,061 pays 284187.680502611226"
+            284187.680502611226 (UNITY.UC_UnityEmission 674073061))
+        (expect "<<UE-207>> block 903,840,739 pays 137893.315921478002"
+            137893.315921478002 (UNITY.UC_UnityEmission 903840739))
+        (expect "<<UE-208>> block 747,557,509 pays 231003.023622731257"
+            231003.023622731257 (UNITY.UC_UnityEmission 747557509))
+        (expect "<<UE-209>> block 717,210,692 pays 275731.281957030736"
+            275731.281957030736 (UNITY.UC_UnityEmission 717210692))
+        (expect "<<UE-210>> block 891,131,040 pays 132976.933001055434"
+            132976.933001055434 (UNITY.UC_UnityEmission 891131040))
+        (expect "<<UE-211>> block 999,294,300 pays 83336.841416963866"
+            83336.841416963866 (UNITY.UC_UnityEmission 999294300))
+        (expect "<<UE-212>> block 728,844,757 pays 264409.293047350139"
+            264409.293047350139 (UNITY.UC_UnityEmission 728844757))
+        (expect "<<UE-213>> block 1,038,774,919 pays 18391.550565129704"
+            18391.550565129704 (UNITY.UC_UnityEmission 1038774919))
+        (expect "<<UE-214>> block 648,480,667 pays 326254.285084146707"
+            326254.285084146707 (UNITY.UC_UnityEmission 648480667))
     ]
 )
 (commit-tx)
