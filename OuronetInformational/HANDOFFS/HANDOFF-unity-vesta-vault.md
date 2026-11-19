@@ -414,6 +414,92 @@ So the **wrapped-Unity DPTF** path on the Ouronet side needs no new design — o
 into `unity-id` once the DPTF exists. Note this is the WRAPPED form; native Unity lives in
 `stoa-ns.UNITY` and the two are bridged by LQD `C_WrapUnity`/`C_UnwrapUnity` (§5 item 10).
 
+### 4.1b SPEC CAPTURED 2026-11-19 (owner, end of session) — and one CORRECTION to §4.1
+
+#### CORRECTION: `UNITY` deploys BETWEEN Ouronet Stage 1 and Stage 2 — not at the `stoa-v2` layer
+
+§4.1 says *"`UVV` must be deployed at the same early layer as `stoa-v2.pact`."* **That is now
+wrong**, and the reason is a dependency §4.1 did not have in view: **Collect must resolve an
+Ouronet account's payment key, which is `DALOS` (Stage 1).** So:
+
+```
+Ouronet STAGE 1 (DALOS …)   ->   stoa-ns.UNITY   ->   Ouronet STAGE 2 (AQP …)
+```
+
+`UNITY` **needs** DALOS; `UNITY` must **not** know AQP; **AQP must know UNITY**, because a score
+flagged `is-unity` calls UNITY's update function. §4.1's actual constraint — *never call forward
+into AQP* — survives intact; only the "same layer as `stoa-v2.pact`" placement is superseded.
+
+This does not disturb the four-step sequence in §4.1a: `coin` is UPGRADED last, so it can name a
+module deployed at any earlier point.
+
+#### Decimals: 12, not 24
+
+Owner: *"stoa, which is scarcer, has 12 — it would be stupid to go with 24 for unity, which is so
+many more units."* **`UNITY_DECIMALS = 12`.**
+
+> **OPEN — needs an owner ruling before the emission function is final.** The reference curve
+> produces more than 12 decimals (block 95,021,127 = `341281.048829773462213727`), and the split
+> multiplies by `0.10` / `0.90`, which ADDS decimal places. If each of the three outputs is rounded
+> to 12 independently they will **not sum**: `miner-per-chain x chains + vault != total`. On a
+> coinbase that runs forever with no kill switch, a per-block dust discrepancy is permanent.
+> Recommended: round the MINER share to 12 and derive `vault = total - (miner x chains)` so the
+> vault absorbs the residue — one rounding, exact sum, dust always on the vault side. Flagged,
+> not decided.
+
+#### `URC_Emissions` — the shape the owner asked for
+
+Input: a block number. Output **three** values:
+
+| | example (R = 1000, 10 chains) |
+|---|---|
+| a) total for the block | 1000 |
+| b) vault value (chain 0 only) | 900 |
+| c) miner value, PER CHAIN | 10 |
+
+Chain count comes from `(length VALID_CHAIN_IDS)` in `coin` — not a local constant. This matches
+the original handoff §1.1 exactly: `block-emission = 0.10 * R / chains` per chain,
+`vault-emission = 0.90 * R` on chain 0.
+
+#### The genesis mint, and the Era boundary
+
+- **Genesis: 500,000,000 Unity, mintable EXACTLY ONCE**, at Unity block 0 (Stoa block 1,000,000),
+  credited to the **`stoa-foundation`** account (live on mainnet, holding 1,425,943.57 STOA).
+- **Every later Era**: the LAST block of the previous Era mints an extra `500,000,000` *on top of*
+  that block's normal emission, and it follows the **ordinary 90/10 split** — not the foundation
+  account. Each Era hands the next one its seed, so total supply is an exact multiple of 10^14 at
+  every Era boundary.
+- `ERA = 7^7 * 637 = 524,596,891` blocks.
+
+#### The volumetric transfer fee — native, and where it lands
+
+Unity's native transfers carry their own volumetric fee. **The maths already exists** in Ouronet's
+true-fungible layer (`09_TFT.pact` — `URC_UnityTransferIgnisPrice`, the `CLASS-0/1/2` Unity
+capabilities) and must be PORTED, not re-derived.
+
+- a single transfer injects its fee into the vault **inline, with the transfer**;
+- a **bulk** transfer aggregates per-leg fees and performs **ONE inject at the end** — that is the
+  whole reason the bulk variant exists (§4.8).
+
+#### The vault surface
+
+- `Inject` — sits in the vault, injects Unity into it.
+- `UpdateContribution` — sets a user's score value **directly. Not a delta.** User is an Ouronet
+  account.
+- `Collect` — may live in the UNITY module; resolves the Ouronet account's payment key via DALOS
+  (hence the deploy-position correction above).
+
+#### The reference implementation is RUNNABLE, and it is the oracle
+
+`AncientClients/StoicEngine/tools/unity_emission.py` (292 lines) — the `Z:\` path in the original
+handoff is a Windows mapping of that directory. `--selftest` passes here: 15 x 637 wedge values
+match the closed form, 413 segments match the tree walk, and block 95,021,127 returns
+`341281.048829773462213727` against the whitepaper's `341281.048829773462`.
+
+**Transcribe it; do not re-derive it.** And generate Pact test vectors FROM it, so
+`UC_UnityEmission` is checked against an oracle rather than reviewed by eye. Code that mints
+forever with no kill switch is not code to eyeball.
+
 ### 4.2 Cold start — zombie-rewards escrow, not a genesis-seed account
 
 **Decided: do not copy `UrStoaVault`'s genesis-seed pattern** (a permanent 1.0-weight foundation row
