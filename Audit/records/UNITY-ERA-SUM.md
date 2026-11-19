@@ -14,6 +14,12 @@ UNITY|ERA-DUST in Pact : 0.000262297788
 floored + dust == target : True
 premine + era == 1e14    : True
 
+ERA 1  curve + residue   : 99999500000000.000000000000
+  + genesis (block 0)    : 100000000000000.000000000000
+  == 10^14?              : True
+ERA 2+ curve + residue + seed : 100000000000000.000000000000
+  == 10^14?              : True
+
 SUM of block-emission    : 100000000000000.000000000000
   target (era + seed)    : 100000000000000
   EXACT?                 : True

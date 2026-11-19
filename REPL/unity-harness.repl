@@ -47,7 +47,9 @@
     (
         (g:integer 1000000)
         (e:object{UNITY.UnityEmissionSchema} (UNITY.URC_Emissions (+ g 95021127)))
-        (eb:object{UNITY.UnityEmissionSchema} (UNITY.URC_Emissions (+ g 524596891)))
+        ;;THE SEED BLOCK. It is now an Era's FIRST block, not the previous Era's last
+        ;;(owner, 2026-11-19), so this is Era 2 block 1 = stoa 1,000,000 + 524,596,892.
+        (eb:object{UNITY.UnityEmissionSchema} (UNITY.URC_Emissions (+ g 524596892)))
         (chk:bool true)
     )
     (map print
@@ -60,10 +62,10 @@
             (expect "<<U-EM3>> chain x chains + stake = block, EXACTLY"
                 (at "block-emission" e)
                 (+ (* (at "chain-emission" e) (at "chains" e)) (at "stake-emission" e)))
-            (expect "<<U-EM4>> ...on an Era-boundary block, seed included"
+            (expect "<<U-EM4>> ...on an Era-START block, seed included"
                 (at "block-emission" eb)
                 (+ (* (at "chain-emission" eb) (at "chains" eb)) (at "stake-emission" eb)))
-            (expect "<<U-EM5>> the Era-boundary block carries the 500,000,000 seed"
+            (expect "<<U-EM5>> the Era-START block carries the 500,000,000 seed"
                 true (> (at "block-emission" eb) 500000000.0))
             (expect "<<U-EM6>> the chain share is 12 decimals, never deeper"
                 (at "chain-emission" e) (floor (at "chain-emission" e) 12))
@@ -74,8 +76,10 @@
                           (< (at "stake-emission" e) (* 0.9001 (at "block-emission" e)))))
             (expect "<<U-EM9>> at stoa height 1,000,000 Unity has not started"
                 0 (at "unity-block-height" (UNITY.URC_Emissions g)))
-            (expect "<<U-EM10>> ...and nothing is emitted there"
-                0.0 (at "block-emission" (UNITY.URC_Emissions g)))
+            ;;CHANGED 2026-11-19: block 0 is no longer silent. It mints the GENESIS
+            ;;500,000,000, routed whole to the foundation rather than split -- see <<U-GEN2>>.
+            (expect "<<U-EM10>> ...but block 0 mints the genesis, unsplit"
+                500000000.0 (at "foundation-emission" (UNITY.URC_Emissions g)))
         ]
     )
 )
@@ -110,9 +114,10 @@
                 0.0 (UNITY.UC_UnityEraDust (- last 1)))
             (expect "<<U-ERA6>> nor the first block of the next Era"
                 0.0 (UNITY.UC_UnityEraDust (+ last 1)))
-            (expect "<<U-ERA7>> the Era-end block total = curve + seed, and nothing else"
-                (+ (UNITY.UC_UnityEmission last) 500000000.0)
-                (UNITY.UC_UnityBlockTotal last))
+            ;;THE SEED MOVED TO THE ERA'S START (owner, 2026-11-19), so boundaries read exactly
+            ;;N x 10^14 instead of N x 10^14 + 500,000,000.
+            (expect "<<U-ERA7>> the Era-end block is now ORDINARY -- curve only"
+                (UNITY.UC_UnityEmission last) (UNITY.UC_UnityBlockTotal last))
             ;;AND THE SPLIT STILL CLOSES ON THAT BLOCK -- the residue must not leak out of the
             ;;identity it was added to protect.
             (expect "<<U-ERA8>> chain x chains + stake = block, on the Era-end block"
@@ -147,11 +152,10 @@
             0.000262297788 (UNITY.UC_UnityEraDust UNITY.UNITY|PEAK-BLOCK))
         (expect "<<U-PK5>> so the tip MINTS curve + residue"
             363280.028888440289 (UNITY.UC_UnityBlockTotal UNITY.UNITY|PEAK-BLOCK))
-        (expect "<<U-PK6>> ...and the Era's last block carries only the seed, no residue"
+        (expect "<<U-PK6>> ...and the Era's last block carries no residue"
             0.0 (UNITY.UC_UnityEraDust 524596891))
-        (expect "<<U-PK7>> the Era-end block total is curve + seed exactly"
-            (+ (UNITY.UC_UnityEmission 524596891) 500000000.0)
-            (UNITY.UC_UnityBlockTotal 524596891))
+        (expect "<<U-PK7>> the Era-end block is ordinary now -- curve only, no seed"
+            (UNITY.UC_UnityEmission 524596891) (UNITY.UC_UnityBlockTotal 524596891))
         ;;FIRES ONCE PER ERA, at the same relative position, for ever.
         (expect "<<U-PK8>> the residue fires again at the Era-2 tip"
             0.000262297788 (UNITY.UC_UnityEraDust (+ 524596891 101230320)))
@@ -164,5 +168,57 @@
                   (at "chains" (UNITY.URC_Emissions (+ 1000000 101230320))))
                (at "stake-emission" (UNITY.URC_Emissions (+ 1000000 101230320)))))
     ]
+)
+(commit-tx)
+
+(begin-tx "UNITY — genesis, and the Era seed at the START")
+(env-gasmodel "table")(env-gaslimit 150000000)
+(namespace "stoa-ns")
+(let*
+    (
+        (g:integer 1000000)
+        (ERA:integer 524596891)
+        (gen:object{UNITY.UnityEmissionSchema} (UNITY.URC_Emissions g))            ;;unity block 0
+        (e2:object{UNITY.UnityEmissionSchema} (UNITY.URC_Emissions (+ (+ g ERA) 1)))   ;;era 2 block 1
+    )
+    (map print
+        [
+            ;;GENESIS -- block 0, to the foundation, UNSPLIT.
+            (expect "<<U-GEN1>> unity block 0 mints the genesis 500,000,000"
+                500000000.0 (at "block-emission" gen))
+            (expect "<<U-GEN2>> ...all of it to the foundation"
+                500000000.0 (at "foundation-emission" gen))
+            (expect "<<U-GEN3>> ...and NOTHING to miners -- nobody mined block 0"
+                0.0 (at "chain-emission" gen))
+            (expect "<<U-GEN4>> ...nor to the vault"
+                0.0 (at "stake-emission" gen))
+            (expect "<<U-GEN5>> the genesis fires at block 0 and nowhere else"
+                0.0 (UNITY.UC_UnityGenesis 1))
+            (expect "<<U-GEN6>> ...not even at the first block of Era 2"
+                0.0 (UNITY.UC_UnityGenesis (+ ERA 1)))
+            ;;THE ERA SEED MOVED TO THE START, so boundaries read exactly N x 10^14.
+            (expect "<<U-SEED1>> Era 2 mints its seed at its FIRST block"
+                500000000.0 (UNITY.UC_UnityEraBonus (+ ERA 1)))
+            (expect "<<U-SEED2>> Era 1's last block no longer mints a seed"
+                0.0 (UNITY.UC_UnityEraBonus ERA))
+            (expect "<<U-SEED3>> Era 1's FIRST block mints none either — genesis covers it"
+                0.0 (UNITY.UC_UnityEraBonus 1))
+            (expect "<<U-SEED4>> Era 3 mints its seed at its first block"
+                500000000.0 (UNITY.UC_UnityEraBonus (+ (* 2 ERA) 1)))
+            (expect "<<U-SEED5>> the seed IS split -- it is ordinary emission, unlike genesis"
+                0.0 (at "foundation-emission" e2))
+            (expect "<<U-SEED6>> ...so Era 2 block 1 pays miners a share of 500M + curve"
+                true (> (at "chain-emission" e2) 0.0))
+            ;;THE FOUR-TERM IDENTITY, on every kind of block.
+            (expect "<<U-ID1>> chain x chains + stake + foundation = block, at genesis"
+                (at "block-emission" gen)
+                (+ (* (at "chain-emission" gen) (at "chains" gen))
+                   (+ (at "stake-emission" gen) (at "foundation-emission" gen))))
+            (expect "<<U-ID2>> ...at an Era-start seed block"
+                (at "block-emission" e2)
+                (+ (* (at "chain-emission" e2) (at "chains" e2))
+                   (+ (at "stake-emission" e2) (at "foundation-emission" e2))))
+        ]
+    )
 )
 (commit-tx)

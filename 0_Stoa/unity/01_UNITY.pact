@@ -369,6 +369,22 @@
             (+ 1 (mod (- block 1) UNITY|ERA))
         )
     )
+    (defun UC_UnityIzEraStart:bool (block:integer)
+        @doc "Is <block> the FIRST block of an Era OTHER than Era 1? \
+            \ \
+            \ That block mints the Era's 500,000,000 seed. Era 1 is excluded because its seed is \
+            \ the GENESIS mint at Unity block 0, which goes to the foundation rather than into \
+            \ the ordinary split. \
+            \ \
+            \ WHY THE START AND NOT THE PREVIOUS ERA'S END (owner, 2026-11-19). Seeding at the \
+            \ end means Era N+1's premine is already issued when Era N closes, so supply at an \
+            \ Era boundary reads N x 10^14 + 500,000,000 -- 200 trillion AND A HALF at the end \
+            \ of Era 2. Seeding at the start makes every boundary read exactly N x 10^14. The \
+            \ difference is ONE BLOCK. Sec1.2b of the original handoff says both things (\"the \
+            \ last block of the previous Era mints it\" and \"500,000,000 at the Era's start\"), \
+            \ so the source could not settle it and the owner did."
+        (and (> block UNITY|ERA) (= 1 (UC_UnityEraIndex block)))
+    )
     (defun UC_UnityIzEraEnd:bool (block:integer)
         @doc "Is <block> the LAST block of an Era? That block mints the next Era's 500,000,000 \
             \ seed ON TOP of its ordinary emission, following the ordinary split -- each Era \
@@ -390,10 +406,20 @@
         )
     )
     (defun UC_UnityEraBonus:decimal (block:integer)
-        @doc "The 500,000,000 an Era's last block mints for the next Era, or zero. Separate from \
-            \ UC_UnityEmission so the two are independently assertable and neither hides the \
-            \ other in a total."
-        (if (UC_UnityIzEraEnd block) UNITY|PREMINE 0.0)
+        @doc "The 500,000,000 an Era mints at its START, or zero. Era 1 is excluded -- its seed is \
+            \ UC_UnityGenesis. Kept separate from UC_UnityEmission so the two are independently \
+            \ assertable and neither hides the other inside a total."
+        (if (UC_UnityIzEraStart block) UNITY|PREMINE 0.0)
+    )
+    (defun UC_UnityGenesis:decimal (block:integer)
+        @doc "The genesis 500,000,000, minted at Unity block 0 and ONLY there. \
+            \ \
+            \ IT DOES NOT ENTER THE 90/10 SPLIT. The whole amount goes to UNITY|FOUNDATION; the \
+            \ coinbase routes it there instead of paying miners and the vault. That is why it is \
+            \ its own reader and its own field in UnityEmissionSchema rather than being folded \
+            \ into block-emission and silently mis-split -- a record claiming a stake share for \
+            \ a block that pays none would be a false entry in an audit trail."
+        (if (= block 0) UNITY|PREMINE 0.0)
     )
     (defun UC_UnityEraDust:decimal (block:integer)
         @doc "The Era's accumulated rounding residue, paid by its LAST block, or zero. \
@@ -414,10 +440,12 @@
         )
     )
     (defun UC_UnityBlockTotal:decimal (block:integer)
-        @doc "Everything minted at <block>: the curve, plus -- on an Era's last block only -- the \
-            \ Era's rounding residue and the next Era's 500,000,000 seed. Kept as three separate \
-            \ readers so none can hide inside another's total."
-        (+ (UC_UnityEmission block) (+ (UC_UnityEraDust block) (UC_UnityEraBonus block)))
+        @doc "Everything minted at <block>: the curve, plus the Era's rounding residue at the \
+            \ TIP, plus an Era's 500,000,000 seed at its START, plus the genesis 500,000,000 at \
+            \ block 0. Four separate readers so none can hide inside another's total."
+        (+ (UC_UnityEmission block)
+           (+ (UC_UnityEraDust block)
+              (+ (UC_UnityEraBonus block) (UC_UnityGenesis block))))
     )
 
 
@@ -425,10 +453,11 @@
     (defschema UnityEmissionSchema
         @doc "Everything a coinbase needs for one Unity block, and nothing it has to re-derive."
         unity-block-height:integer      ;;stoa height - 1,000,000
-        block-emission:decimal          ;;the whole round reward at this height, seed included
+        block-emission:decimal          ;;EVERYTHING minted at this height
         stake-emission:decimal          ;;the 90% part -- lands in the Vesta Vault, CHAIN 0 ONLY
         chains:integer                  ;;chain count AT THE TIME OF COMPUTATION
         chain-emission:decimal          ;;what ONE chain credits its producer
+        foundation-emission:decimal     ;;block 0 only: the genesis 500,000,000, UNSPLIT
     )
 
     ;;{5.3}  Read [URC] -- the per-block split
@@ -443,7 +472,7 @@
             \     chain-emission = floor(block-emission x 0.10 / chains, 12) \
             \     stake-emission = block-emission - (chain-emission x chains) \
             \ \
-            \ so `chain-emission x chains + stake-emission = block-emission` EXACTLY, by \
+            \ so `chain x chains + stake + foundation = block-emission` EXACTLY, by \
             \ construction rather than by luck. Round both sides independently and they miss by \
             \ dust on every block for ever, with no kill switch to stop it -- Unity carries 12 \
             \ decimals while the curve runs deeper, and the 0.10/0.90 split adds places again. \
@@ -462,17 +491,29 @@
             )
             (let
                 (
-                    (total:decimal (UC_UnityBlockTotal uh))
+                    (total:decimal      (UC_UnityBlockTotal uh))
+                    (foundation:decimal (UC_UnityGenesis uh))
                 )
                 (let
                     (
-                        (per-chain:decimal (floor (/ (* total 0.10) chains) UNITY|DECIMALS))
+                        ;;THE FOUNDATION SHARE IS TAKEN OFF THE TOP, BEFORE THE SPLIT. The genesis
+                        ;;500,000,000 is not mined and is not staked -- it goes whole to
+                        ;;UNITY|FOUNDATION. Splitting it 90/10 would pay miners 50,000,000 for a
+                        ;;block nobody mined.
+                        (splittable:decimal (- total foundation))
                     )
-                    { "unity-block-height" : uh
-                    , "block-emission"     : total
-                    , "stake-emission"     : (- total (* per-chain chains))
-                    , "chains"             : chains
-                    , "chain-emission"     : per-chain }
+                    (let
+                        (
+                            (per-chain:decimal
+                                (floor (/ (* splittable 0.10) chains) UNITY|DECIMALS))
+                        )
+                        { "unity-block-height"  : uh
+                        , "block-emission"      : total
+                        , "stake-emission"      : (- splittable (* per-chain chains))
+                        , "chains"              : chains
+                        , "chain-emission"      : per-chain
+                        , "foundation-emission" : foundation }
+                    )
                 )
             )
         )

@@ -62,7 +62,7 @@ def load_reference():
     return mod
 
 
-def era_end_to_end(ue, dust, seed, chains, dust_block, seed_block):
+def era_end_to_end(ue, dust, seed, chains, dust_block, seed_at_start):
     """THE WHOLE CONTRACT, over every block of an Era: emission + residue + seed, then the split.
 
     This is the check the owner asked for -- not "does the curve sum" but "does what the module
@@ -88,8 +88,12 @@ def era_end_to_end(ue, dust, seed, chains, dust_block, seed_block):
             else:
                 wv = BA + d + (636 - p) * BH
             em = (D(100) + AR * (h + wv)).quantize(Q, rounding=ROUND_DOWN)
+            # The Era seed is paid at an Era's FIRST block, except Era 1 whose seed is the
+            # genesis mint at block 0 (owner, 2026-11-19). Within one Era this loop covers
+            # blocks 1..ERA, so for Era 1 the seed never fires -- which is correct, and is why
+            # the total below is the CURVE alone plus the residue.
             blk = em + (dust if b == dust_block else D(0)) \
-                      + (seed if b == seed_block else D(0))
+                      + (seed if (seed_at_start and b == 1) else D(0))
             per = (blk * D("0.10") / chains).quantize(Q, rounding=ROUND_DOWN)
             stake = blk - per * chains
             if per * chains + stake != blk:
@@ -181,11 +185,22 @@ def main():
     # unique). A verifier that hardcoded the old position would have gone on reporting PASS
     # against a module that no longer does that.
     dust_block = int(pact_int("UNITY|DUST-BLOCK"))
-    seed_block = int(pact_int("UNITY|ERA"))
-    print(f"\n(dust block {dust_block:,} / seed block {seed_block:,}, read from the module)")
-    tot, chain_tot, stake_tot, failures = era_end_to_end(
-        ue, dust, ue.PREMINE, 10, dust_block, seed_block)
+    print(f"\n(dust block {dust_block:,}, read from the module)")
+    print("ERA 1 -- curve + residue; its 500,000,000 seed is the GENESIS mint at block 0,")
+    print("        which is routed whole to the foundation and never enters the split.")
+    tot1, chain1, stake1, fail1 = era_end_to_end(
+        ue, dust, ue.PREMINE, 10, dust_block, False)
+    print("ERA 2+ -- curve + residue + the seed, paid at the Era's FIRST block and split.")
+    tot2, chain2, stake2, fail2 = era_end_to_end(
+        ue, dust, ue.PREMINE, 10, dust_block, True)
+    tot, chain_tot, stake_tot, failures = tot2, chain2, stake2, fail1 + fail2
     e2e = [
+        f"ERA 1  curve + residue   : {tot1}",
+        f"  + genesis (block 0)    : {tot1 + ue.PREMINE}",
+        f"  == 10^14?              : {tot1 + ue.PREMINE == T}",
+        f"ERA 2+ curve + residue + seed : {tot2}",
+        f"  == 10^14?              : {tot2 == T}",
+        f"",
         f"SUM of block-emission    : {tot}",
         f"  target (era + seed)    : {T}",
         f"  EXACT?                 : {tot == T}",
