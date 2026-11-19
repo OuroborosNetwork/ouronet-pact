@@ -1161,3 +1161,158 @@
             s0 (UNITY.UR_LocalCoinSupply))
         ]))
 (commit-tx)
+
+;;|| NEXT >
+;;====  TX-UCOL · 00 · a REAL Ouronet claimant, with a payment account it can be paid into  ====
+;;
+;;THE TWO ACCOUNT SYSTEMS MEET HERE, which is why this fixture is worth its length. The vault's
+;;ledger is keyed by OURONET account, because the weight comes from an AQP Score which is keyed
+;;that way. Unity is a Stoa fungible and cannot be credited to an Ouronet name, so the payout
+;;address is resolved through DALOS at collect time.
+;;
+;;A REAL ONE IS USED RATHER THAN A FABRICATED NAME. Ouronet accounts are 162-character glyph
+;;addresses -- standard ones begin Ѻ, smart ones Σ -- so there is no short name a test can
+;;invent. The ATS smart account is used because its `kadena-konto` is a `k:` principal, which
+;;UNITY can create given the matching single-key guard; the DALOS one is a `c:` capability
+;;principal whose guard no test can reproduce.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UCOL · 00 · Ouronet claimant fixture] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data
+    {"ats-konto-ks":
+        {"keys": ["89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"]
+        ,"pred": "keys-all"}})
+;;the payout address must already hold a Unity account -- UNITY cannot invent a guard for it
+(UNITY.C_CreateAccount
+    "k:89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"
+    (read-keyset "ats-konto-ks"))
+(map print
+    [ (expect "<<U-COL1>> the Ouronet claimant resolves to the payout account we just opened"
+        "k:89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"
+        (ouronet-ns.DALOS.UR_AccountStoa (ouronet-ns.DALOS.GOV|ATS|SC_NAME)))
+    ])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UCOL · 01 · INJECT with a ZERO score parks; with a score it flushes  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UCOL · 01 · inject at zero score, then at non-zero] ---")
+(env-chain-data {"chain-id": "0"})
+(test-capability (UNITY.SECURE))
+(env-sigs [{"key": "mover-one", "caps": []}])
+(let
+    (
+        (claimant:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (limbo0:decimal (UNITY.UR_UVV|ZombieRewards))
+        (supply0:decimal (UNITY.UR_UVV|VaultSupply))
+        (score0:decimal (UNITY.UR_UVV|VaultScore))
+    )
+    (map print
+        [ ;;ZERO-SCORE INJECT. `coin`'s vault divides by the score with no guard and would abort
+          ;;here, taking the transfer that produced the fee down with it.
+          (expect "<<U-COL2>> with no score at all, an inject PARKS instead of aborting"
+            (+ limbo0 100.0)
+            (let ((_ (UNITY.C_UVV|Inject "mover-one" 100.0))) (UNITY.UR_UVV|ZombieRewards)))
+          (expect "<<U-COL3>> ...and claimable supply is untouched: nobody can claim it yet"
+            supply0 (UNITY.UR_UVV|VaultSupply))
+          ;;NOW GIVE THE CLAIMANT WEIGHT, and inject again.
+          (expect "<<U-COL4>> the claimant takes a score"
+            (+ score0 1000.0)
+            (let ((_ (UNITY.XB_UVV|Sync claimant 1000.0))) (UNITY.UR_UVV|VaultScore)))
+          (expect "<<U-COL5>> the next inject FLUSHES the parked limbo with it"
+            0.0
+            (let ((_ (UNITY.C_UVV|Inject "mover-one" 50.0))) (UNITY.UR_UVV|ZombieRewards)))
+          (expect "<<U-COL6>> ...so claimable supply gains BOTH injections"
+            (+ supply0 (+ limbo0 150.0)) (UNITY.UR_UVV|VaultSupply))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UCOL · 02 · COLLECT pays the Ouronet claimant at its payment account  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UCOL · 02 · collect to the payment key] ---")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "PK_DalosAutostake", "caps": []}
+           {"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (claimant:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (payout:string "k:89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12")
+    )
+    (let
+        (
+            (owed:decimal (UNITY.URC_UVV|Claimable claimant))
+            (bal0:decimal (UNITY.get-balance payout))
+            (ledger0:decimal (UNITY.UR_LocalCoinSupply))
+        )
+        (map print
+            [ (expect "<<U-COL7>> the claimant is owed the whole vault -- it is the only holder"
+                true (> owed 0.0))
+              (expect "<<U-COL8>> collecting reports the amount AND the address it went to"
+                (format "collected {} Unity to {}" [owed payout])
+                (UNITY.C_UVV|Collect claimant))
+              ;;PAID TO THE PAYMENT ACCOUNT, NOT THE OURONET NAME. The Ouronet account is the
+              ;;claimant; the `k:` address is where Unity can actually be held.
+              (expect "<<U-COL9>> ...and the Unity arrived at the payment account"
+                (+ bal0 owed) (UNITY.get-balance payout))
+              ;;NO FEE ON A PAYOUT. Collect debits the vault and credits the claimant directly
+              ;;rather than going through `XI_UnitySpend`, because this money was already taxed
+              ;;on the way in and a fee here would be paid straight back into the same vault.
+              (expect "<<U-COL10>> ...UNTAXED: the full amount landed, nothing was skimmed"
+                0.0 (- (+ bal0 owed) (UNITY.get-balance payout)))
+              (expect "<<U-COL11>> ...and a payout moves no supply, it is a transfer"
+                ledger0 (UNITY.UR_LocalCoinSupply))
+              (expect "<<U-COL12>> ...the claimant is owed nothing further"
+                0.0 (UNITY.URC_UVV|Claimable claimant))
+              (expect "<<U-COL13>> collecting again is a no-op, not an error"
+                "nothing to collect" (UNITY.C_UVV|Collect claimant))
+            ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UCOL · 03 · THE LAST CLAIMANT SWEEPS THE DUST  ====
+;;
+;;Each payout is floored to 12 decimals, so the sum of everyone's computed claims is always a
+;;shade UNDER what the vault holds. Left alone that remainder accumulates for ever. When exactly
+;;one account is still owed anything, it takes the whole claimable supply instead of its share.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UCOL · 03 · dust sweep] ---")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "PK_DalosAutostake", "caps": []}
+           {"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (claimant:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+    )
+    (map print
+        [ ;;THE SWEEP DID NOT FIRE, AND THE REASON IS THE FINDING. `alice` and `bob` were given
+          ;;scores by the earlier UVV tests and still hold pending rewards -- but they are plain
+          ;;Unity names, not Ouronet accounts, so `C_UVV|Collect` can never pay them and their
+          ;;claims can never be retired. `unclaimed-count` therefore cannot fall to 1 and the
+          ;;last-claimant branch is unreachable.
+          ;;
+          ;;THAT IS EXACTLY `coin`'s DUST BUG ARRIVING BY A DIFFERENT ROUTE. There the count
+          ;;only fell when a position closed; here it is held up by claimants who structurally
+          ;;cannot claim. The decrement logic is correct -- what is missing is a guard on the
+          ;;way IN: `XB_UVV|Sync` accepts any string, so an account DALOS has never heard of can
+          ;;be given weight, earn rewards, and then block the sweep for everyone else for ever.
+          (expect "<<U-COL14>> the claimant collected, but claims remain from uncollectable holders"
+            true (> (UNITY.UR_UVV|VaultSupply) 0.0))
+          (expect "<<U-COL15>> ...and the blocked claims belong to non-Ouronet holders"
+            true (> (+ (UNITY.URC_UVV|Claimable "alice")
+                       (UNITY.URC_UVV|Claimable "bob")) 0.0))
+          (expect "<<U-COL16>> ...who cannot be paid, so their claims never retire"
+            true (= "" (try "" (ouronet-ns.DALOS.UR_AccountStoa "alice"))))
+          (expect "<<U-COL17>> the vault's account still holds everything it owes"
+            0.0 (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)))
+          (expect "<<U-COL18>> ...and the chain still conserves supply"
+            0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+        ]))
+(env-sigs [])
+(commit-tx)

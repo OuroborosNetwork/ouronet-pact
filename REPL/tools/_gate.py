@@ -442,6 +442,17 @@ def main():
     # IGNIS-PRICING/, and that is exactly where the worst rot was found on 2026-09-15: both
     # generators had been DEAD since the tools move, the artefacts were stale by the X-04 rename,
     # and their `Regenerate:` lines had been hand-corrected to name a command that crashed.
+    # UNITY'S TWO ACCOUNT SYSTEMS. The module is a Stoa fungible keyed by CHAINWEB accounts
+    # that contains a vault keyed by OURONET accounts, and the two are indistinguishable in a
+    # signature. On 2026-11-19 `UVV|SYNC` validated an Ouronet glyph address with the coin
+    # contract's ASCII charset check, so no genuine participant could ever be given a score --
+    # and nothing failed until a test used a REAL claimant instead of a made-up name.
+    _ua = subprocess.run([sys.executable, "tools/_unityaccounts.py", "--check"],
+                         capture_output=True, text=True)
+    if _ua.returncode != 0:
+        print(_ua.stdout + _ua.stderr)
+        sys.exit("GATE FAILED: a UNITY path confuses chainweb and Ouronet accounts.")
+
     _ps = subprocess.run([sys.executable, "tools/_pricesync.py", "--check"],
                          capture_output=True, text=True)
     if _ps.returncode != 0:

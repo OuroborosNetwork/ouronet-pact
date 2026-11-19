@@ -2258,7 +2258,16 @@
         epoch:integer                       ;;the score generation this weight belongs to
     )
     (deftable UVV|Vault:{UVV|VaultSchema})             ;;Key = UVV|VAULT-KEY (single row)
-    (deftable UVV|VaultUser:{UVV|UserSchema})     ;;Key = <account>
+    ;;KEYED BY OURONET ACCOUNT, NOT BY UNITY ACCOUNT. The weight comes from an AQP Score,
+    ;;which is keyed that way, so anything else would need a mapping that could drift.
+    ;;
+    ;;THIS DISTINCTION IS NOT COSMETIC AND HAS ALREADY COST A BUG. `UVV|SYNC` validated its
+    ;;argument with `UEV_Account` -- the coin contract's ASCII charset check, meant for CHAINWEB
+    ;;accounts -- while every real key here is a 162-character Unicode glyph address. The result
+    ;;was that no genuine participant could ever be given a score. Every parameter on this path
+    ;;is therefore named `ouronet-account`, so the next reader cannot attach the wrong validator
+    ;;without the name contradicting them.
+    (deftable UVV|VaultUser:{UVV|UserSchema})     ;;Key = <ouronet-account>
 
     ;;{UVV.4}  CAPABILITIES
     (defcap UVV|NATIVE-AUTOMATIC:bool ()
@@ -2292,12 +2301,18 @@
         )
         (compose-capability (UVV|NATIVE-AUTOMATIC))
     )
-    (defcap UVV|SYNC:bool (account:string new-score:decimal)
-        @doc "Gate for setting an account's score. IMC-reachable, because the pusher is the \
-            \ scoring module and not a signer."
+    (defcap UVV|SYNC:bool (ouronet-account:string new-score:decimal)
+        @doc "Gate for setting a participant's score. IMC-reachable, because the pusher is the \
+            \ scoring module and not a signer. \
+            \ \
+            \ IT DOES NOT VALIDATE THE NAME AS A UNITY ACCOUNT, and must not. This ledger is \
+            \ keyed by OURONET account -- 162-character glyph addresses full of Unicode -- \
+            \ while `UEV_Account` enforces the coin contract's ASCII charset. Calling it here \
+            \ rejected every real claimant with \"Account does not conform to the coin contract \
+            \ charset\", which made the vault unusable by exactly the accounts it exists for. \
+            \ Ouronet names are DALOS's to validate, and the caller is DALOS-side."
         @event
         (compose-capability (SECURE))
-        (UEV_Account account)
     )
 
     ;;{UVV.5.1}  Construct [UDC]
@@ -2381,15 +2396,15 @@
         @doc "The AQP Score this vault captures its weights from, \"\" until linked."
         (at "score-id" (UR_UVV|Vault))
     )
-    (defun UR_UVV|User:object{UVV|UserSchema} (account:string)
-        @doc "One account's standing. \
+    (defun UR_UVV|User:object{UVV|UserSchema} (ouronet-account:string)
+        @doc "One ouronet-account's standing. \
             \ \
             \ A ROW FROM A RETIRED EPOCH READS AS ZERO WEIGHT. Linking a new Score bumps the \
             \ vault's epoch, and every participant's stored score belongs to the generation it \
             \ was set in -- so the retirement costs one write rather than a walk over every \
             \ holder. What was already EARNED is untouched: `pending-rewards` survives, \
             \ because it was accrued under a score that was genuinely held at the time."
-        (with-default-read UVV|VaultUser account
+        (with-default-read UVV|VaultUser ouronet-account
             (UDC_UVV|UserData 0.0 0.0 0.0 0)
             { "user-score"      := a
             , "last-rps"        := b
@@ -2398,30 +2413,51 @@
             (UDC_UVV|UserData (if (= d (at "score-epoch" (UR_UVV|Vault))) a 0.0) b c d)
         )
     )
-    (defun UR_UVV|UserScore:decimal (account:string)
-        (at "user-score" (UR_UVV|User account))
+    (defun UR_UVV|UserScore:decimal (ouronet-account:string)
+        (at "user-score" (UR_UVV|User ouronet-account))
     )
-    (defun UR_UVV|UserLastRps:decimal (account:string)
-        (at "last-rps" (UR_UVV|User account))
+    (defun UR_UVV|UserLastRps:decimal (ouronet-account:string)
+        (at "last-rps" (UR_UVV|User ouronet-account))
     )
-    (defun UR_UVV|UserPending:decimal (account:string)
-        (at "pending-rewards" (UR_UVV|User account))
+    (defun UR_UVV|UserPending:decimal (ouronet-account:string)
+        (at "pending-rewards" (UR_UVV|User ouronet-account))
     )
-    (defun URC_UVV|Claimable:decimal (account:string)
-        @doc "What <account> can collect right now: what it had already banked, plus what its \
-            \ score has earned since the rps it was last settled at. \
+    (defun URC_UVV|Claimable:decimal (ouronet-account:string)
+        @doc "What <ouronet-account> can collect right now. \
             \ \
-            \ O(1) BY CONSTRUCTION -- the whole reason for the rps shape. Nothing here walks \
-            \ the participant set, so a vault with a million holders costs the same as one \
-            \ with three."
+            \ ORDINARILY: what it had already banked, plus what its score has earned since the \
+            \ rps it was last settled at. O(1) -- nothing here walks the participant set, so a \
+            \ vault with a million holders costs the same as one with three. \
+            \ \
+            \ THE LAST CLAIMANT SWEEPS THE DUST. Each payout is floored to 12 decimals, so the \
+            \ sum of everyone's claims is always a shade UNDER what the vault holds, and the \
+            \ remainder would otherwise sit there for ever growing by a few units of the last \
+            \ decimal place on every injection. When exactly one ouronet-account is still owed \
+            \ anything, it takes the whole claimable supply instead of its computed share. \
+            \ \
+            \ `unclaimed-count` IS THE TRICKY PART AND `coin` GETS IT WRONG. There, the count \
+            \ is decremented only when the ouronet-account's STAKE is gone, so a still-active ouronet-account \
+            \ that collects to zero is never retired, the count never falls to 1, and this \
+            \ branch is unreachable -- measured on mainnet with 0.08 STOA no collect could \
+            \ reach. Here the decrement is driven by what was actually PAID, which is the \
+            \ condition the branch is really about."
         (let
             (
-                (u:object{UVV|UserSchema} (UR_UVV|User account))
+                (u:object{UVV|UserSchema} (UR_UVV|User ouronet-account))
             )
-            (+ (at "pending-rewards" u)
-               (floor (* (at "user-score" u)
-                         (- (UR_UVV|VaultRps) (at "last-rps" u)))
-                      UNITY|DECIMALS))
+            (let
+                (
+                    (available:decimal
+                        (+ (at "pending-rewards" u)
+                           (floor (* (at "user-score" u)
+                                     (- (UR_UVV|VaultRps) (at "last-rps" u)))
+                                  UNITY|DECIMALS)))
+                )
+                (if (and (= (at "unclaimed-count" (UR_UVV|Vault)) 1) (> available 0.0))
+                    (UR_UVV|VaultSupply)
+                    available
+                )
+            )
         )
     )
 
@@ -2454,18 +2490,18 @@
         (require-capability (SECURE))
         (write UVV|Vault UVV|VAULT-KEY row)
     )
-    (defun WW_UVV|User:string (account:string row:object{UVV|UserSchema})
+    (defun WW_UVV|User:string (ouronet-account:string row:object{UVV|UserSchema})
         @doc "UPSERT one participant's row."
         (require-capability (SECURE))
-        (write UVV|VaultUser account row)
+        (write UVV|VaultUser ouronet-account row)
     )
 
     ;;{UVV.5.6}  Aux/X [XI/XE/XB]
     ;;
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          UVV|SYNC
-    (defun XB_UVV|Sync:string (account:string new-score:decimal)
-        @doc "Set <account>'s vault weight to <new-score>. The ONE way a score ever changes. \
+    (defun XB_UVV|Sync:string (ouronet-account:string new-score:decimal)
+        @doc "Set <ouronet-account>'s vault weight to <new-score>. The ONE way a score ever changes. \
             \ \
             \ IMC-GATED, because the caller is the scoring module and not a signer -- the same \
             \ reason `XE_Mint` is. `XB_` rather than `XE_` so the vault's own REPL fixtures and \
@@ -2473,14 +2509,14 @@
             \ \
             \ AUTHORISATION ONLY, NO BUSINESS ENFORCE, and that is a deliberate refusal to add \
             \ safety checks. Pact has no exception handling: an `enforce` here that fails on \
-            \ GLOBAL state would fail identically for every account, for ever, and no \
+            \ GLOBAL state would fail identically for every ouronet-account, for ever, and no \
             \ fix-forward transaction could repair it because any repair write would go \
             \ through the same broken invariant. A wrong number that is visible beats a \
             \ correct check that can brick every payout on the chain. Clamp and flag, never \
             \ enforce and abort."
         (P|UEV_IMC)
-        (with-capability (UVV|SYNC account new-score)
-            (XI_UVV|SetScore account (if (< new-score 0.0) 0.0 new-score))
+        (with-capability (UVV|SYNC ouronet-account new-score)
+            (XI_UVV|SetScore ouronet-account (if (< new-score 0.0) 0.0 new-score))
         )
     )
     ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
@@ -2589,7 +2625,16 @@
                                    (+ (at "current-rps" v)
                                       (floor (/ effective score) UVV|RPS-PRECISION))
                                , "unity-supply"   : (+ (at "unity-supply" v) effective)
-                               , "zombie-rewards" : 0.0 }
+                               , "zombie-rewards" : 0.0
+                               ;;RESTORE THE CLAIMANT COUNT. An injection gives every scoring
+                               ;;account something to collect again, so the count returns to
+                               ;;the accounts that are accruing PLUS those that hold an
+                               ;;unclaimed balance without accruing. Resetting to `nzs-count`
+                               ;;alone would lose the dormant ones, the count would read LOW,
+                               ;;the `= 1` branch would fire while somebody else was still
+                               ;;owed, and that claimant would be paid the whole vault.
+                               , "unclaimed-count" :
+                                   (+ (at "nzs-count" v) (at "dormant-claim-count" v)) }
                                v))
                         (format "injected {} (incl. {} released from limbo)" [effective zombie])
                     )
@@ -2602,68 +2647,80 @@
         )
     )
     ;;Protection: Class 2 — SECURE
-    (defun XI_UVV|Settle:string (account:string)
-        @doc "Bank whatever <account> has earned since it was last settled, and re-anchor it to \
+    (defun XI_UVV|Settle:string (ouronet-account:string)
+        @doc "Bank whatever <ouronet-account> has earned since it was last settled, and re-anchor it to \
             \ the current rps. \
             \ \
             \ Called before ANY change to a score. Without it a score change would silently \
             \ re-price history: the claim is score x rps-growth, so raising the score first \
-            \ would pay the new weight for a period the account did not hold it, and lowering \
+            \ would pay the new weight for a period the ouronet-account did not hold it, and lowering \
             \ it first would confiscate earnings already accrued."
         (require-capability (SECURE))
         (let
             (
-                (u:object{UVV|UserSchema} (UR_UVV|User account))
+                (u:object{UVV|UserSchema} (UR_UVV|User ouronet-account))
                 (rps:decimal (UR_UVV|VaultRps))
             )
-            (WW_UVV|User account
-                (UDC_UVV|UserData (at "user-score" u) rps (URC_UVV|Claimable account)
+            (WW_UVV|User ouronet-account
+                (UDC_UVV|UserData (at "user-score" u) rps (URC_UVV|Claimable ouronet-account)
                                   (at "epoch" u)))
         )
     )
     ;;Protection: Class 2 — SECURE
-    (defun XI_UVV|SetScore:string (account:string new-score:decimal)
-        @doc "Set <account>'s score to <new-score> ABSOLUTELY, and move the vault total by the \
+    (defun XI_UVV|SetScore:string (ouronet-account:string new-score:decimal)
+        @doc "Set <ouronet-account>'s score to <new-score> ABSOLUTELY, and move the vault total by the \
             \ difference. \
             \ \
             \ ABSOLUTE, NOT A DELTA, and that is a safety property rather than a convenience: \
-            \ every call re-anchors to the account's true current score, so a missed call or a \
+            \ every call re-anchors to the ouronet-account's true current score, so a missed call or a \
             \ doubled one self-corrects at the next sync. An accumulating delta would turn the \
             \ same mistake into permanent, invisible drift in the denominator every later \
             \ payout divides by."
         (require-capability (SECURE))
-        (XI_UVV|Settle account)
+        (XI_UVV|Settle ouronet-account)
         (let
             (
                 (v:object{UVV|VaultSchema} (UR_UVV|Vault))
-                (old:decimal (UR_UVV|UserScore account))
+                (old:decimal (UR_UVV|UserScore ouronet-account))
             )
             ;;THE ROW IS RE-STAMPED WITH THE CURRENT EPOCH. Setting a score is exactly the act
-            ;;that brings an account into the live generation, so a participant whose weight was
+            ;;that brings an ouronet-account into the live generation, so a participant whose weight was
             ;;retired by a re-link rejoins the moment the new Score reports a value for it.
             (let
                 (
-                    (u:object{UVV|UserSchema} (UR_UVV|User account))
+                    (u:object{UVV|UserSchema} (UR_UVV|User ouronet-account))
                 )
-                (WW_UVV|User account
+                (WW_UVV|User ouronet-account
                     (UDC_UVV|UserData new-score (at "last-rps" u) (at "pending-rewards" u)
                                       (at "score-epoch" v)))
             )
-            (WW_UVV|Vault
-                (+ { "vault-score" : (+ (at "vault-score" v) (- new-score old))
-                   , "nzs-count"   :
-                       (+ (at "nzs-count" v)
-                          (- (if (> new-score 0.0) 1 0) (if (> old 0.0) 1 0))) }
-                   v))
+            (let
+                (
+                    ;;DORMANT = owed something, but no longer earning. Such an ouronet-account still has
+                    ;;a claim, so it must stay counted or the sweep will pay its money to
+                    ;;somebody else.
+                    (pending:decimal (at "pending-rewards" (UR_UVV|User ouronet-account)))
+                )
+                (WW_UVV|Vault
+                    (+ { "vault-score" : (+ (at "vault-score" v) (- new-score old))
+                       , "nzs-count"   :
+                           (+ (at "nzs-count" v)
+                              (- (if (> new-score 0.0) 1 0) (if (> old 0.0) 1 0)))
+                       , "dormant-claim-count" :
+                           (+ (at "dormant-claim-count" v)
+                              (- (if (and (= new-score 0.0) (> pending 0.0)) 1 0)
+                                 (if (and (= old 0.0) (> pending 0.0)) 1 0))) }
+                       v))
+            )
         )
     )
 
     ;;{UVV.5.7}  User [A/C]
-    (defun C_UVV|Inject:string (account:string amount:decimal)
+    (defun C_UVV|Inject:string (unity-account:string amount:decimal)
         @doc "Donate <amount> of your own Unity into the Vesta Vault, for anybody to earn. \
             \ \
             \ PERMISSIONLESS BY DESIGN. There is nothing to protect: the money moves OUT of \
-            \ the caller's account and into a pot the caller has no special claim on. It is \
+            \ the caller's unity-account and into a pot the caller has no special claim on. It is \
             \ also what makes the escrow sweep work without a privileged operator. \
             \ \
             \ Taxed like any other movement, because it IS one -- the fee lands in the same \
@@ -2671,8 +2728,8 @@
         (with-capability (UVV|INJECT amount)
             ;;UNTAXED, AND DELIBERATELY SO. A fee on a gift to the vault would be injected into
             ;;that same vault a moment later -- circular, and it would be counted twice.
-            (with-capability (DEBIT account)
-                (XI_Debit account amount)
+            (with-capability (DEBIT unity-account)
+                (XI_Debit unity-account amount)
             )
             (XI_UVV|Receive amount)
         )
@@ -2710,8 +2767,22 @@
                                 (at "last-rps" (UR_UVV|User ouronet-account))
                                 0.0
                                 (at "epoch" (UR_UVV|User ouronet-account))))
+                        ;;RETIRE THIS CLAIMANT. Driven by what was actually PAID, not by
+                        ;;whether the account still has a score: if `owed` was positive this
+                        ;;account HAD a claim and no longer does, accruing or not. It is
+                        ;;restored at the next injection. Driving it off the score instead is
+                        ;;`coin`'s bug -- the count then only falls when a position closes, so
+                        ;;on a live vault it never reaches 1 and the dust is unreachable.
                         (WW_UVV|Vault
-                            (+ { "unity-supply" : (- (UR_UVV|VaultSupply) owed) }
+                            (+ { "unity-supply"   : (- (UR_UVV|VaultSupply) owed)
+                               , "unclaimed-count":
+                                   (- (at "unclaimed-count" (UR_UVV|Vault)) 1)
+                               ;;...and an account that was only in the dormant set BECAUSE it
+                               ;;was owed leaves that set too, or the restore above would count
+                               ;;it for ever and the sweep could never fire.
+                               , "dormant-claim-count":
+                                   (- (at "dormant-claim-count" (UR_UVV|Vault))
+                                      (if (= (UR_UVV|UserScore ouronet-account) 0.0) 1 0)) }
                                (UR_UVV|Vault)))
                         (with-capability (DEBIT UVV|KONTO)
                             (XI_Debit UVV|KONTO owed)
