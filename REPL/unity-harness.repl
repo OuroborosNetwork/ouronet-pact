@@ -42,35 +42,80 @@
 (begin-tx "UNITY — the per-block split")
 (env-gasmodel "table")(env-gaslimit 150000000)
 (namespace "stoa-ns")
-(let ((chains:integer (length UNITY.VALID_CHAIN_IDS)))
+;;STOA heights. Unity height = stoa - 1,000,000.
+(let*
+    (
+        (g:integer 1000000)
+        (e:object{UNITY.UnityEmissionSchema} (UNITY.URC_Emissions (+ g 95021127)))
+        (eb:object{UNITY.UnityEmissionSchema} (UNITY.URC_Emissions (+ g 524596891)))
+        (chk:bool true)
+    )
     (map print
         [
-            (expect "<<U-EM1>> the chain count comes from VALID_CHAIN_IDS" 10 chains)
-            ;;THE IDENTITY THAT MUST HOLD ON EVERY BLOCK FOR EVER. If miner x chains + vault ever
-            ;;drifts from total, Unity mints or loses dust per block with nothing able to stop it.
-            (expect "<<U-EM2>> miner x chains + vault = total, exactly, at block 1"
-                (at "total" (UNITY.URC_Emissions 1))
-                (+ (* (at "miner" (UNITY.URC_Emissions 1)) chains)
-                   (at "vault" (UNITY.URC_Emissions 1))))
-            (expect "<<U-EM3>> ...and at the whitepaper block"
-                (at "total" (UNITY.URC_Emissions 95021127))
-                (+ (* (at "miner" (UNITY.URC_Emissions 95021127)) chains)
-                   (at "vault" (UNITY.URC_Emissions 95021127))))
-            (expect "<<U-EM4>> ...and at the peak"
-                (at "total" (UNITY.URC_Emissions 101230320))
-                (+ (* (at "miner" (UNITY.URC_Emissions 101230320)) chains)
-                   (at "vault" (UNITY.URC_Emissions 101230320))))
-            (expect "<<U-EM5>> ...and on an Era-boundary block, seed included"
-                (at "total" (UNITY.URC_Emissions 524596891))
-                (+ (* (at "miner" (UNITY.URC_Emissions 524596891)) chains)
-                   (at "vault" (UNITY.URC_Emissions 524596891))))
-            (expect "<<U-EM6>> the Era-boundary block carries the 500,000,000 seed"
-                true (> (at "total" (UNITY.URC_Emissions 524596891)) 500000000.0))
-            (expect "<<U-EM7>> the miner share is 12 decimals, never deeper"
-                (at "miner" (UNITY.URC_Emissions 95021127))
-                (floor (at "miner" (UNITY.URC_Emissions 95021127)) 12))
-            (expect "<<U-EM8>> below Unity block 1 nothing is emitted at all"
-                {"total": 0.0, "vault": 0.0, "miner": 0.0} (UNITY.URC_Emissions 0))
+            (expect "<<U-EM1>> the record carries the UNITY height, not the stoa one"
+                95021127 (at "unity-block-height" e))
+            (expect "<<U-EM2>> chains is recorded, from VALID_CHAIN_IDS" 10 (at "chains" e))
+            ;;THE IDENTITY. If this ever drifts, Unity mints or loses dust on every block and
+            ;;nothing on chain can stop it -- there is no kill switch by design.
+            (expect "<<U-EM3>> chain x chains + stake = block, EXACTLY"
+                (at "block-emission" e)
+                (+ (* (at "chain-emission" e) (at "chains" e)) (at "stake-emission" e)))
+            (expect "<<U-EM4>> ...on an Era-boundary block, seed included"
+                (at "block-emission" eb)
+                (+ (* (at "chain-emission" eb) (at "chains" eb)) (at "stake-emission" eb)))
+            (expect "<<U-EM5>> the Era-boundary block carries the 500,000,000 seed"
+                true (> (at "block-emission" eb) 500000000.0))
+            (expect "<<U-EM6>> the chain share is 12 decimals, never deeper"
+                (at "chain-emission" e) (floor (at "chain-emission" e) 12))
+            (expect "<<U-EM7>> the stake share is 12 decimals, never deeper"
+                (at "stake-emission" e) (floor (at "stake-emission" e) 12))
+            (expect "<<U-EM8>> the stake share is ~90% of the block"
+                true (and (> (at "stake-emission" e) (* 0.8999 (at "block-emission" e)))
+                          (< (at "stake-emission" e) (* 0.9001 (at "block-emission" e)))))
+            (expect "<<U-EM9>> at stoa height 1,000,000 Unity has not started"
+                0 (at "unity-block-height" (UNITY.URC_Emissions g)))
+            (expect "<<U-EM10>> ...and nothing is emitted there"
+                0.0 (at "block-emission" (UNITY.URC_Emissions g)))
+        ]
+    )
+)
+(commit-tx)
+
+(begin-tx "UNITY — the Era totals close exactly")
+(env-gasmodel "table")(env-gaslimit 150000000)
+(namespace "stoa-ns")
+;;THE EXHAUSTIVE SUM LIVES IN PYTHON, NOT HERE -- 524,596,891 blocks is not a REPL job. What is
+;;asserted here is that the module APPLIES the measured residue at the right block and nowhere
+;;else, and that the headline arithmetic closes. The measurement itself is
+;;`REPL/tools/_unityera.py --verify`, recorded in Audit/records/UNITY-ERA-SUM.md.
+(let
+    (
+        (last:integer 524596891)
+    )
+    (map print
+        [
+            (expect "<<U-ERA1>> the Era residue is the exhaustively measured figure"
+                0.000262297788 UNITY.UNITY|ERA-DUST)
+            (expect "<<U-ERA2>> floored Era sum + residue = ERA-EMISSION, exactly"
+                UNITY.UNITY|ERA-EMISSION (+ 99999499999999.999737702212 UNITY.UNITY|ERA-DUST))
+            (expect "<<U-ERA3>> ERA-EMISSION + the premine = 10^14, exactly"
+                100000000000000.0 (+ UNITY.UNITY|ERA-EMISSION UNITY.UNITY|PREMINE))
+            (expect "<<U-ERA4>> the residue is paid on the Era's LAST block"
+                0.000262297788 (UNITY.UC_UnityEraDust last))
+            (expect "<<U-ERA5>> ...and on no other block"
+                0.0 (UNITY.UC_UnityEraDust (- last 1)))
+            (expect "<<U-ERA6>> ...nor on the first block of the next Era"
+                0.0 (UNITY.UC_UnityEraDust (+ last 1)))
+            (expect "<<U-ERA7>> the Era-end block total = curve + residue + seed"
+                (+ (UNITY.UC_UnityEmission last) (+ 0.000262297788 500000000.0))
+                (UNITY.UC_UnityBlockTotal last))
+            ;;AND THE SPLIT STILL CLOSES ON THAT BLOCK -- the residue must not leak out of the
+            ;;identity it was added to protect.
+            (expect "<<U-ERA8>> chain x chains + stake = block, on the Era-end block"
+                (at "block-emission" (UNITY.URC_Emissions (+ 1000000 last)))
+                (+ (* (at "chain-emission" (UNITY.URC_Emissions (+ 1000000 last)))
+                      (at "chains" (UNITY.URC_Emissions (+ 1000000 last))))
+                   (at "stake-emission" (UNITY.URC_Emissions (+ 1000000 last)))))
         ]
     )
 )

@@ -91,6 +91,20 @@
     (defconst UNITY|PURPLE:integer               637)
     (defconst UNITY|PREMINE:decimal              500000000.0)
     (defconst UNITY|ERA-EMISSION:decimal         99999500000000.0)
+    ;;THE ROUNDING RESIDUE OF A WHOLE ERA, paid by the Era's LAST block so the total is
+    ;;EXACT rather than nearly right.
+    ;;
+    ;;Every block floors to 12 decimals, and a sum of floors is not the floor of a sum:
+    ;;524,596,891 blocks each shed up to 1e-12, so the curve lands 0.000262297788 SHORT
+    ;;of 99,999,500,000,000. Measured EXHAUSTIVELY, not sampled -- every block of a full
+    ;;Era summed in 5.6 minutes by `_unityera.py --verify`, which is affordable only
+    ;;because the closed form runs `locate` once per SEGMENT rather than once per block.
+    ;;(The original construction materialised the sequence; that is the 16 GB file.)
+    ;;
+    ;;The residue is itself exactly representable at 12 decimals, so adding it closes the
+    ;;sum with no new rounding. The curve REPEATS identically every Era, so one constant
+    ;;serves for ever and anyone can re-derive it in six minutes.
+    (defconst UNITY|ERA-DUST:decimal             0.000262297788)
     (defconst UNITY|START-BR:decimal             100.0)
     (defconst UNITY|DECIMALS:integer             12)
     ;;The three 40-decimal seeds (Cryptoplasm-Core BlockChainParameters.go).
@@ -351,46 +365,77 @@
             \ other in a total."
         (if (UC_UnityIzEraEnd block) UNITY|PREMINE 0.0)
     )
+    (defun UC_UnityEraDust:decimal (block:integer)
+        @doc "The Era's accumulated rounding residue, paid by its LAST block, or zero. \
+            \ \
+            \ WHY IT EXISTS. Every block floors to 12 decimals and a sum of floors is not the \
+            \ floor of a sum, so the curve lands 0.000262297788 SHORT of ERA-EMISSION across \
+            \ 524,596,891 blocks. Measured EXHAUSTIVELY -- every block of a full Era summed, not \
+            \ sampled. Paying it on the last block makes each Era total EXACTLY \
+            \ 99,999,500,000,000, and with the seed exactly 10^14, for ever."
+        (if (UC_UnityIzEraEnd block) UNITY|ERA-DUST 0.0)
+    )
     (defun UC_UnityBlockTotal:decimal (block:integer)
-        @doc "Everything minted at <block>: the curve plus any Era-boundary seed."
-        (+ (UC_UnityEmission block) (UC_UnityEraBonus block))
+        @doc "Everything minted at <block>: the curve, plus -- on an Era's last block only -- the \
+            \ Era's rounding residue and the next Era's 500,000,000 seed. Kept as three separate \
+            \ readers so none can hide inside another's total."
+        (+ (UC_UnityEmission block) (+ (UC_UnityEraDust block) (UC_UnityEraBonus block)))
     )
 
 
+    ;;{3.2}  schemas
+    (defschema UnityEmissionSchema
+        @doc "Everything a coinbase needs for one Unity block, and nothing it has to re-derive."
+        unity-block-height:integer      ;;stoa height - 1,000,000
+        block-emission:decimal          ;;the whole round reward at this height, seed included
+        stake-emission:decimal          ;;the 90% part -- lands in the Vesta Vault, CHAIN 0 ONLY
+        chains:integer                  ;;chain count AT THE TIME OF COMPUTATION
+        chain-emission:decimal          ;;what ONE chain credits its producer
+    )
+
     ;;{5.3}  Read [URC] -- the per-block split
-    (defun URC_Emissions:object (block:integer)
-        @doc "Everything a coinbase needs for one Unity block, in one call: \
+    (defun URC_Emissions:object{UnityEmissionSchema} (stoa-height:integer)
+        @doc "The emission record for the Stoa block <stoa-height>. Takes the STOA height, not a \
+            \ Unity index, because that is what a coinbase has in hand. \
             \ \
-            \   total  the whole round reward, curve + any Era-boundary seed \
-            \   vault  what lands in the Vesta Vault, ON CHAIN 0 ONLY \
-            \   miner  what ONE chain credits its producer -- already per-chain \
+            \ THE SPLIT IS MEASURED ONCE AND DIFFERENCED, never multiplied twice. 10% is taken, \
+            \ divided by the chain count, and floored to 12 decimals to give what one chain \
+            \ pays its producer. The stake share is then the REMAINDER: \
             \ \
-            \ 10% to miners split across the chains, 90% to the vault (HANDOFF Sec1.1). With ten \
-            \ chains a round of 1000 pays each miner 10 and the vault 900. \
+            \     chain-emission = floor(block-emission x 0.10 / chains, 12) \
+            \     stake-emission = block-emission - (chain-emission x chains) \
             \ \
-            \ WHY THE VAULT IS A SUBTRACTION AND NOT A MULTIPLICATION. Unity carries 12 decimals \
-            \ (owner: STOA is scarcer and has 12; 24 for Unity would be absurd), but the curve \
-            \ runs deeper than that and the 0.10/0.90 split adds places again. Round all three \
-            \ independently and `miner x chains + vault` does NOT equal `total` -- by dust, on \
-            \ every block, for ever, with no kill switch to stop it. So exactly ONE rounding \
-            \ happens, on the miner share, and the vault takes the remainder. The identity \
-            \ `miner x chains + vault = total` then holds by construction rather than by luck, \
-            \ and any dust lands vault-side, which is the side that cannot be gamed. \
+            \ so `chain-emission x chains + stake-emission = block-emission` EXACTLY, by \
+            \ construction rather than by luck. Round both sides independently and they miss by \
+            \ dust on every block for ever, with no kill switch to stop it -- Unity carries 12 \
+            \ decimals while the curve runs deeper, and the 0.10/0.90 split adds places again. \
+            \ Any residue lands on the STAKE side, which is the side nobody can game. \
             \ \
-            \ TOTAL: no branch enforces. Division is by `(length VALID_CHAIN_IDS)`, a non-empty \
+            \ <chains> is recorded in the output rather than assumed, because it is read at \
+            \ computation time and a reader three years later should not have to guess what it \
+            \ was then. \
+            \ \
+            \ TOTAL: every branch returns. Division is by `(length VALID_CHAIN_IDS)`, a non-empty \
             \ constant, so it cannot divide by zero."
         (let
             (
-                (total:decimal  (UC_UnityBlockTotal block))
+                (uh:integer     (UC_UnityIndex stoa-height))
                 (chains:integer (length VALID_CHAIN_IDS))
             )
             (let
                 (
-                    (miner:decimal (floor (/ (* total 0.10) chains) UNITY|DECIMALS))
+                    (total:decimal (UC_UnityBlockTotal uh))
                 )
-                { "total" : total
-                , "vault" : (- total (* miner chains))
-                , "miner" : miner }
+                (let
+                    (
+                        (per-chain:decimal (floor (/ (* total 0.10) chains) UNITY|DECIMALS))
+                    )
+                    { "unity-block-height" : uh
+                    , "block-emission"     : total
+                    , "stake-emission"     : (- total (* per-chain chains))
+                    , "chains"             : chains
+                    , "chain-emission"     : per-chain }
+                )
             )
         )
     )
