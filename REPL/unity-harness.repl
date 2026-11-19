@@ -100,14 +100,18 @@
                 UNITY.UNITY|ERA-EMISSION (+ 99999499999999.999737702212 UNITY.UNITY|ERA-DUST))
             (expect "<<U-ERA3>> ERA-EMISSION + the premine = 10^14, exactly"
                 100000000000000.0 (+ UNITY.UNITY|ERA-EMISSION UNITY.UNITY|PREMINE))
-            (expect "<<U-ERA4>> the residue is paid on the Era's LAST block"
-                0.000262297788 (UNITY.UC_UnityEraDust last))
-            (expect "<<U-ERA5>> ...and on no other block"
+            ;;THE RESIDUE IS NOT HERE -- it is at the tip (see <<U-PK4>>). It was moved because
+            ;;the camel is SYMMETRIC AT ITS TAILS: <<UE-001>> and <<UE-011>> pin block 1 and
+            ;;block 524,596,891 both paying 100.004552323460, so a residue parked on the last
+            ;;block of an Era is indistinguishable from the ordinary curve.
+            (expect "<<U-ERA4>> the Era's last block carries NO residue"
+                0.0 (UNITY.UC_UnityEraDust last))
+            (expect "<<U-ERA5>> nor does the block before it"
                 0.0 (UNITY.UC_UnityEraDust (- last 1)))
-            (expect "<<U-ERA6>> ...nor on the first block of the next Era"
+            (expect "<<U-ERA6>> nor the first block of the next Era"
                 0.0 (UNITY.UC_UnityEraDust (+ last 1)))
-            (expect "<<U-ERA7>> the Era-end block total = curve + residue + seed"
-                (+ (UNITY.UC_UnityEmission last) (+ 0.000262297788 500000000.0))
+            (expect "<<U-ERA7>> the Era-end block total = curve + seed, and nothing else"
+                (+ (UNITY.UC_UnityEmission last) 500000000.0)
                 (UNITY.UC_UnityBlockTotal last))
             ;;AND THE SPLIT STILL CLOSES ON THAT BLOCK -- the residue must not leak out of the
             ;;identity it was added to protect.
@@ -121,25 +125,44 @@
 )
 (commit-tx)
 
-(begin-tx "UNITY — the verified peak")
+(begin-tx "UNITY — the verified peak, and the residue that sits on it")
 (env-gasmodel "table")(env-gaslimit 150000000)
 (namespace "stoa-ns")
 (map print
     [
         ;;EXHAUSTIVELY VERIFIED, not quoted: argmax over all 524,596,891 blocks of an Era,
-        ;;a single block with no ties (REPL/tools/_unityera.py --peak).
+        ;;a single block with no ties.
         (expect "<<U-PK1>> the curve's peak block is 101,230,320"
             101230320 UNITY.UNITY|PEAK-BLOCK)
-        (expect "<<U-PK2>> and it pays exactly the published figure"
+        (expect "<<U-PK2>> the CURVE at the tip is the published figure, untouched"
             363280.028626142501 (UNITY.UC_UnityEmission UNITY.UNITY|PEAK-BLOCK))
         (expect "<<U-PK3>> the declared peak reward agrees with the curve"
             UNITY.UNITY|PEAK-REWARD (UNITY.UC_UnityEmission UNITY.UNITY|PEAK-BLOCK))
-        ;;THE TIP IS LEFT ALONE. The Era residue is paid at the Era's last block, so the most
-        ;;quoted number in the tokenomics still matches the contract exactly.
-        (expect "<<U-PK4>> the peak block carries NO rounding residue"
-            0.0 (UNITY.UC_UnityEraDust UNITY.UNITY|PEAK-BLOCK))
-        (expect "<<U-PK5>> ...so the tip pays the published figure and nothing more"
-            UNITY.UNITY|PEAK-REWARD (UNITY.UC_UnityBlockTotal UNITY.UNITY|PEAK-BLOCK))
+        ;;THE RESIDUE SITS ON THE TIP, and that is the point of putting it there. The camel is
+        ;;SYMMETRIC AT ITS TAILS -- <<UE-001>> and <<UE-011>> show block 1 and block 524,596,891
+        ;;paying the identical 100.004552323460 -- so a residue on the Era's last block could not
+        ;;be told apart from the curve. The tip is the one block whose value is unique, so a
+        ;;correction placed there is self-evident to anyone reading the chain.
+        (expect "<<U-PK4>> the residue is paid AT THE TIP"
+            0.000262297788 (UNITY.UC_UnityEraDust UNITY.UNITY|PEAK-BLOCK))
+        (expect "<<U-PK5>> so the tip MINTS curve + residue"
+            363280.028888440289 (UNITY.UC_UnityBlockTotal UNITY.UNITY|PEAK-BLOCK))
+        (expect "<<U-PK6>> ...and the Era's last block carries only the seed, no residue"
+            0.0 (UNITY.UC_UnityEraDust 524596891))
+        (expect "<<U-PK7>> the Era-end block total is curve + seed exactly"
+            (+ (UNITY.UC_UnityEmission 524596891) 500000000.0)
+            (UNITY.UC_UnityBlockTotal 524596891))
+        ;;FIRES ONCE PER ERA, at the same relative position, for ever.
+        (expect "<<U-PK8>> the residue fires again at the Era-2 tip"
+            0.000262297788 (UNITY.UC_UnityEraDust (+ 524596891 101230320)))
+        (expect "<<U-PK9>> ...and nowhere near it"
+            0.0 (UNITY.UC_UnityEraDust (+ 524596891 101230321)))
+        ;;THE SPLIT STILL CLOSES ON THE BLOCK THAT CARRIES THE RESIDUE.
+        (expect "<<U-PK10>> chain x chains + stake = block, at the tip"
+            (at "block-emission" (UNITY.URC_Emissions (+ 1000000 101230320)))
+            (+ (* (at "chain-emission" (UNITY.URC_Emissions (+ 1000000 101230320)))
+                  (at "chains" (UNITY.URC_Emissions (+ 1000000 101230320))))
+               (at "stake-emission" (UNITY.URC_Emissions (+ 1000000 101230320)))))
     ]
 )
 (commit-tx)

@@ -62,6 +62,44 @@ def load_reference():
     return mod
 
 
+def era_end_to_end(ue, dust, seed, chains, dust_block, seed_block):
+    """THE WHOLE CONTRACT, over every block of an Era: emission + residue + seed, then the split.
+
+    This is the check the owner asked for -- not "does the curve sum" but "does what the module
+    ACTUALLY PAYS sum", through the differenced split, across all 524,596,891 blocks. It mirrors
+    `UC_UnityBlockTotal` and `URC_Emissions` line for line rather than re-deriving them, so a
+    divergence between this and the Pact is a real divergence and not two different ideas of the
+    same arithmetic."""
+    setcontext(Context(prec=60))
+    Q = D(10) ** -PLACES
+    BA, BH, AR = ue.BASE_AREA, ue.BASE_HEIGHT, ue.AREA_RATIO
+    tot = chain_tot = stake_tot = D(0)
+    failures = 0
+    for s in range(ue.SEGMENTS):
+        letter, h = ue.locate(s)
+        c, d, _ = ue.WEDGE[letter]
+        peak = ue.PEAK[letter]
+        for p in range(637):
+            b = s * 637 + p + 1
+            if p < c - 1:
+                wv = BA + p * BH
+            elif p == c - 1:
+                wv = peak
+            else:
+                wv = BA + d + (636 - p) * BH
+            em = (D(100) + AR * (h + wv)).quantize(Q, rounding=ROUND_DOWN)
+            blk = em + (dust if b == dust_block else D(0)) \
+                      + (seed if b == seed_block else D(0))
+            per = (blk * D("0.10") / chains).quantize(Q, rounding=ROUND_DOWN)
+            stake = blk - per * chains
+            if per * chains + stake != blk:
+                failures += 1
+            tot += blk
+            chain_tot += per * chains
+            stake_tot += stake
+    return tot, chain_tot, stake_tot, failures
+
+
 def era_sums(ue):
     """(untruncated, floored) totals over every block of one Era.
 
@@ -89,6 +127,14 @@ def era_sums(ue):
                 wv = BA + d + (636 - p) * BH
             floored += (D(100) + AR * (h + wv)).quantize(Q, rounding=ROUND_DOWN)
     return exact, floored
+
+
+def pact_int(name):
+    """An integer constant as the module declares it."""
+    import re
+    txt = io.open(MODULE, encoding="utf8").read()
+    m = re.search(r'\(defconst\s+' + re.escape(name) + r':integer\s+(\d+)\)', txt)
+    return D(m.group(1)) if m else None
 
 
 def pact_constant(name):
@@ -125,7 +171,37 @@ def main():
         f"premine + era == 1e14    : {ue.PREMINE + target == D(10) ** 14}",
     ]
     print("\n".join(lines))
-    ok = (declared == dust) and (floored + dust == target) and (ue.PREMINE + target == D(10) ** 14)
+    # THE END-TO-END PASS. The sums above prove the CURVE closes; this proves what the module
+    # PAYS closes -- residue, seed and the differenced split included, every block.
+    print("\nend-to-end (emission + residue + seed, through the split)...")
+    T = D(10) ** 14
+    # THE DUST BLOCK IS READ FROM THE MODULE, not assumed. It moved from the Era's last block
+    # to the TIP on 2026-11-19 (the camel is symmetric at its tails, so a residue parked on the
+    # last block is indistinguishable from the curve; the peak is the one block whose value is
+    # unique). A verifier that hardcoded the old position would have gone on reporting PASS
+    # against a module that no longer does that.
+    dust_block = int(pact_int("UNITY|DUST-BLOCK"))
+    seed_block = int(pact_int("UNITY|ERA"))
+    print(f"\n(dust block {dust_block:,} / seed block {seed_block:,}, read from the module)")
+    tot, chain_tot, stake_tot, failures = era_end_to_end(
+        ue, dust, ue.PREMINE, 10, dust_block, seed_block)
+    e2e = [
+        f"SUM of block-emission    : {tot}",
+        f"  target (era + seed)    : {T}",
+        f"  EXACT?                 : {tot == T}",
+        f"  difference             : {T - tot}",
+        f"SUM chain x chains       : {chain_tot}",
+        f"SUM stake-emission       : {stake_tot}",
+        f"  chain + stake == total : {chain_tot + stake_tot == tot}",
+        f"  per-block split failures : {failures}",
+        f"miner share of all Unity : {chain_tot / tot * 100} %",
+        f"stake share of all Unity : {stake_tot / tot * 100} %",
+    ]
+    print("\n".join(e2e))
+    lines += [""] + e2e
+    ok = (declared == dust) and (floored + dust == target) \
+         and (ue.PREMINE + target == D(10) ** 14) \
+         and tot == T and chain_tot + stake_tot == tot and failures == 0
     if declared != dust:
         print(f"\nMISMATCH: the module declares {declared}, the Era measures {dust}.")
         print("Update UNITY|ERA-DUST in _unityemission.py and regenerate.")
@@ -140,6 +216,11 @@ def main():
             "823,543 descents plus arithmetic rather than a materialised 823,543-element "
             "sequence walked block by block. That is the difference between six minutes and a "
             "16 GB file.\n\n"
+            "**The end-to-end pass is the one that matters.** The first block of figures proves "
+            "the CURVE closes. The second proves what the module actually PAYS closes -- residue, "
+            "seed and the differenced split included, on every one of the 524,596,891 blocks. "
+            "Every residue falls on the STAKE side by construction, which is why miners land a "
+            "hair under 10% and the vault a hair over 90%.\n\n"
             "**Why the dust exists.** Each block floors to 12 decimals, and a sum of floors is "
             "not the floor of a sum. The residue is exactly representable at 12 decimals, and "
             "the curve repeats identically every Era, so `UC_UnityEraDust` pays it on the Era's "

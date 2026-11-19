@@ -105,21 +105,31 @@
     ;;sum with no new rounding. The curve REPEATS identically every Era, so one constant
     ;;serves for ever and anyone can re-derive it in six minutes.
     (defconst UNITY|ERA-DUST:decimal             0.000262297788)
-    ;;WHERE THE RESIDUE IS PAID. One constant, because the Era total is the same wherever
-    ;;a single constant is added -- the choice is only about WHERE the discrepancy shows.
+    ;;WHERE THE RESIDUE IS PAID: AT THE TIP. One constant, because the Era total is the
+    ;;same wherever a single constant is added -- the choice is only about where the
+    ;;correction can be SEEN and ATTRIBUTED.
     ;;
-    ;;It is paid on the Era's LAST block, not at the peak. The peak is the most-quoted
-    ;;number in the tokenomics (363280.028626142501 at Unity block 101,230,320, verified
-    ;;EXHAUSTIVELY below -- argmax over all 524,596,891 blocks, unique, no ties). Adding
-    ;;the residue there would make the tip pay 363280.028888440289, matching nothing in
-    ;;the whitepaper, at the one block anybody checks. The Era's last block pays ~100 from
-    ;;the curve and ALREADY carries the 500,000,000 seed, so a 0.00026 is invisible beside
-    ;;it and sits with the other closing operation.
+    ;;OWNER, 2026-11-19, and the reason is identifiability, not taste: *the tip is unique
+    ;;in its value; the last block of an Era and the first block of the next are equal
+    ;;except for the 500 million on the last one.* THE CAMEL IS SYMMETRIC AT ITS TAILS,
+    ;;and this file's own vectors show it: block 1 and block 524,596,891 both pay
+    ;;100.004552323460; block 2 and block 524,596,890 both pay 100.013656970381. A residue
+    ;;parked on the Era's last block is therefore INDISTINGUISHABLE from the curve -- you
+    ;;could not tell `last block of Era N` from `first block of Era N+1` by value. The
+    ;;peak is the ONE block in 524,596,891 whose value is unique (argmax verified
+    ;;exhaustively, zero ties), so a correction placed there is self-evident.
+    ;;
+    ;;An earlier draft put it on the Era's last block to keep the published peak figure
+    ;;clean. That objection was weaker than it looked: UC_UnityEmission is the CURVE and
+    ;;returns 363280.028626142501 either way. Only UC_UnityBlockTotal -- what is actually
+    ;;MINTED -- carries the residue.
     ;;
     ;;KEYED ON THE INDEX, NEVER ON A REWARD VALUE. The Go original fires its closing dust
-    ;;correction by testing `BR == HighestComputedBR`, a constant that is NOT the maximum
-    ;;-- so it fires at the wrong block. Comparing decimals to find a position is the bug.
-    (defconst UNITY|DUST-BLOCK:integer           524596891)
+    ;;correction by testing `BR == HighestComputedBR`, a constant that is NOT the maximum,
+    ;;so it fires at the wrong block. Comparing decimals to find a position is the bug --
+    ;;and at THIS placement it would be a tempting one, since the tip is identifiable by
+    ;;value. Use the index.
+    (defconst UNITY|DUST-BLOCK:integer           101230320)
     ;;THE PEAK. Verified by exhaustive argmax over a full Era, not quoted: one block, no
     ;;ties. Declared because it is a published figure and a reader should be able to check
     ;;it against the contract rather than against a PDF.
@@ -391,8 +401,13 @@
             \ WHY IT EXISTS. Every block floors to 12 decimals and a sum of floors is not the \
             \ floor of a sum, so the curve lands 0.000262297788 SHORT of ERA-EMISSION across \
             \ 524,596,891 blocks. Measured EXHAUSTIVELY -- every block of a full Era summed, not \
-            \ sampled. Paying it on the last block makes each Era total EXACTLY \
-            \ 99,999,500,000,000, and with the seed exactly 10^14, for ever."
+            \ sampled. Paying it makes each Era total EXACTLY 99,999,500,000,000, and with the \
+            \ seed exactly 10^14, for ever. \
+            \ \
+            \ PAID AT THE TIP, because the tip is the only block whose VALUE is unique. The \
+            \ camel is symmetric at its tails -- block 1 and block 524,596,891 both pay \
+            \ 100.004552323460 -- so a residue on the Era's last block would be \
+            \ indistinguishable from the curve itself. At the peak it is self-evident."
         (if (and (> block 0) (= UNITY|DUST-BLOCK (UC_UnityEraIndex block)))
             UNITY|ERA-DUST
             0.0
