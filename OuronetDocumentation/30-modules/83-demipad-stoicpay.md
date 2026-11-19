@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `dgQNCGpqpN5LQ1nlxSj4dETMKX-lNODCNenFmfRpPUM` |
+| module hash | `NinyuNmi7w5lnZ4L_7oj8VzlocpqoOuM4Glutd-YgQg` |
 | deployed size | 25,109 characters |
-| implements | `OuronetPolicyV2`, `StoicPayV4` |
+| implements | `OuronetPolicyV2`, `StoicPayV5` |
 | repository source | `2_CITIZEN/7_Launchpad/4_StoicPay/04_STOICPAY.pact` |
 
 **Tables it owns** — 3

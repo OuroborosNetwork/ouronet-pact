@@ -61,6 +61,18 @@ NODE   = ("https://node2.stoachain.com/chainweb/0.0/stoa/chain/0/pact/api/v1/loc
 SCHEMA_SOURCES = {
     "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact": "ouronet-ns.AcquisitionSchemasV3",
     "00_StoaSandbox/coin.pact": "00_StoaSandbox/_canary/coin-pre-upgrade.pact",
+    # DPTF ADDED 2026-11-18, BY THE ROUND THAT NEEDED IT. The Blessed <B|> variant adds
+    # `blessing-link` to `DPTF|PropertiesSchema` -- a schema with 20 live rows, none of which
+    # carry the column. That is precisely the shape that froze chain 0 for ~16h on 2026-11-09,
+    # and this tool, written that day to prevent a repeat, WAS NOT WATCHING DPTF: the map held
+    # the AQP schemas and `coin` and nothing else, so the single most-read schema in the system
+    # could gain a column unobserved.
+    #
+    # THE BASELINE IS THE DEPLOYED MODULE, NOT AN INTERFACE. DPTF's schemas live in the module
+    # body (house convention -- see the interface object-return rule), so `describe-module` on
+    # the MODULE returns source containing them. `live_code` does not care which kind of
+    # deployable it is handed; only the name differs.
+    "1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact": "ouronet-ns.DPTF",
 }
 
 SRC_GLOBS = ("1_SOVEREIGN/**/*.pact", "2_CITIZEN/**/*.pact", "00_StoaSandbox/coin.pact")
@@ -175,15 +187,43 @@ def check():
             rel = os.path.relpath(path, ROOT)
             for name, text, line0 in functions(src):
                 body = strip_docs(text)
+                # THE EMPTY-PROJECTION IDIOM IS THE SECOND SAFE FORM, and this tool knew only
+                # the first. `(read T k ["f"])` on a row that predates `f` returns `{}` -- it
+                # does NOT abort -- so a function that projects the column and then tests the
+                # result for emptiness is as safe as one that tests `contains`, and it is
+                # narrower: it reads one column instead of the whole row.
+                #
+                # MEASURED ON MAINNET 2026-11-18, not reasoned:
+                #   (= {} (read ouronet-ns.DPTF.DPTF|PropertiesTable
+                #              "OURO-8Nh-JO8JO4F5" ["blessing-link"]))   -> true
+                # on a row where (contains "blessing-link" (read ... k)) -> false. The repo has
+                # used this shape since 2026-08-28 (`DPTF::UR_Hibernation`) on the strength of a
+                # dirty read of a DIFFERENT column; the reading above is the direct one.
+                #
+                # WHY IT MUST BE RECOGNISED RATHER THAN EXEMPTED. Adding DPTF to the map above
+                # without this would report `UR_Blessing` as a finding every run -- a known false
+                # positive in a fatal gate check, which is how a check gets switched off. The
+                # risk of the opposite error is small and bounded: the `{}` test is a specific
+                # form, and a function that performs it has demonstrably considered the absent
+                # column. A column-list read with NO emptiness test is still a finding.
+                empty_tested = re.search(r'\(\s*=\s*(?:\{\}|[^()\s]+)\s+(?:\{\}|[^()\s]+)\s*\)', body) \
+                               and "{}" in body
                 for f in fields:
                     q = re.escape(f)
-                    guarded = re.search(r'\(contains\s+"' + q + r'"', body)
+                    # THE `at` IS INSIDE THE BRANCH THE `{}` TEST SELECTS. `UR_Blessing` reads
+                    # `(at "blessing-link" temp)` only in the `if`'s non-empty arm, so the
+                    # emptiness test guards the `at` exactly as a `contains` would -- it is the
+                    # same shape with a different predicate. Without this, adding DPTF to the
+                    # map reports the one function in the tree that handles the absent column
+                    # CORRECTLY, which is the worst possible finding for a fatal check to carry.
+                    guarded = re.search(r'\(contains\s+"' + q + r'"', body) or empty_tested
                     for m in re.finditer(r'"' + q + r'"\s*:=', body):
                         findings.append((rel, line0 + body[:m.start()].count("\n"), name, f,
                                          "BOUND in a row-binding form"))
-                    for m in re.finditer(r'\[\s*"' + q + r'"\s*\]', body):
-                        findings.append((rel, line0 + body[:m.start()].count("\n"), name, f,
-                                         "named in a `read` COLUMN LIST"))
+                    if not empty_tested:
+                        for m in re.finditer(r'\[\s*"' + q + r'"\s*\]', body):
+                            findings.append((rel, line0 + body[:m.start()].count("\n"), name, f,
+                                             "named in a `read` COLUMN LIST with no `{}` test"))
                     if not guarded:
                         for m in re.finditer(r'\(\s*at\s+"' + q + r'"', body):
                             findings.append((rel, line0 + body[:m.start()].count("\n"), name, f,
@@ -193,7 +233,8 @@ def check():
     for key in sorted(cols):
         print(f"   {key}   (first seen {cols[key]['first_seen']})")
     if not findings:
-        print("new columns: clean -- every ledgered column is read behind a `contains` test.")
+        print("new columns: clean -- every ledgered column is read behind a `contains` test "
+              "or an empty-projection (`{}`) test.")
         return 0
     print()
     for rel, line, fn, f, why in findings:

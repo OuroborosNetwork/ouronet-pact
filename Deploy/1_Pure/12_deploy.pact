@@ -11,7 +11,7 @@
 ;;   1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/10_DPDC-N.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact
 ;;
-;; TOTAL: 5 interface(s), 5 module(s), 12 table(s)
+;; TOTAL: 4 interface(s), 5 module(s), 12 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/07_DPDC-T.pact
 ;;      interface  DpdcTransferV3
@@ -31,7 +31,6 @@
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/10_DPDC-N.pact
-;;      interface  DpdcNonceV3
 ;;      module     DPDC-N
 ;;      table      P|T
 ;;      table      P|MT
@@ -3695,85 +3694,8 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_02/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DpdcNonceV3
-    @doc "Exposes Collectables Nonce Management related Functions"
+;; DpdcNonceV3: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    ;; [UR]
-    ;;
-    (defun UR_Nonce:object{DpdcUdcV2.DPDC|NonceData} (id:string son:bool nosc:integer nos:bool nost:bool))
-    ;;
-    ;;  [URCi]
-    ;;
-    (defun URCi_UpdateNonces:object{IgnisCollectorV4.OutputCumulator} (account:string count:integer))
-    (defun URCi_UpdateNonceField:object{IgnisCollectorV4.OutputCumulator} (account:string))
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
-    ;; [UEV]
-    ;;
-    (defun UEV_NonceDataUpdater (id:string son:bool account:string nosc:integer nos:bool nost:bool))
-    (defun UEV_RoleNftRecreateON (id:string son:bool account:string))
-    (defun UEV_RoleNftUpdateON (id:string son:bool account:string))
-    (defun UEV_RoleModifyRoyaltiesON (id:string son:bool account:string))
-    (defun UEV_RoleSetNewUriON (id:string son:bool account:string))
-    (defun UEV_Score (score:decimal))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    ;; [C]
-    ;;
-    (defun C_UpdateNonces                               (patron:string executor:string id:string son:bool nosc:[integer] nos:bool nost:bool new-nonces-data:[object{DpdcUdcV2.DPDC|NonceData}]))
-    (defun C_UpdateNonceRoyalty                         (patron:string executor:string id:string son:bool nosc:integer nos:bool nost:bool royalty-value:decimal))
-    (defun C_UpdateNonceIgnisRoyalty                    (patron:string executor:string id:string son:bool nosc:integer nos:bool nost:bool royalty-value:decimal))
-    (defun C_UpdateNonceName                            (patron:string executor:string id:string son:bool nosc:integer nos:bool nost:bool name:string))
-    (defun C_UpdateNonceDescription                     (patron:string executor:string id:string son:bool nosc:integer nos:bool nost:bool description:string))
-    (defun C_UpdateNonceScore                           (patron:string executor:string id:string son:bool nosc:integer nos:bool nost:bool score:decimal))
-    (defun C_UpdateNonceMetaData                        (patron:string executor:string id:string son:bool nosc:integer nos:bool nost:bool meta-data:object))
-    (defun C_UpdateNonceURI                             (patron:string executor:string id:string son:bool nosc:integer nos:bool nost:bool ay:object{DpdcUdcV2.URI|Type} u1:object{DpdcUdcV2.URI|Data} u2:object{DpdcUdcV2.URI|Data} u3:object{DpdcUdcV2.URI|Data}))
-
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun UEV_NotSetInstance (id:string son:bool nosc:integer nost:bool))
-)
 ;;
 (module DPDC-N GOV
     @doc "DPDC-N is the DPDC-family module for updating the mutable metadata of existing \

@@ -67,7 +67,7 @@
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -198,7 +198,7 @@
 (let
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         ;;NOTE: the FROZEN link is itself a DPTF ("F|<id>"), not an ortofungible. Sleeping and
         ;;Hibernating are the nonce-bearing (time-locked) forms; Frozen is not. An earlier draft
@@ -275,7 +275,7 @@
     (let
         (
             (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-            (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+            (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
             (a:string "MOCKA-98c486052a51")
         )
         ;;FUNCTION COVERAGE — `INFO_VST|CreateBlessedLink` must quote what the op charges, the
@@ -448,7 +448,7 @@
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -518,10 +518,16 @@
 (commit-tx)
 
 ;;|| NEXT >
-;;|| VST-B5 — the three pool gates. Blessed is refused by SWP and ATS and ADMITTED by AQP, and
-;;|| the three together are the variant's whole purpose: it exists to be staked, nothing else.
+;;|| VST-B5 — TWO of the three pool gates. Blessed is refused by SWP and refused by ATS; the
+;;|| third clause of the spec -- ADMITTED by AQP -- is NOT testable here and is not claimed here.
+;;|| This file loads Stage 00 -> Stage 01 and stops, so `AcquisitionPoolsV4` is not on its chain
+;;|| and `URC_StakeTrueFungibleDptfMatchesPool` cannot be called at all. The admission assertion
+;;|| lives in `modules/AQP-LP.repl` `<<AQPLP-G5>>`, the only harness carrying an AQP pool AND the
+;;|| VST link machinery. This block's title used to read "...and the AQP matcher admits it" while
+;;|| asserting nothing of the sort -- an overclaim in a test name, which is worse than a missing
+;;|| test, because a reader counting coverage by titles would have scored the gap as covered.
 ;;
-(begin-tx "VST-B5 — SWP and ATS refuse a Blessed token; the AQP matcher admits it")
+(begin-tx "VST-B5 — SWP and ATS both refuse a Blessed token (AQP admission: see AQPLP-G5)")
 (env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
 (namespace "ouronet-ns")
 (print "--- [VST-B5 · 01 · env-sigs (caps)] ---")
@@ -674,6 +680,207 @@
 (commit-tx)
 
 ;;|| NEXT >
+;;|| VST-B8 — the vault exemption. The owner's spec has FOUR clauses about the fee and this is
+;;|| the fourth: "its only purpose is use in Vaults; moving towards/out of vault is exempt from
+;;|| the fee". VST-B4 proved the 25% is charged on an ordinary move; if it were ALSO charged on
+;;|| the vault leg, the variant would be unusable for the one thing it exists to do -- a stake
+;;|| and an unstake would burn 25% each way.
+;;||
+;;|| NOTHING WAS WRITTEN TO MAKE THIS TRUE, which is exactly why it needs pinning. The exemption
+;;|| is inherited: `DPTF::UR_AccountRoleFeeExemption` folds in `DALOS::UR_AutonomicRoles`, which
+;;|| lists the eight sovereign Smart Ouronet Accounts -- AQP and VST among them -- so the vault
+;;|| leg is exempt by virtue of WHO holds custody, not by any Blessed-specific branch. An
+;;|| inherited property is the kind that disappears without anyone editing the feature that
+;;|| depends on it: drop `GOV|AQP|SC_NAME` from that list and no Blessed assertion elsewhere in
+;;|| this file changes, while every vault stake silently starts paying 25%.
+;;
+(begin-tx "VST-B8 — the vault legs are fee-exempt; an ordinary move is not")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+;;==== VST-B8 · 01 · the exemption, read where the transfer classifier reads it ====
+(print "--- [VST-B8 · 01 · the exemption, read where the transfer classifier reads it] ---")
+(let
+    (
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (a:string "MOCKA-98c486052a51")
+        ;;`GOV|AQP|SC_NAME` is not on the `OuronetDalosV3` interface (the SC_NAME block there
+        ;;stops at DHV2), so it is reached by dot-call like the other DALOS governance readers
+        ;;this file already uses.
+        (aqp-sc:string (ouronet-ns.DALOS.GOV|AQP|SC_NAME))
+        (vst-sc:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
+    )
+    (let ((b:string (ref-DPTF::UR_Blessing a)))
+        (map print
+            [
+                ;;THE MECHANISM, NAMED. Both sovereign accounts that ever hold a Blessed balance
+                ;;in custody are exempt; an ordinary user is not.
+                (expect "<<VST-B8>> the AQP vault account is fee-exempt on a Blessed token"
+                    true (ref-DPTF::UR_AccountRoleFeeExemption b aqp-sc))
+                (expect "<<VST-B8>> ...and so is the VST account that mints and redeems it"
+                    true (ref-DPTF::UR_AccountRoleFeeExemption b vst-sc))
+                (expect "<<VST-B8>> ...while an ordinary account is NOT"
+                    false (ref-DPTF::UR_AccountRoleFeeExemption b KST.EMMA))
+                ;;THE CONSEQUENCE, read from the function that actually decides whether a fee is
+                ;;levied. `TFT::URC_IzSimpleTransfer` is what `URC_TransferClasses` consults to
+                ;;pick the fee-bearing vs fee-free transfer class, and it returns true -- "simple",
+                ;;i.e. untaxed -- as soon as EITHER side is exempt.
+                (expect "<<VST-B8>> THE REQUIREMENT: moving a Blessed token INTO the vault is untaxed"
+                    true (ref-TFT::URC_IzSimpleTransfer b KST.ANHD aqp-sc 1000.0))
+                (expect "<<VST-B8>> ...and moving it OUT of the vault is untaxed too"
+                    true (ref-TFT::URC_IzSimpleTransfer b aqp-sc KST.ANHD 1000.0))
+                (expect "<<VST-B8>> ...as is the VST leg, in both directions"
+                    [true true]
+                    [ (ref-TFT::URC_IzSimpleTransfer b KST.ANHD vst-sc 1000.0)
+                      (ref-TFT::URC_IzSimpleTransfer b vst-sc KST.ANHD 1000.0) ])
+                ;;THE CONTRAST THAT MAKES THE FOUR ABOVE MEAN SOMETHING. If the classifier said
+                ;;"simple" for every Blessed transfer, every assertion above would pass and the
+                ;;25% would never be charged at all -- which VST-B4 proves on live balances and
+                ;;this proves on the classifier.
+                (expect "<<VST-B8>> ...but an ordinary user-to-user move is NOT exempt"
+                    false (ref-TFT::URC_IzSimpleTransfer b KST.ANHD KST.EMMA 1000.0))
+                ;;AND THE CONTROL ON THE OTHER AXIS: a fee-less ordinary DPTF is "simple"
+                ;;everywhere, so the refusal above is a property of the Blessed TYPE and not of
+                ;;these two accounts.
+                (expect "<<VST-B8>> an ordinary fee-less DPTF is untaxed between the same two accounts"
+                    true (ref-TFT::URC_IzSimpleTransfer a KST.ANHD KST.EMMA 1000.0))
+            ]
+        )
+    )
+    ""
+)
+(commit-tx)
+
+;;|| NEXT >
+;;|| VST-B9 — the SHIPPED repair transaction, run against this chain.
+;;||
+;;|| THIS LOADS THE DEPLOY ARTEFACT ITSELF rather than a copy of it:
+;;||   Deploy/PureV28/01_deploy_THEN_fixup_blessing-link.pact
+;;|| A transcribed copy of a migration is a copy that drifts, and the drift is invisible --
+;;|| the test keeps passing against the version it carries while the file that actually ships
+;;|| changes underneath it. `_coindeploy.py` makes the same argument about `coin`'s repair
+;;|| block, by containment; this makes it by EXECUTION, which is stronger and cheaper here
+;;|| because the block is a top-level form the REPL can simply run.
+;;||
+;;|| WHAT IT CAN AND CANNOT PROVE. It cannot reach the branch that WRITES: the REPL builds
+;;|| `DPTF|PropertiesTable` fresh from the CURRENT schema, so every row already carries
+;;|| `blessing-link` and a row that predates the field is not constructible here. That half is
+;;|| settled by a mainnet dirty read, quoted in the file's own header
+;;|| (`(= {} (read ... ["blessing-link"]))` -> true on OURO).
+;;||
+;;|| WHAT IT DOES PROVE IS THE HALF THAT CAN DESTROY STATE. By this point VST-B1 has created a
+;;|| real Blessed link on MOCKA, so the sweep meets a row whose `blessing-link` holds a REAL
+;;|| MINTED ID. A blanket `BAR` migration -- the shape PureV27's repair used, and the obvious
+;;|| thing to write -- would erase it here, leaving the `B|` token minted, supplied, and
+;;|| orphaned from its parent. That is the V14 `AA_MigrateStreamEligible` failure in a worse
+;;|| form: a latch can be re-set, a severed link cannot be told from one that never existed.
+;;|| So this block asserts the link SURVIVES, and asserts it after running the file TWICE.
+;;
+(begin-tx "VST-B9 — PureV28's blessing-link repair is non-destructive, and re-runnable")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(namespace "ouronet-ns")
+(print "--- [VST-B9 · 01 · the shipped repair, executed] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(env-module-admin ouronet-ns.DPTF)
+(let
+    (
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (a:string "MOCKA-98c486052a51")
+    )
+    (let ((before:string (ref-DPTF::UR_Blessing a)))
+        (map print
+            [
+                ;;PRECONDITION, STATED. If this ever stops being a real id the two assertions
+                ;;below become vacuous -- they would be comparing BAR to BAR and passing.
+                (expect "<<VST-B9>> precondition: MOCKA carries a REAL blessing-link, not BAR"
+                    true (and (!= before (U|CT.CT_BAR)) (= (take 2 before) "B|")))
+            ]
+        )
+        ;;THE ARTEFACT. Loaded twice, deliberately -- "idempotent" is a claim about the SECOND
+        ;;run, and PureV27's repair earned it by writing a constant while this one earns it by
+        ;;asking first. Only running it twice tells the two apart.
+        ;;
+        ;;AND IT IS MEASURED, because the DEPLOY CARD quotes a gas figure for it and a quoted
+        ;;figure with no measurement behind it is the thing this repo keeps finding stale.
+        ;;
+        ;;READ WHICH BRANCH THIS NUMBER IS. In the REPL the table is built fresh from the
+        ;;CURRENT schema, so every row ALREADY carries `blessing-link` and every row takes the
+        ;;`if`'s SECOND arm -- the cheap one. This echo is therefore the SKIP path, which is
+        ;;what a RE-RUN costs on mainnet, not what the first run costs. The write path is
+        ;;measured separately in VST-B9b below, because quoting this figure for the deploy
+        ;;would understate it.
+        (env-gas 0)
+        (load "../../Deploy/PureV28/01_deploy_THEN_fixup_blessing-link.pact")
+        (print (format "<(REPL|env-gas)> VST-B9 repair over {} row(s) => {} gas"
+            [(length (keys ouronet-ns.DPTF.DPTF|PropertiesTable)) (env-gas)]))
+        (load "../../Deploy/PureV28/01_deploy_THEN_fixup_blessing-link.pact")
+        (map print
+            [
+                (expect "<<VST-B9>> the real blessing-link SURVIVED the sweep, twice"
+                    before (ref-DPTF::UR_Blessing a))
+                ;;AND THE REVERSE POINTER TOO -- the link is bidirectional, and a sweep that
+                ;;clobbered only one side would leave a half-link that reads correct from
+                ;;whichever end the test happened to check.
+                (expect "<<VST-B9>> ...and so did the reverse pointer back to the parent"
+                    a (ref-DPTF::UR_Blessing before))
+                ;;A TOKEN WITH NO BLESSING IS STILL BAR -- the sweep neither invented a link
+                ;;nor disturbed the absence of one.
+                (expect "<<VST-B9>> a token with no Blessed sibling still reads BAR"
+                    (U|CT.CT_BAR) (ref-DPTF::UR_Blessing "MOCKB-98c486052a51"))
+            ]
+        )
+    )
+    ""
+)
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;|| VST-B9b — the WRITE path's gas, which is the one the deploy pays.
+;;||
+;;|| VST-B9 cannot reach it: the REPL builds `DPTF|PropertiesTable` from the current schema, so
+;;|| every row carries `blessing-link` and the repair's `if` always takes the skip arm. On
+;;|| mainnet every one of the 20 rows takes the WRITE arm, once. So this block runs the same
+;;|| sweep UNCONDITIONALLY -- the exact write the first mainnet run performs on every row -- and
+;;|| reports its gas, then THROWS THE TRANSACTION AWAY.
+;;||
+;;|| `rollback-tx` IS LOAD-BEARING HERE, not tidiness. The unconditional form is precisely the
+;;|| destructive shape VST-B9 exists to prove the shipped file is NOT: it writes BAR over
+;;|| MOCKA's real blessing-link. Committing it would sever the link this file spent eight blocks
+;;|| building, and every later assertion would be measuring a broken fixture.
+;;
+(begin-tx "VST-B9b — what the repair's WRITE branch costs, measured and discarded")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(namespace "ouronet-ns")
+(print "--- [VST-B9b · 01 · the write path, measured] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(env-module-admin ouronet-ns.DPTF)
+(let
+    (
+        (ids:[string] (keys ouronet-ns.DPTF.DPTF|PropertiesTable))
+        (bar:string (U|CT.CT_BAR))
+    )
+    (env-gas 0)
+    (map (lambda (id:string)
+        (update ouronet-ns.DPTF.DPTF|PropertiesTable id {"blessing-link": bar})) ids)
+    (print (format "<(REPL|env-gas)> VST-B9b WRITE path over {} row(s) => {} gas ({} gas/row)"
+        [(length ids) (env-gas) (round (/ (* 1.0 (env-gas)) (length ids)) 0)]))
+    (map print
+        [
+            ;;THE ASSERTION IS THE DESTRUCTION ITSELF. If this does NOT clobber the link, the
+            ;;unconditional form is harmless and VST-B9's `if` is pointless -- so the case for
+            ;;the guard rests on this being true, and it is asserted rather than assumed.
+            (expect "<<VST-B9b>> the UNCONDITIONAL form DOES clobber a real blessing-link"
+                (U|CT.CT_BAR) (ouronet-ns.DPTF.UR_Blessing "MOCKA-98c486052a51"))
+        ]
+    )
+    ""
+)
+(env-sigs [])
+;;discarded -- MOCKA's real link is restored by throwing this transaction away
+(rollback-tx)
+
+;;|| NEXT >
 ;;|| VST-G8 — an ATS guard that only a VST fixture can reach.
 ;;
 (begin-tx "VST-G8 - ATS refuses a Special or LP token as RT or RBT")
@@ -770,7 +977,7 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (b:string "MOCKB-98c486052a51")
     )
@@ -864,7 +1071,7 @@
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -948,7 +1155,7 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (hib:string "H|MOCKA-98c486052a51")
         (patron:string KST.ANHD)
@@ -1011,7 +1218,7 @@
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (patron:string KST.ANHD)
     )
@@ -1063,7 +1270,7 @@
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (slp:string "Z|MOCKA-98c486052a51")
         (patron:string KST.ANHD)
@@ -1148,7 +1355,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (hib:string "H|MOCKA-98c486052a51")
         (patron:string KST.ANHD)
@@ -1212,7 +1419,7 @@
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (a:string "MOCKA-98c486052a51")
         (slp:string "Z|MOCKA-98c486052a51")
         (patron:string KST.ANHD)
@@ -1310,7 +1517,7 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
     )
@@ -1422,7 +1629,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
     )
@@ -1479,7 +1686,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (patron:string KST.ANHD)
     )
     (let ((ouro:string "MOCKA-98c486052a51"))
@@ -1519,7 +1726,7 @@
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (patron:string KST.ANHD)
         (a:string "MOCKA-98c486052a51")
         (hib:string "H|MOCKA-98c486052a51")
@@ -1571,7 +1778,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (patron:string KST.ANHD)
         (slp:string "Z|MOCKA-98c486052a51")
     )
@@ -1619,7 +1826,7 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (patron:string KST.ANHD)
         (lumy:string KST.LUMY)
     )
@@ -2066,7 +2273,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (m:string "MOCKA-98c486052a51")
         (z:string "Z|MOCKA-98c486052a51")
         (v:string "V|OURO-98c486052a51")
@@ -2217,7 +2424,7 @@
 (print "--- [VST-G10 - the merge clients refuse the wrong DPOF kind · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (slp:string "Z|MOCKA-98c486052a51")
         (hib:string "H|MOCKA-98c486052a51")
@@ -2282,7 +2489,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (a:string "MOCKA-98c486052a51")
@@ -2373,7 +2580,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (a:string "MOCKA-98c486052a51")
@@ -2403,6 +2610,59 @@
 
 ;;|| NEXT >
 ;;
+(begin-tx "VST-I3b — INFO_VST|Bless quote vs measured charge")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(namespace "ouronet-ns")
+(print "--- [VST-I3b · 01 · the Blessed sibling of VST-I3] ---")
+;;THE SECOND OF THE TWO BLESSED PREVIEWS. `<<VST-B1>>` pins `INFO_VST|CreateBlessedLink` against
+;;its STOA charge; this pins `INFO_VST|Bless` against its IGNIS charge, and together they are the
+;;whole INFO_ surface the variant added. Written as VST-I3's twin on purpose -- same shape, same
+;;reason it cannot be checked statically (`URCi_Bless` is an AGGREGATE over the legs the op really
+;;bills, so the preview names a cost function the exec never calls and only the scales can answer
+;;whether the sigma equals the sum).
+;;
+;;AND IT IS NOT A FORMALITY HERE. `URCi_Bless` had to DIVERGE from `URCi_Freeze`'s shape: fr-tag 3
+;;skips the transfer-role toggle that tags 1 and 2 perform, which is a leg removed from the
+;;cumulator. A preview copied from Freeze and left unmeasured would quote a leg the Bless exec
+;;does not bill -- the exact drift `<<VST-I1c>>` measured on the toggle-free ortofungible branch.
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (a:string "MOCKA-98c486052a51")
+        (patron:string KST.ANHD)
+    )
+    (let
+        (
+            (predicted:object{OuronetInfoV4.ClientInfo} (INFO-ONE.INFO_VST|Bless patron patron patron a 10.0))
+            (ignis-before:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
+            (msg-b:string (ref-TS01-C2::VST|C_Bless patron patron patron a 10.0))
+        )
+        (print (format "<(VST|C_Bless)> => \"{}\"" [msg-b]))
+        (map print
+            [
+                (expect "<<VST-I3b>> the preview's IGNIS quote equals what C_Bless charged"
+                    (- ignis-before (ref-DALOS::UR_TF_AccountSupply patron false))
+                    (at "ignis-need" (at "ignis" predicted)))
+                (expect "<<VST-I3b>> ...and it is a real, non-zero charge"
+                    true (> (- ignis-before (ref-DALOS::UR_TF_AccountSupply patron false)) 0.0))
+                ;;THE PREVIEW CARRIES NO STOA COST, which is a claim and not a default: creating
+                ;;the LINK is STOA-priced (<<VST-B1>>) and blessing a balance is not, so a preview
+                ;;that quoted STOA here would be charging twice for the link.
+                (expect "<<VST-I3b>> ...and Bless quotes no STOA, unlike creating the link"
+                    0.0 (at "stoa-need" (at "stoa" predicted)))
+            ]
+        )
+    )
+    ""
+)
+(env-sigs [])
+;;discarded — the harness's balances are left exactly as found
+(rollback-tx)
+
+;;|| NEXT >
+;;
 (begin-tx "VST-I4 — INFO_VST|Hibernate quote vs measured charge")
 (env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
 (namespace "ouronet-ns")
@@ -2419,7 +2679,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (a:string "MOCKA-98c486052a51")
@@ -2493,7 +2753,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -2542,7 +2802,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -2596,7 +2856,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -2646,7 +2906,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -2695,7 +2955,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -2747,7 +3007,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -2803,7 +3063,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -2860,7 +3120,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -2921,7 +3181,7 @@
 (let
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (r:string "R|OURO-98c486052a51")
@@ -2970,7 +3230,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -3021,7 +3281,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -3073,7 +3333,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -3129,7 +3389,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -3181,7 +3441,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -3232,7 +3492,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -3287,7 +3547,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -3339,7 +3599,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -3389,7 +3649,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -3447,7 +3707,7 @@
 (let
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (t:string "MOCKA-98c486052a51")
         (attacker:string KST.EMMA)
         (victim:string KST.ANHD)
@@ -3515,7 +3775,7 @@
 (let
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (t:string "MOCKA-98c486052a51")
         (receiver:string KST.EMMA)
         (victim:string KST.ANHD)
@@ -3563,7 +3823,7 @@
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (h:string "H|MOCKA-98c486052a51")
         (holder:string KST.EMMA)
         (receiver:string KST.LUMY)
@@ -3611,7 +3871,7 @@
 (let
     (
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (h:string "H|MOCKA-98c486052a51")
         (holder:string KST.EMMA)
         (receiver:string KST.LUMY)
@@ -3628,6 +3888,133 @@
             (expect "<<VST-G2>> ...and the receiver gains a freshly minted one"
                 true (> (length (ref-DPOF::URH_AccountNonces receiver h)) 0))
         ]
+    )
+    ""
+)
+(env-sigs [])
+(rollback-tx)
+
+;;|| NEXT >
+;;|| VST-B10 — C_RepurposeBlessed: the account-recovery path, which is the whole reason the
+;;|| repurpose family exists.
+;;||
+;;|| WHY A FREELY TRANSFERABLE TOKEN STILL NEEDS IT, because that is the objection.
+;;|| For an ORDINARY DPTF a lost account is already recoverable: the owner freezes it, wipes it
+;;|| and re-mints. A SPECIAL token is not recoverable that way -- wiping it would destroy supply
+;;|| its native parent is still backing, and re-minting would break the 1:1 the link depends on.
+;;|| So every other variant has a repurpose, and Blessed shipped in V28 without one. Owner,
+;;|| 2026-11-18: *"if you lose an account, there is no way to recuperate... Special tokens need
+;;|| repurpose."* Blessed being transferable changes who CAN move it; it gives the holder of a
+;;|| LOST account no way to.
+;;||
+;;|| WHICH ID GOES IN. <dptf-to-repurpose> is the B| id, NOT the native: the capability resolves
+;;|| the authority through the link (`UR_Blessing b` -> the native), so the signer is the NATIVE
+;;|| token's owner while the thing wiped and re-minted is the BLESSED one. Pass the native id
+;;|| instead and the authority resolves to `UR_Konto(B|)` = VST|SC_NAME, which no human holds.
+;;
+(begin-tx "VST-B10 — C_RepurposeBlessed recovers a Blessed balance from a lost account")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+(print "--- [VST-B10 · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== VST-B10 · 02 · bless into a "lost" account, then recover it ====
+(print "--- [VST-B10 · 02 · bless into a lost account, then recover it] ---")
+(let
+    (
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (a:string "MOCKA-98c486052a51")
+        (patron:string KST.ANHD)
+        (lost:string KST.EMMA)
+        (recovered:string KST.LUMY)
+    )
+    (let ((b:string (ref-DPTF::UR_Blessing a)))
+        ;;Fund the "lost" account with a Blessed balance. Minting is untaxed (VST-B4), so the
+        ;;full 200 lands -- which is what makes the full-amount assertion below meaningful.
+        (ref-TS01-C2::VST|C_Bless patron patron lost a 200.0)
+        (let
+            (
+                (owner:string (ref-DPTF::UR_Konto a))
+                (lost0:decimal (ref-DPTF::UR_AccountSupply b lost))
+                (rec0:decimal (ref-DPTF::UR_AccountSupply b recovered))
+                (sup0:decimal (ref-DPTF::UR_Supply b))
+            )
+            (map print
+                [
+                    ;;NON-VACUITY. If the lost account held nothing, every assertion below would
+                    ;;pass on an empty move and prove nothing at all.
+                    (expect "<<VST-B10>> the lost account really holds a Blessed balance"
+                        true (> lost0 0.0))
+                    (expect "<<VST-B10>> ...and the recovery target is a different account"
+                        true (!= lost recovered))
+                ]
+            )
+            (print (format "<(VST|C_RepurposeBlessed, the NATIVE token's owner signing)> => \"{}\""
+                [(ref-TS01-C2::VST|C_RepurposeBlessed patron owner lost b recovered)]))
+            (map print
+                [
+                    (expect "<<VST-B10>> the lost account is emptied of the Blessed token"
+                        0.0 (ref-DPTF::UR_AccountSupply b lost))
+                    ;;THE FULL AMOUNT, NOT 75% OF IT. The final leg is TFT::C_Transfer out of
+                    ;;VST|SC_NAME, which `UR_AutonomicRoles` makes fee-exempt -- so recovery does
+                    ;;not burn a quarter of what it recovers. Nobody wrote that; it is INHERITED,
+                    ;;and an inherited property is the kind that vanishes without anyone editing
+                    ;;the feature that depends on it. Drop VST|SC_NAME from that fold and this is
+                    ;;the assertion that fails.
+                    (expect "<<VST-B10>> ...and the FULL amount arrives -- recovery is not taxed 25%"
+                        (+ rec0 lost0) (ref-DPTF::UR_AccountSupply b recovered))
+                    ;;WIPE + RE-MINT IS SUPPLY-NEUTRAL. If it were not, the 1:1 against the native
+                    ;;parent would drift every time an account was recovered.
+                    (expect "<<VST-B10>> ...and total Blessed supply is unchanged by the recovery"
+                        sup0 (ref-DPTF::UR_Supply b))
+                ]
+            )
+        )
+    )
+    ""
+)
+(env-sigs [])
+(rollback-tx)
+
+;;|| NEXT >
+;;|| VST-B11 — and the gating: repurpose is the NATIVE owner's power, nobody else's.
+;;
+(begin-tx "VST-B11 — C_RepurposeBlessed refuses anyone but the native token's owner")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+(print "--- [VST-B11 · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== VST-B11 · 02 · a stranger, and the B| owner, are both refused ====
+(print "--- [VST-B11 · 02 · a stranger is refused] ---")
+(let
+    (
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (a:string "MOCKA-98c486052a51")
+        (patron:string KST.ANHD)
+    )
+    (let ((b:string (ref-DPTF::UR_Blessing a)))
+        (map print
+            [
+                ;;THE EXECUTOR IS ATTRIBUTED, NOT ASSUMED. `UEV_ExecutorIsKonto` binds the named
+                ;;executor to the account CAP_Owner actually authorised against -- so naming
+                ;;somebody else fails even when the signature present would satisfy the owner
+                ;;check. That is the canon-2.2 attribution rule doing work, not decoration.
+                (expect-failure "<<VST-B11>> a stranger named as executor is refused" "Executor is not the Token Owner"
+                    (ref-TS01-C2::VST|C_RepurposeBlessed patron KST.EMMA KST.EMMA b KST.LUMY))
+                ;;AND THE PLAUSIBLE WRONG ANSWER: VST|SC_NAME owns the B| token, so it LOOKS like
+                ;;the authority. It is not -- the capability resolves through the link to the
+                ;;NATIVE owner, which is the only reading under which a human can ever recover
+                ;;their own account.
+                (expect-failure "<<VST-B11>> ...and so is the Blessed token's own holder-of-record" "Executor is not the Token Owner"
+                    (ref-TS01-C2::VST|C_RepurposeBlessed patron (ref-DPTF::UR_Konto b) KST.EMMA b KST.LUMY))
+                ;;NON-VACUITY ON THE REFUSALS: the same call with the right executor is the one
+                ;;VST-B10 runs green, so these two are refusing the EXECUTOR and not the operation.
+                (expect "<<VST-B11>> ...while the native owner is a different account from both"
+                    true (and (!= (ref-DPTF::UR_Konto a) KST.EMMA)
+                              (!= (ref-DPTF::UR_Konto a) (ref-DPTF::UR_Konto b))))
+            ]
+        )
     )
     ""
 )

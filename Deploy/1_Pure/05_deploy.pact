@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 5 of 25
 ;; This is STEP 5 of 26 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-4 must have run first, including the init steps between deploys.
-;; 4 source file(s), 318,721 gas measured in the REPL gas model, 289,908 bytes
+;; 4 source file(s), 318,721 gas measured in the REPL gas model, 295,559 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/11_VST.pact
@@ -10,15 +10,13 @@
 ;;   1_SOVEREIGN/STAGE_01/2_Core/13_OUROBOROS.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/14_SWPT.pact
 ;;
-;; TOTAL: 4 interface(s), 4 module(s), 11 table(s)
+;; TOTAL: 2 interface(s), 4 module(s), 11 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/11_VST.pact
-;;      interface  VestingV4
 ;;      module     VST
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/12_LIQUID.pact
-;;      interface  StoaLiquidStakingV3
 ;;      module     LIQUID
 ;;      table      P|T
 ;;      table      P|MT
@@ -48,160 +46,12 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface VestingV4
-    @doc "Exposes Vesting Functions"
+;; VestingV5: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;
-    ;;  SCHEMAS
-    ;;
-    (defschema VST|MetaDataSchema
-        release-amount:decimal
-        release-date:time
-    )
-    (defschema VST|HibernatingSchema
-        mint-time:time
-        release-date:time
-    )
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
-    ;;  [UDC]
-    ;;
-    (defun UDC_ComposeVestingMetaData:[object{VST|MetaDataSchema}]
-        (dptf:string amount:decimal offset:integer duration:integer milestones:integer)
-    )
-    ;;{5.2}  Compute [UC]
-    ;;
-    ;;  [UC]
-    ;;
-    (defun UC_MergeAll:[decimal] (balances:[decimal] seconds-to-unsleep:[decimal]))
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    ;;  [URC]
-    ;;
-    (defun URC_CullMetaDataAmountWithObject:list (id:string nonce:integer))
-    (defun URC_SecondsToUnlock:[decimal] (id:string nonces:[integer]))
-    (defun URCi_CreateSpecialTrueFungibleLink:object{IgnisCollectorV4.OutputCumulator} (dptf:string))
-    (defun URCi_CreateSpecialOrtoFungibleLink:object{IgnisCollectorV4.OutputCumulator} (dptf:string vzh-tag:integer))
-    (defun URCi_CreateSpecialTrueFungibleLinkStoa:decimal ())
-    (defun URCi_CreateSpecialOrtoFungibleLinkStoa:decimal ())
-    (defun URCi_RepurposeTrueFungible:object{IgnisCollectorV4.OutputCumulator} (dptf-to-repurpose:string repurpose-from:string repurpose-to:string))
-    (defun URCi_RepurposeOrtoFungible:object{IgnisCollectorV4.OutputCumulator} (dpof-to-repurpose:string nonce:integer repurpose-from:string repurpose-to:string))
-    (defun URCi_MergeNonces:object{IgnisCollectorV4.OutputCumulator} (dpof:string target:string nonces:[integer] vzh-tag:integer))
-    (defun URC_SpecialTransferRoleKonto:string (s-token:string))
-    (defun URCi_Unvest:object{IgnisCollectorV4.OutputCumulator} (unvester:string dpof:string nonce:integer))
-    (defun URCi_Awake:object{IgnisCollectorV4.OutputCumulator} (awaker:string dpof:string nonce:integer))
-    (defun URCi_Constrict:object{IgnisCollectorV4.OutputCumulator} (constricter:string ats:string rt:string amount:decimal dayz:integer))
-    (defun URCi_Brumate:object{IgnisCollectorV4.OutputCumulator} (brumator:string ats1:string ats2:string rt:string amount:decimal dayz:integer))
-    (defun URCi_Freeze:object{IgnisCollectorV4.OutputCumulator} (freezer:string freeze-output:string dptf:string amount:decimal))
-    (defun URCi_ToggleTransferRoleFrozenDPTF:object{IgnisCollectorV4.OutputCumulator} (s-dptf:string))
-    (defun URCi_ToggleTransferRoleReservedDPTF:object{IgnisCollectorV4.OutputCumulator} (s-dptf:string))
-    (defun URCi_ToggleTransferRoleSleepingDPOF:object{IgnisCollectorV4.OutputCumulator} (s-dpof:string))
-    (defun URCi_ToggleTransferRoleHibernatingDPOF:object{IgnisCollectorV4.OutputCumulator} (s-dpof:string))
-    (defun URCi_Reserve:object{IgnisCollectorV4.OutputCumulator} (reserver:string dptf:string amount:decimal))
-    (defun URCi_Unreserve:object{IgnisCollectorV4.OutputCumulator} (unreserver:string r-dptf:string amount:decimal))
-    (defun URCi_Vest:object{IgnisCollectorV4.OutputCumulator} (vester:string target-account:string dptf:string amount:decimal offset:integer duration:integer milestones:integer))
-    (defun URCi_Sleep:object{IgnisCollectorV4.OutputCumulator} (sleeper:string target-account:string dptf:string amount:decimal duration:integer))
-    (defun URCi_Unsleep:object{IgnisCollectorV4.OutputCumulator} (unsleeper:string dpof:string nonce:integer))
-    (defun URCi_Hibernate:object{IgnisCollectorV4.OutputCumulator} (hibernator:string target-account:string dptf:string amount:decimal dayz:integer))
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
-    ;;  [UEV]
-    ;;
-    (defun UEV_NoncesForMerging (nonces:[integer]))
-    (defun UEV_StillHasSleeping (sleeping-dpof:string nonce:integer))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;  [C]
-    ;;
-    (defun C_CreateFrozenLink:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dptf:string))
-    (defun C_CreateReservationLink:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dptf:string))
-    (defun C_CreateVestingLink:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dptf:string))
-    (defun C_CreateSleepingLink:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dptf:string))
-    (defun C_CreateHibernatingLink:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dptf:string))
-        ;;
-    (defun C_Freeze:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string freeze-output:string dptf:string amount:decimal))
-    (defun C_RepurposeFrozen:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string))
-    (defun C_ToggleTransferRoleFrozenDPTF:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string s-dptf:string target:string toggle:bool))
-        ;;
-    (defun C_Reserve:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dptf:string amount:decimal))
-    (defun C_Unreserve:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string r-dptf:string amount:decimal))
-    (defun C_RepurposeReserved:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string))
-    (defun C_ToggleTransferRoleReservedDPTF:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string s-dptf:string target:string toggle:bool))
-        ;;
-    (defun C_Vest:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string target-account:string dptf:string amount:decimal offset:integer duration:integer milestones:integer))
-    (defun C_Unvest:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dpof:string nonce:integer))
-    (defun C_RepurposeVested:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string))
-        ;;
-    (defun C_Sleep:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string target-account:string dptf:string amount:decimal duration:integer))
-    (defun C_Unsleep:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dpof:string nonce:integer))
-    (defun C_Merge:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dpof:string nonces:[integer]))
-    (defun C_RepurposeMerge:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string dpof-to-repurpose:string nonces:[integer] repurpose-to:string))
-    (defun C_RepurposeSleeping:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string))
-    (defun C_ToggleTransferRoleSleepingDPOF:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string s-dpof:string target:string toggle:bool))
-    ;;
-    (defun C_Hibernate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string target-account:string dptf:string amount:decimal dayz:integer))
-    (defun C_Awake:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dpof:string nonce:integer))
-    (defun C_Slumber:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dpof:string nonces:[integer]))
-    (defun C_RepurposeSlumber:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string dpof-to-repurpose:string nonces:[integer] repurpose-to:string))
-    (defun C_RepurposeHibernating:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string))
-    (defun C_ToggleTransferRoleHibernatingDPOF:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string s-dpof:string target:string toggle:bool))
-    ;;
-    (defun C_Constrict:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string ats:string rt:string amount:decimal dayz:integer))
-    (defun C_Brumate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string ats1:string ats2:string rt:string amount:decimal dayz:integer))
-
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun XE_Unsleep:object{IgnisCollectorV4.OutputCumulator} (patron:string holder:string dpof:string nonce:integer recipient:string))
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun C_Bless:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string bless-output:string dptf:string amount:decimal))
-    (defun C_CreateBlessedLink:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string dptf:string))
-)
 ;;
 (module VST GOV
     @doc "VST — the vesting/lockup core that mints special DPTF/DPOF derivative tokens; \
-        \ implements VestingV2. It creates link tokens (frozen, reservation, vesting, \
+        \ implements VestingV5. It creates link tokens (frozen, reservation, vesting, \
         \ sleeping, hibernating) for a DPTF, then Freezes/Reserves/Vests/Sleeps/Hibernates \
         \ amounts into schedule-bearing DPOF nonces (release amounts and dates). \
         \ Unvest/Unsleep/Awake/Merge/Slumber/Constrict/Brumate release or combine them, \
@@ -211,7 +61,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements VestingV4)
+    (implements VestingV5)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -593,7 +443,12 @@
             \ \
             \ The caller is gated by `P|UEV_IMC`, so only a module holding a registered \
             \ inter-module guard reaches this at all."
-        @event
+        ;;NOT @event (owner ruling, 2026-10-06, StoicSyntax-Prefixes.md Sec2): only the MAIN
+        ;;capability of a C_/A_ entrypoint is evented. This carried one until 2026-11-18,
+        ;;when a sweep found FIVE X-band capabilities still evented -- none of them among
+        ;;the eight the ruling's own sweep fixed, because that sweep was done by hand and
+        ;;never mechanised. `_conformance.py` now carries `evented-x-band` so the next one
+        ;;cannot accumulate silently.
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -716,6 +571,10 @@
         @event
         (compose-capability (VST|C>REPURPOSE-TRUE-FUNGIBLE executor dptf-to-repurpose repurpose-from repurpose-to 2))
     )
+    (defcap VST|C>REPURPOSE-BLESSED-TF (executor:string dptf-to-repurpose:string repurpose-from:string repurpose-to:string)
+        @event
+        (compose-capability (VST|C>REPURPOSE-TRUE-FUNGIBLE executor dptf-to-repurpose repurpose-from repurpose-to 3))
+    )
     (defcap VST|C>REPURPOSE-VESTING-MF (executor:string dpof-to-repurpose:string nonce:integer repurpose-from:string repurpose-to:string)
         @event
         (compose-capability (VST|C>REPURPOSE-ORTO-FUNGIBLE executor dpof-to-repurpose [nonce] repurpose-from repurpose-to 1))
@@ -741,11 +600,20 @@
     )
     ;;
     (defcap VST|C>REPURPOSE-TRUE-FUNGIBLE (executor:string dptf-to-repurpose:string repurpose-from:string repurpose-to:string fr-tag:integer)
-        ;;UNREACHABLE BY CONSTRUCTION: both compose sites pass a LITERAL (1 and 2) and no Talos
-        ;;wrapper exposes <fr-tag> to a client, so no input can trip this. Fail-closed backstop,
-        ;;not a live guard - it cannot be pinned by a negative test. DPTF|C>UPDATE-SPECIAL carries
-        ;;the IDENTICAL check and message downstream, unreachable for the same reason.
-        (enforce (contains fr-tag [1 2]) "Invalid Frozen|Reserve Tag")
+        ;;UNREACHABLE BY CONSTRUCTION: all three compose sites pass a LITERAL (1, 2 and 3) and no
+        ;;Talos wrapper exposes <fr-tag> to a client, so no input can trip this. Fail-closed
+        ;;backstop, not a live guard - it cannot be pinned by a negative test.
+        ;;DPTF|C>UPDATE-SPECIAL carries the IDENTICAL check and message downstream, unreachable
+        ;;for the same reason.
+        ;;
+        ;;CORRECTED 2026-11-18, and the correction is the argument against the comment above it.
+        ;;This read [1 2] while DPTF's twin had already been widened to [1 2 3] for the Blessed
+        ;;link. BOTH are "unreachable backstops", so neither can fail a test -- which is exactly
+        ;;why one was updated and the other was not, and why nothing noticed for a whole deploy
+        ;;round. An unreachable guard is not free: it is a second copy of a rule that drifts
+        ;;silently, and it becomes reachable the moment somebody adds the entrypoint it guards.
+        ;;C_RepurposeBlessed is that entrypoint.
+        (enforce (contains fr-tag [1 2 3]) "Invalid Frozen|Reserve|Bless Tag")
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -754,6 +622,7 @@
                     (cond
                         ((= fr-tag 1) (ref-DPTF::UR_Frozen dptf-to-repurpose))
                         ((= fr-tag 2) (ref-DPTF::UR_Reservation dptf-to-repurpose))
+                        ((= fr-tag 3) (ref-DPTF::UR_Blessing dptf-to-repurpose))
                         BAR
                     )
                 )
@@ -939,7 +808,7 @@
         )
     )
     ;;
-    (defun UDC_ComposeVestingMetaData:[object{VestingV4.VST|MetaDataSchema}]
+    (defun UDC_ComposeVestingMetaData:[object{VestingV5.VST|MetaDataSchema}]
         (dptf:string amount:decimal offset:integer duration:integer milestones:integer)
         (let
             (
@@ -947,7 +816,7 @@
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (amount-lst:[decimal] (ref-U|VST::UCv_SplitBalanceForVesting (ref-DPTF::UR_Decimals dptf) amount milestones))
                 (date-lst:[time] (ref-U|VST::UC_MakeVestingDateList offset duration milestones))
-                (meta-data-chain:[object{VestingV4.VST|MetaDataSchema}] (zip (lambda (x:decimal y:time) { "release-amount": x, "release-date": y }) amount-lst date-lst))
+                (meta-data-chain:[object{VestingV5.VST|MetaDataSchema}] (zip (lambda (x:decimal y:time) { "release-amount": x, "release-date": y }) amount-lst date-lst))
             )
             (ref-DPTF::UEV_Amount dptf amount)
             meta-data-chain
@@ -1018,13 +887,13 @@
             (
                 (ref-U|LST:module{StringProcessorV2} U|LST)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                (meta-data-chain:[object{VestingV4.VST|MetaDataSchema}] 
+                (meta-data-chain:[object{VestingV5.VST|MetaDataSchema}] 
                     (ref-DPOF::UR_NonceMetaData id nonce)
                 )
             )
             (fold
                 (lambda
-                    (acc:list item:object{VestingV4.VST|MetaDataSchema})
+                    (acc:list item:object{VestingV5.VST|MetaDataSchema})
                     (let
                         (
                             (balance:decimal (at "release-amount" item))
@@ -1118,6 +987,91 @@
         )
     )
     ;;
+    ;;DECLARED IN THE INTERFACE SINCE 2026-11-18. This annotation used to read "MODULE-ONLY,
+    ;;NOT DECLARED IN `VestingV2` -- that interface is deployed and cannot change", and it was
+    ;;stale in BOTH directions. The version it names is three behind (V2 -> V3 -> V4), and its
+    ;;neighbour URC_SpecialTransferRoleKonto -- which the comment also sat above -- had been
+    ;;declared at some point without anyone deleting the note saying it was not. So the comment
+    ;;was simultaneously the reason this one stayed out and the evidence that the reason had
+    ;;expired. The 2026-10-12 owner ruling puts every unprotected reader in its interface by
+    ;;default; the only thing that ever blocked it was a version that could not change.
+    (defun URC_SpecialLegIssuerRestricted:bool (s-dpof:string)
+        @doc "True when a special DPOF's transfer roles express the TOKEN OWNER'S intent to \
+            \ restrict who may hold it -- as opposed to merely carrying this module's own \
+            \ infrastructure grant. \
+            \ \
+            \ WHY THE DISTINCTION HAS TO EXIST. `XI_CreateSpecialOrtoFungibleLink` grants \
+            \ `VST|SC_NAME` the transfer role on EVERY special token at creation, because \
+            \ dissolution moves the batch to this module and `DPOF::UEV_MoveRoleCheck` would \
+            \ otherwise refuse it. The side effect is that `are-transfer-roles-active` is TRUE \
+            \ for every sleeping, vested and hibernating token that has ever existed -- so \
+            \ \"does this token have transfer roles\" is a question with one answer and no \
+            \ information in it. Used as a policy gate it would refuse everything, forever. \
+            \ \
+            \ WHAT IS ACTUALLY BEING ASKED is whether a HUMAN chose to restrict the token. Every \
+            \ holder other than this module's own account got there through \
+            \ `C_ToggleTransferRole*`, which only the token owner can call -- so any other name \
+            \ present IS the owner's intent, and its absence is the absence of intent. \
+            \ \
+            \ IT LIVES IN VST BECAUSE VST CREATES THE EXCEPTION. A consumer cannot be expected to \
+            \ know that one particular role-holder is an implementation detail of unsleeping; the \
+            \ module that grants it is the one that can say so, and if that grant ever changes \
+            \ this is the single place that has to follow."
+        (let
+            (
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (let
+                (
+                    (bar:string (ref-U|CT::CT_BAR))
+                )
+                (> (length
+                       (filter
+                           (lambda (a:string) (and (!= a bar) (!= a VST|SC_NAME)))
+                           (ref-DPOF::UR_Verum5 s-dpof)))
+                   0)
+            )
+        )
+    )
+    (defun URC_SpecialTransferRoleKonto:string (s-token:string)
+        @doc "The account the transfer-role toggle caps require as <executor>, for a special \
+            \ token of EITHER family. \
+            \ \
+            \ Exists for the reason DPOF::URC_BrandingKonto exists, and it says so itself: that \
+            \ rule 'was being retyped at call sites, and got retyped WRONG' by an earlier pass of \
+            \ THIS migration. The toggle rule is worse, because it BRANCHES -- a sleeping LP \
+            \ (Z|W|/Z|S|/Z|P|) is gated on the native LP DPTF's owner, everything else on the \
+            \ parent's -- so retyping it across fifteen call sites is fifteen chances to pick the \
+            \ wrong side of an `if`. Encoded once, here, and called by the tests that must \
+            \ predict it. \
+            \ \
+            \ NOT used by the capabilities themselves: those keep their own inline branch so the \
+            \ AUTHORITY check and the ATTRIBUTION check cannot silently come to rest on \
+            \ different accounts. If this reader ever disagrees with them, the cap refuses and \
+            \ says so -- which is the failure anyone would want."
+        (let
+            (
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                ;;BOTH ortofungible prefixes. Written first as `= "Z|"` only, which sent every
+                ;;HIBERNATING token down the DPTF branch and died on
+                ;;"No value found in table DPTF|PropertiesTable for key: H|MOCKA-..." -- a DPOF id
+                ;;read from DPTF's table. This module's own comment at the Merge/Slumber guards
+                ;;says it plainly: test (take 2 dpof-id) against ["Z|" "H|"]. Sleeping and
+                ;;hibernating are two prefixes of ONE family.
+                (son:bool (contains (take 2 s-token) ["Z|" "H|"]))
+                (fourth:string (drop 3 (take 4 s-token)))
+            )
+            (if (and son (= fourth BAR))
+                (ref-DPTF::UR_Konto (ref-DPOF::UR_Sleeping s-token))
+                (if son
+                    (ref-DPOF::URC_BrandingKonto s-token)
+                    (ref-DPTF::UR_Konto (ref-DPTF::URCv_Parent s-token))
+                )
+            )
+        )
+    )
     (defun URCi_CreateSpecialTrueFungibleLink:object{IgnisCollectorV4.OutputCumulator}
         (dptf:string)
         @doc "Cost preview for C_CreateFrozenLink/C_CreateReservationLink (shared \
@@ -1271,6 +1225,35 @@
         )
     )
     ;;  [Frozen Token Actions]
+    (defun URCi_Bless:object{IgnisCollectorV4.OutputCumulator}
+        (blesser:string bless-output:string dptf:string amount:decimal)
+        @doc "Cost preview for C_Bless: (conditional) blesser->VST transfer + mint of \
+            \ the blessed wrapper + VST->bless-output transfer, re-derived purely. \
+            \ \
+            \ MIRRORS URCi_Freeze LEG FOR LEG because C_Bless mirrors C_Freeze leg for leg. \
+            \ The 25% innate fee is NOT a leg here: it is levied by the DPTF transfer machinery \
+            \ on the B| token itself, and URCi_Transfer already prices a transfer of whatever \
+            \ token it is handed."
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (b-dptf:string (ref-DPTF::UR_Blessing dptf))
+            )
+            (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                [
+                    (if (!= blesser VST|SC_NAME)
+                        (ref-TFT::URCi_Transfer dptf blesser VST|SC_NAME amount)
+                        EOC
+                    )
+                    (ref-DPTF::URCi_Mint b-dptf VST|SC_NAME false)
+                    (ref-TFT::URCi_Transfer b-dptf VST|SC_NAME bless-output amount)
+                ]
+                []
+            )
+        )
+    )
     (defun URCi_Freeze:object{IgnisCollectorV4.OutputCumulator}
         (freezer:string freeze-output:string dptf:string amount:decimal)
         @doc "Cost preview for C_Freeze: (conditional) freezer->VST transfer + mint of \
@@ -1842,8 +1825,23 @@
                     (ref-DPTF::XE_UpdateSpecialTrueFungible dptf special-dptf fr-tag)
                     ;;Required Roles are on by default for VST|SC_NAME and dont need to be set except for the active transfer role
                     ;;Which technically isnt needed, but when set, makes the issued special token transfer restricted.
-                    ;;Frozen, Reserved and Blessed Tokens are transfer restricted
-                    (ref-DPTF::C_ToggleTransferRole patron (ref-DPTF::UR_Konto special-dptf) VST|SC_NAME special-dptf true)
+                    ;;Frozen and Reserved Tokens are transfer restricted
+                    ;;
+                    ;;BLESSED IS NOT, AND THAT IS THE ONE PLACE IT DIVERGES FROM FROZEN. Owner,
+                    ;;2026-11-18: *"blessed variant must not be transfer restricted, it's freely
+                    ;;transferable, but it has this 25 percent tax."* The two properties are not
+                    ;;independent -- a restricted token cannot be transferred by an ordinary
+                    ;;holder at all, so a transfer fee on one is unreachable and therefore
+                    ;;decorative. Granting the role here would have made the 25% collect from
+                    ;;nobody.
+                    ;;
+                    ;;AND IT CANNOT BE ADDED LATER: `UEV_TransferRoleIsMutable` refuses every
+                    ;;toggle on a B| token, so free transferability is as innate as the fee is.
+                    ;;Leaving it merely UNSET would have left it settable by the owner.
+                    (if (= fr-tag 3)
+                        EOC
+                        (ref-DPTF::C_ToggleTransferRole patron (ref-DPTF::UR_Konto special-dptf) VST|SC_NAME special-dptf true)
+                    )
                 ] 
                 [special-dptf]
             )
@@ -2073,87 +2071,63 @@
             )
         )
     )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_Unsleep:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string holder:string dpof:string nonce:integer recipient:string)
+        @doc "Forward (AQP custodial release): dissolve a MATURED sleeping batch held by <holder> \
+            \ and send the native counterpart to <recipient>. \
+            \ \
+            \ THE FIRST `XE_` IN THIS MODULE, and it is here because a custodial sleeping stake has \
+            \ no other way out. An acquisition pool that holds a sleeping batch is a SMART account, \
+            \ and `C_Unsleep` refuses smart executors by design; it also pays the native tokens to \
+            \ whoever executed, which for a pool would strand them. So the pool could take custody \
+            \ of a lock and then never release it -- the asset would be stuck until the pool itself \
+            \ was dissolved. \
+            \ \
+            \ SAME THREE STEPS AS `C_Unsleep`, deliberately unchanged: the batch moves to \
+            \ `VST|SC_NAME`, is burned in its entirety, and the native amount is transferred out. \
+            \ Only the LAST leg differs -- it pays <recipient> rather than the holder. Burning the \
+            \ whole supply is what RETIRES the nonce: `DPOF::XI_DebitNonces` sets a fully-debited \
+            \ nonce's supply to -1.0 and takes it out of circulation permanently, so there is no \
+            \ dangling batch afterwards and the number is never reissued. \
+            \ \
+            \ MATURITY IS ENFORCED IN THE CAPABILITY, by the same `nonce-supply = culled-amount` \
+            \ test the user-facing client uses. A custodian gets no power to exit early; it gets \
+            \ only the power to exit AT ALL. That asymmetry is the point -- it is what lets the pool \
+            \ hold a position to term while still guaranteeing the staker can always get out once \
+            \ the term is up. P|UEV_IMC + VST|XE>UNSLEEP."
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (nonce-supply:decimal (ref-DPOF::UR_NonceSupply dpof nonce))
+                (culled-amount:decimal (at 0 (URC_CullMetaDataAmountWithObject dpof nonce)))
+            )
+            (with-capability
+                (VST|XE>UNSLEEP holder dpof nonce recipient nonce-supply culled-amount)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                        ;;
+                        (dptf-id:string (ref-DPOF::UR_Sleeping dpof))
+                    )
+                    (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                        [
+                            ;;1] the custodian hands the batch to VST
+                            (ref-DPOF::C_Transfer patron holder VST|SC_NAME dpof [nonce] true)
+                            ;;2] burned in its entirety -- which retires the nonce to supply -1.0
+                            (ref-DPOF::C_Burn patron VST|SC_NAME dpof nonce nonce-supply)
+                            ;;3] and the native counterpart goes to the STAKER, not the custodian
+                            (ref-TFT::C_Transfer patron VST|SC_NAME recipient dptf-id nonce-supply true)
+                        ]
+                        []
+                    )
+                )
+            )
+        )
+    )
     ;;{5.7}  User [A/C]
-    ;;MODULE-ONLY, NOT DECLARED IN `VestingV2` -- that interface is deployed and cannot change.
-    ;;AQP-FVT reaches it by modref, which `REPL/tools/_modref.py` records as this repo's
-    ;;convention for members an interface does not name.
-    (defun URC_SpecialLegIssuerRestricted:bool (s-dpof:string)
-        @doc "True when a special DPOF's transfer roles express the TOKEN OWNER'S intent to \
-            \ restrict who may hold it -- as opposed to merely carrying this module's own \
-            \ infrastructure grant. \
-            \ \
-            \ WHY THE DISTINCTION HAS TO EXIST. `XI_CreateSpecialOrtoFungibleLink` grants \
-            \ `VST|SC_NAME` the transfer role on EVERY special token at creation, because \
-            \ dissolution moves the batch to this module and `DPOF::UEV_MoveRoleCheck` would \
-            \ otherwise refuse it. The side effect is that `are-transfer-roles-active` is TRUE \
-            \ for every sleeping, vested and hibernating token that has ever existed -- so \
-            \ \"does this token have transfer roles\" is a question with one answer and no \
-            \ information in it. Used as a policy gate it would refuse everything, forever. \
-            \ \
-            \ WHAT IS ACTUALLY BEING ASKED is whether a HUMAN chose to restrict the token. Every \
-            \ holder other than this module's own account got there through \
-            \ `C_ToggleTransferRole*`, which only the token owner can call -- so any other name \
-            \ present IS the owner's intent, and its absence is the absence of intent. \
-            \ \
-            \ IT LIVES IN VST BECAUSE VST CREATES THE EXCEPTION. A consumer cannot be expected to \
-            \ know that one particular role-holder is an implementation detail of unsleeping; the \
-            \ module that grants it is the one that can say so, and if that grant ever changes \
-            \ this is the single place that has to follow."
-        (let
-            (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (let
-                (
-                    (bar:string (ref-U|CT::CT_BAR))
-                )
-                (> (length
-                       (filter
-                           (lambda (a:string) (and (!= a bar) (!= a VST|SC_NAME)))
-                           (ref-DPOF::UR_Verum5 s-dpof)))
-                   0)
-            )
-        )
-    )
-    (defun URC_SpecialTransferRoleKonto:string (s-token:string)
-        @doc "The account the transfer-role toggle caps require as <executor>, for a special \
-            \ token of EITHER family. \
-            \ \
-            \ Exists for the reason DPOF::URC_BrandingKonto exists, and it says so itself: that \
-            \ rule 'was being retyped at call sites, and got retyped WRONG' by an earlier pass of \
-            \ THIS migration. The toggle rule is worse, because it BRANCHES -- a sleeping LP \
-            \ (Z|W|/Z|S|/Z|P|) is gated on the native LP DPTF's owner, everything else on the \
-            \ parent's -- so retyping it across fifteen call sites is fifteen chances to pick the \
-            \ wrong side of an `if`. Encoded once, here, and called by the tests that must \
-            \ predict it. \
-            \ \
-            \ NOT used by the capabilities themselves: those keep their own inline branch so the \
-            \ AUTHORITY check and the ATTRIBUTION check cannot silently come to rest on \
-            \ different accounts. If this reader ever disagrees with them, the cap refuses and \
-            \ says so -- which is the failure anyone would want."
-        (let
-            (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                ;;BOTH ortofungible prefixes. Written first as `= "Z|"` only, which sent every
-                ;;HIBERNATING token down the DPTF branch and died on
-                ;;"No value found in table DPTF|PropertiesTable for key: H|MOCKA-..." -- a DPOF id
-                ;;read from DPTF's table. This module's own comment at the Merge/Slumber guards
-                ;;says it plainly: test (take 2 dpof-id) against ["Z|" "H|"]. Sleeping and
-                ;;hibernating are two prefixes of ONE family.
-                (son:bool (contains (take 2 s-token) ["Z|" "H|"]))
-                (fourth:string (drop 3 (take 4 s-token)))
-            )
-            (if (and son (= fourth BAR))
-                (ref-DPTF::UR_Konto (ref-DPOF::UR_Sleeping s-token))
-                (if son
-                    (ref-DPOF::URC_BrandingKonto s-token)
-                    (ref-DPTF::UR_Konto (ref-DPTF::URCv_Parent s-token))
-                )
-            )
-        )
-    )
 
     (defun C_CreateFrozenLink:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string dptf:string)
@@ -2162,18 +2136,18 @@
             (XI_CreateSpecialTrueFungibleLink patron dptf 1)
         )
     )
-    (defun C_CreateBlessedLink:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string dptf:string)
-        (P|UEV_IMC)
-        (with-capability (VST|C>BLESSED-LINK executor dptf)
-            (XI_CreateSpecialTrueFungibleLink patron dptf 3)
-        )
-    )
     (defun C_CreateReservationLink:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string dptf:string)
         (P|UEV_IMC)
         (with-capability (VST|C>RESERVATION-LINK executor dptf)
             (XI_CreateSpecialTrueFungibleLink patron dptf 2)
+        )
+    )
+    (defun C_CreateBlessedLink:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string dptf:string)
+        (P|UEV_IMC)
+        (with-capability (VST|C>BLESSED-LINK executor dptf)
+            (XI_CreateSpecialTrueFungibleLink patron dptf 3)
         )
     )
     (defun C_CreateVestingLink:object{IgnisCollectorV4.OutputCumulator}
@@ -2219,38 +2193,6 @@
                         (ref-DPTF::C_Mint patron VST|SC_NAME f-dptf amount false)
                         ;;3|VST|SC_Name sends F|dptf to freeze-output
                         (ref-TFT::C_Transfer patron VST|SC_NAME freeze-output f-dptf amount true)
-                    ]
-                    []
-                )
-            )
-        )
-    )
-    (defun C_Bless:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string bless-output:string dptf:string amount:decimal)
-        @doc "Blesses <amount> of <dptf>, minting the B| sibling to <bless-output>. \
-            \ Mirrors C_Freeze exactly -- and, like freezing, is ONE-WAY: there is no C_Unbless, \
-            \ just as there is no C_Unfreeze. Reserve/Vest/Sleep/Hibernate all carry a reverse; \
-            \ these two do not, and that is the line between a conversion and a commitment."
-        (P|UEV_IMC)
-        (with-capability (VST|C>BLESS executor bless-output dptf amount)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                    (b-dptf:string (ref-DPTF::UR_Blessing dptf))
-                )
-                (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                    [
-                        ;;1]Blesser sends dptf to VST|SC_NAME, if its not already there
-                        (if (!= executor VST|SC_NAME)
-                            (ref-TFT::C_Transfer patron executor VST|SC_NAME dptf amount true)
-                            EOC
-                        )
-                        ;;2]VST|SC_NAME mints B|dptf
-                        (ref-DPTF::C_Mint patron VST|SC_NAME b-dptf amount false)
-                        ;;3|VST|SC_Name sends B|dptf to bless-output
-                        (ref-TFT::C_Transfer patron VST|SC_NAME bless-output b-dptf amount true)
                     ]
                     []
                 )
@@ -2348,6 +2290,56 @@
             )
         )
     )
+    (defun C_Bless:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string bless-output:string dptf:string amount:decimal)
+        @doc "Blesses <amount> of <dptf>, minting the B| sibling to <bless-output>. \
+            \ Mirrors C_Freeze exactly -- and, like freezing, is ONE-WAY: there is no C_Unbless, \
+            \ just as there is no C_Unfreeze. Reserve/Vest/Sleep/Hibernate all carry a reverse; \
+            \ these two do not, and that is the line between a conversion and a commitment."
+        (P|UEV_IMC)
+        (with-capability (VST|C>BLESS executor bless-output dptf amount)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                    (b-dptf:string (ref-DPTF::UR_Blessing dptf))
+                )
+                (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                    [
+                        ;;1]Blesser sends dptf to VST|SC_NAME, if its not already there
+                        (if (!= executor VST|SC_NAME)
+                            (ref-TFT::C_Transfer patron executor VST|SC_NAME dptf amount true)
+                            EOC
+                        )
+                        ;;2]VST|SC_NAME mints B|dptf
+                        (ref-DPTF::C_Mint patron VST|SC_NAME b-dptf amount false)
+                        ;;3|VST|SC_Name sends B|dptf to bless-output
+                        (ref-TFT::C_Transfer patron VST|SC_NAME bless-output b-dptf amount true)
+                    ]
+                    []
+                )
+            )
+        )
+    )
+    (defun C_RepurposeBlessed:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string)
+        @doc "Repurposes a Blessed DPTF: wipes <executee>'s balance and re-issues it to \
+            \ <repurpose-to>. Identical in gating and mechanism to C_RepurposeFrozen and \
+            \ C_RepurposeReserved -- the token's own owner, via CAP_Owner on the B| sibling. \
+            \ \
+            \ WHY A FREELY TRANSFERABLE TOKEN STILL NEEDS THIS. For an ORDINARY DPTF a lost \
+            \ account is already recoverable: the owner freezes it, wipes it and re-mints. A \
+            \ SPECIAL token cannot be recovered that way, because wiping it would destroy supply \
+            \ that its native parent is still backing and re-minting would break the 1:1 the \
+            \ link depends on. Repurpose is the special-token form of that same recovery, and \
+            \ it exists for every other variant. Blessed being transferable changes who CAN \
+            \ move it; it does not give the holder of a LOST account any way to."
+        (P|UEV_IMC)
+        (with-capability (VST|C>REPURPOSE-BLESSED-TF executor dptf-to-repurpose executee repurpose-to)
+            (XI_RepurposeTrueFungible patron dptf-to-repurpose executee repurpose-to)
+        )
+    )
     (defun C_Vest:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string target-account:string dptf:string amount:decimal offset:integer duration:integer milestones:integer)
         (P|UEV_IMC)
@@ -2360,7 +2352,7 @@
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     ;;
                     (dpof-id:string (ref-DPTF::UR_Vesting dptf))
-                    (meta-data-chain:[object{VestingV4.VST|MetaDataSchema}] 
+                    (meta-data-chain:[object{VestingV5.VST|MetaDataSchema}] 
                         (UDC_ComposeVestingMetaData dptf amount offset duration milestones)
                     )
                     (nonce:integer (+ (ref-DPOF::UR_NoncesUsed dpof-id) 1))
@@ -2400,7 +2392,7 @@
                         (dptf-id:string (ref-DPOF::UR_Vesting dpof))
                         (nonces-used:integer (ref-DPOF::UR_NoncesUsed dpof))
                         (nonce-supply:decimal (ref-DPOF::UR_NonceSupply dpof nonce))
-                        (remint-meta-data-chain:[object{VestingV4.VST|MetaDataSchema}] (at 1 culled-data))
+                        (remint-meta-data-chain:[object{VestingV5.VST|MetaDataSchema}] (at 1 culled-data))
                         ;;
                         (obj-l:decimal (dec (length remint-meta-data-chain)))
                         (smallest:decimal (ref-IGNIS::UC_IgnisLeg "tier-smallest"))
@@ -2465,7 +2457,7 @@
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
                     ;;
                     (dpof-id:string (ref-DPTF::UR_Sleeping dptf))
-                    (meta-data-chain:[object{VestingV4.VST|MetaDataSchema}] 
+                    (meta-data-chain:[object{VestingV5.VST|MetaDataSchema}] 
                         (UDC_ComposeVestingMetaData dptf amount 0 duration 1)
                     )
                     (nonce:integer (+ (ref-DPOF::UR_NoncesUsed dpof-id) 1))
@@ -2483,62 +2475,6 @@
                         (ref-DPOF::C_Transfer patron VST|SC_NAME target-account dpof-id [nonce] true)
                     ]
                     []
-                )
-            )
-        )
-    )
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XE_Unsleep:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string holder:string dpof:string nonce:integer recipient:string)
-        @doc "Forward (AQP custodial release): dissolve a MATURED sleeping batch held by <holder> \
-            \ and send the native counterpart to <recipient>. \
-            \ \
-            \ THE FIRST `XE_` IN THIS MODULE, and it is here because a custodial sleeping stake has \
-            \ no other way out. An acquisition pool that holds a sleeping batch is a SMART account, \
-            \ and `C_Unsleep` refuses smart executors by design; it also pays the native tokens to \
-            \ whoever executed, which for a pool would strand them. So the pool could take custody \
-            \ of a lock and then never release it -- the asset would be stuck until the pool itself \
-            \ was dissolved. \
-            \ \
-            \ SAME THREE STEPS AS `C_Unsleep`, deliberately unchanged: the batch moves to \
-            \ `VST|SC_NAME`, is burned in its entirety, and the native amount is transferred out. \
-            \ Only the LAST leg differs -- it pays <recipient> rather than the holder. Burning the \
-            \ whole supply is what RETIRES the nonce: `DPOF::XI_DebitNonces` sets a fully-debited \
-            \ nonce's supply to -1.0 and takes it out of circulation permanently, so there is no \
-            \ dangling batch afterwards and the number is never reissued. \
-            \ \
-            \ MATURITY IS ENFORCED IN THE CAPABILITY, by the same `nonce-supply = culled-amount` \
-            \ test the user-facing client uses. A custodian gets no power to exit early; it gets \
-            \ only the power to exit AT ALL. That asymmetry is the point -- it is what lets the pool \
-            \ hold a position to term while still guaranteeing the staker can always get out once \
-            \ the term is up. P|UEV_IMC + VST|XE>UNSLEEP."
-        (P|UEV_IMC)
-        (let
-            (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                (nonce-supply:decimal (ref-DPOF::UR_NonceSupply dpof nonce))
-                (culled-amount:decimal (at 0 (URC_CullMetaDataAmountWithObject dpof nonce)))
-            )
-            (with-capability
-                (VST|XE>UNSLEEP holder dpof nonce recipient nonce-supply culled-amount)
-                (let
-                    (
-                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                        ;;
-                        (dptf-id:string (ref-DPOF::UR_Sleeping dpof))
-                    )
-                    (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                        [
-                            ;;1] the custodian hands the batch to VST
-                            (ref-DPOF::C_Transfer patron holder VST|SC_NAME dpof [nonce] true)
-                            ;;2] burned in its entirety -- which retires the nonce to supply -1.0
-                            (ref-DPOF::C_Burn patron VST|SC_NAME dpof nonce nonce-supply)
-                            ;;3] and the native counterpart goes to the STAKER, not the custodian
-                            (ref-TFT::C_Transfer patron VST|SC_NAME recipient dptf-id nonce-supply true)
-                        ]
-                        []
-                    )
                 )
             )
         )
@@ -2622,7 +2558,7 @@
                     ;;
                     (dpof-id:string (ref-DPTF::UR_Hibernation dptf))
                     (duration:integer (* dayz 86400))
-                    (meta-data-chain:[object{VestingV4.VST|HibernatingSchema}]
+                    (meta-data-chain:[object{VestingV5.VST|HibernatingSchema}]
                         [
                             {"mint-time"    : (at "block-time" (chain-data))
                             ,"release-date" : (at 0 (ref-U|VST::UC_MakeVestingDateList 0 duration 1))}
@@ -2846,90 +2782,8 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface StoaLiquidStakingV3
-    @doc "Exposes the functions needed for Stoa Liquid Staking, Wrap and Unwrap STOA \
-        \ as well as their URSTOA Counterparts"
+;; StoaLiquidStakingV3: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-    ;;
-    (defun GOV|LIQUID|SC_STOA-NAME ())
-    (defun GOV|LIQUID|GUARD ())
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    ;;  [UR]
-    ;;
-    (defun UR_IzOuronetAccountRegisteredForUrstoaHoldings:bool (ouronet-account:string))
-    (defun URCi_UnwrapStoa:object{IgnisCollectorV4.OutputCumulator} (unwrapper:string amount:decimal))
-    (defun URCi_WrapStoa:object{IgnisCollectorV4.OutputCumulator} (wrapper:string amount:decimal))
-    (defun URCi_UnwrapUrStoa:object{IgnisCollectorV4.OutputCumulator} (unwrapper:string amount:decimal))
-    (defun URCi_WrapUrStoa:object{IgnisCollectorV4.OutputCumulator} (wrapper:string amount:decimal))
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
-    ;;  [UEV]
-    ;;
-    (defun UEV_IzLiquidStakingLive ())
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;  [A]
-    ;;
-    (defun A_MigrateLiquidFunds:decimal (patron:string executor:string migration-target-stoa-account:string))
-    ;;
-    ;;  [C]
-    ;;
-    (defun C_UnwrapStoa:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
-    (defun C_WrapStoa:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
-    ;;
-    ;;#13H fix: C_RegisterOuronetAccountForUrstoaHoldings removed (2026-08-27) - it took a
-    ;;caller-supplied <guard> for an arbitrary <ouronet-account> with no ownership check
-    ;;(account-hijacking risk). Account creation for wrapping/unwrapping UrStoa is instead
-    ;;handled by UI-constructed Pact code using the real signer's own (read-keyset "ks"), the
-    ;;same established pattern already used for native Stoa unwrap - see
-    ;;OuronetInformational/memories/2026-08-27-urstoa-account-creation-is-ui-constructed.md.
-    (defun C_UnwrapUrStoa:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
-    (defun C_WrapUrStoa:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
-
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun UEV_Amount (amount:decimal))
-)
 ;;
 (module LIQUID GOV
     @doc "LIQUID — the Stoa liquid-staking core, implementing StoaLiquidStakingV2. It wraps \

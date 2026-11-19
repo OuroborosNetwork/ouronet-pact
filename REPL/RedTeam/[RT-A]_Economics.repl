@@ -328,13 +328,13 @@
             (expect-failure
                 "<<RT-A-003b>> the SIBLING op, C_Fuel, refuses this very pool and says why"
                 "Fueling requires an ATS-Pair Index of at least 0.1"
-                (let ((r:module{TalosStageOne_ClientTwoV4} TS01-C2))
+                (let ((r:module{TalosStageOne_ClientTwoV5} TS01-C2))
                     (r::ATS|C_Fuel KST.ANHD KST.ANHD pool rt 100.0)))
             ;;The door a user actually uses.
             (expect-failure
                 "<<RT-A-003c>> ...and C_Coil must refuse it too, by a guard rather than by dividing"
                 "Coiling requires an ATS-Pair Index greater than zero"
-                (let ((r:module{TalosStageOne_ClientTwoV4} TS01-C2))
+                (let ((r:module{TalosStageOne_ClientTwoV5} TS01-C2))
                     (r::ATS|C_Coil KST.ANHD KST.ANHD pool rt 100.0)))
             ;;The shared reader -- so the INFO preview of a coil refuses identically rather than
             ;;throwing an arithmetic exception at anyone asking for a quote.

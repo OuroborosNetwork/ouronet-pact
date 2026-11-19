@@ -54,6 +54,8 @@ import base64, glob, hashlib, io, json, os, re, sys, time, urllib.request
 ROOT     = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REGISTRY = os.path.join(ROOT, "Deploy", "LIVE-INTERFACES.json")
 BUNDLER  = os.path.join(ROOT, "REPL", "tools", "_deploybundle.py")
+LIVEMODS = os.path.join(ROOT, "Deploy", "LIVE-MODULES.json")
+SEAL     = "SHIPPED.json"
 NODE     = ("https://node2.stoachain.com/chainweb/0.0/stoa/chain/0/pact/api/v1/local"
             "?signatureVerification=false&preflight=false")
 SRC_GLOBS = ("1_SOVEREIGN/**/*.pact", "2_CITIZEN/**/*.pact")
@@ -162,6 +164,22 @@ def probe():
             "live": True, "source": src,
             "identical": got == block,
             "signatures_match": signatures(got) == signatures(block),
+            # THE VERDICT ABOVE IS COMPUTED HERE, AT PROBE TIME, AND THAT IS NOT ENOUGH.
+            # `--check` is offline, so until 2026-11-18 it could only re-read that stored
+            # boolean -- which describes the tree AS IT WAS WHEN PROBED. Edit an interface
+            # afterwards and the check keeps reporting the old answer: measured, VestingV4,
+            # TalosStageOne_ClientTwoV4 and InfoOneV4 were all edited and all still read
+            # "signatures_match": true. That is the gap where failure mode 2 lives, and it is
+            # widest exactly when interfaces are being edited for the next round.
+            #
+            # A DIGEST OF THE LIVE SIGNATURES closes it: `--check` re-derives the TREE's
+            # signatures itself and compares. The full signature list would be 312 KB across
+            # 102 interfaces, a 16x growth of this artefact for a question whose answer is one
+            # bit, so the digest is stored and the COUNT alongside it -- enough for the check to
+            # say which direction a drift went without carrying every parameter list.
+            "live_sig_hash": hashlib.sha256(
+                json.dumps(signatures(got)).encode()).hexdigest()[:16],
+            "live_sig_count": len(signatures(got)),
             "live_bytes": len(got), "repo_bytes": len(block),
         }
     io.open(REGISTRY, "w", encoding="utf8").write(json.dumps({
@@ -179,6 +197,22 @@ def probe():
     return 0
 
 
+def _iface_schemas(name):
+    """The `defschema` names an interface declares, read from the tree.
+
+    Cheap and uncached on purpose: it runs once per stripped interface per round (25 of them in
+    PureV28), and a cache here is one more thing that can disagree with the tree."""
+    from _pactlex import balanced
+    for f in (glob.glob(os.path.join(ROOT, "1_SOVEREIGN", "**", "*.pact"), recursive=True)
+              + glob.glob(os.path.join(ROOT, "2_CITIZEN", "**", "*.pact"), recursive=True)):
+        txt = io.open(f, encoding="utf8", errors="replace").read()
+        m = re.search(r'^\(interface\s+' + re.escape(name) + r'\b', txt, re.M)
+        if m:
+            end = balanced(txt, m.start())
+            return set(re.findall(r'\(defschema\s+([A-Za-z0-9|_\-]+)', txt[m.start():end + 1]))
+    return set()
+
+
 def active_round():
     """The highest-numbered Deploy/PureV<n>/ -- the round about to reach mainnet.
 
@@ -191,10 +225,88 @@ def active_round():
     What actually reaches mainnet is the upgrade round, so that is what is fatal here. The rest
     is reported as a BACKLOG -- each entry becomes fatal the moment its file enters a round, which
     is exactly how AcquisitionAnchorsV3 went from dormant to an aborted transaction.
+
+    ONLY THE HIGHEST-NUMBERED ROUND IS EVER PENDING. Rounds below it are history: you deploy the
+    newest one. So when the newest carries a `SHIPPED.json` seal, there is no pending round at all
+    and this tool has nothing to say -- it does NOT fall back to the one below, which is live by
+    construction and would make the check red forever.
+
+    WHY A SEAL AND NOT AN INFERENCE, which is the whole design decision here. After a round ships,
+    every interface it emitted is on chain, so `--check` reports all of them as EMITTED BUT LIVE
+    and stays red until the next round is cut. That red is noise, and noise gets a gate check
+    disabled. But the state is INDISTINGUISHABLE from the defect this tool exists to catch -- a
+    freshly cut round in which somebody forgot to bump, where every emitted interface is also
+    already live, and which also aborts at transaction 01. Reclassifying "all emitted are live"
+    as "shipped" would therefore HIDE the V26 outage behind the fix for its own after-image.
+
+    So the tool refuses to guess. It stays red, prints both readings with the evidence that
+    separates them, and requires a deliberate `--seal` -- which is itself chain-verified, so the
+    seal is a record rather than a claim.
     """
     dirs = sorted(glob.glob(os.path.join(ROOT, "Deploy", "PureV*")),
                   key=lambda d: int(re.search(r'PureV(\d+)', d).group(1)))
     return dirs[-1] if dirs else None
+
+
+def round_contents(rnd):
+    """(emitted interfaces -> file, carried .pact sources, module -> names it declares).
+
+    The names come from the ROUND'S OWN EMITTED FILES, not from the repo. Those files are frozen
+    the moment the round is cut, so the evidence they support stays true after the tree moves on
+    to the next round's work -- which it does within hours."""
+    emitted, carried, declares = {}, set(), {}
+    for f in sorted(glob.glob(os.path.join(rnd, "*_deploy.pact"))):
+        text = io.open(f, encoding="utf8").read()
+        for n in re.findall(r'^\(interface\s+([A-Za-z0-9_]+)', text, re.M):
+            emitted[n] = os.path.basename(f)
+        carried |= set(re.findall(r'^;;   (\S+\.pact)', text, re.M))
+        for m in re.finditer(r'^\(module\s+([A-Za-z0-9|_\-]+)', text, re.M):
+            end = balanced(text, m.start())
+            body = text[m.start():end + 1] if end > 0 else text[m.start():]
+            declares.setdefault(m.group(1), set()).update(
+                re.findall(r'\((?:defun|defcap|defpact|defschema|defconst)\s+'
+                           r'([A-Za-z0-9|_>\-]+)', body))
+    return emitted, carried, declares
+
+
+def round_fingerprint(rnd):
+    """SHA-256 over every emitted transaction in the round, name and content.
+
+    A SEAL IS A STATEMENT ABOUT A SPECIFIC SET OF BYTES. Without this, a round regenerated after
+    being sealed keeps its seal, and `--check` goes on skipping it -- so the one thing that could
+    say "these transactions have never been near the chain" stays silent about the new ones. That
+    is the `_patronslots.py` failure exactly: a registered excuse that outlives what it described.
+    """
+    h = hashlib.sha256()
+    for f in sorted(glob.glob(os.path.join(rnd, "*_deploy.pact"))):
+        h.update(os.path.basename(f).encode())
+        h.update(hashlib.sha256(io.open(f, "rb").read()).digest())
+    return h.hexdigest()[:32]
+
+
+def chain_has_round(declares):
+    """Does the chain carry what the round's modules DECLARE?  (deployed-or-not, per module)
+
+    This is the evidence that separates "this round shipped" from "somebody forgot to bump".
+    Both states have every emitted interface live; only one has the round's FUNCTION BODIES on
+    chain. `LIVE-MODULES.json` records the deployed shapes per module and is committed, so the
+    question is answerable offline -- but only as freshly as the last `_livemodules.py --probe`,
+    which is why `--seal` reports that date rather than hiding it."""
+    if not os.path.exists(LIVEMODS):
+        return None, "Deploy/LIVE-MODULES.json is absent -- run _livemodules.py --probe"
+    mods = json.load(io.open(LIVEMODS, encoding="utf8")).get("modules", {})
+    out = {}
+    for mod, names in sorted(declares.items()):
+        info = mods.get(mod)
+        if not info or not info.get("deployed"):
+            out[mod] = (False, sorted(names))
+            continue
+        sh = info.get("shapes", {})
+        have = set()
+        for k in ("functions", "capabilities", "pacts", "schemas", "constants"):
+            have |= set(sh.get(k, []))
+        out[mod] = (True, sorted(n for n in names if n not in have))
+    return out, None
 
 
 def check():
@@ -208,14 +320,74 @@ def check():
     if rnd is None:
         print("live interfaces: no Deploy/PureV*/ round found; nothing to check.")
         return 0
+    sealpath, sealed = os.path.join(rnd, SEAL), False
+    if os.path.exists(sealpath):
+        s = json.load(io.open(sealpath, encoding="utf8"))
+        now = round_fingerprint(rnd)
+        if s.get("fingerprint") == now:
+            # SEALED, SO NOTHING IS FATAL -- BUT THE ANALYSIS STILL RUNS.
+            #
+            # An early `return 0` here was the first version of this, and it was wrong in the
+            # way that matters: it also silenced failure mode 2, "LIVE AND SIGNATURES DIFFER ->
+            # needs a VERSION BUMP". That is the signal you get the moment you start editing for
+            # the NEXT round -- a live interface whose tree body has changed -- and it is the
+            # single most expensive thing to discover late (V13 got it wrong five times running).
+            # Suppressing it between rounds would mean the check is blind exactly during the
+            # window when interfaces are being edited. So: seal the ROUND, not the TREE. Nothing
+            # the round emits is fatal any more; everything the TREE has drifted still reports,
+            # as backlog.
+            print(f"live interfaces: {os.path.basename(rnd)} was SEALED as shipped on "
+                  f"{s.get('sealed')} ({s.get('interfaces', 0)} interface(s) confirmed live, "
+                  f"{s.get('modules', 0)} module(s) confirmed on chain). No pending round -- "
+                  f"reporting tree drift as backlog only.")
+            sealed = True
+        else:
+            print(f"  SEAL IS VOID      {os.path.basename(rnd)} was sealed on "
+                  f"{s.get('sealed')}, and its transactions have CHANGED since.")
+            print(f"      The seal describes the bytes that reached mainnet "
+                  f"({s.get('fingerprint', '?')}); the folder now holds {now}. Whatever")
+            print(f"      was regenerated here has never been near the chain, so the round is")
+            print(f"      pending again and is checked below. Re-seal only after it ships.")
 
-    # what the ACTIVE round emits, and which sources it carries
-    emitted, carried = {}, set()
+    # what the ACTIVE round emits, which sources it carries, and what its modules DECLARE.
+    # A SEALED round emits nothing as far as this check is concerned -- it already shipped --
+    # so every finding below falls through to the backlog rather than the fatal lists.
+    emitted, carried, declares = ({}, set(), {}) if sealed else round_contents(rnd)
+
+    # A STRIPPED INTERFACE WHOSE SCHEMAS ARE USED UNQUALIFIED BESIDE IT.
+    #
+    # THE HOLE THIS CLOSES, found 2026-11-18 by `_livesandbox.py` and not by anything here.
+    # Everything above asks "is this interface live, and is it identical" -- and for
+    # `SwapperUsageV4` the answer to both was YES, which is exactly why it was pinned. What
+    # nothing asked is whether STRIPPING it breaks the module shipping in the same transaction.
+    #
+    # It does, and the rule is narrow. MEASURED, in fourteen lines of REPL:
+    #
+    #   interface + module in the SAME transaction, `object{PairX}` unqualified  -> resolves
+    #   module redeployed ALONE, interface already deployed, unqualified         -> "Cannot
+    #                                                                              find module"
+    #   module redeployed ALONE, reference qualified `object{IfaceA.PairX}`      -> resolves
+    #
+    # Every Ouronet file ships `interface + module together`, so the unqualified form has always
+    # worked and nothing in the tree had reason to be qualified. A PIN is the first thing that
+    # ever separates them -- and the separation is invisible in the source, because the source
+    # still has both.
+    #
+    # WHY THE OBVIOUS PROBE DOES NOT CATCH IT, which is worth more than the check. Sending the
+    # emitted file to `/local` returns "Keyset failure" at the FIRST interface declaration: the
+    # namespace guard refuses an unsigned caller long before any module body is compiled. That
+    # reads like "it got all the way to authorisation", and it was read that way here. A probe
+    # that stops early is not a probe that passed.
+    stripped_unqualified = []
     for f in sorted(glob.glob(os.path.join(rnd, "*_deploy.pact"))):
-        text = io.open(f, encoding="utf8").read()
-        for n in re.findall(r'^\(interface\s+([A-Za-z0-9_]+)', text, re.M):
-            emitted[n] = os.path.basename(f)
-        carried |= set(re.findall(r'^;;   (\S+\.pact)', text, re.M))
+        body = io.open(f, encoding="utf8").read()
+        for name in re.findall(r'^;; ([A-Za-z0-9_]+): already deployed and unchanged', body, re.M):
+            for s in _iface_schemas(name):
+                hits = [body[:m.start()].count("\n") + 1
+                        for m in re.finditer(r'\{' + re.escape(s) + r'\}', body)]
+                if hits:
+                    stripped_unqualified.append(
+                        (name, s, os.path.basename(f), hits[0], len(hits)))
 
     fatal_emit, fatal_bump, fatal_stale = [], [], []
     backlog_unpinned, backlog_bump, textdrift, missing = [], [], [], []
@@ -228,21 +400,40 @@ def check():
                 fatal_emit.append((name, emitted[name]))
             elif name not in pins:
                 backlog_unpinned.append((name, src))
-            if not info.get("signatures_match", True):
-                (fatal_bump if src in carried else backlog_bump).append((name, src))
+            # RE-DERIVED FROM THE TREE, not read back from the probe. See the probe comment:
+            # the stored verdict describes the tree at probe time and goes stale the moment an
+            # interface is edited, which is the only time it matters.
+            lh, blk = info.get("live_sig_hash"), tree.get(name, ("",))[0]
+            if lh:
+                sigs = signatures(blk)
+                drift = (hashlib.sha256(json.dumps(sigs).encode()).hexdigest()[:16] != lh)
+                delta = len(sigs) - info.get("live_sig_count", len(sigs))
+            else:
+                drift, delta = (not info.get("signatures_match", True)), None
+            if drift:
+                (fatal_bump if src in carried else backlog_bump).append((name, src, delta))
             elif not info.get("identical", True):
                 textdrift.append((name, info.get("live_bytes"), info.get("repo_bytes")))
         elif name in pins and src in carried:
             fatal_stale.append((name, src))
     missing = sorted(set(tree) - set(rows))
 
+    for n, s, f, line, cnt in stripped_unqualified:
+        print(f"  STRIPPED, SCHEMA USED  {n}.{s}  ({os.path.basename(rnd)}/{f}:{line}, "
+              f"{cnt} ref(s))")
+        print(f"      The pin strips {n} from this transaction, and the module beside it names")
+        print(f"      `object{{{s}}}` UNQUALIFIED. That resolves only while the interface is in")
+        print(f"      the SAME transaction -- deployed separately it is 'Cannot find module:")
+        print(f"      {s}' and the transaction ABORTS. Qualify it in the MODULE body")
+        print(f"      (`object{{{n}.{s}}}`); leave the interface's own body unqualified.")
     for n, f in fatal_emit:
         print(f"  EMITTED BUT LIVE  {n}  ({os.path.basename(rnd)}/{f})")
         print(f"      It is ALREADY on chain, and Pact cannot upgrade an interface even to an")
         print(f"      identical body. THIS TRANSACTION WILL ABORT AND DEPLOY NOTHING. Pin it in")
         print(f"      LIVE_INTERFACES in _deploybundle.py and regenerate the round.")
-    for n, s in fatal_bump:
-        print(f"  SIGNATURES DIFFER {n}  ({s}) -- carried by this round")
+    for n, s, d in fatal_bump:
+        print(f"  SIGNATURES DIFFER {n}  ({s}) -- carried by this round"
+              + ("" if d is None else f"  [tree {d:+d} member(s) vs live]"))
         print(f"      Live and tree disagree on member signatures: this needs a VERSION BUMP and")
         print(f"      a consumer cascade. Do NOT pin it -- that ships modules against a contract")
         print(f"      the chain does not have.")
@@ -254,23 +445,139 @@ def check():
         print(f"  NOT PROBED        {n} -- declared in the tree, absent from the registry; "
               f"re-run --probe")
 
-    bad = len(fatal_emit) + len(fatal_bump) + len(fatal_stale) + len(missing)
+    bad = (len(fatal_emit) + len(fatal_bump) + len(fatal_stale) + len(missing)
+           + len(stripped_unqualified))
+
+    # TWO READINGS OF THE SAME RED, and the tool will not choose between them for you.
+    #
+    # When EVERY interface the round emits is already live and nothing else is wrong, there are
+    # exactly two explanations and they are opposites:
+    #
+    #   a] the round SHIPPED, and this is its after-image     -> `--seal` it, and move on
+    #   b] the round was cut with the bumps FORGOTTEN         -> it aborts at transaction 01
+    #
+    # What separates them is not the interfaces -- those look identical in both -- but whether the
+    # round's own FUNCTION BODIES are on chain. So print that, per module, and let the reader
+    # decide. Guessing here would hide the V26 outage inside the fix for its own after-image.
+    if bad and len(fatal_emit) == len(emitted) and bad == len(fatal_emit):
+        cov, err = chain_has_round(declares)
+        print()
+        print("  ALL of this round's interfaces are live, and nothing else is wrong. That has")
+        print("  TWO opposite readings, and the interfaces cannot tell them apart:")
+        print("     a] the round SHIPPED and this is its after-image")
+        print("     b] the round was cut with its version bumps FORGOTTEN, and will abort")
+        if err:
+            print(f"  No evidence available: {err}")
+        else:
+            absent = {m: (dep, miss) for m, (dep, miss) in cov.items()
+                      if not dep or miss}
+            if not absent:
+                print(f"  EVIDENCE FOR (a): all {len(cov)} module(s) this round carries are on")
+                print( "  chain WITH every name the round's own files declare. Consistent with a")
+                print(f"  round that landed. If that is right: python3 REPL/tools/"
+                      f"_liveinterfaces.py --seal")
+            else:
+                print(f"  EVIDENCE FOR (b): {len(absent)} of {len(cov)} module(s) this round")
+                print( "  carries are NOT on chain with what the round declares --")
+                for m, (dep, miss) in sorted(absent.items())[:6]:
+                    what = ("NOT DEPLOYED at all" if not dep else
+                            f"missing {len(miss)}: {', '.join(miss[:4])}")
+                    print(f"      {m}: {what}")
+                print( "  This round has not shipped. Bump the interfaces; do NOT seal it.")
+
     if bad:
         print(f"live interfaces: {len(fatal_emit)} emitted-but-already-live, {len(fatal_bump)} "
-              f"needing a bump, {len(fatal_stale)} stale pin(s), {len(missing)} unprobed "
-              f"-- in {os.path.basename(rnd)}.")
+              f"needing a bump, {len(fatal_stale)} stale pin(s), "
+              f"{len(stripped_unqualified)} stripped-schema-used-unqualified, "
+              f"{len(missing)} unprobed -- in {os.path.basename(rnd)}.")
         return 1
     n_live = sum(1 for v in rows.values() if v["live"])
-    print(f"live interfaces: clean -- {os.path.basename(rnd)} emits {len(emitted)} interface(s), "
-          f"none already on chain ({len(tree)} in tree, {n_live} live, probe dated "
-          f"{reg['probed']})")
+    if not sealed:
+        print(f"live interfaces: clean -- {os.path.basename(rnd)} emits {len(emitted)} "
+              f"interface(s), none already on chain ({len(tree)} in tree, {n_live} live, probe "
+              f"dated {reg['probed']})")
     if backlog_unpinned or backlog_bump or textdrift:
         print(f"   backlog, not blocking this round: {len(backlog_unpinned)} live interface(s) "
               f"are unpinned in files no round currently ships")
-        for n, s in backlog_bump:
-            print(f"      WILL NEED A BUMP when shipped: {n}  ({s})")
+        for n, s, d in backlog_bump:
+            print(f"      WILL NEED A BUMP when shipped: {n}  ({s})"
+                  + ("" if d is None else f"  [tree {d:+d} member(s) vs live]"))
         for n, lb, rb in textdrift:
             print(f"      comment-only drift: {n} live {lb}B vs tree {rb}B, signatures match")
+    return 0
+
+
+def seal():
+    """Record that the highest-numbered round has SHIPPED -- but only if the chain agrees.
+
+    A seal is EVIDENCE, not a declaration. It is refused unless every interface the round emits is
+    live in the probe registry AND every module it carries is on chain carrying every name the
+    round's own emitted files declare. A round that merely looks finished cannot be sealed, and a
+    seal written by hand is the same unverified claim about the chain that caused the V26 outage.
+
+    Run it as the last step of the post-deploy sequence, after `--probe` and
+    `_livemodules.py --probe`, which are what give it something to read."""
+    rnd = active_round()
+    if rnd is None:
+        print("seal: no Deploy/PureV*/ round found.")
+        return 1
+    name = os.path.basename(rnd)
+    sealpath = os.path.join(rnd, SEAL)
+    if os.path.exists(sealpath):
+        prev = json.load(io.open(sealpath, encoding="utf8"))
+        if prev.get("fingerprint") == round_fingerprint(rnd):
+            print(f"seal: {name} is already sealed; nothing to do.")
+            return 0
+        print(f"seal: {name} was sealed on {prev.get('sealed')} but its transactions have since "
+              f"CHANGED -- re-verifying against the chain.")
+    if not os.path.exists(REGISTRY):
+        print("seal: no Deploy/LIVE-INTERFACES.json -- run --probe first.")
+        return 1
+    reg = json.load(io.open(REGISTRY, encoding="utf8"))
+    rows = reg["interfaces"]
+    emitted, _carried, declares = round_contents(rnd)
+
+    notlive = sorted(n for n in emitted if not rows.get(n, {}).get("live"))
+    cov, err = chain_has_round(declares)
+    if err:
+        print(f"seal: REFUSED -- {err}")
+        return 1
+    absent = {m: (dep, miss) for m, (dep, miss) in cov.items() if not dep or miss}
+
+    if notlive or absent:
+        print(f"seal: REFUSED -- the chain does not confirm {name} shipped.")
+        for n in notlive[:8]:
+            print(f"  interface NOT live: {n} ({emitted[n]}) -- this round did not land, or the "
+                  f"probe predates it")
+        for m, (dep, miss) in sorted(absent.items())[:8]:
+            what = ("NOT DEPLOYED at all" if not dep else
+                    f"missing {len(miss)} declared name(s): {', '.join(miss[:4])}")
+            print(f"  module {m}: {what}")
+        print("  Re-run --probe and _livemodules.py --probe if the deploy has only just landed.")
+        return 1
+
+    payload = {
+        "note": ("This round reached mainnet. Written by REPL/tools/_liveinterfaces.py --seal "
+                 "ONLY after the chain confirmed every interface below is live and every module "
+                 "carries every name this round's files declare. `--check` skips a sealed round: "
+                 "after a deploy its interfaces are all live, which is indistinguishable from a "
+                 "round whose bumps were forgotten, so the tool requires this deliberate record "
+                 "rather than inferring one."),
+        "round": name,
+        "sealed": time.strftime("%Y-%m-%d"),
+        "interface_probe": reg.get("probed"),
+        "interfaces": len(emitted),
+        "modules": len(declares),
+        "fingerprint": round_fingerprint(rnd),
+        "emitted": sorted(emitted),
+        "carried_modules": sorted(declares),
+    }
+    with io.open(sealpath, "w", encoding="utf8") as fh:
+        json.dump(payload, fh, ensure_ascii=False, indent=1)
+        fh.write("\n")
+    print(f"seal: {name} SEALED as shipped -- {len(emitted)} interface(s) confirmed live, "
+          f"{len(declares)} module(s) confirmed on chain with every declared name.")
+    print(f"      wrote {os.path.relpath(sealpath, ROOT)} (commit it)")
     return 0
 
 
@@ -279,4 +586,6 @@ if __name__ == "__main__":
         sys.exit(probe())
     if "--check" in sys.argv:
         sys.exit(check())
+    if "--seal" in sys.argv:
+        sys.exit(seal())
     print(__doc__)

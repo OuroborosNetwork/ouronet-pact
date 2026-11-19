@@ -340,7 +340,7 @@
             (expect-failure
                 "<<RT-H-003c>> hot recovery on a pair with none is refused by a GUARD, not by a table read"
                 "must be set to true for exec"
-                (let ((r:module{TalosStageOne_ClientTwoV4} TS01-C2))
+                (let ((r:module{TalosStageOne_ClientTwoV5} TS01-C2))
                     (r::ATS|C_HotRecovery KST.ANHD KST.ANHD pool 1.0)))
             ;;THE PREVIEW IS A SEPARATE COPY OF THE BUG. Fixing the exec path did NOT fix this:
             ;;`URCi_HotRecovery` has its own eager `let` with the same two lines, so a QUOTE still
@@ -370,7 +370,7 @@
 (let
     (
         (pool:string "Bisthanium-98c486052a51")
-        (r:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (r:module{TalosStageOne_ClientTwoV5} TS01-C2)
     )
     (r::ATS|C_SwitchHotRecovery KST.ANHD (ATS.UR_OwnerKonto pool) pool true)
     (map print

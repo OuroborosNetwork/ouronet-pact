@@ -77,9 +77,15 @@ def _run_scoped_round(write_dest=None):
         for f in os.listdir(pure):
             if re.match(r"^\d+_deploy\.pact$", f):
                 os.remove(os.path.join(pure, f))
-        r = subprocess.run(
-            [sys.executable, "tools/_deploybundle.py", "--round", ROUND_NAME, "--write"],
-            cwd=os.path.join(ROOT, "REPL"), capture_output=True, text=True)
+        # `ROUND_FOLDER`, when a round module sets it, scopes the emitted manifest's
+        # out-of-sequence section to that folder instead of listing the whole `Deploy/2_Init/`
+        # drawer (owner ruling 2026-11-18: everything deployable lives in the round folder).
+        # Absent -> unchanged behaviour, which is what the older `_purev*.py` rely on.
+        argv = [sys.executable, "tools/_deploybundle.py", "--round", ROUND_NAME, "--write"]
+        if globals().get("ROUND_FOLDER"):
+            argv += ["--round-folder", ROUND_FOLDER]
+        r = subprocess.run(argv, cwd=os.path.join(ROOT, "REPL"),
+                           capture_output=True, text=True)
         if r.returncode != 0:
             raise SystemExit(f"scoped round write failed:\n{r.stdout}\n{r.stderr}")
         pure = os.path.join(FULL, "1_Pure")

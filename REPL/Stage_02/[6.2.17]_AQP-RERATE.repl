@@ -165,7 +165,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (patron:string KST.ANHD)
         (ouro-id:string (ref-DALOS::UR_OuroborosID))
@@ -1281,7 +1281,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV9} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
@@ -1437,7 +1437,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV9} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)

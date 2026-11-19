@@ -30,19 +30,6 @@ These are real transactions that must be run, but no generator can emit them: ea
 - `Deploy/2_Init/00_MANUAL_rotate-s2-governor.pact` -- rotate the Stage Two dispensing bucket's GOVERNOR onto DSP's capability  
   &nbsp;&nbsp;*RUN THIS AFTER Deploy/1_Pure/24_deploy.pact (the DSP module).*
 
-## ⚠ Modules that must redeploy but are in no deploy chain
-
-These name an interface that bumped this round, so Pact's cascade rule requires them to be redeployed -- but no deploy chain loads them, so **they are not in the files below**:
-
-- `2_CITIZEN/Stage_Z/AppReads/OuronetUI/13_O-UI-THIRTEEN.pact`
-- `2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact`
-
-`01_DPL-UR.pact` is expected: Stage Z deploys from `deploy-stagezz.repl`, a separate chain that runs last.
-
-**RESOLVED 2026-10-07, and the resolution is that this list means something narrower than it says.** It used to end: *"`09_AQP-INFO.pact` is **not** expected ... nothing deploys it ... if it is live on mainnet today, it is about to be left on a stale interface."* All three of these are LIVE and CURRENT. `09_AQP-INFO.pact` and `14_O-UI-FOURTEEN.pact` shipped in `Deploy/PureV3/08` (confirmed on chain: `URH_AQP|AllPoolIds` returns 7, and those pools exist only if Step 7 ran, which that transaction carries); `13_O-UI-THIRTEEN.pact` shipped in `Deploy/PureV2/33`; and all three are in `Deploy/PureV4` for the EquityV3 round. `01_DPL-UR.pact` is expected -- Stage Z deploys from `deploy-stagezz.repl`, a separate chain that runs last.
-
-So read this heading as **"not in the FROM-SCRATCH chain"**, not as "not deployed". This tool globs the `deploy-stage0*.repl` loaders, which build a virgin chain; the hand-deploy rounds (`Deploy/PureV2`, `PureV3`, `PureV4`) are a different mechanism it cannot see, and `AppReads` modules load from `modules/APPREADS-OuronetUI.repl` rather than any stage loader. A warning that cannot distinguish "absent" from "shipped by another route" will cry wolf every round, and this one did for three.
-
 ## What was verified, and what was not
 
 - **A generated batch loads.** `Deploy/06_deploy.pact` (13 utility modules) was loaded in the REPL on top of Stage 00 and succeeded, costing **183,034 gas** against the **183,286** predicted by summing the modules individually -- 0.14% apart. The concatenation is sound and the gas model is predictive.

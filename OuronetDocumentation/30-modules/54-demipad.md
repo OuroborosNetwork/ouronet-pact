@@ -19,7 +19,7 @@ A Stage-2 core. Five citizen sales compose it; none can reach inside it.
 
 | | |
 |---|---|
-| module hash | `dPGHcgg7oqt5wRZp3p16PhiCN1ZwVrUSncsQNHsC5fY` |
+| module hash | `zBVuCPEX9VpOWHtlwxvnhHERpL7P_k6COt1VTuy84AE` |
 | deployed size | 79,543 characters |
 | implements | `OuronetPolicyV2`, `DemiourgosLaunchpadV3` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact` |

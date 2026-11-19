@@ -1,5 +1,5 @@
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface InfoOneV4
+(interface InfoOneV5
     @doc "Exposes Functions from Information One Module"
 
     ;;<=========================================================================>
@@ -110,19 +110,20 @@
     (defun INFO_DPOF|WipeFull:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string plan:object{DpofUdcV2.DPOF|WipeSlicePlan}))
     ;;
     (defun INFO_VST|CreateFrozenLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string))
-    (defun INFO_VST|CreateBlessedLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string))
     (defun INFO_VST|CreateReservationLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string))
+    (defun INFO_VST|CreateBlessedLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string))
     (defun INFO_VST|CreateVestingLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string))
     (defun INFO_VST|CreateSleepingLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string))
     (defun INFO_VST|CreateHibernatingLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string))
     (defun INFO_VST|Freeze:object{OuronetInfoV4.ClientInfo} (patron:string freezer:string freeze-output:string dptf:string amount:decimal))
-    (defun INFO_VST|Bless:object{OuronetInfoV4.ClientInfo} (patron:string blesser:string bless-output:string dptf:string amount:decimal))
     (defun INFO_VST|RepurposeFrozen:object{OuronetInfoV4.ClientInfo} (patron:string dptf-to-repurpose:string repurpose-from:string repurpose-to:string))
     (defun INFO_VST|ToggleTransferRoleFrozenDPTF:object{OuronetInfoV4.ClientInfo} (patron:string s-dptf:string target:string toggle:bool))
     (defun INFO_VST|Reserve:object{OuronetInfoV4.ClientInfo} (patron:string reserver:string dptf:string amount:decimal))
     (defun INFO_VST|Unreserve:object{OuronetInfoV4.ClientInfo} (patron:string unreserver:string r-dptf:string amount:decimal))
     (defun INFO_VST|RepurposeReserved:object{OuronetInfoV4.ClientInfo} (patron:string dptf-to-repurpose:string repurpose-from:string repurpose-to:string))
     (defun INFO_VST|ToggleTransferRoleReservedDPTF:object{OuronetInfoV4.ClientInfo} (patron:string s-dptf:string target:string toggle:bool))
+    (defun INFO_VST|Bless:object{OuronetInfoV4.ClientInfo} (patron:string blesser:string bless-output:string dptf:string amount:decimal))
+    (defun INFO_VST|RepurposeBlessed:object{OuronetInfoV4.ClientInfo} (patron:string dptf-to-repurpose:string repurpose-from:string repurpose-to:string))
     (defun INFO_VST|Vest:object{OuronetInfoV4.ClientInfo} (patron:string vester:string target-account:string dptf:string amount:decimal offset:integer seconds:integer milestones:integer))
     (defun INFO_VST|Unvest:object{OuronetInfoV4.ClientInfo} (patron:string unvester:string dpof:string nonce:integer))
     (defun INFO_VST|RepurposeVested:object{OuronetInfoV4.ClientInfo} (patron:string dpof-to-repurpose:string nonce:integer repurpose-from:string repurpose-to:string))
@@ -268,7 +269,7 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     ;;
-    (implements InfoOneV4)
+    (implements InfoOneV5)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -1686,7 +1687,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 ;;
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_Hibernate hibernator target-account dptf amount dayz)))
                 (sa-hibernator:string (ref-I|OURONET::OI|UC_ShortAccount hibernator))
@@ -1711,7 +1712,7 @@
                 (ref-U|ATS:module{UtilityAtsV3} U|ATS)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 ;;
                 (dptf-id:string (ref-DPOF::UR_Hibernation dpof))
                 (precision:integer (ref-DPOF::UR_Decimals dpof))
@@ -1765,7 +1766,7 @@
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 ;;
                 (dptf:string (ref-DPOF::UR_Hibernation dpof))
                 (sm:string (ref-I|OURONET::OI|UC_ShortAccount merger))
@@ -1827,7 +1828,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_CreateSpecialTrueFungibleLink dptf)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1839,27 +1840,11 @@
             )
         )
     )
-    (defun INFO_VST|CreateBlessedLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
-                (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_CreateSpecialTrueFungibleLink dptf)))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Creates the Blessed Special-DPTF link for {}" [dptf])]
-                [(format "Blessed Special-DPTF link for {} created succesfully" [dptf])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron ifp)
-                (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (ref-VST::URCi_CreateSpecialTrueFungibleLinkStoa))
-                []
-            )
-        )
-    )
     (defun INFO_VST|CreateReservationLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string)
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_CreateSpecialTrueFungibleLink dptf)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1871,11 +1856,27 @@
             )
         )
     )
+    (defun INFO_VST|CreateBlessedLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-VST:module{VestingV5} VST)
+                (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_CreateSpecialTrueFungibleLink dptf)))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Creates the Blessed Special-DPTF link for {}" [dptf])]
+                [(format "Blessed Special-DPTF link for {} created succesfully" [dptf])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron ifp)
+                (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (ref-VST::URCi_CreateSpecialTrueFungibleLinkStoa))
+                []
+            )
+        )
+    )
     (defun INFO_VST|CreateVestingLink:object{OuronetInfoV4.ClientInfo} (patron:string dptf:string)
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_CreateSpecialOrtoFungibleLink dptf 1)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1891,7 +1892,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_CreateSpecialOrtoFungibleLink dptf 2)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1907,7 +1908,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_CreateSpecialOrtoFungibleLink dptf 3)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1924,7 +1925,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_Freeze freezer freeze-output dptf amount)))
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount freezer))
             )
@@ -1937,28 +1938,11 @@
             )
         )
     )
-    (defun INFO_VST|Bless:object{OuronetInfoV4.ClientInfo} (patron:string blesser:string bless-output:string dptf:string amount:decimal)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
-                (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_Bless blesser bless-output dptf amount)))
-                (sa:string (ref-I|OURONET::OI|UC_ShortAccount blesser))
-            )
-            (ref-I|OURONET::OI|UDC_ClientInfo
-                [(format "Operation: Blesses {} {} on Account {}" [amount dptf sa])]
-                [(format "Succesfully blessed {} {} on Account {}" [amount dptf sa])]
-                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron ifp)
-                (ref-I|OURONET::OI|UDC_NoStoaCosts)
-                [(ref-I|OURONET::OI|UC_FormatTokenAmount amount)]
-            )
-        )
-    )
     (defun INFO_VST|RepurposeFrozen:object{OuronetInfoV4.ClientInfo} (patron:string dptf-to-repurpose:string repurpose-from:string repurpose-to:string)
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_RepurposeTrueFungible dptf-to-repurpose repurpose-from repurpose-to)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1974,7 +1958,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_ToggleTransferRoleFrozenDPTF s-dptf)))
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount target))
             )
@@ -1992,7 +1976,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_Reserve reserver dptf amount)))
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount reserver))
             )
@@ -2009,7 +1993,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_Unreserve unreserver r-dptf amount)))
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount unreserver))
             )
@@ -2026,7 +2010,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_RepurposeTrueFungible dptf-to-repurpose repurpose-from repurpose-to)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -2042,7 +2026,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_ToggleTransferRoleReservedDPTF s-dptf)))
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount target))
             )
@@ -2056,11 +2040,44 @@
         )
     )
     ;; ---- Vested family ----
+    (defun INFO_VST|Bless:object{OuronetInfoV4.ClientInfo} (patron:string blesser:string bless-output:string dptf:string amount:decimal)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-VST:module{VestingV5} VST)
+                (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_Bless blesser bless-output dptf amount)))
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount blesser))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Blesses {} {} on Account {}" [amount dptf sa])]
+                [(format "Succesfully blessed {} {} on Account {}" [amount dptf sa])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron ifp)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [(ref-I|OURONET::OI|UC_FormatTokenAmount amount)]
+            )
+        )
+    )
+    (defun INFO_VST|RepurposeBlessed:object{OuronetInfoV4.ClientInfo} (patron:string dptf-to-repurpose:string repurpose-from:string repurpose-to:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-VST:module{VestingV5} VST)
+                (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_RepurposeTrueFungible dptf-to-repurpose repurpose-from repurpose-to)))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Repurposes Blessed {} from {} to {}" [dptf-to-repurpose repurpose-from (ref-I|OURONET::OI|UC_ShortAccount repurpose-to)])]
+                [(format "Blessed {} repurposed from {} to {} succesfully" [dptf-to-repurpose repurpose-from (ref-I|OURONET::OI|UC_ShortAccount repurpose-to)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron ifp)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                []
+            )
+        )
+    )
     (defun INFO_VST|Vest:object{OuronetInfoV4.ClientInfo} (patron:string vester:string target-account:string dptf:string amount:decimal offset:integer seconds:integer milestones:integer)
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_Vest vester target-account dptf amount offset seconds milestones)))
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount target-account))
             )
@@ -2077,7 +2094,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_Unvest unvester dpof nonce)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -2093,7 +2110,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_RepurposeOrtoFungible dpof-to-repurpose nonce repurpose-from repurpose-to)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -2110,7 +2127,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_Sleep sleeper target-account dptf amount seconds)))
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount target-account))
             )
@@ -2127,7 +2144,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_Unsleep unsleeper dpof nonce)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -2143,7 +2160,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_MergeNonces dpof merger nonces 2)))
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount merger))
             )
@@ -2160,7 +2177,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_MergeNonces dpof-to-repurpose repurpose-to nonces 2)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -2176,7 +2193,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_RepurposeOrtoFungible dpof-to-repurpose nonce repurpose-from repurpose-to)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -2192,7 +2209,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_ToggleTransferRoleSleepingDPOF s-dpof)))
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount target))
             )
@@ -2210,7 +2227,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_MergeNonces dpof-to-repurpose repurpose-to nonces 3)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -2226,7 +2243,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_RepurposeOrtoFungible dpof-to-repurpose nonce repurpose-from repurpose-to)))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -2242,7 +2259,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ifp:decimal (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-VST::URCi_ToggleTransferRoleHibernatingDPOF s-dpof)))
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount target))
             )
@@ -2365,7 +2382,7 @@
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 ;;
                 (coil-data:object{AutostakeV4.CoilData}
                     (ref-ATS::URC_RewardBearingTokenAmountsWithHibernation ats rt amount dayz)
@@ -2469,7 +2486,7 @@
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 ;;
                 ;;<ats1>
                 (coil1-data:object{AutostakeV4.CoilData}
@@ -3045,7 +3062,7 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (ref-ATSU:module{AutostakeUsageV5} ATSU)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 ;;
                 (coil-data:object{AutostakeV4.CoilData} (ref-ATS::URC_RewardBearingTokenAmounts ats coil-token amount))
                 (c-rbt:string (at "rbt-id" coil-data))
@@ -3072,7 +3089,7 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-ATS:module{AutostakeV4} ATS)
                 (ref-ATSU:module{AutostakeUsageV5} ATSU)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 ;;
                 (coil1-data:object{AutostakeV4.CoilData} (ref-ATS::URC_RewardBearingTokenAmounts ats1 curl-token amount))
                 (coil2-data:object{AutostakeV4.CoilData} (ref-ATS::URC_RewardBearingTokenAmounts ats2 (at "rbt-id" coil1-data) (at "rbt-amount" coil1-data)))
@@ -3121,7 +3138,7 @@
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (nonce-holder:string (ref-DPOF::UR_NonceHolder hot-rbt nonce))
                 (sa:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
             )

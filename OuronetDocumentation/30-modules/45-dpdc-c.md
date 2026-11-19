@@ -17,7 +17,7 @@ Above the state core, below everything that issues or moves a collectable.
 
 | | |
 |---|---|
-| module hash | `LFq5w2NInHFaNVOU-j-hidkevAojUG1tUcaprlIwkYA` |
+| module hash | `abba699CDIBmyqqawBVtdA7U8gJkd3bdt7Bg4P_VUUk` |
 | deployed size | 60,632 characters |
 | implements | `OuronetPolicyV2`, `DpdcCreateV3` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/03_DPDC-C.pact` |

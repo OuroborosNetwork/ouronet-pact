@@ -231,7 +231,7 @@
 (print "--- [TX-01 - Initialise Movie Booster aka Spark · 02 · let / invocation] ---")
     (let
         (
-            (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+            (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
             (ref-DALOS:module{OuronetDalosV3} DALOS)
             (split-stoa:[decimal]
                 (ref-DALOS::URC_SplitSTOAPrices
@@ -323,10 +323,10 @@
     )
     (let
         (
-            (ref-VST:module{VestingV4} VST)
+            (ref-VST:module{VestingV5} VST)
             (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-            (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+            (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
             (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
             (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
             (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)

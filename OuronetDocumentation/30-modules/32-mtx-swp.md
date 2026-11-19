@@ -19,9 +19,9 @@ The last swap-family module.
 
 | | |
 |---|---|
-| module hash | `Tyr4wBW3ckIdz5FW-T3vorQObjrTgdg558k3vPH3J7c` |
+| module hash | `xYzchP1pskwvMugg39-ecvHTJElLytvj-XPp-qTem6U` |
 | deployed size | 58,471 characters |
-| implements | `OuronetPolicyV2`, `SwapperMtxV5` |
+| implements | `OuronetPolicyV2`, `SwapperMtxV6` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact` |
 
 **Tables it owns** — 2

@@ -2,14 +2,14 @@
 ;; OURONET DEPLOY -- file 7 of 25
 ;; This is STEP 7 of 26 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-6 must have run first, including the init steps between deploys.
-;; 3 source file(s), 368,139 gas measured in the REPL gas model, 330,389 bytes
+;; 3 source file(s), 368,139 gas measured in the REPL gas model, 330,539 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/17_SWPL.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/18_SWPLC.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/19_SWPU.pact
 ;;
-;; TOTAL: 4 interface(s), 3 module(s), 6 table(s)
+;; TOTAL: 1 interface(s), 3 module(s), 6 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/17_SWPL.pact
 ;;      interface  SwapperLiquidityV4
@@ -17,13 +17,10 @@
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/18_SWPLC.pact
-;;      interface  BrandingUsageSecondaryV4
-;;      interface  SwapperLiquidityClientV4
 ;;      module     SWPLC
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/19_SWPU.pact
-;;      interface  SwapperUsageV4
 ;;      module     SWPU
 ;;      table      P|T
 ;;      table      P|MT
@@ -2145,144 +2142,12 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface BrandingUsageSecondaryV4
-    @doc "Exposes Branding Functions for True-Fungible LP Tokens \
-        \ <entity-pos>: 1 (Native LP), 2 (Freezing LP), 3 (Sleeping LP)"
+;; BrandingUsageSecondaryV4: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    (defun C_UpdatePendingBrandingLPs:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string entity-pos:integer logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
-    (defun C_UpgradeBrandingLPs (patron:string executor:string swpair:string entity-pos:integer months:integer))
-
-)
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface SwapperLiquidityClientV4
-    @doc "Exposes the Client Functions of Swapper Liquidity"
+;; SwapperLiquidityClientV4: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    ;;
-    ;;  [URC] Functions
-    ;;
-    (defun URC_EntityPosToID:string (swpair:string entity-pos:integer))
-    (defun URCi_UpdatePendingBrandingLPs:object{IgnisCollectorV4.OutputCumulator} (swpair:string entity-pos:integer))
-    (defun URCi_UpgradeBrandingLPs:decimal (months:integer))
-    (defun URCi_ToggleAddLiquidity:object{IgnisCollectorV4.OutputCumulator} (swpair:string toggle:bool))
-    (defun URCi_Fuel:object{IgnisCollectorV4.OutputCumulator} (account:string swpair:string input-amounts:[decimal] direct-or-indirect:bool))
-    (defun URCi_AddStandardLiquidityClad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData} (account:string swpair:string input-amounts:[decimal] stoa-pid:decimal))
-    (defun URCi_AddIcedLiquidityClad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData} (account:string swpair:string input-amounts:[decimal] stoa-pid:decimal))
-    (defun URCi_AddGlacialLiquidityClad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData} (account:string swpair:string input-amounts:[decimal] stoa-pid:decimal))
-    (defun URCi_AddFrozenLiquidityClad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData} (account:string swpair:string frozen-dptf:string input-amount:decimal stoa-pid:decimal))
-    (defun URCi_AddSleepingLiquidityClad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData} (account:string swpair:string sleeping-dpof:string nonce:integer stoa-pid:decimal))
-    (defun URCi_AddStandardLiquidity:object{IgnisCollectorV4.OutputCumulator} (account:string swpair:string input-amounts:[decimal] stoa-pid:decimal))
-    (defun URCi_AddIcedLiquidity:object{IgnisCollectorV4.OutputCumulator} (account:string swpair:string input-amounts:[decimal] stoa-pid:decimal))
-    (defun URCi_AddGlacialLiquidity:object{IgnisCollectorV4.OutputCumulator} (account:string swpair:string input-amounts:[decimal] stoa-pid:decimal))
-    (defun URCi_AddFrozenLiquidity:object{IgnisCollectorV4.OutputCumulator} (account:string swpair:string frozen-dptf:string input-amount:decimal stoa-pid:decimal))
-    (defun URCi_AddSleepingLiquidity:object{IgnisCollectorV4.OutputCumulator} (account:string swpair:string sleeping-dpof:string nonce:integer stoa-pid:decimal))
-    (defun URCi_RemoveLiquidity:object{IgnisCollectorV4.OutputCumulator} (account:string swpair:string lp-amount:decimal))
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
-    ;;
-    ;;  [UEV] Functions
-    ;;
-    (defun UEV_InputsForLP (swpair:string input-amounts:[decimal]))
-    (defun UEV_AddFrozenLiquidity (swpair:string frozen-dptf:string))
-    (defun UEV_AddSleepingLiquidity (account:string swpair:string sleeping-dpof:string nonce:integer))
-    (defun UEV_AddDormantLiquidity (swpair:string))
-    (defun UEV_AddChilledLiquidity (swpair:string ld:object{SwapperLiquidityV4.LiquidityData}))
-    (defun UEV_AddLiquidity (swpair:string ld:object{SwapperLiquidityV4.LiquidityData}))
-    (defun UEV_RemoveLiquidity (swpair:string lp-amount:decimal))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;
-    ;;  []C] Functions
-    ;;
-    ;;
-    (defun C_ToggleAddLiquidity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string toggle:bool))
-    (defun C_Fuel:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string input-amounts:[decimal] direct-or-indirect:bool validation:bool))
-        ;;
-    (defun STOA-PID|C_AddStandardLiquidity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string input-amounts:[decimal] stoa-pid:decimal))
-    (defun STOA-PID|C_AddIcedLiquidity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string input-amounts:[decimal] stoa-pid:decimal))
-    (defun STOA-PID|C_AddGlacialLiquidity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string input-amounts:[decimal] stoa-pid:decimal))
-    (defun STOA-PID|C_AddFrozenLiquidity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string frozen-dptf:string input-amount:decimal stoa-pid:decimal))
-    (defun STOA-PID|C_AddSleepingLiquidity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string sleeping-dpof:string nonce:integer stoa-pid:decimal))
-        ;;
-    (defun C_RemoveLiquidity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string lp-amount:decimal))
-
-)
 ;;
 (module SWPLC GOV
     @doc "SWPLC (SwapperLiquidityClientV2 + BrandingUsageSecondaryV2) is the \
@@ -2860,7 +2725,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 (lp-id:string (ref-SWP::UR_TokenLP swpair))
@@ -2891,7 +2756,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 (lp-id:string (ref-SWP::UR_TokenLP swpair))
@@ -2926,7 +2791,7 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
@@ -2961,7 +2826,7 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
@@ -3087,7 +2952,7 @@
         (let
             (
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (ref-SWP:module{SwapperV5} SWP)
                 ;;
                 (dptf:string (ref-DPOF::UR_Sleeping sleeping-dpof))
@@ -3409,7 +3274,7 @@
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                        (ref-VST:module{VestingV4} VST)
+                        (ref-VST:module{VestingV5} VST)
                         (ref-SWP:module{SwapperV5} SWP)
                         ;;
                         (lp-id:string (ref-SWP::UR_TokenLP swpair))
@@ -3475,7 +3340,7 @@
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                        (ref-VST:module{VestingV4} VST)
+                        (ref-VST:module{VestingV5} VST)
                         (ref-SWP:module{SwapperV5} SWP)
                         ;;
                         (lp-id:string (ref-SWP::UR_TokenLP swpair))
@@ -3550,7 +3415,7 @@
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         (ref-DALOS:module{OuronetDalosV3} DALOS)
                         (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                        (ref-VST:module{VestingV4} VST)
+                        (ref-VST:module{VestingV5} VST)
                         ;;
                         (vst-sc:string (ref-DALOS::GOV|VST|SC_NAME))
                         (ignis-id:string (ref-DALOS::UR_IgnisID))
@@ -3628,7 +3493,7 @@
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         (ref-DALOS:module{OuronetDalosV3} DALOS)
-                        (ref-VST:module{VestingV4} VST)
+                        (ref-VST:module{VestingV5} VST)
                         ;;
                         (vst-sc:string (ref-DALOS::GOV|VST|SC_NAME))
                         (ignis-id:string (ref-DALOS::UR_IgnisID))
@@ -3765,173 +3630,8 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v2   ·   dev: v3   ;; bumped by the StoicSyntax refactor — deploy v3 then set net: v3
-(interface SwapperUsageV4
-    @doc "Exposes Adding|Removing Liquidty and Swapping Functions of the SWP Module \
-    \    V2: Added the already existing <UDC_SpawnSlippageBounds> to the interface \
-    \    V2: Smart Swap slippage quote using fee-less multi-hop path tracing via <UDC_SpawnSmartSwapSlippageBounds> \
-    \    V2: Smart Swap Multi-hop swap across the entire pool base using BFS path tracing with per-hop liquid pump via <CC_SmartSwap> \
-    \    (#34 Phase 8: renamed from <C_SmartSwap> — self-searching variant; <C_SmartSwap> is reserved for the bundle-based, dirty-read-injected path)"
+;; SwapperUsageV4: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;
-    ;;
-    ;;  SCHEMAS
-    ;;
-    (defschema Slippage
-        expected-output-amount:decimal
-        output-precision:integer
-        slippage-percent:decimal
-    )
-    ;;#34 Phase 6 — dirty-read path-injection bundle schemas. Not used by any function on
-    ;;this interface yet (that's Phase 8) — declared now so Phase 7/8 build against a
-    ;;settled shape instead of improvising one mid-implementation.
-    (defschema SwapRoute
-        @doc "The swap's own A->B route (nodes incl. both endpoints, edges one shorter). \
-            \ Deliberately NOT the same shape as <CachedPathOrMiss> below — no <is-new> \
-            \ concept, because eligibility for caching is decided independently by the \
-            \ writer (XI_RegisterBundlePaths), not signaled by the caller here. \
-            \ #34 Phase 6 (original doc, now superseded): this was 'never cached... \
-            \ amount-sensitive, must be freshly discovered every time' — true UNDER \
-            \ best-of-3 (a real value-comparing search legitimately can prefer a \
-            \ different structural route for a different trade size). \
-            \ #65bL Phase 5+ (current): the live on-chain default dropped best-of-3 to \
-            \ first-found-only, which is PURE topology (SWPT::URC_ComputeGraphPath takes \
-            \ no amount parameter) — the structural route is now provably \
-            \ amount-independent, so XI_RegisterBundlePaths DOES now cache <swap-route> \
-            \ into SWPT|PathCache, the same as <boost-path>/<stoa-paths>. Carries no \
-            \ value/output data either way — the real transaction always computes actual \
-            \ hop outputs fresh from live reserves, exactly as it does today; \
-            \ off-chain-estimated outputs are only ever used to pick the best candidate \
-            \ route before submission, never trusted for real execution numbers."
-        nodes:[string]
-        edges:[string]
-    )
-    (defschema CachedPathOrMiss
-        @doc "An amount-agnostic X->target path (P3.0) — reused for two DIFFERENT cacheable \
-            \ pricing targets, NOT the same token (caught 2026-08-21, before Phase 8 built \
-            \ against this, while tracing URC_PoolValue's real implementation): \
-            \ <boost-path> targets SSTOA (DALOS::UR_SilverStoaID — matches XI_RawLiquidPump's \
-            \ existing URC_HopperActiveShortest id->sstoa call); each <stoa-paths> entry \
-            \ targets WSTOA (DALOS::UR_WrappedStoaID — matches URC_PoolValue's own \
-            \ URC_WorthWSTOA first-token->wstoa call, per its own \"Outputs the Pool Value in \
-            \ WSTOA\" doc). Same schema shape, different destination token per field — callers \
-            \ must supply/validate the correct one for each. <nodes>=[BAR] is the sentinel \
-            \ for 'genuinely no path exists anywhere' (handled gracefully, not a crash — \
-            \ this is also what finally closes the long-standing XI_RawLiquidPump crash \
-            \ bug, Phase 8). <is-new>=true means this was freshly traced off-chain and \
-            \ should be registered after use; false means it came from the shared cache \
-            \ already. <is-new> is a hint only — the write path (Phase 7) must \
-            \ independently verify before writing, never trust this flag as the write \
-            \ authority (owner's final-check catch, 2026-08-21)."
-        nodes:[string]
-        edges:[string]
-        is-new:bool
-    )
-    (defschema TokenPathPair
-        @doc "One deduped entry in a bundle's <stoa-paths> list — one per DISTINCT first \
-            \ token among all pools a swap actually touches, not one per pool (#34 Phase \
-            \ 5 found today's per-pool loop redundantly re-traces identical paths when \
-            \ pools share a first token). <path> targets WSTOA, matching URC_PoolValue's \
-            \ own URC_WorthWSTOA target — NOT SSTOA (see CachedPathOrMiss's doc)."
-        first-token:string
-        path:object{CachedPathOrMiss}
-    )
-    (defschema SmartSwapPathBundle
-        @doc "The full dirty-read-discovered input to the bundle-based SmartSwap entrypoint \
-            \ (Phase 8, C_ prefix) — replaces all internal on-chain searching. Assembled \
-            \ entirely client-side per P3.7's orchestration sequence. <boost-path> targets \
-            \ SSTOA, <stoa-paths> entries target WSTOA — different destination tokens, see \
-            \ CachedPathOrMiss's doc."
-        swap-route:object{SwapRoute}
-        boost-path:object{CachedPathOrMiss}
-        stoa-paths:[object{TokenPathPair}]
-    )
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
-    ;;
-    ;;  [UDC] Functions
-    ;;
-    (defun UDC_SpawnSmartSwapSlippageBounds:object{Slippage} (input-id:string input-amount:decimal output-id:string slippage:decimal))
-    (defun UDC_SpawnSlippageBounds:object{Slippage} (swpair:string input-ids:[string] input-amounts:[decimal] output-id:string slippage:decimal))
-    (defun UDC_Slippage:object{Slippage} (a:decimal b:integer c:decimal))
-    (defun UDC_SlippageObject:object{Slippage} (swpair:string dsid:object{UtilitySwpV3.DirectSwapInputData} slippage-value:decimal))
-    ;;{5.2}  Compute [UC]
-    ;;
-    ;;
-    ;;  [UC] Functions
-    ;;
-    (defun UC_SlippageMinMax:[decimal] (input:object{Slippage}))
-    (defun UC_FindStoaPath:object{CachedPathOrMiss} (stoa-paths:[object{TokenPathPair}] first-token:string))
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;#34 Phase 7: dedup + lookup helpers for the bundle's <stoa-paths>, built ahead of
-    ;;Phase 8's actual wiring so that phase builds against a settled, tested shape.
-    (defun URC_DedupFirstTokens:[string] (distinct-edges:[string]))
-    (defun URCi_ToggleSwapCapability:object{IgnisCollectorV4.OutputCumulator} (swpair:string toggle:bool))
-    (defun URCi_SmartSwap:object{IgnisCollectorV4.OutputCumulator} (account:string input-id:string input-amount:decimal output-id:string slippage:decimal slippage-bounds:object{Slippage}))
-    (defun URCi_SmartSwapWithBundle:object{IgnisCollectorV4.OutputCumulator} (account:string input-id:string input-amount:decimal output-id:string slippage:decimal slippage-bounds:object{Slippage} bundle:object{SmartSwapPathBundle}))
-    (defun URCi_Swap:object{IgnisCollectorV4.OutputCumulator} (account:string swpair:string input-ids:[string] input-amounts:[decimal] output-id:string slippage:decimal slippage-bounds:object{Slippage}))
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;
-    ;;  []C] Functions
-    ;;
-    ;;
-    (defun C_ToggleSwapCapability:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string toggle:bool))
-    (defun CC_SmartSwap:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string input-id:string input-amount:decimal output-id:string slippage:decimal stoa-pid:decimal slippage-bounds:object{Slippage}))
-    ;;#34 Phase 8: the bundle-based, dirty-read-injected SmartSwap — performs zero
-    ;;internal searching (route, boost-path and stoa-paths are all supplied by the
-    ;;caller, per SmartSwapPathBundle), built alongside CC_SmartSwap for direct gas
-    ;;comparison, not replacing it.
-    (defun C_SmartSwap:list
-        (patron:string 
-            executor:string input-id:string input-amount:decimal output-id:string slippage:decimal
-            stoa-pid:decimal slippage-bounds:object{Slippage} bundle:object{SmartSwapPathBundle}
-        )
-    )
-    (defun C_Swap:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string input-ids:[string] input-amounts:[decimal] output-id:string slippage:decimal stoa-pid:decimal slippage-bounds:object{Slippage}))
-
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun UC_FilterSelfFromTargets:list (account:string targets:[string] amounts:[decimal]))
-    (defun UEV_Slippage (slippage:decimal))
-)
 ;;
 (module SWPU GOV
     @doc "SWPU (SwapperUsageV3) is the user-facing swapping module for SWP. It provides \
@@ -4572,7 +4272,7 @@
             )
         )
     )
-    (defun UC_FindStoaPath:object{CachedPathOrMiss} (stoa-paths:[object{TokenPathPair}] first-token:string)
+    (defun UC_FindStoaPath:object{SwapperUsageV4.CachedPathOrMiss} (stoa-paths:[object{SwapperUsageV4.TokenPathPair}] first-token:string)
         @doc "#34 Phase 7: linear search of a bundle's (already deduped, at most 6-7 \
             \ entries) <stoa-paths> for the entry matching <first-token>. Returns the \
             \ [BAR]-sentinel shape (is-new=false — nothing to register for a lookup \
@@ -4582,8 +4282,8 @@
             \ skip stoa-value pricing for that pool."
         (let*
             (
-                (matches:[object{TokenPathPair}]
-                    (filter (lambda (tp:object{TokenPathPair}) (= (at "first-token" tp) first-token)) stoa-paths)
+                (matches:[object{SwapperUsageV4.TokenPathPair}]
+                    (filter (lambda (tp:object{SwapperUsageV4.TokenPathPair}) (= (at "first-token" tp) first-token)) stoa-paths)
                 )
             )
             (if (= (length matches) 0)
@@ -4607,7 +4307,7 @@
             (distinct (map (lambda (sp:string) (at 0 (ref-SWP::UR_PoolTokens sp))) distinct-edges))
         )
     )
-    (defun URC_PoolStoaValueFromPath:decimal (swpair:string stoa-paths:[object{TokenPathPair}])
+    (defun URC_PoolStoaValueFromPath:decimal (swpair:string stoa-paths:[object{SwapperUsageV4.TokenPathPair}])
         @doc "#34 Phase 8 — the 'dumb-writer' replacement for URC_PoolValue's own \
             \ URC_WorthWSTOA(first-token, first-token-supply) call. Reproduces \
             \ URC_PoolValue's EXACT pool-worth formula (same current-lp-supply/genesis \
@@ -4676,7 +4376,7 @@
                             )
                             (let*
                                 (
-                                    (path:object{CachedPathOrMiss} (UC_FindStoaPath stoa-paths first-token))
+                                    (path:object{SwapperUsageV4.CachedPathOrMiss} (UC_FindStoaPath stoa-paths first-token))
                                     (nodes:[string] (at "nodes" path))
                                     (edges:[string] (at "edges" path))
                                     (le:integer (length nodes))
@@ -4723,7 +4423,7 @@
         )
     )
     (defun URC_ComputeStoaValueResults:list
-        (distinct-edges:[string] stoa-paths:[object{TokenPathPair}])
+        (distinct-edges:[string] stoa-paths:[object{SwapperUsageV4.TokenPathPair}])
         @doc "#34 Phase 8 (P3.3/P3.4) — emits [{pool, stoa-value}, ...] for every pool in \
             \ <distinct-edges> the bundle could actually price (skips any pool whose \
             \ first-token has no valid <stoa-paths> entry — URC_PoolStoaValueFromPath's \
@@ -5317,7 +5017,7 @@
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (sstoa:string (ref-DALOS::UR_SilverStoaID))
                 (wstoa:string (ref-DALOS::UR_WrappedStoaID))
-                (swap-route:object{SwapRoute} (at "swap-route" bundle))
+                (swap-route:object{SwapperUsageV4.SwapRoute} (at "swap-route" bundle))
                 (route-nodes:[string] (at "nodes" swap-route))
                 (route-edges:[string] (at "edges" swap-route))
                 (route-le:integer (length route-nodes))
@@ -5333,7 +5033,7 @@
                         )
                     )
                 )
-                (boost-path:object{CachedPathOrMiss} (at "boost-path" bundle))
+                (boost-path:object{SwapperUsageV4.CachedPathOrMiss} (at "boost-path" bundle))
                 (boost-nodes:[string] (at "nodes" boost-path))
                 (boost-edges:[string] (at "edges" boost-path))
                 (boost-le:integer (length boost-nodes))
@@ -5362,7 +5062,7 @@
                 (lambda (ft:string)
                     (let*
                         (
-                            (path:object{CachedPathOrMiss} (UC_FindStoaPath (at "stoa-paths" bundle) ft))
+                            (path:object{SwapperUsageV4.CachedPathOrMiss} (UC_FindStoaPath (at "stoa-paths" bundle) ft))
                             (nodes:[string] (at "nodes" path))
                             (edges:[string] (at "edges" path))
                             (le:integer (length nodes))

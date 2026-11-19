@@ -157,4 +157,18 @@ def main(path):
     print(f"  {path.split('/')[-1]}: {total} forms{tag} -> {ncls_all}" + (f"  UNKNOWN={unknown_all}" if unknown_all else ""))
 
 if __name__=="__main__":
-    for p in sys.argv[1:]: main(p)
+    # --apply IS REQUIRED. This tool REWRITES .pact sources in place, and until 2026-11-18 a bare
+    # run did it silently -- the same inversion CLAUDE.md records for scripts/embed-module-
+    # interfaces.py ("wrote by DEFAULT"), in the directory that holds the canon. The repo has
+    # already paid for this class twice: five _fvt* rewriters fired by an import loop deleted 111
+    # lines of schemas from 05_FVT.pact, and _normalize_repl_layout rewrote 188 files on a bare
+    # run. A reorder that leaves the file PARSEABLE is the dangerous one -- nothing fails, and the
+    # diff is the whole functions region.
+    paths = [a for a in sys.argv[1:] if not a.startswith("-")]
+    if "--apply" not in sys.argv:
+        print(__doc__)
+        print("\nREFUSED: this rewrites .pact sources in place. Pass --apply to mean it.")
+        print("Reorder ONE file at a time and read the diff -- the blast radius is every")
+        print("defun in the module.")
+        sys.exit(2)
+    for p in paths: main(p)

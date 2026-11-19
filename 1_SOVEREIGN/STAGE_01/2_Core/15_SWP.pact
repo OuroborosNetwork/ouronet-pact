@@ -1425,7 +1425,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (lp-id:string (UR_TokenLP swpair))
                 (current-frozen-link:string (ref-DPTF::UR_Frozen lp-id))
             )
@@ -1449,7 +1449,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (lp-id:string (UR_TokenLP swpair))
                 (current-sleeping-link:string (ref-DPTF::UR_Sleeping lp-id))
             )
@@ -2222,7 +2222,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (lp-id:string (UR_TokenLP swpair))
                     (current-frozen-link:string (ref-DPTF::UR_Frozen lp-id))
                 )
@@ -2256,7 +2256,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (lp-id:string (UR_TokenLP swpair))
                     (current-sleeping-link:string (ref-DPTF::UR_Sleeping lp-id))
                 )

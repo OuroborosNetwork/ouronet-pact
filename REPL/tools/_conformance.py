@@ -122,6 +122,13 @@ def in_branch_default(body, i):
 REPL_SRC = {f: open(f, encoding='utf8', errors='ignore').read()
             for f in glob.glob("*.repl") + glob.glob("**/*.repl", recursive=True)}
 
+# An X-band capability name: `MOD|XI>…`, `MOD|XE>…`, `MOD|XB>…`. Classified by the NAME rather
+# than by what enters it, which is safe for the X band specifically -- the `|S>` band is an
+# older spelling of `|C>` and IS a main capability, so a scan keyed on `|C>` would report ~40
+# false positives, but nothing spells a main capability `|X*>`.
+X_BAND_CAP = re.compile(r"\|X[IEB]>")
+EVENT_LINE = re.compile(r"^\s*@event\s*$")
+
 RULES = []
 def rule(rid, doc):
     def deco(fn): RULES.append((rid, doc, fn)); return fn
@@ -154,6 +161,35 @@ def _(kind, name, body):
             # not a guard. Nothing downstream can observe an abort from it.
             if "(try " in ln: continue
             return i
+
+# THE EVENT BAND. Owner ruling 2026-10-06: *"Only the main capability of a given User function
+# (either `C_` or `A_`) must be evented, not its internal capability. If more evented capabilities
+# appear on explorer, it poisons the well."* An operation that emits two events is
+# indistinguishable, to anything reading the chain, from two operations -- indexers double-count
+# and explorers show a user an action they did not take.
+#
+# WHY THIS RULE EXISTS AS CODE AND NOT AS A SWEEP. The ruling was applied ONCE, by hand, on
+# 2026-10-06: it measured 8 violations across 4 modules and fixed them. It was never mechanised.
+# Six weeks later a live eviction emitted EIGHT identical `FVT|XE>EVICT-REWARD` events beside its
+# one `EVCT|C>FULL-EVICT`, and a re-scan found FIVE evented X-band capabilities -- `VST|XE>UNSLEEP`,
+# `SCR|XE>DRAIN-BASE`, `SCR|XE>APPLY-RAW-BASE-DELTA`, `FVT|XE>EVICT-REWARD`, `FVT|XE>EVICT-BULK-PAY`
+# -- NOT ONE of them among the original eight. A hand sweep fixes a tree once; only a check keeps
+# it fixed, and the symptom of its absence is not an error but a slow drift nobody sees until it
+# reaches an explorer.
+#
+# MATCH A STANDALONE `@event` LINE, never the bare token. The ruling's own first scan reported 10
+# violations, two of which were `@doc` prose ending "Not @event -- P|UEV_IMC on XE entry" -- a
+# substring search matched the sentence documenting COMPLIANCE and reported it as the breach.
+@rule("evented-x-band", "An `XI_`/`XE_`/`XB_` capability must NOT carry `@event` — only the MAIN "
+                        "capability of a `C_`/`A_` entrypoint is evented (owner ruling "
+                        "2026-10-06, StoicSyntax-Prefixes.md §2). An inner capability cannot be "
+                        "acquired except through the outer one, so its event carries no "
+                        "information the outer event does not already carry — while making one "
+                        "operation look like two to every indexer reading the chain.")
+def _(kind, name, body):
+    if kind != "defcap" or not X_BAND_CAP.search(name): return
+    for i, ln in enumerate(body):
+        if EVENT_LINE.match(ln): return i
 
 @rule("UR-no-enforce", "`UR_*` — Table reads. Validation belongs in `UEV_*`/defcap. (CLAUDE.md)")
 def _(kind, name, body):

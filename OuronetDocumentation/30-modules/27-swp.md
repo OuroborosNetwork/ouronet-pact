@@ -17,9 +17,9 @@ The swap family's state module. Everything else in the family reads it.
 
 | | |
 |---|---|
-| module hash | `cUF_vfl7b2Q4ya6HYJeAVz6l054OfD0c1UBDYQVqVPQ` |
+| module hash | `f7R1T0selmFY07niq8DsYUqVIQvzEgDEFZLa9hc3-qQ` |
 | deployed size | 100,439 characters |
-| implements | `OuronetPolicyV2`, `BrandingUsagePrimaryV3`, `SwapperV5` |
+| implements | `OuronetPolicyV2`, `BrandingUsagePrimaryV4`, `SwapperV5` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/15_SWP.pact` |
 
 **Tables it owns** — 7

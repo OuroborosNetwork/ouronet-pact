@@ -17,9 +17,9 @@ Above the state and transfer modules.
 
 | | |
 |---|---|
-| module hash | `wATbPs8RcOZ5SWOsGuudf3HAhyBNC8ZpUuXTa2emW6E` |
+| module hash | `jPWLANSA-4-ojIa4T3_aMBAzj9P5-QBHZhqINPiQHJs` |
 | deployed size | 27,966 characters |
-| implements | `OuronetPolicyV2`, `DpdcFragmentsV3` |
+| implements | `OuronetPolicyV2`, `DpdcFragmentsV4` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/09_DPDC-F.pact` |
 
 **Tables it owns** — 2

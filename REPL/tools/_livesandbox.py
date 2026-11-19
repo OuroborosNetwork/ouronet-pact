@@ -31,7 +31,7 @@ WHAT IS DELIBERATELY NOT HERE. No `NEW_TO_OLD` map, no `--base-commit`, no hardc
 Every one of those is a cached belief about chain state, and each had already gone stale by the
 time it mattered. The chain is asked instead.
 """
-import os, re, sys, glob, json, time, importlib.util
+import io, os, re, sys, glob, json, time, importlib.util
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if not os.path.isdir(os.path.join(ROOT, "REPL")):
@@ -467,7 +467,46 @@ def main():
     rfiles = sorted(glob.glob(os.path.join(round_dir, "*.pact")),
                     key=lambda p: int(re.match(r"(\d+)", os.path.basename(p)).group(1))
                     if re.match(r"(\d+)", os.path.basename(p)) else 0)
+
+    # DATA TRANSACTIONS ARE NOT SIMULATABLE HERE, AND SAYING SO IS THE POINT.
+    #
+    # This sandbox is built from live SOURCE -- `describe-module` returns code, never rows -- so
+    # every table in it comes up EMPTY. That is already stated twenty lines down as the reason
+    # module admin has to be granted rather than seeded. The same emptiness makes a SCHEMA
+    # BACKFILL or a config step impossible to replay: there is nothing to migrate.
+    #
+    # Such a transaction has exactly two outcomes here and BOTH are worthless:
+    #   - it guards (`(enforce (> (length ids) 0) ...)`) and ABORTS, stopping the round at that
+    #     file and leaving every LATER transaction unvalidated -- which is the whole point of a
+    #     whole-round replay;
+    #   - it does not guard, and silently no-ops, "passing" while proving nothing. That is the
+    #     worse one, because it looks like a result.
+    #
+    # MEASURED 2026-11-18 on PureV28: the round reached `01_deploy.pact`, then stopped at the
+    # blessing-link repair with "No DPTF rows found" -- its own guard, firing correctly, on a
+    # chain that by construction has no DPTF rows. 1 of 22 reached. The 20 module transactions
+    # after it, which are exactly what this tool exists to judge, were never run. PureV27 and
+    # PureV26 both carry a repair of the same shape and were never replayable past it either.
+    #
+    # SO THEY ARE SKIPPED AND REPORTED, never silently dropped. The test is structural rather
+    # than by filename (`*_THEN_fixup_*` is a convention, and a convention is a thing someone
+    # forgets): a round transaction that declares no `(module` and no `(interface` at column 0
+    # deploys nothing, and deploying is the only thing this tool can judge.
+    def _deploys(path):
+        src = io.open(path, encoding="utf8", errors="replace").read()
+        return bool(re.search(r'^\((module|interface)\s', src, re.M))
+
+    data_files = [p for p in rfiles if not _deploys(p)]
+    rfiles = [p for p in rfiles if _deploys(p)]
     names = [os.path.basename(p) for p in rfiles]
+    if data_files:
+        print(f"\nSKIPPING {len(data_files)} data/config transaction(s) -- this sandbox is built "
+              f"from live SOURCE and its tables are EMPTY, so a backfill has nothing to migrate:")
+        for p_ in data_files:
+            print(f"   {os.path.basename(p_)}")
+        print("   They still have to be SENT. Their correctness is proven in the REPL against a "
+              "populated\n   chain (PureV28's is executed by `modules/VST.repl <<VST-B9>>`), not "
+              "here.")
     result = {"namespace": ns, "live": len(order), "files": names,
               "ok": False, "failed_file": None, "message": ""}
     signer = sandbox_signer()

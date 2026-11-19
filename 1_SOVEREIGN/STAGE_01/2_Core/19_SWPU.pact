@@ -810,7 +810,7 @@
             )
         )
     )
-    (defun UC_FindStoaPath:object{CachedPathOrMiss} (stoa-paths:[object{TokenPathPair}] first-token:string)
+    (defun UC_FindStoaPath:object{SwapperUsageV4.CachedPathOrMiss} (stoa-paths:[object{SwapperUsageV4.TokenPathPair}] first-token:string)
         @doc "#34 Phase 7: linear search of a bundle's (already deduped, at most 6-7 \
             \ entries) <stoa-paths> for the entry matching <first-token>. Returns the \
             \ [BAR]-sentinel shape (is-new=false — nothing to register for a lookup \
@@ -820,8 +820,8 @@
             \ skip stoa-value pricing for that pool."
         (let*
             (
-                (matches:[object{TokenPathPair}]
-                    (filter (lambda (tp:object{TokenPathPair}) (= (at "first-token" tp) first-token)) stoa-paths)
+                (matches:[object{SwapperUsageV4.TokenPathPair}]
+                    (filter (lambda (tp:object{SwapperUsageV4.TokenPathPair}) (= (at "first-token" tp) first-token)) stoa-paths)
                 )
             )
             (if (= (length matches) 0)
@@ -845,7 +845,7 @@
             (distinct (map (lambda (sp:string) (at 0 (ref-SWP::UR_PoolTokens sp))) distinct-edges))
         )
     )
-    (defun URC_PoolStoaValueFromPath:decimal (swpair:string stoa-paths:[object{TokenPathPair}])
+    (defun URC_PoolStoaValueFromPath:decimal (swpair:string stoa-paths:[object{SwapperUsageV4.TokenPathPair}])
         @doc "#34 Phase 8 — the 'dumb-writer' replacement for URC_PoolValue's own \
             \ URC_WorthWSTOA(first-token, first-token-supply) call. Reproduces \
             \ URC_PoolValue's EXACT pool-worth formula (same current-lp-supply/genesis \
@@ -914,7 +914,7 @@
                             )
                             (let*
                                 (
-                                    (path:object{CachedPathOrMiss} (UC_FindStoaPath stoa-paths first-token))
+                                    (path:object{SwapperUsageV4.CachedPathOrMiss} (UC_FindStoaPath stoa-paths first-token))
                                     (nodes:[string] (at "nodes" path))
                                     (edges:[string] (at "edges" path))
                                     (le:integer (length nodes))
@@ -961,7 +961,7 @@
         )
     )
     (defun URC_ComputeStoaValueResults:list
-        (distinct-edges:[string] stoa-paths:[object{TokenPathPair}])
+        (distinct-edges:[string] stoa-paths:[object{SwapperUsageV4.TokenPathPair}])
         @doc "#34 Phase 8 (P3.3/P3.4) — emits [{pool, stoa-value}, ...] for every pool in \
             \ <distinct-edges> the bundle could actually price (skips any pool whose \
             \ first-token has no valid <stoa-paths> entry — URC_PoolStoaValueFromPath's \
@@ -1555,7 +1555,7 @@
                 (ref-SWPI:module{SwapperIssueV5} SWPI)
                 (sstoa:string (ref-DALOS::UR_SilverStoaID))
                 (wstoa:string (ref-DALOS::UR_WrappedStoaID))
-                (swap-route:object{SwapRoute} (at "swap-route" bundle))
+                (swap-route:object{SwapperUsageV4.SwapRoute} (at "swap-route" bundle))
                 (route-nodes:[string] (at "nodes" swap-route))
                 (route-edges:[string] (at "edges" swap-route))
                 (route-le:integer (length route-nodes))
@@ -1571,7 +1571,7 @@
                         )
                     )
                 )
-                (boost-path:object{CachedPathOrMiss} (at "boost-path" bundle))
+                (boost-path:object{SwapperUsageV4.CachedPathOrMiss} (at "boost-path" bundle))
                 (boost-nodes:[string] (at "nodes" boost-path))
                 (boost-edges:[string] (at "edges" boost-path))
                 (boost-le:integer (length boost-nodes))
@@ -1600,7 +1600,7 @@
                 (lambda (ft:string)
                     (let*
                         (
-                            (path:object{CachedPathOrMiss} (UC_FindStoaPath (at "stoa-paths" bundle) ft))
+                            (path:object{SwapperUsageV4.CachedPathOrMiss} (UC_FindStoaPath (at "stoa-paths" bundle) ft))
                             (nodes:[string] (at "nodes" path))
                             (edges:[string] (at "edges" path))
                             (le:integer (length nodes))

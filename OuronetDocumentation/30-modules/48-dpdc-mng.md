@@ -17,7 +17,7 @@ Above the state and create modules.
 
 | | |
 |---|---|
-| module hash | `CcK1hnkSEBRyJGqqkOtAeorWc9zsK_qLVDGGrTt-b4Q` |
+| module hash | `jr8E5Ww-WygbczRy2gtONFmBY8PukNx6sl8HVbXo4Po` |
 | deployed size | 62,805 characters |
 | implements | `OuronetPolicyV2`, `DpdcManagementV3` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/06_DPDC-MNG.pact` |

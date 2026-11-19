@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `yeBxzmY8whQUtCL0kQY9pEsCQzmMRgE_s8R47WFyouQ` |
+| module hash | `opC09NiaAvhDBeqUEdRnLF_8nMjCr9CvxzbRo4xFB-k` |
 | deployed size | 32,823 characters |
-| implements | `OuronetPolicyV2`, `SparksV3` |
+| implements | `OuronetPolicyV2`, `SparksV4` |
 | repository source | `2_CITIZEN/7_Launchpad/1_Spark/01_Spark.pact` |
 
 **Tables it owns** — 3

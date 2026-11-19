@@ -247,6 +247,7 @@ DSA A_→C_ rename DONE (substage 4) — only 2 genuine GOV fns remain A_ in DSA
 | <span style="color:#8250df">C_Freeze</span> | <span style="color:#57606a">SETUP</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">6</span> | <span style="color:#0b7285">13</span> | · | <span style="color:#bf3989">5x</span> | <span style="color:#116329">18</span> | management/config/property change — slightly expensive |
 | <span style="color:#8250df">C_Hibernate</span> | <span style="color:#57606a">SETUP</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">8</span> | <span style="color:#0b7285">17</span> | · | <span style="color:#bf3989">5x</span> | <span style="color:#116329">22</span> | management/config/property change — slightly expensive |
 | <span style="color:#8250df">C_Merge</span> | <span style="color:#57606a">SETUP</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">22</span> | <span style="color:#0b7285">45</span> | · | <span style="color:#bf3989">5x</span> | <span style="color:#116329">50</span> | management/config/property change — slightly expensive |
+| <span style="color:#8250df">C_RepurposeBlessed</span> | <span style="color:#57606a">SETUP</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">11</span> | <span style="color:#0b7285">23</span> | · | <span style="color:#bf3989">5x</span> | <span style="color:#116329">28</span> | management/config/property change — slightly expensive |
 | <span style="color:#8250df">C_RepurposeFrozen</span> | <span style="color:#57606a">SETUP</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">11</span> | <span style="color:#0b7285">23</span> | · | <span style="color:#bf3989">5x</span> | <span style="color:#116329">28</span> | management/config/property change — slightly expensive |
 | <span style="color:#8250df">C_RepurposeHibernating</span> | <span style="color:#57606a">SETUP</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">13</span> | <span style="color:#0b7285">27</span> | · | <span style="color:#bf3989">5x</span> | <span style="color:#116329">32</span> | management/config/property change — slightly expensive |
 | <span style="color:#8250df">C_RepurposeMerge</span> | <span style="color:#57606a">SETUP</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">22</span> | <span style="color:#0b7285">45</span> | · | <span style="color:#bf3989">5x</span> | <span style="color:#116329">50</span> | management/config/property change — slightly expensive |
@@ -911,7 +912,7 @@ Deter is a multiplier on IG|TX: `25x` = 25·IG|TX added on top of the compute co
 | exempt | 290 | IGNIS-exempt (ALL admin fns + account deploys + ignis machinery + DalosFuel transfer) |
 | split | 1 | son:bool split issuance (SFT/NFT) |
 | 1x | 80 | activity — no deterrent |
-| 5x | 146 | config/property change |
+| 5x | 147 | config/property change |
 | 10x | 29 | role/authority/guard setup |
 | 25x | 15 | fee/price/rate change |
 | 50x | 33 | small deterrent (toggles, links, token-account deploy, legacy issuance) |
@@ -926,4 +927,4 @@ Deter is a multiplier on IG|TX: `25x` = 25·IG|TX added on top of the compute co
 | 5000x | 5 | SWP pair $50 / DSA vault $50 |
 | 10000x | 1 | ShareholderCollection $100 |
 
-638 ops · 268 with deter>1 (rest default 1 or exempt). Regenerate: python3 REPL/tools/_ignis_deter_worksheet.py > OuronetInformational/IGNIS-PRICING/IGNIS-DETER-WORKSHEET.md
+639 ops · 269 with deter>1 (rest default 1 or exempt). Regenerate: python3 REPL/tools/_ignis_deter_worksheet.py > OuronetInformational/IGNIS-PRICING/IGNIS-DETER-WORKSHEET.md

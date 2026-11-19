@@ -19,9 +19,9 @@ A Stage-1 core above the pool state module. Its two hibernating siblings — con
 
 | | |
 |---|---|
-| module hash | `VmQ6eIopQhybzyl_KJR2tMrVMO0OLzFWEdHaxQk694U` |
+| module hash | `cYL8hBF4I7zLgqWyFoi6ififyGQ3qdgs5TsSDiqSs_o` |
 | deployed size | 123,079 characters |
-| implements | `OuronetPolicyV2`, `AutostakeUsageV4` |
+| implements | `OuronetPolicyV2`, `AutostakeUsageV5` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/10_ATSU.pact` |
 
 **Tables it owns** — 2

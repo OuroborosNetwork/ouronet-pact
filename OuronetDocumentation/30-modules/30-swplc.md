@@ -19,9 +19,9 @@ Above the liquidity mathematics, below Talos.
 
 | | |
 |---|---|
-| module hash | `ryzMXFpu8IudxiDm8VDrvrgYtSGZ0ou2UZxt3-d68M4` |
+| module hash | `Afc1Vt1GVwuND_CWt68Hlmg-W1NYiH_G9SzjcH2HgYY` |
 | deployed size | 74,171 characters |
-| implements | `OuronetPolicyV2`, `BrandingUsageSecondaryV3`, `SwapperLiquidityClientV3` |
+| implements | `OuronetPolicyV2`, `BrandingUsageSecondaryV4`, `SwapperLiquidityClientV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/18_SWPLC.pact` |
 
 **Tables it owns** — 2

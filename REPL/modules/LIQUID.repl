@@ -49,7 +49,7 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (patron:string KST.ANHD)
         (lq-stoa:string "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI")
     )
@@ -126,7 +126,7 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (patron:string KST.ANHD)
         (lq-stoa:string "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI")
     )
@@ -163,7 +163,7 @@
 ;; installed" instead -- that is what LIQUID.pact:516's commented-out install would have avoided.)
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (patron:string KST.ANHD)
     )
     (map print
@@ -180,7 +180,7 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (patron:string KST.ANHD)
     )
     (let ((held:decimal (ref-DPTF::UR_AccountSupply (ref-DALOS::UR_WrappedStoaID) patron)))
@@ -514,7 +514,7 @@
 )
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -570,7 +570,7 @@
 )
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -624,7 +624,7 @@
 )
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)

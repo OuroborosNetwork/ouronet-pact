@@ -276,7 +276,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_IssueStablePool patron executor pool-tokens fee-lp amp p)
             )
@@ -287,7 +287,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_IssueWeightedPool patron executor pool-tokens fee-lp weights p)
             )
@@ -298,7 +298,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_IssueStandardPool patron executor pool-tokens fee-lp p)
             )
@@ -312,7 +312,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_AddStandardLiquidity 
                     patron executor swpair input-amounts stoa-pid
@@ -327,7 +327,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_AddIcedLiquidity 
                     patron executor swpair input-amounts stoa-pid
@@ -342,7 +342,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_AddGlacialLiquidity 
                     patron executor swpair input-amounts stoa-pid
@@ -357,7 +357,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_AddFrozenLiquidity
                     patron executor swpair frozen-dptf input-amount stoa-pid
@@ -372,7 +372,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_AddSleepingLiquidity
                     patron executor swpair sleeping-dpof nonce stoa-pid

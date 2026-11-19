@@ -630,6 +630,7 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 | `C_Freeze` | `C_Freeze` | USAGE | **≥ 93** | — | COMPLEX | composes other client ops (legs may repeat — floor); legs: deter:usage 1 + components:DPTF|C_Mint 86 + smallest 1 + small 2 + medium 3 |
 | `C_Hibernate` | `C_Hibernate` | SETUP | **≥ 91** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_Mint 80 + small 2 + smallest 1 + medium 3 |
 | `C_Merge` | `C_Merge` | SETUP | **≥ 146** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_ToggleFreezeAccount 53 + components:DPOF|C_Mint 80 + biggest 5 + small 2 + smallest 1 |
+| `C_RepurposeBlessed` | `C_RepurposeBlessed` | SETUP | **230** | — | $2.30 | deter:setup 5 + components:DPTF|C_ToggleFreezeAccount 58 + components:DPTF|C_Wipe 80 + deter:usage 1 + components:DPTF|C_Mint 86 |
 | `C_RepurposeFrozen` | `C_RepurposeFrozen` | SETUP | **230** | — | $2.30 | deter:setup 5 + components:DPTF|C_ToggleFreezeAccount 58 + components:DPTF|C_Wipe 80 + deter:usage 1 + components:DPTF|C_Mint 86 |
 | `C_RepurposeHibernating` | `C_RepurposeHibernating` | SETUP | **≥ 141** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_ToggleFreezeAccount 53 + components:DPOF|C_Mint 80 + small 2 + smallest 1 |
 | `C_RepurposeMerge` | `C_RepurposeMerge` | SETUP | **≥ 146** | — | COMPLEX | charge multiplies by an item count; legs: deter:setup 5 + components:DPOF|C_ToggleFreezeAccount 53 + components:DPOF|C_Mint 80 + biggest 5 + small 2 + smallest 1 |
@@ -676,7 +677,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 | P\|A_SetIMP | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 
 ---
-205 simple (exact price) · 192 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 15 unpriced · 465 Talos client functions
+206 simple (exact price) · 192 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 15 unpriced · 466 Talos client functions
 
 `×N` on a core op = the wrapper drives N priced core ops in a FIXED composition (still exactly knowable).
 

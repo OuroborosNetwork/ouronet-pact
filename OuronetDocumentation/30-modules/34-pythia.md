@@ -19,7 +19,7 @@ A Stage-1 core near the top, below its Talos wrapper.
 
 | | |
 |---|---|
-| module hash | `V4BkscIo_PeZUFJNypqpIMWR6KLxSU91U7u5q5HP8GU` |
+| module hash | `vVDkDUyqh-HU29vCgauAnsDyRMTt4qqw7v3NlmDk_zU` |
 | deployed size | 75,194 characters |
 | implements | `PythiaV7`, `PythiaLedgerV4`, `OuronetPolicyV2` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/22_PYTHIA.pact` |

@@ -14,6 +14,22 @@ produced it so a reader can re-derive it independently.
 
 --gate re-runs the full suite (~3.5 min) for a live assertion count. Without it, the last gate
 output is reused and the report says so -- it never presents a stale number as fresh.
+
+DO NOT REACH FOR `--gate` TO FIX A STALE-STATS GATE FAILURE. It deadlocks, and the deadlock is
+not obvious from either end. `_gate.py` is FATAL on this report being stale against the tree;
+`--gate` runs `_gate.py` and REFUSES to write from a failed run ("REFUSING to generate statistics
+from a failed run", which is the right rule). So the one command that looks like the fix is the
+one command that cannot be the fix -- it fails on the very staleness you are trying to clear, and
+costs a full gate run to tell you so.
+
+THE ESCAPE IS PLAIN MODE, in this order:
+    1. `python3 tools/_suite_stats.py`          -- no gate; refreshes the TREE-derived figures
+                                                   (distinct assertions, function rows), which is
+                                                   what a new test actually moved
+    2. `python3 REPL/tools/_gate.py`            -- now green, because the figure it checks is fresh
+    3. `python3 tools/_suite_stats.py --gate`   -- optional; refreshes the EXECUTED count from a
+                                                   run that passed
+Adding an assertion moves a tree-derived figure, and only step 1 is needed to clear the gate.
 """
 import collections, os, re, subprocess, sys, time
 import sys

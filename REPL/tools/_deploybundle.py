@@ -92,6 +92,191 @@ BLOODSHED = (
 )
 
 ROUNDS = {
+    "2026-11-v28-blessed": {
+        "why": "THE BLESSED SPECIAL TRUE-FUNGIBLE -- `B|`. A fourth special variant beside "
+               "Frozen, Reserved and Sleeping, built to the owner's spec of 2026-11-18 and "
+               "built as if it had existed from the beginning, which is what makes this round "
+               "the size it is. "
+               "\n\n"
+               "WHAT IT IS. A `B|` token is a freely transferable wrapper of an ordinary DPTF "
+               "carrying a FLAT 25% transfer fee that is INNATE: `XB_IssueFree` branches on the "
+               "`B|` prefix and writes `fee-toggle`/`fee-promile`/`fee-target`/`fee-lock` in the "
+               "insert itself, so there is no moment at which a Blessed token exists without its "
+               "fee, and `UEV_FeeIsMutable` is composed into all four fee capabilities so there "
+               "is no door that changes it afterwards. `fee-lock` alone would not have been "
+               "enough -- it is a PRICE, not a guarantee: `C_ToggleFeeLock false` reopens it for "
+               "`UC_FeeUnlockPrice`. The fee targets `DALOS|SC_NAME`, where IGNIS gas lands. "
+               "\n\n"
+               "AND IT IS FREELY TRANSFERABLE, WHICH IS THE OTHER HALF OF THE SAME RULE (owner, "
+               "2026-11-18: *\"blessed variant must not be transfer restricted, it\'s freely "
+               "transferable, but it has this 25 percent tax\"*). A 25% tax on a token nobody may "
+               "move collects from nobody. So `UEV_TransferRoleIsMutable` refuses to grant a "
+               "transfer role on a `B|` token at all -- the mirror image of the fee guard, and "
+               "the reason the first cut of this work was WRONG: built as Frozen\'s exact twin, "
+               "a Blessed token inherited the transfer role VST grants itself at creation and no "
+               "ordinary holder could move it, which made the fee decorative. `C_CreateBlessedLink` "
+               "diverges from the Frozen/Reserved path at exactly one line (fr-tag 3 returns EOC "
+               "instead of toggling the role). "
+               "\n\n"
+               "THE THREE POOL CLAUSES, two refusals and one admission. SWP refuses it at pool "
+               "issuance -- GENUINELY NEW LOGIC, because a full read of the SWP family found no "
+               "prefix or eligibility filtering anywhere -- and the guard MAPS OVER EVERY LEG, "
+               "since a rule that inspects one member of a list is a rule the second member walks "
+               "around. ATS refuses it by one more entry in an exclusion list that already "
+               "existed. AQP ADMITS it, by the STORED LINK and never by prefix surgery: a `B|` "
+               "token is separately minted with its own block-hash suffix, so "
+               "`URC_StakeTrueFungibleDptfMatchesPool` compares against `UR_Blessing asset-id`, "
+               "which is the same correction the frozen-leg defect forced on that function. "
+               "Being stakeable there is the variant\'s whole purpose. "
+               "\n\n"
+               "THE VAULT LEGS ARE EXEMPT, AND NOTHING WAS WRITTEN TO MAKE THEM SO. "
+               "`UR_AccountRoleFeeExemption` folds in `DALOS::UR_AutonomicRoles`, which lists the "
+               "eight sovereign Smart Ouronet Accounts -- AQP and VST among them -- so a stake "
+               "into a vault and an unstake out of one are untaxed by virtue of WHO holds "
+               "custody. Pinned by `modules/VST.repl <<VST-B8>>` precisely because it is "
+               "inherited: drop `GOV|AQP|SC_NAME` from that list and no Blessed assertion "
+               "elsewhere changes while every vault stake silently starts paying 25%. "
+               "\n\n"
+               "WHY THE ROUND IS 60 MODULES IN 21 TRANSACTIONS. `blessing-link` is a new FIELD "
+               "on `DPTF|PropertiesSchema`, and the owner\'s instruction was to build the variant "
+               "*\"directly as if it existed from the very begining, no matter how many modules "
+               "and interfaces we have to bump\"*. `DemiourgosPactTrueFungibleV3 -> V4` is the "
+               "seed; closing the cascade to FIXPOINT took 39 interfaces across 217 consumer "
+               "files. That is 60 of the deploy chain\'s 81 modules -- NOT all of them, and the "
+               "21 left out are not a rounding error: the Stage-1 utilities bar `U|VST`, "
+               "`01_DALOS`, `04_BRD`, `14_SWPT`, four DPDC sub-modules, `00_AQP-SCHEMAS` and "
+               "`02_KBunnies` name no bumped interface AND are byte-identical to the last shipped "
+               "checkpoint (verified both ways). Shipping `00_AQP-SCHEMAS.pact` in particular "
+               "would re-send the already-live `AcquisitionSchemasV5` and ABORT its transaction. "
+               "\n\n"
+               "TWO OF THE 39 WERE FOUND BY TOOLS AND NOT BY THE CASCADE, and that is the finding "
+               "worth carrying forward. `_ifacecascade.py` walks from a hardcoded `SEED_38` whose "
+               "members it treats as already handled, and TWO of this cascade\'s targets were in "
+               "it: `InfoOneV3` (caught by this file\'s md5 comparison against the "
+               "`LIVE_INTERFACES` pin) and `SwapperMtxV5` (caught by `_liveinterfaces.py --check` "
+               "against the assembled round, reporting SIGNATURES DIFFER -- its `UR_PoolState` "
+               "declares `object{SwapperLiquidityV3.PoolState}`, rewritten to V4). Either would "
+               "have shipped modules against a contract the chain does not have, SILENTLY, which "
+               "is worse than the abort a pin exists to prevent. The seed is now DERIVED -- "
+               "\"tree interfaces not yet on chain\" -- so it cannot rot; re-running the cascade "
+               "after the fix reports a clean fixpoint. "
+               "\n\n"
+               "NO NEW IGNIS PRICE KEY, verified rather than assumed (checklist item 7). "
+               "`URCi_Bless` and `URCi_CreateSpecialTrueFungibleLink` are AGGREGATES over legs "
+               "that already have op-keys; `02_IGNIS.pact` ships only because it declares "
+               "`OuronetInfoV4`. "
+               "\n\n"
+               "THE REPAIR IS A FIELD BACKFILL AND IT IS OPTIONAL FOR CORRECTNESS. `UR_Blessing` "
+               "uses the backfill-tolerant pattern `UR_Hibernation` already uses -- a "
+               "`read`-with-field-list returning `{}` on a row that predates the field, defaulted "
+               "to `BAR` -- so every pre-existing DPTF reads as \"no blessing\" without any "
+               "migration. The repair writes the field explicitly anyway, so the state is on the "
+               "row rather than in the absence of a value. See the round folder.",
+        "interfaces": [
+                       "AcquisitionAnchorsV4", "AcquisitionFarmsVaultsTreasuriesV8", "AcquisitionPoolsV4",
+                       "AcquisitionRewardCostsV2", "AcquisitionRewardEvictionV3", "AcquisitionRewardPerShareV9",
+                       "AcquisitionScoresV8", "AcquisitionVacateV7", "AutostakeUsageV5",
+                       "BrandingUsagePrimaryV4", "BrandingUsageSecondaryV4", "BrandingUsageTertiaryV4",
+                       "CodexV5", "DemiourgosPactTrueFungibleV4", "DpdcFragmentsV4",
+                       "DpdcIssueV4", "DsaV4", "EquityV6",
+                       "InfoOneV4", "InfoTwoV4", "OuroborosV4",
+                       "OuronetInfoV4", "SaleCustodiansV4", "SaleSnakesV4",
+                       "SparksV4", "StoicPayV5", "SwapperLiquidityClientV4",
+                       "SwapperLiquidityV4", "SwapperMtxV6", "TalosStageOne_ClientFourV10",
+                       "TalosStageOne_ClientOneV4", "TalosStageOne_ClientPactsV6", "TalosStageOne_ClientThreeV6",
+                       "TalosStageOne_ClientTwoV4", "TalosStageTwo_ClientOneV6", "TalosStageTwo_ClientThreeV9",
+                       "TrueFungibleTransferV4", "UtilityVstV3", "VestingV4"
+        ],
+        "also": [
+            # Every file below is ALSO caught by the interface scoping above -- each names at
+            # least one bumped interface. They are listed because they are the BODY changes
+            # this round exists for, and a reader of this entry should not have to re-derive
+            # which of 73 modules actually changed. `_livemodules.py --diff` against the chain
+            # reports exactly these five as shape changes (DPTF, INFO-ONE, TS01-C2, U|VST, VST)
+            # plus three body-only changes (ATS, SWPI, AQP-POOL) it cannot see.
+            "1_SOVEREIGN/STAGE_01/1_Utilities/11_U_VST.pact",
+            "1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact",
+            "1_SOVEREIGN/STAGE_01/2_Core/08_ATS.pact",
+            "1_SOVEREIGN/STAGE_01/2_Core/11_VST.pact",
+            "1_SOVEREIGN/STAGE_01/2_Core/16_SWPI.pact",
+            "1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact",
+            "1_SOVEREIGN/STAGE_01/Z_Reads/02_INFO-ONE+.pact",
+            "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact",
+            # In no deploy chain; carries the two new INFO_ cost previews' Stage-2 siblings.
+            "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
+        ],
+        # NOTHING IS NEW ON CHAIN THIS ROUND. No module is added, so no `create-table` must
+        # survive; the default `upgrade` mode is correct and this list must stay empty. Verified
+        # against `_livesurface.py` -- every module the round ships already answers
+        # `describe-module`.
+        "new": [],
+        # ANCHORED AFTER TALOS for the reason the full round records: 09_AQP-INFO calls
+        # TS02-C3.URCi_IssueGenericEarningVault as a DIRECT module reference, which resolves at
+        # DEPLOY time. Anchored earlier, the round dies with "Module TS02-C3 has no such member".
+        "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", "04_TS02-C3.pact")],
+        # No init step. The AQP family is live, every IMP registration this round needs is
+        # already on chain, and no new module means no new policy pairing.
+        "init": [],
+        # THE ONLY ENTRY HERE THAT CHANGES WHAT SHIPS IS DPMF, and it is not decoration:
+        # `excluded` REMOVES, and without this line the scoped planner put `00_DPMF.pact` into
+        # transaction 01 alongside DPTF -- because archive-mode DPMF still NAMES bumped
+        # interfaces in its surviving readers, which is all `round_modules()` looks at. It would
+        # have emitted `DemiourgosPactMetaFungibleV8` too. The module is in ARCHIVE MODE and is
+        # never redeployed (owner, 2026-09-21), so that transaction would have shipped a module
+        # the project has retired, in the round's very first transaction.
+        #
+        # The rest are the permanent never-ship set, carried so the coverage census stays
+        # meaningful: with these named, anything the census reports as "neither planned nor
+        # excluded" is a module that is simply UNCHANGED this round (21 of them -- the Stage-1
+        # utilities bar U|VST, DALOS, BRD, SWPT, four DPDC sub-modules, AQP-SCHEMAS, KBunnies),
+        # not one that was forgotten. Reasons are stated in full on the `2026-09-full` entry;
+        # they are not restated here, because two copies of a reason is two things to update.
+        "excluded": {
+            "1_SOVEREIGN/STAGE_01/2_Core/00_DPMF.pact":
+                "ARCHIVE MODE (owner, 2026-09-21) -- never redeployed. Its surviving readers "
+                "still name bumped interfaces, so the scoping selects it; this line is what "
+                "keeps it out.",
+            "2_CITIZEN/6_OuronetBridge/03_CADUCEUS.pact":
+                "STAGE 3, NOT STARTED (owner, 2026-09-21) -- not live.",
+            "2_CITIZEN/2_BloodshedMinter/01_BSD-L.pact": BLOODSHED,
+            "2_CITIZEN/2_BloodshedMinter/02_BSD-E.pact": BLOODSHED,
+            "2_CITIZEN/2_BloodshedMinter/03_BSD-R.pact": BLOODSHED,
+            "2_CITIZEN/2_BloodshedMinter/04_BSD-C.pact": BLOODSHED,
+            "2_CITIZEN/2_BloodshedMinter/05_BSD-SETS.pact": BLOODSHED,
+            "2_CITIZEN/3_NosferatuMinter/01_NOSFERATU.pact":
+                "MINT-ONLY, JOB DONE (owner, 2026-09-21).",
+            "2_CITIZEN/Stage_Z/01_DPL-UR.pact":
+                "READS-ONLY deployer module, BLOCKED ON A LIVE READ (owner, 2026-09-21).",
+            "2_CITIZEN/Stage_Z/02_EXPLORER.pact":
+                "WORK IN PROGRESS, read-only (owner, 2026-09-21).",
+            "2_CITIZEN/Stage_Z/AppReads/00_Ids.pact":
+                "ENTITY-ID REGISTRY, NOT YET IN A ROUND (2026-09-24).",
+            "2_CITIZEN/Stage_Z/AppReads/OuronetUI/01_O-UI-ONE.pact":
+                "HELD BACK (owner, 2026-09-24) -- read-layer migration in progress personally.",
+            "2_CITIZEN/Stage_Z/AppReads/OuronetUI/02_O-UI-TWO.pact":
+                "HELD BACK with the rest of the folder.",
+            "2_CITIZEN/Stage_Z/AppReads/OuronetUI/03_O-UI-THREE.pact":
+                "HELD BACK with the rest of the folder.",
+            "2_CITIZEN/Stage_Z/AppReads/OuronetUI/04_O-UI-FOUR.pact":
+                "HELD BACK with the rest of the folder.",
+            "2_CITIZEN/Stage_Z/AppReads/OuronetUI/07_O-UI-SEVEN.pact":
+                "HELD BACK with the rest of the folder.",
+            "2_CITIZEN/Stage_Z/AppReads/OuronetUI/08_O-UI-EIGHT.pact":
+                "HELD BACK with the rest of the folder.",
+            "2_CITIZEN/Stage_Z/AppReads/OuronetUI/09_O-UI-NINE.pact":
+                "HELD BACK with the rest of the folder.",
+            "2_CITIZEN/Stage_Z/AppReads/OuronetUI/10_O-UI-TEN.pact":
+                "HELD BACK with the rest of the folder.",
+            "2_CITIZEN/Stage_Z/AppReads/OuronetUI/12_O-UI-TWELVE.pact":
+                "HELD BACK with the rest of the folder.",
+            "2_CITIZEN/Stage_Z/AppReads/OuronetUI/13_O-UI-THIRTEEN.pact":
+                "LIVE as OUiThirteenV1, but in NO DEPLOY CHAIN -- deployed by hand.",
+            "2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact":
+                "LIVE as OUiFourteenV1, but in NO DEPLOY CHAIN -- deployed by hand.",
+            "2_CITIZEN/Stage_Z/AppReads/Pythia/01_P-UI-ONE.pact":
+                "APPREADS, Pythia entity 1 -- shipped by PureV2/19, in no deploy chain.",
+        },
+    },
     "2026-11-v27-single-share-weight": {
         "why": "ONE FLAG, AND THE REASON IT HAD TO EXIST. `single-share-weight` is a score-level "
                "boolean deciding whether an EQUITY collection's RAW SHARE -- nonce 1 -- carries "
@@ -1636,6 +1821,32 @@ ROUNDS = {
                 "read layer personally and the other eight modules do not exist yet -- "
                 "deploying one page's reads alone would leave DPL-UR and RD-HEADER both live "
                 "and answering the same question, which is the one state worse than either.",
+            # ADDED 2026-11-18, AND THE GATE IS WHAT NOTICED -- "2 tree module(s) NEITHER
+            # PLANNED NOR EXCLUDED". Both files were written after this map was, and the
+            # omission is exactly the case the note at the top of `excluded` warns about: an
+            # absent module is indistinguishable from a forgotten one. They were excluded in
+            # PureV27's own round map and never carried back into the full round, which is the
+            # map the DEFAULT_ROUND generates `Deploy/1_Pure/` from.
+            #
+            # THE REASON IS NOT "HELD BACK" -- that is what PureV27's one-liner said and it is
+            # wrong. `_livesurface.py` reports OUiThirteenV1 and OUiFourteenV1 BOTH LIVE, and
+            # 13's own header records being "redeployed three times while its anchors surface
+            # settled". They are excluded because they are in NO DEPLOY CHAIN: AppReads modules
+            # load from `REPL/modules/APPREADS-OuronetUI.repl`, which `_deploybundle.py` does
+            # not glob, so no generated batch can carry them and an `all_modules` round cannot
+            # plan them even in principle. They are deployed by hand, one page at a time.
+            "2_CITIZEN/Stage_Z/AppReads/OuronetUI/13_O-UI-THIRTEEN.pact":
+                "APPREADS, OuronetUI entity 13 (EARNINGPOOLS, anchors slice). LIVE on chain as "
+                "OUiThirteenV1 -- redeployed three times by hand while the anchors surface "
+                "settled. In NO DEPLOY CHAIN: AppReads load from "
+                "REPL/modules/APPREADS-OuronetUI.repl, which the planner does not glob, so no "
+                "generated batch carries it. Gate-covered by that same suite. The first read "
+                "module for the acquisition system; it replaces no DPL-UR read.",
+            "2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact":
+                "APPREADS, OuronetUI entity 14 (EARNINGPOOLS, score-entities slice). LIVE on "
+                "chain as OUiFourteenV1. A SEPARATE module from 13 deliberately -- a read module "
+                "owns no tables, so the two share no state and either may be redeployed without "
+                "re-sending the other. In NO DEPLOY CHAIN, for the same reason as 13.",
             "1_SOVEREIGN/STAGE_01/0_Interfaces/03_Talos.pact": "vestigial registry, declares nothing",
             "1_SOVEREIGN/STAGE_02/0_Interfaces/02_Core.pact": "vestigial registry, declares nothing",
             "1_SOVEREIGN/STAGE_02/0_Interfaces/03_Talos.pact": "vestigial registry, declares nothing",
@@ -1683,7 +1894,168 @@ ROUNDS = {
                 "current Stage-1/2 surface.",
         },
     },
+    "2026-11-v29-repurpose-blessed": {
+        "why": "C_RepurposeBlessed -- THE RECOVERY PATH V28 SHIPPED WITHOUT, plus the canon "
+               "reordering that round introduced. Found by the owner reading the module, not by "
+               "any check in this repo, which is the first thing worth recording about it. "
+               "\n\n"
+               "WHAT WAS MISSING, AND WHY IT MATTERS MORE THAN IT LOOKS. Every other special "
+               "variant has a repurpose: Frozen, Reserved, Vested, Sleeping, Merged, Slumbered, "
+               "Hibernating. Blessed had none. Repurpose is not a convenience -- it is the ONLY "
+               "account-recovery mechanism a special token has. For an ordinary DPTF a lost "
+               "account is already recoverable (the owner freezes it, wipes it, re-mints); a "
+               "special token cannot be recovered that way, because wiping it would destroy "
+               "supply its native parent still backs and re-minting would break the 1:1 the link "
+               "depends on. Owner, 2026-11-18: *\"if you lose an account, there is no way to "
+               "recuperate ... Special tokens need repurpose.\"* Blessed being freely "
+               "transferable changes who CAN move it; it gives the holder of a LOST account no "
+               "way to. "
+               "\n\n"
+               "IT WAS HALF-BUILT, AND THE HALF THAT EXISTED WAS INVISIBLE. "
+               "`VST|C>REPURPOSE-TRUE-FUNGIBLE` enforced `(contains fr-tag [1 2])` while DPTF's "
+               "twin of the same guard had already been widened to `[1 2 3]` for the Blessed "
+               "link. BOTH carry a comment calling themselves UNREACHABLE BY CONSTRUCTION -- "
+               "which is exactly why one was updated and the other was not, and why nothing "
+               "noticed for a whole deploy round. An unreachable backstop is not free: it is a "
+               "second copy of a rule that drifts silently, and it becomes reachable the moment "
+               "somebody adds the entrypoint it guards. "
+               "\n\n"
+               "WHICH ID GOES IN, because it is not the obvious one. `<dptf-to-repurpose>` is the "
+               "`B|` id, NOT the native: the capability resolves authority through the link "
+               "(`UR_Blessing b` -> the native) so the SIGNER is the native token's owner while "
+               "the thing wiped and re-minted is the Blessed one. Pass the native id instead and "
+               "authority resolves to `UR_Konto(B|)` = `VST|SC_NAME`, which no human holds. "
+               "Pinned both ways by `modules/VST.repl` `<<VST-B10>>` / `<<VST-B11>>`, the second "
+               "asserting the refusal MESSAGE (`Executor is not the Token Owner`) so it cannot "
+               "pass on an empty balance. "
+               "\n\n"
+               "RECOVERY IS NOT TAXED, AND NOBODY WROTE THAT EITHER. The final leg is "
+               "`TFT::C_Transfer` out of `VST|SC_NAME`, which `UR_AutonomicRoles` makes "
+               "fee-exempt -- so recovering a Blessed balance does not burn a quarter of what it "
+               "recovers. Inherited, not written, therefore pinned (`<<VST-B10>>`), alongside "
+               "supply-neutrality: wipe + re-mint must not drift the 1:1 against the parent. "
+               "\n\n"
+               "THE REORDERING, which is the other half of the owner's instruction (*\"rearange "
+               "the functions in the module, following the stoic syntax, i saw XE function "
+               "between C_ functions\"*). Three canon violations in `11_VST.pact`, ALL "
+               "PRE-EXISTING AND ALL ALREADY SHIPPED: `URC_SpecialLegIssuerRestricted` and "
+               "`URC_SpecialTransferRoleKonto` sat in region {5.7} User, two classes out of "
+               "place, and `XE_Unsleep` sat between `C_Sleep` and `C_Unsleep` in the body AND "
+               "after the whole `[C]` block in the interface -- class 6 after class 7. The "
+               "interface one was INTRODUCED BY A TOOL: `_ifacebump.py` appends its stubs under "
+               "a banner at the END of the interface, which is correct about membership and "
+               "wrong about order. Moved BY HAND, carrying their commentary, because "
+               "`tools/canon_check.py` says in its own output that the emitter drops adjacent "
+               "comments and 11 would have been lost here. Blessed's own members are now where "
+               "Blessed belongs: the LAST true-fungible special, after Reserved and immediately "
+               "before `C_Vest`, in the module, the interface, Talos and INFO-ONE alike. "
+               "\n\n"
+               "ONE INTERFACE GAP CLOSED ON THE WAY. `URC_SpecialLegIssuerRestricted` carried "
+               "*\"MODULE-ONLY, NOT DECLARED IN VestingV2 -- that interface is deployed and "
+               "cannot change\"*. That note was stale in both directions: the version it names "
+               "is three behind, and its neighbour `URC_SpecialTransferRoleKonto`, which the "
+               "same comment sat above, had been declared at some point without anyone deleting "
+               "the claim that it was not. The 2026-10-12 owner ruling puts every unprotected "
+               "reader in its interface by default; the only thing that ever blocked this one "
+               "was a version that could not change, and this round changes it. "
+               "\n\n"
+               "THE ROUND IS SMALL -- 11 modules, 3 interfaces -- because the cascade is. "
+               "`VestingV4 -> V5`, `TalosStageOne_ClientTwoV4 -> V5`, `InfoOneV4 -> V5`, and the "
+               "transitive walk reaches a fixpoint immediately: confirmed twice, by "
+               "`_ifacecascade.py --list` (0 drifted) and by an independent grep for interfaces "
+               "whose BODY names one of the three, which found only self-references. The V28 "
+               "lesson is that one tool's word is not enough here. "
+               "\n\n"
+               "NO REPAIR TRANSACTION. No schema changed -- `C_RepurposeBlessed` writes nothing "
+               "new, it composes `XI_RepurposeTrueFungible`, which already existed and already "
+               "ships. There is no field to backfill and no row to touch.",
+        "interfaces": ["InfoOneV5", "TalosStageOne_ClientTwoV5", "VestingV5"],
+        "also": [
+            # Each is ALSO selected by the interface scoping above -- every one names a bumped
+            # interface. Listed so a reader need not re-derive which 11 of 81 modules move.
+            # The first three are the BODY changes this round exists for; the remaining eight
+            # redeploy only because a modref they bind was renamed, which is a hard break rather
+            # than a stale read: a consumer still typed to the PREVIOUS Vesting interface fails
+            # to type-check the instant VST stops implementing it.
+            #
+            # (The old version is named here in words rather than as a modref literal on
+            # purpose. `_ifacecascade.py --check` scans tools for emitted interface names and
+            # cannot distinguish an explanatory mention from a live emit template -- it carries
+            # a registry of accepted prose examples, and a registry only works while it is short
+            # enough to read. Rewording costs nothing; an entry is a precedent.)
+            "1_SOVEREIGN/STAGE_01/2_Core/11_VST.pact",
+            "1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact",
+            "1_SOVEREIGN/STAGE_01/Z_Reads/02_INFO-ONE+.pact",
+        ],
+        # Nothing is new on chain. No module is added, so no `create-table` must survive and the
+        # default `upgrade` mode is correct.
+        "new": [],
+        "extra": [],
+        # No init step: no new module, so no new policy pairing and no IMP registration.
+        "init": [],
+        # SHARED WITH V28 BY REFERENCE, NOT COPIED. The exclusion set is the project's standing
+        # never-ship list (archive-mode DPMF, the held-back AppReads folder, the Bloodshed
+        # minters, ...) and it is identical for this round. This file already states the reason
+        # a reason is not restated: "two copies of a reason is two things to update". Assigned
+        # immediately below, where the dict literal can refer to its own sibling.
+        "excluded": None,
+    },
 }
+# See the `excluded: None` note on the V29 entry -- the standing never-ship set is ONE object,
+# shared, so a module retired tomorrow is retired for every round that references it.
+ROUNDS["2026-11-v29-repurpose-blessed"]["excluded"] = \
+    ROUNDS["2026-11-v28-blessed"]["excluded"]
+
+ROUNDS["2026-11-v30-evented-x-band"] = {
+    "why": "DE-EVENT THE FIVE X-BAND CAPABILITIES. A pure metadata round: five `@event` lines "
+           "removed, three module bodies changed, NO interface touched and no schema touched. "
+           "\n\n"
+           "WHAT WAS WRONG. Owner ruling 2026-10-06: *\"Only the main capability of a given User "
+           "function (either `C_` or `A_`) must be evented, not its internal capability. If more "
+           "evented capabilities appear on explorer, it poisons the well.\"* An `XI_`/`XE_`/`XB_` "
+           "capability is acquired only THROUGH its outer capability, so its event carries no "
+           "information the outer event does not already carry -- while making one operation "
+           "indistinguishable, to anything reading the chain, from two. "
+           "\n\n"
+           "FOUND BY THE OWNER READING AN EXPLORER, not by any check here. A single eviction on "
+           "`StoicismVault` emitted EIGHT identical `FVT|XE>EVICT-REWARD` events plus one "
+           "`FVT|XE>EVICT-BULK-PAY`, beside the one legitimate `EVCT|C>FULL-EVICT`. Identical "
+           "params on all eight -- same beneficiary, vault, nonce, score entity and lane -- so "
+           "they could not even be told apart by a consumer that wanted them. "
+           "\n\n"
+           "FIVE, NOT TWO. A scan of all 1,043 defcaps found `VST|XE>UNSLEEP`, "
+           "`SCR|XE>DRAIN-BASE`, `SCR|XE>APPLY-RAW-BASE-DELTA`, `FVT|XE>EVICT-REWARD` and "
+           "`FVT|XE>EVICT-BULK-PAY`. "
+           "\n\n"
+           "AND NOT ONE OF THE FIVE WAS AMONG THE EIGHT THE RULING'S OWN SWEEP FIXED, which is "
+           "the finding that matters more than the fix. That sweep (2026-10-06, 8 violations "
+           "across 4 modules) was done BY HAND and never mechanised, so for six weeks the ruling "
+           "was unenforced and five new violations accumulated silently -- the symptom of a "
+           "missing check is not an error, it is drift that surfaces on an explorer. "
+           "`_conformance.py` now carries `evented-x-band`, negative-tested both ways, and it "
+           "matches a STANDALONE `@event` line rather than the bare token: the ruling's own first "
+           "scan reported two false positives from `@doc` prose ending *\"Not @event -- P|UEV_IMC "
+           "on XE entry\"*, i.e. it flagged the sentence documenting compliance. "
+           "\n\n"
+           "NOTHING CONSUMES THEM, verified: zero hits for these capability names across "
+           "OuronetUI and `_libs`. No REPL assertion reads them either -- the only occurrences in "
+           "`REPL/` are two prose comments. An EXTERNAL indexer cannot be ruled out from here, "
+           "but by the ruling's own argument such a consumer is already double-counting.",
+    "interfaces": [],
+    "also": [
+        # The three module bodies that changed. NO interface moves this round, so the usual
+        # interface-driven scoping selects nothing and this list IS the round.
+        "1_SOVEREIGN/STAGE_01/2_Core/11_VST.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
+    ],
+    # Nothing new on chain; no schema changed, so no repair transaction and no create-table.
+    "new": [],
+    "extra": [],
+    "init": [],
+    "excluded": ROUNDS["2026-11-v28-blessed"]["excluded"],
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -1728,7 +2100,16 @@ def report_coverage(rnd, planned):
             print(f"     {os.path.relpath(p, ROOT)}   ({why})")
         print("  !! Add each to the round, or to its `excluded` map with a reason. An absent")
         print("  !! module is indistinguishable from a forgotten one.\n")
-        ORPHANS.extend(unaccounted)
+        # CENSUS, NOT A DEPLOY LIST -- and merging the two put a FALSE INSTRUCTION in every
+        # round manifest. These are tree files neither planned nor excluded; for a SCOPED round
+        # that is the normal case (PureV28 leaves out 21 modules that name no bumped interface
+        # and are byte-identical to the last checkpoint). They were being appended to `ORPHANS`,
+        # which the manifest prints under "Modules that MUST redeploy but are in no deploy
+        # chain" -- so V28's manifest told the operator that 26 files, including every Stage-1
+        # utility and `01_DALOS.pact`, had to be hunted down and deployed by hand. None of them
+        # do. The genuine must-redeploy set is `orphan` below (`keep - planned`), and for V28 it
+        # is EMPTY.
+        CENSUS.extend(unaccounted)
     else:
         print("\n  tree coverage: every .pact is planned or explicitly excluded.")
 
@@ -2800,6 +3181,62 @@ LIVE_INTERFACES = {
     # they no longer belong in this dict at all, confirmed-unchanged or otherwise, because
     # they no longer exist under their old names in the tree for `strip_live_interfaces` to
     # even match. See `Deploy/PureV10/README.md` for the full account.
+
+    # ADDED 2026-11-18 for the V28 Blessed round, and found by `_liveinterfaces.py --check`
+    # against the ASSEMBLED round rather than by reasoning about it -- 11 emitted-but-already-
+    # live, reported in under a second.
+    #
+    # ALL TEN ARE `identical: true` IN `Deploy/LIVE-INTERFACES.json`, which is a byte comparison
+    # against `(at "code" (describe-module ...))`, not a signature comparison. That distinction
+    # is the whole safety argument for a pin: an interface whose SIGNATURES match but whose bytes
+    # differ is a judgement call, and one whose bytes are identical is not. None of these needed
+    # a bump; each is co-hosted in a file the cascade dragged into the round for its NEIGHBOUR's
+    # sake -- `08_ATS.pact` hosts AutostakeV4 and AutostakeComputerV3 beside the ATS module,
+    # `15_SWP.pact` hosts SwapperV5, and so on.
+    #
+    # THE ELEVENTH WAS NOT PINNED, AND THAT IS THE ENTRY WORTH READING. `SwapperMtxV5` was also
+    # emitted-but-live, and the same report said `SIGNATURES DIFFER ... needs a VERSION BUMP`:
+    # its own `UR_PoolState` declares `object{SwapperLiquidityV3.PoolState}`, which the Blessed
+    # cascade rewrote to V4. Pinning it would have shipped MTX-SWP and TS01-P against a contract
+    # the chain does not have -- silently, which is worse than the abort a pin prevents. It was
+    # bumped to `SwapperMtxV6` instead, and `_ifacecascade.py`'s hardcoded seed (which could not
+    # propose it) was replaced with a derived one in the same change.
+    "AutostakeComputerV3":                 "87a3d0fd9b0945add689a398652c3682",   #  2,884 B
+    "AutostakeV4":                         "247cd50636b52c04a631ac8c205a7f9f",   # 14,725
+    "DemiourgosPactOrtoFungibleV3":        "59f2250615fd4aabdd240bd173c0be91",   # 14,966
+    "DpdcNonceV3":                         "d28b4782d31875079ae09a4c16b9dedb",   #  4,000
+    "DpdcV3":                              "9f7c03c0c258694f56e0eb758c66244b",   # 12,354
+    "PythiaV7":                            "3d40eea734579a1cc2997acc82d345bd",   #  6,004
+    "StoaLiquidStakingV3":                 "b94734f05c22ed6d7376b544e0737dec",   #  3,636
+    "SwapperIssueV5":                      "ff15c559b952e121983a612a469bb019",   # 13,302
+    "SwapperUsageV4":                      "7e9fc35ab08e374e3f53acfdc00bddbc",   #  9,854
+    "SwapperV5":                           "ccf35376e76dcaadc2212171b74eed0d",   #  9,711
+
+    # ADDED 2026-11-18 for the V29 repurpose round. All five SHIPPED IN V28 THREE HOURS EARLIER,
+    # which is the shortest gap yet between an interface going live and this registry needing to
+    # know -- and the reason the entry exists is unchanged since V26: a bump drags the whole FILE
+    # into the round, and these are the unrelated interfaces co-hosted in those files.
+    #   02_deploy.pact  TS01-C2 bumps  -> drags SWPLC + MTX-SWP, hence three of the five
+    #   04_deploy.pact  AQP-FVT names VestingV5 -> drags AcquisitionFarmsVaultsTreasuriesV8
+    #   05_deploy.pact  DEMIPAD-SPARK names InfoOneV5 -> drags SparksV4
+    # CONFIRMED UNCHANGED, not assumed: `_liveinterfaces.py --check` against the assembled
+    # PureV29 reports all five as EMITTED BUT LIVE with ZERO in the SIGNATURES DIFFER column, so
+    # each is a skip rather than a bump. That distinction is what `SwapperMtxV5` got wrong one
+    # round ago, where pinning would have shipped modules against a contract the chain lacks.
+    # ADDED 2026-11-18 for the V30 de-event round. Both went live in V28/V29 and NEITHER
+    # changed: V30 removes `@event` from capabilities in the MODULE bodies, and an interface
+    # declares no capability bodies, so the interface text is byte-identical to what shipped.
+    # Confirmed rather than assumed -- `_liveinterfaces.py --check` reports both as EMITTED
+    # BUT LIVE with ZERO in the SIGNATURES DIFFER column, which is the distinction between a
+    # safe pin and the `SwapperMtxV5` mistake (pinning a CHANGED interface ships modules
+    # against a contract the chain does not have, silently).
+    "AcquisitionScoresV8":                  "2da68de3b9b364260eec150296d50a17",
+    "VestingV5":                            "394cee2fcfb4a9c3591ec55e55f1a5e9",
+    "AcquisitionFarmsVaultsTreasuriesV8":   "83fb2a7c29900b7e0d3f17e59d0753d0",
+    "BrandingUsageSecondaryV4":             "41d1088697fadef8998a8db75e55865a",
+    "SparksV4":                             "d22c45eab3012516680500dbccebee07",
+    "SwapperLiquidityClientV4":             "7f93b43a11f42184272954a11b4e9839",
+    "SwapperMtxV6":                         "91436e8a4c7c7cf2e7dee9b345e3298a",
 }
 
 
@@ -2993,7 +3430,8 @@ def write(steps, budget, maxbytes, mode="upgrade", existing=frozenset()):
 INIT_SEQ = []
 RND = None          # the active round, so write() can emit its IMP delta
 STRIPPED = []
-ORPHANS = []
+ORPHANS = []        # modules the round REQUIRES but no deploy chain carries -> must be hand-added
+CENSUS  = []        # tree files neither planned nor excluded -> a coverage report, NOT a deploy list
 NEW_KEYS = []
 
 
@@ -3197,8 +3635,55 @@ def write_manifest(manifest, steps, budget, maxbytes, mode="upgrade"):
     #
     # Listing them by scanning the directory, not from a hardcoded list, so a MANUAL step added
     # later cannot repeat this by being forgotten in a second place.
-    manual = sorted(f for f in os.listdir(INIT)
-                    if f.startswith("00_MANUAL_") and f.endswith(".pact")) if os.path.isdir(INIT) else []
+    # A ROUND MANIFEST LISTS THE ROUND'S OWN STEPS, NOT THE WHOLE 2_Init DRAWER.
+    #
+    # OWNER RULING, 2026-11-18: *"everything that i need to deploy has to be in this folder, i
+    # don't want stray pact files in other folders that i'm supposed to search and deploy.
+    # that's why we have deploy pipelines, to bring everything into a single folder."*
+    #
+    # The scan below is right for the FULL `Deploy/MANIFEST.md` -- the from-scratch planner,
+    # where every 2_Init step is genuinely in scope. It is WRONG for a per-round
+    # `MANIFEST-round.md`, and dangerously so: `Deploy/2_Init/` holds steps from V13/V14-era
+    # rounds that are ALREADY APPLIED (verified against mainnet 2026-11-18 -- drift-locked 15/15,
+    # stream-eligible 9/9, min-inject-amount 11/11). An operator working down that list re-runs
+    # them, and `backfill-stream-eligible` is a LATCH written unconditionally, so a second run
+    # silently UN-latches every owner who has latched since. The round manifest would have been
+    # instructing him to do it.
+    #
+    # So `--round-folder DIR` switches the section to DIR's OWN out-of-sequence transactions --
+    # any `.pact` that is not an `NN_deploy.pact`. That is self-maintaining (a step added to the
+    # folder appears here automatically) and it enforces the ruling rather than restating it: a
+    # manual step that is not IN the round folder does not get listed, which is the same thing as
+    # saying it is not part of the round.
+    rf = None
+    if "--round-folder" in sys.argv:
+        rf = os.path.abspath(sys.argv[sys.argv.index("--round-folder") + 1])
+    if rf is not None:
+        extra = sorted(f for f in (os.listdir(rf) if os.path.isdir(rf) else [])
+                       if f.endswith(".pact") and not re.match(r"^\d+_deploy\.pact$", f))
+        L.append("## Out-of-sequence transactions -- IN THIS FOLDER\n")
+        if extra:
+            L.append("These are real transactions that no generator can emit (a schema backfill, "
+                     "a config step). They ship **inside this round folder**, so everything this "
+                     "round needs is in one place. Each states its own position in its header.\n")
+            for f in extra:
+                run = ""
+                try:
+                    head = open(os.path.join(rf, f), encoding="utf-8").read(4000).splitlines()
+                    run = next((l.lstrip(";  ").strip() for l in head if "RUN THIS" in l), "")
+                except OSError:
+                    pass
+                L.append(f"- `{f}`" + (f"  \n  &nbsp;&nbsp;*{run}*" if run else ""))
+        else:
+            L.append("**None.** Every transaction in this round is a numbered module deploy.\n")
+        L.append("")
+        L.append("**Nothing in `Deploy/2_Init/` belongs to this round.** That directory holds "
+                 "hand-authored steps from EARLIER rounds, and they are already applied. Do not "
+                 "work down it.\n")
+        manual = []
+    else:
+        manual = sorted(f for f in os.listdir(INIT)
+                        if f.startswith("00_MANUAL_") and f.endswith(".pact")) if os.path.isdir(INIT) else []
     if manual:
         L.append("## ⚠ MANUAL steps -- hand-authored, NOT in the numbered sequence below\n")
         L.append("These are real transactions that must be run, but no generator can emit them: "
@@ -3218,6 +3703,14 @@ def write_manifest(manifest, steps, budget, maxbytes, mode="upgrade"):
             L.append(f"- `Deploy/2_Init/{f}`{why}")
         L.append("")
 
+    if rf is not None and CENSUS:
+        # Deliberately NOT printed into a round manifest as a list of paths. In a scoped round
+        # "not planned" means "unchanged, left out on purpose", and a round manifest is read as
+        # an instruction sheet -- see the note at CENSUS.extend().
+        L.append(f"*(Coverage: {len(CENSUS)} tree file(s) are not in this round. That is "
+                 f"expected -- they name no bumped interface and are byte-identical to the last "
+                 f"shipped checkpoint. They are NOT something to deploy; `_deploybundle.py "
+                 f"--round <name> --check` lists them if you want the names.)*\n")
     if ORPHANS:
         L.append("## ⚠ Modules that must redeploy but are in no deploy chain\n")
         L.append("These name an interface that bumped this round, so Pact's cascade rule requires "

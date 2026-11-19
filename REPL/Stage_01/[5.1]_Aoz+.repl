@@ -453,7 +453,7 @@
     )
     (let
         (
-            (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+            (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
             (ref-AOZ:module{AgeOfZalmoxis} AOZ)
             (patron:string AOZ.AOZ|SC_NAME)
             ;;
@@ -546,7 +546,7 @@
     )
     (let
         (
-            (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+            (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
             (ref-AOZ:module{AgeOfZalmoxis} AOZ)
             (patron:string AOZ.AOZ|SC_NAME)
             ;;
@@ -639,7 +639,7 @@
     )
     (let
         (
-            (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+            (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
             (ref-AOZ:module{AgeOfZalmoxis} AOZ)
             (patron:string AOZ.AOZ|SC_NAME)
             ;;
@@ -700,7 +700,7 @@
 (print "--- [TX-09 [3.8] - AOZ Init [08]: Setup ATS-Pair 1 · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-AOZ:module{AgeOfZalmoxis} AOZ)
         (patron:string AOZ.AOZ|SC_NAME)
         ;;
@@ -990,7 +990,7 @@
 (print "--- [TX-16 [3.15] - AOZ Init [15]: Coil in each ATS Pair 250 of Each Type of Koson · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-AOZ:module{AgeOfZalmoxis} AOZ)
         (patron:string AOZ.AOZ|SC_NAME)
         ;;

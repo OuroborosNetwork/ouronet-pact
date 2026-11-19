@@ -387,7 +387,7 @@
         (ref-U|G:module{OuronetGuardsV2} U|G)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-VST:module{VestingV4} VST)
+        (ref-VST:module{VestingV5} VST)
         (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
         (ref-ORBR:module{OuroborosV4} OUROBOROS)
         (ref-SWP:module{SwapperV5} SWP)
@@ -803,7 +803,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         ;;
         (patron:string KST.ANHD)
         (OuroID:string (ref-DALOS::UR_OuroborosID))
@@ -848,7 +848,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         ;;
         (patron:string KST.ANHD)
         (OuroID:string (ref-DALOS::UR_OuroborosID))
@@ -972,7 +972,7 @@
 (print "--- [TX-09 [4.1.9] - Dalos INIT [09]: Make Startup GAS(IGNIS) · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (patron:string KST.ANHD)
         (aozt:string KST.AOZT)
         (emma:string KST.EMMA)
@@ -1091,7 +1091,7 @@
 (print "--- [TX-11 [4.1.11] - Dalos INIT [11]: Wrap Stoa · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (patron:string KST.ANHD)
     )
     (ref-TS01-C2::LQD|C_WrapStoa patron patron 1.0)
@@ -1168,7 +1168,7 @@
 (print "--- [TX-11b [4.1.11b] - Dalos INIT [11b]: Wrap UrStoa (mirror WrapStoa) · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-ur-coin:module{stoa-ns.ur-stoic-fungible-v1} coin)
@@ -1228,7 +1228,7 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         ;;
         (patron:string KST.ANHD)
     )
@@ -1273,7 +1273,7 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         ;;
         (patron:string KST.ANHD)
         (atspair:string  (at 0 (ref-DPTF::UR_RewardBearingToken (ref-DALOS::UR_AurynID))))
@@ -1315,7 +1315,7 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         ;;
         (patron:string KST.ANHD)
         (atspair:string  (at 0 (ref-DPTF::UR_RewardBearingToken (ref-DALOS::UR_EliteAurynID))))
@@ -1483,7 +1483,7 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         ;;
         (patron:string KST.ANHD)
         (OuroID:string (ref-DALOS::UR_OuroborosID))
@@ -1777,7 +1777,7 @@
 
             (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-            (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+            (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
             (ref-ATS:module{AutostakeV4} ATS)
             ;;
             (patron:string KST.ANHD)

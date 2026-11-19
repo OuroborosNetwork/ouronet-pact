@@ -19,9 +19,9 @@ Below the scoring module, which reads a single aggregated value from it.
 
 | | |
 |---|---|
-| module hash | `vauj8nYOICzzo_COvv8xMb5jU4XgGKRrsLRX0s7D91E` |
+| module hash | `RSze74Maywh7YT_OwhYAzeGLMmbguhyyiacnhbcbyYs` |
 | deployed size | 129,132 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionAnchorsV3` |
+| implements | `OuronetPolicyV2`, `AcquisitionAnchorsV4` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact` |
 
 **Tables it owns** — 8

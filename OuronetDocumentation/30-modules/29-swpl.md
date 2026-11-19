@@ -19,9 +19,9 @@ A computation module below the liquidity client. It holds the mathematics; the c
 
 | | |
 |---|---|
-| module hash | `3gpA5dZkCEOvKtWIUNHaJ2vGYsirnyf-Bs9ATduVRRM` |
+| module hash | `evtkV9B9r2RriyPxFnHDDNdoe-L-CCCRbtzFQaobe3Q` |
 | deployed size | 96,884 characters |
-| implements | `OuronetPolicyV2`, `SwapperLiquidityV3` |
+| implements | `OuronetPolicyV2`, `SwapperLiquidityV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/17_SWPL.pact` |
 
 **Tables it owns** — 2

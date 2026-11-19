@@ -14,10 +14,9 @@
 ;;   1_SOVEREIGN/STAGE_02/Z_Reads/01_INFO-TWO.pact
 ;;   2_CITIZEN/4_BunniesMinter/02_KBunnies.pact
 ;;
-;; TOTAL: 5 interface(s), 8 module(s), 18 table(s)
+;; TOTAL: 4 interface(s), 8 module(s), 18 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 2_CITIZEN/7_Launchpad/1_Spark/01_Spark.pact
-;;      interface  SparksV4
 ;;      module     DEMIPAD-SPARK
 ;;      table      P|T
 ;;      table      P|MT
@@ -64,82 +63,8 @@
 
 ;; ===== 2_CITIZEN/7_Launchpad/1_Spark/01_Spark.pact =================
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface SparksV4
+;; SparksV4: already deployed and unchanged -- see LIVE_INTERFACES
 
-
-
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    ;;  [UR]
-    ;;
-    (defun UR_SparkID:string ())
-    (defun UR_IzOpenForBusiness:bool ())
-    (defun UR_FrozenSparkID:string ())
-    (defun UR_Sparks (account:string))
-    ;;
-    ;;  [URC]
-    ;;
-    (defun URC_GetMaxBuy:integer (account:string native:bool))
-    (defun URC_SparkCost:decimal ())
-    (defun URC_SparkRedemptionCost:decimal ())
-    (defun URC_AccountRedemptionAmount:decimal (account:string))
-    (defun URC_Acquire:[string] (buyer:string amount:integer iz-native:bool slippage:decimal))
-    ;;
-    ;;  [URCi] / [INFO]  (pure-citizen cost preview: Sigma of the sovereign Talos ops' IGNIS)
-    ;;
-    (defun URCi_BuySparks:decimal (buyer:string sparks-amount:integer iz-native:bool))
-    (defun INFO_BuySparks:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string sparks-amount:integer iz-native:bool))
-    (defun URCi_RedeemSparks:decimal (redemption-payer:string account-to-redeem:string redemption-quantity:decimal))
-    (defun INFO_RedeemSparks:object{OuronetInfoV4.ClientInfo} (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal))
-    ;;{5.4}  Validate [UEV/CAP]
-    (defun CAP_Acquire (buyer:string amount:integer iz-native:bool))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;  [C]
-    ;;
-    (defun C_BuySparks (patron:string buyer:string sparks-amount:integer iz-native:bool max-cost:decimal))
-    (defun C_RedemAllSparks (patron:string redemption-payer:string account-to-redeem:string))
-    (defun C_CustomRedemAllSparks (patron:string redemption-payer:string account-to-redeem:string custom-stoa-pid:decimal))
-    (defun C_RedemFewSparks (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal))
-    (defun C_CustomRedemFewSparks (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal custom-stoa-pid:decimal))
-
-)
 (module DEMIPAD-SPARK GOV
 
 
@@ -644,7 +569,7 @@
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (spark-id:string (UR_SparkID))
                 (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
                 (redemption-value:decimal (floor (* (URC_SparkRedemptionCost) redemption-quantity) 12))
@@ -722,7 +647,7 @@
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+                (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
                 (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
                 ;;
                 (spark-id:string (UR_SparkID))
@@ -759,7 +684,7 @@
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+                (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
                 (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
                 ;;
                 (spark-id:string (UR_SparkID))

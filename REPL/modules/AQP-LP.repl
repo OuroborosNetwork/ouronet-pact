@@ -336,7 +336,7 @@
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV9} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
@@ -520,7 +520,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV9} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
@@ -640,6 +640,134 @@
         )
         ""
     )
+)
+(env-sigs [])
+(print "===^^^===")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+;;================================================================================
+(begin-tx "AQPLP-G5 - a Blessed leg is ADMITTED by the class-1 stake matcher, and by the stored link")
+(print "")
+(print "=== AQPLP-G5 — the one Blessed requirement that lives in AQP, not in VST ===========")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;THE ONLY PLACE THE "ADMITTED IN ACQUISITION POOLS" REQUIREMENT CAN BE TESTED. The Blessed
+;;variant's spec has three pool clauses -- refused by SWP, refused by ATS, ADMITTED by AQP --
+;;and `modules/VST.repl` can only reach the first two: it loads Stage 01 and stops, so
+;;`AcquisitionPoolsV4` is not on its chain at all. `<<VST-B5>>`'s block title claimed the AQP
+;;half as well and asserted nothing of the sort; the title is corrected there and the claim is
+;;discharged HERE, on the only harness that carries both an AQP pool and the VST link machinery.
+;;
+;;WHY CLASS 1 AND NOT CLASS 0. `URC_StakeTrueFungibleDptfMatchesPool` ANDs `core-ok` with
+;;`URC_DptfIsLpNomenclature` when the pool class is 0, so a class-0 fixture would test the LP
+;;naming rule rather than the blessing admission. Class 1 -- a plain true-fungible acquisition
+;;pool -- is also what the variant is FOR: the owner's spec is "its only purpose is use in
+;;Vaults", and a vault stakes into a class-1 pool.
+;;
+;;AND IT RIDES ON THE SAME SHAPE OF PROOF AS AQPLP-G4 ABOVE, deliberately. The frozen defect
+;;that block closes was "the counterpart's id is not the prefix plus the native id"; the Blessed
+;;arm was written against the STORED link for exactly that reason, so the test has to show the
+;;minted id really does diverge -- otherwise a prefix-strip implementation would pass it too.
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps":
+        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+                         "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+                         "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+                         "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+                         "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000.0) ] } ])
+;;==== AQPLP-G5 · 01 · bless a DPTF, then stake-match its B| leg against a class-1 pool ====
+(print "--- [AQPLP-G5 · 01 · bless a DPTF, then stake-match its B| leg against a class-1 pool] ---")
+(let
+    (
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV9} TS02-C3)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        ;;KST.ANHD'S OWN TOKEN, not a smart-account-owned one. `VST|C>LINK` composes
+        ;;`DPTF::CAP_Owner` + `UEV_ExecutorIsKonto`, so the executor must BE the owner; BUSD is
+        ;;issued to `patron` by `[6.2+3]_DPTF-SWP_Issuance-Only.repl` TX 001, which is why this
+        ;;block needs no `env-module-admin` while AQPLP-G4 needed `SWP`'s.
+        (busd:string "BUSD-98c486052a51")
+        (unrelated:string "TUSD-98c486052a51")
+        (pool-name:string "BlessedTfProbePool")
+    )
+    (let*
+        (
+            (original-cd:object (chain-data))
+        )
+        (ref-TS02-C3::AQP-POOL|C_Issue
+            KST.ANHD (ref-AQP::URC_AqpOwnerKontoFromClassAndAsset 1 busd) pool-name busd 1)
+        ;;A DIFFERENT BLOCK, FOR THE SAME REASON AQPLP-G4 NEEDS ONE. `UDC_Makeid` derives the
+        ;;minted id's suffix from `prev-block-hash`, and this whole pipeline sets that ONCE. Mint
+        ;;the Blessed counterpart in the suite's shared block and it inherits BUSD's own suffix,
+        ;;which would make the wrong "B|" + native-id implementation accidentally correct here
+        ;;and wrong on chain -- the precise way the frozen defect escaped for months.
+        (env-chain-data
+            {"prev-block-hash": (hash "AQPLP-G5-blessed-leg-real-block"),
+             "block-time": (at "block-time" original-cd)})
+        (if (= (ref-DPTF::UR_Blessing busd) (U|CT.CT_BAR))
+            (ref-TS01-C2::VST|C_CreateBlessedLink KST.ANHD (ref-DPTF::UR_Konto busd) busd)
+            "blessed link already exists")
+        ;;RESTORED IMMEDIATELY, before anything else reads chain-data.
+        (env-chain-data
+            {"prev-block-hash": (at "prev-block-hash" original-cd),
+             "block-time": (at "block-time" original-cd)})
+        (let*
+            (
+                (pool1:string (ref-U|DALOS::UDC_Makeid pool-name))
+                (pool-lp:string (ref-U|DALOS::UDC_Makeid "FrozenLpProbePool"))
+                (blessed-id:string (ref-DPTF::UR_Blessing busd))
+                ;;THE EXACT WRONG IMPLEMENTATION, BUILT HERE SO IT CAN BE DISPROVEN.
+                (hand-built:string (+ "B|" busd))
+            )
+            (map print
+                [
+                    (expect (format "<<AQPLP-G5>> the Blessed counterpart exists and is a B| token ({})"
+                                     [blessed-id])
+                        true (and (!= blessed-id (U|CT.CT_BAR)) (= (take 2 blessed-id) "B|")))
+                    (expect "<<AQPLP-G5>> blessing across a DIFFERENT block really minted a SEPARATE id, not \"B|\" + BUSD"
+                        true (!= blessed-id hand-built))
+                    ;;THE REQUIREMENT. "we allow it implicitly in aquisition pool to be staked"
+                    ;;-- this is that sentence, as an assertion, on the one function the stake
+                    ;;custody capability consults for the leg (`AQP|XE>TRUE-FUNGIBLE-POOL-CUSTODY`
+                    ;;ANDs it in as `dptf-ok`; every other conjunct there is pool-level or
+                    ;;balance-level, so this read is the whole of the asset-level admission).
+                    (expect "<<AQPLP-G5>> THE REQUIREMENT: the class-1 stake matcher ADMITS the real Blessed leg"
+                        true (ref-AQP::URC_StakeTrueFungibleDptfMatchesPool pool1 blessed-id))
+                    (expect "<<AQPLP-G5>> the native leg still matches -- admitting Blessed did not narrow this"
+                        true (ref-AQP::URC_StakeTrueFungibleDptfMatchesPool pool1 busd))
+                    ;;...AND IT IS THE STORED LINK THAT ADMITS IT, NOT THE PREFIX. A hand-built
+                    ;;"B|" + native id is refused, which is the assertion that fails if anyone
+                    ;;ever "simplifies" the B| arm into prefix surgery.
+                    (expect "<<AQPLP-G5>> a hand-built \"B|\" + native id is REFUSED -- the match is the stored link"
+                        false (ref-AQP::URC_StakeTrueFungibleDptfMatchesPool pool1 hand-built))
+                    (expect "<<AQPLP-G5>> an UNRELATED native leg is correctly REFUSED"
+                        false (ref-AQP::URC_StakeTrueFungibleDptfMatchesPool pool1 unrelated))
+                    ;;THE BLESSED LEG OF **ANOTHER** POOL'S ASSET IS REFUSED TOO. Without this,
+                    ;;"B| is admitted" could be satisfied by a rule that admits ANY B| token into
+                    ;;ANY class-1 pool.
+                    (expect "<<AQPLP-G5>> ...and this Blessed leg is refused by AQPLP-G4's pool, which is not its parent's"
+                        false (ref-AQP::URC_StakeTrueFungibleDptfMatchesPool pool-lp blessed-id))
+                    ;;THE REVERSE LINK, read from AQP's chain rather than VST's. `modules/VST.repl`
+                    ;;pins this on a Stage-01 chain; repeating it here proves the field survives
+                    ;;the Stage-02 deploy the matcher actually runs on.
+                    (expect "<<AQPLP-G5>> the blessing link is bidirectional on this chain too"
+                        busd (ref-DPTF::UR_Blessing blessed-id))
+                ]
+            )
+        )
+    )
+    ""
 )
 (env-sigs [])
 (print "===^^^===")

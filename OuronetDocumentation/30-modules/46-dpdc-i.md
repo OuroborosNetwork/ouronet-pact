@@ -17,9 +17,9 @@ A small module above the create engine.
 
 | | |
 |---|---|
-| module hash | `zf_nHZRlPouilzVuNcqcOb9DAiCSJXOYUWTVEjMUb9o` |
+| module hash | `VberhMFvE_q8DNBtCHn20BqUEL6O53gYelbHuQvDaVw` |
 | deployed size | 23,598 characters |
-| implements | `OuronetPolicyV2`, `DpdcIssueV3` |
+| implements | `OuronetPolicyV2`, `DpdcIssueV4` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/04_DPDC-I.pact` |
 
 **Tables it owns** — 2

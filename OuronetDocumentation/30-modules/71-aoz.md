@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `Vv8hBl9V817gcqYo6dH7wUSNpXjIpFCjHN3r66Pu_3g` |
+| module hash | `Du-SIH7hR_4eWPiMztRkEp68rm95XNyiySnF9QBdaAM` |
 | deployed size | 14,340 characters |
 | implements | `AgeOfZalmoxis` |
 | repository source | `2_CITIZEN/1_AOZ/01_AOZ+.pact` |

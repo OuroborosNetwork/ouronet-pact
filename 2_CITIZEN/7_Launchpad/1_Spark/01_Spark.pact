@@ -579,7 +579,7 @@
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (spark-id:string (UR_SparkID))
                 (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
                 (redemption-value:decimal (floor (* (URC_SparkRedemptionCost) redemption-quantity) 12))
@@ -657,7 +657,7 @@
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+                (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
                 (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
                 ;;
                 (spark-id:string (UR_SparkID))
@@ -694,7 +694,7 @@
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+                (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
                 (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
                 ;;
                 (spark-id:string (UR_SparkID))

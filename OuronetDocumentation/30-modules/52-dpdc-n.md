@@ -17,7 +17,7 @@ Above the state core.
 
 | | |
 |---|---|
-| module hash | `slP2OqVGNvgNmDFkR8HbK0aJqaxsYGU85zxW0AFZ-48` |
+| module hash | `jrutqlghY3PtuH8CqvCFxjaovEd6-kPHycq3DKsmfxo` |
 | deployed size | 39,058 characters |
 | implements | `OuronetPolicyV2`, `DpdcNonceV3` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/10_DPDC-N.pact` |

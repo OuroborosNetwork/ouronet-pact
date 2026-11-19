@@ -23,9 +23,9 @@ A Stage-1 core above the token modules. Four live pools chain into a ladder, eac
 
 | | |
 |---|---|
-| module hash | `RWIsI5wm5eS1F4WJ723hvBNBi6sjjh1CWhilUIeQ2JA` |
-| deployed size | 130,920 characters |
-| implements | `OuronetPolicyV2`, `BrandingUsagePrimaryV3`, `AutostakeV4`, `AutostakeComputerV3` |
+| module hash | `17bsfRYpJHbA8r17xbH4m00VKqGA_BqItRVg0vnjEpY` |
+| deployed size | 131,117 characters |
+| implements | `OuronetPolicyV2`, `BrandingUsagePrimaryV4`, `AutostakeV4`, `AutostakeComputerV3` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/08_ATS.pact` |
 
 **Tables it owns** — 4

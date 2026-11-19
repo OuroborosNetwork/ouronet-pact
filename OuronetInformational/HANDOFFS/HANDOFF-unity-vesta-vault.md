@@ -1,7 +1,17 @@
-# Unity emission + the Vesta staking vault — agreed design, not yet built
+# Unity emission + the Vesta staking vault — agreed design; PHASE 0 IS NOW LIVE
 
 2026-11-18. Agreed over a multi-round analysis + design conversation (session dated 2026-11-17/18).
-Nothing below is deployed. This supersedes the open question in
+
+> **STATUS, 2026-11-19. Phase 0 (§5 items 1–4, the Blessed-creation chain) is BUILT, TESTED AND ON
+> MAINNET** — `Deploy/PureV28` (the variant, its cascade of 39 interfaces, and the `blessing-link`
+> backfill) and `Deploy/PureV29` (`C_RepurposeBlessed` + the canon reordering), both sealed against
+> the chain. V28 shipped more than §5 asked for: the innate unchangeable 25% fee, permanent free
+> transferability, and the vault-leg fee exemption. V29 added the account-recovery path §5 did not
+> list at all.
+>
+> **Everything from §5 item 5 onward — Phase 1, `UVV` and the Unity coin module — remains
+> unbuilt.** Phase 1 is independent of Phase 0 and of AQP generally (§5), so it was always going to
+> be the next thing; it is now the next thing with nothing in front of it. This supersedes the open question in
 `Z:\AncientClients\StoicEngine\UNITY-VAULT-HANDOFF.md` §4 ("token, or score?") with an answer and a
 concrete architecture; everything else in that document (the emission curve, the camel closed form,
 the 10/90 split, the account/payment-key facts) stands and is not repeated here except where this
@@ -269,6 +279,141 @@ forward into AQP. Data flows exactly one direction: AQP (deployed later) calls *
 an IMC-gated inbound push. The chain-0 coinbase mint/split must live inside `UVV` itself, computed
 from a locally-maintained total weight — never fetched from Stage 2.
 
+### 4.1a SETTLED 2026-11-19 — UNITY is its own module, in `stoa-ns`, and here is how it ships
+
+#### The namespace question, answered by the chain and not by reasoning
+
+```
+(module zz-probe GOV …)                  -> "Namespace installation failed.
+                                             Cannot install modules in the root namespace."
+(namespace "stoa-ns") (module zz-probe …) -> "Keyset failure ( keys-any ): …"
+```
+
+**Root is flatly refused** — by the chain, not by a keyset. `coin`, `ns` and `util` are genesis
+modules that predate the rule and nothing new can join them. `stoa-ns` gets PAST the namespace
+check and stops at authorisation, so it is deployable with the right keyset. A root module may
+reference a namespaced one freely; a namespace is naming, not a trust boundary.
+
+So the choice was only ever: **Unity inside `coin` (root, by inheritance)** or **Unity in
+`stoa-ns` (separate)**. Decided: **separate, module name `UNITY`.**
+
+#### Why separate, when in-module looks safer
+
+The worry was real — a separate module puts an IMC link on the coinbase path, and if that link
+breaks, block production stops. The answer is that **in-module does not remove that risk, it just
+hides it**: the V26 incident WAS in-module vault coupling, and a broken `coin` deploy halted every
+chain for sixteen hours. Both variants are equally exposed to "someone changes `coin` and breaks
+the coinbase path".
+
+What separation changes is how often you must touch `coin` at all:
+
+| | inside `coin` | `stoa-ns.UNITY` |
+|---|---|---|
+| "someone breaks coin's coinbase path" | same risk | same risk |
+| fixing a Unity bug | **coin redeploy x 10 chains** | unity upgrade, atomic, no block missed |
+| times `coin` must be touched, ever | once per Unity change, forever | **exactly once** |
+| surface that must never be tinkered with | the whole Unity + UVV implementation | **two definitions** in `coin` |
+| Unity testable standalone before coinbase calls it | no | yes |
+| `coin` size | 2,182 -> ~3,700 lines of genesis infra | unchanged |
+
+**And the advantage that decides it for the long term (owner, 2026-11-19): a separate module can
+IMPLEMENT INTERFACES.** `UNITY` ships `UnityV1` (plus `stoa-ns.fungible-v1`,
+`fungible-xchain-v1`, `stoic-fungible-v1`, `stoic-bulk-fungible-v2`), so every consumer binds
+`module{UnityV1}` and reaches it by `::`. That buys the whole Ouronet interface discipline —
+version cascade, `_liveinterfaces`, `_ifacebump`, `_ifacecascade` — for free. Inside `coin` none
+of it is available: `coin` is an unversioned root module nobody can bump, and every consumer
+would hardcode `coin.<fn>` forever.
+
+Separation concentrates the fragility into two definitions a CHECKER can hold; in-module spreads
+it across code you are obliged to keep editing.
+
+#### The deploy sequence — four transactions, and only the last one can halt a chain
+
+| # | what | can it halt the chain? |
+|---|---|---|
+| 1 | deploy `UNITY` + its interfaces to all ten chains, verify | no — nothing calls it |
+| 2 | upgrade `coin`: add `UNITY\|MINT` + `GOV\|UNITY\|GUARD`. **No coinbase change.** | no — dead code |
+| 3 | register `coin`'s guard in `UNITY`'s IMP table | no — not on a live path |
+| 4 | upgrade `coin`: `coinbase` calls `UNITY::credit` | **yes. The only irreversible act.** |
+
+Step 2 is not new ground: `coin` already carries exactly this shape at line 1533 —
+`(defun GOV|URV|GUARD () (create-capability-guard (URV|NATIVE-AUTOMATIC)))`.
+
+Splitting the coin upgrade in two is what removes the fatal window. Do it in one and step 2 ships
+a coinbase that calls an IMP table with no entry in it: `P|UEV_IMC` refuses, `coinbase` aborts,
+the chain stops.
+
+#### Reverse IMC works, and is signature-free — which is what `coinbase` needs
+
+The mechanism, as `TS01-C4` already does it:
+
+```pact
+(mg:guard (create-capability-guard (P|TALOS-SUMMONER)))   ;; the CALLER builds a capability guard
+(ref-P|IGNIS::P|A_AddIMP mg)                              ;; registered in the CALLEE's IMP table
+```
+
+and the callee gates on `P|UEV_IMC` -> `UEV_Any (P|UR_IMP)`. A capability guard is satisfied when
+that capability is **in scope on the call stack**, not by a transaction signature. So
+`(with-capability (UNITY|MINT) (UNITY::credit …))` inside `coinbase` satisfies it with no signer
+— and `coinbase` has no signer. IMC is direction-agnostic; nothing in it cares which module is
+"forward".
+
+#### The height gate goes in UNITY, not in `coin`
+
+Emission starts at StoaChain block **1,000,000**, so that `unity_height = stoa_height - 1,000,000`
+holds forever and a Unity-mode explorer can derive it rather than record it.
+
+Put the gate in `coin` and the cross-module path is NEVER EXERCISED until the gate opens — if
+anything is wrong you discover it at block 1,000,000, unattended, and `coinbase` aborts. Put it in
+`UNITY` and `coin` calls through on every block from step 4 onward: the risky path goes live
+immediately, under observation, at a moment you chose, and has run a quarter of a million times
+before a single Unity is minted.
+
+**The pre-1,000,000 branch must RETURN, never `enforce`.** A no-op that aborts is not a no-op.
+
+#### NO KILL SWITCH (owner, 2026-11-19)
+
+*"Once it's on, it's on, same as stoa. There's no kill switch on stoa, there shouldn't be any on
+unity."* A single paused block would break the derived-height identity permanently and nothing
+could repair it.
+
+**This does not mean no remedy.** If the emission arithmetic is wrong you upgrade `UNITY` — one
+module, one namespace, atomic, not a block missed, `coin` untouched. You give up the ability to
+PAUSE, not the ability to FIX. That is precisely the payoff of separation and it survives this
+decision intact.
+
+#### What must therefore be unbreakable, and how
+
+1. **`UNITY`'s `P|A_RemoveIMP` is a NO-OP** — not removed. `OuronetPolicyV2` declares it, so
+   stripping it would break `implements`; a no-op keeps conformance while making the "halt the
+   chain" button inert. (An earlier draft of this section said *strip it*. That was wrong.)
+2. **`coin.UNITY|MINT` and `coin.GOV|UNITY|GUARD` must never be removed or renamed.** Guard this
+   with a repo check that fails the gate if either disappears — twenty lines, the same shape as
+   `_conformance.py`'s `evented-x-band`. "Never tinker with it" must be mechanical, not
+   remembered; the event ruling proves what happens to a hand-kept invariant over six weeks.
+3. **Totality on the coinbase path, as a TESTED property** — with no kill switch this is the only
+   protection left. No reachable `enforce`; `with-default-read` throughout; the §4.2 zombie-escrow
+   branch for a zero denominator; no division by zero; no decimal overflow in the emission
+   arithmetic.
+4. **Give `UNITY` the same governance keyset as `coin`** — two modules, one key. That removes the
+   only real advantage in-module had, a single governance surface on the coinbase path.
+
+#### The Ouronet side is already wired and waiting
+
+This was anticipated in the existing code, and the slots are live but empty:
+
+| what exists | where | state |
+|---|---|---|
+| `unity-id` field + `UR_UnityID` reader | `01_DALOS.pact:781,1100` | **`"\|"` (BAR) on mainnet — unset** |
+| `URC_IzTrueFungibleUnity` | `09_TFT.pact:74` | reads `UR_UnityID` |
+| `URC_UnityTransferIgnisPrice`, `URCi_UnityTransferCumulator`, `URCi_UnityBulkTransferCumulator` | `09_TFT.pact` | the volumetric transfer tax |
+| `DPTF\|C>CLASS-1-TRANSFER-UNITY`, `CLASS-2-TRANSFER-UNITY`, `CLASS-0-BULK-UNITY` | `09_TFT.pact:446,457,571` | the three VTT classes |
+| `CX_Class1TransferUnity`, `CX_Class2TransferUnity`, `CX_Class0BulkTransferUnity` | `02_TS01-C1.pact` | Talos wrappers |
+
+So the **wrapped-Unity DPTF** path on the Ouronet side needs no new design — only an id written
+into `unity-id` once the DPTF exists. Note this is the WRAPPED form; native Unity lives in
+`stoa-ns.UNITY` and the two are bridged by LQD `C_WrapUnity`/`C_UnwrapUnity` (§5 item 10).
+
 ### 4.2 Cold start — zombie-rewards escrow, not a genesis-seed account
 
 **Decided: do not copy `UrStoaVault`'s genesis-seed pattern** (a permanent 1.0-weight foundation row
@@ -461,8 +606,15 @@ Unity owns outright.
 
 - Where the gitbook's remaining 30% ("vaults") lane goes (§2.1).
 - The Dominance Point formula itself — not yet transcribed from the gitbook into a `UC_` function.
-- Whether DPTF's fee **percentage** (not just target/destination) is configurable per-asset —
-  needed to confirm Blessed's 25% needs no new mechanism, only a setting (§2.4).
+- ~~Whether DPTF's fee **percentage** (not just target/destination) is configurable per-asset —
+  needed to confirm Blessed's 25% needs no new mechanism, only a setting (§2.4).~~
+  **ANSWERED by V28.** `fee-promile` IS a per-asset field, settable 0–1000 under `CAP_Owner` via
+  `DPTF|S>SET_FEE`, and `fee-target` is per-asset too. So no new mechanism was needed — but the
+  round did NOT merely use the setting. `fee-lock` alone is a PRICE, not a guarantee
+  (`C_ToggleFeeLock false` reopens it for `UC_FeeUnlockPrice`), so Blessed's 25% is written into
+  the row at issuance by `XB_IssueFree` branching on the `B|` prefix, and `UEV_FeeIsMutable` is
+  composed into all FOUR fee-mutating capabilities. The fee is a property of the type, not a
+  setting on an instance.
 - Staleness-sweep cadence/incentive policy for unity-linked scores specifically (§3.3).
 - The retirement/migration campaign's exact design (§3.4, §5 item 17).
 - The force-repair entrypoint's exact shape and who may invoke it (§4.5).

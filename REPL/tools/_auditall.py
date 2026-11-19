@@ -19,6 +19,18 @@ THE ORDER IS LOAD-BEARING:
   2. _chapterfigures.py   the Integration chapter's 15 registry-derived figures
   3. _auditbook.py        assembles the 28 chapters into the versioned .md (and .docx)
   4. _auditdelta.py       the signature delta a re-audit must re-verify
+  5. _figuresync.py       the narrative documents quote the GENERATED suite figures
+
+5 IS ORDER-INDEPENDENT, and this line exists because the first draft of it claimed otherwise.
+It read "5 must follow 3, for the same reason 3 follows 1 and 2: it rewrites figure rows in the
+documents the book is assembled FROM" -- which sounds right and is false. MEASURED: `_auditbook`
+assembles from `Audit/src/` and `Audit/PART-*/`; `_figuresync` writes `Audit/records/` and
+`OuronetInformational/ARCHITECTURE/`. The two sets do not intersect at all. It is placed last
+because it is the newest step, not because anything depends on it.
+
+In a header titled THE ORDER IS LOAD-BEARING, an invented dependency is worse than none: the real
+constraints below are checkable and this one would have taught a reader that the section is
+decorative.
 
 3 must follow 1 and 2: it assembles the chapters those two have just corrected, so running it
 first publishes the previous state and then reports clean about work that has not happened.
@@ -68,6 +80,26 @@ STEPS = [
     # ─────────────────────────────────────────────────────────────────────────────────────
     ("_auditdelta.py",     [["--check"]], [["--write"], ["--check"]],
      "the signature delta a re-audit must re-verify"),
+    # ─────────────────────────────────────────────────────────────────────────────────────
+    # STEP 5, ADDED 2026-11-18, AND IT HAD BEEN MISSING SINCE THIS FILE EXISTED.
+    #
+    # `_figuresync.py` is FATAL in `_gate.py` and has a `--write` that fixes the drift
+    # mechanically -- and it was in neither this chain nor `_docsall.py`. So the exact
+    # failure `_publishprep.py` was built to prevent happened anyway, measured on the V29
+    # round: add two assertions, `REPL_SUITE_STATS.md` moves 6,883 -> 6,891,
+    # `_publishprep.py --write` prints "PUBLISH PREP COMPLETE -- audit and documentation
+    # both rebuilt from the tree", and the next gate run is RED on
+    # `REPL-ROUND-REPORT.md` still saying 6,883. Two full gate runs were spent on it.
+    #
+    # `_publishprep.py`'s own premise is that a remembered sequence is got wrong exactly
+    # when you most want it right. A tenth script outside the nine is that premise failing
+    # on itself.
+    #
+    # WRITE THEN CHECK, for the `_auditdelta` reason above: `--write` reports what it
+    # rewrote and exits 0 regardless, so only the second run is the guard.
+    # ─────────────────────────────────────────────────────────────────────────────────────
+    ("_figuresync.py",     [["--check"]], [["--write"], ["--check"]],
+     "narrative audit documents quote the GENERATED suite figures"),
 ]
 
 

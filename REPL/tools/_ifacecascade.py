@@ -40,21 +40,25 @@ _spec = importlib.util.spec_from_file_location("ib", os.path.join(HERE, "_ifaceb
 ib = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(ib)
 
-# The 38 originally-bumped names -- the seed wave. Any OTHER interface whose own body names one
-# of these (or a later wave) via `object{}`/`module{}` has drifted and needs its own bump.
+# THE SEED IS NOW DERIVED. `SEED_38` below is the 2026-10-12 sweep's wave, KEPT AS HISTORY AND
+# NO LONGER USED AS THE SEED -- see `derived_seed()`.
 #
-# THIS SEED IS THE 2026-10-12 SWEEP'S, HARDCODED, AND IT DOES NOT TRANSFER TO A LATER CASCADE.
-# A name in here is treated as ALREADY HANDLED -- never a candidate -- which is right for the
-# sweep that produced it and wrong afterwards. The Blessed <B|> cascade (2026-11-18) hit this:
-# `InfoOneV3` is a member, its body was rewritten to name DemiourgosPactTrueFungibleV4, and this
-# tool could not propose it because membership excludes it. It shipped as a changed-but-pinned
-# interface and was caught only by `_deploybundle.py`'s md5 comparison against LIVE_INTERFACES.
+# WHY IT HAD TO GO, measured twice in one session. A name in the seed is treated as ALREADY
+# HANDLED and is never a candidate. That is right for the sweep that produced the list and wrong
+# for every cascade afterwards, and the Blessed <B|> cascade (2026-11-18) hit it TWICE:
 #
-# The durable fix is to DERIVE the seed from the bump actually being performed rather than carry
-# one sweep's list forever. Not done here, because changing the seed mid-cascade would re-walk a
-# tree already half-rewritten; recorded so the next cascade does not rediscover it the same way.
-# Until then: after running this tool, ALWAYS run `_deploybundle.py --check` and treat any
-# "interface X has CHANGED" as a target this tool was structurally unable to see.
+#   InfoOneV3     -- a member. Its body was rewritten to name DemiourgosPactTrueFungibleV4, so it
+#                    genuinely drifted, and this tool could not propose it. Caught only by
+#                    `_deploybundle.py`'s md5 comparison against the LIVE_INTERFACES pin.
+#   SwapperMtxV5  -- also a member, same shape: its own `UR_PoolState` declares
+#                    `object{SwapperLiquidityV3.PoolState}`, rewritten to V4. Caught only by
+#                    `_liveinterfaces.py --check` against the assembled PureV28 round, which
+#                    reported "SIGNATURES DIFFER ... needs a VERSION BUMP".
+#
+# Two different tools caught the two instances, and NEITHER was this one -- which is the argument
+# for the fix rather than for another warning paragraph. The second find is what made it worth
+# doing: a hardcoded exclusion list does not fail once, it fails every time something in it
+# moves, and it fails silently.
 SEED_38 = {
     "UtilitySwpV3", "OuronetDalosV3", "IgnisCollectorV4", "BrandingV3",
     "DemiourgosPactOrtoFungibleV3", "AutostakeComputerV3", "AutostakeV4",
@@ -135,8 +139,34 @@ def live_interface_names():
     return set(ifs)
 
 
+def derived_seed():
+    """The bump ACTUALLY BEING PERFORMED, derived -- every interface declared in the tree that is
+    not yet on chain.
+
+    THIS IS THE DURABLE REPLACEMENT FOR `SEED_38`. An interface the tree declares and the chain
+    does not have is, by definition, one this session has just bumped (or created). Those are
+    exactly the names whose rename propagated into other interfaces' bodies, so they are exactly
+    the right wave to walk from -- and the list cannot rot, because it is re-derived from
+    `Deploy/LIVE-INTERFACES.json` every run and empties itself the moment a round ships.
+
+    FALLS BACK TO `SEED_38` when the live artefact is absent, which is the only situation in
+    which the old behaviour is still the best available. The fallback is loud: `--list` prints
+    which seed it used, because a cascade walked from the wrong wave looks exactly like a
+    cascade with nothing to do.
+    """
+    live = live_interface_names()
+    if live is None:
+        return SEED_38, "SEED_38 (no Deploy/LIVE-INTERFACES.json -- run _liveinterfaces.py --probe)"
+    names = set()
+    for f in source_files():
+        for m in re.finditer(r'^\(interface\s+([A-Za-z0-9_]+)', ib.read(f), re.M):
+            names.add(m.group(1))
+    return names - live, "derived (tree interfaces not yet on chain)"
+
+
 def plan():
-    drifted = find_drifted(SEED_38)
+    seed, _how = derived_seed()
+    drifted = find_drifted(seed)
     # EquityV3 is seeded (no rename needed) -- never appears in `drifted` since it's excluded
     # from the walk target set by construction (`name in known` check above).
     #
@@ -207,9 +237,120 @@ def apply(drifted, renames):
     return touched
 
 
+# ---------------------------------------------------------------------------
+# GENERATORS THAT EMIT A MODREF -- the blind spot the sweep cannot see.
+#
+# `apply()` above rewrites `.pact` and `.repl` CONSUMERS. It does not touch `REPL/tools/*.py`,
+# and it must not: those files are full of HISTORICAL EXAMPLES in docstrings
+# (`_xprotect.py` carries one about `AcquisitionAnchors` V2 making the point that the ref
+# VARIABLE is not the module name), and a blanket rewrite would silently rot every one of them --
+# the exact damage `03-the-module-map.md` records from a blanket figure replace.
+#
+# NOTE THE SPELLING IN THIS VERY COMMENT. The examples below are written WITHOUT the literal
+# `module{Name}` token, because this check cannot tell prose from an emit and would otherwise
+# flag its own docstring -- which it did, on the first run. Registering them would have worked
+# and would have been worse: a registry entry for a comment is a precedent for registering the
+# next one, and the registry is supposed to be short enough to read.
+#
+# BUT A GENERATOR THAT **EMITS** A MODREF IS A CONSUMER WITH EXTRA STEPS. 2026-11-18:
+# `_arweave.py` writes `REPL/Stage_02/[6.1.10]_ARWEAVE-SHAPE.repl` and emitted a modref naming
+# `TalosStageTwo_ClientOne` **V5**. The Blessed cascade bumped that interface to V6 and
+# rewrote the ARTEFACT; the generator kept saying V5. `_gate.py` runs `--selftest` on every tool
+# that has one, so the next gate run REGENERATED the file back to V5 and took NINE entrypoints
+# down -- every one reporting `BROKEN` with a failure count of ZERO, because a load-time abort is
+# not an assertion failure and the per-suite detail section was empty for all nine.
+#
+# SO THIS IS A CHECK, NOT A REWRITE, and it carries a registry for the same reason
+# `_patronslots.py` does: most occurrences are legitimate prose and the few that are not must be
+# impossible to add silently. An entry whose occurrence has disappeared is reported as an ORPHAN
+# -- `_patronslots.py` carried five entries that had outlived their sites, and a written excuse
+# bound to a (file, line-ish) pair is inherited by whatever reuses it.
+ACCEPTED_STALE_MODREFS = {
+    # file -> {stale name: why it is NOT an emit}
+    "REPL/tools/_callarity.py":        {"AcquisitionScoresV2": "docstring: 'the alias is not the module name'"},
+    "REPL/tools/_chaintxsim.py":       {"OuronetDalosV2": "docstring: names what was LIVE at the time, deliberately"},
+    "REPL/tools/_deploybundle.py":     {"OuronetDalosV2": "round `why` prose, recording a past sweep",
+                                        "VestingV3": "round `why` prose, a worked example of a load failure"},
+    "REPL/tools/_hardcodedids.py":     {"OuronetDalosV1": "docstring: describes the PRE-sweep live module"},
+    "REPL/tools/_ignis_price_sheet.py":{"BrandingUsagePrimaryV2": "comment: 'an alias is NOT the module name'",
+                                        "AcquisitionPoolsV2": "comment: alias-resolution example"},
+    "REPL/tools/_purev2.py":           {"AcquisitionScoresV1": "docstring: why a stale modref stops resolving"},
+    "REPL/tools/_purev3.py":           {"AcquisitionScoresV1": "docstring: same example, that round's account"},
+    "REPL/tools/_xprotect.py":         {"AcquisitionAnchorsV2": "comment: 'the ref VARIABLE is not the module name'"},
+    # THE ONE REAL EMIT STILL IN THE TREE, and it is accepted rather than fixed ON PURPOSE.
+    # `_fvt*` tools rewrite `.pact` sources at module level and are quarantined behind `--apply`
+    # (CLAUDE.md: "Never run a tool to find out what it does"). This template has been stale
+    # across many rounds -- V1 against a live V9 -- so it is demonstrably not on any path the
+    # gate exercises, and editing an emit template in a quarantined rewriter to fix a drift
+    # nothing is consuming is the larger risk. Registered so it is a decision, not an oversight.
+    "REPL/tools/_fvtflip.py":          {"AcquisitionRewardPerShareV1": "EMIT template in a quarantined `_fvt*` rewriter -- stale for many rounds, on no exercised path"},
+}
+
+TOOL_DIRS = ("REPL/tools", "tools", "OuronetInformational/tools", "scripts")
+
+
+def stale_modrefs():
+    """-> ([(rel, line, name, want)], [(rel, name, why)]) -- findings, then orphan registry rows."""
+    import glob as _g
+    latest = {}
+    for f in source_files():
+        for m in re.finditer(r'^\(interface\s+([A-Za-z0-9_]+)', ib.read(f), re.M):
+            v = re.match(r'^(.*?)V(\d+)$', m.group(1))
+            if v:
+                latest[v.group(1)] = max(latest.get(v.group(1), 0), int(v.group(2)))
+    found, seen = [], {}
+    for d in TOOL_DIRS:
+        for f in sorted(_g.glob(os.path.join(ROOT, d, "*.py"))):
+            rel = os.path.relpath(f, ROOT)
+            text = ib.read(f)
+            for m in re.finditer(r'\bmodule\{([A-Za-z0-9_]+)\}', text):
+                name = m.group(1)
+                v = re.match(r'^(.*?)V(\d+)$', name)
+                if not v or v.group(1) not in latest:
+                    continue
+                want = f"{v.group(1)}V{latest[v.group(1)]}"
+                if want == name:
+                    continue
+                seen.setdefault(rel, set()).add(name)
+                if name in ACCEPTED_STALE_MODREFS.get(rel, {}):
+                    continue
+                found.append((rel, text[:m.start()].count("\n") + 1, name, want))
+    orphans = [(rel, n, why) for rel, d in ACCEPTED_STALE_MODREFS.items()
+               for n, why in d.items() if n not in seen.get(rel, set())]
+    return found, orphans
+
+
+def check_generators():
+    found, orphans = stale_modrefs()
+    for rel, line, name, want in found:
+        print(f"  STALE EMIT   {rel}:{line}  module{{{name}}} -- the tree is at {want}")
+        print(f"      A generator naming a superseded interface regenerates its artefact back to "
+              f"the\n      old name. `_gate.py` runs `--selftest` on every tool that has one, so "
+              f"this lands\n      on the next gate run as BROKEN suites with a failure count of "
+              f"ZERO.")
+    for rel, name, why in orphans:
+        print(f"  ORPHAN PIN   {rel}: {name} is registered but no longer appears ({why})")
+        print(f"      Remove the entry. A written excuse bound to a file/name pair is inherited "
+              f"by\n      whatever reuses that pair -- the `_patronslots.py` lesson.")
+    if found or orphans:
+        print(f"generator modrefs: {len(found)} stale emit(s), {len(orphans)} orphan pin(s)")
+        return 1
+    n = sum(len(v) for v in ACCEPTED_STALE_MODREFS.values())
+    print(f"generator modrefs: clean -- every `module{{...}}` in a generator is either current "
+          f"or one of {n} registered prose example(s)")
+    return 0
+
+
 def main():
+    if "--check" in sys.argv:
+        return check_generators()
+    _seed, how = derived_seed()
     drifted, renames = plan()
-    print(f"{len(renames)} interface(s) drifted by the original sweep's consumer rewrite, "
+    # THE SEED IS PRINTED, ALWAYS. A cascade walked from the wrong wave reports "0 interface(s)
+    # drifted" -- indistinguishable from a cascade with nothing left to do, which is how
+    # `InfoOneV3` and `SwapperMtxV5` both got past this tool.
+    print(f"seed: {len(_seed)} interface(s), {how}\n")
+    print(f"{len(renames)} LIVE interface(s) drifted by the cascade's consumer rewrite, "
           f"need their own bump:\n")
     for old, new in sorted(renames.items()):
         f = drifted[old][0]

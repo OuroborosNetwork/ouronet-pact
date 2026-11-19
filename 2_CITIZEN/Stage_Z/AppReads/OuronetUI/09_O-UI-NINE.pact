@@ -305,7 +305,7 @@
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 ;;
                 (iz-smart:bool (ref-DALOS::UR_AccountType account))
                 (iz-owner-ats:bool (= (ref-DPOF::UR_Konto dpof) (ref-DALOS::GOV|ATS|SC_NAME)))

@@ -15,7 +15,7 @@ A Stage-1 core near the top of the stack. It is one of the four recipients of pr
 
 | | |
 |---|---|
-| module hash | `VNpKH1GsuaAbFqbMvFERu4quJY5rEOyo7NO5DI7PG7I` |
+| module hash | `QspTezzJpibcbY2aR2OHb76ZMD2MvyMtunMLew_4N-o` |
 | deployed size | 27,614 characters |
 | implements | `OuronetPolicyV2`, `StoaLiquidStakingV3` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/12_LIQUID.pact` |

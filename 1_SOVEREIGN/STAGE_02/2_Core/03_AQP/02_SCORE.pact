@@ -849,7 +849,12 @@
             \ NO DELTA ARGUMENT, DELIBERATELY: the target is 0.0 by definition, so the caller has \
             \ nothing to get wrong and nothing to lie about. Compare the re-rate entrypoint, where \
             \ the figure has to be supplied and therefore has to be floor-checked."
-        @event
+        ;;NOT @event (owner ruling, 2026-10-06, StoicSyntax-Prefixes.md Sec2): only the MAIN
+        ;;capability of a C_/A_ entrypoint is evented. This carried one until 2026-11-18,
+        ;;when a sweep found FIVE X-band capabilities still evented -- none of them among
+        ;;the eight the ruling's own sweep fixed, because that sweep was done by hand and
+        ;;never mechanised. `_conformance.py` now carries `evented-x-band` so the next one
+        ;;cannot accumulate silently.
         (enforce
             (= (UR_SCR|ScoreAqpoolLink score-id) pool-id)
             "Score is not linked to that pool"
@@ -874,7 +879,12 @@
             \ \
             \ The score must be EMPLOYED BY THE POOL it is being written against — a delta applied \
             \ to a (pool, score) pair the chain does not relate is a row nothing will ever reverse."
-        @event
+        ;;NOT @event (owner ruling, 2026-10-06, StoicSyntax-Prefixes.md Sec2): only the MAIN
+        ;;capability of a C_/A_ entrypoint is evented. This carried one until 2026-11-18,
+        ;;when a sweep found FIVE X-band capabilities still evented -- none of them among
+        ;;the eight the ruling's own sweep fixed, because that sweep was done by hand and
+        ;;never mechanised. `_conformance.py` now carries `evented-x-band` so the next one
+        ;;cannot accumulate silently.
         (let
             (
                 (current:decimal (UR_U-SCR|UserScoreBaseScore ouronet-account pool-id score-id))

@@ -209,7 +209,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-TFT:module{TrueFungibleTransferV4} TFT)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
 
         (patron:string KST.ANHD)
         (receiver:string KST.EMMA)
@@ -1396,7 +1396,7 @@
     (format "STOA Split is {}" [split-stoa])
     (let
         (
-            (ref-TS01-C2:module{TalosStageOne_ClientTwoV4} TS01-C2)
+            (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
             (ats-ids:[string]
                 (ref-TS01-C2::ATS|C_Issue
                     patron

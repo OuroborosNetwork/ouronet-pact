@@ -17,9 +17,9 @@ Deployed immediately after DALOS, and before everything that charges. It carries
 
 | | |
 |---|---|
-| module hash | `_Q8l66wMmWI-IPRDGXSX8tUyHulvOCQzhuTMfrwokIM` |
+| module hash | `CnkU7GoM2Lp6xFIUeFi6OVjRkzWgHT7BeeoKyL6mr6g` |
 | deployed size | 96,704 characters |
-| implements | `OuronetPolicyV2`, `IgnisCollectorV4`, `OuronetInfoV3` |
+| implements | `OuronetPolicyV2`, `IgnisCollectorV4`, `OuronetInfoV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact` |
 
 **Tables it owns** — 2

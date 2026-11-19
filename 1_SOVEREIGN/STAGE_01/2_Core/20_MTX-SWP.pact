@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v3   ·   dev: v4   ;; bumped by the StoicSyntax refactor — deploy v4 then set net: v4
-(interface SwapperMtxV5
+(interface SwapperMtxV6
     @doc "Exposes SWP MultiStep (via defpact) Functions. \
         \ V3: issue pool caps use SwapperV4.PoolTokens (bumped with SwapperV4 row types)."
 
@@ -95,7 +95,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements SwapperMtxV5)
+    (implements SwapperMtxV6)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -792,7 +792,7 @@
                         (
                             (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                             (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                            (ref-VST:module{VestingV4} VST)
+                            (ref-VST:module{VestingV5} VST)
                             (ref-SWP:module{SwapperV5} SWP)
                             (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                             ;;
@@ -953,7 +953,7 @@
                     (let
                         (
                             (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                            (ref-VST:module{VestingV4} VST)
+                            (ref-VST:module{VestingV5} VST)
                             (ref-SWP:module{SwapperV5} SWP)
                             (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                             ;;
@@ -1114,7 +1114,7 @@
                     (let
                         (
                             (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                            (ref-VST:module{VestingV4} VST)
+                            (ref-VST:module{VestingV5} VST)
                             (ref-SWP:module{SwapperV5} SWP)
                             (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                             ;;

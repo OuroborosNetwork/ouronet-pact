@@ -365,11 +365,40 @@ published and the dep raised.
 ```bash
 python3 REPL/tools/_registry.py --probe          # 1. re-read the chain (the regeneration)
 python3 REPL/tools/_registrylive.py --record     # 2. re-confirm it (the date the gate prints)
+python3 REPL/tools/_liveinterfaces.py --probe    # 3. the round's interfaces are now LIVE
+python3 REPL/tools/_livemodules.py --probe       # 4. refresh the deployed-source cache
+python3 REPL/tools/_liveinterfaces.py --seal     # 5. record that the round SHIPPED
 cd ../../_libs/ouronet-libs/packages/talos-registry
-npm run build && npm test                        # 3. sync + tsc, then the builder-arity tests
+npm run build && npm test                        # 6. sync + tsc, then the builder-arity tests
 #    -> bump version, publish, raise the dep in the consumer
-python3 REPL/tools/_gate.py                      # 4. confirm
+python3 REPL/tools/_gate.py                      # 7. confirm
 ```
+
+### Step 5 is not bookkeeping — it is what stops the gate lying in BOTH directions
+
+**Added 2026-11-18, after V28, and the same state had already misled a session once.** When a
+round ships, every interface it emitted is on chain. `_liveinterfaces.py --check` takes the
+HIGHEST-numbered `Deploy/PureV*/` as the round about to reach mainnet, so from the moment the
+deploy lands it reports every one of them as `EMITTED BUT LIVE` and the gate is **red until the
+next round is cut**. V27 was sitting in exactly that state at the start of the V28 session, and
+it was read as a blocker on work that was in fact already live.
+
+The obvious repair — treat "every emitted interface is live" as "shipped" — is the one that must
+not be made. That state is **indistinguishable from the defect the tool exists to catch**: a
+freshly cut round in which the version bumps were forgotten also has every emitted interface
+already live, and also aborts at transaction 01. Inferring "shipped" would hide the V26 outage
+inside the fix for its own after-image.
+
+So the tool refuses to guess. It stays red, prints both readings, and prints the evidence that
+separates them — whether the round's own **module bodies** are on chain, per module, read from
+`Deploy/LIVE-MODULES.json`. A shipped round has them; a forgotten-bump round does not. Then
+`--seal` writes `Deploy/PureVn/SHIPPED.json`, and **refuses unless the chain agrees** on both
+halves: every emitted interface live, and every module carrying every name the round's own emitted
+files declare. A seal is a record, not a claim — a hand-written one is the same unverified
+assumption about the chain that caused V26.
+
+`--check` then skips a sealed round and reports *no pending round*. It does **not** fall back to
+the round below, which is live by construction and would be red forever.
 
 Step 1 is also what clears a **preview-pairing** failure whose cause is live-chain state: a round
 that adds an `INFO_` reader for an entrypoint shipped previewless by the PREVIOUS round cannot make

@@ -2590,6 +2590,42 @@
     "type": "integer"
    }
   ],
+  "TS01-C2.VST|C_Bless": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "bless-output",
+    "type": "string"
+   },
+   {
+    "name": "dptf",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "TS01-C2.VST|C_CreateBlessedLink": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "dptf",
+    "type": "string"
+   }
+  ],
   "TS01-C2.VST|C_CreateFrozenLink": [
    {
     "name": "patron",
@@ -2724,6 +2760,28 @@
    {
     "name": "nonces",
     "type": "[integer]"
+   }
+  ],
+  "TS01-C2.VST|C_RepurposeBlessed": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "executee",
+    "type": "string"
+   },
+   {
+    "name": "dptf-to-repurpose",
+    "type": "string"
+   },
+   {
+    "name": "repurpose-to",
+    "type": "string"
    }
   ],
   "TS01-C2.VST|C_RepurposeFrozen": [
@@ -14960,6 +15018,38 @@
     "type": "integer"
    }
   ],
+  "INFO-ONE.INFO_VST|Bless": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "blesser",
+    "type": "string"
+   },
+   {
+    "name": "bless-output",
+    "type": "string"
+   },
+   {
+    "name": "dptf",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "INFO-ONE.INFO_VST|CreateBlessedLink": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "dptf",
+    "type": "string"
+   }
+  ],
   "INFO-ONE.INFO_VST|CreateFrozenLink": [
    {
     "name": "patron",
@@ -15094,6 +15184,24 @@
    {
     "name": "nonces",
     "type": "[integer]"
+   }
+  ],
+  "INFO-ONE.INFO_VST|RepurposeBlessed": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "dptf-to-repurpose",
+    "type": "string"
+   },
+   {
+    "name": "repurpose-from",
+    "type": "string"
+   },
+   {
+    "name": "repurpose-to",
+    "type": "string"
    }
   ],
   "INFO-ONE.INFO_VST|RepurposeFrozen": [
@@ -19207,6 +19315,8 @@
   "TS01-C2.ORBR|C_SublimateV2": "INFO-ONE.INFO_ORBR|SublimateV2",
   "TS01-C2.ORBR|C_WithdrawFees": "INFO-ONE.INFO_ORBR|WithdrawFees",
   "TS01-C2.VST|C_Awake": "INFO-ONE.INFO_VST|Awake",
+  "TS01-C2.VST|C_Bless": "INFO-ONE.INFO_VST|Bless",
+  "TS01-C2.VST|C_CreateBlessedLink": "INFO-ONE.INFO_VST|CreateBlessedLink",
   "TS01-C2.VST|C_CreateFrozenLink": "INFO-ONE.INFO_VST|CreateFrozenLink",
   "TS01-C2.VST|C_CreateHibernatingLink": "INFO-ONE.INFO_VST|CreateHibernatingLink",
   "TS01-C2.VST|C_CreateReservationLink": "INFO-ONE.INFO_VST|CreateReservationLink",
@@ -19215,6 +19325,7 @@
   "TS01-C2.VST|C_Freeze": "INFO-ONE.INFO_VST|Freeze",
   "TS01-C2.VST|C_Hibernate": "INFO-ONE.INFO_VST|Hibernate",
   "TS01-C2.VST|C_Merge": "INFO-ONE.INFO_VST|Merge",
+  "TS01-C2.VST|C_RepurposeBlessed": "INFO-ONE.INFO_VST|RepurposeBlessed",
   "TS01-C2.VST|C_RepurposeFrozen": "INFO-ONE.INFO_VST|RepurposeFrozen",
   "TS01-C2.VST|C_RepurposeHibernating": "INFO-ONE.INFO_VST|RepurposeHibernating",
   "TS01-C2.VST|C_RepurposeMerge": "INFO-ONE.INFO_VST|RepurposeMerge",
@@ -19525,5 +19636,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "94e1a6b8017f501f"
+ "surfaceHash": "ab41eea84861943f"
 }

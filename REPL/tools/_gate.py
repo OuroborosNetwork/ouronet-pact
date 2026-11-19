@@ -837,7 +837,36 @@ def main():
     print(_li.stdout, end="")
     if _li.returncode != 0:
         print(_li.stderr, end="")
-        sys.exit("GATE FAILED: the active deploy round emits an interface that is already live.")
+        # THE VERDICT QUOTES THE TOOL INSTEAD OF GUESSING. This line used to read "the active
+        # deploy round emits an interface that is already live" unconditionally, and
+        # `_liveinterfaces.py` has FOUR fatal findings -- emitted-but-live, needs-a-bump,
+        # pinned-but-not-live, and unprobed. On 2026-11-18 it refused PureV28 with
+        # "0 emitted-but-already-live ... 1 unprobed" and the gate announced the one cause that
+        # was not present, sending a reader to pin an interface that needed probing. A fixed
+        # verdict under a variable check is a wrong answer printed with authority.
+        _why = next((l for l in reversed(_li.stdout.splitlines())
+                     if l.startswith("live interfaces:")), "see the output above")
+        sys.exit(f"GATE FAILED: _liveinterfaces.py refused the active deploy round -- {_why}")
+
+    # A GENERATOR THAT EMITS A SUPERSEDED MODREF, which no sweep reaches and no other check
+    # asks about. `_ifacecascade.py` rewrites `.pact` and `.repl` consumers; it deliberately does
+    # not touch `REPL/tools/*.py`, because those are full of historical examples in docstrings and
+    # a blanket rewrite would rot all of them. But a tool that WRITES a `.repl` file is a consumer
+    # with extra steps, and on 2026-11-18 `_arweave.py` was one: it emitted
+    # `TalosStageTwo_ClientOne` V5 after the Blessed cascade moved the tree to V6, so the very
+    # next gate run -- which executes `--selftest` on every tool that has one, overwriting the
+    # artefact -- regenerated the stale name and took NINE entrypoints down.
+    #
+    # IT IS CHECKED HERE, BEFORE THE SUITES RUN, because of how it fails afterwards: all nine
+    # reported `BROKEN` with a failure count of ZERO. A load-time abort is not an assertion
+    # failure, so the per-suite detail section was EMPTY for every one of them, and the summary
+    # table's `fail` column -- the one a reader scans -- said 0 across the board.
+    _gm = subprocess.run([sys.executable, "tools/_ifacecascade.py", "--check"],
+                         capture_output=True, text=True)
+    print(_gm.stdout, end="")
+    if _gm.returncode != 0:
+        print(_gm.stderr, end="")
+        sys.exit("GATE FAILED: a generator emits a modref naming a superseded interface.")
 
     _lt = subprocess.run([sys.executable, "tools/_livetables.py", "--check"],
                          capture_output=True, text=True)

@@ -689,7 +689,7 @@
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
             )
             (ref-DALOS::UEV_EnforceAccountExists executee)
             ;;MATURITY, CHECKED HERE TOO -- AS A FAIL-FAST, NOT AS A SECOND RULE. `VST|XE>UNSLEEP`
@@ -3753,7 +3753,7 @@
             (
                 (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
             )
             (+ (ref-RPSC::URCi_OrtoFungibleStakeFlow
                    pool-id AQP|SC_NAME beneficiary-id dpof-id [nonce] false)
@@ -3841,7 +3841,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-VST:module{VestingV4} VST)
+                        (ref-VST:module{VestingV5} VST)
                     )
                     (ref-IGNIS::UDC_ConcatenateOutputCumulators
                         [
@@ -4496,7 +4496,12 @@
             \ \
             \ Composes the SAME two policies as FVT|C>COLLECT: P|SECURE-CALLER for the RPS phases and \
             \ P|FVT|REMOTE-GOV for the AQP|SC_NAME custody legs the payout moves through."
-        @event
+        ;;NOT @event (owner ruling, 2026-10-06, StoicSyntax-Prefixes.md Sec2): only the MAIN
+        ;;capability of a C_/A_ entrypoint is evented. This carried one until 2026-11-18 and
+        ;;the harm was OBSERVED HERE -- one eviction emitted EIGHT identical
+        ;;FVT|XE>EVICT-REWARD events beside the one EVCT|C>FULL-EVICT, which is what the
+        ;;ruling means by "poisons the well": one operation that emits two events is
+        ;;indistinguishable, to anything reading the chain, from two operations.
         (UEV_ExecutorIzFvtOwner evictor fvt-id)
         (let
             (
@@ -4571,7 +4576,12 @@
             \ sibling of FVT|XE>EVICT-REWARD rather than a reuse of it. It proves the same owner \
             \ and composes the same two policies; what it drops is the per-leg collect context, \
             \ which each leg already proved when it was booked."
-        @event
+        ;;NOT @event (owner ruling, 2026-10-06, StoicSyntax-Prefixes.md Sec2): only the MAIN
+        ;;capability of a C_/A_ entrypoint is evented. This carried one until 2026-11-18 and
+        ;;the harm was OBSERVED HERE -- one eviction emitted EIGHT identical
+        ;;FVT|XE>EVICT-REWARD events beside the one EVCT|C>FULL-EVICT, which is what the
+        ;;ruling means by "poisons the well": one operation that emits two events is
+        ;;indistinguishable, to anything reading the chain, from two operations.
         (UEV_ExecutorIzFvtOwner evictor fvt-id)
         (let
             (

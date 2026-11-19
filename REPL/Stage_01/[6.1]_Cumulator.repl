@@ -611,7 +611,7 @@
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-VST:module{VestingV4} VST)
+        (ref-VST:module{VestingV5} VST)
         (ouro:string (ref-DALOS::UR_OuroborosID))
     )
     (map (print)

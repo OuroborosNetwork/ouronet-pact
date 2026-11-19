@@ -8,10 +8,9 @@
 ;;   1_SOVEREIGN/STAGE_01/2_Core/15_SWP.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/16_SWPI.pact
 ;;
-;; TOTAL: 2 interface(s), 2 module(s), 9 table(s)
+;; TOTAL: 0 interface(s), 2 module(s), 9 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/15_SWP.pact
-;;      interface  SwapperV5
 ;;      module     SWP
 ;;      table      P|T
 ;;      table      P|MT
@@ -21,7 +20,6 @@
 ;;      table      SWP|Pools
 ;;      table      SWP|LP
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/16_SWPI.pact
-;;      interface  SwapperIssueV5
 ;;      module     SWPI
 ;;      table      P|T
 ;;      table      P|MT
@@ -38,186 +36,8 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v3   ·   dev: v4   ;; bumped by the StoicSyntax refactor — deploy v4 then set net: v4
-(interface SwapperV5
-    @doc "Swapper forward surface for module SWP (successor to SwapperV4). \
-        \ Row shapes use this interface's PoolTokens and FeeSplit schemas (field-compatible with SwapperV4). \
-        \ V3: UR_StoaValue and XE_UpdateStoaValue for STOA pool ledger on SWP|Pairs."
+;; SwapperV5: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;
-    (defschema PoolTokens
-        token-id:string
-        token-supply:decimal
-    )
-    (defschema FeeSplit
-        target:string
-        value:integer
-    )
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
-    (defun CT_Info ())
-    ;;{5.2}  Compute [UC]
-    ;;
-    ;;
-    (defun UC_ExtractTokens:[string] (input:[object{PoolTokens}]))
-    (defun UC_ExtractTokenSupplies:[decimal] (input:[object{PoolTokens}]))
-    (defun UC_CustomSpecialFeeTargets:[string] (io:[object{FeeSplit}]))
-    (defun UC_CustomSpecialFeeTargetsProportions:[decimal] (io:[object{FeeSplit}]))
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    (defun UR_Asymetric:bool ())
-    (defun UR_Principals:[string] ())
-    (defun UR_PrimordialPool:string ())
-    (defun UR_LiquidBoost:bool ())
-    (defun UR_SpawnLimit:decimal ())
-    (defun UR_InactiveLimit:decimal ())
-        ;;
-    (defun UR_OwnerKonto:string (swpair:string))
-    (defun UR_CanChangeOwner:bool (swpair:string))
-    (defun UR_CanAdd:bool (swpair:string))
-    (defun UR_CanSwap:bool (swpair:string))
-    (defun UR_GenesisWeigths:[decimal] (swpair:string))
-    (defun UR_Weigths:[decimal] (swpair:string))
-    (defun UR_GenesisRatio:[object{PoolTokens}] (swpair:string))
-    (defun UR_PoolTokenObject:[object{PoolTokens}] (swpair:string))
-    (defun UR_TokenLP:string (swpair:string))
-    (defun UR_FeeLP:decimal (swpair:string))
-    (defun UR_FeeSP:decimal (swpair:string))
-    (defun UR_FeeSPT:[object{FeeSplit}] (swpair:string))
-    (defun UR_FeeLock:bool (swpair:string))
-    (defun UR_FeeUnlocks:integer (swpair:string))
-    (defun UR_Amplifier:decimal (swpair:string))
-    (defun UR_Primality:bool (swpair:string))
-    (defun UR_IzFrozenLP:bool (swpair:string))
-    (defun UR_IzSleepingLP:bool (swpair:string))
-    (defun UR_StoaValue:decimal (swpair:string))
-    (defun UR_Pools:[string] (pool-category:string))
-        ;;
-    (defun UR_PoolTokens:[string] (swpair:string))
-    (defun UR_GetLpSwpair:string (lp-id:string))
-    (defun UR_PoolTokenSupplies:[decimal] (swpair:string))
-    (defun UR_PoolGenesisSupplies:[decimal] (swpair:string))
-    (defun URv_PoolTokenPosition:integer (swpair:string id:string))
-    (defun UR_PoolTokenSupply:decimal (swpair:string id:string))
-    (defun UR_PoolTokenPrecisions:[integer] (swpair:string))
-    (defun UR_SpecialFeeTargets:[string] (swpair:string))
-    (defun UR_SpecialFeeTargetsProportions:[decimal] (swpair:string))
-    ;;
-    ;;#65eL: "major" principal = currently a member of the primordial pool's own
-    ;;token list (always exactly OURO/WSTOA/SSTOA in practice, enforced at
-    ;;A_DefinePrimordialPool's own capability gate) — fixed, never
-    ;;removable/rotatable via A_UpdatePrincipal/A_RotatePrincipal. Any other
-    ;;principal is "minor" and unaffected by this distinction.
-    (defun URC_IsMajorPrincipal:bool (token:string))
-    (defun URC_LpCapacity:decimal (swpair:string))
-    (defun URC_CheckID:bool (swpair:string))
-    (defun URC_PoolTotalFee:decimal (swpair:string))
-    (defun URC_LiquidityFee:decimal (swpair:string))
-    (defun URC_AllPoolTokens:[string] ())
-    (defun URC_Swpairs:[string] ())
-    (defun URC_LpComposer:[string] (pool-tokens:[object{PoolTokens}] weights:[decimal] amp:decimal))
-    ;;
-    (defun URH_OwnedSwapPairs:[string] (account:string))
-    ;;  [URCi] cost readers — single source per op (EnableFrozen/Sleeping/ToggleAddOrSwap composers -> Phase 1.2)
-    (defun URCi_UpdatePendingBranding:object{IgnisCollectorV4.OutputCumulator} (entity-id:string))
-    (defun URCi_ChangeOwnership:object{IgnisCollectorV4.OutputCumulator} (swpair:string))
-    (defun URCi_ModifyCanChangeOwner:object{IgnisCollectorV4.OutputCumulator} (swpair:string))
-    (defun URCi_ModifyWeights:object{IgnisCollectorV4.OutputCumulator} (swpair:string))
-    (defun URCi_UpdateAmplifier:object{IgnisCollectorV4.OutputCumulator} (swpair:string))
-    (defun URCi_UpdateFee:object{IgnisCollectorV4.OutputCumulator} (swpair:string))
-    (defun URCi_UpdateSpecialFeeTargets:object{IgnisCollectorV4.OutputCumulator} (swpair:string))
-    (defun URCi_ToggleFeeLock:object{IgnisCollectorV4.OutputCumulator} (swpair:string toggle:bool))
-    (defun URCi_ToggleFeeLockStoa:decimal (swpair:string toggle:bool))
-    (defun URCi_EnableFrozenLP:object{IgnisCollectorV4.OutputCumulator} (patron:string swpair:string))
-    (defun URCi_EnableSleepingLP:object{IgnisCollectorV4.OutputCumulator} (patron:string swpair:string))
-    (defun URCi_ToggleAddOrSwap:object{IgnisCollectorV4.OutputCumulator} (swpair:string toggle:bool add-or-swap:bool))
-    (defun URCi_UpgradeBranding:decimal (months:integer))
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
-    (defun UEV_ExecutorIsOwnerKonto (executor:string entity-id:string))
-    (defun UEV_FeeSplit (input:object{FeeSplit}))
-    (defun UEV_id (swpair:string))
-    (defun UEV_CanChangeOwnerON (swpair:string))
-    (defun UEV_FeeLockState (swpair:string state:bool))
-    (defun UEV_PoolFee (fee:decimal))
-    (defun UEV_New (t-ids:[string] w:[decimal] amp:decimal))
-    (defun UEV_CheckTwo (token-ids:[string] w:[decimal] amp:decimal))
-    (defun UEV_CheckAgainstMass:bool (token-ids:[string] present-pools:[string]))
-    (defun UEV_CheckAgainst:bool (token-ids:[string] pool-tokens:[string]))
-    (defun UEV_FrozenLP (swpair:string state:bool))
-    (defun UEV_SleepingLP (swpair:string state:bool))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    (defun XE_AddLPTracker (lp-id:string swpair:string))
-    ;;
-    (defun XB_ModifyWeights (swpair:string new-weights:[decimal]))
-    ;;
-    (defun XE_UpdateSupplies (swpair:string new-supplies:[decimal]))
-    (defun XE_UpdateSupply (swpair:string id:string new-supply:decimal))
-    (defun XE_UpdateStoaValue (swpair:string new-stoa-value:decimal))
-    (defun XE_Issue:string (account:string pool-tokens:[object{PoolTokens}] token-lp:string fee-lp:decimal weights:[decimal] amp:decimal p:bool))
-    (defun XE_CanAddOrSwapToggle (swpair:string toggle:bool add-or-swap:bool))
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;
-    (defun A_UpdatePrincipal (patron:string executor:string principal:string add-or-remove:bool))
-    (defun A_RotatePrincipal (patron:string executor:string old:string new:string))
-    (defun A_UpdateLimit (patron:string executor:string limit:decimal spawn:bool))
-    (defun A_UpdateLiquidBoost (patron:string executor:string new-boost-variable:bool))
-    (defun A_DefinePrimordialPool (patron:string executor:string primordial-pool:string))
-    (defun A_ToggleAsymetricLiquidityAddition (patron:string executor:string toggle:bool))
-    ;;
-    (defun C_ChangeOwnership:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string swpair:string))
-    (defun C_EnableFrozenLP:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string))
-    (defun C_EnableSleepingLP:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string))
-    (defun C_ModifyCanChangeOwner:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string new-boolean:bool))
-    (defun C_ModifyWeights:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string new-weights:[decimal]))
-    (defun C_ToggleAddOrSwap:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string toggle:bool add-or-swap:bool))
-    (defun C_ToggleFeeLock:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string toggle:bool))
-    (defun C_UpdateAmplifier:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string amp:decimal))
-    (defun C_UpdateFee:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string new-fee:decimal lp-or-special:bool))
-    (defun C_UpdateSpecialFeeTargets:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string swpair:string targets:[object{FeeSplit}]))
-
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun CAP_Owner (swpair:string))
-    (defun UC_PoolTokenPrecisions:[integer] (swpair:string))
-    (defun UEV_AsymetricState (state:bool))
-)
 ;;
 (module SWP GOV
     @doc "SWP (SwapperV4) is the core swapper/liquidity-pool module holding all per-pool \
@@ -1460,7 +1280,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (lp-id:string (UR_TokenLP swpair))
                 (current-frozen-link:string (ref-DPTF::UR_Frozen lp-id))
             )
@@ -1484,7 +1304,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-VST:module{VestingV4} VST)
+                (ref-VST:module{VestingV5} VST)
                 (lp-id:string (UR_TokenLP swpair))
                 (current-sleeping-link:string (ref-DPTF::UR_Sleeping lp-id))
             )
@@ -2257,7 +2077,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (lp-id:string (UR_TokenLP swpair))
                     (current-frozen-link:string (ref-DPTF::UR_Frozen lp-id))
                 )
@@ -2291,7 +2111,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (lp-id:string (UR_TokenLP swpair))
                     (current-sleeping-link:string (ref-DPTF::UR_Sleeping lp-id))
                 )
@@ -2508,236 +2328,8 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v3   ·   dev: v4   ;; bumped by the StoicSyntax refactor — deploy v4 then set net: v4
-(interface SwapperIssueV5
-    @doc "Exposes SWP Issuing Functions. \
-        \ Also contains Swap Computation Functions, and the Hopper Function. \
-        \ V3: UEV_Issue and C_Issue use SwapperV4.PoolTokens (bumped when Swapper row types moved to SwapperV4)."
+;; SwapperIssueV5: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;
-    ;;
-    ;;  SCHEMAS
-    ;;
-    (defschema Hopper
-        nodes:[string]
-        edges:[string]
-        output-values:[decimal]    
-    )
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
-    ;;
-    ;;  [UDC] Functions
-    ;;
-    (defun UDC_DirectRawSwapInput:object{UtilitySwpV3.DirectRawSwapInput} 
-        (dsid:object{UtilitySwpV3.DirectSwapInputData} A:decimal X:[decimal] input-positions:[integer] output-position:integer weights:[decimal])
-    )
-    (defun UDC_InverseRawSwapInput:object{UtilitySwpV3.InverseRawSwapInput} 
-        (rsid:object{UtilitySwpV3.ReverseSwapInputData} A:decimal X:[decimal] output-position:integer input-position:integer weights:[decimal])
-    )
-    (defun UDC_Hopper:object{Hopper} (a:[string] b:[string] c:[decimal]))
-    ;;{5.2}  Compute [UC]
-    ;;
-    ;;
-    ;;  [UC] Functions
-    ;;
-    (defun UCv_DeviationInValueShares:decimal (pool-reserves:[decimal] asymmetric-liq:[decimal] w:[decimal]))
-    (defun UC_DeviatedShares:[decimal] (pool-reserves:[decimal] pool-shares:[decimal] new-total-shares:decimal))
-    (defun UC_PoolShares:[decimal] (pool-reserves:[decimal] w:[decimal]))
-    (defun UC_VirtualSwap:object{UtilitySwpV3.VirtualSwapEngine} 
-        (vse:object{UtilitySwpV3.VirtualSwapEngine} dsid:object{UtilitySwpV3.DirectSwapInputData})
-    )
-    (defun UC_BareboneSwapWithFeez:object{UtilitySwpV3.DirectTaxedSwapOutput}
-        (
-            account:string pool-type:string 
-            dsid:object{UtilitySwpV3.DirectSwapInputData} fees:object{UtilitySwpV3.SwapFeez}
-            A:decimal X:[decimal] X-prec:[integer] input-positions:[integer] output-position:integer weights:[decimal]
-        )
-    )
-    (defun UC_InverseBareboneSwapWithFeez:object{UtilitySwpV3.InverseTaxedSwapOutput}
-        (
-            account:string pool-type:string 
-            rsid:object{UtilitySwpV3.ReverseSwapInputData} fees:object{UtilitySwpV3.SwapFeez}
-            A:decimal X:[decimal] X-prec:[integer] output-position:integer input-position:integer weights:[decimal]
-        )
-    )
-    (defun UCv_BareboneSwap:decimal (pool-type:string drsi:object{UtilitySwpV3.DirectRawSwapInput}))
-    (defun UC_BareboneInverseSwap:decimal (pool-type:string irsi:object{UtilitySwpV3.InverseRawSwapInput}))
-    (defun UCv_PoolTokenPositions:[integer] (swpair:string input-ids:[string]))
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    ;;
-    ;;  [URC] Functions
-    ;;
-    (defun URC_EliteFeeReduction:object{UtilitySwpV3.SwapFeez} (account:string fees:object{UtilitySwpV3.SwapFeez}))
-    (defun URCv_PoolTokenPositions:[integer] (swpair:string input-ids:[string]))
-    (defun URC_DirectRawSwapInput:object{UtilitySwpV3.DirectRawSwapInput} (swpair:string dsid:object{UtilitySwpV3.DirectSwapInputData}))
-    (defun URC_InverseRawSwapInput:object{UtilitySwpV3.InverseRawSwapInput} (swpair:string rsid:object{UtilitySwpV3.ReverseSwapInputData}))
-        ;;
-    (defun URCv_Swap:decimal (swpair:string dsid:object{UtilitySwpV3.DirectSwapInputData} validation:bool))
-    (defun URC_S-Swap:decimal (swpair:string dsid:object{UtilitySwpV3.DirectSwapInputData}))
-    (defun URC_W-Swap:decimal (swpair:string dsid:object{UtilitySwpV3.DirectSwapInputData}))
-    (defun URC_P-Swap:decimal (swpair:string dsid:object{UtilitySwpV3.DirectSwapInputData}))
-        ;;
-    (defun URC_InverseSwap:decimal (swpair:string rsid:object{UtilitySwpV3.ReverseSwapInputData} validation:bool))
-    (defun URC_S-InverseSwap:decimal (swpair:string rsid:object{UtilitySwpV3.ReverseSwapInputData}))
-    (defun URC_W-InverseSwap:decimal (swpair:string rsid:object{UtilitySwpV3.ReverseSwapInputData}))
-    (defun URC_P-InverseSwap (swpair:string rsid:object{UtilitySwpV3.ReverseSwapInputData}))
-        ;;
-    (defun URC_Hopper:object{Hopper} (hopper-input-id:string hopper-output-id:string hopper-input-amount:decimal))
-    (defun URC_HopperActive:object{Hopper} (hopper-input-id:string hopper-output-id:string hopper-input-amount:decimal))
-    (defun URC_HopperActiveShortest:object{Hopper} (hopper-input-id:string hopper-output-id:string hopper-input-amount:decimal))
-    ;;#65bL Phase 4: URC_Hopper, sourcing its graph from an ALREADY-FETCHED <raw-graph>
-    ;;(SWPT::URC_FetchRawGraph) instead of URCx_Hopper's own self-fetch — lets a caller
-    ;;doing MULTIPLE unrelated Hopper queries in the same transaction (e.g. the
-    ;;topology's raw graph exactly ONCE and reuse it across every query, instead of
-    ;;each query independently re-reading and rebuilding it.
-    (defun URC_HopperFromRaw:object{Hopper}
-        (hopper-input-id:string hopper-output-id:string hopper-input-amount:decimal raw-graph:[object{SwapTracerV4.RawGraphNode}])
-    )
-    ;;#65bL Phase 7: URC_HopperFromRaw again, but sourcing its graph from an
-    ;;from <raw-graph> on every call — the STOA-repricing loop's own
-    ;;graph structure once per distinct pool touched; this lets that shared build
-    ;;happen once and be reused, same shape of win one layer deeper than Phase 4's
-    ;;raw-graph sharing.
-    (defun URC_HopperFromGraph:object{Hopper}
-        (
-            hopper-input-id:string hopper-output-id:string hopper-input-amount:decimal
-            graph:[object{BreadthFirstSearchV2.GraphNode}]
-        )
-    )
-    ;;#34 Phase 11 — the original #34 ask: genuine exhaustive route discovery. Mirrors
-    ;;calls SWPT::URC_ComputeAllRoutes instead of the K=3-capped
-    ;;an off-chain caller can choose the routing universe (active-only, full, or any
-    ;;subset for Phase 12's varying-scale measurement) and search depth explicitly.
-    ;;Meant for off-chain dirty-read use only (see the defun's own @doc).
-    (defun URC_HopperExhaustive:object{Hopper}
-        (hopper-input-id:string hopper-output-id:string hopper-input-amount:decimal swpairs:[string] max-attempts:integer)
-    )
-    ;;#34 Phase 7: active-required path validation — wraps SWPT's exists-only structural
-    ;;check with an extra can-swap pass. Lives here, not in SWPT, because SWPT deploys
-    ;;before SWP and can't reach SWP::UR_CanSwap directly (same reason URC_EdgesActive's
-    ;;own whitelist check couldn't live there either).
-    (defun URC_ValidatePathActive:bool (nodes:[string] edges:[string]))
-    ;;#34 Phase 8: computes a Hopper (feeless output-values) for an ALREADY-CHOSEN
-    ;;nodes+edges route (a dirty-read-injected bundle's swap-route or a pricing path),
-    ;;walking the EXACT supplied edges — unlike URCx_HopperForNodes (used by the
-    ;;self-searching URC_Hopper/URC_HopperActive), this never re-selects a "best" edge
-    ;;per hop, since the real execution will use these exact edges regardless. Caller's
-    ;;responsibility to validate nodes/edges first (URC_ValidatePathStructure/Active) —
-    ;;this function only computes, it does not validate.
-    (defun URC_HopperForKnownRoute:object{Hopper}
-        (nodes:[string] edges:[string] hopper-input-amount:decimal)
-    )
-    (defun URC_BestEdge:string (ia:decimal i:string o:string))
-    (defun URC_BestEdgeFiltered:string (ia:decimal i:string o:string swpairs:[string]))
-        ;;
-    (defun URC_OuroPrimordialPrice:decimal ())
-    ;;#73C fix: OURO's own worth in WSTOA, per unit — a real 1-unit weighted-pool swap
-    ;;through the primordial pool (URC_W-Swap), not the old hand-rolled reserve ratio
-    ;;(which silently ignored the pool's own weights). Still zero graph search — OURO
-    ;;and WSTOA sit in the same primordial pool, one hop. <ouro>/<wstoa> are accepted
-    ;;as params instead of self-fetched, so callers that already hold them (every real
-    ;;caller does, via DALOS::UR_CanonicalStoaIds) don't pay for a redundant read — the
-    ;;exact regression Phase 8b's own DALOS combined-reader fix was about avoiding.
-    ;;Used by URC_WorthWSTOA's own id==OURO shortcut (see that function's own doc).
-    (defun URC_SingleOuroWorthWSTOA:decimal (ouro:string wstoa:string))
-    ;;#65fL Phase 8b: SSTOA's own worth in WSTOA, per unit, via the ATS autostake index
-    ;;— extracted so URC_WorthWSTOA's own id==SSTOA branch and URCx_PrimordialValueAndOuroSupply
-    ;;share it without a static recursive-cycle compile error (see the defun's own doc).
-    (defun URC_SingleSSTOAWorthWSTOA:decimal ())
-    (defun URC_TokenDollarPrice (id:string stoa-pid:decimal))
-    (defun URC_SingleWorthWSTOA (id:string))
-    (defun URC_WorthWSTOA (id:string amount:decimal))
-    (defun URC_PoolValue:[decimal] (swpair:string))
-    ;;#65bL Phase 4: URC_WorthWSTOA/URC_PoolValue, sourcing any graph search they need
-    ;;via an ALREADY-FETCHED <raw-graph> instead of a fresh self-fetch per call — see
-    (defun URC_WorthWSTOAFromRaw (id:string amount:decimal raw-graph:[object{SwapTracerV4.RawGraphNode}]))
-    (defun URC_PoolValueFromRaw:[decimal] (swpair:string raw-graph:[object{SwapTracerV4.RawGraphNode}]))
-    ;;#65bL Phase 7: URC_WorthWSTOA/URC_PoolValue again, sourcing any graph search via
-    ;;an ALREADY-BUILT [GraphNode] instead of rebuilding it from <raw-graph> per
-    ;;call — see URC_HopperFromGraph's own doc for the full rationale.
-    (defun URC_WorthWSTOAFromGraph (id:string amount:decimal graph:[object{BreadthFirstSearchV2.GraphNode}]))
-    (defun URC_PoolValueFromGraph:[decimal] (swpair:string graph:[object{BreadthFirstSearchV2.GraphNode}]))
-        ;;
-    (defun URC_DirectRefillAmounts:[decimal] (swpair:string ids:[string] amounts:[decimal]))
-    (defun URC_IndirectRefillAmounts:[decimal] (X:[decimal] positions:[integer] amounts:[decimal]))
-    (defun URC_TrimIdsWithZeroAmounts:[string] (swpair:string input-amounts:[decimal]))
-    (defun URC_IssuePoolIgnis:decimal ())
-    (defun URCi_Issue:object{IgnisCollectorV4.OutputCumulator} (account:string pool-tokens:[object{SwapperV5.PoolTokens}]))
-    (defun URCi_IssuePool:object{IgnisCollectorV4.OutputCumulator} (account:string pool-tokens:[object{SwapperV5.PoolTokens}]))
-    (defun URCi_IssueStoa:decimal ())
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
-    ;;
-    ;;  [UEV] Functions
-    ;;
-    (defun UEV_SwapData (swpair:string dsid:object{UtilitySwpV3.DirectSwapInputData}))
-    (defun UEV_InverseSwapData (swpair:string rsid:object{UtilitySwpV3.ReverseSwapInputData}))
-        ;;
-    (defun UEV_Issue (account:string pool-tokens:[object{SwapperV5.PoolTokens}] fee-lp:decimal weights:[decimal] amp:decimal p:bool))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;
-    ;;
-    ;;  [X] Functions
-    ;;
-    ;;#36M/M5 fix: forward-module entrypoint for the shared pool-issuance write
-    ;;sequence — SWPI's own C_Issue and MTX-SWP::MTX|C_Issue's Step 3 both call this
-    ;;instead of each independently reimplementing the same mint/transfer/tracker
-    ;;writes. Returns [swpair token-lp ico-lp ico-transfer-in ico-mint ico-transfer-out]
-    ;;— a wider list, not an IgnisCollectorV3.OutputCumulator (matches this codebase's
-    ;;XE_* convention: the forward module's own C_ composes IGNIS, not this function) —
-    ;;so C_Issue can still aggregate every sub-call's own cumulator into its single
-    ;;billed response exactly as before, while MTX|C_Issue (which already bills
-    ;;separately in its own Step 2) can just take swpair/token-lp and ignore the rest.
-    (defun XE_IssueWrite:list (patron:string account:string pool-tokens:[object{SwapperV5.PoolTokens}] fee-lp:decimal weights:[decimal] amp:decimal p:bool))
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;
-    ;;  []C] Functions
-    ;;
-    ;;
-    (defun C_Issue:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-tokens:[object{SwapperV5.PoolTokens}] fee-lp:decimal weights:[decimal] amp:decimal p:bool))
-
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun A_RebuildGraph (patron:string executor:string))
-    (defun UC_BestHopper:object{Hopper} (candidates:[object{Hopper}]))
-)
 ;;
 (module SWPI GOV
     @doc "SWPI (SwapperIssueV4) handles SWP pool issuance and the swap-math/pricing engine. \

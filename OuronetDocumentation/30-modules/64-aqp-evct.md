@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `psqBxnU7ir3467Yah-hQ4vfqEMEbdhxL-MJF0mV1LQM` |
+| module hash | `vFMTmCt0-ftmj6L2qwnvXhFnmqq9qH0_AzKLcFNAhu8` |
 | deployed size | 49,286 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionRewardEvictionV2` |
+| implements | `OuronetPolicyV2`, `AcquisitionRewardEvictionV3` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact` |
 
 **Tables it owns** — 2

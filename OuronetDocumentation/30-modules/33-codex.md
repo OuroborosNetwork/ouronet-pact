@@ -18,9 +18,9 @@ A Stage-1 core near the top, below its Talos wrapper.
 
 | | |
 |---|---|
-| module hash | `___Rk6k-2dOouWAjCqNPEs-GalvY4jsY8bqTNdQik80` |
+| module hash | `UDYm_qH6lloV8_6QgiyOlIYR_BtL6_FO4aBVZibw43g` |
 | deployed size | 47,550 characters |
-| implements | `CodexV4`, `OuronetPolicyV2` |
+| implements | `CodexV5`, `OuronetPolicyV2` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/21_CODEX.pact` |
 
 **Tables it owns** — 6

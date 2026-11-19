@@ -19,9 +19,9 @@ Between the pools and the reward distributor.
 
 | | |
 |---|---|
-| module hash | `VxJysBvdUMGp3LNPn3qb1t2OJVoPidf7H7OyUrPUpRs` |
-| deployed size | 308,488 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionScoresV7` |
+| module hash | `OUrUeCG2gCgbmruI2ySABCrMNUUs6TyUThRbm40t_XI` |
+| deployed size | 309,442 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionScoresV8` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact` |
 
 **Tables it owns** — 13

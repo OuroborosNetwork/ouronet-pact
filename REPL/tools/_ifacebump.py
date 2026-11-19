@@ -35,6 +35,10 @@ usage:
   python3 REPL/tools/_ifacebump.py --list                         which modules have a gap, and
                                                                     what their bumped interface
                                                                     name would be
+  python3 REPL/tools/_ifacebump.py --bump VestingV4 [--write]     bump an interface whose CONTENT
+                                                                    changed (no membership gap):
+                                                                    header + implements +
+                                                                    every consumer. Adds no stubs.
 """
 import re, sys, os, glob, importlib.util
 
@@ -324,6 +328,92 @@ def apply_module(p):
     return renames, touched
 
 
+def bump_content(iface, do_write=False):
+    """Bump an interface whose CONTENT changed, with no membership gap to drive it.
+
+    WHY THIS MODE EXISTS, and it is the second time it was needed. Everything above is driven by
+    `_ifacemembership.py`: a function lives in the module body and is MISSING from the interface,
+    so the tool adds a stub and bumps. That is one of two ways an interface changes. The other is
+    that somebody edits it DIRECTLY -- declares a new member in canon position, reorders the
+    regions, fixes a signature -- and there is then no "gap" for the membership scan to find,
+    while the interface has still changed and Pact still cannot upgrade it.
+
+    In V28 that was worked around by DELETING the declarations so the membership tool would
+    report them as gaps, then letting it put them back. It worked, and it is a bad idea: the
+    stubs come back under an "ADDED <date> -- interface-membership sweep" banner appended at the
+    END of the interface, which is how `XE_Unsleep` ended up declared after the `C_` block in
+    `VestingV4` -- class 6 after class 7, a canon violation introduced by the tool that was
+    fixing a different problem. Hand-place the declaration, then use this.
+
+    Does exactly the rename half of `apply_module`: the interface header, the `implements`
+    clause, and every `module{Old}` / `{Old.Schema}` consumer in the sovereign + citizen trees
+    and the REPL harnesses. It does NOT invent stubs -- the declarations are already where the
+    author put them, which is the point."""
+    new_name = bumped_name(iface)
+    src = None
+    for f in sorted(glob.glob(os.path.join(ROOT, "1_SOVEREIGN", "**", "*.pact"), recursive=True)
+                    + glob.glob(os.path.join(ROOT, "2_CITIZEN", "**", "*.pact"), recursive=True)):
+        if re.search(rf"^\(interface\s+{re.escape(iface)}\b", read(f), re.M):
+            src = f
+            break
+    if src is None:
+        raise SystemExit(f"bump: no file declares (interface {iface})")
+
+    text = read(src)
+    text, n = re.subn(rf"^\(interface\s+{re.escape(iface)}\b", f"(interface {new_name}",
+                      text, count=1, flags=re.M)
+    assert n == 1
+    text = re.sub(rf"\(implements\s+{re.escape(iface)}\s*\)", f"(implements {new_name})", text)
+    text = re.sub(rf"\bmodule\{{{re.escape(iface)}\}}", f"module{{{new_name}}}", text)
+    text = re.sub(rf"\{{{re.escape(iface)}\.([A-Za-z0-9_|-]+)\}}", rf"{{{new_name}.\1}}", text)
+
+    touched = [os.path.relpath(src, ROOT)]
+    edits = {src: text}
+    pats = ([os.path.join(ROOT, d, "**", "*.pact") for d in ("1_SOVEREIGN", "2_CITIZEN")]
+            + [os.path.join(ROOT, "REPL", "**", "*.repl")])
+    for pat in pats:
+        for f in glob.glob(pat, recursive=True):
+            if os.path.abspath(f) == os.path.abspath(src):
+                continue
+            a = read(f)
+            b = re.sub(rf"\bmodule\{{{re.escape(iface)}\}}", f"module{{{new_name}}}", a)
+            b = re.sub(rf"\{{{re.escape(iface)}\.([A-Za-z0-9_|-]+)\}}", rf"{{{new_name}.\1}}", b)
+            b = re.sub(rf"\(implements\s+{re.escape(iface)}\s*\)", f"(implements {new_name})", b)
+            if b != a:
+                edits[f] = b
+                touched.append(os.path.relpath(f, ROOT))
+
+    print(f"{iface} -> {new_name}   ({len(touched)} file(s))")
+    if not do_write:
+        for f in touched[:12]:
+            print(f"    {f}")
+        if len(touched) > 12:
+            print(f"    ... and {len(touched) - 12} more")
+        print("  (preview -- pass --write to apply)")
+        return new_name, touched
+    for f, b in edits.items():
+        write(f, b)
+
+    # PROSE IS NOT REWRITTEN, AND SILENCE ABOUT THAT IS THE BUG.
+    # The rewrites above are structural (`module{X}`, `{X.Schema}`, `(implements X)`). A module's
+    # own @doc saying "implements VestingV4" is none of those, so it survives the bump and now
+    # states a falsehood about the file it sits in -- measured on the first run of this mode,
+    # VST's @doc claimed V4 while the module implemented V5. Rewriting prose automatically is
+    # wrong (a doc may legitimately cite an old version as history), so report it and let the
+    # author decide. An unreported leftover is how a doc drifts three versions behind, which is
+    # exactly what the "NOT DECLARED IN VestingV2" annotation in that same file had done.
+    left = []
+    for f in sorted(edits):
+        for i, line in enumerate(read(f).split("\n"), 1):
+            if iface in line and "interface" not in line and f"module{{{iface}}}" not in line:
+                left.append(f"{os.path.relpath(f, ROOT)}:{i}: {line.strip()[:88]}")
+    if left:
+        print(f"  {len(left)} unrewritten mention(s) of {iface} -- PROSE, check each:")
+        for l in left[:10]:
+            print(f"    {l}")
+    return new_name, touched
+
+
 def sovereign_gapped_modules():
     gaps = ifm.scan()
     return sorted((m for m, g in gaps.items() if "1_SOVEREIGN" in g["file"]),
@@ -332,6 +422,13 @@ def sovereign_gapped_modules():
 
 def main():
     write_mode = "--write" in sys.argv
+
+    if "--bump" in sys.argv:
+        i = sys.argv.index("--bump")
+        if i + 1 >= len(sys.argv):
+            raise SystemExit("--bump needs an interface name, e.g. --bump VestingV4")
+        bump_content(sys.argv[i + 1], write_mode)
+        return 0
 
     if "--list" in sys.argv:
         for mname in sovereign_gapped_modules():

@@ -1255,7 +1255,16 @@ def selftest_repl():
     A("    (")
     A("        (ref-DPDC:module{DpdcV3} DPDC)")
     A("        (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)")
-    A("        (ref-TS02-C1:module{TalosStageTwo_ClientOneV5} TS02-C1)")
+    # THE INTERFACE VERSION IS EMITTED FROM HERE, so an interface cascade that sweeps `.pact`
+    # and `.repl` files does NOT reach it. The Blessed <B|> cascade (2026-11-18) bumped
+    # TalosStageTwo_ClientOneV5 -> V6 and rewrote the ARTEFACT this function writes; the next
+    # `--selftest` -- which `_gate.py` runs on every tool that has one -- regenerated it back to
+    # V5 and took NINE gate entrypoints down with it.
+    #
+    # THE SIGNATURE IS WHY IT IS WORTH A COMMENT: all nine reported `BROKEN` with a failure count
+    # of ZERO, because a load-time abort is not an assertion failure, and the detail section was
+    # empty for every one of them. Reading the `fail` column alone, the run looks fine.
+    A("        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)")
     A("        (owner:string KST.ANHD)")
     A('        (b:string "|")')
     A("    )")

@@ -1,0 +1,26 @@
+{
+ "note": "This round reached mainnet. Written by REPL/tools/_liveinterfaces.py --seal ONLY after the chain confirmed every interface below is live and every module carries every name this round's files declare. `--check` skips a sealed round: after a deploy its interfaces are all live, which is indistinguishable from a round whose bumps were forgotten, so the tool requires this deliberate record rather than inferring one.",
+ "round": "PureV29",
+ "sealed": "2026-11-18",
+ "interface_probe": "2026-11-18",
+ "interfaces": 3,
+ "modules": 10,
+ "fingerprint": "ce2bad7ed1fe8fdd08957153addf01b6",
+ "emitted": [
+  "InfoOneV5",
+  "TalosStageOne_ClientTwoV5",
+  "VestingV5"
+ ],
+ "carried_modules": [
+  "AOZ",
+  "AQP-FVT",
+  "DEMIPAD-SPARK",
+  "DSP",
+  "INFO-ONE",
+  "MTX-SWP",
+  "SWP",
+  "SWPLC",
+  "TS01-C2",
+  "VST"
+ ]
+}

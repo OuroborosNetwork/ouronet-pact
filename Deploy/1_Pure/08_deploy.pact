@@ -10,10 +10,9 @@
 ;;   1_SOVEREIGN/STAGE_01/2_Core/22_PYTHIA.pact
 ;;   1_SOVEREIGN/STAGE_01/3_Talos/01_TS01-A.pact
 ;;
-;; TOTAL: 3 interface(s), 4 module(s), 18 table(s)
+;; TOTAL: 1 interface(s), 4 module(s), 18 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact
-;;      interface  SwapperMtxV5
 ;;      module     MTX-SWP
 ;;      table      P|T
 ;;      table      P|MT
@@ -27,7 +26,6 @@
 ;;      table      CODEX|T|StoicTags
 ;;      table      CODEX|T|StoicTagsByAccount
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/22_PYTHIA.pact
-;;      interface  PythiaV7
 ;;      module     PYTHIA
 ;;      table      P|T
 ;;      table      P|MT
@@ -53,72 +51,8 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v3   ·   dev: v4   ;; bumped by the StoicSyntax refactor — deploy v4 then set net: v4
-(interface SwapperMtxV5
-    @doc "Exposes SWP MultiStep (via defpact) Functions. \
-        \ V3: issue pool caps use SwapperV4.PoolTokens (bumped with SwapperV4 row types)."
+;; SwapperMtxV6: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;
-    ;;  []C] Functions
-    ;;
-    ;;
-    (defun C_IssueStablePool (patron:string executor:string pool-tokens:[object{SwapperV5.PoolTokens}] fee-lp:decimal amp:decimal p:bool))
-    (defun C_IssueWeightedPool (patron:string executor:string pool-tokens:[object{SwapperV5.PoolTokens}] fee-lp:decimal weights:[decimal] p:bool))
-    (defun C_IssueStandardPool (patron:string executor:string pool-tokens:[object{SwapperV5.PoolTokens}] fee-lp:decimal p:bool))
-    ;;
-    (defun C_AddStandardLiquidity (patron:string executor:string swpair:string input-amounts:[decimal] stoa-pid:decimal))
-    (defun C_AddIcedLiquidity (patron:string executor:string swpair:string input-amounts:[decimal] stoa-pid:decimal))
-    (defun C_AddGlacialLiquidity (patron:string executor:string swpair:string input-amounts:[decimal] stoa-pid:decimal))
-    (defun C_AddFrozenLiquidity (patron:string executor:string swpair:string frozen-dptf:string input-amount:decimal stoa-pid:decimal))
-    (defun C_AddSleepingLiquidity (patron:string executor:string swpair:string sleeping-dpof:string nonce:integer stoa-pid:decimal))
-
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun UC_AddLiquidityChurnKey:string (asymmetric-collection:bool gaseous-collection:bool))
-    (defun UR_PoolState:object{SwapperLiquidityV4.PoolState} (swpair:string))
-)
 ;;
 ;;HISTORICAL NOTE (owner, 2026-08-17, during SWP audit #C9): this module's whole reason to exist is
 ;;gas-limit-driven multi-step (defpact) issuance/liquidity flows, split across steps to stay under a
@@ -146,7 +80,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements SwapperMtxV5)
+    (implements SwapperMtxV6)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -843,7 +777,7 @@
                         (
                             (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                             (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                            (ref-VST:module{VestingV4} VST)
+                            (ref-VST:module{VestingV5} VST)
                             (ref-SWP:module{SwapperV5} SWP)
                             (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                             ;;
@@ -1004,7 +938,7 @@
                     (let
                         (
                             (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                            (ref-VST:module{VestingV4} VST)
+                            (ref-VST:module{VestingV5} VST)
                             (ref-SWP:module{SwapperV5} SWP)
                             (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                             ;;
@@ -1165,7 +1099,7 @@
                     (let
                         (
                             (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                            (ref-VST:module{VestingV4} VST)
+                            (ref-VST:module{VestingV5} VST)
                             (ref-SWP:module{SwapperV5} SWP)
                             (ref-SWPL:module{SwapperLiquidityV4} SWPL)
                             ;;
@@ -2551,155 +2485,8 @@
 ;; If PYTHIA were already on-chain at V3, only PythDaily + PythTotal are additive create-tables.
 ;;
 ;; net: v4   ·   dev: v5   ;; bumped by the StoicSyntax refactor — deploy v5 then set net: v5
-(interface PythiaV7
-    @doc "PYTHIA V4 — V3 dual-Apollo + Config UR prices; select-based inventory is URH_."
+;; PythiaV7: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-    (defun GOV|CronotonKey ())
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;
-    (defun UC_DeployPrice:decimal ())
-    (defun UC_RenamePrice:decimal ())
-    (defun UC_RevokeIgnisFee:decimal ())
-    (defun UC_IsStandardApollo:bool (apollo-account:string))
-    (defun UC_FeeDiscountAnchor:string ())
-    (defun UC_DualLinkKey:string (standard-apollo:string smart-apollo:string))
-    (defun UC_DualLinkStandard:string (dual-link-key:string))
-    (defun UC_DualLinkSmart:string (dual-link-key:string))
-    (defun UC_ChainEpoch:integer (block-height:integer))
-    (defun UC_CurrentChainEpoch:integer ())
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    ;; [URCi] cost single-source readers — one raw toll per cost-bearing client op;
-    ;; consumed by BOTH the TS01-C4 exec collect and the INFO preview layer.
-    (defun URCi_DeployApiKey:decimal ())
-    (defun URCi_UpdateDualConsumerLane:decimal ())
-    (defun URCi_RevokeLink:decimal ())
-    ;;
-    ;; [UR] PYTHIA|S|ApiKey + DualLink + Config + Revocation
-    (defun UR_Public:string (apollo-account:string))
-    (defun UR_Counterpart:string (apollo-account:string))
-    (defun UR_DualLinkConsumerLane:string (dual-link-key:string))
-    (defun UR_OwnerAccount:string (apollo-account:string))
-    (defun UR_RegisteredAt:time (apollo-account:string))
-    (defun UR_UpdatedAt:time (apollo-account:string))
-    (defun UR_ApiKeyRowOrNull:object (apollo-account:string))
-    (defun UR_DualLinkIzActive:bool (dual-link-key:string))
-    (defun UR_DualLinkRowOrNull:object (dual-link-key:string))
-    (defun UR_DualLinkIzActiveOrFalse:bool (dual-link-key:string))
-    (defun UR_Config ())
-    (defun UR_DeployPrice:decimal ())
-    (defun UR_RenamePrice:decimal ())
-    (defun UR_RevocationAtHeight:integer ())
-    (defun UR_RevocationEpoch:integer ())
-    (defun UR_ApiKeyBySlot:object (standard-apollo:string))
-    ;;
-    ;; [URD] — select / keys inventory
-    (defun URH_ApiKeyCount:integer ())
-    (defun URH_ApiKeyCountStr:string ())
-    (defun URH_DualLinkCount:integer ())
-    (defun URH_ListAllApiKeys:[object] ())
-    (defun URH_ListAllDualLinks:[object] ())
-    (defun URH_ListActiveDualLinks:[object] ())
-    (defun URH_ListInactiveDualLinks:[object] ())
-    (defun URH_ActiveDualLinkSet:[string] ())
-    (defun URH_ApiKeyByConsumer:object (smart-apollo:string))
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;; NOTE: INFO_PYTHIA|* previews are UI-only → NOT declared here (canon: INFO not in
-    ;; interfaces); they live in the PYTHIA module's {5.3} Read block.
-    ;;
-    (defun A_LinkDualApiKey:string (patron:string executor:string standard-apollo:string smart-apollo:string))
-        ;; Cronoton: create+activate (auto PYTHIA-<hash12> lane) or flip inactive→true
-    (defun A_RevokeDualLink:string (patron:string executor:string dual-link-key:string))
-    (defun A_UpdateDeployPrice:string (patron:string executor:string new-price:decimal))
-    (defun A_UpdateRenamePrice:string (patron:string executor:string new-price:decimal))
-    ;;
-    (defun C_DeployApolloPythiaApiKey
-        (
-            patron:string
-            executor:string
-            apollo-account:string
-            public:string
-        ))
-    (defun C_LinkDualApiKey
-        (
-            executor:string
-            standard-apollo:string
-            smart-apollo:string
-            consumer-lane:string
-        ))
-    (defun C_RevokeDualLink (patron:string executor:string dual-link-key:string))
-    (defun C_UpdateDualConsumerLane
-        (
-            patron:string
-            executor:string
-            dual-link-key:string
-            new-name:string
-        ))
-
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun UC_AutonomousConsumerLane:string ())
-    (defun UDC_AKY|Unregistered:object ())
-    (defun UDC_DLK|Unregistered:object ())
-    (defun UDC_DualLinkView:object (
-            dual-link-key:string
-            standard-apollo:string
-            smart-apollo:string
-            iz-active:bool
-            standard-owner:string
-            smart-owner:string
-            consumer-lane:string
-        ))
-    (defun UEV_DualPairForLink (
-            standard-apollo:string
-            smart-apollo:string
-        ))
-    (defun UEV_DualPairReadyForActivate (
-            standard-apollo:string
-            smart-apollo:string
-        ))
-    (defun UEV_ExecutorIsHalfOwner (executor:string standard-apollo:string smart-apollo:string))
-    (defun UEV_ValidateCompositeDualLinkKey:bool (dual-link-key:string))
-)
 ;; net: v2   ·   dev: v3   ;; bumped by the StoicSyntax refactor — deploy v3 then set net: v3
 ;; PythiaLedgerV4: already deployed and unchanged -- see LIVE_INTERFACES
 

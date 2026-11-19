@@ -19,9 +19,9 @@ The last module in the collectables family.
 
 | | |
 |---|---|
-| module hash | `wvKgZW2RIve3jonThkrgnGW985nq6xr0Yh8kNDnoVeA` |
+| module hash | `DPAkmT4LFLgh_9hhHCaDTzGzzzVDSH1M_pYIrsa3fT8` |
 | deployed size | 75,096 characters |
-| implements | `OuronetPolicyV2`, `EquityV5` |
+| implements | `OuronetPolicyV2`, `EquityV6` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact` |
 
 **Tables it owns** — 2

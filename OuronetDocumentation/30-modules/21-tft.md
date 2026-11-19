@@ -17,9 +17,9 @@ A Stage-1 core above the true-fungible token core and below everything that move
 
 | | |
 |---|---|
-| module hash | `nIb8-m8d15DHZaIeWw6KBlzxaUdD38CTGI6ZkibGWRc` |
+| module hash | `cHuy6_bzPjc6lF_4e5uwVFEVOOTr1TN7yKPDJsf1r6g` |
 | deployed size | 89,480 characters |
-| implements | `OuronetPolicyV2`, `TrueFungibleTransferV3` |
+| implements | `OuronetPolicyV2`, `TrueFungibleTransferV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/09_TFT.pact` |
 
 **Tables it owns** — 2

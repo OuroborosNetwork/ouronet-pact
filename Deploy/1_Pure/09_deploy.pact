@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 9 of 25
 ;; This is STEP 9 of 26 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-8 must have run first, including the init steps between deploys.
-;; 6 source file(s), 340,232 gas measured in the REPL gas model, 291,458 bytes
+;; 6 source file(s), 340,232 gas measured in the REPL gas model, 292,095 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/3_Talos/02_TS01-C1.pact
@@ -20,7 +20,7 @@
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact
-;;      interface  TalosStageOne_ClientTwoV4
+;;      interface  TalosStageOne_ClientTwoV5
 ;;      module     TS01-C2
 ;;      table      P|T
 ;;      table      P|MT
@@ -1697,7 +1697,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TalosStageOne_ClientTwoV4
+(interface TalosStageOne_ClientTwoV5
     @doc "Exposes Ouronet Stage One Second Batch of Client Functions \
         \ Modules: ATS, VST, LQD and ORBR are included in the Second Batch"
 
@@ -1797,6 +1797,7 @@
     ;;
     (defun VST|C_CreateFrozenLink:[string] (patron:string executor:string dptf:string))
     (defun VST|C_CreateReservationLink:[string] (patron:string executor:string dptf:string))
+    (defun VST|C_CreateBlessedLink:[string] (patron:string executor:string dptf:string))
     (defun VST|C_CreateVestingLink:[string] (patron:string executor:string dptf:string))
     (defun VST|C_CreateSleepingLink:[string] (patron:string executor:string dptf:string))
     (defun VST|C_CreateHibernatingLink:[string] (patron:string executor:string dptf:string))
@@ -1810,6 +1811,9 @@
     (defun VST|C_RepurposeReserved (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string))
     (defun VST|C_ToggleTransferRoleReservedDPTF (patron:string executor:string s-dptf:string target:string toggle:bool))
         ;;Vesting
+    (defun VST|C_Bless (patron:string executor:string bless-output:string dptf:string amount:decimal))
+    (defun VST|C_RepurposeBlessed (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string))
+    ;;
     (defun VST|C_Vest (patron:string executor:string target-account:string dptf:string amount:decimal offset:integer seconds:integer milestones:integer))
     (defun VST|C_Unvest (patron:string executor:string dpof:string nonce:integer))
     (defun VST|C_RepurposeVested (patron:string executor:string executee:string dpof-to-repurpose:string nonce:integer repurpose-to:string))
@@ -1841,15 +1845,6 @@
     (defun ORBR|C_Sublimate (executor:string executee:string ouro-amount:decimal))
     (defun ORBR|C_SublimateV2 (executor:string executee:string ouro-amount:decimal))
     (defun ORBR|C_WithdrawFees (patron:string executor:string executee:string id:string))
-
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun VST|C_Bless (patron:string executor:string bless-output:string dptf:string amount:decimal))
-    (defun VST|C_CreateBlessedLink:[string] (patron:string executor:string dptf:string))
 )
 ;;
 (module TS01-C2 GOV
@@ -1859,7 +1854,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientTwoV4)
+    (implements TalosStageOne_ClientTwoV5)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -2624,7 +2619,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (ref-ATSU:module{AutostakeUsageV5} ATSU)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     ;;
                     (coil-data:object{AutostakeV4.CoilData} 
                         (ref-ATS::URC_RewardBearingTokenAmounts ats coil-token amount)
@@ -2659,7 +2654,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (ref-ATSU:module{AutostakeUsageV5} ATSU)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     ;;
                     (coil1-data:object{AutostakeV4.CoilData} 
                         (ref-ATS::URC_RewardBearingTokenAmounts ats1 curl-token amount)
@@ -2691,7 +2686,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_Constrict patron executor ats rt amount dayz)
                     )
@@ -2711,7 +2706,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_Brumate patron executor ats1 ats2 rt amount dayz)
                     )
@@ -2873,7 +2868,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateFrozenLink patron executor dptf)
@@ -2884,6 +2879,46 @@
                 (ref-TS01-A::XB_DynamicFuelSTOA)
                 [
                     (format "Succesfully generated a Frozen Link for the DPTF {}, issuing the Frozen DPTF {}" 
+                        [dptf output-id]
+                    )
+                    output-id
+                ]
+                
+            )
+        )
+    )
+    (defun VST|C_CreateReservationLink:[string] (patron:string executor:string dptf:string)
+        @doc "Creates a Reservation Link, issuing a Special-DPTF as a reserved counterpart for another DPTF \
+            \ A Reservation Link is immutable, and noted in the Token Properties of both DPTFs \
+            \ A Special DPTF of the Reserved variety, is used for implementing the RESERVED Functionality for a DPTF Token \
+            \ So called RESERVED Tokens are meant to be frozen on the account holding them, and only be used by that account, \
+            \ for specific purposes only, defined by the <dptf> owner, which is also the owner of the Reserved Token. \
+            \ Reserved Tokens can never be converted back to the original <dptf> Token they were created from \
+            \ \
+            \ As opposed to frozen tokens, where only the <dptf> owner can generate them or designated Ouronet Accounts, \
+            \ Reserved Tokens can be generated by clients, using as input the <dptf> Token, only when reservations are open by the <dptf> owner \
+            \ That is, the <dptf> owner dictates when clients can generate reserved tokens from the input <dptf>, \
+            \ and as such, reserved tokens can be used for special discounts when sales are planned with the main <dptf> Token, \
+            \ as if they were the main <dptf> token. \
+            \ \
+            \ Reserved Tokens cannot be used to add liquidty on any Swpair. \
+            \ \
+            \ OURO will be the first Token that will be making use of this functionality"
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-VST:module{VestingV5} VST)
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-VST::C_CreateReservationLink patron executor dptf)
+                    )
+                    (output-id:string (at 0 (at "output" ico)))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                [
+                    (format "Succesfully generated a Reservation Link for the DPTF {}, issuing the Reserved DPTF {}" 
                         [dptf output-id]
                     )
                     output-id
@@ -2912,7 +2947,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateBlessedLink patron executor dptf)
@@ -2927,46 +2962,6 @@
                     )
                     output-id
                 ]
-            )
-        )
-    )
-    (defun VST|C_CreateReservationLink:[string] (patron:string executor:string dptf:string)
-        @doc "Creates a Reservation Link, issuing a Special-DPTF as a reserved counterpart for another DPTF \
-            \ A Reservation Link is immutable, and noted in the Token Properties of both DPTFs \
-            \ A Special DPTF of the Reserved variety, is used for implementing the RESERVED Functionality for a DPTF Token \
-            \ So called RESERVED Tokens are meant to be frozen on the account holding them, and only be used by that account, \
-            \ for specific purposes only, defined by the <dptf> owner, which is also the owner of the Reserved Token. \
-            \ Reserved Tokens can never be converted back to the original <dptf> Token they were created from \
-            \ \
-            \ As opposed to frozen tokens, where only the <dptf> owner can generate them or designated Ouronet Accounts, \
-            \ Reserved Tokens can be generated by clients, using as input the <dptf> Token, only when reservations are open by the <dptf> owner \
-            \ That is, the <dptf> owner dictates when clients can generate reserved tokens from the input <dptf>, \
-            \ and as such, reserved tokens can be used for special discounts when sales are planned with the main <dptf> Token, \
-            \ as if they were the main <dptf> token. \
-            \ \
-            \ Reserved Tokens cannot be used to add liquidty on any Swpair. \
-            \ \
-            \ OURO will be the first Token that will be making use of this functionality"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ico:object{IgnisCollectorV4.OutputCumulator}
-                        (ref-VST::C_CreateReservationLink patron executor dptf)
-                    )
-                    (output-id:string (at 0 (at "output" ico)))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron ico)
-                (ref-TS01-A::XB_DynamicFuelSTOA)
-                [
-                    (format "Succesfully generated a Reservation Link for the DPTF {}, issuing the Reserved DPTF {}" 
-                        [dptf output-id]
-                    )
-                    output-id
-                ]
-                
             )
         )
     )
@@ -2990,7 +2985,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateVestingLink patron executor dptf)
@@ -3029,7 +3024,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateSleepingLink patron executor dptf)
@@ -3065,7 +3060,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-VST::C_CreateHibernatingLink patron executor dptf)
@@ -3091,30 +3086,13 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (sfa:string (ref-I|OURONET::OI|UC_ShortAccount freeze-output))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_Freeze patron executor freeze-output dptf amount)
                 )
                 (format "Succesfully freeze {} DPTF {} to Account {}" [amount dptf sfa])
-            )
-        )
-    )
-    (defun VST|C_Bless (patron:string executor:string bless-output:string dptf:string amount:decimal)
-        @doc "Blesses a DPTF Token"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
-                    (sba:string (ref-I|OURONET::OI|UC_ShortAccount bless-output))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-VST::C_Bless patron executor bless-output dptf amount)
-                )
-                (format "Succesfully blessed {} DPTF {} to Account {}" [amount dptf sba])
             )
         )
     )
@@ -3125,7 +3103,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -3142,7 +3120,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_ToggleTransferRoleFrozenDPTF patron executor s-dptf target toggle)
@@ -3159,7 +3137,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (sr:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -3176,7 +3154,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -3193,7 +3171,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -3210,7 +3188,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_ToggleTransferRoleReservedDPTF patron executor s-dptf target toggle)
@@ -3220,6 +3198,41 @@
         )
     )
     ;;  [VST Vesting]
+    (defun VST|C_Bless (patron:string executor:string bless-output:string dptf:string amount:decimal)
+        @doc "Blesses a DPTF Token"
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV5} VST)
+                    (sba:string (ref-I|OURONET::OI|UC_ShortAccount bless-output))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-VST::C_Bless patron executor bless-output dptf amount)
+                )
+                (format "Succesfully blessed {} DPTF {} to Account {}" [amount dptf sba])
+            )
+        )
+    )
+    (defun VST|C_RepurposeBlessed (patron:string executor:string executee:string dptf-to-repurpose:string repurpose-to:string)
+        @doc "Repurposes a Blessed DPTF to another account"
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-VST:module{VestingV5} VST)
+                    (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
+                    (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-VST::C_RepurposeBlessed patron executor executee dptf-to-repurpose repurpose-to)
+                )
+                (format "Succesfully repurposed Blessed DPTF {} from {} to {}" [dptf-to-repurpose srf srt])
+            )
+        )
+    )
     (defun VST|C_Vest (patron:string executor:string target-account:string dptf:string amount:decimal offset:integer seconds:integer milestones:integer)
         @doc "Vests a DPTF Token, generating ist Vested DPOF Counterspart"
         (with-capability (P|TS)
@@ -3227,7 +3240,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (sv:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (sta:string (ref-I|OURONET::OI|UC_ShortAccount target-account))
                 )
@@ -3245,7 +3258,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -3262,7 +3275,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
                 )
@@ -3280,7 +3293,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sta:string (ref-I|OURONET::OI|UC_ShortAccount target-account))
                 )
@@ -3297,7 +3310,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
@@ -3317,7 +3330,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (sm:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -3333,7 +3346,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
@@ -3353,7 +3366,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
@@ -3373,7 +3386,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_ToggleTransferRoleSleepingDPOF patron executor s-dpof target toggle)
@@ -3389,7 +3402,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sta:string (ref-I|OURONET::OI|UC_ShortAccount target-account))
                 )
@@ -3406,7 +3419,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                     (ico:object{IgnisCollectorV4.OutputCumulator}
@@ -3434,7 +3447,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (sm:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -3450,7 +3463,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
@@ -3470,7 +3483,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (srf:string (ref-I|OURONET::OI|UC_ShortAccount executee))
                     (srt:string (ref-I|OURONET::OI|UC_ShortAccount repurpose-to))
@@ -3490,7 +3503,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VST:module{VestingV4} VST)
+                    (ref-VST:module{VestingV5} VST)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VST::C_ToggleTransferRoleHibernatingDPOF patron executor s-dpof target toggle)
@@ -5891,7 +5904,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_IssueStablePool patron executor pool-tokens fee-lp amp p)
             )
@@ -5902,7 +5915,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_IssueWeightedPool patron executor pool-tokens fee-lp weights p)
             )
@@ -5913,7 +5926,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_IssueStandardPool patron executor pool-tokens fee-lp p)
             )
@@ -5927,7 +5940,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_AddStandardLiquidity 
                     patron executor swpair input-amounts stoa-pid
@@ -5942,7 +5955,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_AddIcedLiquidity 
                     patron executor swpair input-amounts stoa-pid
@@ -5957,7 +5970,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_AddGlacialLiquidity 
                     patron executor swpair input-amounts stoa-pid
@@ -5972,7 +5985,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_AddFrozenLiquidity
                     patron executor swpair frozen-dptf input-amount stoa-pid
@@ -5987,7 +6000,7 @@
                 (
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
-                    (ref-MTX-SWP:module{SwapperMtxV5} MTX-SWP)
+                    (ref-MTX-SWP:module{SwapperMtxV6} MTX-SWP)
                 )
                 (ref-MTX-SWP::C_AddSleepingLiquidity
                     patron executor swpair sleeping-dpof nonce stoa-pid
