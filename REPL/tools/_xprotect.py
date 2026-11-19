@@ -58,8 +58,15 @@ def strip_comments(src):
         else: out.append(c); i += 1
     return ''.join(out)
 
+# 0_Stoa/unity IS IN SCOPE. UNITY is a sovereign-grade module that happens to live outside
+# 1_SOVEREIGN because it deploys into `stoa-ns` rather than `ouronet-ns`, and its X_ functions
+# move real money. Without it this tool reported "UNCLASSIFIED 0" while ten UNITY X_ functions
+# had never been looked at -- the same blind spot `_callarity.py` carried until 2026-11-19, where
+# a definition scan narrower than the thing it claims to cover does not report less, it reports
+# a clean bill of health for code it never read.
 FILES = [f for f in sorted(glob.glob(f"{ROOT}/1_SOVEREIGN/**/*.pact", recursive=True)
-                           + glob.glob(f"{ROOT}/2_CITIZEN/**/*.pact", recursive=True))
+                           + glob.glob(f"{ROOT}/2_CITIZEN/**/*.pact", recursive=True)
+                           + glob.glob(f"{ROOT}/0_Stoa/unity/*.pact"))
          if "/Audit/" not in f]
 
 GATE = re.compile(r'\b(?:ref-[A-Za-z0-9|_-]+::)?(?:P\|)?UEV_IMC\b')

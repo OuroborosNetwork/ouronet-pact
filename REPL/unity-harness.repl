@@ -36,6 +36,8 @@
 (create-table stoa-ns.UNITY.P|T)
 (create-table stoa-ns.UNITY.P|MT)
 (create-table stoa-ns.UNITY.UNITY|SealTable)
+(create-table stoa-ns.UNITY.UVV|Vault)
+(create-table stoa-ns.UNITY.UVV|VaultUser)
 (env-sigs [])
 (print (format "UNITY deployed — gas {}" [(env-gas)]))
 (commit-tx)
@@ -483,14 +485,32 @@
         0.0 (UNITY.UR_UnityEscrowBalance))
       (expect "<<U-ESC12>> draining an EMPTY escrow is a no-op returning 0.0, not an error"
         0.0 (UNITY.XI_UnityEscrowDrain))
+      ;;PUT IT BACK. A bare drain DESTROYS money in a test: the function debits the escrow and
+      ;;hands the amount to its caller, and in production that caller is `XI_UnityDepart`, which
+      ;;carries it to chain 0 and decrements local supply to match. A test that drops the return
+      ;;value leaves the ledger counting Unity no account holds -- which is exactly what
+      ;;`URH_UnitySupplyAudit` reported as 500.0 unbacked until this line existed.
+      ;;Re-accruing would conserve the money but leave 500 in the ONE escrow row this harness
+      ;;has -- the account name is identical on every chain -- shifting every later escrow
+      ;;assertion by 500. Sending it to the vault is both conserving and what a real departure
+      ;;does with a drained escrow.
+      (expect "<<U-ESC13>> the drained 500 goes to the vault, as a real departure sends it"
+        0.0 (let ((_ (UNITY.XI_UVV|Receive 500.0))) (UNITY.UR_UnityEscrowBalance)))
     ])
 (commit-tx)
 
 ;;|| NEXT >
-;;====  TX-UFEE · 01 · a transfer on CHAIN 0 pays its fee INTO THE VAULT, inline  ====
+;;====  TX-UFEE · 01 · a transfer CHARGES the volumetric fee and escrows it  ====
+;;
+;;THE FEE ACCUMULATES IN THE ESCROW ON EVERY CHAIN, chain 0 included. What differs per chain is
+;;how it LEAVES: chain 0's is drained by the Vesta Vault's `inject`, the others are carried to
+;;chain 0 by cross-chain traffic first. An earlier version of this code credited the vault's
+;;account directly when at home, which was wrong -- money entering the vault must go through
+;;`inject`, which updates the reward-per-share accounting that decides who is owed what. A plain
+;;credit moves a balance and tells the vault nothing.
 (begin-tx)
 (namespace "stoa-ns")
-(print "--- [TX-UFEE · 01 · chain 0: the fee injects into the vault] ---")
+(print "--- [TX-UFEE · 01 · the fee is charged and escrowed] ---")
 (env-chain-data {"chain-id": "0"})
 (env-data {"a-ks": {"keys": ["alice"], "pred": "keys-all"}
           ,"b-ks": {"keys": ["bob"],   "pred": "keys-all"}})
@@ -505,9 +525,11 @@
 (env-chain-data {"chain-id": "0"})
 (env-sigs [{"key": "alice", "caps": [(UNITY.TRANSFER "alice" "bob" 1000.0)]}])
 (map print
-    [ (expect "<<U-FEE1>> the vault pot starts empty"
-        0.0 (try 0.0 (UNITY.get-balance UNITY.UNITY|VAULT-POOL)))
-      (expect "<<U-FEE2>> a 1000-unit transfer completes"
+    [ (expect "<<U-FEE1>> the escrow starts empty"
+        0.0 (UNITY.UR_UnityEscrowBalance))
+      (expect "<<U-FEE1b>> ...and the vault holds the 500 swept from the escrow earlier"
+        500.0 (UNITY.UR_UVV|ZombieRewards))
+      (expect "<<U-FEE2>> a 1000-unit transfer completes and REPORTS the fee it took"
         "1000.0 Unity moved, 1.037911079557 fee" (UNITY.C_Transfer "alice" "bob" 1000.0))
       ;;THE NUMBERS ARE THE ASSERTION. 1.037911079557 is what U|DPTF charges on 1000 -- pinned
       ;;independently by <<U-VTT>> -- so this proves the SAME rate reaches a real transfer, not
@@ -516,9 +538,14 @@
         998.962088920443 (UNITY.get-balance "bob"))
       (expect "<<U-FEE4>> the sender was debited the FULL amount"
         999000.0 (UNITY.get-balance "alice"))
-      (expect "<<U-FEE5>> and the fee landed in the VAULT, because this is chain 0"
-        1.037911079557 (UNITY.get-balance UNITY.UNITY|VAULT-POOL))
-      (expect "<<U-FEE6>> nothing went to escrow on the home chain"
+      ;;ON CHAIN 0 THE FEE IS INJECTED, NOT ESCROWED. The vault had no score at this point,
+      ;;so the injection PARKS in limbo rather than aborting on a division by zero -- which is
+      ;;the behaviour `coin`'s vault does not have and the reason this one was written.
+      (expect "<<U-FEE5>> the fee was INJECTED into the vault, not escrowed"
+        501.037911079557 (UNITY.UR_UVV|ZombieRewards))
+      (expect "<<U-FEE5b>> ...parked in limbo, because the vault has no score yet"
+        0.0 (UNITY.UR_UVV|VaultSupply))
+      (expect "<<U-FEE5c>> ...and the home chain's escrow was not used at all"
         0.0 (UNITY.UR_UnityEscrowBalance))
       (expect "<<U-FEE7>> fee + net == the amount debited, exactly"
         true (= 1000.0 (+ 1.037911079557 998.962088920443)))
@@ -527,10 +554,10 @@
 (commit-tx)
 
 ;;|| NEXT >
-;;====  TX-UFEE · 02 · the SAME transfer on chain 5 escrows instead  ====
+;;====  TX-UFEE · 02 · the same transfer off the home chain behaves identically  ====
 (begin-tx)
 (namespace "stoa-ns")
-(print "--- [TX-UFEE · 02 · chain 5: the fee waits in escrow] ---")
+(print "--- [TX-UFEE · 02 · chain 5 charges the same fee into its own escrow] ---")
 (env-chain-data {"chain-id": "5"})
 (env-data {"c-ks": {"keys": ["carol"], "pred": "keys-all"}
           ,"d-ks": {"keys": ["dave"],  "pred": "keys-all"}})
@@ -549,15 +576,11 @@
         "1000.0 Unity moved, 1.037911079557 fee" (UNITY.C_Transfer "carol" "dave" 1000.0))
       (expect "<<U-FEE9>> the receiver still gets net"
         998.962088920443 (UNITY.get-balance "dave"))
-      (expect "<<U-FEE10>> but the fee is in THIS CHAIN'S ESCROW, not the vault"
+      ;;THE REPL HAS ONE `coin-table`. `env-chain-data` changes the chain-id the contract READS,
+      ;;not the database it writes, so this escrow row still holds what chain 0 put there in
+      ;;TX-UFEE-01. The testable claim is the DELTA: this transfer added exactly one more fee.
+      (expect "<<U-FEE10>> only the off-home fee is escrowed -- chain 0's went to the vault"
         1.037911079557 (UNITY.UR_UnityEscrowBalance))
-      ;;A DELTA, NOT AN ABSOLUTE, AND THE REASON MATTERS. The REPL has ONE `coin-table`:
-      ;;`env-chain-data` changes the chain-id the contract READS but not the database it writes
-      ;;to, so the vault still holds what chain 0 put there in TX-UFEE-01. Asserting 0.0 here
-      ;;would assert a property this harness cannot express. What IS testable -- and is what the
-      ;;routing claim actually means -- is that the chain-5 transfer added NOTHING to it.
-      (expect "<<U-FEE11>> ...and the vault gained nothing from the chain-5 transfer"
-        1.037911079557 (UNITY.get-balance UNITY.UNITY|VAULT-POOL))
     ])
 (env-sigs [])
 (commit-tx)
@@ -588,4 +611,553 @@
             escrow-before (UNITY.UR_UnityEscrowBalance))
         ]))
 (env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UXC · 01 · m -> n is REFUSED by the direct route  ====
+;;
+;;THE RULE IS ABOUT LEAVING, NOT ARRIVING. A fee taken on chain 5 could sit in chain 5's escrow
+;;perfectly well -- but then that escrow would only ever be emptied by traffic that happened to
+;;be aimed at chain 0, and a chain whose transfers all went to other non-zero chains would
+;;accumulate for ever with nothing in the protocol coming for it. So m -> n goes via chain 0 and
+;;empties its origin on the way.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UXC · 01 · the direct route refuses m -> n] ---")
+(env-chain-data {"chain-id": "5"})
+(env-data {"d-ks": {"keys": ["dave"], "pred": "keys-all"}})
+(env-sigs [{"key": "carol"
+           ,"caps": [(UNITY.TRANSFER_XCHAIN "carol" "dave" 1000.0 "3")]}])
+(map print
+    [ (expect-failure
+        "<<U-XC1>> the 2-step route refuses a transfer with no chain-0 end, and says where to go"
+        "Neither end is chain 0 -- use C_TransferAcrossRouted (3-step, via chain 0)"
+        (UNITY.transfer-crosschain "carol" "dave" (read-keyset "d-ks") "3" 1000.0))
+    ])
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UXC · 02 · m -> n step 0 : the origin chain is EMPTIED  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UXC · 02 · routed m -> n, step 0 on chain 5] ---")
+(env-chain-data {"chain-id": "5"})
+(env-hash (hash "uxc-routed"))
+(env-data {"d-ks": {"keys": ["dave"], "pred": "keys-all"}})
+(env-sigs [{"key": "carol"
+           ,"caps": [(UNITY.TRANSFER_XCHAIN "carol" "dave" 1000.0 "0")]}])
+(let
+    (
+        (escrow-before:decimal (UNITY.UR_UnityEscrowBalance))
+    )
+    (UNITY.C_TransferAcrossRouted "carol" "dave" (read-keyset "d-ks") "3" 1000.0)
+    (map print
+        [ (expect "<<U-XC2>> the origin had an escrow balance to clear"
+            true (> escrow-before 0.0))
+          (expect "<<U-XC3>> ...and leaving the chain EMPTIED it, fee included"
+            0.0 (UNITY.UR_UnityEscrowBalance))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UXC · 03 · m -> n step 1 : chain 0 injects everything carried  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UXC · 03 · routed m -> n, middle hop on chain 0] ---")
+(env-chain-data {"chain-id": "0"})
+(let
+    (
+        (limbo-before:decimal (UNITY.UR_UVV|ZombieRewards))
+    )
+    (continue-pact 1 false (hash "uxc-routed"))
+    (map print
+        [ ;;the carried sum is chain 5's prior escrow (1 fee) PLUS this transfer's own fee.
+          (expect "<<U-XC4>> the middle hop injected the origin's whole escrow into the vault"
+            (+ limbo-before 2.075822159114) (UNITY.UR_UVV|ZombieRewards))
+          (expect "<<U-XC5>> ...and chain 0 did NOT escrow any of it"
+            0.0 (UNITY.UR_UnityEscrowBalance))
+        ]))
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UXC · 04 · m -> n step 2 : the receiver is credited the net  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UXC · 04 · routed m -> n, arrival on chain 3] ---")
+(env-chain-data {"chain-id": "3"})
+(map print
+    [ (expect "<<U-XC6>> the receiver gets amount minus the one fee, charged once"
+        "998.962088920443 Unity received via chain 0 from chain 5"
+        (continue-pact 2 false (hash "uxc-routed")))
+    ])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UXC · 05 · 0 -> n : the fee is injected at SOURCE, nothing travels  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UXC · 05 · 0 -> n injects at source] ---")
+(env-chain-data {"chain-id": "0"})
+(env-hash (hash "uxc-0-to-n"))
+(env-data {"d-ks": {"keys": ["dave"], "pred": "keys-all"}})
+(env-sigs [{"key": "alice"
+           ,"caps": [(UNITY.TRANSFER_XCHAIN "alice" "dave" 1000.0 "7")]}])
+(let
+    (
+        (limbo-before:decimal (UNITY.UR_UVV|ZombieRewards))
+    )
+    (UNITY.transfer-crosschain "alice" "dave" (read-keyset "d-ks") "7" 1000.0)
+    (map print
+        [ ;;IT WENT TO THE VAULT, AND THE VAULT PARKED IT. No account has a score yet at this
+          ;;point in the harness, so the injection lands in limbo rather than in claimable
+          ;;supply -- which is the branch `coin`'s vault does not have and would have aborted on.
+          (expect "<<U-XC7>> leaving chain 0, the fee went straight into the vault"
+            (+ limbo-before 1.037911079557) (UNITY.UR_UVV|ZombieRewards))
+          (expect "<<U-XC8>> ...nothing was escrowed on the home chain"
+            0.0 (UNITY.UR_UnityEscrowBalance))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "7"})
+(map print
+    [ (expect "<<U-XC9>> ...and the destination receives the net with NOTHING carried"
+        "998.962088920443 Unity received, 0.0 injected"
+        (continue-pact 1 false (hash "uxc-0-to-n")))
+    ])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UXC · 06 · n -> 0 : fee into escrow, whole escrow carried home  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UXC · 06 · n -> 0 clears the origin escrow] ---")
+(env-chain-data {"chain-id": "5"})
+(env-hash (hash "uxc-n-to-0"))
+(env-data {"b-ks": {"keys": ["bob"], "pred": "keys-all"}})
+;;give chain 5 an escrow balance again with a purely local transfer
+(env-sigs [{"key": "carol", "caps": [(UNITY.TRANSFER "carol" "dave" 500.0)]}])
+(UNITY.C_Transfer "carol" "dave" 500.0)
+(env-sigs [{"key": "carol"
+           ,"caps": [(UNITY.TRANSFER_XCHAIN "carol" "bob" 1000.0 "0")]}])
+(let
+    (
+        (escrow-before:decimal (UNITY.UR_UnityEscrowBalance))
+    )
+    (UNITY.transfer-crosschain "carol" "bob" (read-keyset "b-ks") "0" 1000.0)
+    (map print
+        [ (expect "<<U-XC10>> the local transfer had put a fee in the escrow"
+            true (> escrow-before 0.0))
+          (expect "<<U-XC11>> ...and departing cleared it"
+            0.0 (UNITY.UR_UnityEscrowBalance))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UXC · 07 · n -> 0 arrival injects the carried sum] ---")
+(env-chain-data {"chain-id": "0"})
+(let
+    (
+        (limbo-before:decimal (UNITY.UR_UVV|ZombieRewards))
+    )
+    (map print
+        [ ;;CARRIED = chain 5's escrow at departure, which is the 500-unit local transfer's fee
+          ;;PLUS this transfer's own: VTT(500)=0.530084768850 + VTT(1000)=1.037911079557.
+          (expect "<<U-XC12>> chain 0 reports what it injected on arrival"
+            "998.962088920443 Unity received, 1.567995848407 injected"
+            (continue-pact 1 false (hash "uxc-n-to-0")))
+          (expect "<<U-XC13>> ...and it reached the vault, not an escrow"
+            (+ limbo-before 1.567995848407) (UNITY.UR_UVV|ZombieRewards))
+        ]))
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UVV · 01 · the object-merge trap that silently ate every vault write  ====
+;;
+;;PACT'S OBJECT `+` IS LEFT-BIASED. `(+ {a:1} {a:2})` is `{a:1}`, so an override written the
+;;natural way round -- `(+ current-row {changes})` -- is DISCARDED and the row is written back
+;;unchanged. No error, no diagnostic: `XI_UVV|Inject` reported "parked 5.0" while persisting
+;;nothing. All eight vault writers had it backwards. Pinned here because the failure is silent
+;;and the correct form reads like the wrong one.
+(begin-tx)
+(print "--- [TX-UVV · 01 · object + is left-biased] ---")
+(map print
+    [ (expect "<<U-OBJ>> the LEFT operand wins, so overrides must be written on the left"
+        {"a": 2, "b": 9} (+ {"a": 2} {"a": 1, "b": 9}))
+      (expect "<<U-OBJ2>> ...written the other way round the override is silently dropped"
+        {"a": 1, "b": 9} (+ {"a": 1, "b": 9} {"a": 2}))
+    ])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UVV · 02 · a score arrives and the parked limbo FLUSHES to it  ====
+;;
+;;THE ZOMBIE PROPERTY, END TO END. Every fee so far was injected into a vault with no score, so
+;;it sits in limbo rather than having aborted on a division by zero -- which is what `coin`'s
+;;vault does. The moment somebody has weight, that limbo is paid out to them.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UVV · 02 · first score flushes the limbo] ---")
+(env-chain-data {"chain-id": "0"})
+(test-capability (UNITY.SECURE))
+;;alice signs: C_UVV|Inject DEBITS her, so it proves her ownership like any other spend.
+(env-sigs [{"key": "alice", "caps": []}])
+(let
+    (
+        (limbo:decimal (UNITY.UR_UVV|ZombieRewards))
+    )
+    (map print
+        [ (expect "<<U-UVV1>> the vault is holding real money in limbo and no score"
+            ;;`and` IS BINARY in Pact; three arguments is an error, not a conjunction. The repo
+            ;;rule for 3+ conditions is `(fold (and) true [...])` -- CLAUDE.md, "Combining
+            ;;boolean checks". Same shape as the `(+ g ERA 1)` arity slip earlier in this build.
+            true (fold (and) true
+                    [ (> limbo 0.0)
+                      (= 0.0 (UNITY.UR_UVV|VaultScore))
+                      (= 0.0 (UNITY.UR_UVV|VaultSupply)) ]))
+          (expect "<<U-UVV2>> giving alice a score moves the vault total"
+            100.0 (let ((_ (UNITY.XB_UVV|Sync "alice" 100.0))) (UNITY.UR_UVV|VaultScore)))
+          (expect "<<U-UVV3>> ...and she is counted as a non-zero-score holder"
+            1 (at "nzs-count" (UNITY.UR_UVV|Vault)))
+          ;;SHE IS OWED NOTHING YET. The limbo was injected BEFORE she had weight, and rps only
+          ;;moves on an injection -- a score cannot retro-claim what it was not present for.
+          (expect "<<U-UVV4>> she is owed nothing yet -- the limbo has not been flushed"
+            0.0 (UNITY.URC_UVV|Claimable "alice"))
+          ;;NOW an injection lands with somebody to pay, so it carries the limbo out with it.
+          (expect "<<U-UVV5>> the next inject FLUSHES the limbo along with itself"
+            "injected"
+            (take 8 (UNITY.C_UVV|Inject "alice" 10.0)))
+          (expect "<<U-UVV6>> ...limbo is empty"
+            0.0 (UNITY.UR_UVV|ZombieRewards))
+          (expect "<<U-UVV7>> ...the whole lot is now claimable supply"
+            (+ limbo 10.0) (UNITY.UR_UVV|VaultSupply))
+          (expect "<<U-UVV8>> ...and alice, the only holder, is owed all of it"
+            (+ limbo 10.0) (UNITY.URC_UVV|Claimable "alice"))
+        ]))
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UVV · 03 · two holders split an injection by weight  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UVV · 03 · proportional split] ---")
+(env-chain-data {"chain-id": "0"})
+(test-capability (UNITY.SECURE))
+(env-sigs [{"key": "alice", "caps": []}])
+(let
+    (
+        (alice-before:decimal (UNITY.URC_UVV|Claimable "alice"))
+    )
+    (UNITY.XB_UVV|Sync "bob" 300.0)
+    (UNITY.C_UVV|Inject "alice" 400.0)
+    (map print
+        [ (expect "<<U-UVV9>> the vault total is both scores"
+            400.0 (UNITY.UR_UVV|VaultScore))
+          ;;alice 100 of 400 -> a quarter; bob 300 of 400 -> three quarters.
+          (expect "<<U-UVV10>> alice earns her share of the new injection and keeps the old"
+            (+ alice-before 100.0) (UNITY.URC_UVV|Claimable "alice"))
+          (expect "<<U-UVV11>> bob earns only from the injection he was present for"
+            300.0 (UNITY.URC_UVV|Claimable "bob"))
+        ]))
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UVV · 04 · a score change cannot re-price history  ====
+;;
+;;THE SETTLE-BEFORE-CHANGE RULE. A claim is score x rps-growth, so raising a score without
+;;banking first would pay the new weight for a period the account did not hold it, and lowering
+;;it would confiscate what was already earned. `XI_UVV|SetScore` settles first; this proves it.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UVV · 04 · settle-before-change] ---")
+(env-chain-data {"chain-id": "0"})
+(test-capability (UNITY.SECURE))
+(let
+    (
+        (bob-before:decimal (UNITY.URC_UVV|Claimable "bob"))
+    )
+    (UNITY.XB_UVV|Sync "bob" 0.0)
+    (map print
+        [ (expect "<<U-UVV12>> dropping bob's score to ZERO keeps every unit he had earned"
+            bob-before (UNITY.URC_UVV|Claimable "bob"))
+          (expect "<<U-UVV13>> ...and he stops being counted as an active holder"
+            1 (at "nzs-count" (UNITY.UR_UVV|Vault)))
+          (expect "<<U-UVV14>> ...and the vault total drops by exactly his score"
+            100.0 (UNITY.UR_UVV|VaultScore))
+        ]))
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UVV · 05 · collect pays out of the pot and NEVER mints  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UVV · 05 · collect] ---")
+(env-chain-data {"chain-id": "0"})
+;;NO MANUAL FUNDING. An earlier version minted the vault's supply into its account here,
+;;which hid the fact that injections were not taking custody of the money they accounted for.
+;;Every injection now arrives with its Unity, so the pot is already solvent.
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "0"})
+;;PARTICIPANTS ARE OURONET ACCOUNTS. `C_UVV|Collect` resolves the claimant through DALOS to the
+;;Stoa account it wants to be paid in, so a bare Unity name like "bob" is not a claimant at all.
+;;What is reachable without a DALOS fixture is the refusal, which is worth pinning on its own:
+;;it is the boundary between the two account systems, and getting it wrong would mean paying
+;;Unity to a name nobody controls.
+(map print
+    [ (expect-failure
+        "<<U-UVV15>> collecting for a name with no Ouronet account is refused by DALOS"
+        (UNITY.C_UVV|Collect "bob"))
+      (expect "<<U-UVV16>> ...and nothing moved: bob is still owed what he was owed"
+        300.0 (UNITY.URC_UVV|Claimable "bob"))
+      (expect "<<U-UVV17>> ...and the vault still holds every unit it says it owes"
+        0.0 (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)))
+    ])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UVV · 06 · the AQP score link  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UVV · 06 · AQP score link] ---")
+(env-chain-data {"chain-id": "0"})
+(test-capability (UNITY.SECURE))
+(map print
+    [ (expect "<<U-UVV20>> the vault starts with no score linked"
+        "" (UNITY.UR_UVV|ScoreId))
+      (expect "<<U-UVV21>> the link records which AQP Score it captures"
+        "SCORE-UNITY-01" (let ((_ (UNITY.XE_UVV|LinkScore "SCORE-UNITY-01")))
+                             (UNITY.UR_UVV|ScoreId)))
+      ;;RE-SETTABLE ON PURPOSE: the Score is issued by another module on its own schedule, so a
+      ;;mislink must be correctable without redeploying the money.
+      (expect "<<U-UVV22>> ...and it can be corrected without a redeploy"
+        "SCORE-UNITY-02" (let ((_ (UNITY.XE_UVV|LinkScore "SCORE-UNITY-02")))
+                             (UNITY.UR_UVV|ScoreId)))
+    ])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-USUP · 01 · CONSERVATION: nothing conjures or destroys Unity  ====
+;;
+;;THE INVARIANT EVERY OTHER TEST RESTS ON. `local-circulating` is maintained by hand at every
+;;mint and every cross-chain hop; the balances are maintained by the writers. Two independent
+;;records of one quantity, and nothing in the module compares them -- so they can drift for a
+;;long time before anybody notices, and the first symptom is a claimant finding the pot short.
+;;
+;;THIS RUNS LAST ON PURPOSE. By now the suite has performed local transfers on two chains, bulk
+;;spends, all three cross-chain routes, escrow accruals, an escrow sweep, vault injections,
+;;a donation and a collect. If any of them moved money without moving the ledger with it, it
+;;shows up here as a non-zero `unbacked`.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-USUP · 01 · supply conservation across every operation] ---")
+(env-chain-data {"chain-id": "0"})
+(let
+    (
+        (audit:object (UNITY.URH_UnitySupplyAudit))
+    )
+    (print audit)
+    (map print
+        [ (expect "<<U-SUP1>> every unit the ledger counts is held by a real account"
+            0.0 (at "unbacked" audit))
+          (expect "<<U-SUP2>> the vault's account holds everything the vault says it owes"
+            0.0 (at "vault-shortfall" audit))
+          ;;MINTING IS THE ONLY THING THAT MAY RAISE SUPPLY, and the suite minted exactly
+          ;;2,000,500: 1,000,000 to alice, 1,000,000 to carol, 500 to the escrow.
+          (expect "<<U-SUP3>> total supply is exactly what was minted, no more and no less"
+            2000500.0 (at "ledger" audit))
+        ]))
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UMOV · 00 · fixtures for the mover sweep  ====
+;;
+;;EVERY FUNCTION THAT MOVES UNITY, CHECKED AGAINST TWO RULES.
+;;
+;;  1. ONLY `XE_Mint` MAY RAISE TOTAL SUPPLY. Every other mover debits a spender and credits a
+;;     receiver, and settles its fee into escrow or into the vault -- all of which are moves
+;;     BETWEEN accounts, so `local-circulating` must come out unchanged. The cross-chain pair is
+;;     the one exception and only locally: it lowers supply on the chain being left and raises it
+;;     by the same amount on the chain arrived at, so the SUM across chains is still conserved.
+;;  2. SPENDING ENFORCES THE SPENDER'S GUARD. Not the receiver's, not the caller's -- the
+;;     account being debited. Each mover below is attempted WITHOUT that signature and must be
+;;     refused.
+;;
+;;Statically there are only four sites that touch `X_UpdateLocalSupply`: XE_Mint raises, and the
+;;two cross-chain defpacts raise and lower. Nothing else in the module can move supply at all.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UMOV · 00 · fixtures] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data {"mv1-ks": {"keys": ["mover-one"], "pred": "keys-all"}
+          ,"mv2-ks": {"keys": ["mover-two"], "pred": "keys-all"}
+          ,"mv3-ks": {"keys": ["mover-three"], "pred": "keys-all"}})
+(UNITY.C_CreateAccount "mover-one" (read-keyset "mv1-ks"))
+(UNITY.C_CreateAccount "mover-two" (read-keyset "mv2-ks"))
+(UNITY.C_CreateAccount "mover-three" (read-keyset "mv3-ks"))
+(test-capability (UNITY.SECURE))
+(let ((before:decimal (UNITY.UR_LocalCoinSupply)))
+    (UNITY.XE_Mint "mover-one" (read-keyset "mv1-ks") 100000.0)
+    (map print
+        [ (expect "<<U-MOV1>> XE_Mint is the ONE function that raises supply"
+            (+ before 100000.0) (UNITY.UR_LocalCoinSupply))
+        ]))
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UMOV · 01 · the single-transfer movers conserve supply  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UMOV · 01 · single movers conserve supply] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data {"mv3-ks": {"keys": ["mover-three"], "pred": "keys-all"}})
+(let ((s0:decimal (UNITY.UR_LocalCoinSupply)))
+    (env-sigs [{"key": "mover-one", "caps": [(UNITY.TRANSFER "mover-one" "mover-two" 1000.0)]}])
+    (UNITY.C_Transfer "mover-one" "mover-two" 1000.0)
+    (env-sigs [{"key": "mover-one", "caps": [(UNITY.TRANSFER "mover-one" "mover-three" 1000.0)]}])
+    (UNITY.C_TransferAnew "mover-one" "mover-three" (read-keyset "mv3-ks") 1000.0)
+    (env-sigs [{"key": "mover-one", "caps": []}])
+    (UNITY.C_Transmit "mover-one" "mover-two" 1000.0)
+    (UNITY.C_TransmitAnew "mover-one" "mover-three" (read-keyset "mv3-ks") 1000.0)
+    (map print
+        [ (expect "<<U-MOV2>> C_Transfer / TransferAnew / Transmit / TransmitAnew move no supply"
+            s0 (UNITY.UR_LocalCoinSupply))
+          (expect "<<U-MOV3>> ...and every unit is still held by a real account"
+            0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UMOV · 02 · the bulk movers conserve supply  ====
+;;
+;;EACH MANAGED BULK GETS ITS OWN TRANSACTION. A managed capability's balance is consumed within
+;;the transaction that installs it, so two `TRANSFER_BULK` spends of the same (sender, total) in
+;;one tx leave the second with 0.0 to spend -- which is the manager working, not a bug.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UMOV · 02a · C_BulkTransfer] ---")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "mover-one", "caps": [(UNITY.TRANSFER_BULK "mover-one" 3000.0)]}])
+(let ((s0:decimal (UNITY.UR_LocalCoinSupply)))
+    (UNITY.C_BulkTransfer "mover-one" ["mover-two" "mover-three"] [1000.0 2000.0])
+    (map print
+        [ (expect "<<U-MOV4>> C_BulkTransfer moves no supply" s0 (UNITY.UR_LocalCoinSupply))
+          (expect "<<U-MOV4b>> ...and nothing is unbacked"
+            0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UMOV · 02b · C_BulkTransferAnew] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data {"mv2-ks": {"keys": ["mover-two"], "pred": "keys-all"}
+          ,"mv3-ks": {"keys": ["mover-three"], "pred": "keys-all"}})
+(env-sigs [{"key": "mover-one", "caps": [(UNITY.TRANSFER_BULK "mover-one" 3000.0)]}])
+(let ((s0:decimal (UNITY.UR_LocalCoinSupply)))
+    (UNITY.C_BulkTransferAnew "mover-one" ["mover-two" "mover-three"]
+        [(read-keyset "mv2-ks") (read-keyset "mv3-ks")] [1000.0 2000.0])
+    (map print
+        [ (expect "<<U-MOV5>> C_BulkTransferAnew moves no supply" s0 (UNITY.UR_LocalCoinSupply))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UMOV · 02c · the three UNMANAGED bulk movers] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data {"mv2-ks": {"keys": ["mover-two"], "pred": "keys-all"}
+          ,"mv3-ks": {"keys": ["mover-three"], "pred": "keys-all"}})
+(env-sigs [{"key": "mover-one", "caps": []}])
+(let ((s0:decimal (UNITY.UR_LocalCoinSupply)))
+    (UNITY.C_BulkTransmit "mover-one" ["mover-two" "mover-three"] [1000.0 2000.0])
+    (UNITY.C_BulkTransmitAnew "mover-one" ["mover-two" "mover-three"]
+        [(read-keyset "mv2-ks") (read-keyset "mv3-ks")] [1000.0 2000.0])
+    (UNITY.C_HybridBulkTransmit "mover-one" [["mover-two"] ["mover-three"]]
+        [(read-keyset "mv3-ks")] [[1000.0] [2000.0]])
+    (map print
+        [ (expect "<<U-MOV6>> the three unmanaged bulk movers move no supply"
+            s0 (UNITY.UR_LocalCoinSupply))
+          (expect "<<U-MOV7>> ...and nothing was conjured or destroyed"
+            0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UMOV · 03 · the vault movers conserve supply  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UMOV · 03 · vault movers conserve supply] ---")
+(env-chain-data {"chain-id": "0"})
+(let ((s0:decimal (UNITY.UR_LocalCoinSupply)))
+    (env-sigs [{"key": "mover-one", "caps": []}])
+    (UNITY.C_UVV|Inject "mover-one" 500.0)
+    (map print
+        [ (expect "<<U-MOV8>> a vault donation moves no supply -- it is a transfer, not a mint"
+            s0 (UNITY.UR_LocalCoinSupply))
+          (expect "<<U-MOV9>> ...and the vault holds every unit it now says it owes"
+            0.0 (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UMOV · 04 · SPENDING ENFORCES THE SPENDER'S GUARD  ====
+;;
+;;Each mover is attempted with NO signature at all. The managed paths die at the missing managed
+;;capability; the unmanaged ones die at `DEBIT`'s `enforce-guard` on the SENDER's stored guard.
+;;Both are refusals to spend somebody else's money, which is the property under test.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UMOV · 04 · unsigned spends are refused] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data {"mv3-ks": {"keys": ["mover-three"], "pred": "keys-all"}})
+(env-sigs [])
+(let ((s0:decimal (UNITY.UR_LocalCoinSupply)))
+    (map print
+        [ (expect-failure "<<U-MOV18>> unsigned C_Transfer is refused"
+            (UNITY.C_Transfer "mover-one" "mover-two" 10.0))
+          (expect-failure "<<U-MOV19>> unsigned C_TransferAnew is refused"
+            (UNITY.C_TransferAnew "mover-one" "mover-three" (read-keyset "mv3-ks") 10.0))
+          ;;THE UNMANAGED PAIR IS THE INTERESTING ONE. There is no managed capability to be
+          ;;missing, so the only thing standing between a stranger and m1's balance is DEBIT
+          ;;enforcing m1's own guard.
+          (expect-failure "<<U-MOV10>> unsigned C_Transmit is refused by the sender's guard"
+            "Keyset failure"
+            (UNITY.C_Transmit "mover-one" "mover-two" 10.0))
+          (expect-failure "<<U-MOV11>> unsigned C_TransmitAnew is refused by the sender's guard"
+            "Keyset failure"
+            (UNITY.C_TransmitAnew "mover-one" "mover-three" (read-keyset "mv3-ks") 10.0))
+          (expect-failure "<<U-MOV12>> unsigned C_BulkTransfer is refused"
+            (UNITY.C_BulkTransfer "mover-one" ["mover-two"] [10.0]))
+          (expect-failure "<<U-MOV13>> unsigned C_BulkTransmit is refused by the sender's guard"
+            "Keyset failure"
+            (UNITY.C_BulkTransmit "mover-one" ["mover-two"] [10.0]))
+          ;;A VALID SHAPE, so the refusal comes from the GUARD and not from the shape check.
+          ;;The first version passed an empty anew partition and died at "Hybrid bulk receivers
+          ;;and amounts shape violation" -- a pass that proved nothing about who may spend.
+          (expect-failure "<<U-MOV14>> unsigned C_HybridBulkTransmit is refused by the guard"
+            "Keyset failure"
+            (UNITY.C_HybridBulkTransmit "mover-one" [["mover-two"] ["mover-three"]]
+                [(read-keyset "mv3-ks")] [[10.0] [10.0]]))
+          (expect-failure "<<U-MOV15>> unsigned vault donation is refused by the donor's guard"
+            "Keyset failure"
+            (UNITY.C_UVV|Inject "mover-one" 10.0))
+          (expect-failure "<<U-MOV16>> unsigned cross-chain transfer is refused"
+            (UNITY.transfer-crosschain "mover-one" "mover-two" (read-keyset "mv3-ks") "7" 10.0))
+          (expect "<<U-MOV17>> ...and after nine refused spends, supply is untouched"
+            s0 (UNITY.UR_LocalCoinSupply))
+        ]))
 (commit-tx)

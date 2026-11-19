@@ -45,7 +45,14 @@ CLASSES = [
     ("AUx_", 5, 7), ("AU_", 5, 7), ("AAp_", 5, 7), ("AA_", 5, 7), ("Ap_", 5, 7), ("A_", 5, 7),
     ("CCp_", 5, 7), ("CC_", 5, 7), ("Cp_", 5, 7), ("C_", 5, 7),
 ]
-REGION_TITLE = {1: "GOVERNANCE", 2: "POLICY", 3: "CST", 4: "CAPABILITIES", 5: "FUNCTIONS"}
+REGION_TITLE = {1: "GOVERNANCE", 2: "POLICY", 3: "CST", 4: "CAPABILITIES", 5: "FUNCTIONS",
+                6: "[UNITY-VESTA-VAULT Submodule]"}
+
+# A SUBMODULE IS WRITTEN AS THOUGH IT WERE ITS OWN MODULE -- one contiguous block carrying its
+# own complete region structure, exactly as `coin` writes `[UR-STOA-VAULT Submodule]`. Spreading
+# its definitions through the parent's regions puts the vault's schema next to the coin's, its
+# readers among the coin's readers, and leaves no place a reader can see the vault whole.
+UVV = "UVV"
 # (region, class) -> sub-banner. Region 1 uses the G-series of 02_IGNIS.pact; region 5 the
 # seven function classes. Regions 2/3/4 carry no sub-banner from this tool: region 2 is already
 # in canonical P1..P5 order as written, and region 4's C1..C4 BAND markers are authored comments
@@ -63,9 +70,14 @@ SUB_TITLE = {(1, 1): "{G1}  constants", (1, 4): "{G4}  capabilities",
              (5, 3): "{5.3}  Read [UR/URC/URCi]", (5, 4): "{5.4}  Validate [UEV/CAP]",
              (5, 5): "{5.5}  Write [W]", (5, 6): "{5.6}  Aux/X [XI/XE/XB]",
              (5, 7): "{5.7}  User [A/C]",
-             (5, 8): "{5.8}  the interface-mandated fungible surface",
+             (5, 0): "{5.0}  non-canon names [interface-mandated]",
              (4, 1): "{C1}  true / composes only true", (4, 2): "{C2}  custom, non-composing",
-             (4, 3): "{C3}  custom, composing", (4, 4): "{C4}  ownership / governance"}
+             (4, 3): "{C3}  custom, composing", (4, 4): "{C4}  ownership / governance",
+             (6, 1): "{UVV.3}  CST", (6, 2): "{UVV.4}  CAPABILITIES",
+             (6, 10): "{UVV.5.0}  non-canon names", (6, 11): "{UVV.5.1}  Construct [UDC]",
+             (6, 12): "{UVV.5.2}  Compute [UC]", (6, 13): "{UVV.5.3}  Read [UR/URC]",
+             (6, 14): "{UVV.5.4}  Validate [UEV/CAP]", (6, 15): "{UVV.5.5}  Write [W]",
+             (6, 16): "{UVV.5.6}  Aux/X [XI/XE/XB]", (6, 17): "{UVV.5.7}  User [A/C]"}
 BAR = ";;<=========================================================================>"
 
 
@@ -169,6 +181,17 @@ def _composes_only(body):
 
 
 def classify(kind, name):
+    reg, cls = _classify_core(kind, name)
+    if UVV not in name:
+        return (reg, cls)
+    # REMAP INTO THE SUBMODULE BLOCK, keeping the same internal ordering the parent uses -- the
+    # submodule is a module, so it gets CST, then capabilities, then the function classes.
+    if reg in (3, 4):
+        return (6, 1 if reg == 3 else 2)
+    return (6, 10 + cls)
+
+
+def _classify_core(kind, name):
     """(region, class). Interface-mandated lower-case members are FUNCTIONS too -- they are the
     public fungible surface and have no StoicSyntax prefix by contract, so they sort last inside
     the User class rather than being left where they fell."""
@@ -190,7 +213,12 @@ def classify(kind, name):
     for pfx, region, cls in CLASSES:
         if name.startswith(pfx):
             return (region, cls)
-    return (5, 8)          # the mandated lower-case surface: transfer, create-account, ...
+    # POSITION 0 -- BEFORE the seven canonical classes, not after. A name with no StoicSyntax
+    # prefix cannot be placed by the prefix order, so it is not given a spurious rank at the end;
+    # it sits in its own slot ahead of the canon. That is the mandated fungible surface
+    # (`transfer`, `create-account`, the `-mgr` managers) plus `X_UpdateLocalSupply`, whose bare
+    # `X_` is fixed by the deployed `stoic-fungible-v1` and is therefore not a lapse to correct.
+    return (5, 0)
 
 
 def balanced_end(src, start):
@@ -286,7 +314,7 @@ def parse(text):
                       "start": off[gen_a], "end": off[gen_b] + len(lines[gen_b]) + 1,
                       "comment": _collapse_bars("\n".join(
                           l for l in lines[gtop:gen_a]
-                          if not re.match(r'^\s*;;\{(?:[F0-9]|[GPC]\d)', l))),
+                          if not re.match(r'^\s*;;\{(?:[F0-9]|[GPC]\d|UVV)', l))),
                       "body": "\n".join(lines[gen_a:gen_b + 1])})
     for i in starts:
         m = re.match(r'^    \((def\w+)\s+([^\s():]+)', lines[i])
@@ -302,7 +330,7 @@ def parse(text):
                       "start": off[i], "end": end,
                       "comment": _collapse_bars("\n".join(
                           l for l in lines[top:i]
-                          if not re.match(r'^\s*;;\{(?:[F0-9]|[GPC]\d)', l))),
+                          if not re.match(r'^\s*;;\{(?:[F0-9]|[GPC]\d|UVV)', l))),
                       "body": src[off[i]:end]})
     items.sort(key=lambda it: it["top"])
     header = src[:off[floor]]
@@ -364,7 +392,7 @@ def main():
     # every other comment line must survive, and so must every definition.
     def census(s):
         cs = [l.strip() for l in s.split("\n") if l.strip().startswith(";;")
-              and not re.match(r'^;;\{(?:[F0-9]|[GPC]\d)', l.strip()) and not l.strip().startswith(";;<=====")]
+              and not re.match(r'^;;\{(?:[F0-9]|[GPC]\d|UVV)', l.strip()) and not l.strip().startswith(";;<=====")]
         ds = len(re.findall(r'^    \(def\w+ ', s, re.M))
         return cs, ds
     c0, d0 = census(text)

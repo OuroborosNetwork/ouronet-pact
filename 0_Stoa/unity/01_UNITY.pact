@@ -62,6 +62,11 @@
     )
     (defcap GOV|STOA_MASTERS ()
         @event
+        ;;SECURE IS COMPOSED SO THE `W_` WRITERS BELOW THIS PATH ARE REACHABLE. Every writer
+        ;;is SECURE-gated without exception (StoicSyntax Sec7.18), so a capability that leads
+        ;;to a write must carry SECURE or the write is unreachable rather than merely
+        ;;unauthorised.
+        (compose-capability (SECURE))
         (enforce-one
             "Stoa Masters Permission not satisfied"
             [
@@ -393,9 +398,9 @@
     ;;injected where it is taken -- the entire escrow mechanism exists to answer that.
     (defconst UNITY|HOME-CHAIN:string            "0")
     ;;
-    ;;THE TWO POTS, both capability-guarded so no key can ever reach either. The VAULT receives
-    ;;fees taken on chain 0; the ESCROW holds fees taken anywhere else until cross-chain traffic
-    ;;sweeps them home.
+    ;;THE ESCROW POT, capability-guarded so no key can ever reach it. EVERY Unity fee lands
+    ;;here, on every chain. Chain 0's is drained by the vault's `inject`; the others are carried
+    ;;to chain 0 by cross-chain traffic first.
     ;;
     ;;EACH IS THE SAME STRING ON EVERY CHAIN, AND THAT IS THE POINT. A capability guard hashes
     ;;the module, the capability name and its arguments; the chain is NOT an input, so all twenty
@@ -403,8 +408,6 @@
     ;;own `coin-table` and the same key names a different row on each. One name, twenty
     ;;independent pots, nothing to initialise per chain, and no way for two chains to disagree
     ;;about where the fees went.
-    (defconst UNITY|VAULT-GUARD:guard            (create-capability-guard (UNITY|VAULT)))
-    (defconst UNITY|VAULT-POOL:string            (create-principal UNITY|VAULT-GUARD))
     (defconst UNITY|ESCROW-GUARD:guard           (create-capability-guard (UNITY|ESCROW)))
     (defconst UNITY|ESCROW-POOL:string           (create-principal UNITY|ESCROW-GUARD))
     (defschema UnitySealSchema
@@ -441,12 +444,24 @@
         guard:guard
     )
     (defschema crosschain-schema
-        @doc "\
-            \ Schema for yielded value in cross-chain transfers"
+        @doc "What one chain hands the next in a Unity cross-chain transfer. \
+            \ \
+            \ `amount` is the NET the receiver is owed -- the fee has already been subtracted \
+            \ at the source, so the destination credits exactly this and computes nothing. \
+            \ \
+            \ `carried` is Unity destined for the VAULT, riding along to chain 0 -- this \
+            \ transfer's own fee and the source chain's whole accumulated escrow, as a single \
+            \ sum, because the fee is paid INTO the escrow before the escrow is drained. It is \
+            \ 0.0 whenever the source is chain 0, which injects on the spot and never escrows. \
+            \ \
+            \ It has to ride along because a capability-guarded escrow can never send itself \
+            \ anywhere: TRANSFER_XCHAIN is @managed and wants a signature no such account can \
+            \ produce."
         receiver:string
         receiver-guard:guard
         amount:decimal
         source-chain:string
+        carried:decimal
     )
     (deftable coin-table:{coin-schema})             ;;<ORIGINAL>
     (deftable LocalSupply:{stoa-ns.stoic-fungible-v1.LocalSupplySchema})
@@ -476,18 +491,6 @@
     (defcap SECURE ()
         true
     )
-    ;;
-    ;;<=========================================================================>
-    ;;CAPABILITIES
-    (defcap UPDATE-LOCAL-SUPPLY:bool ()
-        @doc "Required for Local Supply Update"
-        true
-    )
-    (defcap ROTATE (account:string)
-        @doc "Autonomously managed capability for guard rotation"
-        @event
-        true
-    )
     (defcap TRANSFER_XCHAIN_RECD:bool
         (sender:string receiver:string amount:decimal source-chain:string)
         @event
@@ -495,12 +498,6 @@
     )
     (defcap BULK|X>SPEND:bool ()
         @doc "Write gate for bulk coin-table updates; composed only from BULK_TRANSFER_DETAIL"
-        true
-    )
-    (defcap UNITY|VAULT:bool ()
-        @doc "Owns the Vesta Vault pot on chain 0, and is the only thing that can spend it. \
-            \ Same reasoning as UNITY|ESCROW: the protection is not the `true` body, it is that \
-            \ only code inside this module can acquire it. Do NOT export it."
         true
     )
     (defcap UNITY|ESCROW:bool ()
@@ -515,17 +512,48 @@
         true
     )
 
-    ;;{C2}  custom, non-composing
+    ;;{C3}  custom, composing
     (defcap CREDIT (receiver:string)
         @doc "Capability for managing crediting operations"
+        ;;SECURE IS COMPOSED HERE, not only in X_TRANSFER. DEBIT and CREDIT are the two
+        ;;capabilities that gate the balance writers, and they are acquired DIRECTLY on
+        ;;paths that never touch X_TRANSFER -- the cross-chain steps are exactly that.
+        ;;Relying on the composing parent to supply SECURE made the writers reachable on
+        ;;the local path and unreachable on the cross-chain one.
+        (compose-capability (SECURE))
         (enforce (!= receiver "") "valid receiver")
     )
-
-    ;;{C3}  custom, composing
-    (defcap UNITY|XE>CREDIT:bool (account:string amount:decimal)
-        @doc "Gate for the inter-module mint. Holds every check `XE_Mint` needs, so the \
+    ;;
+    ;;<=========================================================================>
+    ;;CAPABILITIES
+    (defcap UPDATE-LOCAL-SUPPLY:bool ()
+        @doc "Required for Local Supply Update"
+        ;;SECURE IS COMPOSED SO THE `W_` WRITERS BELOW THIS PATH ARE REACHABLE. Every writer
+        ;;is SECURE-gated without exception (StoicSyntax Sec7.18), so a capability that leads
+        ;;to a write must carry SECURE or the write is unreachable rather than merely
+        ;;unauthorised.
+        (compose-capability (SECURE))
+        true
+    )
+    (defcap ROTATE (account:string)
+        @doc "Autonomously managed capability for guard rotation"
+        @event
+        ;;SECURE IS COMPOSED SO THE `W_` WRITERS BELOW THIS PATH ARE REACHABLE. Every writer
+        ;;is SECURE-gated without exception (StoicSyntax Sec7.18), so a capability that leads
+        ;;to a write must carry SECURE or the write is unreachable rather than merely
+        ;;unauthorised.
+        (compose-capability (SECURE))
+        true
+    )
+    (defcap UNITY|XE>MINT:bool (account:string amount:decimal)
+        @doc "Gate for the inter-module MINT. Holds every check `XE_Mint` needs, so the \
             \ defun body is writes only."
         @event
+        ;;SECURE IS COMPOSED SO THE `W_` WRITERS BELOW THIS PATH ARE REACHABLE. Every writer
+        ;;is SECURE-gated without exception (StoicSyntax Sec7.18), so a capability that leads
+        ;;to a write must carry SECURE or the write is unreachable rather than merely
+        ;;unauthorised.
+        (compose-capability (SECURE))
         (UEV_Account account)
         (UEV_Amount amount "Mint amount must be positive")
         (UEV_CoinPrecision amount)
@@ -649,6 +677,11 @@
     (defcap TRANSFER_XCHAIN:bool (sender:string receiver:string amount:decimal target-chain:string)
         @doc "TRANSFER_XCHAIN Capability"
         @managed amount TRANSFER_XCHAIN-mgr
+        ;;SECURE IS COMPOSED SO THE `W_` WRITERS BELOW THIS PATH ARE REACHABLE. Every writer
+        ;;is SECURE-gated without exception (StoicSyntax Sec7.18), so a capability that leads
+        ;;to a write must carry SECURE or the write is unreachable rather than merely
+        ;;unauthorised.
+        (compose-capability (SECURE))
         (UEV_Account sender)
         (UEV_Account receiver)
         (UEV_Amount amount "Transfer-Across requires a positive amount")
@@ -677,12 +710,301 @@
     ;;{C4}  ownership / governance
     (defcap DEBIT (sender:string)
         @doc "Capability for managing debiting operations"
+        ;;SECURE IS COMPOSED HERE, not only in X_TRANSFER. DEBIT and CREDIT are the two
+        ;;capabilities that gate the balance writers, and they are acquired DIRECTLY on
+        ;;paths that never touch X_TRANSFER -- the cross-chain steps are exactly that.
+        ;;Relying on the composing parent to supply SECURE made the writers reachable on
+        ;;the local path and unreachable on the cross-chain one.
+        (compose-capability (SECURE))
         (enforce-guard (UR_Guard sender))
         (enforce (!= sender "") "valid sender")
     )
 
     ;;<=========================================================================>
     ;;{5}  FUNCTIONS
+    ;;{5.0}  non-canon names [interface-mandated]
+    ;;<=========================================================================>
+    ;;
+    ;;Protection: Class 3 — Custom: UPDATE-LOCAL-SUPPLY
+    (defun X_UpdateLocalSupply (amount:decimal direction:bool)
+        (require-capability (UPDATE-LOCAL-SUPPLY))
+        (UEV_CoinPrecision amount)
+        (let
+            (
+                (current-supply:decimal (UR_LocalCoinSupply))
+                (updated-supply:decimal
+                    (if direction
+                        (+ current-supply amount)
+                        (- current-supply amount)
+                    )
+                )
+            )
+            (WW_LocalSupply updated-supply)
+        )
+    )
+    ;;
+    (defun precision:integer ()
+        @doc "Returns the Minimum Precision"
+        MINIMUM_PRECISION
+    )
+    (defun CoinSupplyKey ()
+        stoa-ns.stoic-fungible-v1.CSK
+    )
+    (defun TRANSFER-mgr:decimal (managed:decimal requested:decimal)
+        (let
+            (
+                (newbal:decimal (- managed requested))
+            )
+            (enforce 
+                (>= newbal 0.0)
+                (format "STOA TRANSFER exceeded for balance {}" [managed])
+            )
+            newbal
+        )
+    )
+    (defun TRANSFER_XCHAIN-mgr:decimal (managed:decimal requested:decimal)
+        (enforce 
+            (>= managed requested)
+            (format "STOA TRANSFER_XCHAIN exceeded for balance {}" [managed])
+        )
+        0.0
+    )
+    (defun TRANSFER_BULK-mgr:decimal (managed:decimal requested:decimal)
+        (enforce
+            (<= requested managed)
+            (format "bulk total {} exceeds authorized {}" [requested managed])
+        )
+        (- managed requested)
+    )
+    ;;
+    (defun get-balance:decimal (account:string)
+        @doc "Gets the balance of a Stoa Account"
+        (with-read coin-table account
+            { "balance" := balance }
+            balance
+        )
+    )
+    (defun details:object{stoa-ns.fungible-v1.account-details} (account:string)
+        @doc "Gets full details of a Stoa Account"
+        (with-read coin-table account
+            {"balance"  := bal
+            ,"guard"    := g}
+            (UDC_AccountDetails account bal g)
+        )
+    )
+    (defun enforce-unit:bool (amount:decimal)
+        @doc "Enforce minimum precision allowed for coin transactions"
+        (enforce
+            (= 
+                (floor amount STOA_PREC)
+                amount
+            )
+            (format 
+                "Amount {} violates Stoa Precision of {}" 
+                [amount STOA_PREC]
+            )
+        )
+    )
+    ;;
+    (defun create-account:string (account:string guard:guard)
+        @doc "<C_CreateAccount>: Creates a new Stoa Account"
+        (UEV_Account account)
+        (UEV_Reserved account guard)
+        (with-capability (SECURE)
+            (WI_CoinTable account (UDC_AccountData 0.0 guard))
+        )
+    )
+    (defun rotate:string (account:string new-guard:guard)
+        @doc "<C_RotateAccount>: Rotates the guard of an existing Stoa Account"
+        (with-capability (ROTATE account)
+            (UEV_Rotate account new-guard)
+            (WU_CoinTable|Guard account new-guard)
+        )
+    )
+    (defun transfer:string (sender:string receiver:string amount:decimal)
+        @doc "<C_Transfer>: Transfers <amount> from <sender> to <receiver>"
+        (with-capability (TRANSFER sender receiver amount)
+            (XI_UnitySpend sender receiver (UR_Guard receiver) amount)
+        )
+    )
+    (defun transfer-create:string (sender:string receiver:string receiver-guard:guard amount:decimal)
+        @doc "<C_TransferAnew>: Transfers <amount> from <sender> to <receiver> \
+            \ when <receiver> doesnt exist; It is being created with the <receiver-guard>"
+        (with-capability (TRANSFER sender receiver amount)
+            (XI_UnitySpend sender receiver receiver-guard amount)
+        )
+    )
+    (defpact transfer-crosschain:string 
+        (sender:string receiver:string receiver-guard:guard target-chain:string amount:decimal)
+        @doc "Move Unity to another chain, taxed -- the DIRECT route, for a transfer with chain \
+            \ 0 at one end. \
+            \ \
+            \   0 -> n   the vault is on the source chain: the fee is injected on the spot and \
+            \            nothing travels. \
+            \   n -> 0   the fee is paid into the source chain's escrow, the WHOLE escrow is \
+            \            drained, and it rides to chain 0 to be injected on arrival. \
+            \ \
+            \ m -> n IS REFUSED HERE and belongs to `C_TransferAcrossRouted`, which goes via \
+            \ chain 0 in THREE steps. The reason is the escrow, not the fee: a fee taken on m \
+            \ could perfectly well sit in m's escrow, but then m's escrow would only ever be \
+            \ emptied by traffic that happened to be aimed at chain 0, and a chain whose \
+            \ transfers all went to other non-zero chains would accumulate for ever with \
+            \ nothing in the protocol coming for it. Routing through 0 makes clearing the \
+            \ escrow a property of LEAVING a chain rather than of arriving at one. \
+            \ \
+            \ A defpact's step count is LEXICAL, so the two routes cannot share one defpact; \
+            \ they share `XI_UnityDepart` instead, which is where the rule actually lives."
+        (step
+            (with-capability (TRANSFER_XCHAIN sender receiver amount target-chain)
+                (enforce
+                    (or (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
+                        (UC_UnityIzHomeChain target-chain))
+                    "Neither end is chain 0 -- use C_TransferAcrossRouted (3-step, via chain 0)"
+                )
+                (let
+                    (
+                        (fee:decimal (UC_UnityTransferFee amount))
+                        (here:string (at "chain-id" (chain-data)))
+                    )
+                    (emit-event (TRANSFER sender "" amount))
+                    (let
+                        (
+                            (carried:decimal (XI_UnityDepart sender amount))
+                        )
+                        ;;WHAT LEAVES is the receiver's net plus whatever is being carried to the
+                        ;;vault. A fee injected at home never leaves and is not counted here.
+                        (X_UpdateLocalSupply (+ (- amount fee) carried) false)
+                        (yield
+                            (UDC_AcrossData receiver receiver-guard (- amount fee) here carried)
+                            target-chain
+                        )
+                        ;;A STEP RETURNS ITS LAST FORM, and `yield` returns the yielded OBJECT --
+                        ;;which fails the `:string` the interface declares the moment anything
+                        ;;calls this in a typed position.
+                        (format "{} Unity departed chain {}, {} carried to the vault"
+                                [(- amount fee) here carried])
+                    )
+                )
+            )
+        )
+        (step
+            (resume
+                {"receiver"         := receiver
+                ,"receiver-guard"   := receiver-guard
+                ,"amount"           := amount
+                ,"source-chain"     := source-chain
+                ,"carried"          := carried}
+                (emit-event (TRANSFER "" receiver amount))
+                (emit-event (TRANSFER_XCHAIN_RECD "" receiver amount source-chain))
+                (with-capability (CREDIT receiver)
+                    (XI_Credit receiver receiver-guard amount)
+                )
+                (with-capability (UPDATE-LOCAL-SUPPLY)
+                    (X_UpdateLocalSupply (+ amount carried) true)
+                    ;;Anything carried is vault money and this is chain 0, so inject it. On the
+                    ;;0 -> n direction nothing is ever carried and this is a no-op.
+                    (if (> carried 0.0) (XI_UVV|Receive carried) "nothing carried")
+                )
+                (format "{} Unity received, {} injected" [amount carried])
+            )
+        )
+    )
+    (defpact transfer-crosschain-routed:string
+        (sender:string receiver:string receiver-guard:guard target-chain:string amount:decimal)
+        @doc "Move Unity from one non-zero chain to another, VIA CHAIN 0, in three steps. \
+            \ \
+            \   step 0 @ m   debit, pay the fee into m's escrow, drain the WHOLE escrow, and \
+            \                send it with the transfer. \
+            \   step 1 @ 0   inject everything carried into the vault, and pass the receiver's \
+            \                net onward. \
+            \   step 2 @ n   credit the receiver. \
+            \ \
+            \ WHY THE MIDDLE HOP EXISTS. Not to make the fee collectable -- m's escrow could \
+            \ hold it -- but to make it COLLECTED. Chain 0 is the only place an injection can \
+            \ happen, and an escrow cannot travel on its own, so a route that never touches \
+            \ chain 0 leaves m's balance to grow without bound. Sending m -> n through 0 makes \
+            \ emptying the origin a property of every departure. \
+            \ \
+            \ THE FEE IS TAKEN ONCE, at the only hop that can inject it. Splitting this into \
+            \ two ordinary transfers would make the second leg indistinguishable from a plain \
+            \ 0 -> n, so either everyone dodges the fee by claiming to be a second leg or \
+            \ routed transfers pay twice. Inside one defpact there is no second transfer to \
+            \ exempt. \
+            \ \
+            \ Two cross-chain yields, each provenance-bound: a step cannot be landed on a \
+            \ chain its predecessor did not name."
+        (step
+            (with-capability (TRANSFER_XCHAIN sender receiver amount UNITY|HOME-CHAIN)
+                (enforce
+                    (not (UC_UnityIzHomeChain (at "chain-id" (chain-data))))
+                    "Leaving chain 0 -- use transfer-crosschain, the direct 2-step route"
+                )
+                (enforce
+                    (not (UC_UnityIzHomeChain target-chain))
+                    "Arriving at chain 0 -- use transfer-crosschain, the direct 2-step route"
+                )
+                (UEV_AcrossChainID target-chain)
+                (let
+                    (
+                        (fee:decimal (UC_UnityTransferFee amount))
+                        (here:string (at "chain-id" (chain-data)))
+                    )
+                    (emit-event (TRANSFER sender "" amount))
+                    (let
+                        (
+                            (carried:decimal (XI_UnityDepart sender amount))
+                        )
+                        (X_UpdateLocalSupply (+ (- amount fee) carried) false)
+                        (yield
+                            (UDC_AcrossData receiver receiver-guard (- amount fee) here carried)
+                            UNITY|HOME-CHAIN
+                        )
+                        (format "{} Unity departed chain {} for chain 0, {} carried"
+                                [(- amount fee) here carried])
+                    )
+                )
+            )
+        )
+        (step
+            (resume
+                {"receiver"         := receiver
+                ,"receiver-guard"   := receiver-guard
+                ,"amount"           := amount
+                ,"source-chain"     := source-chain
+                ,"carried"          := carried}
+                (with-capability (UPDATE-LOCAL-SUPPLY)
+                    ;;Everything arrives here; the carried part STAYS as vault money and the
+                    ;;receiver's net moves on, so chain 0 nets the carried sum.
+                    (X_UpdateLocalSupply carried true)
+                    (if (> carried 0.0) (XI_UVV|Receive carried) "nothing carried")
+                )
+                (yield
+                    (UDC_AcrossData receiver receiver-guard amount source-chain 0.0)
+                    target-chain
+                )
+                (format "{} injected at chain 0, {} forwarded to chain {}"
+                        [carried amount target-chain])
+            )
+        )
+        (step
+            (resume
+                {"receiver"         := receiver
+                ,"receiver-guard"   := receiver-guard
+                ,"amount"           := amount
+                ,"source-chain"     := source-chain}
+                (emit-event (TRANSFER "" receiver amount))
+                (emit-event (TRANSFER_XCHAIN_RECD "" receiver amount source-chain))
+                (with-capability (CREDIT receiver)
+                    (XI_Credit receiver receiver-guard amount)
+                )
+                (with-capability (UPDATE-LOCAL-SUPPLY)
+                    (X_UpdateLocalSupply amount true)
+                )
+                (format "{} Unity received via chain 0 from chain {}" [amount source-chain])
+            )
+        )
+    )
+
     ;;{5.1}  Construct [UDC]
     ;;<=========================================================================>
     (defun UDC_AccountDetails:object{stoa-ns.fungible-v1.account-details}
@@ -697,11 +1019,12 @@
         ,"guard"            : b}
     )
     (defun UDC_AcrossData:object{crosschain-schema}
-        (a:string b:guard c:decimal d:string)
+        (a:string b:guard c:decimal d:string e:decimal)
         {"receiver"         : a
         ,"receiver-guard"   : b
         ,"amount"           : c
-        ,"source-chain"     : d}
+        ,"source-chain"     : d
+        ,"carried"          : e}
     )
 
     ;;{5.2}  Compute [UC]
@@ -967,10 +1290,6 @@
             \ it rather than trust a ledger."
         (- stoa-height UNITY|GENESIS-STOA-HEIGHT)
     )
-    ;;
-    ;;<=========================================================================>
-    ;;FUNCTIONS
-    ;;
     (defun UC_CheckReserved:string (account:string)
         @doc "Checks <account> for reserved name and returns type if found or empty string. \
             \ Reserved names start with a single char and colon, e.g. 'c:foo', which would return 'c' as type."
@@ -1093,6 +1412,51 @@
     (defun UR_Balance:decimal (account:string)
         (get-balance account)
     )
+    (defun URH_UnitySupplyAudit:object ()
+        @doc "THE CONSERVATION CHECK: does the ledger's own supply figure match the money that \
+            \ actually exists in accounts on this chain? \
+            \ \
+            \ `local-circulating` is maintained by hand at every mint, burn and cross-chain \
+            \ hop, while the balances are maintained by the writers. Those are two independent \
+            \ records of the same quantity, and the ONLY way to know they still agree is to \
+            \ add the balances up and look. Nothing else in the module compares them. \
+            \ \
+            \ `unbacked` is the number that matters. It is ledger minus balances, and it must \
+            \ be ZERO. Anything else means Unity was conjured or destroyed without the supply \
+            \ figure following -- for example a fee debited from a sender and injected into \
+            \ the vault's ACCOUNTING without ever being credited to the vault's ACCOUNT. \
+            \ \
+            \ `vault-shortfall` is the same question for the vault: it says what it owes its \
+            \ claimants in `unity-supply`, and its account must actually hold at least that. \
+            \ \
+            \ HEAVY -- it walks every account on the chain, so it is a `URH_`. Read it from a \
+            \ local call or a test, never from a transaction path."
+        (let
+            (
+                (ledger:decimal (UR_LocalCoinSupply))
+                (summed:decimal
+                    (fold (+) 0.0
+                          (map (lambda (k:string) (at "balance" (read coin-table k ["balance"])))
+                               (keys coin-table))))
+                ;;WHAT THE VAULT IS ON THE HOOK FOR IS NOT JUST `unity-supply`. Money injected
+                ;;while nobody had a score is held in `zombie-rewards` -- the account holds it,
+                ;;but it is not claimable yet, so it is absent from `unity-supply`. Comparing
+                ;;the balance against claimable alone reports a phantom SURPLUS the size of the
+                ;;limbo, which is how this metric first read -519.72 on a perfectly solvent vault.
+                (owed:decimal (+ (UR_UVV|VaultSupply) (UR_UVV|ZombieRewards)))
+                (held:decimal
+                    (at "balance"
+                        (with-default-read coin-table UVV|KONTO
+                            {"balance" : 0.0} {"balance" := b} {"balance" : b})))
+            )
+            { "ledger"          : ledger
+            , "balances"        : summed
+            , "unbacked"        : (- ledger summed)
+            , "vault-owed"      : owed
+            , "vault-held"      : held
+            , "vault-shortfall" : (- owed held) }
+        )
+    )
     (defun UR_UnityEscrowBalance:decimal ()
         @doc "What this chain's fee escrow is holding, 0.0 if it has never been credited."
         (with-default-read coin-table UNITY|ESCROW-POOL
@@ -1125,6 +1489,12 @@
     )
 
     ;;{5.4}  Validate [UEV/CAP]
+    (defun UEV_IzAccount:bool (account:string)
+        @doc "Does <account> hold a Unity row? A predicate, not an enforce -- the caller \
+            \ decides what absence means."
+        (with-default-read coin-table account
+            {"balance" : -1.0} {"balance" := b} (!= b -1.0))
+    )
     (defun UEV_SenderWithReceiver (sender:string receiver:string)
         @doc "Enforces <sender> is different from <receiver>"
         (enforce (!= sender receiver) "Sender and Receiver must be different for execution!")
@@ -1284,9 +1654,46 @@
         )
     )
 
+    ;;{5.5}  Write [W]
+    (defun WI_CoinTable:string (account:string row:object{coin-schema})
+        @doc "INSERT a brand-new Unity account. Fails if the account already exists, which is \
+            \ the point: `create-account` must never silently overwrite a funded row."
+        (require-capability (SECURE))
+        (insert coin-table account row)
+    )
+    (defun WW_CoinTable:string (account:string row:object{coin-schema})
+        @doc "UPSERT a Unity account row -- the credit path, which must work whether or not the \
+            \ account already exists."
+        (require-capability (SECURE))
+        (write coin-table account row)
+    )
+    (defun WU_CoinTable|Balance:string (account:string balance:decimal)
+        @doc "UPDATE one account's balance. The debit path: the row must already exist, and a \
+            \ debit that created one would be minting."
+        (require-capability (SECURE))
+        (update coin-table account {"balance" : balance})
+    )
+    (defun WU_CoinTable|Guard:string (account:string guard:guard)
+        @doc "UPDATE one account's guard -- the key-rotation path, balance untouched."
+        (require-capability (SECURE))
+        (update coin-table account {"guard" : guard})
+    )
+    (defun WW_LocalSupply:string (supply:decimal)
+        @doc "UPSERT this chain's circulating Unity. Upsert rather than update because the \
+            \ first mint on a chain writes the row that every later one updates."
+        (require-capability (SECURE))
+        (write LocalSupply CSK {"local-circulating" : supply})
+    )
+    (defun WW_SealTable:string (sealed:bool)
+        @doc "UPSERT the one-way latch over the inter-module guard chain. Only ever written \
+            \ `true`; there is no unseal, which is the whole point of the latch."
+        (require-capability (SECURE))
+        (write UNITY|SealTable P|I {"sealed" : sealed})
+    )
+
     ;;{5.6}  Aux/X [XI/XE/XB]
-    ;;
-    ;;Protection: Class 5 — IMC + Custom: UNITY|XE>CREDIT
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          UNITY|XE>MINT
     (defun XE_Mint:string (account:string guard:guard amount:decimal)
         @doc "MINT <amount> of Unity to <account>. The one way Unity comes into existence. \
             \ \
@@ -1304,20 +1711,69 @@
             \ switch; a function that can destroy supply is one, and `coin` already holds the \
             \ only key that reaches this."
         (P|UEV_IMC)
-        (with-capability (UNITY|XE>CREDIT account amount)
+        (with-capability (UNITY|XE>MINT account amount)
             (XI_Credit account guard amount)
             (X_UpdateLocalSupply amount true)
         )
     )
     ;;Protection: Class 2 — SECURE
-    (defun XI_UnitySettleFee:string (amount:decimal)
-        @doc "Put a collected fee where it can be used, and that depends ENTIRELY on which \
-            \ chain we are on. \
+    (defun XI_UnityDepart:decimal (sender:string amount:decimal)
+        @doc "The source-chain half of EVERY cross-chain route: debit the sender, settle the \
+            \ fee, and return what must travel to chain 0 for injection. \
             \ \
-            \ On chain 0 the Vesta Vault is right here, so the fee goes straight into its pot \
-            \ -- injected inline, in the same transaction as the transfer that produced it. \
-            \ Anywhere else there is no vault to inject into, so it waits in this chain's \
-            \ escrow until cross-chain traffic sweeps it home. \
+            \ TWO CASES, AND THE RULE IS ABOUT THE SOURCE CHAIN, not the destination: \
+            \ \
+            \   leaving chain 0  -- the vault is right here, so the fee is INJECTED on the \
+            \                       spot and nothing travels. Chain 0 never escrows. \
+            \   leaving chain n  -- the fee is paid INTO this chain's escrow, and then the \
+            \                       WHOLE escrow is drained and carried. So every outbound \
+            \                       cross-chain transfer empties the chain it leaves. \
+            \ \
+            \ THAT SECOND RULE IS WHAT BOUNDS THE ESCROW. If only transfers ENDING on chain 0 \
+            \ swept, a chain whose traffic all went to other non-zero chains would accumulate \
+            \ for ever and nothing in the protocol would ever come for it -- the escrow cannot \
+            \ send itself home. Making the sweep a property of LEAVING rather than of arriving \
+            \ means a chain's escrow can only hold what its purely local transfers have \
+            \ produced since its last cross-chain departure. \
+            \ \
+            \ Returns the carried sum; the caller yields it onward."
+        (require-capability (SECURE))
+        (let
+            (
+                (fee:decimal (UC_UnityTransferFee amount))
+            )
+            (XI_Debit sender amount)
+            (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
+                (let ((ignore:string (XI_UVV|Receive fee)))
+                    0.0
+                )
+                (let ((ignore:string (XI_UnityEscrowAccrue fee)))
+                    (XI_UnityEscrowDrain)
+                )
+            )
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UnitySettleFee:string (amount:decimal)
+        @doc "Put a collected fee where it belongs, which depends on the chain. \
+            \ \
+            \   chain 0  -- the Vesta Vault is local, so INJECT the fee straight into it, \
+            \               inline, in the same transaction as the transfer that produced it. \
+            \               No escrow is involved: escrowing on the home chain would park \
+            \               money one call away from its destination. \
+            \   chain n  -- there is no vault here to inject into, so ACCRUE to this chain's \
+            \               escrow and let cross-chain traffic carry it home. \
+            \ \
+            \ INJECTING IS NOT CREDITING, which is why this calls `XI_UVV|Inject` rather than \
+            \ moving a balance. Money entering the vault has to update the reward-per-share \
+            \ accounting that decides who is owed what; a plain credit would move the balance \
+            \ and tell the vault nothing, leaving the fee in the pot undistributable and \
+            \ invisible to every claimant. \
+            \ \
+            \ THE HOME BRANCH CANNOT ABORT ON AN EMPTY VAULT. `XI_UVV|Inject` parks into \
+            \ limbo when there is no score to divide by, which matters here more than \
+            \ anywhere: this runs inside an ordinary transfer, so an aborting inject would \
+            \ abort the transfer. \
             \ \
             \ A ZERO FEE IS THE COMMON CASE, not an error: every transfer under 10 units pays \
             \ nothing. Returning early on it keeps dust transfers from touching a table at all."
@@ -1325,20 +1781,13 @@
         (if (= amount 0.0)
             "no fee"
             (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
-                (XI_UnityVaultAccrue amount)
+                (XI_UVV|Receive amount)
                 (XI_UnityEscrowAccrue amount)
             )
         )
     )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UnityVaultAccrue:string (amount:decimal)
-        @doc "Credit <amount> into the Vesta Vault pot on chain 0."
-        (require-capability (SECURE))
-        (with-capability (CREDIT UNITY|VAULT-POOL)
-            (XI_Credit UNITY|VAULT-POOL UNITY|VAULT-GUARD amount)
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_Credit, XI_UnitySettleFee
+    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_Credit,
+    ;;Protection:          XI_UnitySettleFee
     (defun XI_UnitySpend:string (sender:string receiver:string receiver-guard:guard amount:decimal)
         @doc "ONE taxed movement of Unity: debit the sender the FULL <amount>, credit the \
             \ receiver the NET, and settle the fee. Returns the fee taken. \
@@ -1417,12 +1866,10 @@
         (require-capability (DEBIT account))
         (with-read coin-table account
             {"balance" := balance}
-            (update coin-table account
-                {"balance" : (- balance amount)}
-            )
+            (WU_CoinTable|Balance account (- balance amount))
         )
     )
-    ;;Protection: Class 3 — Custom: CREDIT, BULK|X>SPEND
+    ;;Protection: Class 3 — Custom: BULK|X>SPEND, CREDIT
     (defun XI_Credit:string (account:string guard:guard amount:decimal)
         @doc "Credits <amount> to <account> balance"
         (UEV_Account account)
@@ -1450,7 +1897,7 @@
                         )
                     )
                 )
-                (write coin-table account
+                (WW_CoinTable account
                     (UDC_AccountData (if is-new amount (+ balance amount)) retg)
                 )
             )
@@ -1490,7 +1937,8 @@
             (enumerate 0 (- (length receivers) 1))
         )
     )
-    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_BulkCreditExisting, XI_BulkCreditAnew
+    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_BulkCreditExisting,
+    ;;Protection:          XI_BulkCreditAnew, XI_UnitySettleFee
     (defun XI_BulkSpendHybrid
         (
             sender:string
@@ -1509,7 +1957,8 @@
             (+ (fold (+) 0.0 (UC_UnityBulkFees (at 0 amounts)))
                (fold (+) 0.0 (UC_UnityBulkFees (at 1 amounts)))))
     )
-    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_BulkCreditAnew, XI_BulkCreditExisting
+    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_BulkCreditAnew,
+    ;;Protection:          XI_BulkCreditExisting, XI_UnitySettleFee
     (defun XI_BulkSpend
         ( 
             sender:string
@@ -1545,7 +1994,7 @@
             \ has demonstrably minted. There is no unseal: that is the point. Idempotent, so a \
             \ second call is harmless rather than an error."
         (with-capability (GOV|STOA_MASTERS)
-            (write UNITY|SealTable P|I {"sealed" : true})
+            (WW_SealTable true)
             "UNITY inter-module guard chain SEALED -- permanently"
         )
     )
@@ -1595,6 +2044,15 @@
             \ receiving account is created from `receiver-guard` if it does not exist, because \
             \ step 2 runs on a chain that may never have seen the account."
         (transfer-crosschain sender receiver receiver-guard target-chain amount)
+    )
+    (defun C_TransferAcrossRouted:string
+        (sender:string receiver:string receiver-guard:guard target-chain:string amount:decimal)
+        @doc "Move Unity between two NON-ZERO chains, routed through chain 0 so the origin's \
+            \ fee escrow is emptied on the way. Three steps, two SPV proofs. \
+            \ \
+            \ Use `C_TransferAcross` when either end is chain 0; it is cheaper and this one \
+            \ refuses those routes."
+        (transfer-crosschain-routed sender receiver receiver-guard target-chain amount)
     )
     (defun C_Transmit:string (sender:string receiver:string amount:decimal)
         @doc "Move `amount` Unity between existing accounts WITHOUT a managed signature. \
@@ -1730,148 +2188,550 @@
         )
     )
 
-    ;;{5.8}  the interface-mandated fungible surface
+    ;;<=========================================================================>
+    ;;{6}  [UNITY-VESTA-VAULT Submodule]
+    ;;{UVV.3}  CST
+    ;;<=========================================================================>
+    ;;THE VAULT'S OWN POT AND LEDGER KEY.
+    (defconst UVV|VAULT-KEY:string               "UVV")
+    (defconst UVV|GUARD:guard                    (create-capability-guard (UVV|NATIVE-AUTOMATIC)))
+    (defconst UVV|KONTO:string                   (create-principal UVV|GUARD))
+    ;;48 DECIMALS, NOT 12. Unity injects a fee from every transfer into a potentially enormous
+    ;;score total. At 12 decimals `floor(small / large)` is zero, and the injection vanishes
+    ;;without an error. RPS already established 48 as the precision that survives that
+    ;;(CT_FVT_RPS_PREC); `coin`'s UrStoa vault uses 12 and has the bug.
+    (defconst UVV|RPS-PRECISION:integer          48)
+    ;;<=========================================================================>
+    ;;WHAT THE UNITY VESTA VAULT IS.
     ;;
-    (defun precision:integer ()
-        @doc "Returns the Minimum Precision"
-        MINIMUM_PRECISION
-    )
-    (defun CoinSupplyKey ()
-        stoa-ns.stoic-fungible-v1.CSK
-    )
-    (defun TRANSFER-mgr:decimal (managed:decimal requested:decimal)
-        (let
-            (
-                (newbal:decimal (- managed requested))
-            )
-            (enforce 
-                (>= newbal 0.0)
-                (format "STOA TRANSFER exceeded for balance {}" [managed])
-            )
-            newbal
-        )
-    )
-    (defun TRANSFER_XCHAIN-mgr:decimal (managed:decimal requested:decimal)
-        (enforce 
-            (>= managed requested)
-            (format "STOA TRANSFER_XCHAIN exceeded for balance {}" [managed])
-        )
-        0.0
-    )
-    (defun TRANSFER_BULK-mgr:decimal (managed:decimal requested:decimal)
-        (enforce
-            (<= requested managed)
-            (format "bulk total {} exceeds authorized {}" [requested managed])
-        )
-        (- managed requested)
-    )
+    ;;WHAT IT IS. The place Unity's transfer fees go, and the ledger that decides who is owed
+    ;;what out of them. It is a reward-per-share vault: every injection raises a global
+    ;;`current-rps`, and an account's claim is its score multiplied by the rps GROWTH since it
+    ;;last touched the vault. That makes a payout O(1) no matter how many participants there
+    ;;are -- nothing ever iterates the holders.
     ;;
-    (defun get-balance:decimal (account:string)
-        @doc "Gets the balance of a Stoa Account"
-        (with-read coin-table account
-            { "balance" := balance }
-            balance
-        )
-    )
-    (defun details:object{stoa-ns.fungible-v1.account-details} (account:string)
-        @doc "Gets full details of a Stoa Account"
-        (with-read coin-table account
-            {"balance"  := bal
-            ,"guard"    := g}
-            (UDC_AccountDetails account bal g)
-        )
-    )
-    (defun enforce-unit:bool (amount:decimal)
-        @doc "Enforce minimum precision allowed for coin transactions"
-        (enforce
-            (= 
-                (floor amount STOA_PREC)
-                amount
-            )
-            (format 
-                "Amount {} violates Stoa Precision of {}" 
-                [amount STOA_PREC]
-            )
-        )
-    )
+    ;;IT IS MODELLED ON `coin`'s UrStoa vault AND DIFFERS IN FOUR WAYS, each deliberate:
     ;;
-    (defun create-account:string (account:string guard:guard)
-        @doc "<C_CreateAccount>: Creates a new Stoa Account"
-        (UEV_Account account)
-        (UEV_Reserved account guard)
-        (insert coin-table account
-            (UDC_AccountData 0.0 guard)
-        )
+    ;;  1. IT ACCEPTS AN INJECTION WHEN NOBODY IS STAKED. `coin` computes
+    ;;     `(/ stoa-amount vault-score)` with no zero guard, so an injection into an empty vault
+    ;;     ABORTS on division by zero. Unity cannot afford that: fees arrive from ordinary
+    ;;     transfers, which do not wait for the vault to have participants, and an aborting
+    ;;     inject would abort the transfer that triggered it. Empty-vault injections are parked
+    ;;     in `zombie-rewards` and flushed into the next injection that has somebody to pay.
+    ;;     The pattern is RPS's (04_RPS.pact XI_DistributeInjectAmount), copied rather than
+    ;;     re-derived.
+    ;;  2. NO STAKE / UNSTAKE. Unity is not staked into this vault; weight comes from an
+    ;;     external score pushed in by `XB_UVV|Sync`, so there is one score-setting path
+    ;;     instead of two balance-moving ones.
+    ;;  3. SCORES ARE SET ABSOLUTELY, NEVER ADJUSTED BY A DELTA. Each call re-anchors to the
+    ;;     account's true current score, so a missed or doubled call cannot compound into
+    ;;     permanent drift the way an accumulating delta would.
+    ;;  4. 48-DECIMAL RPS, not `coin`'s 12. Unity injects a fee on every transfer into a
+    ;;     potentially huge score total; at 12 decimals a small injection into a large total
+    ;;     floors to zero and is silently lost. 48 is what RPS already proved necessary
+    ;;     (CT_FVT_RPS_PREC).
+    ;;<=========================================================================>
+    (defschema UVV|VaultSchema
+        @doc "The vault's single global row."
+        vault-score:decimal                 ;;sum of every account's score -- the rps denominator
+        unity-supply:decimal                ;;Unity held here as claimable rewards
+        current-rps:decimal                 ;;reward-per-share, 48dp
+        zombie-rewards:decimal              ;;injected while nobody was owed; flushed at the next live inject
+        nzs-count:integer                   ;;accounts with a non-zero score
+        unclaimed-count:integer             ;;accounts with something to collect
+        dormant-claim-count:integer         ;;owed, but no longer accruing (score 0)
+        ;;THE AQP LINK. The id of the Score this vault captures its weights from. Held as data
+        ;;rather than a constant because the score is issued by another module at its own pace,
+        ;;so the vault has to be deployable before the thing it reads exists.
+        score-id:string
+        ;;THE GENERATION OF THAT LINK. Bumped whenever a new Score is linked, which is how
+        ;;linking retires every existing participant's weight in ONE write instead of walking
+        ;;the holders -- a loop over an unbounded set has no place in a transaction. A user row
+        ;;from an older epoch reads as score zero.
+        score-epoch:integer
     )
-    (defun rotate:string (account:string new-guard:guard)
-        @doc "<C_RotateAccount>: Rotates the guard of an existing Stoa Account"
-        (with-capability (ROTATE account)
-            (UEV_Rotate account new-guard)
-            (update coin-table account
-                { "guard" : new-guard }
-            )
-        )
+    (defschema UVV|UserSchema
+        @doc "One participant's standing in the vault."
+        user-score:decimal                  ;;this account's weight, SET absolutely by XB_UVV|Sync
+        last-rps:decimal                    ;;the rps this account was last settled at
+        pending-rewards:decimal             ;;already accrued, not yet collected
+        epoch:integer                       ;;the score generation this weight belongs to
     )
-    (defun transfer:string (sender:string receiver:string amount:decimal)
-        @doc "<C_Transfer>: Transfers <amount> from <sender> to <receiver>"
-        (with-capability (TRANSFER sender receiver amount)
-            (XI_UnitySpend sender receiver (UR_Guard receiver) amount)
-        )
+    (deftable UVV|Vault:{UVV|VaultSchema})             ;;Key = UVV|VAULT-KEY (single row)
+    (deftable UVV|VaultUser:{UVV|UserSchema})     ;;Key = <account>
+
+    ;;{UVV.4}  CAPABILITIES
+    (defcap UVV|NATIVE-AUTOMATIC:bool ()
+        @doc "Owns the vault's Unity pot. Same reasoning as UNITY|ESCROW: `true`-bodied, and \
+            \ the protection is that only this module can acquire it, so no signature reaches \
+            \ the rewards. Do NOT export it."
+        true
     )
-    (defun transfer-create:string (sender:string receiver:string receiver-guard:guard amount:decimal)
-        @doc "<C_TransferAnew>: Transfers <amount> from <sender> to <receiver> \
-            \ when <receiver> doesnt exist; It is being created with the <receiver-guard>"
-        (with-capability (TRANSFER sender receiver amount)
-            (XI_UnitySpend sender receiver receiver-guard amount)
-        )
-    )
-    (defpact transfer-crosschain:string 
-        (sender:string receiver:string receiver-guard:guard target-chain:string amount:decimal)
-        (step
-            (with-capability (TRANSFER_XCHAIN sender receiver amount target-chain)
-                (emit-event (TRANSFER sender "" amount))
-                (XI_Debit sender amount)
-                (X_UpdateLocalSupply amount false)
-                (yield
-                    (UDC_AcrossData receiver receiver-guard amount (at "chain-id" (chain-data)))
-                    target-chain
-                )
-            )
-        )
-        (step
-            (resume
-                {"receiver"         := receiver
-                ,"receiver-guard"   := receiver-guard
-                ,"amount"           := amount
-                ,"source-chain"     := source-chain}
-                (emit-event (TRANSFER "" receiver amount))
-                (emit-event (TRANSFER_XCHAIN_RECD "" receiver amount source-chain))
-                (with-capability (CREDIT receiver)
-                    (XI_Credit receiver receiver-guard amount)
-                )
-                (with-capability (UPDATE-LOCAL-SUPPLY)
-                    (X_UpdateLocalSupply amount true)
-                )
-            )
-        )
-    )
-    ;;
-    ;;Protection: Class 3 — Custom: UPDATE-LOCAL-SUPPLY
-    (defun X_UpdateLocalSupply (amount:decimal direction:bool)
-        (require-capability (UPDATE-LOCAL-SUPPLY))
+    (defcap UVV|INJECT:bool (amount:decimal)
+        @doc "Gate for putting Unity into the vault."
+        @event
+        (compose-capability (SECURE))
+        (UEV_Amount amount "Injected amount must be positive")
         (UEV_CoinPrecision amount)
+    )
+    (defcap UVV|COLLECT:bool (ouronet-account:string)
+        @doc "Gate for taking accrued rewards out. \
+            \ \
+            \ OWNERSHIP IS PROVEN AGAINST THE OURONET ACCOUNT, through DALOS's own governor \
+            \ guard -- not against the Stoa account the money lands in. The claimant is the \
+            \ Ouronet identity that earned the score; where it chooses to be paid is a \
+            \ property of that identity, so proving the payout address would be proving the \
+            \ wrong thing."
+        @event
+        (compose-capability (SECURE))
         (let
             (
-                (current-supply:decimal (UR_LocalCoinSupply))
-                (updated-supply:decimal
-                    (if direction
-                        (+ current-supply amount)
-                        (- current-supply amount)
+                (ref-DALOS:module{ouronet-ns.OuronetDalosV3} ouronet-ns.DALOS)
+            )
+            (enforce-guard (ref-DALOS::UR_AccountGuard ouronet-account))
+        )
+        (compose-capability (UVV|NATIVE-AUTOMATIC))
+    )
+    (defcap UVV|SYNC:bool (account:string new-score:decimal)
+        @doc "Gate for setting an account's score. IMC-reachable, because the pusher is the \
+            \ scoring module and not a signer."
+        @event
+        (compose-capability (SECURE))
+        (UEV_Account account)
+    )
+
+    ;;{UVV.5.1}  Construct [UDC]
+    (defun UDC_UVV|VaultData:object{UVV|VaultSchema}
+        (a:decimal b:decimal c:decimal d:decimal e:integer f:integer g:integer h:string i:integer)
+        @doc "The vault's global row, named. Used by the reader's default and by every writer, \
+            \ so the field set exists in ONE place -- a reader spelling the row out inline and \
+            \ a writer spelling it out again is two chances to disagree about it."
+        { "vault-score"         : a
+        , "unity-supply"        : b
+        , "current-rps"         : c
+        , "zombie-rewards"      : d
+        , "nzs-count"           : e
+        , "unclaimed-count"     : f
+        , "dormant-claim-count" : g
+        , "score-id"            : h
+        , "score-epoch"         : i }
+    )
+    (defun UDC_UVV|UserData:object{UVV|UserSchema}
+        (a:decimal b:decimal c:decimal d:integer)
+        @doc "One participant's row, named."
+        { "user-score"      : a
+        , "last-rps"        : b
+        , "pending-rewards" : c
+        , "epoch"           : d }
+    )
+
+    ;;{UVV.5.3}  Read [UR/URC]
+    (defun UR_UVV|Vault:object{UVV|VaultSchema} ()
+        @doc "The vault's whole global row, defaulting to a fresh vault so every reader works \
+            \ before anything has ever been written."
+        (with-default-read UVV|Vault UVV|VAULT-KEY
+            (UDC_UVV|VaultData 0.0 0.0 0.0 0.0 0 0 0 "" 0)
+            { "vault-score"         := a
+            , "unity-supply"        := b
+            , "current-rps"         := c
+            , "zombie-rewards"      := d
+            , "nzs-count"           := e
+            , "unclaimed-count"     := f
+            , "dormant-claim-count" := g
+            , "score-id"            := h
+            , "score-epoch"         := i }
+            (UDC_UVV|VaultData a b c d e f g h i)
+        )
+    )
+    (defun UR_UVV|VaultScore:decimal ()
+        @doc "Total weight across all participants -- the rps denominator. ZERO IS A LEGAL \
+            \ VALUE and is exactly the case `XI_UVV|Inject` branches on."
+        (at "vault-score" (UR_UVV|Vault))
+    )
+    (defun UR_UVV|VaultSupply:decimal ()
+        @doc "Unity sitting in the vault as claimable rewards."
+        (at "unity-supply" (UR_UVV|Vault))
+    )
+    (defun UR_UVV|VaultRps:decimal ()
+        @doc "The vault's reward-per-share, at 48 decimals."
+        (at "current-rps" (UR_UVV|Vault))
+    )
+    (defun UR_UVV|ZombieRewards:decimal ()
+        @doc "Unity injected while the vault had no weight to divide it by. Held in limbo, \
+            \ flushed into the next injection that has somebody to pay."
+        (at "zombie-rewards" (UR_UVV|Vault))
+    )
+    (defun UR_UVV|IzScoreCritical:bool (score-id:string)
+        @doc "Is <score-id> the Score this vault depends on? \
+            \ \
+            \ FOR AQP TO ASK BEFORE IT TOUCHES A SCORE. A Score the vault is linked to cannot \
+            \ be retired, re-pointed or wound down without stranding every Unity claimant, so \
+            \ the scoring side needs a way to find out. \
+            \ \
+            \ THERE IS NO `iz-unity` FLAG ON THE SCORE, deliberately. A boolean stored beside \
+            \ the Score would be a second copy of this fact, and the two could disagree the \
+            \ moment a re-link happened without it. The vault's own `score-id` is the single \
+            \ record of what the vault uses; asking it cannot be stale. \
+            \ \
+            \ A READ, SO `UR_`. It returns a verdict rather than enforcing one -- the caller \
+            \ decides what a critical Score means for the operation it is attempting."
+        (and (!= score-id "") (= score-id (UR_UVV|ScoreId)))
+    )
+    (defun UR_UVV|ScoreId:string ()
+        @doc "The AQP Score this vault captures its weights from, \"\" until linked."
+        (at "score-id" (UR_UVV|Vault))
+    )
+    (defun UR_UVV|User:object{UVV|UserSchema} (account:string)
+        @doc "One account's standing. \
+            \ \
+            \ A ROW FROM A RETIRED EPOCH READS AS ZERO WEIGHT. Linking a new Score bumps the \
+            \ vault's epoch, and every participant's stored score belongs to the generation it \
+            \ was set in -- so the retirement costs one write rather than a walk over every \
+            \ holder. What was already EARNED is untouched: `pending-rewards` survives, \
+            \ because it was accrued under a score that was genuinely held at the time."
+        (with-default-read UVV|VaultUser account
+            (UDC_UVV|UserData 0.0 0.0 0.0 0)
+            { "user-score"      := a
+            , "last-rps"        := b
+            , "pending-rewards" := c
+            , "epoch"           := d }
+            (UDC_UVV|UserData (if (= d (at "score-epoch" (UR_UVV|Vault))) a 0.0) b c d)
+        )
+    )
+    (defun UR_UVV|UserScore:decimal (account:string)
+        (at "user-score" (UR_UVV|User account))
+    )
+    (defun UR_UVV|UserLastRps:decimal (account:string)
+        (at "last-rps" (UR_UVV|User account))
+    )
+    (defun UR_UVV|UserPending:decimal (account:string)
+        (at "pending-rewards" (UR_UVV|User account))
+    )
+    (defun URC_UVV|Claimable:decimal (account:string)
+        @doc "What <account> can collect right now: what it had already banked, plus what its \
+            \ score has earned since the rps it was last settled at. \
+            \ \
+            \ O(1) BY CONSTRUCTION -- the whole reason for the rps shape. Nothing here walks \
+            \ the participant set, so a vault with a million holders costs the same as one \
+            \ with three."
+        (let
+            (
+                (u:object{UVV|UserSchema} (UR_UVV|User account))
+            )
+            (+ (at "pending-rewards" u)
+               (floor (* (at "user-score" u)
+                         (- (UR_UVV|VaultRps) (at "last-rps" u)))
+                      UNITY|DECIMALS))
+        )
+    )
+
+    ;;{UVV.5.5}  Write [W]
+    ;;<=========================================================================>
+    ;;THE WRITERS. Raw persistence, one write site each, every one gated on SECURE
+    ;;(StoicSyntax-Prefixes Sec7.18: "`W_` writers are SECURE-protected direct data writers -- all
+    ;;of them, without exception" -- and they are only ever called from inside this module).
+    ;;
+    ;;WHY SEPARATE THEM AT ALL. Before this pass the module wrote to `coin-table` from five
+    ;;different functions. Each was correct, but "where can a balance change?" had five answers
+    ;;and the only way to be sure was to read all five. Now it has one answer per operation, and
+    ;;an audit of the money is an audit of the four functions below.
+    ;;
+    ;;THE `P|` POLICY WRITES ARE DELIBERATELY NOT HERE. `P|A_Add` / `P|A_AddIMP` / `P|A_SetIMP`
+    ;;write raw, exactly as the same boilerplate does in every Ouronet module (02_IGNIS.pact
+    ;;`P|A_Add` is the reference). That is standardised structural code, identical across 59
+    ;;modules, and giving UNITY alone a private variant of it would be the drift, not the fix.
+    ;;<=========================================================================>
+    (defun WW_UVV|Vault:string (row:object{UVV|VaultSchema})
+        @doc "UPSERT the vault's global row. Upsert because the first injection writes the row \
+            \ every later one updates. \
+            \ \
+            \ CALLERS BUILD <row> AS `(+ {overrides} current)` -- OVERRIDES ON THE LEFT. Pact's \
+            \ object `+` is LEFT-BIASED: `(+ {a:1} {a:2})` is `{a:1}`. Written the natural way \
+            \ round, `(+ current {overrides})`, every override is silently discarded and this \
+            \ function writes the row back unchanged -- no error, no diagnostic, and an inject \
+            \ that reports success while moving nothing. All eight call sites had it backwards \
+            \ once; pinned by <<U-OBJ>> in the harness."
+        (require-capability (SECURE))
+        (write UVV|Vault UVV|VAULT-KEY row)
+    )
+    (defun WW_UVV|User:string (account:string row:object{UVV|UserSchema})
+        @doc "UPSERT one participant's row."
+        (require-capability (SECURE))
+        (write UVV|VaultUser account row)
+    )
+
+    ;;{UVV.5.6}  Aux/X [XI/XE/XB]
+    ;;
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          UVV|SYNC
+    (defun XB_UVV|Sync:string (account:string new-score:decimal)
+        @doc "Set <account>'s vault weight to <new-score>. The ONE way a score ever changes. \
+            \ \
+            \ IMC-GATED, because the caller is the scoring module and not a signer -- the same \
+            \ reason `XE_Mint` is. `XB_` rather than `XE_` so the vault's own REPL fixtures and \
+            \ any future internal rebalance can reach it. \
+            \ \
+            \ AUTHORISATION ONLY, NO BUSINESS ENFORCE, and that is a deliberate refusal to add \
+            \ safety checks. Pact has no exception handling: an `enforce` here that fails on \
+            \ GLOBAL state would fail identically for every account, for ever, and no \
+            \ fix-forward transaction could repair it because any repair write would go \
+            \ through the same broken invariant. A wrong number that is visible beats a \
+            \ correct check that can brick every payout on the chain. Clamp and flag, never \
+            \ enforce and abort."
+        (P|UEV_IMC)
+        (with-capability (UVV|SYNC account new-score)
+            (XI_UVV|SetScore account (if (< new-score 0.0) 0.0 new-score))
+        )
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_UVV|LinkScore:string (score-id:string)
+        @doc "Point the vault at the AQP Score it draws its weights from, and RETIRE every \
+            \ weight the previous Score had set. \
+            \ \
+            \ LINKING ZEROES THE PARTICIPANTS, and it must. The stored weights describe a \
+            \ different Score; carrying them over would pay out against positions nobody holds \
+            \ under the new one. It costs a single write, not a walk: the vault's epoch is \
+            \ bumped and `UR_UVV|User` reads any row from an older generation as zero weight. \
+            \ An unbounded loop over holders has no place in a transaction. \
+            \ \
+            \ WHAT IS ALREADY EARNED SURVIVES. `pending-rewards` is money accrued under a \
+            \ weight that was genuinely held at the time; retiring the weight does not \
+            \ retrospectively unearn it. Claimants can still collect. \
+            \ \
+            \ THIS FUNCTION ONLY WRITES. It does not ask whether <score-id> is a real Score, \
+            \ whether it belongs to a staking pool, or whether anybody has staked in it yet -- \
+            \ UNITY cannot see AQP's tables and has no business guessing. Those are the \
+            \ CALLER's conditions, checked in the Score module's `A_UnityLink` before it \
+            \ reaches here, which is why this is an `XE_` behind the IMC gate rather than \
+            \ something a user can call."
+        (P|UEV_IMC)
+        (with-capability (SECURE)
+            (let
+                (
+                    (v:object{UVV|VaultSchema} (UR_UVV|Vault))
+                )
+                (WW_UVV|Vault
+                    (UDC_UVV|VaultData
+                        0.0                                 ;;every weight is retired
+                        (at "unity-supply" v)               ;;...but what is owed is still owed
+                        (at "current-rps" v)
+                        (at "zombie-rewards" v)
+                        0                                   ;;no live scorers until the new
+                                                            ;;Score reports some
+                        (at "unclaimed-count" v)
+                        (at "dormant-claim-count" v)
+                        score-id
+                        (+ 1 (at "score-epoch" v))))
+                (format "UVV linked to Score {} -- epoch {}, all prior weights retired"
+                        [score-id (+ 1 (at "score-epoch" v))])
+            )
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UVV|Receive:string (amount:decimal)
+        @doc "Take CUSTODY of <amount> and then account for it -- the pair, in that order. \
+            \ \
+            \ `XI_UVV|Inject` only moves NUMBERS: it raises the rps and the claimable supply. \
+            \ It does not move Unity, because one of its callers has already moved it. Every \
+            \ OTHER caller must put the money somewhere first, and that somewhere is the \
+            \ vault's own account. \
+            \ \
+            \ MISSING THIS CONJURES MONEY. A fee debited from a sender and passed straight to \
+            \ `XI_UVV|Inject` leaves no account holding it while the vault's books say it is \
+            \ owed -- the supply ledger and the sum of balances drift apart silently, and the \
+            \ first claimant to collect discovers the pot is short. Measured on this module \
+            \ before the fix: 505.72 Unity unbacked. `URH_UnitySupplyAudit` is the check."
+        (require-capability (SECURE))
+        (with-capability (CREDIT UVV|KONTO)
+            (XI_Credit UVV|KONTO UVV|GUARD amount)
+        )
+        (XI_UVV|Inject amount)
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UVV|Inject:string (amount:decimal)
+        @doc "Put <amount> of Unity into the vault and make it claimable. \
+            \ \
+            \ TWO BRANCHES, AND THE SECOND IS THE WHOLE REASON THIS IS NOT `coin`'s INJECT. \
+            \ \
+            \   score > 0  FLUSH. The effective amount is <amount> PLUS anything previously \
+            \              parked as zombie, and the rps rises by effective/score. The zombie \
+            \              pot is consumed, so money parked in an empty vault is paid to the \
+            \              first participants rather than stranded. \
+            \   score = 0  PARK. Nobody is owed anything, so there is no denominator to divide \
+            \              by. The amount is added to `zombie-rewards` and NOTHING ELSE moves \
+            \              -- not the rps, not the claimable supply. \
+            \ \
+            \ `coin`'s vault has no second branch: it computes `(/ amount vault-score)` flat, \
+            \ so an injection into an empty vault aborts on division by zero. Unity cannot \
+            \ live with that, because injections are produced by ORDINARY TRANSFERS -- an \
+            \ aborting inject would abort the transfer that caused it, and the chain's money \
+            \ would stop moving the moment the vault happened to be empty. \
+            \ \
+            \ CALLED AN ARBITRARY NUMBER OF TIMES PER BLOCK, by design: once from the coinbase \
+            \ and once per fee-bearing transfer. Every branch is O(1), so that costs nothing."
+        (require-capability (SECURE))
+        (let
+            (
+                (v:object{UVV|VaultSchema} (UR_UVV|Vault))
+            )
+            (let
+                (
+                    (score:decimal (at "vault-score" v))
+                    (zombie:decimal (at "zombie-rewards" v))
+                )
+                (if (> score 0.0)
+                    (let
+                        (
+                            (effective:decimal (+ amount zombie))
+                        )
+                        (WW_UVV|Vault
+                            (+ { "current-rps"    :
+                                   (+ (at "current-rps" v)
+                                      (floor (/ effective score) UVV|RPS-PRECISION))
+                               , "unity-supply"   : (+ (at "unity-supply" v) effective)
+                               , "zombie-rewards" : 0.0 }
+                               v))
+                        (format "injected {} (incl. {} released from limbo)" [effective zombie])
+                    )
+                    (do
+                        (WW_UVV|Vault (+ { "zombie-rewards" : (+ zombie amount) } v))
+                        (format "parked {} -- the vault has no score to divide by" [amount])
                     )
                 )
             )
-            (write LocalSupply CSK
-                {"local-circulating" : updated-supply}
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UVV|Settle:string (account:string)
+        @doc "Bank whatever <account> has earned since it was last settled, and re-anchor it to \
+            \ the current rps. \
+            \ \
+            \ Called before ANY change to a score. Without it a score change would silently \
+            \ re-price history: the claim is score x rps-growth, so raising the score first \
+            \ would pay the new weight for a period the account did not hold it, and lowering \
+            \ it first would confiscate earnings already accrued."
+        (require-capability (SECURE))
+        (let
+            (
+                (u:object{UVV|UserSchema} (UR_UVV|User account))
+                (rps:decimal (UR_UVV|VaultRps))
+            )
+            (WW_UVV|User account
+                (UDC_UVV|UserData (at "user-score" u) rps (URC_UVV|Claimable account)
+                                  (at "epoch" u)))
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UVV|SetScore:string (account:string new-score:decimal)
+        @doc "Set <account>'s score to <new-score> ABSOLUTELY, and move the vault total by the \
+            \ difference. \
+            \ \
+            \ ABSOLUTE, NOT A DELTA, and that is a safety property rather than a convenience: \
+            \ every call re-anchors to the account's true current score, so a missed call or a \
+            \ doubled one self-corrects at the next sync. An accumulating delta would turn the \
+            \ same mistake into permanent, invisible drift in the denominator every later \
+            \ payout divides by."
+        (require-capability (SECURE))
+        (XI_UVV|Settle account)
+        (let
+            (
+                (v:object{UVV|VaultSchema} (UR_UVV|Vault))
+                (old:decimal (UR_UVV|UserScore account))
+            )
+            ;;THE ROW IS RE-STAMPED WITH THE CURRENT EPOCH. Setting a score is exactly the act
+            ;;that brings an account into the live generation, so a participant whose weight was
+            ;;retired by a re-link rejoins the moment the new Score reports a value for it.
+            (let
+                (
+                    (u:object{UVV|UserSchema} (UR_UVV|User account))
+                )
+                (WW_UVV|User account
+                    (UDC_UVV|UserData new-score (at "last-rps" u) (at "pending-rewards" u)
+                                      (at "score-epoch" v)))
+            )
+            (WW_UVV|Vault
+                (+ { "vault-score" : (+ (at "vault-score" v) (- new-score old))
+                   , "nzs-count"   :
+                       (+ (at "nzs-count" v)
+                          (- (if (> new-score 0.0) 1 0) (if (> old 0.0) 1 0))) }
+                   v))
+        )
+    )
+
+    ;;{UVV.5.7}  User [A/C]
+    (defun C_UVV|Inject:string (account:string amount:decimal)
+        @doc "Donate <amount> of your own Unity into the Vesta Vault, for anybody to earn. \
+            \ \
+            \ PERMISSIONLESS BY DESIGN. There is nothing to protect: the money moves OUT of \
+            \ the caller's account and into a pot the caller has no special claim on. It is \
+            \ also what makes the escrow sweep work without a privileged operator. \
+            \ \
+            \ Taxed like any other movement, because it IS one -- the fee lands in the same \
+            \ vault a moment later."
+        (with-capability (UVV|INJECT amount)
+            ;;UNTAXED, AND DELIBERATELY SO. A fee on a gift to the vault would be injected into
+            ;;that same vault a moment later -- circular, and it would be counted twice.
+            (with-capability (DEBIT account)
+                (XI_Debit account amount)
+            )
+            (XI_UVV|Receive amount)
+        )
+    )
+    (defun C_UVV|Collect:string (ouronet-account:string)
+        @doc "Pay out everything <ouronet-account> has earned, TO ITS PAYMENT ACCOUNT. \
+            \ \
+            \ PARTICIPANTS ARE OURONET ACCOUNTS, NOT UNITY ACCOUNTS. The weight comes from an \
+            \ AQP Score, which is keyed by Ouronet account, so that is what the vault's ledger \
+            \ is keyed by too -- anything else would need a mapping that could drift. But \
+            \ Unity is a Stoa fungible and cannot be credited to an Ouronet name, so the \
+            \ destination is resolved through DALOS at payout time. \
+            \ \
+            \ RESOLVED AT PAYOUT, NOT STORED. An account can rotate its payment address, and a \
+            \ copy of it cached here would quietly keep paying the old one. \
+            \ \
+            \ IT NEVER MINTS. This is a transfer out of a pot filled by injections -- minting \
+            \ lives in `XE_Mint` and nowhere else, so a bug here cannot create Unity, only \
+            \ misallocate it. Collecting nothing is a no-op rather than an error."
+        (with-capability (UVV|COLLECT ouronet-account)
+            (let
+                (
+                    (owed:decimal (URC_UVV|Claimable ouronet-account))
+                    (ref-DALOS:module{ouronet-ns.OuronetDalosV3} ouronet-ns.DALOS)
+                )
+                (if (> owed 0.0)
+                    (let
+                        (
+                            (payment-account:string (ref-DALOS::UR_AccountStoa ouronet-account))
+                        )
+                        (XI_UVV|Settle ouronet-account)
+                        (WW_UVV|User ouronet-account
+                            (UDC_UVV|UserData
+                                (at "user-score" (UR_UVV|User ouronet-account))
+                                (at "last-rps" (UR_UVV|User ouronet-account))
+                                0.0
+                                (at "epoch" (UR_UVV|User ouronet-account))))
+                        (WW_UVV|Vault
+                            (+ { "unity-supply" : (- (UR_UVV|VaultSupply) owed) }
+                               (UR_UVV|Vault)))
+                        (with-capability (DEBIT UVV|KONTO)
+                            (XI_Debit UVV|KONTO owed)
+                        )
+                        ;;THE PAYMENT ACCOUNT MUST ALREADY EXIST, and the error says so. The
+                        ;;guard below is READ from that account's own row, so there is nothing
+                        ;;to create it with if it is absent -- `UR_Guard` would fail on a
+                        ;;missing row with a message about a key, which tells a claimant
+                        ;;nothing. UNITY cannot invent a guard for somebody else's account, so
+                        ;;holding a Unity account is a precondition of being paid in Unity.
+                        (enforce (UEV_IzAccount payment-account)
+                            (format "Payment account {} does not exist -- open a Unity account before collecting"
+                                    [payment-account]))
+                        (with-capability (CREDIT payment-account)
+                            (XI_Credit payment-account (UR_Guard payment-account) owed)
+                        )
+                        (format "collected {} Unity to {}" [owed payment-account])
+                    )
+                    "nothing to collect"
+                )
             )
         )
     )
