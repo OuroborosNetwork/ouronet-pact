@@ -120,3 +120,26 @@
     )
 )
 (commit-tx)
+
+(begin-tx "UNITY — the verified peak")
+(env-gasmodel "table")(env-gaslimit 150000000)
+(namespace "stoa-ns")
+(map print
+    [
+        ;;EXHAUSTIVELY VERIFIED, not quoted: argmax over all 524,596,891 blocks of an Era,
+        ;;a single block with no ties (REPL/tools/_unityera.py --peak).
+        (expect "<<U-PK1>> the curve's peak block is 101,230,320"
+            101230320 UNITY.UNITY|PEAK-BLOCK)
+        (expect "<<U-PK2>> and it pays exactly the published figure"
+            363280.028626142501 (UNITY.UC_UnityEmission UNITY.UNITY|PEAK-BLOCK))
+        (expect "<<U-PK3>> the declared peak reward agrees with the curve"
+            UNITY.UNITY|PEAK-REWARD (UNITY.UC_UnityEmission UNITY.UNITY|PEAK-BLOCK))
+        ;;THE TIP IS LEFT ALONE. The Era residue is paid at the Era's last block, so the most
+        ;;quoted number in the tokenomics still matches the contract exactly.
+        (expect "<<U-PK4>> the peak block carries NO rounding residue"
+            0.0 (UNITY.UC_UnityEraDust UNITY.UNITY|PEAK-BLOCK))
+        (expect "<<U-PK5>> ...so the tip pays the published figure and nothing more"
+            UNITY.UNITY|PEAK-REWARD (UNITY.UC_UnityBlockTotal UNITY.UNITY|PEAK-BLOCK))
+    ]
+)
+(commit-tx)

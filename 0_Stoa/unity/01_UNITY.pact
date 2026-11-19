@@ -105,6 +105,26 @@
     ;;sum with no new rounding. The curve REPEATS identically every Era, so one constant
     ;;serves for ever and anyone can re-derive it in six minutes.
     (defconst UNITY|ERA-DUST:decimal             0.000262297788)
+    ;;WHERE THE RESIDUE IS PAID. One constant, because the Era total is the same wherever
+    ;;a single constant is added -- the choice is only about WHERE the discrepancy shows.
+    ;;
+    ;;It is paid on the Era's LAST block, not at the peak. The peak is the most-quoted
+    ;;number in the tokenomics (363280.028626142501 at Unity block 101,230,320, verified
+    ;;EXHAUSTIVELY below -- argmax over all 524,596,891 blocks, unique, no ties). Adding
+    ;;the residue there would make the tip pay 363280.028888440289, matching nothing in
+    ;;the whitepaper, at the one block anybody checks. The Era's last block pays ~100 from
+    ;;the curve and ALREADY carries the 500,000,000 seed, so a 0.00026 is invisible beside
+    ;;it and sits with the other closing operation.
+    ;;
+    ;;KEYED ON THE INDEX, NEVER ON A REWARD VALUE. The Go original fires its closing dust
+    ;;correction by testing `BR == HighestComputedBR`, a constant that is NOT the maximum
+    ;;-- so it fires at the wrong block. Comparing decimals to find a position is the bug.
+    (defconst UNITY|DUST-BLOCK:integer           524596891)
+    ;;THE PEAK. Verified by exhaustive argmax over a full Era, not quoted: one block, no
+    ;;ties. Declared because it is a published figure and a reader should be able to check
+    ;;it against the contract rather than against a PDF.
+    (defconst UNITY|PEAK-BLOCK:integer           101230320)
+    (defconst UNITY|PEAK-REWARD:decimal          363280.028626142501)
     (defconst UNITY|START-BR:decimal             100.0)
     (defconst UNITY|DECIMALS:integer             12)
     ;;The three 40-decimal seeds (Cryptoplasm-Core BlockChainParameters.go).
@@ -373,7 +393,10 @@
             \ 524,596,891 blocks. Measured EXHAUSTIVELY -- every block of a full Era summed, not \
             \ sampled. Paying it on the last block makes each Era total EXACTLY \
             \ 99,999,500,000,000, and with the seed exactly 10^14, for ever."
-        (if (UC_UnityIzEraEnd block) UNITY|ERA-DUST 0.0)
+        (if (and (> block 0) (= UNITY|DUST-BLOCK (UC_UnityEraIndex block)))
+            UNITY|ERA-DUST
+            0.0
+        )
     )
     (defun UC_UnityBlockTotal:decimal (block:integer)
         @doc "Everything minted at <block>: the curve, plus -- on an Era's last block only -- the \
