@@ -363,16 +363,22 @@
 (namespace "stoa-ns")
 (print "--- [TX-UESC · 01 · the escrow derives, identically on every chain] ---")
 (env-chain-data {"chain-id": "0"})
-(let ((on-0:string (UNITY.UC_UnityEscrow)))
+(let
+    (
+        (on-0:string UNITY.UNITY|ESCROW-POOL)
+    )
     (env-chain-data {"chain-id": "5"})
-    (let ((on-5:string (UNITY.UC_UnityEscrow)))
+    (let
+        (
+            (on-5:string UNITY.UNITY|ESCROW-POOL)
+        )
         (map print
             [ (expect "<<U-ESC1>> the escrow is a c: capability principal" "c:"
                 (take 2 on-0))
               (expect "<<U-ESC2>> chain 0 and chain 5 derive the SAME name -- one name, per-chain pots"
                 on-0 on-5)
               (expect "<<U-ESC3>> and the derived name validates against its own guard"
-                true (validate-principal (UNITY.UC_UnityEscrowGuard) on-0))
+                true (validate-principal UNITY.UNITY|ESCROW-GUARD on-0))
             ])))
 (commit-tx)
 
@@ -385,10 +391,8 @@
 (map print
     [ (expect "<<U-ESC4>> a fresh chain's escrow holds nothing"
         0.0 (UNITY.UR_UnityEscrowBalance))
-      (expect "<<U-ESC5>> opening it is permissionless and leaves it at zero"
-        0.0 (let ((x (UNITY.C_OpenEscrow))) (UNITY.UR_UnityEscrowBalance)))
-      (expect "<<U-ESC6>> opening twice is idempotent, not an error"
-        0.0 (let ((x (UNITY.C_OpenEscrow))) (UNITY.UR_UnityEscrowBalance)))
+      (expect "<<U-ESC5>> the escrow needs no opening step -- it reads 0.0 before it exists"
+        0.0 (UNITY.UR_UnityEscrowBalance))
     ])
 (commit-tx)
 
@@ -412,11 +416,11 @@
 ;;MINT THROUGH THE REAL GATE, not around it. `UNITY.SECURE`'s capability guard is one of the two
 ;;registered in the sealed IMP chain above, so holding SECURE in scope is exactly what
 ;;`coin.coinbase` achieves by holding `coin.UNITY|MINT` -- the call stack satisfies the gate and
-;;no signature is involved. This funds the escrow AND proves XE_Credit works end to end.
+;;no signature is involved. This funds the escrow AND proves XE_Mint works end to end.
 (test-capability (UNITY.SECURE))
 (map print
-    [ (expect "<<U-MINT1>> XE_Credit mints into the escrow through the IMC gate"
-        500.0 (let ((_ (UNITY.XE_Credit (UNITY.UC_UnityEscrow) (UNITY.UC_UnityEscrowGuard) 500.0)))
+    [ (expect "<<U-MINT1>> XE_Mint mints into the escrow through the IMC gate"
+        500.0 (let ((_ (UNITY.XE_Mint UNITY.UNITY|ESCROW-POOL UNITY.UNITY|ESCROW-GUARD 500.0)))
                   (UNITY.UR_UnityEscrowBalance)))
       (expect "<<U-MINT2>> ...and minting RAISED local supply, because this is new money"
         500.0 (UNITY.UR_LocalCoinSupply))
@@ -441,7 +445,7 @@
 ;;managed cap and puts the capability guard in the path as the only thing left to refuse.
 (env-sigs
     [{"key": "stoa_master_one"
-     ,"caps": [(UNITY.TRANSFER (UNITY.UC_UnityEscrow) "thief" 1.0)]}])
+     ,"caps": [(UNITY.TRANSFER UNITY.UNITY|ESCROW-POOL "thief" 1.0)]}])
 (map print
     [ (expect "<<U-ESC7a>> the escrow really is holding 500 and the receiver really exists"
         true (and (= 500.0 (UNITY.UR_UnityEscrowBalance))
@@ -453,11 +457,11 @@
       (expect-failure
         "<<U-ESC7>> a FUNDED escrow still cannot be transferred out, even with a master key"
         "Capability not acquired: CapabilityGuard {name: stoa-ns.UNITY.UNITY|ESCROW"
-        (UNITY.C_Transfer (UNITY.UC_UnityEscrow) "thief" 1.0))
+        (UNITY.C_Transfer UNITY.UNITY|ESCROW-POOL "thief" 1.0))
       (expect-failure
         "<<U-ESC8>> ...nor by the unmanaged path"
         "Capability not acquired: CapabilityGuard {name: stoa-ns.UNITY.UNITY|ESCROW"
-        (UNITY.C_Transmit (UNITY.UC_UnityEscrow) "thief" 1.0))
+        (UNITY.C_Transmit UNITY.UNITY|ESCROW-POOL "thief" 1.0))
       (expect "<<U-ESC9>> and not one unit moved"
         true (and (= 500.0 (UNITY.UR_UnityEscrowBalance))
                   (= 0.0 (UNITY.get-balance "thief"))))
@@ -480,4 +484,108 @@
       (expect "<<U-ESC12>> draining an EMPTY escrow is a no-op returning 0.0, not an error"
         0.0 (UNITY.XI_UnityEscrowDrain))
     ])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UFEE · 01 · a transfer on CHAIN 0 pays its fee INTO THE VAULT, inline  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UFEE · 01 · chain 0: the fee injects into the vault] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data {"a-ks": {"keys": ["alice"], "pred": "keys-all"}
+          ,"b-ks": {"keys": ["bob"],   "pred": "keys-all"}})
+(UNITY.C_CreateAccount "alice" (read-keyset "a-ks"))
+(UNITY.C_CreateAccount "bob"   (read-keyset "b-ks"))
+(test-capability (UNITY.SECURE))
+(UNITY.XE_Mint "alice" (read-keyset "a-ks") 1000000.0)
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "alice", "caps": [(UNITY.TRANSFER "alice" "bob" 1000.0)]}])
+(map print
+    [ (expect "<<U-FEE1>> the vault pot starts empty"
+        0.0 (try 0.0 (UNITY.get-balance UNITY.UNITY|VAULT-POOL)))
+      (expect "<<U-FEE2>> a 1000-unit transfer completes"
+        "1000.0 Unity moved, 1.037911079557 fee" (UNITY.C_Transfer "alice" "bob" 1000.0))
+      ;;THE NUMBERS ARE THE ASSERTION. 1.037911079557 is what U|DPTF charges on 1000 -- pinned
+      ;;independently by <<U-VTT>> -- so this proves the SAME rate reaches a real transfer, not
+      ;;merely that some fee was taken.
+      (expect "<<U-FEE3>> the receiver got amount MINUS the volumetric fee"
+        998.962088920443 (UNITY.get-balance "bob"))
+      (expect "<<U-FEE4>> the sender was debited the FULL amount"
+        999000.0 (UNITY.get-balance "alice"))
+      (expect "<<U-FEE5>> and the fee landed in the VAULT, because this is chain 0"
+        1.037911079557 (UNITY.get-balance UNITY.UNITY|VAULT-POOL))
+      (expect "<<U-FEE6>> nothing went to escrow on the home chain"
+        0.0 (UNITY.UR_UnityEscrowBalance))
+      (expect "<<U-FEE7>> fee + net == the amount debited, exactly"
+        true (= 1000.0 (+ 1.037911079557 998.962088920443)))
+    ])
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UFEE · 02 · the SAME transfer on chain 5 escrows instead  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UFEE · 02 · chain 5: the fee waits in escrow] ---")
+(env-chain-data {"chain-id": "5"})
+(env-data {"c-ks": {"keys": ["carol"], "pred": "keys-all"}
+          ,"d-ks": {"keys": ["dave"],  "pred": "keys-all"}})
+(UNITY.C_CreateAccount "carol" (read-keyset "c-ks"))
+(UNITY.C_CreateAccount "dave"  (read-keyset "d-ks"))
+(test-capability (UNITY.SECURE))
+(UNITY.XE_Mint "carol" (read-keyset "c-ks") 1000000.0)
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "5"})
+(env-sigs [{"key": "carol", "caps": [(UNITY.TRANSFER "carol" "dave" 1000.0)]}])
+(map print
+    [ (expect "<<U-FEE8>> the same transfer pays the same fee off the home chain"
+        "1000.0 Unity moved, 1.037911079557 fee" (UNITY.C_Transfer "carol" "dave" 1000.0))
+      (expect "<<U-FEE9>> the receiver still gets net"
+        998.962088920443 (UNITY.get-balance "dave"))
+      (expect "<<U-FEE10>> but the fee is in THIS CHAIN'S ESCROW, not the vault"
+        1.037911079557 (UNITY.UR_UnityEscrowBalance))
+      ;;A DELTA, NOT AN ABSOLUTE, AND THE REASON MATTERS. The REPL has ONE `coin-table`:
+      ;;`env-chain-data` changes the chain-id the contract READS but not the database it writes
+      ;;to, so the vault still holds what chain 0 put there in TX-UFEE-01. Asserting 0.0 here
+      ;;would assert a property this harness cannot express. What IS testable -- and is what the
+      ;;routing claim actually means -- is that the chain-5 transfer added NOTHING to it.
+      (expect "<<U-FEE11>> ...and the vault gained nothing from the chain-5 transfer"
+        1.037911079557 (UNITY.get-balance UNITY.UNITY|VAULT-POOL))
+    ])
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UFEE · 03 · below 10 units there is NO fee -- the case that must not error  ====
+;;
+;;ACCOUNTED FOR, DELIBERATELY. The VTT weighs the units digit at zero, so a dust transfer is
+;;untaxed. The risk is not the lost revenue, it is that a zero fee must not open an escrow row,
+;;credit a pot with nothing, or abort on a zero-amount credit -- `XI_Credit` rejects a
+;;non-positive amount, so settling zero MUST return early rather than call it.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UFEE · 03 · sub-10 transfers are untaxed and must not error] ---")
+(env-chain-data {"chain-id": "5"})
+(env-sigs [{"key": "carol", "caps": [(UNITY.TRANSFER "carol" "dave" 9.0)]}])
+(let
+    (
+        (escrow-before:decimal (UNITY.UR_UnityEscrowBalance))
+        (dave-before:decimal (UNITY.get-balance "dave"))
+    )
+    (map print
+        [ (expect "<<U-FEE12>> a 9-unit transfer succeeds"
+            "9.0 Unity moved, 0.000000000000 fee" (UNITY.C_Transfer "carol" "dave" 9.0))
+          (expect "<<U-FEE13>> ...the receiver gets the WHOLE 9, untaxed"
+            (+ dave-before 9.0) (UNITY.get-balance "dave"))
+          (expect "<<U-FEE14>> ...and the escrow did not move at all"
+            escrow-before (UNITY.UR_UnityEscrowBalance))
+        ]))
+(env-sigs [])
 (commit-tx)

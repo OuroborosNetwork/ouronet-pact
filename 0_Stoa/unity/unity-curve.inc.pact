@@ -44,7 +44,10 @@
     )
     (defun UCx_UnityLevel:object (acc:object ignored:integer)
         @doc "ONE level of the descent. A wedge (node < 15) is terminal and passes through."
-        (let ((node:integer (at "node" acc)))
+        (let
+            (
+                (node:integer (at "node" acc))
+            )
             (if (< node 15)
                 acc
                 (fold UCx_UnityRunStep

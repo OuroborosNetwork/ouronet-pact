@@ -30,7 +30,7 @@
     ;;THE INTER-MODULE CONTRACT. `coin` must be able to call UNITY's mint from `coinbase`, and
     ;;`coinbase` HAS NO SIGNER -- so the gate cannot be a signature. OuronetPolicyV2's guard
     ;;chain is satisfied by a CAPABILITY GUARD being in scope on the call stack, which is exactly
-    ;;what `(with-capability (UNITY|MINT) (UNITY::XE_Credit ...))` provides. IMC is direction-
+    ;;what `(with-capability (UNITY|MINT) (UNITY::XE_Mint ...))` provides. IMC is direction-
     ;;agnostic; nothing in it cares which module is "forward".
     (implements ouronet-ns.OuronetPolicyV2)
     (implements stoa-ns.fungible-v1)
@@ -382,6 +382,31 @@
         ]
     )
     ;;{GEN-EMISSION-END}
+    ;;<=========================================================================>
+    ;;THE FEE ACCOUNTS. Written BELOW the generated region on purpose: these five constants were
+    ;;first placed next to UNITY|DECIMALS, which sits INSIDE `{GEN-EMISSION-BEGIN}`/`{END}`, and
+    ;;the next `_unityemission.py --write` would have deleted them without a word -- taking the
+    ;;escrow and vault account identities with it. The generator's staleness check is what caught
+    ;;that. Nothing hand-written belongs between those markers.
+    ;;
+    ;;THE HOME CHAIN. The Vesta Vault lives on chain 0, so a fee taken anywhere else cannot be
+    ;;injected where it is taken -- the entire escrow mechanism exists to answer that.
+    (defconst UNITY|HOME-CHAIN:string            "0")
+    ;;
+    ;;THE TWO POTS, both capability-guarded so no key can ever reach either. The VAULT receives
+    ;;fees taken on chain 0; the ESCROW holds fees taken anywhere else until cross-chain traffic
+    ;;sweeps them home.
+    ;;
+    ;;EACH IS THE SAME STRING ON EVERY CHAIN, AND THAT IS THE POINT. A capability guard hashes
+    ;;the module, the capability name and its arguments; the chain is NOT an input, so all twenty
+    ;;chains derive the identical account. The BALANCES are per-chain, because each chain has its
+    ;;own `coin-table` and the same key names a different row on each. One name, twenty
+    ;;independent pots, nothing to initialise per chain, and no way for two chains to disagree
+    ;;about where the fees went.
+    (defconst UNITY|VAULT-GUARD:guard            (create-capability-guard (UNITY|VAULT)))
+    (defconst UNITY|VAULT-POOL:string            (create-principal UNITY|VAULT-GUARD))
+    (defconst UNITY|ESCROW-GUARD:guard           (create-capability-guard (UNITY|ESCROW)))
+    (defconst UNITY|ESCROW-POOL:string           (create-principal UNITY|ESCROW-GUARD))
     (defschema UnitySealSchema
         @doc "A one-way latch over the inter-module guard chain."
         sealed:bool
@@ -472,6 +497,12 @@
         @doc "Write gate for bulk coin-table updates; composed only from BULK_TRANSFER_DETAIL"
         true
     )
+    (defcap UNITY|VAULT:bool ()
+        @doc "Owns the Vesta Vault pot on chain 0, and is the only thing that can spend it. \
+            \ Same reasoning as UNITY|ESCROW: the protection is not the `true` body, it is that \
+            \ only code inside this module can acquire it. Do NOT export it."
+        true
+    )
     (defcap UNITY|ESCROW:bool ()
         @doc "Owns the per-chain fee escrow, and is the ONLY thing that can spend it. \
             \ \
@@ -492,7 +523,7 @@
 
     ;;{C3}  custom, composing
     (defcap UNITY|XE>CREDIT:bool (account:string amount:decimal)
-        @doc "Gate for the inter-module mint. Holds every check `XE_Credit` needs, so the \
+        @doc "Gate for the inter-module mint. Holds every check `XE_Mint` needs, so the \
             \ defun body is writes only."
         @event
         (UEV_Account account)
@@ -603,6 +634,10 @@
         (compose-capability (X_TRANSFER sender receiver amount))
     )
     (defcap X_TRANSFER:bool (sender:string receiver:string amount:decimal)
+        ;;SECURE IS COMPOSED HERE SO THE FEE CAN BE SETTLED. `XI_UnitySettleFee` is Class 2,
+        ;;and every taxed movement reaches it through this capability; without this line the
+        ;;settle would be unreachable from the one place that must always perform it.
+        (compose-capability (SECURE))
         (UEV_Account sender)
         (UEV_Account receiver)
         (UEV_SenderWithReceiver sender receiver)
@@ -625,6 +660,7 @@
     (defcap TRANSMIT_BULK:bool (sender:string total:decimal)
         @doc "Unmanaged bulk transfer capability"
         @event
+        (compose-capability (SECURE))
         (UEV_Account sender)
         (UEV_Amount total "Bulk total must be positive")
         (compose-capability (DEBIT sender))
@@ -632,6 +668,7 @@
     (defcap TRANSFER_BULK:bool (sender:string total:decimal)
         @doc "Managed capability authorizing aggregate bulk spend from <sender>"
         @managed total TRANSFER_BULK-mgr
+        (compose-capability (SECURE))
         (UEV_Account sender)
         (UEV_Amount total "Bulk total must be positive")
         (compose-capability (DEBIT sender))
@@ -692,7 +729,7 @@
             \ over the whole run, carrying its height."
         (if (at "found" acc)
             acc
-            (let*
+            (let
                 (
                     (child:integer  (at 0 run))
                     (count:integer  (at 1 run))
@@ -716,7 +753,10 @@
     )
     (defun UCx_UnityLevel:object (acc:object ignored:integer)
         @doc "ONE level of the descent. A wedge (node < 15) is terminal and passes through."
-        (let ((node:integer (at "node" acc)))
+        (let
+            (
+                (node:integer (at "node" acc))
+            )
             (if (< node 15)
                 acc
                 (fold UCx_UnityRunStep
@@ -857,32 +897,24 @@
               (UC_UnityPremine block) ]
         )
     )
-    ;;<=========================================================================>
-    ;;THE TRANSFER FEE. Unity's transfers are taxed, and the tax funds the Vesta Vault.
-    ;;
-    ;;ONE FUNCTION OWNS THE RATE. `URC_UnityTransferFee` is the ONLY place the fee formula is
-    ;;decided; every route -- local, 0->n, n->0, m->n, and every bulk leg -- asks it and nothing
-    ;;else. That is deliberate: the formula is a live policy question (see the WARNING below) and
-    ;;a policy that is spelled out in six places is a policy that will disagree with itself.
-    ;;<=========================================================================>
-    (defun UC_UnityEscrowGuard:guard ()
-        @doc "The guard the fee escrow is held under: a capability guard on UNITY|ESCROW."
-        (create-capability-guard (UNITY|ESCROW))
+    (defun UC_UnityIzHomeChain:bool (chain:string)
+        @doc "Is <chain> the chain the Vesta Vault lives on? Decides whether a fee can be \
+            \ injected where it was taken or has to wait in escrow."
+        (= chain UNITY|HOME-CHAIN)
     )
-    (defun UC_UnityEscrow:string ()
-        @doc "The fee-escrow account for THIS chain -- a `c:` principal derived from \
-            \ UNITY|ESCROW. \
+    (defun UC_UnityTransferFee:decimal (amount:decimal)
+        @doc "THE FEE ON ONE TRANSFER OF <amount>. This is the ONLY place the rate is decided; \
+            \ every route -- local, cross-chain, and every bulk leg -- asks this and nothing \
+            \ else, so the policy cannot disagree with itself across six call sites. \
             \ \
-            \ THE NAME IS THE SAME ON EVERY CHAIN, AND THAT IS THE POINT, not an oversight. A \
-            \ capability guard hashes the module, the capability name and its arguments -- the \
-            \ chain is not an input, so every chain derives the identical string. The BALANCES \
-            \ are still per-chain, because each chain has its own `coin-table` and the same key \
-            \ names a different row on each one. One name, twenty independent pots. \
+            \ The rate is the Volumetric Transaction Tax, the same logic Ouronet's DPTF \
+            \ charges, so native Unity and wrapped Unity are taxed identically. \
             \ \
-            \ Deriving it rather than storing it means there is no row to initialise, nothing \
-            \ to get wrong per chain, and no way for two chains to disagree about where the \
-            \ fees went."
-        (create-principal (UC_UnityEscrowGuard))
+            \ BELOW 10 UNITS THE FEE IS ZERO, by the VTT's construction rather than by any \
+            \ rounding here -- see `UC_UnityVolumetricTax`. Callers must therefore treat a \
+            \ zero fee as ordinary, not exceptional: `XI_UnitySettleFee` returns early on it \
+            \ rather than opening an escrow row or crediting a pot with nothing."
+        (UC_UnityVolumetricTax amount)
     )
     (defun UCx_UnityVolumetricPermile:decimal (unit:integer)
         @doc "The per-mille weight of ONE decimal position of the amount. Auxiliary to \
@@ -891,7 +923,7 @@
             \ `unit` is the digit's position, 0 = units. The weight is built from the repunit of \
             \ sevens of that length -- 7, 77, 777 -- as `10^unit * log_(7..7)(10^unit) / 1000`. \
             \ Position 0 weighs ZERO, which is the whole of the warning on the function below."
-        (let*
+        (let
             (
                 (base:decimal
                     (if (= unit 0) 0.0 (dec (str-to-int 10 (concat (make-list unit "7"))))))
@@ -916,7 +948,7 @@
             \ any sum can be decomposed into sub-10 pieces. Ported as-is so that UNITY and \
             \ Ouronet agree digit for digit; whether a native coin SHOULD charge this is a \
             \ policy question answered in `URC_UnityTransferFee`, not here."
-        (let*
+        (let
             (
                 (digits:[decimal]
                     (map (lambda (x:string) (dec (str-to-int 10 x)))
@@ -951,6 +983,19 @@
                 ""
             )
         )
+    )
+    (defun UC_UnityBulkFees:[decimal] (amounts:[decimal])
+        @doc "The fee on each leg of a bulk transfer, in order. \
+            \ \
+            \ PER LEG, NOT ON THE TOTAL, matching how Ouronet's `UC_BulkFees` folds DPTF's \
+            \ per-transfer fee across a bulk. The consequence is worth stating plainly: \
+            \ because the VTT is zero below 10 units, a bulk of many small legs is taxed \
+            \ nothing at all even when the legs sum to a large amount."
+        (map (lambda (a:decimal) (UC_UnityTransferFee a)) amounts)
+    )
+    (defun UC_UnityNetAmounts:[decimal] (amounts:[decimal])
+        @doc "Each bulk leg's amount less its own fee -- what the receivers actually get."
+        (zip (-) amounts (UC_UnityBulkFees amounts))
     )
 
     ;;{5.3}  Read [UR/URC/URCi]
@@ -1050,7 +1095,7 @@
     )
     (defun UR_UnityEscrowBalance:decimal ()
         @doc "What this chain's fee escrow is holding, 0.0 if it has never been credited."
-        (with-default-read coin-table (UC_UnityEscrow)
+        (with-default-read coin-table UNITY|ESCROW-POOL
             {"balance" : 0.0}
             {"balance" := b}
             b
@@ -1241,11 +1286,12 @@
 
     ;;{5.6}  Aux/X [XI/XE/XB]
     ;;
-    (defun XE_Credit:string (account:string guard:guard amount:decimal)
+    ;;Protection: Class 5 — IMC + Custom: UNITY|XE>CREDIT
+    (defun XE_Mint:string (account:string guard:guard amount:decimal)
         @doc "MINT <amount> of Unity to <account>. The one way Unity comes into existence. \
             \ \
             \ WHO CALLS IT. `coin.coinbase`, once per block, under \
-            \ `(with-capability (coin.UNITY|MINT) (UNITY::XE_Credit ...))`. A coinbase has no \
+            \ `(with-capability (coin.UNITY|MINT) (UNITY::XE_Mint ...))`. A coinbase has no \
             \ signer, which is the whole reason the gate below is `P|UEV_IMC` and not a \
             \ keyset: a capability guard registered by `coin` is satisfiable from the CALL \
             \ STACK, and a signature is not available to satisfy anything. \
@@ -1263,6 +1309,61 @@
             (X_UpdateLocalSupply amount true)
         )
     )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UnitySettleFee:string (amount:decimal)
+        @doc "Put a collected fee where it can be used, and that depends ENTIRELY on which \
+            \ chain we are on. \
+            \ \
+            \ On chain 0 the Vesta Vault is right here, so the fee goes straight into its pot \
+            \ -- injected inline, in the same transaction as the transfer that produced it. \
+            \ Anywhere else there is no vault to inject into, so it waits in this chain's \
+            \ escrow until cross-chain traffic sweeps it home. \
+            \ \
+            \ A ZERO FEE IS THE COMMON CASE, not an error: every transfer under 10 units pays \
+            \ nothing. Returning early on it keeps dust transfers from touching a table at all."
+        (require-capability (SECURE))
+        (if (= amount 0.0)
+            "no fee"
+            (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
+                (XI_UnityVaultAccrue amount)
+                (XI_UnityEscrowAccrue amount)
+            )
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UnityVaultAccrue:string (amount:decimal)
+        @doc "Credit <amount> into the Vesta Vault pot on chain 0."
+        (require-capability (SECURE))
+        (with-capability (CREDIT UNITY|VAULT-POOL)
+            (XI_Credit UNITY|VAULT-POOL UNITY|VAULT-GUARD amount)
+        )
+    )
+    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_Credit, XI_UnitySettleFee
+    (defun XI_UnitySpend:string (sender:string receiver:string receiver-guard:guard amount:decimal)
+        @doc "ONE taxed movement of Unity: debit the sender the FULL <amount>, credit the \
+            \ receiver the NET, and settle the fee. Returns the fee taken. \
+            \ \
+            \ WHY EVERY ROUTE GOES THROUGH HERE. The fee must be charged exactly once per \
+            \ movement, and the surest way to guarantee that is to leave exactly one function \
+            \ that moves Unity between two accounts. The sender is always debited the amount \
+            \ they asked to send; the shortfall is the receiver's, which is what \
+            \ fee-on-transfer means and what DPTF already does."
+        (let
+            (
+                (fee:decimal (UC_UnityTransferFee amount))
+            )
+            (XI_Debit sender amount)
+            (XI_Credit receiver receiver-guard (- amount fee))
+            (XI_UnitySettleFee fee)
+            ;;RETURNS A STRING, NOT THE FEE. Every caller is a `:string` entrypoint -- `transfer`
+            ;;and `transfer-create` are declared that way by `fungible-v1` -- so returning the
+            ;;decimal fee here made the whole transfer surface fail its own typecheck at the
+            ;;first real call. The fee is recoverable from `UC_UnityTransferFee` by anyone who
+            ;;wants it, and is stated here so a client does not have to.
+            (format "{} Unity moved, {} fee" [amount fee])
+        )
+    )
+    ;;Protection: Class 2 — SECURE
     (defun XI_UnityEscrowAccrue:string (amount:decimal)
         @doc "Park <amount> of fee in this chain's escrow, because it cannot be injected here. \
             \ \
@@ -1271,10 +1372,11 @@
             \ here until cross-chain traffic involving chain 5 sweeps it. Creates the escrow \
             \ row on first use -- there is no bootstrap step that can be forgotten on one chain."
         (require-capability (SECURE))
-        (with-capability (CREDIT (UC_UnityEscrow))
-            (XI_Credit (UC_UnityEscrow) (UC_UnityEscrowGuard) amount)
+        (with-capability (CREDIT UNITY|ESCROW-POOL)
+            (XI_Credit UNITY|ESCROW-POOL UNITY|ESCROW-GUARD amount)
         )
     )
+    ;;Protection: Class 2 — SECURE
     (defun XI_UnityEscrowDrain:decimal ()
         @doc "Empty this chain's fee escrow and RETURN what was in it; 0.0 if it was empty. \
             \ \
@@ -1291,7 +1393,7 @@
         (require-capability (SECURE))
         (let
             (
-                (escrow:string (UC_UnityEscrow))
+                (escrow:string UNITY|ESCROW-POOL)
                 (held:decimal (UR_UnityEscrowBalance))
             )
             (if (> held 0.0)
@@ -1305,26 +1407,7 @@
             held
         )
     )
-    (defun XI_UnityEscrowOpen:string ()
-        @doc "Create this chain's escrow row if it is absent. Idempotent."
-        (require-capability (SECURE))
-        (let
-            (
-                (escrow:string (UC_UnityEscrow))
-                (g:guard (UC_UnityEscrowGuard))
-            )
-            (with-default-read coin-table escrow
-                {"balance" : -1.0}
-                {"balance" := bal}
-                (if (= bal -1.0)
-                    (let ((ignore:bool (UEV_Reserved escrow g)))
-                        (write coin-table escrow (UDC_AccountData 0.0 g))
-                    )
-                    (format "already open, holding {}" [bal])
-                )
-            )
-        )
-    )
+    ;;Protection: Class 3 — Custom: DEBIT
     (defun XI_Debit:string (account:string amount:decimal)
         @doc "Debits <amount> from <account> balance"
         (UEV_Account account)
@@ -1339,6 +1422,7 @@
             )
         )
     )
+    ;;Protection: Class 3 — Custom: CREDIT, BULK|X>SPEND
     (defun XI_Credit:string (account:string guard:guard amount:decimal)
         @doc "Credits <amount> to <account> balance"
         (UEV_Account account)
@@ -1372,6 +1456,7 @@
             )
         )
     )
+    ;;Protection: Class 3 — Custom: BULK|X>SPEND
     (defun XI_BulkCreditExisting (receivers:[string] amounts:[decimal])
         @doc "Credits each EXISTING receiver in a bulk leg. Gated by BULK|X>SPEND."
         (require-capability (BULK|X>SPEND))
@@ -1383,6 +1468,7 @@
             amounts
         )
     )
+    ;;Protection: Class 3 — Custom: BULK|X>SPEND
     (defun XI_BulkCreditAnew
         (receivers:[string] receiver-guards:[guard] amounts:[decimal])
         @doc "Credits each receiver in a bulk leg, creating the account from the supplied guard. \
@@ -1404,6 +1490,7 @@
             (enumerate 0 (- (length receivers) 1))
         )
     )
+    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_BulkCreditExisting, XI_BulkCreditAnew
     (defun XI_BulkSpendHybrid
         (
             sender:string
@@ -1415,9 +1502,14 @@
         @doc "Debits the sender once, then credits a HYBRID bulk line -- existing receivers and \
             \ brand-new ones in one pass, guards supplied for the new partition only."
         (XI_Debit sender total)
-        (XI_BulkCreditExisting (at 0 receivers) (at 0 amounts))
-        (XI_BulkCreditAnew (at 1 receivers) receiver-guards (at 1 amounts))
+        (XI_BulkCreditExisting (at 0 receivers) (UC_UnityNetAmounts (at 0 amounts)))
+        (XI_BulkCreditAnew (at 1 receivers) receiver-guards (UC_UnityNetAmounts (at 1 amounts)))
+        ;;ONE settle across BOTH partitions, for the same reason as XI_BulkSpend.
+        (XI_UnitySettleFee
+            (+ (fold (+) 0.0 (UC_UnityBulkFees (at 0 amounts)))
+               (fold (+) 0.0 (UC_UnityBulkFees (at 1 amounts)))))
     )
+    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_BulkCreditAnew, XI_BulkCreditExisting
     (defun XI_BulkSpend
         ( 
             sender:string
@@ -1430,9 +1522,18 @@
         @doc "Debits the sender once, then credits every receiver on the line. The writes are \
             \ gated by XI_Debit and the XI_BulkCredit* callees rather than here."
         (XI_Debit sender total)
-        (if iz-anew
-            (XI_BulkCreditAnew receivers receiver-guards amounts)
-            (XI_BulkCreditExisting receivers amounts)
+        (let
+            (
+                (nets:[decimal] (UC_UnityNetAmounts amounts))
+            )
+            (if iz-anew
+                (XI_BulkCreditAnew receivers receiver-guards nets)
+                (XI_BulkCreditExisting receivers nets)
+            )
+            ;;ONE SETTLE FOR THE WHOLE BATCH -- this is the entire reason the bulk variant
+            ;;exists. N legs produce N fees, but a single escrow credit or a single vault
+            ;;injection, not N of them.
+            (XI_UnitySettleFee (fold (+) 0.0 (UC_UnityBulkFees amounts)))
         )
     )
 
@@ -1446,19 +1547,6 @@
         (with-capability (GOV|STOA_MASTERS)
             (write UNITY|SealTable P|I {"sealed" : true})
             "UNITY inter-module guard chain SEALED -- permanently"
-        )
-    )
-    ;;
-    (defun C_OpenEscrow:string ()
-        @doc "Open this chain's fee escrow. Permissionless and idempotent. \
-            \ \
-            \ Run it once per chain at rollout so the escrow exists before the first fee is \
-            \ taken there. It is a convenience, not a prerequisite: `XI_UnityEscrowAccrue` \
-            \ creates the row on first use, so a chain nobody opened still collects correctly. \
-            \ Permissionless because there is nothing to protect -- the account it opens can \
-            \ only ever be spent by UNITY|ESCROW, which no caller can acquire."
-        (with-capability (SECURE)
-            (XI_UnityEscrowOpen)
         )
     )
     (defun C_CreateAccount:string (account:string guard:guard)
@@ -1517,8 +1605,7 @@
             \ who signed once for the whole sequence. A wallet should NOT call this; it is the \
             \ in-protocol movement path and it has no per-transfer spending limit."
         (with-capability (TRANSMIT sender receiver amount)
-            (XI_Debit sender amount)
-            (XI_Credit receiver (UR_Guard receiver) amount)
+            (XI_UnitySpend sender receiver (UR_Guard receiver) amount)
         )
     )
     (defun C_TransmitAnew:string (sender:string receiver:string receiver-guard:guard amount:decimal)
@@ -1528,8 +1615,7 @@
             \ shape a distribution uses: it must not fail merely because one recipient has \
             \ never held Unity before."
         (with-capability (TRANSMIT sender receiver amount)
-            (XI_Debit sender amount)
-            (XI_Credit receiver receiver-guard amount)
+            (XI_UnitySpend sender receiver receiver-guard amount)
         )
     )
     (defun C_BulkTransfer:string (sender:string receivers:[string] amounts:[decimal])
@@ -1729,16 +1815,14 @@
     (defun transfer:string (sender:string receiver:string amount:decimal)
         @doc "<C_Transfer>: Transfers <amount> from <sender> to <receiver>"
         (with-capability (TRANSFER sender receiver amount)
-            (XI_Debit sender amount)
-            (XI_Credit receiver (UR_Guard receiver) amount)
+            (XI_UnitySpend sender receiver (UR_Guard receiver) amount)
         )
     )
     (defun transfer-create:string (sender:string receiver:string receiver-guard:guard amount:decimal)
         @doc "<C_TransferAnew>: Transfers <amount> from <sender> to <receiver> \
             \ when <receiver> doesnt exist; It is being created with the <receiver-guard>"
         (with-capability (TRANSFER sender receiver amount)
-            (XI_Debit sender amount)
-            (XI_Credit receiver receiver-guard amount)
+            (XI_UnitySpend sender receiver receiver-guard amount)
         )
     )
     (defpact transfer-crosschain:string 
@@ -1772,6 +1856,7 @@
         )
     )
     ;;
+    ;;Protection: Class 3 — Custom: UPDATE-LOCAL-SUPPLY
     (defun X_UpdateLocalSupply (amount:decimal direction:bool)
         (require-capability (UPDATE-LOCAL-SUPPLY))
         (UEV_CoinPrecision amount)

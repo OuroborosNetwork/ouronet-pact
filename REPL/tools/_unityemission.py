@@ -33,6 +33,7 @@ transcription rounds in exactly one place -- the final output -- and nowhere in 
 """
 import importlib.util
 import io
+import re
 import os
 import sys
 
@@ -322,7 +323,35 @@ def region(path):
     return txt.split(MARK_A, 1)[1].split(MARK_B, 1)[0]
 
 
+def _refuse_if_handwritten(path, body):
+    """Refuse to overwrite the region if it holds a definition this generator does not produce.
+
+    THE STALENESS CHECK ALONE IS NOT ENOUGH, and the gap is in the workflow rather than the
+    check. On 2026-11-19 five hand-written constants -- including UNITY|ESCROW-POOL and
+    UNITY|VAULT-POOL, the identities of the two accounts that hold every fee the chain collects
+    -- were anchored on UNITY|DECIMALS, which lives INSIDE the markers. `--check` did report the
+    region stale. But the documented response to a stale report is `--write`, and `--write` would
+    have silently deleted all five and then reported clean for ever after. A check whose remedy
+    destroys the evidence is not a safety net.
+    """
+    cur = region(path)
+    if cur is None:
+        return
+    mine = set(re.findall(r'^\s*\((?:defconst|defun|defschema|deftable)\s+([^\s():]+)',
+                          body, re.M))
+    there = set(re.findall(r'^\s*\((?:defconst|defun|defschema|deftable)\s+([^\s():]+)',
+                           cur, re.M))
+    stray = sorted(there - mine)
+    if stray:
+        sys.exit("_unityemission: REFUSING to write -- the generated region holds "
+                 f"{len(stray)} definition(s) this generator does not produce:\n"
+                 + "".join(f"    {s}\n" for s in stray)
+                 + "Move them BELOW ;;{GEN-EMISSION-END}; everything between the markers is\n"
+                   "overwritten wholesale and nothing hand-written survives there.")
+
+
 def splice(path, body):
+    _refuse_if_handwritten(path, body)
     txt = io.open(path, encoding="utf8").read()
     if MARK_A not in txt or MARK_B not in txt:
         sys.exit(f"_unityemission: markers {MARK_A.strip()} / {MARK_B.strip()} not found in "
