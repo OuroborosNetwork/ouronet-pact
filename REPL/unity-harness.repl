@@ -9,12 +9,34 @@
 ;;|| Mirrors REPL/vst-harness.repl in shape: environment, then the module,
 ;;|| then the suites.
 ;;<=========================================================================>
-(load "../00_KadenaSandbox/kda-env/init.repl")
-(load "../00_StoaSandbox/stoa-env/init.repl")
+(load "deploy-stage00.repl")      ;; Kadena + Stoa sandboxes
+;;OURONET STAGE 1, because UNITY implements `ouronet-ns.OuronetPolicyV2` and its
+;;`P|UEV_IMC` calls `U|G::UEV_Any`. Both are Stage-1 modules, which is exactly why
+;;UNITY's deploy position is BETWEEN Stage 1 and Stage 2 (HANDOFF Sec4.1b): it NEEDS
+;;DALOS, it must not know AQP, and AQP must know it.
+(load "deploy-stage01.repl")
 
 (begin-tx "UNITY — deploy")
 (env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;UNITY's GOVERNANCE composes GOV|STOA_MASTERS -- the SAME seven keysets as `coin` (owner,
+;;2026-11-19: two modules on the coinbase path, ONE key). So it deploys under the same signature
+;;the Stoa sandbox uses for `coin` itself, in init-phase-04-coin.repl.
+;;TWO signatures are needed, and they guard different things -- a point worth stating because
+;;the first attempt supplied only one and the error named a keyset that looked like neither:
+;;  ns-operate-keyset  guards the `stoa-ns` NAMESPACE  (define-namespace, phase 01)
+;;  stoa_master_one    satisfies UNITY's own GOVERNANCE (the same keysets as `coin`)
+(env-sigs
+  [{"key": "1a4e15d3c51e0b73e92644600487ba8eaae312e1a178b91801d54e13c1b350a5", "caps": []}
+   {"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
 (load "../0_Stoa/unity/01_UNITY.pact")
+;;TABLES. `coin-table`/`LocalSupply` come with the carried fungible surface; `P|T`/`P|MT` back
+;;the inter-module policy chain; `UNITY|SealTable` is the one-way latch over it.
+(create-table stoa-ns.UNITY.coin-table)
+(create-table stoa-ns.UNITY.LocalSupply)
+(create-table stoa-ns.UNITY.P|T)
+(create-table stoa-ns.UNITY.P|MT)
+(create-table stoa-ns.UNITY.UNITY|SealTable)
+(env-sigs [])
 (print (format "UNITY deployed — gas {}" [(env-gas)]))
 (commit-tx)
 
@@ -28,8 +50,10 @@
 (namespace "stoa-ns")
 (map print
     [
-        (expect "<<U-IF1>> implements the four stoa-ns interfaces"
-            ["stoa-ns.fungible-v1" "stoa-ns.fungible-xchain-v1"
+        ;;FIVE now: the four fungible contracts plus Ouronet's inter-module policy, which is
+        ;;what lets `coin.coinbase` reach UNITY's mint without a signature.
+        (expect "<<U-IF1>> implements the four stoa-ns interfaces + OuronetPolicyV2"
+            ["ouronet-ns.OuronetPolicyV2" "stoa-ns.fungible-v1" "stoa-ns.fungible-xchain-v1"
              "stoa-ns.stoic-fungible-v1" "stoa-ns.stoic-bulk-fungible-v2"]
             (at "interfaces" (describe-module "stoa-ns.UNITY")))
         (expect "<<U-IF2>> precision is 12 — same as STOA, not 24" 12 (UNITY.precision))
@@ -221,4 +245,61 @@
         ]
     )
 )
+(commit-tx)
+
+(begin-tx "UNITY — the inter-module gate and its one-way seal")
+(env-gasmodel "table")(env-gaslimit 150000000)
+(namespace "stoa-ns")
+(env-sigs
+  [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
+(map print
+    [
+        ;;UNREGISTERED, THE GATE IS CLOSED -- and it answers cleanly rather than raising a table
+        ;;error about a missing row. P|UR_IMP defaults to this module's own SECURE guard, so the
+        ;;chain is never empty and reader and writer agree about what "unregistered" contains.
+        (expect "<<U-IMC1>> the default chain is the module's own SECURE guard, one entry"
+            1 (length (UNITY.P|UR_IMP)))
+        ;;AN ABORT, NOT A VALUE. The first draft of this wrapped the call in `try` and asserted
+        ;;the result was non-empty -- which is true whether the gate refuses or admits, i.e. it
+        ;;proved nothing. expect-failure asserts the abort itself.
+        (expect-failure "<<U-IMC2>> and the gate REFUSES a caller with no guard in scope"
+            (UNITY.P|UEV_IMC))
+        ;;THE SEAL STARTS OPEN -- that is what makes the four-step deploy possible at all.
+        (expect "<<U-IMC3>> the IMP chain starts UNSEALED" false (UNITY.UR_ImpSealed))
+        ;;REGISTRATION WORKS WHILE OPEN.
+        ;;REGISTER A DISTINCT GUARD AND WATCH THE CHAIN GROW. The first draft registered a
+        ;;guard identical to the default seed, so idempotency made it a no-op and the assertion
+        ;;could not have failed. Use a different capability.
+        (expect "<<U-IMC4a>> registering a DISTINCT guard grows the chain to two"
+            2 (let ((_ (UNITY.P|A_AddIMP (create-capability-guard (UNITY.GOV|STOA_MASTERS)))))
+                  (length (UNITY.P|UR_IMP))))
+        (expect "<<U-IMC4b>> ...and registering it AGAIN is idempotent, still two"
+            2 (let ((_ (UNITY.P|A_AddIMP (create-capability-guard (UNITY.GOV|STOA_MASTERS)))))
+                  (length (UNITY.P|UR_IMP))))
+        ;;REMOVAL IS A NO-OP, ALWAYS -- the interface mandates the function, the no-kill-switch
+        ;;rule forbids it doing anything. <<U-IMC5>> proves the chain is unchanged by a call that
+        ;;an inherited implementation would have honoured.
+        (expect "<<U-IMC5>> P|A_RemoveIMP is a NO-OP -- the chain is untouched"
+            (UNITY.P|UR_IMP)
+            (let ((before (UNITY.P|UR_IMP)))
+                (UNITY.P|A_RemoveIMP (create-capability-guard (UNITY.SECURE)))
+                (UNITY.P|UR_IMP)))
+        ;;SEAL IT, AND BOTH MUTATING DOORS SHUT. P|A_SetIMP is the one a neutered RemoveIMP would
+        ;;have left open: replace the chain with a list omitting coin's guard and the mint aborts,
+        ;;the coinbase aborts, block production stops.
+        (expect "<<U-IMC6>> sealing reports it did so"
+            "UNITY inter-module guard chain SEALED -- permanently" (UNITY.A_SealImp))
+        (expect "<<U-IMC7>> the chain now reads SEALED" true (UNITY.UR_ImpSealed))
+        (expect "<<U-IMC8>> P|A_AddIMP is refused once sealed"
+            "IMP chain is SEALED -- registration refused"
+            (UNITY.P|A_AddIMP (create-capability-guard (UNITY.SECURE))))
+        (expect "<<U-IMC9>> P|A_SetIMP is refused once sealed -- the back door is shut too"
+            "IMP chain is SEALED -- replacement refused" (UNITY.P|A_SetIMP []))
+        (expect "<<U-IMC10>> and the chain really is unchanged after both refusals"
+            2 (length (UNITY.P|UR_IMP)))
+        (expect "<<U-IMC11>> sealing twice is harmless, not an error"
+            "UNITY inter-module guard chain SEALED -- permanently" (UNITY.A_SealImp))
+    ]
+)
+(env-sigs [])
 (commit-tx)

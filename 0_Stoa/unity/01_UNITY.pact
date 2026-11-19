@@ -26,6 +26,12 @@
         \ 1,000,000` for ever and nothing could repair it. So every branch reachable from the \
         \ mint RETURNS; none enforces. An abort there stops block production."
 
+    ;;THE INTER-MODULE CONTRACT. `coin` must be able to call UNITY's mint from `coinbase`, and
+    ;;`coinbase` HAS NO SIGNER -- so the gate cannot be a signature. OuronetPolicyV2's guard
+    ;;chain is satisfied by a CAPABILITY GUARD being in scope on the call stack, which is exactly
+    ;;what `(with-capability (UNITY|MINT) (UNITY::credit ...))` provides. IMC is direction-
+    ;;agnostic; nothing in it cares which module is "forward" (HANDOFF Sec4.1a).
+    (implements ouronet-ns.OuronetPolicyV2)
     (implements stoa-ns.fungible-v1)
     (implements stoa-ns.fungible-xchain-v1)
     (implements stoa-ns.stoic-fungible-v1)
@@ -247,6 +253,153 @@
     )
     ;;{GEN-EMISSION-END}
 
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY -- inter-module communication (ouronet-ns.OuronetPolicyV2)
+    ;;
+    ;;WHY UNITY CARRIES THIS AT ALL. `coin.coinbase` calls into UNITY to mint, and a coinbase has
+    ;;no signer, so the gate has to be satisfiable from the CALL STACK rather than from a
+    ;;signature. A `create-capability-guard` is exactly that: `coin` registers a guard built from
+    ;;its own capability, and `(with-capability (coin.UNITY|MINT) (UNITY::...))` satisfies it.
+    ;;
+    ;;{P1}  constants
+    (defun P|Info ()                                    (at 0 ["InterModulePolicies"]))
+    (defconst P|I                                       (P|Info))
+    ;;{P3}  tables
+    (deftable P|T:{ouronet-ns.OuronetPolicyV2.P|S})
+    (deftable P|MT:{ouronet-ns.OuronetPolicyV2.P|MS})
+    ;;{P2}  schemas -- the seal
+    (defschema UnitySealSchema
+        @doc "A one-way latch over the inter-module guard chain."
+        sealed:bool
+    )
+    (deftable UNITY|SealTable:{UnitySealSchema})
+    ;;{P5}  functions
+    (defun UR_ImpSealed:bool ()
+        @doc "Is the inter-module guard chain frozen? \
+            \ \
+            \ THE LATCH EXISTS BECAUSE THERE IS NO KILL SWITCH. `P|UEV_IMC` is an `enforce` on \
+            \ the coinbase path: if `coin`'s guard ever leaves this module's chain, the mint \
+            \ aborts, `coinbase` aborts, and block production stops. So once the wiring is \
+            \ confirmed, the chain is frozen and BOTH doors that could change it -- \
+            \ `P|A_AddIMP` and `P|A_SetIMP` -- refuse. (`P|A_RemoveIMP` is a no-op regardless.) \
+            \ \
+            \ DEFAULTS TO FALSE, which is what makes the four-step deploy possible: steps 1-3 \
+            \ run with the latch OPEN, so `coin`'s guard can be registered at all. \
+            \ \
+            \ A READ, NEVER A WRITE, ON THE COINBASE PATH. Sealing is an explicit admin act \
+            \ (A_SealImp), not a side effect of the first mint -- a latch that writes on first \
+            \ use would put a table write on the one path that must never fail."
+        (with-default-read UNITY|SealTable P|I
+            {"sealed" : false}
+            {"sealed" := s}
+            s
+        )
+    )
+    (defun A_SealImp ()
+        @doc "Freeze the inter-module guard chain, FOR EVER. \
+            \ \
+            \ Run it as the last act of wiring, after `coin`'s guard is registered and a block \
+            \ has demonstrably minted. There is no unseal: that is the point. Idempotent, so a \
+            \ second call is harmless rather than an error."
+        (with-capability (GOV|STOA_MASTERS)
+            (write UNITY|SealTable P|I {"sealed" : true})
+            "UNITY inter-module guard chain SEALED -- permanently"
+        )
+    )
+    (defun P|UR:guard (policy-name:string)
+        (at "policy" (read P|T policy-name ["policy"]))
+    )
+    (defun P|UR_IMP:[guard] ()
+        @doc "The inter-module guard chain. DEFAULTS to this module's own SECURE guard, so the \
+            \ reader and `P|A_AddIMP`'s seed agree about what an unregistered chain contains and \
+            \ the gate answers the same before and after the first registration: satisfiable \
+            \ only from inside this module. A bare `read` here would RAISE on the missing row."
+        (with-default-read P|MT P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := mp}
+            mp
+        )
+    )
+    (defun P|UEV_IMC ()
+        @doc "The gate every protected UNITY entrypoint opens with. Succeeds if ANY registered \
+            \ guard is satisfied."
+        (let
+            (
+;;FULLY QUALIFIED. UNITY lives in `stoa-ns`, so a bare `U|G` resolves to
+                ;;`stoa-ns.U|G`, which does not exist. The guard helpers are Ouronet's.
+                (ref-U|G:module{ouronet-ns.OuronetGuardsV2} ouronet-ns.U|G)
+            )
+            (ref-U|G::UEV_Any (P|UR_IMP))
+        )
+    )
+    (defun P|A_Add (policy-name:string policy-guard:guard)
+        @doc "Writes a NAMED policy. This touches `P|T`, not the inter-module chain, so it cannot \
+            \ affect the mint -- and is therefore left live rather than latched."
+        (with-capability (GOV|STOA_MASTERS)
+            (write P|T policy-name {"policy" : policy-guard})
+        )
+    )
+    (defun P|A_AddIMP (policy-guard:guard)
+        @doc "Registers <policy-guard> as a trusted inter-module caller. IDEMPOTENT: a guard \
+            \ already in the chain is left alone rather than appended twice. \
+            \ \
+            \ REFUSED ONCE THE CHAIN IS SEALED -- see UNITY|IMP-SEALED."
+        (with-capability (GOV|STOA_MASTERS)
+            (if (UR_ImpSealed)
+                "IMP chain is SEALED -- registration refused"
+                (let
+                    (
+                        (dg:guard (create-capability-guard (SECURE)))
+                    )
+                    (with-default-read P|MT P|I
+                        {"m-policies" : [dg]}
+                        {"m-policies" := mp}
+                        (write P|MT P|I
+                            {"m-policies" :
+                                (if (contains policy-guard mp) mp (+ mp [policy-guard]))}
+                        )
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_RemoveIMP (policy-guard:guard)
+        @doc "A NO-OP. Deliberately. \
+            \ \
+            \ OuronetPolicyV2 DECLARES this, so it cannot simply be omitted -- `implements` would \
+            \ fail. But UNITY sits on the coinbase path with NO KILL SWITCH by owner decision, \
+            \ and `P|UEV_IMC` is an `enforce`: revoke `coin`'s guard and the mint aborts, the \
+            \ coinbase aborts, and block production STOPS. Inheriting the ordinary implementation \
+            \ would leave a live halt-the-chain button in the admin surface, which is the exact \
+            \ opposite of what the no-kill-switch rule asks for. \
+            \ \
+            \ A no-op keeps interface conformance while making the button inert."
+        policy-guard
+        "P|A_RemoveIMP is a NO-OP on UNITY -- the inter-module chain is append-only"
+    )
+    (defun P|A_SetIMP (policy-guards:[guard])
+        @doc "Replaces the whole chain -- and is REFUSED once sealed. \
+            \ \
+            \ THIS IS THE DOOR A NEUTERED `P|A_RemoveIMP` WOULD HAVE LEFT OPEN. Making removal a \
+            \ no-op stops nobody who can call SetIMP with a list that simply omits `coin`'s \
+            \ guard: same outcome, same halted chain, one function along. The interface's own \
+            \ guarantee -- that the module's SECURE seed survives -- says nothing about `coin`'s."
+        (with-capability (GOV|STOA_MASTERS)
+            (if (UR_ImpSealed)
+                "IMP chain is SEALED -- replacement refused"
+                (write P|MT P|I {"m-policies" : policy-guards})
+            )
+        )
+    )
+    (defun P|A_Define ()
+        @doc "UNITY registers no outbound policies: it calls DOWN into nothing. The inbound \
+            \ direction -- `coin` calling IN -- is registered by `P|A_AddIMP`, from `coin`'s \
+            \ side, at deploy step 3."
+        (with-capability (GOV|STOA_MASTERS)
+            "UNITY defines no outbound inter-module policies"
+        )
+    )
 
     ;;<=========================================================================>
     ;;{3}  CST -- the Unity index
