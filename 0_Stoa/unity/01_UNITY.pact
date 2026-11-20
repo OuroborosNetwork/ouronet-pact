@@ -863,13 +863,13 @@
                 )
                 (let
                     (
-                        (fee:decimal (UC_UnityTransferFee amount))
+                        (fee:decimal (UC_UnityTransferFee sender receiver amount))
                         (here:string (at "chain-id" (chain-data)))
                     )
                     (emit-event (TRANSFER sender "" amount))
                     (let
                         (
-                            (carried:decimal (XI_UnityDepart sender amount))
+                            (carried:decimal (XI_UnityDepart sender receiver amount))
                         )
                         ;;WHAT LEAVES is the receiver's net plus whatever is being carried to the
                         ;;vault. A fee injected at home never leaves and is not counted here.
@@ -946,13 +946,13 @@
                 (UEV_AcrossChainID target-chain)
                 (let
                     (
-                        (fee:decimal (UC_UnityTransferFee amount))
+                        (fee:decimal (UC_UnityTransferFee sender receiver amount))
                         (here:string (at "chain-id" (chain-data)))
                     )
                     (emit-event (TRANSFER sender "" amount))
                     (let
                         (
-                            (carried:decimal (XI_UnityDepart sender amount))
+                            (carried:decimal (XI_UnityDepart sender receiver amount))
                         )
                         (X_UpdateLocalSupply (+ (- amount fee) carried) false)
                         (yield
@@ -1220,24 +1220,52 @@
               (UC_UnityPremine block) ]
         )
     )
+    (defun UC_UnityCount:integer (current:integer was-in:bool now-in:bool)
+        @doc "Move a membership counter by one account's transition, and NEVER BELOW ZERO. \
+            \ \
+            \ THE CLAMP IS NOT DEFENSIVE TIDINESS. These counters decide when the vault's dust \
+            \ sweep fires, and the sweep pays its claimant THE WHOLE CLAIMABLE SUPPLY. A \
+            \ counter that drifts low does not fail, it quietly hands every claimant the \
+            \ entire vault -- which is how `coin` describes the same hazard in `C_URV|Collect`. \
+            \ A transition that would take a count negative is a bug in the caller, and the \
+            \ cheapest place to stop it becoming a theft is here."
+        (let
+            (
+                (next:integer (+ current (- (if now-in 1 0) (if was-in 1 0))))
+            )
+            (if (< next 0) 0 next)
+        )
+    )
     (defun UC_UnityIzHomeChain:bool (chain:string)
         @doc "Is <chain> the chain the Vesta Vault lives on? Decides whether a fee can be \
             \ injected where it was taken or has to wait in escrow."
         (= chain UNITY|HOME-CHAIN)
     )
-    (defun UC_UnityTransferFee:decimal (amount:decimal)
-        @doc "THE FEE ON ONE TRANSFER OF <amount>. This is the ONLY place the rate is decided; \
-            \ every route -- local, cross-chain, and every bulk leg -- asks this and nothing \
-            \ else, so the policy cannot disagree with itself across six call sites. \
+    (defun UC_UnityTransferFee:decimal (sender:string receiver:string amount:decimal)
+        @doc "THE FEE ON ONE MOVEMENT. This is the ONLY place the rate is decided; every route \
+            \ -- local, cross-chain, and every bulk leg -- asks this and nothing else, so the \
+            \ policy cannot disagree with itself across six call sites. \
             \ \
-            \ The rate is the Volumetric Transaction Tax, the same logic Ouronet's DPTF \
-            \ charges, so native Unity and wrapped Unity are taxed identically. \
+            \ MOVING YOUR OWN MONEY IS NOT A TRANSFER AND IS NOT TAXED. When sender and \
+            \ receiver are the same account the fee is zero. This matters on exactly one path: \
+            \ a cross-chain hop to the same address, which is how a holder relocates their own \
+            \ balance between chains. There is no counterparty, nothing changes hands, and \
+            \ charging for it would tax a holder for where they keep their coins. \
             \ \
-            \ BELOW 10 UNITS THE FEE IS ZERO, by the VTT's construction rather than by any \
-            \ rounding here -- see `UC_UnityVolumetricTax`. Callers must therefore treat a \
-            \ zero fee as ordinary, not exceptional: `XI_UnitySettleFee` returns early on it \
-            \ rather than opening an escrow row or crediting a pot with nothing."
-        (UC_UnityVolumetricTax amount)
+            \ IT CANNOT ARISE ANYWHERE ELSE, which is why the test lives here rather than in \
+            \ each route. A local transfer to self is already refused by \
+            \ `UEV_SenderWithReceiver` inside `X_TRANSFER`, and a bulk leg to self by \
+            \ `UEV_BulkReceiversNotSender`. Only `TRANSFER_XCHAIN` permits it -- deliberately, \
+            \ because same-address relocation is the normal reason to move across chains. \
+            \ \
+            \ Otherwise the rate is the Volumetric Transaction Tax, the same logic Ouronet's \
+            \ DPTF charges, so native Unity and wrapped Unity are taxed identically. BELOW 10 \
+            \ UNITS IT IS ZERO by the VTT's construction -- see `UC_UnityVolumetricTax` -- so \
+            \ callers must treat a zero fee as ordinary rather than exceptional."
+        (if (= sender receiver)
+            0.0
+            (UC_UnityVolumetricTax amount)
+        )
     )
     (defun UCx_UnityVolumetricPermile:decimal (unit:integer)
         @doc "The per-mille weight of ONE decimal position of the amount. Auxiliary to \
@@ -1310,7 +1338,11 @@
             \ per-transfer fee across a bulk. The consequence is worth stating plainly: \
             \ because the VTT is zero below 10 units, a bulk of many small legs is taxed \
             \ nothing at all even when the legs sum to a large amount."
-        (map (lambda (a:decimal) (UC_UnityTransferFee a)) amounts)
+        ;;`UEV_BulkReceiversNotSender` already refuses a leg back to the sender, so no leg can
+        ;;be a self-move and every one is taxed. The sender is passed to BOTH slots rather than
+        ;;threading the receiver list purely so this reads as the same rule as everywhere else;
+        ;;see `UC_UnityTransferFee` for why self-moves are untaxed.
+        (map (lambda (a:decimal) (UC_UnityVolumetricTax a)) amounts)
     )
     (defun UC_UnityNetAmounts:[decimal] (amounts:[decimal])
         @doc "Each bulk leg's amount less its own fee -- what the receivers actually get."
@@ -1717,7 +1749,7 @@
         )
     )
     ;;Protection: Class 2 — SECURE
-    (defun XI_UnityDepart:decimal (sender:string amount:decimal)
+    (defun XI_UnityDepart:decimal (sender:string receiver:string amount:decimal)
         @doc "The source-chain half of EVERY cross-chain route: debit the sender, settle the \
             \ fee, and return what must travel to chain 0 for injection. \
             \ \
@@ -1740,14 +1772,28 @@
         (require-capability (SECURE))
         (let
             (
-                (fee:decimal (UC_UnityTransferFee amount))
+                (fee:decimal (UC_UnityTransferFee sender receiver amount))
             )
             (XI_Debit sender amount)
+            ;;A ZERO FEE MUST NOT TOUCH AN ACCOUNT, and this is not a tidiness point: `XI_Credit`
+            ;;REFUSES a non-positive amount, so passing a zero fee to either settlement path
+            ;;aborts the whole departure. Two ordinary cases produce one -- a sub-10 transfer,
+            ;;which the VTT taxes at nothing, and a same-address relocation, which is not a
+            ;;transfer at all. Without these guards both were impossible to send across chains.
             (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
-                (let ((ignore:string (XI_UVV|Receive fee)))
+                (let
+                    (
+                        (ignore:string (if (> fee 0.0) (XI_UVV|Receive fee) "no fee"))
+                    )
                     0.0
                 )
-                (let ((ignore:string (XI_UnityEscrowAccrue fee)))
+                (let
+                    (
+                        (ignore:string
+                            (if (> fee 0.0) (XI_UnityEscrowAccrue fee) "no fee"))
+                    )
+                    ;;the escrow is still drained: this chain may be carrying earlier fees home
+                    ;;even when THIS transfer contributed none.
                     (XI_UnityEscrowDrain)
                 )
             )
@@ -1799,7 +1845,7 @@
             \ fee-on-transfer means and what DPTF already does."
         (let
             (
-                (fee:decimal (UC_UnityTransferFee amount))
+                (fee:decimal (UC_UnityTransferFee sender receiver amount))
             )
             (XI_Debit sender amount)
             (XI_Credit receiver receiver-guard (- amount fee))
@@ -2257,6 +2303,23 @@
         pending-rewards:decimal             ;;already accrued, not yet collected
         epoch:integer                       ;;the score generation this weight belongs to
     )
+    (defschema UVV|EpochSchema
+        @doc "The reward-per-share at which one score generation CLOSED. \
+            \ \
+            \ THIS IS WHAT MAKES RE-LINKING LOSSLESS AND O(1). Retiring every participant's \
+            \ weight by bumping the epoch is one write, but on its own it also DESTROYS what \
+            \ they had accrued since they were last settled -- their claim is weight x rps \
+            \ growth, and a retired weight computes zero. Writing down the rps the epoch ended \
+            \ at lets a stale participant's accrual still be computed, frozen at that \
+            \ boundary, whenever it is next touched. \
+            \ \
+            \ THE ALTERNATIVE WAS TO BANK EVERY PARTICIPANT AT LINK TIME, which is an \
+            \ unbounded loop over holders -- the exact thing the epoch trick exists to avoid, \
+            \ and it would have forced the whole operation into a paged multi-transaction \
+            \ recipe. One row per link replaces all of that."
+        close-rps:decimal
+    )
+    (deftable UVV|Epoch:{UVV|EpochSchema})              ;;Key = the epoch number, as a string
     (deftable UVV|Vault:{UVV|VaultSchema})             ;;Key = UVV|VAULT-KEY (single row)
     ;;KEYED BY OURONET ACCOUNT, NOT BY UNITY ACCOUNT. The weight comes from an AQP Score,
     ;;which is keyed that way, so anything else would need a mapping that could drift.
@@ -2363,6 +2426,99 @@
     )
 
     ;;{UVV.5.3}  Read [UR/URC]
+    (defun URH_UVV|CounterAudit:object ()
+        @doc "RECOMPUTE the vault's membership counters from the participant rows and compare \
+            \ them to the stored ones. \
+            \ \
+            \ WHY THESE THREE NUMBERS DESERVE AN AUDIT OF THEIR OWN. They are maintained \
+            \ incrementally -- every sync, collect and injection nudges them by a delta -- and \
+            \ they decide when the DUST SWEEP fires. The sweep pays its claimant the WHOLE \
+            \ claimable supply. So a counter that drifts low does not fail: it quietly quotes \
+            \ every claimant the entire vault. Measured on this module before the counters \
+            \ were fixed, two claimants owed 606.9 and 1127.1 were each quoted 1734.0. \
+            \ \
+            \ THE DEFINITIONS, recomputed here by walking the rows: \
+            \   nzs      -- participants with LIVE weight (current generation, score > 0) \
+            \   dormant  -- owed something but no longer earning (no live weight, claim > 0) \
+            \   unclaimed-- participants with anything at all to collect \
+            \ \
+            \ Each `*-drift` must be ZERO. HEAVY: it walks every participant."
+        (let
+            (
+                (ks:[string] (keys UVV|VaultUser))
+                (v:object{UVV|VaultSchema} (UR_UVV|Vault))
+            )
+            (let
+                (
+                    (nzs:integer
+                        (length (filter (lambda (k:string) (> (UR_UVV|UserScore k) 0.0)) ks)))
+                    (dormant:integer
+                        (length (filter (lambda (k:string)
+                                    (and (= (UR_UVV|UserScore k) 0.0)
+                                         (> (URC_UVV|Claimable k) 0.0))) ks)))
+                    (owed:integer
+                        (length (filter (lambda (k:string)
+                                    (> (URC_UVV|Claimable k) 0.0)) ks)))
+                )
+                { "nzs-actual"        : nzs
+                , "nzs-stored"        : (at "nzs-count" v)
+                , "nzs-drift"         : (- (at "nzs-count" v) nzs)
+                , "dormant-actual"    : dormant
+                , "dormant-stored"    : (at "dormant-claim-count" v)
+                , "dormant-drift"     : (- (at "dormant-claim-count" v) dormant)
+                , "claimants-actual"  : owed
+                , "unclaimed-stored"  : (at "unclaimed-count" v)
+                ;;THE ONE THAT MATTERS. If the stored count is BELOW the real number of
+                ;;claimants, the sweep can fire while others are still owed.
+                , "sweep-would-misfire" : (and (= (at "unclaimed-count" v) 1) (> owed 1)) }
+            )
+        )
+    )
+    (defun URH_UVV|ScoreAudit:object ()
+        @doc "Does the vault's aggregate weight match the weight its participants actually \
+            \ hold? \
+            \ \
+            \ `vault-score` is maintained incrementally -- every sync moves it by a delta, and \
+            \ a re-link zeroes it in a single write WITHOUT touching the participant rows. \
+            \ That is only sound if a retired row reads as zero LIVE weight, which is a \
+            \ property of `UR_UVV|UserScore` rather than of the data. This walks the rows and \
+            \ checks the two agree. \
+            \ \
+            \ `drift` must be ZERO. Anything else means the denominator every payout divides \
+            \ by disagrees with the weights it is meant to represent -- which silently \
+            \ mis-prices every claim in the vault rather than failing. \
+            \ \
+            \ `stale-rows` is not a fault. It counts participants retired by a re-link whose \
+            \ rows have not been touched since: they hold a stored weight that is no longer \
+            \ live and an unbanked claim frozen at their generation's close, and they are \
+            \ cleaned up lazily when next settled. \
+            \ \
+            \ HEAVY -- it walks every participant. Read it from a local call or a test."
+        (let
+            (
+                (ks:[string] (keys UVV|VaultUser))
+                (epoch:integer (at "score-epoch" (UR_UVV|Vault)))
+            )
+            (let
+                (
+                    (live:decimal
+                        (fold (+) 0.0 (map (lambda (k:string) (UR_UVV|UserScore k)) ks)))
+                    (stale:integer
+                        (length (filter (lambda (k:string)
+                                    (!= epoch (at "epoch" (UR_UVV|User k)))) ks)))
+                    (owed:decimal
+                        (fold (+) 0.0 (map (lambda (k:string) (URC_UVV|Claimable k)) ks)))
+                )
+                { "participants" : (length ks)
+                , "live-weight"  : live
+                , "vault-score"  : (UR_UVV|VaultScore)
+                , "drift"        : (- (UR_UVV|VaultScore) live)
+                , "stale-rows"   : stale
+                , "claims-total" : owed
+                , "claimable"    : (UR_UVV|VaultSupply) }
+            )
+        )
+    )
     (defun UR_UVV|Vault:object{UVV|VaultSchema} ()
         @doc "The vault's whole global row, defaulting to a fresh vault so every reader works \
             \ before anything has ever been written."
@@ -2388,6 +2544,29 @@
     (defun UR_UVV|VaultSupply:decimal ()
         @doc "Unity sitting in the vault as claimable rewards."
         (at "unity-supply" (UR_UVV|Vault))
+    )
+    (defun UR_UVV|EpochCloseRps:decimal (epoch:integer)
+        @doc "The rps at which <epoch> closed. Defaults to 0.0 for an epoch that has not \
+            \ closed, which is only ever the current one."
+        (with-default-read UVV|Epoch (int-to-str 10 epoch)
+            {"close-rps" : 0.0} {"close-rps" := r} r)
+    )
+    (defun URC_UVV|CeilingRps:decimal (ouronet-account:string)
+        @doc "The rps a participant's accrual is measured UP TO. \
+            \ \
+            \ For a live participant that is simply the vault's current rps. For one whose \
+            \ weight was retired by a re-link it is the rps its own generation closed at -- so \
+            \ it keeps everything it earned while it held weight, and earns nothing from \
+            \ injections made after it stopped."
+        (let
+            (
+                (e:integer (at "epoch" (UR_UVV|User ouronet-account)))
+            )
+            (if (= e (at "score-epoch" (UR_UVV|Vault)))
+                (UR_UVV|VaultRps)
+                (UR_UVV|EpochCloseRps e)
+            )
+        )
     )
     (defun UR_UVV|VaultRps:decimal ()
         @doc "The vault's reward-per-share, at 48 decimals."
@@ -2419,24 +2598,37 @@
         (at "score-id" (UR_UVV|Vault))
     )
     (defun UR_UVV|User:object{UVV|UserSchema} (ouronet-account:string)
-        @doc "One ouronet-account's standing. \
+        @doc "One participant's row, VERBATIM, defaulting to a clean slate. \
             \ \
-            \ A ROW FROM A RETIRED EPOCH READS AS ZERO WEIGHT. Linking a new Score bumps the \
-            \ vault's epoch, and every participant's stored score belongs to the generation it \
-            \ was set in -- so the retirement costs one write rather than a walk over every \
-            \ holder. What was already EARNED is untouched: `pending-rewards` survives, \
-            \ because it was accrued under a score that was genuinely held at the time."
+            \ IT NO LONGER ZEROES A STALE SCORE, and that correction is the whole fix. Reading \
+            \ a retired weight as 0 made the account's unbanked accrual compute to nothing, so \
+            \ a re-link silently destroyed everything earned since each participant was last \
+            \ settled. Staleness is now expressed as a CEILING on the rps \
+            \ (`URC_UVV|CeilingRps`) rather than as a lie about the weight: the weight is real, \
+            \ it simply stops earning at the moment its generation closed."
         (with-default-read UVV|VaultUser ouronet-account
             (UDC_UVV|UserData 0.0 0.0 0.0 0)
             { "user-score"      := a
             , "last-rps"        := b
             , "pending-rewards" := c
             , "epoch"           := d }
-            (UDC_UVV|UserData (if (= d (at "score-epoch" (UR_UVV|Vault))) a 0.0) b c d)
+            (UDC_UVV|UserData a b c d)
         )
     )
     (defun UR_UVV|UserScore:decimal (ouronet-account:string)
-        (at "user-score" (UR_UVV|User ouronet-account))
+        @doc "The participant's LIVE weight: its stored score if it belongs to the current \
+            \ generation, otherwise zero. This is the figure the vault's totals are about -- \
+            \ what is still earning. Use the row itself when you need the historical weight an \
+            \ unbanked claim is measured against."
+        (let
+            (
+                (u:object{UVV|UserSchema} (UR_UVV|User ouronet-account))
+            )
+            (if (= (at "epoch" u) (at "score-epoch" (UR_UVV|Vault)))
+                (at "user-score" u)
+                0.0
+            )
+        )
     )
     (defun UR_UVV|UserLastRps:decimal (ouronet-account:string)
         (at "last-rps" (UR_UVV|User ouronet-account))
@@ -2469,10 +2661,14 @@
             )
             (let
                 (
+                    ;;MEASURED TO THE CEILING, NOT TO THE CURRENT RPS. For a live participant
+                    ;;they are the same. For one retired by a re-link the ceiling is the rps its
+                    ;;generation closed at, so it keeps every unit it earned while it held
+                    ;;weight and earns nothing from injections made after it stopped.
                     (available:decimal
                         (+ (at "pending-rewards" u)
                            (floor (* (at "user-score" u)
-                                     (- (UR_UVV|VaultRps) (at "last-rps" u)))
+                                     (- (URC_UVV|CeilingRps ouronet-account) (at "last-rps" u)))
                                   UNITY|DECIMALS)))
                 )
                 (if (and (= (at "unclaimed-count" (UR_UVV|Vault)) 1) (> available 0.0))
@@ -2512,6 +2708,11 @@
         (require-capability (SECURE))
         (write UVV|Vault UVV|VAULT-KEY row)
     )
+    (defun WW_UVV|Epoch:string (epoch:integer close-rps:decimal)
+        @doc "UPSERT the rps a score generation closed at. Written once per re-link."
+        (require-capability (SECURE))
+        (write UVV|Epoch (int-to-str 10 epoch) {"close-rps" : close-rps})
+    )
     (defun WW_UVV|User:string (ouronet-account:string row:object{UVV|UserSchema})
         @doc "UPSERT one participant's row."
         (require-capability (SECURE))
@@ -2543,46 +2744,38 @@
     )
     ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_UVV|LinkScore:string (score-id:string)
-        @doc "Point the vault at the AQP Score it draws its weights from, and RETIRE every \
-            \ weight the previous Score had set. \
+        @doc "Point the vault at the AQP Score it draws its weights from. \
             \ \
-            \ LINKING ZEROES THE PARTICIPANTS, and it must. The stored weights describe a \
-            \ different Score; carrying them over would pay out against positions nobody holds \
-            \ under the new one. It costs a single write, not a walk: the vault's epoch is \
-            \ bumped and `UR_UVV|User` reads any row from an older generation as zero weight. \
-            \ An unbounded loop over holders has no place in a transaction. \
+            \ IT ONLY WRITES THE ID. It retires nothing, settles nothing and touches no \
+            \ participant -- because it can only run on a vault that has no Score, and such a \
+            \ vault has no live weight to retire. That is the whole reason for the \
+            \ precondition below. \
             \ \
-            \ WHAT IS ALREADY EARNED SURVIVES. `pending-rewards` is money accrued under a \
-            \ weight that was genuinely held at the time; retiring the weight does not \
-            \ retrospectively unearn it. Claimants can still collect. \
+            \ REFUSING A SECOND LINK IS A SAFETY PROPERTY, not a limitation. Linking used to \
+            \ retire the existing population as a side effect, so a wrong id silently wiped \
+            \ every live weight in the vault. Now a vault that is already linked simply says \
+            \ no: to change Score you must EJECT first, which is a separate call that names \
+            \ what it does. A swap is a retire followed by an add, and it should read that way. \
             \ \
-            \ THIS FUNCTION ONLY WRITES. It does not ask whether <score-id> is a real Score, \
-            \ whether it belongs to a staking pool, or whether anybody has staked in it yet -- \
-            \ UNITY cannot see AQP's tables and has no business guessing. Those are the \
-            \ CALLER's conditions, checked in the Score module's `A_UnityLink` before it \
-            \ reaches here, which is why this is an `XE_` behind the IMC gate rather than \
-            \ something a user can call."
+            \ IT DOES NOT VALIDATE THE SCORE. Whether <score-id> is a real Score, whether a \
+            \ staking pool employs it, and whether anything is staked in it yet are the \
+            \ CALLER's conditions -- UNITY cannot see AQP's tables and has no business \
+            \ guessing. That is why this sits behind the IMC gate: the orchestrator that checks \
+            \ them lives in Stage 2, where both this vault and the Score module are visible. \
+            \ \
+            \ DEPLOY-ORDER WARNING, AND IT IS ONE-WAY. This gate is satisfied from the CALL \
+            \ STACK, so the orchestrator's module must have a capability guard registered in \
+            \ the IMP chain. `A_SealImp` closes that chain PERMANENTLY -- there is no unseal \
+            \ and `P|A_SetIMP` is refused afterwards. Seal before the Stage 2 Talos guard is \
+            \ registered and the vault can never be linked to a Score again, by anyone, for \
+            \ ever. Register it first; see <<U-SEAL>> in the harness."
         (P|UEV_IMC)
         (with-capability (SECURE)
-            (let
-                (
-                    (v:object{UVV|VaultSchema} (UR_UVV|Vault))
-                )
-                (WW_UVV|Vault
-                    (UDC_UVV|VaultData
-                        0.0                                 ;;every weight is retired
-                        (at "unity-supply" v)               ;;...but what is owed is still owed
-                        (at "current-rps" v)
-                        (at "zombie-rewards" v)
-                        0                                   ;;no live scorers until the new
-                                                            ;;Score reports some
-                        (at "unclaimed-count" v)
-                        (at "dormant-claim-count" v)
-                        score-id
-                        (+ 1 (at "score-epoch" v))))
-                (format "UVV linked to Score {} -- epoch {}, all prior weights retired"
-                        [score-id (+ 1 (at "score-epoch" v))])
-            )
+            (enforce (= "" (UR_UVV|ScoreId))
+                (format "UVV is already linked to Score {} -- eject it before linking another"
+                        [(UR_UVV|ScoreId)]))
+            (WW_UVV|Vault (+ { "score-id" : score-id } (UR_UVV|Vault)))
+            (format "UVV linked to Score {}" [score-id])
         )
     )
     ;;Protection: Class 2 — SECURE
@@ -2683,61 +2876,204 @@
                 (u:object{UVV|UserSchema} (UR_UVV|User ouronet-account))
                 (rps:decimal (UR_UVV|VaultRps))
             )
-            (WW_UVV|User ouronet-account
-                (UDC_UVV|UserData (at "user-score" u) rps (URC_UVV|Claimable ouronet-account)
-                                  (at "epoch" u)))
+            ;;BANK, THEN RE-ANCHOR. A stale row is retired HERE, lazily and losslessly: its
+            ;;accrual is banked up to its generation's close, its weight drops to zero, and it
+            ;;is stamped with the current epoch. That is why a re-link needs no loop -- the
+            ;;retirement happens one account at a time, when that account is next touched.
+            (let
+                (
+                    (stale:bool (!= (at "epoch" u) (at "score-epoch" (UR_UVV|Vault))))
+                )
+                (WW_UVV|User ouronet-account
+                    (UDC_UVV|UserData
+                        (if stale 0.0 (at "user-score" u))
+                        rps
+                        (URC_UVV|Claimable ouronet-account)
+                        (at "score-epoch" (UR_UVV|Vault))))
+            )
         )
     )
     ;;Protection: Class 2 — SECURE
     (defun XI_UVV|SetScore:string (ouronet-account:string new-score:decimal)
-        @doc "Set <ouronet-account>'s score to <new-score> ABSOLUTELY, and move the vault total by the \
-            \ difference. \
+        @doc "Set <ouronet-account>'s weight to <new-score> ABSOLUTELY, banking what it has \
+            \ earned first, and move the vault's totals by the difference. \
             \ \
-            \ ABSOLUTE, NOT A DELTA, and that is a safety property rather than a convenience: \
-            \ every call re-anchors to the ouronet-account's true current score, so a missed call or a \
-            \ doubled one self-corrects at the next sync. An accumulating delta would turn the \
-            \ same mistake into permanent, invisible drift in the denominator every later \
-            \ payout divides by."
+            \ IT IS A CHECKPOINT, exactly as a stake or an unstake is. `coin`'s `C_URV|Stake` \
+            \ banks pending rewards, then moves the weights, then re-anchors the account's rps; \
+            \ this does the same through `XI_UVV|Settle`. Changing a weight without banking \
+            \ first would re-price history -- a claim is weight x rps-growth, so a raise would \
+            \ pay the new weight for a period the account did not hold it, and a cut would \
+            \ confiscate what was already earned. \
+            \ \
+            \ ABSOLUTE, NOT A DELTA: every call re-anchors to the account's true current \
+            \ weight, so a missed or doubled call self-corrects at the next sync instead of \
+            \ compounding into permanent drift in the denominator every payout divides by."
         (require-capability (SECURE))
-        (XI_UVV|Settle ouronet-account)
         (let
             (
-                (v:object{UVV|VaultSchema} (UR_UVV|Vault))
-                (old:decimal (UR_UVV|UserScore ouronet-account))
+                ;;STATE BEFORE, captured before the settle moves anything. Dormancy is about
+                ;;being OWED while not EARNING, so it is asked of the claim and not of the
+                ;;banked balance -- an account can be owed a great deal with `pending-rewards`
+                ;;still at zero, because the accrual has not been banked yet.
+                (was-live:bool (> (UR_UVV|UserScore ouronet-account) 0.0))
+                (was-owed:bool (> (URC_UVV|Claimable ouronet-account) 0.0))
             )
-            ;;THE ROW IS RE-STAMPED WITH THE CURRENT EPOCH. Setting a score is exactly the act
-            ;;that brings an ouronet-account into the live generation, so a participant whose weight was
-            ;;retired by a re-link rejoins the moment the new Score reports a value for it.
+            (XI_UVV|Settle ouronet-account)
             (let
                 (
+                    (v:object{UVV|VaultSchema} (UR_UVV|Vault))
                     (u:object{UVV|UserSchema} (UR_UVV|User ouronet-account))
+                    (old:decimal (UR_UVV|UserScore ouronet-account))
                 )
+                ;;RE-STAMPED WITH THE CURRENT EPOCH. Setting a weight is exactly the act that
+                ;;brings an account into the live generation, so one retired by a re-link
+                ;;rejoins the moment the new Score reports a value for it.
                 (WW_UVV|User ouronet-account
                     (UDC_UVV|UserData new-score (at "last-rps" u) (at "pending-rewards" u)
                                       (at "score-epoch" v)))
-            )
-            (let
-                (
-                    ;;DORMANT = owed something, but no longer earning. Such an ouronet-account still has
-                    ;;a claim, so it must stay counted or the sweep will pay its money to
-                    ;;somebody else.
-                    (pending:decimal (at "pending-rewards" (UR_UVV|User ouronet-account)))
+                (let
+                    (
+                        (now-live:bool (> new-score 0.0))
+                        (now-owed:bool (> (URC_UVV|Claimable ouronet-account) 0.0))
+                    )
+                    (WW_UVV|Vault
+                        (+ { "vault-score" : (+ (at "vault-score" v) (- new-score old))
+                           , "nzs-count"   :
+                               (UC_UnityCount (at "nzs-count" v) was-live now-live)
+                           ;;DORMANT = OWED BUT NO LONGER EARNING. Such an account still has a
+                           ;;claim, so it must stay counted or the dust sweep will hand its
+                           ;;money to somebody else.
+                           ;;
+                           ;;THE DECREMENT MUST ASK WHETHER IT WAS ACTUALLY IN THE SET. An
+                           ;;earlier version decremented whenever the incoming weight was zero
+                           ;;and something was pending, which fired for accounts that had never
+                           ;;been counted -- a stale row, or a brand new one. The counter went
+                           ;;NEGATIVE, `unclaimed-count` (nzs + dormant) under-read, and the
+                           ;;`= 1` dust branch fired while several claimants were still owed:
+                           ;;EVERY ONE OF THEM WAS QUOTED THE ENTIRE VAULT. Measured --
+                           ;;<<U-LNK17/18>> reported 1734.0 each against true shares of 606.9
+                           ;;and 1127.1.
+                           , "dormant-claim-count" :
+                               (UC_UnityCount (at "dormant-claim-count" v)
+                                              (and (not was-live) was-owed)
+                                              (and (not now-live) now-owed)) }
+                           v))
                 )
-                (WW_UVV|Vault
-                    (+ { "vault-score" : (+ (at "vault-score" v) (- new-score old))
-                       , "nzs-count"   :
-                           (+ (at "nzs-count" v)
-                              (- (if (> new-score 0.0) 1 0) (if (> old 0.0) 1 0)))
-                       , "dormant-claim-count" :
-                           (+ (at "dormant-claim-count" v)
-                              (- (if (and (= new-score 0.0) (> pending 0.0)) 1 0)
-                                 (if (and (= old 0.0) (> pending 0.0)) 1 0))) }
-                       v))
             )
         )
     )
 
     ;;{UVV.5.7}  User [A/C]
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun A_UVV|EjectScore:string ()
+        @doc "EJECT the vault's Score: retire every weight it set, bank nothing, lose nothing, \
+            \ and leave the vault linked to no Score at all. \
+            \ \
+            \ THIS IS THE DESTRUCTIVE HALF, AND IT HAS ITS OWN NAME FOR THAT REASON. It used \
+            \ to be fused into linking, so pointing the vault at a new Score ALSO wiped the \
+            \ live population's weights -- and a mislinked id would have done that silently. \
+            \ Split, the wipe is something a caller has to ask for. \
+            \ \
+            \ IT IS ALSO THE ONLY WAY TO MAKE A SCORE UNCRITICAL. A Score the vault is linked \
+            \ to cannot be managed, because any change to it re-prices claims the vault has \
+            \ already accrued; `UR_UVV|IzScoreCritical` is how the Score side asks. Ejecting is \
+            \ what releases it. \
+            \ \
+            \ ONE WRITE, NOT A WALK OVER THE HOLDERS. The epoch is bumped and the rps that \
+            \ generation CLOSED at is recorded, so every participant is retired lazily when \
+            \ next touched -- `XI_UVV|Settle` banks its accrual up to that ceiling and drops \
+            \ its weight. Logically this IS a mass unstake: every weight to zero, every reward \
+            \ banked. What it avoids is STORING that result per row, which is what would make \
+            \ it unbounded and force it into a paged recipe. \
+            \ \
+            \ NOTHING ALREADY EARNED IS LOST. An earlier version bumped the epoch without the \
+            \ ceiling, and every participant silently forfeited whatever it had accrued since \
+            \ its last settle. \
+            \ \
+            \ UNITY'S OWN ADMIN, NOT THE INTER-MODULE GATE. Ejecting is the vault's business \
+            \ and needs nothing from AQP: it retires weights this module already holds, and \
+            \ its only precondition is internal. So it answers to the Stoa masters directly \
+            \ rather than to whichever modules happen to sit in the IMP chain -- an operation \
+            \ that wipes every weight in the vault should not be reachable by anything that \
+            \ merely holds a registered guard."
+        (with-capability (GOV|STOA_MASTERS)
+        (with-capability (SECURE)
+            (let
+                (
+                    (v:object{UVV|VaultSchema} (UR_UVV|Vault))
+                )
+                ;;RECORD THE CEILING BEFORE MOVING THE EPOCH -- everything retired here measures
+                ;;its final accrual against this number.
+                (WW_UVV|Epoch (at "score-epoch" v) (at "current-rps" v))
+                (WW_UVV|Vault
+                    (UDC_UVV|VaultData
+                        0.0                                 ;;no live weight remains
+                        (at "unity-supply" v)               ;;...but what is owed is still owed
+                        (at "current-rps" v)
+                        (at "zombie-rewards" v)
+                        0                                   ;;and no live scorers
+                        (at "unclaimed-count" v)
+                        ;;EVERY RETIRED PARTICIPANT JOINS THE DORMANT SET: owed, no longer
+                        ;;earning. Leaving the count alone made them owed-but-UNCOUNTED, so the
+                        ;;next injection restored `unclaimed-count` without them and the dust
+                        ;;branch could fire over their heads. Adding `nzs` can OVER-count, which
+                        ;;is the safe direction: too high suppresses the sweep, too low hands a
+                        ;;claimant the whole vault. `AA_UVV|RecountClaimants` restores exactness.
+                        (+ (at "dormant-claim-count" v) (at "nzs-count" v))
+                        ""                                  ;;linked to nothing
+                        (+ 1 (at "score-epoch" v))))
+                (format "UVV ejected Score {} -- epoch {} closed at rps {}, weights retired"
+                        [(at "score-id" v) (at "score-epoch" v) (at "current-rps" v)])
+            )
+        ))
+    )
+    (defun AA_UVV|RecountClaimants:string ()
+        @doc "Recompute the vault's membership counters from the participant rows. \
+            \ \
+            \ THE COUNTERS ARE MAINTAINED INCREMENTALLY and biased to over-count, because an \
+            \ under-count lets the dust sweep pay a claimant the whole vault while others are \
+            \ still owed. Over-counting is harmless but not free: it SUPPRESSES the sweep, so \
+            \ the floored-payout residue sits in the vault instead of going to the last \
+            \ claimant. This restores the exact figures. \
+            \ \
+            \ HEAVY, AND THAT IS WHY IT IS NOT ON THE HOT PATH. It walks every participant, so \
+            \ it cannot live inside an injection or a sync -- those must stay O(1) because an \
+            \ injection happens on every fee-bearing transfer. Run it when \
+            \ `URH_UVV|CounterAudit` reports drift. \
+            \ \
+            \ It cannot do harm: it only moves the counters towards what the rows already say."
+        (with-capability (GOV|STOA_MASTERS)
+            (with-capability (SECURE)
+                (let
+                    (
+                        (ks:[string] (keys UVV|VaultUser))
+                        (v:object{UVV|VaultSchema} (UR_UVV|Vault))
+                    )
+                    (let
+                        (
+                            (nzs:integer
+                                (length (filter
+                                    (lambda (k:string) (> (UR_UVV|UserScore k) 0.0)) ks)))
+                            (dormant:integer
+                                (length (filter (lambda (k:string)
+                                    (and (= (UR_UVV|UserScore k) 0.0)
+                                         (> (URC_UVV|Claimable k) 0.0))) ks)))
+                            (owed:integer
+                                (length (filter
+                                    (lambda (k:string) (> (URC_UVV|Claimable k) 0.0)) ks)))
+                        )
+                        (WW_UVV|Vault
+                            (+ { "nzs-count"           : nzs
+                               , "dormant-claim-count" : dormant
+                               , "unclaimed-count"     : owed }
+                               v))
+                        (format "recounted: {} scoring, {} dormant, {} owed"
+                                [nzs dormant owed])
+                    )
+                )
+            )
+        )
+    )
     (defun C_UVV|Inject:string (unity-account:string amount:decimal)
         @doc "Donate <amount> of your own Unity into the Vesta Vault, for anybody to earn. \
             \ \

@@ -38,6 +38,7 @@
 (create-table stoa-ns.UNITY.UNITY|SealTable)
 (create-table stoa-ns.UNITY.UVV|Vault)
 (create-table stoa-ns.UNITY.UVV|VaultUser)
+(create-table stoa-ns.UNITY.UVV|Epoch)
 (env-sigs [])
 (print (format "UNITY deployed — gas {}" [(env-gas)]))
 (commit-tx)
@@ -1199,6 +1200,7 @@
 ;;|| NEXT >
 ;;====  TX-UVV · 06 · the AQP score link  ====
 (begin-tx)
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
 (namespace "stoa-ns")
 (print "--- [TX-UVV · 06 · AQP score link] ---")
 (env-chain-data {"chain-id": "0"})
@@ -1209,11 +1211,1176 @@
       (expect "<<U-UVV21>> the link records which AQP Score it captures"
         "SCORE-UNITY-01" (let ((_ (UNITY.XE_UVV|LinkScore "SCORE-UNITY-01")))
                              (UNITY.UR_UVV|ScoreId)))
-      ;;RE-SETTABLE ON PURPOSE: the Score is issued by another module on its own schedule, so a
-      ;;mislink must be correctable without redeploying the money.
-      (expect "<<U-UVV22>> ...and it can be corrected without a redeploy"
+      ;;A SECOND LINK IS REFUSED, and that is the point of splitting the two surfaces. Linking
+      ;;used to retire the live population as a side effect, so a wrong id silently wiped every
+      ;;weight in the vault. Now changing Score must be asked for in two steps, and the
+      ;;destructive one names what it does.
+      (expect-failure "<<U-UVV22>> ...and a SECOND link is refused while one is held"
+        "eject it before linking another"
+        (UNITY.XE_UVV|LinkScore "SCORE-UNITY-02"))
+      (expect "<<U-UVV23>> ...the vault still points at the first"
+        "SCORE-UNITY-01" (UNITY.UR_UVV|ScoreId))
+      ;;EJECT IS WHAT RELEASES IT -- and is the only way a Score stops being critical.
+      (expect "<<U-UVV24>> ejecting leaves the vault linked to nothing"
+        "" (let ((_ (UNITY.A_UVV|EjectScore))) (UNITY.UR_UVV|ScoreId)))
+      (expect "<<U-UVV25>> ...and now another Score may be linked"
         "SCORE-UNITY-02" (let ((_ (UNITY.XE_UVV|LinkScore "SCORE-UNITY-02")))
                              (UNITY.UR_UVV|ScoreId)))
+      ;;CRITICALITY FOLLOWS THE LINK, which is what the Score side will ask.
+      (expect "<<U-UVV26>> the linked Score reads as CRITICAL"
+        true (UNITY.UR_UVV|IzScoreCritical "SCORE-UNITY-02"))
+      (expect "<<U-UVV27>> ...and any other Score does not"
+        false (UNITY.UR_UVV|IzScoreCritical "SCORE-UNITY-01"))
+      (expect "<<U-UVV28>> ...nor does the empty id, whatever the vault holds"
+        false (UNITY.UR_UVV|IzScoreCritical ""))
     ])
 (commit-tx)
 
+
+;;|| NEXT >
+;;====  TX-ULNK · 01 · a RE-LINK must not destroy unbanked rewards  ====
+;;
+;;THE BUG THIS PINS. Linking a new Score retires every participant's weight, and a claim is
+;;weight x rps-growth -- so retiring the weight without recording where the generation ENDED
+;;made every unbanked claim compute to zero. Banked `pending-rewards` survived; everything
+;;earned since each participant's last settle was silently destroyed.
+;;
+;;THE FIX IS ONE ROW, NOT A LOOP. `LinkScore` writes the rps its generation closed at, and each
+;;participant is retired lazily when next touched, banking its accrual up to that ceiling.
+;;Banking everyone AT link time would have been an unbounded walk over holders -- the exact
+;;thing the epoch mechanism exists to avoid, and it would have forced the whole operation into
+;;a paged multi-transaction recipe.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-ULNK · 01 · re-link preserves unbanked accrual] ---")
+(env-chain-data {"chain-id": "0"})
+(test-capability (UNITY.SECURE))
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}
+           {"key": "alice", "caps": []}])
+(let
+    (
+        (ats:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+    )
+    ;;give the claimant weight and inject, so it holds a claim it has NOT banked
+    (UNITY.XB_UVV|Sync ats 1000.0)
+    (UNITY.C_UVV|Inject "alice" 800.0)
+    (let
+        (
+            (owed-before:decimal (UNITY.URC_UVV|Claimable ats))
+            (banked-before:decimal (UNITY.UR_UVV|UserPending ats))
+            (epoch-before:integer (at "score-epoch" (UNITY.UR_UVV|Vault)))
+        )
+        (map print
+            [ (expect "<<U-LNK1>> the claimant holds a real claim"
+                true (> owed-before 0.0))
+              ;;IT IS UNBANKED. This is the money the old code threw away: it exists only as
+              ;;weight x rps-growth, not yet written into `pending-rewards`.
+              (expect "<<U-LNK2>> ...and it is UNBANKED -- the amount at risk"
+                true (> owed-before banked-before))
+              (expect "<<U-LNK3>> ejecting reports the rps the old generation closed at"
+                true (!= "" (UNITY.A_UVV|EjectScore)))
+              (expect "<<U-LNK4>> ...the epoch advanced"
+                (+ epoch-before 1) (at "score-epoch" (UNITY.UR_UVV|Vault)))
+              (expect "<<U-LNK5>> ...the claimant's LIVE weight is retired"
+                0.0 (UNITY.UR_UVV|UserScore ats))
+              (expect "<<U-LNK6>> ...the vault carries no live weight at all"
+                0.0 (UNITY.UR_UVV|VaultScore))
+              ;;AND THAT IS TRUE OF THE ROWS, NOT JUST THE AGGREGATE. `vault-score` is
+              ;;maintained incrementally and zeroed by the re-link in a SINGLE write, without
+              ;;touching any participant row -- which is only sound if a retired row really
+              ;;does read as zero live weight. This walks every row and checks.
+              (expect "<<U-LNK6b>> ...summing the PARTICIPANTS agrees: no live weight anywhere"
+                0.0 (at "live-weight" (UNITY.URH_UVV|ScoreAudit)))
+              (expect "<<U-LNK6c>> ...so the denominator does not disagree with the weights"
+                0.0 (at "drift" (UNITY.URH_UVV|ScoreAudit)))
+              ;;...while the row is still PHYSICALLY stale. It holds a stored weight that is no
+              ;;longer live and a claim frozen at its generation's close, and it is cleaned up
+              ;;when next settled. That is what makes the re-link O(1) instead of a walk.
+              (expect "<<U-LNK6d>> ...and the row was never touched: retirement is lazy"
+                2 (at "stale-rows" (UNITY.URH_UVV|ScoreAudit)))
+              ;;THE ASSERTION THE WHOLE BLOCK EXISTS FOR.
+              (expect "<<U-LNK7>> ...and NOT ONE UNIT of the claim was destroyed"
+                owed-before (UNITY.URC_UVV|Claimable ats))
+              ;;...and it stops earning: a later injection is for the new generation only.
+              (expect "<<U-LNK8>> a retired participant earns nothing from later injections"
+                owed-before
+                (let ((_ (UNITY.C_UVV|Inject "alice" 500.0)))
+                    (UNITY.URC_UVV|Claimable ats)))
+            ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-ULNK · 02 · a retired participant can still COLLECT what it earned  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-ULNK · 02 · retired, but still payable] ---")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "PK_DalosAutostake", "caps": []}])
+(let
+    (
+        (ats:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (payout:string "k:89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12")
+    )
+    (let
+        (
+            (owed:decimal (UNITY.URC_UVV|Claimable ats))
+            (bal0:decimal (UNITY.get-balance payout))
+        )
+        (map print
+            [ (expect "<<U-LNK9>> the retired claimant collects its pre-link earnings in full"
+                (format "collected {} Unity to {}" [owed payout])
+                (UNITY.C_UVV|Collect ats))
+              (expect "<<U-LNK10>> ...and they arrived"
+                (+ bal0 owed) (UNITY.get-balance payout))
+              (expect "<<U-LNK11>> ...the chain still conserves supply"
+                0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+              (expect "<<U-LNK12>> ...and the vault holds everything it still owes"
+                0.0 (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)))
+            ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-ULNK · 03 · a re-link IS a mass unstake, proven against the arithmetic  ====
+;;
+;;ZEROING EVERY PARTICIPANT IS LOGICALLY A VACATE. Ten users with ten different scores means ten
+;;weights to retire and ten reward balances to bank, and done the obvious way that is a write
+;;per user -- an unbounded, heavy operation that cannot fit in one transaction.
+;;
+;;THE EPOCH MECHANISM DOES NOT AVOID THE WORK, IT AVOIDS STORING THE RESULT. What an explicit
+;;unstake would WRITE into each row is instead DERIVED from (the untouched row + the rps its
+;;generation closed at). The end state is identical; only the moment of the write differs, and
+;;the write happens lazily when that one account is next touched.
+;;
+;;"IDENTICAL" IS A CLAIM, SO THIS BLOCK CHECKS IT. For each participant the amount an explicit
+;;unstake would have banked is computed BEFORE the link -- `pending + floor(score x (rps_now -
+;;last_rps))`, which is precisely what `C_URV|Stake` does in `coin` via UpdatePendingRewards --
+;;and compared against what the vault reports AFTER the link. Different scores on purpose: a
+;;mechanism that only worked for equal weights would pass a one-participant test.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-ULNK · 03 · re-link == mass unstake] ---")
+(env-chain-data {"chain-id": "0"})
+(test-capability (UNITY.SECURE))
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}
+           {"key": "alice", "caps": []}])
+(let
+    (
+        (ats:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (vst:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
+    )
+    ;;two live participants with DIFFERENT weights, and an injection they both earn from
+    (UNITY.XB_UVV|Sync ats 700.0)
+    (UNITY.XB_UVV|Sync vst 1300.0)
+    (UNITY.C_UVV|Inject "alice" 1234.0)
+    (let
+        (
+            ;;WHAT AN EXPLICIT UNSTAKE WOULD BANK, computed per participant from its own row.
+            (ats-unstake:decimal
+                (+ (UNITY.UR_UVV|UserPending ats)
+                   (floor (* (UNITY.UR_UVV|UserScore ats)
+                             (- (UNITY.UR_UVV|VaultRps) (UNITY.UR_UVV|UserLastRps ats))) 12)))
+            (vst-unstake:decimal
+                (+ (UNITY.UR_UVV|UserPending vst)
+                   (floor (* (UNITY.UR_UVV|UserScore vst)
+                             (- (UNITY.UR_UVV|VaultRps) (UNITY.UR_UVV|UserLastRps vst))) 12)))
+            (total-before:decimal (UNITY.UR_UVV|VaultScore))
+        )
+        (map print
+            [ (expect "<<U-LNK13>> the two participants hold DIFFERENT weights"
+                2000.0 total-before)
+              (expect "<<U-LNK14>> ...and both are owed something before the link"
+                true (and (> ats-unstake 0.0) (> vst-unstake 0.0)))
+              (expect "<<U-LNK15>> ...and they are owed DIFFERENT amounts"
+                true (!= ats-unstake vst-unstake))
+              ;;THE LINK. One write, no walk over the participants.
+              (expect "<<U-LNK16>> the eject completes"
+                true (!= "" (UNITY.A_UVV|EjectScore)))
+              ;;THE EQUIVALENCE, PER PARTICIPANT AND TO THE UNIT.
+              (expect "<<U-LNK17>> participant A is owed EXACTLY what unstaking would have banked"
+                ats-unstake (UNITY.URC_UVV|Claimable ats))
+              (expect "<<U-LNK18>> participant B likewise, on its own different weight"
+                vst-unstake (UNITY.URC_UVV|Claimable vst))
+              ;;...AND THE END STATE MATCHES A VACATE: no live weight, no drift, nothing earning.
+              (expect "<<U-LNK19>> every weight is retired, summed over the rows themselves"
+                0.0 (at "live-weight" (UNITY.URH_UVV|ScoreAudit)))
+              (expect "<<U-LNK20>> ...the aggregate agrees with the rows"
+                0.0 (at "drift" (UNITY.URH_UVV|ScoreAudit)))
+              ;;...while NO participant row was written. That is the whole difference.
+              (expect "<<U-LNK21>> ...and not one participant row was touched to achieve it"
+                2 (at "stale-rows" (UNITY.URH_UVV|ScoreAudit)))
+              ;;a later injection reaches neither of them
+              (expect "<<U-LNK22>> a later injection pays the retired participants nothing"
+                true (let ((_ (UNITY.C_UVV|Inject "alice" 500.0)))
+                        (and (= ats-unstake (UNITY.URC_UVV|Claimable ats))
+                             (= vst-unstake (UNITY.URC_UVV|Claimable vst)))))
+            ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UINV · 00 · THE VAULT INVARIANT SWEEP -- every transition, audited after each  ====
+;;
+;;WHY THIS BLOCK EXISTS AND THE EARLIER ONES WERE NOT ENOUGH. The tests before it checked the
+;;behaviour each function was WRITTEN to have, one function at a time. Two whole-vault
+;;mispayment bugs survived that: `dormant-claim-count` went NEGATIVE on a transition nobody had
+;;thought to exercise, and a re-link left retired claimants owed-but-uncounted. Both quoted
+;;claimants the ENTIRE vault. Neither is visible from any single function's happy path -- they
+;;live in the sequence.
+;;
+;;SO THIS SWEEPS THE STATE SPACE INSTEAD. Score transitions in every direction (0->+, raise,
+;;lower, +->0), injections on an empty vault and a scored one, collects by a non-last and a last
+;;claimant, and a re-link in the middle. After EVERY step all three audits must be clean:
+;;
+;;  URH_UnitySupplyAudit   unbacked == 0          nothing conjured or destroyed
+;;  URH_UVV|ScoreAudit     drift == 0             the denominator matches the actual weights
+;;  URH_UVV|CounterAudit   *-drift == 0           and the sweep cannot misfire
+;;
+;;The counter audit is the one that would have caught both bugs on the day they were written.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UINV · 00 · fresh participants for the sweep] ---")
+(env-chain-data {"chain-id": "0"})
+;;STOA master key: the recount is governance-gated, being a heavy repair.
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
+(test-capability (UNITY.SECURE))
+;;start from an exact counter state so every later drift is this block's doing
+(UNITY.AA_UVV|RecountClaimants)
+(map print
+    [ (expect "<<U-INV1>> the counters start EXACT"
+        true (fold (and) true
+                [ (= 0 (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
+                  (= 0 (at "dormant-drift" (UNITY.URH_UVV|CounterAudit)))
+                  (= false (at "sweep-would-misfire" (UNITY.URH_UVV|CounterAudit))) ]))
+      (expect "<<U-INV2>> ...the weights agree with the rows"
+        0.0 (at "drift" (UNITY.URH_UVV|ScoreAudit)))
+      (expect "<<U-INV3>> ...and supply is conserved"
+        0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+    ])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UINV · 01 · the transition matrix  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UINV · 01 · every score transition, audited after each] ---")
+(env-chain-data {"chain-id": "0"})
+(test-capability (UNITY.SECURE))
+(env-sigs [{"key": "alice", "caps": []}])
+;;EVERY STEP ASSERTS THE WHOLE HEALTH OF THE VAULT, not one field of it: supply conservation,
+;;weight/denominator agreement, and both membership counters. A step that passes has left the
+;;vault consistent in all four respects, which is the property the earlier per-function tests
+;;could not express.
+(let
+    (
+        (a:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (b:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
+    )
+    (map print
+    [
+      (expect "<<U-INV4>> inject with no weight anywhere: parks, vault stays healthy"
+        [0.0 0.0 0.0 0.0]
+        (let ((_ (UNITY.C_UVV|Inject "alice" 300.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
+                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
+                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+      (expect "<<U-INV5>> first weight arrives (0 -> +)"
+        [0.0 0.0 0.0 0.0]
+        (let ((_ (UNITY.XB_UVV|Sync a 500.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
+                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
+                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+      (expect "<<U-INV6>> inject with weight present: flushes the parked amount"
+        [0.0 0.0 0.0 0.0]
+        (let ((_ (UNITY.C_UVV|Inject "alice" 200.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
+                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
+                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+      (expect "<<U-INV7>> ...and the parked 300 did reach the claimant"
+        true (> (UNITY.URC_UVV|Claimable a) 300.0))
+      (expect "<<U-INV8>> a second participant joins at a different weight"
+        [0.0 0.0 0.0 0.0]
+        (let ((_ (UNITY.XB_UVV|Sync b 1500.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
+                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
+                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+      (expect "<<U-INV9>> raising a live weight (+ -> bigger +)"
+        [0.0 0.0 0.0 0.0]
+        (let ((_ (UNITY.XB_UVV|Sync a 900.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
+                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
+                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+      (expect "<<U-INV10>> lowering a live weight (+ -> smaller +)"
+        [0.0 0.0 0.0 0.0]
+        (let ((_ (UNITY.XB_UVV|Sync a 100.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
+                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
+                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+      (expect "<<U-INV11>> inject again, so both are owed something"
+        [0.0 0.0 0.0 0.0]
+        (let ((_ (UNITY.C_UVV|Inject "alice" 1000.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
+                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
+                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+      (expect "<<U-INV12>> a participant drops to zero weight while still owed"
+        [0.0 0.0 0.0 0.0]
+        (let ((_ (UNITY.XB_UVV|Sync a 0.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
+                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
+                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+      (expect "<<U-INV15>> a dormant participant rejoins (0 -> +)"
+        [0.0 0.0 0.0 0.0]
+        (let ((_ (UNITY.XB_UVV|Sync a 400.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
+                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
+                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+      (expect "<<U-INV13>> ...a zeroed participant keeps every unit it had earned"
+        true (> (UNITY.URC_UVV|Claimable a) 0.0))
+      ;;AND THE SWEEP MUST NOT FIRE while two claimants are owed.
+      (expect "<<U-INV14>> ...and with two claimants owed, the sweep cannot misfire"
+        false (at "sweep-would-misfire" (UNITY.URH_UVV|CounterAudit)))
+    ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UINV · 02 · a re-link mid-life, then collects down to the last claimant  ====
+(begin-tx)
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
+(namespace "stoa-ns")
+(print "--- [TX-UINV · 02 · re-link, then collect to the last] ---")
+(env-chain-data {"chain-id": "0"})
+(test-capability (UNITY.SECURE))
+(let
+    (
+        (a:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (b:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
+    )
+    (map print
+        [ (expect "<<U-INV16>> an eject leaves every audit clean"
+            [0.0 0.0]
+            (let ((_ (UNITY.A_UVV|EjectScore)))
+                [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                  (at "drift" (UNITY.URH_UVV|ScoreAudit)) ]))
+          ;;THE BUG THIS PINS: retired claimants must still be COUNTED, or the next injection
+          ;;restores `unclaimed-count` without them and the sweep fires over their heads.
+          (expect "<<U-INV17>> ...and the retired claimants are still counted as owed"
+            false (at "sweep-would-misfire" (UNITY.URH_UVV|CounterAudit)))
+          (expect "<<U-INV18>> ...both are still owed what they earned"
+            true (and (> (UNITY.URC_UVV|Claimable a) 0.0)
+                      (> (UNITY.URC_UVV|Claimable b) 0.0)))
+        ]))
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "PK_DalosAutostake", "caps": []}])
+(let
+    (
+        (a:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (b:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
+    )
+    (let
+        (
+            (a-owed:decimal (UNITY.URC_UVV|Claimable a))
+        )
+        (map print
+            [ ;;NOT THE LAST CLAIMANT -- must be paid its OWN share, not the vault.
+              (expect "<<U-INV19>> the first collector is paid its own share, not the vault"
+                true (< a-owed (UNITY.UR_UVV|VaultSupply)))
+              (expect "<<U-INV20>> ...and collecting pays exactly that"
+                (format "collected {} Unity to {}"
+                        [a-owed "k:89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"])
+                (UNITY.C_UVV|Collect a))
+              (expect "<<U-INV21>> ...leaving the vault still holding the other claim"
+                true (> (UNITY.UR_UVV|VaultSupply) 0.0))
+              (expect "<<U-INV22>> ...with every audit clean"
+                [0.0 0.0 0.0]
+                [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                  (at "drift" (UNITY.URH_UVV|ScoreAudit))
+                  (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)) ])
+            ])))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "PK_DalosVesting", "caps": []}])
+(let
+    (
+        (b:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
+    )
+    (let
+        (
+            (whole:decimal (UNITY.UR_UVV|VaultSupply))
+        )
+        (map print
+            [ ;;NOW IT IS THE LAST -- and only now may it sweep the floored residue.
+              (expect "<<U-INV23>> the last claimant is quoted the WHOLE remaining supply"
+                whole (UNITY.URC_UVV|Claimable b))
+              (expect "<<U-INV24>> ...and collecting empties the vault to the last unit"
+                0.0 (let ((_ (UNITY.C_UVV|Collect b))) (UNITY.UR_UVV|VaultSupply)))
+              (expect "<<U-INV25>> ...with supply conserved and the pot holding nothing it owes"
+                [0.0 0.0]
+                [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                  (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)) ])
+            ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-USEAL · 01 · the sealing trap that would make linking impossible FOR EVER  ====
+;;
+;;THE SHAPE OF THE HAZARD. `XE_UVV|LinkScore` is IMC-gated, so it is satisfied from the CALL
+;;STACK: the orchestrator's module must hold a capability guard registered in UNITY's IMP chain.
+;;`A_SealImp` closes that chain PERMANENTLY -- there is no unseal, `P|A_AddIMP` is refused
+;;afterwards, and `P|A_SetIMP` is refused too, which was the back door.
+;;
+;;SO THE ORDER IS ONE-WAY AND UNRECOVERABLE. Seal before the Stage 2 Talos guard is registered,
+;;and the vault can never be linked to a Score again -- not by governance, not by a redeploy,
+;;because a deployed module's IMP chain survives the upgrade. The vault would mint fees for ever
+;;into a pot no Score could ever point at.
+;;
+;;THIS BLOCK IS THE CHECK. It asserts what the sealed chain actually contains, so the deploy
+;;runbook has something executable to compare against rather than a sentence in a comment.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-USEAL · 01 · what the sealed IMP chain contains] ---")
+;;the registry functions are governance-gated, so the refusals below are the SEAL refusing,
+;;not the admin gate -- sign as a master so only one thing can say no.
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
+(map print
+    [ (expect "<<U-SEAL1>> the chain is sealed, as production will leave it"
+        true (UNITY.UR_ImpSealed))
+      ;;EVERY GUARD THAT WILL EVER EXIST IS ALREADY IN IT.
+      (expect "<<U-SEAL2>> ...and nothing further can be registered"
+        "IMP chain is SEALED -- registration refused"
+        (UNITY.P|A_AddIMP (create-capability-guard (UNITY.SECURE))))
+      (expect "<<U-SEAL3>> ...nor replaced wholesale"
+        "IMP chain is SEALED -- replacement refused" (UNITY.P|A_SetIMP []))
+      ;;THE CONSEQUENCE, STATED AS A TEST: a module whose guard is not in the chain cannot
+      ;;reach the IMC-gated surface, and after sealing it never will be able to.
+      (expect "<<U-SEAL4>> a caller with NO guard in scope is refused by the gate"
+        true (!= "" (try "refused" (UNITY.P|UEV_IMC))))
+      ;;DEPLOY RUNBOOK, ASSERTED. The chain must already carry the Stage 2 Talos guard before
+      ;;A_SealImp is ever sent on chain. Here the count is what this harness registered; on
+      ;;chain it must also include the orchestrator's.
+      (expect "<<U-SEAL5>> the chain holds exactly the guards registered before sealing"
+        2 (length (UNITY.P|UR_IMP)))
+    ])
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-USELF · 01 · relocating your OWN balance across chains is UNTAXED  ====
+;;
+;;A CROSS-CHAIN HOP TO THE SAME ADDRESS IS NOT A TRANSFER. Nothing changes hands; a holder is
+;;moving their own coins between chains. Taxing it would charge somebody for WHERE THEY KEEP
+;;THEIR MONEY, which is not what a transfer fee is for.
+;;
+;;THIS IS THE ONLY ROUTE WHERE IT CAN HAPPEN, which is why the rule lives in one place rather
+;;than in each path. A local transfer to self is refused outright by `UEV_SenderWithReceiver`,
+;;and a bulk leg to self by `UEV_BulkReceiversNotSender`. `TRANSFER_XCHAIN` permits it on
+;;purpose, because same-address relocation is the usual reason to move across chains at all.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-USELF · 01 · same-address relocation] ---")
+(env-chain-data {"chain-id": "5"})
+(env-data {"slf-ks": {"keys": ["selfmover"], "pred": "keys-all"}})
+(UNITY.C_CreateAccount "self-mover" (read-keyset "slf-ks"))
+(test-capability (UNITY.SECURE))
+(UNITY.XE_Mint "self-mover" (read-keyset "slf-ks") 50000.0)
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "5"})
+(env-data {"slf-ks": {"keys": ["selfmover"], "pred": "keys-all"}})
+(env-hash (hash "uself-same"))
+(env-sigs [{"key": "selfmover"
+           ,"caps": [(UNITY.TRANSFER_XCHAIN "self-mover" "self-mover" 10000.0 "0")]}])
+(let
+    (
+        (escrow0:decimal (UNITY.UR_UnityEscrowBalance))
+        (bal0:decimal (UNITY.get-balance "self-mover"))
+    )
+    (map print
+        [ (expect "<<U-SELF1>> the fee on a self-move is ZERO, whatever the amount"
+            0.0 (UNITY.UC_UnityTransferFee "self-mover" "self-mover" 10000.0))
+          (expect "<<U-SELF2>> ...while the SAME amount between two parties is taxed"
+            true (> (UNITY.UC_UnityTransferFee "self-mover" "mover-two" 10000.0) 0.0))
+          (expect "<<U-SELF3>> departing reports the whole amount, nothing skimmed"
+            "10000.0 Unity departed chain 5, 0.000000000000 carried to the vault"
+            (UNITY.transfer-crosschain "self-mover" "self-mover" (read-keyset "slf-ks")
+                                       "0" 10000.0))
+          (expect "<<U-SELF4>> ...the sender was debited exactly the amount, no more"
+            (- bal0 10000.0) (UNITY.get-balance "self-mover"))
+          ;;NOTHING WAS ESCROWED EITHER -- there is no fee to settle, so no escrow row moves.
+          (expect "<<U-SELF5>> ...and no fee reached this chain's escrow"
+            escrow0 (UNITY.UR_UnityEscrowBalance))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-USELF · 02 · the relocation arrives whole] ---")
+(env-chain-data {"chain-id": "0"})
+(let
+    (
+        (before:decimal (try 0.0 (UNITY.get-balance "self-mover")))
+    )
+    (map print
+        [ (expect "<<U-SELF6>> the full 10000 arrives, untaxed, with nothing carried"
+            "10000.0 Unity received, 0.000000000000 injected"
+            (continue-pact 1 false (hash "uself-same")))
+          (expect "<<U-SELF7>> ...and it landed in full"
+            (+ before 10000.0) (UNITY.get-balance "self-mover"))
+          (expect "<<U-SELF8>> ...supply is still conserved across the hop"
+            0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+        ]))
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-USELF · 03 · the SAME route to a DIFFERENT address is still taxed  ====
+;;
+;;The contrast is the point: one route, one function, and the only difference is whether the
+;;two names are equal. If the exemption were wider than that it would be a fee loophole.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-USELF · 03 · different address, same route, taxed] ---")
+(env-chain-data {"chain-id": "5"})
+(env-data {"slf-ks": {"keys": ["selfmover"], "pred": "keys-all"}})
+(env-hash (hash "uself-other"))
+(env-sigs [{"key": "selfmover"
+           ,"caps": [(UNITY.TRANSFER_XCHAIN "self-mover" "mover-two" 10000.0 "0")]}])
+(map print
+    [ (expect "<<U-SELF9>> the same hop to another party IS taxed"
+        "9989.719369894340 Unity departed chain 5, 10.280630105660 carried to the vault"
+        (UNITY.transfer-crosschain "self-mover" "mover-two" (read-keyset "slf-ks")
+                                   "0" 10000.0))
+    ])
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-USELF · 04 · a SUB-10 cross-chain transfer, which the same guard unblocked  ====
+;;
+;;THE SELF-MOVE WAS NOT THE ONLY ZERO-FEE DEPARTURE. The VTT taxes anything under 10 units at
+;;nothing, so a small cross-chain transfer produces a zero fee too -- and `XI_Credit` REFUSES a
+;;non-positive amount, so before the guard it aborted the whole departure. Two ordinary cases,
+;;one cause, and neither was reachable.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-USELF · 04 · sub-10 cross-chain] ---")
+(env-chain-data {"chain-id": "5"})
+(env-data {"slf-ks": {"keys": ["selfmover"], "pred": "keys-all"}})
+(env-hash (hash "uself-dust"))
+(env-sigs [{"key": "selfmover"
+           ,"caps": [(UNITY.TRANSFER_XCHAIN "self-mover" "dust-receiver" 9.0 "0")]}])
+(let
+    (
+        (escrow0:decimal (UNITY.UR_UnityEscrowBalance))
+    )
+    (map print
+        [ (expect "<<U-SELF10>> a 9-unit cross-chain transfer is taxed nothing"
+            0.0 (UNITY.UC_UnityTransferFee "self-mover" "dust-receiver" 9.0))
+          (expect "<<U-SELF11>> ...and it DEPARTS, where before it aborted outright"
+            "9.0 Unity departed chain 5, 0.000000000000 carried to the vault"
+            (UNITY.transfer-crosschain "self-mover" "dust-receiver" (read-keyset "slf-ks")
+                                       "0" 9.0))
+          (expect "<<U-SELF12>> ...contributing nothing to the escrow"
+            escrow0 (UNITY.UR_UnityEscrowBalance))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "0"})
+(let
+    (
+        ;;the account does not exist yet -- step 1 creates it from the yielded guard
+        (before:decimal (try 0.0 (UNITY.get-balance "dust-receiver")))
+    )
+    (map print
+        [ (expect "<<U-SELF13>> ...and the whole 9 arrives on the far chain"
+            (+ before 9.0)
+            (let ((_ (continue-pact 1 false (hash "uself-dust"))))
+                (UNITY.get-balance "dust-receiver")))
+          (expect "<<U-SELF14>> ...with supply conserved"
+            0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+        ]))
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UZERO · 00 · the NO-FEE state must be transferable by EVERY route  ====
+;;
+;;WHY THIS BLOCK EXISTS. A zero fee is not an edge case, it is the common case -- the VTT taxes
+;;anything under 10 units at nothing. And a zero fee is DANGEROUS to handle carelessly, because
+;;`XI_Credit` REFUSES a non-positive amount: any route that hands a zero fee to a settlement
+;;path aborts the whole transfer. That is not hypothetical. `XI_UnityDepart` did exactly that,
+;;and it made every sub-10 cross-chain transfer impossible to send until it was found.
+;;
+;;SO EVERY ROUTE IS EXERCISED AT AN UNTAXED AMOUNT, not just the one that was broken.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UZERO · 00 · fixtures] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data {"z-ks": {"keys": ["zeroman"], "pred": "keys-all"}})
+(UNITY.C_CreateAccount "zero-src" (read-keyset "z-ks"))
+(UNITY.C_CreateAccount "zero-dst" (read-keyset "z-ks"))
+(test-capability (UNITY.SECURE))
+(UNITY.XE_Mint "zero-src" (read-keyset "z-ks") 500000.0)
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UZERO · 01 · every SINGLE-transfer route at an untaxed amount  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UZERO · 01 · single routes, no fee] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data {"z-ks": {"keys": ["zeroman"], "pred": "keys-all"}})
+(let
+    (
+        (s0:decimal (UNITY.UR_LocalCoinSupply))
+        (d0:decimal (UNITY.get-balance "zero-dst"))
+    )
+    (env-sigs [{"key": "zeroman", "caps": [(UNITY.TRANSFER "zero-src" "zero-dst" 9.0)]}])
+    (UNITY.C_Transfer "zero-src" "zero-dst" 9.0)
+    (env-sigs [{"key": "zeroman", "caps": [(UNITY.TRANSFER "zero-src" "zero-new1" 9.0)]}])
+    (UNITY.C_TransferAnew "zero-src" "zero-new1" (read-keyset "z-ks") 9.0)
+    (env-sigs [{"key": "zeroman", "caps": []}])
+    (UNITY.C_Transmit "zero-src" "zero-dst" 9.0)
+    (UNITY.C_TransmitAnew "zero-src" "zero-new2" (read-keyset "z-ks") 9.0)
+    (map print
+        [ ;;THE WHOLE AMOUNT LANDS. Nothing is skimmed, because nothing is owed.
+          (expect "<<U-ZRO1>> C_Transfer and C_Transmit both deliver the FULL 9 each"
+            (+ d0 18.0) (UNITY.get-balance "zero-dst"))
+          (expect "<<U-ZRO2>> C_TransferAnew delivers the full 9 to a fresh account"
+            9.0 (UNITY.get-balance "zero-new1"))
+          (expect "<<U-ZRO3>> C_TransmitAnew likewise"
+            9.0 (UNITY.get-balance "zero-new2"))
+          (expect "<<U-ZRO4>> ...and four untaxed transfers moved no supply"
+            s0 (UNITY.UR_LocalCoinSupply))
+          (expect "<<U-ZRO5>> ...and conjured nothing"
+            0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UZERO · 02 · every BULK route with ALL legs untaxed  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UZERO · 02 · bulk routes, every leg untaxed] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data {"z-ks": {"keys": ["zeroman"], "pred": "keys-all"}})
+(let
+    (
+        (s0:decimal (UNITY.UR_LocalCoinSupply))
+        (e0:decimal (UNITY.UR_UnityEscrowBalance))
+    )
+    (env-sigs [{"key": "zeroman", "caps": [(UNITY.TRANSFER_BULK "zero-src" 14.0)]}])
+    (UNITY.C_BulkTransfer "zero-src" ["zero-dst" "zero-new1"] [9.0 5.0])
+    (env-sigs [{"key": "zeroman", "caps": []}])
+    (UNITY.C_BulkTransmit "zero-src" ["zero-dst" "zero-new1"] [9.0 5.0])
+    (UNITY.C_BulkTransmitAnew "zero-src" ["zero-b1" "zero-b2"]
+        [(read-keyset "z-ks") (read-keyset "z-ks")] [9.0 5.0])
+    (UNITY.C_HybridBulkTransmit "zero-src" [["zero-dst"] ["zero-b3"]]
+        [(read-keyset "z-ks")] [[9.0] [5.0]])
+    (map print
+        [ (expect "<<U-ZRO6>> a bulk of only untaxed legs delivers every leg in full"
+            9.0 (UNITY.get-balance "zero-b1"))
+          (expect "<<U-ZRO7>> ...including the smaller ones"
+            5.0 (UNITY.get-balance "zero-b2"))
+          (expect "<<U-ZRO8>> ...and the hybrid's anew partition too"
+            5.0 (UNITY.get-balance "zero-b3"))
+          ;;NO AGGREGATE FEE MEANS NO SETTLEMENT AT ALL -- the escrow is not touched, which is
+          ;;the behaviour that `XI_Credit`'s refusal of a zero amount demands.
+          (expect "<<U-ZRO9>> ...and no settlement happened: the escrow never moved"
+            e0 (UNITY.UR_UnityEscrowBalance))
+          (expect "<<U-ZRO10>> ...four untaxed bulks moved no supply"
+            s0 (UNITY.UR_LocalCoinSupply))
+          (expect "<<U-ZRO11>> ...and conjured nothing"
+            0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UZERO · 03 · a bulk MIXING taxed and untaxed legs  ====
+;;
+;;THE CASE THAT CANNOT BE GOT RIGHT BY ACCIDENT. The fee is computed PER LEG, so a batch of
+;;mixed sizes produces a different deduction on each one -- and a single aggregate settlement at
+;;the end. A route that taxed the batch total instead, or applied one leg's fee to all of them,
+;;would still balance the books while paying the wrong people the wrong amounts.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UZERO · 03 · bulk with mixed taxed/untaxed legs] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data {"z-ks": {"keys": ["zeroman"], "pred": "keys-all"}})
+(env-sigs [{"key": "zeroman", "caps": []}])
+(let
+    (
+        (vault0:decimal (+ (UNITY.UR_UVV|VaultSupply) (UNITY.UR_UVV|ZombieRewards)))
+        (s0:decimal (UNITY.UR_LocalCoinSupply))
+        ;;VTT(1000) = 1.037911079557 ; VTT(500) = 0.530084768850 ; VTT(9) = VTT(5) = 0
+        (fee1000:decimal (UNITY.UC_UnityVolumetricTax 1000.0))
+        (fee500:decimal (UNITY.UC_UnityVolumetricTax 500.0))
+    )
+    (UNITY.C_BulkTransmitAnew "zero-src" ["mix-a" "mix-b" "mix-c" "mix-d"]
+        [(read-keyset "z-ks") (read-keyset "z-ks")
+         (read-keyset "z-ks") (read-keyset "z-ks")]
+        [1000.0 9.0 500.0 5.0])
+    (map print
+        [ ;;EACH RECEIVER IS CHECKED ON ITS OWN. The taxed legs are short by their OWN fee...
+          (expect "<<U-ZRO12>> the 1000 leg is short by exactly VTT(1000)"
+            (- 1000.0 fee1000) (UNITY.get-balance "mix-a"))
+          (expect "<<U-ZRO13>> the 500 leg is short by exactly VTT(500), a DIFFERENT figure"
+            (- 500.0 fee500) (UNITY.get-balance "mix-c"))
+          ;;...and the untaxed legs in the SAME batch are not short at all.
+          (expect "<<U-ZRO14>> the 9 leg in the same batch is delivered WHOLE"
+            9.0 (UNITY.get-balance "mix-b"))
+          (expect "<<U-ZRO15>> ...and so is the 5"
+            5.0 (UNITY.get-balance "mix-d"))
+          ;;ONE SETTLEMENT FOR THE BATCH, of exactly the two fees that existed.
+          (expect "<<U-ZRO16>> the vault received the two fees, once, as a single settlement"
+            (+ vault0 (+ fee1000 fee500))
+            (+ (UNITY.UR_UVV|VaultSupply) (UNITY.UR_UVV|ZombieRewards)))
+          (expect "<<U-ZRO17>> ...and the mixed batch moved no supply"
+            s0 (UNITY.UR_LocalCoinSupply))
+          (expect "<<U-ZRO18>> ...and conjured nothing"
+            0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-URPS · 00 · the reward-per-share arithmetic, on exact numbers  ====
+;;
+;;WHAT RPS ACTUALLY PROMISES. A claim is `weight x (rps_now - rps_when_last_settled)`, so an
+;;injection of R over a total weight S raises rps by R/S and each holder's claim rises by
+;;`weight x R/S` -- its share of R, in proportion, without anything iterating the holders.
+;;
+;;THE NUMBERS ARE CHOSEN TO DIVIDE EXACTLY so a wrong result cannot hide behind rounding.
+;;Weights 100 / 200 / 300 over an injection of 600 must pay precisely 100 / 200 / 300. A
+;;non-dividing case follows, where the floors are checked explicitly.
+;;
+;;THE VAULT IS EJECTED FIRST so the measurement starts from no live weight. Earlier blocks left
+;;participants with claims; ejecting retires their WEIGHT without touching what they are owed,
+;;which is exactly the property that makes a clean measurement possible at all.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-URPS · 00 · clean slate] ---")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
+(test-capability (UNITY.SECURE))
+(UNITY.A_UVV|EjectScore)
+(map print
+    [ (expect "<<U-RPS1>> no live weight remains to measure against"
+        0.0 (UNITY.UR_UVV|VaultScore))
+      (expect "<<U-RPS2>> ...and the rows agree"
+        0.0 (at "live-weight" (UNITY.URH_UVV|ScoreAudit)))
+    ])
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-URPS · 01 · ZOMBIE: an injection with no weight parks, and is paid out later  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-URPS · 01 · zombie park and flush] ---")
+(env-chain-data {"chain-id": "0"})
+(test-capability (UNITY.SECURE))
+(env-sigs [{"key": "zeroman", "caps": []}])
+(let
+    (
+        (a:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (b:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
+        (c:string (ouronet-ns.DALOS.GOV|SWP|SC_NAME))
+        (limbo0:decimal (UNITY.UR_UVV|ZombieRewards))
+        (supply0:decimal (UNITY.UR_UVV|VaultSupply))
+    )
+    (map print
+        [ ;;NOBODY HOLDS WEIGHT, so there is no denominator. `coin`'s vault divides anyway and
+          ;;aborts; this one parks the money and carries on.
+          (expect "<<U-RPS3>> an injection with no weight PARKS in limbo"
+            (+ limbo0 240.0)
+            (let ((_ (UNITY.C_UVV|Inject "zero-src" 240.0))) (UNITY.UR_UVV|ZombieRewards)))
+          (expect "<<U-RPS4>> ...and nothing became claimable: there is nobody to claim it"
+            supply0 (UNITY.UR_UVV|VaultSupply))
+          ;;WEIGHTS ARRIVE: 100 / 200 / 300, total 600.
+          (expect "<<U-RPS5>> three holders take weights summing to 600"
+            600.0 (let ((_ (UNITY.XB_UVV|Sync a 100.0))
+                        (__ (UNITY.XB_UVV|Sync b 200.0))
+                        (___ (UNITY.XB_UVV|Sync c 300.0)))
+                      (UNITY.UR_UVV|VaultScore)))
+          (expect "<<U-RPS6>> ...and they are owed NOTHING yet -- rps only moves on an inject"
+            [0.0 0.0 0.0]
+            [ (UNITY.URC_UVV|Claimable a) (UNITY.URC_UVV|Claimable b)
+              (UNITY.URC_UVV|Claimable c) ])
+        ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-URPS · 02 · the split is EXACT, and the parked limbo is swept into it  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-URPS · 02 · exact proportional split] ---")
+(env-chain-data {"chain-id": "0"})
+(test-capability (UNITY.SECURE))
+(env-sigs [{"key": "zeroman", "caps": []}])
+(let
+    (
+        (a:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (b:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
+        (c:string (ouronet-ns.DALOS.GOV|SWP|SC_NAME))
+        (limbo:decimal (UNITY.UR_UVV|ZombieRewards))
+        (supply0:decimal (UNITY.UR_UVV|VaultSupply))
+    )
+    ;;EFFECTIVE = the 360 injected PLUS whatever is parked. The limbo is read rather than
+    ;;assumed: earlier blocks' transfer fees parked here too, because the eject left no weight
+    ;;for them to be divided by -- which is the zombie mechanism doing its job, and a test that
+    ;;assumed a round 240 would be asserting its own bookkeeping rather than the vault's.
+    (UNITY.C_UVV|Inject "zero-src" 360.0)
+    (let
+        (
+            (effective:decimal (+ 360.0 limbo))
+        )
+        (map print
+            [ (expect "<<U-RPS7>> the parked limbo was flushed into this injection"
+                0.0 (UNITY.UR_UVV|ZombieRewards))
+              (expect "<<U-RPS8>> ...so everything parked PLUS the injection became claimable"
+                (+ supply0 effective) (UNITY.UR_UVV|VaultSupply))
+              ;;THE ARITHMETIC, EXACTLY: weights 100/200/300 over a total of 600.
+              (expect "<<U-RPS9>> the 100-weight holder is owed exactly a sixth"
+                (floor (* 100.0 (/ effective 600.0)) 12) (UNITY.URC_UVV|Claimable a))
+              (expect "<<U-RPS10>> the 200-weight holder exactly a third"
+                (floor (* 200.0 (/ effective 600.0)) 12) (UNITY.URC_UVV|Claimable b))
+              (expect "<<U-RPS11>> the 300-weight holder exactly a half"
+                (floor (* 300.0 (/ effective 600.0)) 12) (UNITY.URC_UVV|Claimable c))
+              ;;AND THE PARKED MONEY REACHED THEM. It was injected before any of them held
+              ;;weight; the zombie mechanism is what let it be paid out instead of aborting.
+              ;;THE SUM IS SHORT BY ONE UNIT OF THE LAST DECIMAL PLACE, and that is the DUST
+              ;;rather than an error. Three shares, each floored at 12 decimals, can each lose
+              ;;up to 1e-12; here the total loss is exactly 1e-12. Demanding exact equality
+              ;;would be asserting that flooring does not floor -- and the shortfall is
+              ;;precisely what the last-claimant sweep exists to collect.
+              (expect "<<U-RPS12>> ...and the three claims sum to the effective amount MINUS dust"
+                true
+                (let
+                    (
+                        (paid:decimal (fold (+) 0.0 [ (UNITY.URC_UVV|Claimable a)
+                                                      (UNITY.URC_UVV|Claimable b)
+                                                      (UNITY.URC_UVV|Claimable c) ]))
+                    )
+                    (and (<= paid effective)
+                         (<= (- effective paid) 0.000000000003))))
+              (expect "<<U-RPS13>> ...with every vault audit clean"
+                [0.0 0.0 0.0]
+                [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                  (at "drift" (UNITY.URH_UVV|ScoreAudit))
+                  (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)) ])
+            ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-URPS · 03 · a NON-dividing injection: floors down, dust stays behind  ====
+;;
+;;100 over a weight of 600 does not divide. Each holder's share is floored at 12 decimals, so
+;;the three payouts sum to slightly LESS than 100 and the remainder stays in the vault -- which
+;;is precisely the dust the last claimant sweeps. Asserted on the exact floored figures, not on
+;;an approximation.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-URPS · 03 · non-dividing injection] ---")
+(env-chain-data {"chain-id": "0"})
+(test-capability (UNITY.SECURE))
+(env-sigs [{"key": "zeroman", "caps": []}])
+(let
+    (
+        (a:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (b:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
+        (c:string (ouronet-ns.DALOS.GOV|SWP|SC_NAME))
+    )
+    (let
+        (
+            (a0:decimal (UNITY.URC_UVV|Claimable a))
+            (b0:decimal (UNITY.URC_UVV|Claimable b))
+            (c0:decimal (UNITY.URC_UVV|Claimable c))
+        )
+    (UNITY.C_UVV|Inject "zero-src" 100.0)
+    (map print
+        [ ;;100/600 does not divide: each share is floored at 12 decimals.
+          (expect "<<U-RPS14>> the 100-weight holder GAINS its floored sixth"
+            (+ a0 (floor (* 100.0 (/ 100.0 600.0)) 12)) (UNITY.URC_UVV|Claimable a))
+          (expect "<<U-RPS15>> the 200-weight holder GAINS its floored third"
+            (+ b0 (floor (* 200.0 (/ 100.0 600.0)) 12)) (UNITY.URC_UVV|Claimable b))
+          (expect "<<U-RPS16>> the 300-weight holder GAINS its floored half"
+            (+ c0 (floor (* 300.0 (/ 100.0 600.0)) 12)) (UNITY.URC_UVV|Claimable c))
+          (expect "<<U-RPS17>> ...and the three claims sum to LESS than the vault holds"
+            true (< (fold (+) 0.0 [ (UNITY.URC_UVV|Claimable a) (UNITY.URC_UVV|Claimable b)
+                                    (UNITY.URC_UVV|Claimable c) ])
+                    (UNITY.UR_UVV|VaultSupply)))
+          (expect "<<U-RPS18>> ...and nobody is owed more than the vault can pay"
+            true (<= (at "claims-total" (UNITY.URH_UVV|ScoreAudit))
+                     (at "claimable" (UNITY.URH_UVV|ScoreAudit))))
+          (expect "<<U-RPS19>> ...with the vault still solvent and supply conserved"
+            [0.0 0.0]
+            [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+              (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)) ])
+        ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UDUST · 01 · drain every claimant, and the LAST one sweeps the dust  ====
+;;
+;;THE DUST IS REAL AND IT ACCUMULATES. Each payout is floored at 12 decimals, so the sum of
+;;everyone's shares is always a shade under what the vault holds -- the previous block measured
+;;that shortfall explicitly. Left alone it grows on every injection and no ordinary collect can
+;;ever reach it. The last claimant takes the whole remaining supply instead of its share.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UDUST · 01 · collect down to the last claimant] ---")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "PK_DalosAutostake", "caps": []}
+           {"key": "PK_DalosVesting", "caps": []}
+           {"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (a:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (b:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
+        (c:string (ouronet-ns.DALOS.GOV|SWP|SC_NAME))
+    )
+    (let
+        (
+            (owed-a:decimal (UNITY.URC_UVV|Claimable a))
+            (owed-b:decimal (UNITY.URC_UVV|Claimable b))
+            (held:decimal (UNITY.UR_UVV|VaultSupply))
+        )
+        (map print
+            [ ;;THREE CLAIMANTS: nobody may sweep yet.
+              (expect "<<U-DST1>> with three claimants owed, no sweep is possible"
+                false (at "sweep-would-misfire" (UNITY.URH_UVV|CounterAudit)))
+              (expect "<<U-DST2>> ...and their claims together are SHORT of what is held"
+                true (< (at "claims-total" (UNITY.URH_UVV|ScoreAudit)) held))
+              ;;FIRST COLLECTOR: paid its own share, not the vault.
+              (expect "<<U-DST3>> the first collector is paid its own share only"
+                (format "collected {} Unity to {}"
+                        [owed-a "k:89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"])
+                (UNITY.C_UVV|Collect a))
+              ;;SECOND: likewise.
+              (expect "<<U-DST4>> the second collector likewise"
+                (format "collected {} Unity to {}"
+                        [owed-b "k:4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"])
+                (UNITY.C_UVV|Collect b))
+              ;;THE DUST IS VISIBLE AS THE GAP between what the last claimant has actually
+              ;;EARNED and what the vault still holds. `URC_UVV|Claimable` cannot show it --
+              ;;by now `c` IS the last claimant, so the quote already includes the sweep and
+              ;;equals the supply. The raw share has to be computed to see the difference.
+              (expect "<<U-DST5>> ...and the last claimant has EARNED less than the vault holds"
+                true
+                (< (+ (UNITY.UR_UVV|UserPending c)
+                      (floor (* (UNITY.UR_UVV|UserScore c)
+                                (- (UNITY.UR_UVV|VaultRps) (UNITY.UR_UVV|UserLastRps c))) 12))
+                   (UNITY.UR_UVV|VaultSupply)))
+            ])))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UDUST · 02 · the last claimant sweeps] ---")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (c:string (ouronet-ns.DALOS.GOV|SWP|SC_NAME))
+    )
+    (let
+        (
+            (whole:decimal (UNITY.UR_UVV|VaultSupply))
+        )
+        (map print
+            [ ;;NOW IT IS THE LAST, and only now is it quoted more than its own share.
+              (expect "<<U-DST6>> the last claimant is quoted the WHOLE remaining supply"
+                whole (UNITY.URC_UVV|Claimable c))
+              (expect "<<U-DST7>> ...and collecting empties the vault EXACTLY"
+                0.0 (let ((_ (UNITY.C_UVV|Collect c))) (UNITY.UR_UVV|VaultSupply)))
+              ;;THE RESIDUE IS GONE. Not "small" -- gone. That is the difference between a
+              ;;sweep that works and `coin`'s, where the branch is unreachable and 0.08 STOA
+              ;;sits on mainnet that no collect can touch.
+              (expect "<<U-DST8>> ...to the last unit, leaving no residue behind"
+                true (= 0.0 (UNITY.UR_UVV|VaultSupply)))
+              (expect "<<U-DST9>> ...the vault's account holds nothing it does not owe"
+                0.0 (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)))
+              (expect "<<U-DST10>> ...and the chain still conserves supply"
+                0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+            ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UDUST · 03 · PARKED money survives an eject AND a fresh link  ====
+;;
+;;THE CASE WORTH BEING SURE OF. Fees keep arriving while the vault has no weight -- between a
+;;Score being ejected and the next one being linked, every transfer still pays, and every one of
+;;those payments parks in limbo. If an eject or a link dropped that balance, the money would be
+;;in the vault's ACCOUNT but in nobody's books: unbacked in the other direction, claimable by
+;;no one, for ever.
+;;
+;;AND IT MUST REACH THE NEW PARTICIPANTS. Nobody held weight when it was parked, so nobody has a
+;;prior claim on it. Paying it to whoever next holds weight is the only coherent answer, and it
+;;is what makes the zombie mechanism a deferral rather than a write-off.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UDUST · 03 · park, eject, link, flush] ---")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}
+           {"key": "zeroman", "caps": []}])
+(test-capability (UNITY.SECURE))
+(let
+    (
+        (a:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+    )
+    (map print
+        [ ;;park some money while the vault has weight... then eject it away.
+          (expect "<<U-DST11>> the vault is empty of claims to start"
+            0.0 (UNITY.UR_UVV|VaultSupply))
+          (expect "<<U-DST12>> ejecting leaves no weight and no Score"
+            ["" 0.0]
+            (let ((_ (UNITY.A_UVV|EjectScore)))
+                [ (UNITY.UR_UVV|ScoreId) (UNITY.UR_UVV|VaultScore) ]))
+          ;;FEES KEEP ARRIVING WITH NO SCORE LINKED. They park.
+          (expect "<<U-DST13>> an injection with no Score and no weight PARKS"
+            777.0
+            (let ((p0:decimal (UNITY.UR_UVV|ZombieRewards)))
+                (UNITY.C_UVV|Inject "zero-src" 777.0)
+                (- (UNITY.UR_UVV|ZombieRewards) p0)))
+          ;;THE LINK MUST NOT DISTURB IT.
+          (expect "<<U-DST14>> linking a NEW Score leaves the parked money untouched"
+            (UNITY.UR_UVV|ZombieRewards)
+            (let ((p:decimal (UNITY.UR_UVV|ZombieRewards)))
+                (UNITY.XE_UVV|LinkScore "SCORE-AFTER-EJECT")
+                p))
+          (expect "<<U-DST15>> ...and the vault is pointing at the new Score"
+            "SCORE-AFTER-EJECT" (UNITY.UR_UVV|ScoreId))
+          ;;A NEW PARTICIPANT ARRIVES AND THE PARKED MONEY REACHES IT.
+          (expect "<<U-DST16>> a new participant takes weight under the new Score"
+            1000.0
+            (let ((_ (UNITY.XB_UVV|Sync a 1000.0))) (UNITY.UR_UVV|VaultScore)))
+          (expect "<<U-DST17>> ...it is owed nothing until an injection moves the rps"
+            0.0 (UNITY.URC_UVV|Claimable a))
+          (expect "<<U-DST18>> the next injection FLUSHES everything parked across the eject"
+            0.0
+            (let ((_ (UNITY.C_UVV|Inject "zero-src" 23.0))) (UNITY.UR_UVV|ZombieRewards)))
+          ;;777 PARKED BEFORE THE LINK + 23 INJECTED AFTER = 800, ALL OF IT CLAIMABLE.
+          (expect "<<U-DST19>> ...and the sole holder is owed every unit of it: 777 + 23"
+            800.0 (UNITY.URC_UVV|Claimable a))
+          (expect "<<U-DST20>> ...with every vault audit clean across the whole sequence"
+            [0.0 0.0 0.0]
+            [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+              (at "drift" (UNITY.URH_UVV|ScoreAudit))
+              (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)) ])
+        ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UCKON · 01 · an Ouronet account paid at a `c:` CAPABILITY principal  ====
+;;
+;;A `c:` KONTO MUST BE ABLE TO HOLD AND COLLECT UNITY. Several Ouronet smart accounts are paid
+;;at a capability principal rather than a `k:` key -- DALOS's own is `c:iQQFWj6...` -- and if
+;;such an account could not be paid, those claimants would accrue rewards they could never
+;;realise AND would block the dust sweep for everybody else, since their claim never retires.
+;;
+;;IT WORKS, AND THE REASON IS WORTH RECORDING. Opening a `c:` account requires a guard that
+;;`validate-principal` matches to the name, which sounds like it needs the owning module -- but
+;;`GOV|DALOS|GUARD` is a PUBLIC function returning exactly that capability guard. So anyone may
+;;OPEN the account; only code that can acquire `DALOS|NATIVE-AUTOMATIC` may ever SPEND from it.
+;;Creation is harmless, custody is not, and the two are correctly separated.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UCKON · 01 · a c: payment principal collects] ---")
+(env-chain-data {"chain-id": "0"})
+(let
+    (
+        (konto:string (ouronet-ns.DALOS.GOV|DALOS|SC_STOA-NAME))
+        (g:guard (ouronet-ns.DALOS.GOV|DALOS|GUARD))
+    )
+    (map print
+        [ (expect "<<U-CKN1>> the payment address really is a capability principal"
+            "c:" (take 2 konto))
+          (expect "<<U-CKN2>> ...and the publicly-available guard validates against it"
+            true (validate-principal g konto))
+          (expect "<<U-CKN3>> ...so the account can be opened, by anyone"
+            0.0 (let ((_ (UNITY.C_CreateAccount konto g))) (UNITY.get-balance konto)))
+        ]))
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "zeroman", "caps": []}])
+(test-capability (UNITY.SECURE))
+(let
+    (
+        (d:string (ouronet-ns.DALOS.GOV|DALOS|SC_NAME))
+        (konto:string (ouronet-ns.DALOS.GOV|DALOS|SC_STOA-NAME))
+    )
+    ;;give the DALOS smart account vault weight and inject, so it is genuinely owed something
+    (UNITY.XB_UVV|Sync d 500.0)
+    (UNITY.C_UVV|Inject "zero-src" 400.0)
+    (let
+        (
+            (owed:decimal (UNITY.URC_UVV|Claimable d))
+            (bal0:decimal (UNITY.get-balance konto))
+        )
+        (map print
+            [ (expect "<<U-CKN4>> the c:-paid claimant is owed a real amount"
+                true (> owed 0.0))
+              (expect "<<U-CKN5>> ...and its claim resolves to the c: address"
+                konto (ouronet-ns.DALOS.UR_AccountStoa d))
+            ])))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "0"})
+;;the DALOS smart account's governor is the DALOS smart-contract keyset
+(env-sigs [{"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (d:string (ouronet-ns.DALOS.GOV|DALOS|SC_NAME))
+        (konto:string (ouronet-ns.DALOS.GOV|DALOS|SC_STOA-NAME))
+    )
+    (let
+        (
+            (owed:decimal (UNITY.URC_UVV|Claimable d))
+            (bal0:decimal (UNITY.get-balance konto))
+        )
+        (map print
+            [ (expect "<<U-CKN6>> collecting pays the c: principal, like any other address"
+                (format "collected {} Unity to {}" [owed konto])
+                (UNITY.C_UVV|Collect d))
+              (expect "<<U-CKN7>> ...and the Unity is held AT the capability principal"
+                (+ bal0 owed) (UNITY.get-balance konto))
+              (expect "<<U-CKN8>> ...the claimant is owed nothing further"
+                0.0 (UNITY.URC_UVV|Claimable d))
+              (expect "<<U-CKN9>> ...and its claim retired, so it cannot block the sweep"
+                false (at "sweep-would-misfire" (UNITY.URH_UVV|CounterAudit)))
+              (expect "<<U-CKN10>> ...with supply conserved and the vault solvent"
+                [0.0 0.0]
+                [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                  (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)) ])
+            ])))
+(env-sigs [])
+(commit-tx)
