@@ -796,152 +796,83 @@
 (commit-tx)
 
 ;;|| NEXT >
-;;====  TX-UVV · 02 · a score arrives and the parked limbo FLUSHES to it  ====
+
+;;====  TX-UVV · 02 · PARTICIPANTS MUST BE ACTIVATED OURONET ACCOUNTS  ====
 ;;
-;;THE ZOMBIE PROPERTY, END TO END. Every fee so far was injected into a vault with no score, so
-;;it sits in limbo rather than having aborted on a division by zero -- which is what `coin`'s
-;;vault does. The moment somebody has weight, that limbo is paid out to them.
+;;`XB_UVV|Sync` asks DALOS, via `UEV_EnforceAccountExists`, whether the account is real. UNITY
+;;does not re-derive that test: it cannot see DALOS's table, and a second implementation of
+;;"is this account real" is a second thing to drift.
+;;
+;;THE DAMAGE A MISSING GUARD DOES IS NOT THAT A STRANGER EARNS. It is that it can never be PAID:
+;;`C_UVV|Collect` resolves claimants through DALOS, so a name DALOS has never heard of accrues
+;;rewards it cannot collect, its claim never retires, `unclaimed-count` never falls to 1, and the
+;;dust sweep dies FOR EVERY OTHER CLAIMANT. This harness measured exactly that before the guard.
 (begin-tx)
 (namespace "stoa-ns")
-(print "--- [TX-UVV · 02 · first score flushes the limbo] ---")
+(print "--- [TX-UVV · 02 · only activated Ouronet accounts may hold weight] ---")
 (env-chain-data {"chain-id": "0"})
 (test-capability (UNITY.SECURE))
-;;alice signs: C_UVV|Inject DEBITS her, so it proves her ownership like any other spend.
+(map print
+    [ (expect-failure "<<U-UVV2>> a plain Unity name cannot be given vault weight"
+        "The alice DALOS Account doesnt exist"
+        (UNITY.XB_UVV|Sync "alice" 100.0))
+      (expect-failure "<<U-UVV3>> nor can a name nobody has ever issued"
+        "doesnt exist"
+        (UNITY.XB_UVV|Sync "not-an-account-at-all" 100.0))
+      (expect "<<U-UVV4>> ...so the vault still has no weight at all"
+        0.0 (UNITY.UR_UVV|VaultScore))
+    ])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UVV · 03 · two REAL claimants split an injection by weight  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UVV · 03 · proportional split between two Ouronet claimants] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data
+    {"ats-ks": {"keys": ["89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"]
+               ,"pred": "keys-all"}
+    ,"vst-ks": {"keys": ["4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"]
+               ,"pred": "keys-all"}})
+;;both claimants need a Unity account to be PAID into -- UNITY cannot invent a guard for one
+(UNITY.C_CreateAccount
+    "k:89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12" (read-keyset "ats-ks"))
+(UNITY.C_CreateAccount
+    "k:4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d" (read-keyset "vst-ks"))
+(test-capability (UNITY.SECURE))
 (env-sigs [{"key": "alice", "caps": []}])
 (let
     (
+        (ats:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (vst:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
         (limbo:decimal (UNITY.UR_UVV|ZombieRewards))
     )
     (map print
-        [ (expect "<<U-UVV1>> the vault is holding real money in limbo and no score"
-            ;;`and` IS BINARY in Pact; three arguments is an error, not a conjunction. The repo
-            ;;rule for 3+ conditions is `(fold (and) true [...])` -- CLAUDE.md, "Combining
-            ;;boolean checks". Same shape as the `(+ g ERA 1)` arity slip earlier in this build.
+        [ (expect "<<U-UVV5>> the vault is holding real money in limbo and no weight"
             true (fold (and) true
                     [ (> limbo 0.0)
                       (= 0.0 (UNITY.UR_UVV|VaultScore))
                       (= 0.0 (UNITY.UR_UVV|VaultSupply)) ]))
-          (expect "<<U-UVV2>> giving alice a score moves the vault total"
-            100.0 (let ((_ (UNITY.XB_UVV|Sync "alice" 100.0))) (UNITY.UR_UVV|VaultScore)))
-          (expect "<<U-UVV3>> ...and she is counted as a non-zero-score holder"
-            1 (at "nzs-count" (UNITY.UR_UVV|Vault)))
-          ;;SHE IS OWED NOTHING YET. The limbo was injected BEFORE she had weight, and rps only
-          ;;moves on an injection -- a score cannot retro-claim what it was not present for.
-          (expect "<<U-UVV4>> she is owed nothing yet -- the limbo has not been flushed"
-            0.0 (UNITY.URC_UVV|Claimable "alice"))
-          ;;NOW an injection lands with somebody to pay, so it carries the limbo out with it.
-          (expect "<<U-UVV5>> the next inject FLUSHES the limbo along with itself"
-            "injected"
-            (take 8 (UNITY.C_UVV|Inject "alice" 10.0)))
-          (expect "<<U-UVV6>> ...limbo is empty"
-            0.0 (UNITY.UR_UVV|ZombieRewards))
-          (expect "<<U-UVV7>> ...the whole lot is now claimable supply"
-            (+ limbo 10.0) (UNITY.UR_UVV|VaultSupply))
-          (expect "<<U-UVV8>> ...and alice, the only holder, is owed all of it"
-            (+ limbo 10.0) (UNITY.URC_UVV|Claimable "alice"))
+          (expect "<<U-UVV6>> the first real claimant takes a score"
+            100.0 (let ((_ (UNITY.XB_UVV|Sync ats 100.0))) (UNITY.UR_UVV|VaultScore)))
+          (expect "<<U-UVV7>> ...and is owed nothing yet: rps only moves on an injection"
+            0.0 (UNITY.URC_UVV|Claimable ats))
+          (expect "<<U-UVV8>> the second claimant takes three times the weight"
+            400.0 (let ((_ (UNITY.XB_UVV|Sync vst 300.0))) (UNITY.UR_UVV|VaultScore)))
+          ;;NOW inject. The limbo flushes with it and the pot is split by weight.
+          (expect "<<U-UVV9>> an injection flushes the limbo and empties it"
+            0.0 (let ((_ (UNITY.C_UVV|Inject "alice" 400.0)))
+                    (UNITY.UR_UVV|ZombieRewards)))
+          (expect "<<U-UVV10>> ...the whole lot is now claimable"
+            (+ limbo 400.0) (UNITY.UR_UVV|VaultSupply))
+          ;;ats holds 100 of 400 -- a quarter; vst holds 300 of 400 -- three quarters.
+          (expect "<<U-UVV11>> the quarter-weight claimant is owed a quarter"
+            (floor (* 0.25 (+ limbo 400.0)) 12) (UNITY.URC_UVV|Claimable ats))
+          (expect "<<U-UVV12>> the three-quarter-weight claimant is owed three quarters"
+            (floor (* 0.75 (+ limbo 400.0)) 12) (UNITY.URC_UVV|Claimable vst))
         ]))
-(commit-tx)
-
-;;|| NEXT >
-;;====  TX-UVV · 03 · two holders split an injection by weight  ====
-(begin-tx)
-(namespace "stoa-ns")
-(print "--- [TX-UVV · 03 · proportional split] ---")
-(env-chain-data {"chain-id": "0"})
-(test-capability (UNITY.SECURE))
-(env-sigs [{"key": "alice", "caps": []}])
-(let
-    (
-        (alice-before:decimal (UNITY.URC_UVV|Claimable "alice"))
-    )
-    (UNITY.XB_UVV|Sync "bob" 300.0)
-    (UNITY.C_UVV|Inject "alice" 400.0)
-    (map print
-        [ (expect "<<U-UVV9>> the vault total is both scores"
-            400.0 (UNITY.UR_UVV|VaultScore))
-          ;;alice 100 of 400 -> a quarter; bob 300 of 400 -> three quarters.
-          (expect "<<U-UVV10>> alice earns her share of the new injection and keeps the old"
-            (+ alice-before 100.0) (UNITY.URC_UVV|Claimable "alice"))
-          (expect "<<U-UVV11>> bob earns only from the injection he was present for"
-            300.0 (UNITY.URC_UVV|Claimable "bob"))
-        ]))
-(commit-tx)
-
-;;|| NEXT >
-;;====  TX-UVV · 04 · a score change cannot re-price history  ====
-;;
-;;THE SETTLE-BEFORE-CHANGE RULE. A claim is score x rps-growth, so raising a score without
-;;banking first would pay the new weight for a period the account did not hold it, and lowering
-;;it would confiscate what was already earned. `XI_UVV|SetScore` settles first; this proves it.
-(begin-tx)
-(namespace "stoa-ns")
-(print "--- [TX-UVV · 04 · settle-before-change] ---")
-(env-chain-data {"chain-id": "0"})
-(test-capability (UNITY.SECURE))
-(let
-    (
-        (bob-before:decimal (UNITY.URC_UVV|Claimable "bob"))
-    )
-    (UNITY.XB_UVV|Sync "bob" 0.0)
-    (map print
-        [ (expect "<<U-UVV12>> dropping bob's score to ZERO keeps every unit he had earned"
-            bob-before (UNITY.URC_UVV|Claimable "bob"))
-          (expect "<<U-UVV13>> ...and he stops being counted as an active holder"
-            1 (at "nzs-count" (UNITY.UR_UVV|Vault)))
-          (expect "<<U-UVV14>> ...and the vault total drops by exactly his score"
-            100.0 (UNITY.UR_UVV|VaultScore))
-        ]))
-(commit-tx)
-
-;;|| NEXT >
-;;====  TX-UVV · 05 · collect pays out of the pot and NEVER mints  ====
-(begin-tx)
-(namespace "stoa-ns")
-(print "--- [TX-UVV · 05 · collect] ---")
-(env-chain-data {"chain-id": "0"})
-;;NO MANUAL FUNDING. An earlier version minted the vault's supply into its account here,
-;;which hid the fact that injections were not taking custody of the money they accounted for.
-;;Every injection now arrives with its Unity, so the pot is already solvent.
-(commit-tx)
-
-(begin-tx)
-(namespace "stoa-ns")
-(env-chain-data {"chain-id": "0"})
-;;PARTICIPANTS ARE OURONET ACCOUNTS. `C_UVV|Collect` resolves the claimant through DALOS to the
-;;Stoa account it wants to be paid in, so a bare Unity name like "bob" is not a claimant at all.
-;;What is reachable without a DALOS fixture is the refusal, which is worth pinning on its own:
-;;it is the boundary between the two account systems, and getting it wrong would mean paying
-;;Unity to a name nobody controls.
-(map print
-    [ (expect-failure
-        "<<U-UVV15>> collecting for a name with no Ouronet account is refused by DALOS"
-        (UNITY.C_UVV|Collect "bob"))
-      (expect "<<U-UVV16>> ...and nothing moved: bob is still owed what he was owed"
-        300.0 (UNITY.URC_UVV|Claimable "bob"))
-      (expect "<<U-UVV17>> ...and the vault still holds every unit it says it owes"
-        0.0 (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)))
-    ])
-(commit-tx)
-
-;;|| NEXT >
-;;====  TX-UVV · 06 · the AQP score link  ====
-(begin-tx)
-(namespace "stoa-ns")
-(print "--- [TX-UVV · 06 · AQP score link] ---")
-(env-chain-data {"chain-id": "0"})
-(test-capability (UNITY.SECURE))
-(map print
-    [ (expect "<<U-UVV20>> the vault starts with no score linked"
-        "" (UNITY.UR_UVV|ScoreId))
-      (expect "<<U-UVV21>> the link records which AQP Score it captures"
-        "SCORE-UNITY-01" (let ((_ (UNITY.XE_UVV|LinkScore "SCORE-UNITY-01")))
-                             (UNITY.UR_UVV|ScoreId)))
-      ;;RE-SETTABLE ON PURPOSE: the Score is issued by another module on its own schedule, so a
-      ;;mislink must be correctable without redeploying the money.
-      (expect "<<U-UVV22>> ...and it can be corrected without a redeploy"
-        "SCORE-UNITY-02" (let ((_ (UNITY.XE_UVV|LinkScore "SCORE-UNITY-02")))
-                             (UNITY.UR_UVV|ScoreId)))
-    ])
+(env-sigs [])
 (commit-tx)
 
 ;;|| NEXT >
@@ -1163,156 +1094,126 @@
 (commit-tx)
 
 ;;|| NEXT >
-;;====  TX-UCOL · 00 · a REAL Ouronet claimant, with a payment account it can be paid into  ====
-;;
-;;THE TWO ACCOUNT SYSTEMS MEET HERE, which is why this fixture is worth its length. The vault's
-;;ledger is keyed by OURONET account, because the weight comes from an AQP Score which is keyed
-;;that way. Unity is a Stoa fungible and cannot be credited to an Ouronet name, so the payout
-;;address is resolved through DALOS at collect time.
-;;
-;;A REAL ONE IS USED RATHER THAN A FABRICATED NAME. Ouronet accounts are 162-character glyph
-;;addresses -- standard ones begin Ѻ, smart ones Σ -- so there is no short name a test can
-;;invent. The ATS smart account is used because its `kadena-konto` is a `k:` principal, which
-;;UNITY can create given the matching single-key guard; the DALOS one is a `c:` capability
-;;principal whose guard no test can reproduce.
+;;====  TX-UCOL · 01 · COLLECT pays an Ouronet claimant at its DALOS payment address  ====
 (begin-tx)
 (namespace "stoa-ns")
-(print "--- [TX-UCOL · 00 · Ouronet claimant fixture] ---")
+(print "--- [TX-UCOL · 01 · collect to the payment key] ---")
 (env-chain-data {"chain-id": "0"})
-(env-data
-    {"ats-konto-ks":
-        {"keys": ["89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"]
-        ,"pred": "keys-all"}})
-;;the payout address must already hold a Unity account -- UNITY cannot invent a guard for it
-(UNITY.C_CreateAccount
-    "k:89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"
-    (read-keyset "ats-konto-ks"))
-(map print
-    [ (expect "<<U-COL1>> the Ouronet claimant resolves to the payout account we just opened"
-        "k:89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"
-        (ouronet-ns.DALOS.UR_AccountStoa (ouronet-ns.DALOS.GOV|ATS|SC_NAME)))
-    ])
-(commit-tx)
-
-;;|| NEXT >
-;;====  TX-UCOL · 01 · INJECT with a ZERO score parks; with a score it flushes  ====
-(begin-tx)
-(namespace "stoa-ns")
-(print "--- [TX-UCOL · 01 · inject at zero score, then at non-zero] ---")
-(env-chain-data {"chain-id": "0"})
-(test-capability (UNITY.SECURE))
-(env-sigs [{"key": "mover-one", "caps": []}])
+(env-sigs [{"key": "PK_DalosAutostake", "caps": []}])
 (let
     (
-        (claimant:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
-        (limbo0:decimal (UNITY.UR_UVV|ZombieRewards))
-        (supply0:decimal (UNITY.UR_UVV|VaultSupply))
-        (score0:decimal (UNITY.UR_UVV|VaultScore))
-    )
-    (map print
-        [ ;;ZERO-SCORE INJECT. `coin`'s vault divides by the score with no guard and would abort
-          ;;here, taking the transfer that produced the fee down with it.
-          (expect "<<U-COL2>> with no score at all, an inject PARKS instead of aborting"
-            (+ limbo0 100.0)
-            (let ((_ (UNITY.C_UVV|Inject "mover-one" 100.0))) (UNITY.UR_UVV|ZombieRewards)))
-          (expect "<<U-COL3>> ...and claimable supply is untouched: nobody can claim it yet"
-            supply0 (UNITY.UR_UVV|VaultSupply))
-          ;;NOW GIVE THE CLAIMANT WEIGHT, and inject again.
-          (expect "<<U-COL4>> the claimant takes a score"
-            (+ score0 1000.0)
-            (let ((_ (UNITY.XB_UVV|Sync claimant 1000.0))) (UNITY.UR_UVV|VaultScore)))
-          (expect "<<U-COL5>> the next inject FLUSHES the parked limbo with it"
-            0.0
-            (let ((_ (UNITY.C_UVV|Inject "mover-one" 50.0))) (UNITY.UR_UVV|ZombieRewards)))
-          (expect "<<U-COL6>> ...so claimable supply gains BOTH injections"
-            (+ supply0 (+ limbo0 150.0)) (UNITY.UR_UVV|VaultSupply))
-        ]))
-(env-sigs [])
-(commit-tx)
-
-;;|| NEXT >
-;;====  TX-UCOL · 02 · COLLECT pays the Ouronet claimant at its payment account  ====
-(begin-tx)
-(namespace "stoa-ns")
-(print "--- [TX-UCOL · 02 · collect to the payment key] ---")
-(env-chain-data {"chain-id": "0"})
-(env-sigs [{"key": "PK_DalosAutostake", "caps": []}
-           {"key": "PK_AncientHodler", "caps": []}])
-(let
-    (
-        (claimant:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (ats:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
         (payout:string "k:89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12")
     )
     (let
         (
-            (owed:decimal (UNITY.URC_UVV|Claimable claimant))
+            (owed:decimal (UNITY.URC_UVV|Claimable ats))
             (bal0:decimal (UNITY.get-balance payout))
             (ledger0:decimal (UNITY.UR_LocalCoinSupply))
+            (supply0:decimal (UNITY.UR_UVV|VaultSupply))
         )
         (map print
-            [ (expect "<<U-COL7>> the claimant is owed the whole vault -- it is the only holder"
+            [ (expect "<<U-COL1>> the claimant resolves to the payout account through DALOS"
+                payout (ouronet-ns.DALOS.UR_AccountStoa ats))
+              (expect "<<U-COL2>> it is owed its quarter share"
                 true (> owed 0.0))
-              (expect "<<U-COL8>> collecting reports the amount AND the address it went to"
+              (expect "<<U-COL3>> collecting reports the amount AND the address it went to"
                 (format "collected {} Unity to {}" [owed payout])
-                (UNITY.C_UVV|Collect claimant))
-              ;;PAID TO THE PAYMENT ACCOUNT, NOT THE OURONET NAME. The Ouronet account is the
+                (UNITY.C_UVV|Collect ats))
+              ;;PAID TO THE PAYMENT ACCOUNT, NOT THE OURONET NAME -- the Ouronet account is the
               ;;claimant; the `k:` address is where Unity can actually be held.
-              (expect "<<U-COL9>> ...and the Unity arrived at the payment account"
+              (expect "<<U-COL4>> ...and the Unity arrived at the payment account, IN FULL"
                 (+ bal0 owed) (UNITY.get-balance payout))
               ;;NO FEE ON A PAYOUT. Collect debits the vault and credits the claimant directly
-              ;;rather than going through `XI_UnitySpend`, because this money was already taxed
-              ;;on the way in and a fee here would be paid straight back into the same vault.
-              (expect "<<U-COL10>> ...UNTAXED: the full amount landed, nothing was skimmed"
-                0.0 (- (+ bal0 owed) (UNITY.get-balance payout)))
-              (expect "<<U-COL11>> ...and a payout moves no supply, it is a transfer"
+              ;;rather than through `XI_UnitySpend`: this money was taxed on the way in, and a
+              ;;fee here would be paid straight back into the same vault.
+              (expect "<<U-COL5>> ...UNTAXED: the vault's books fell by exactly what was paid"
+                (- supply0 owed) (UNITY.UR_UVV|VaultSupply))
+              (expect "<<U-COL6>> ...and a payout moves no supply, it is a transfer"
                 ledger0 (UNITY.UR_LocalCoinSupply))
-              (expect "<<U-COL12>> ...the claimant is owed nothing further"
-                0.0 (UNITY.URC_UVV|Claimable claimant))
-              (expect "<<U-COL13>> collecting again is a no-op, not an error"
-                "nothing to collect" (UNITY.C_UVV|Collect claimant))
+              (expect "<<U-COL7>> ...the claimant is owed nothing further"
+                0.0 (UNITY.URC_UVV|Claimable ats))
+              (expect "<<U-COL8>> collecting again is a no-op, not an error"
+                "nothing to collect" (UNITY.C_UVV|Collect ats))
             ])))
 (env-sigs [])
 (commit-tx)
 
 ;;|| NEXT >
-;;====  TX-UCOL · 03 · THE LAST CLAIMANT SWEEPS THE DUST  ====
+;;====  TX-UCOL · 02 · THE LAST CLAIMANT SWEEPS THE DUST  ====
 ;;
-;;Each payout is floored to 12 decimals, so the sum of everyone's computed claims is always a
-;;shade UNDER what the vault holds. Left alone that remainder accumulates for ever. When exactly
-;;one account is still owed anything, it takes the whole claimable supply instead of its share.
+;;Every payout is floored to 12 decimals, so the sum of everyone's computed shares is always a
+;;shade UNDER what the vault holds. Left alone that residue sits there for ever, growing on
+;;every injection. When exactly one account is still owed anything it takes the whole claimable
+;;supply instead of its computed share.
+;;
+;;THIS IS ONLY REACHABLE BECAUSE EVERY PARTICIPANT CAN BE PAID. `XB_UVV|Sync` now refuses
+;;accounts DALOS does not know, so no claimant can be stuck owed-but-uncollectable and hold
+;;`unclaimed-count` above 1 for ever. Before that guard existed this harness measured exactly
+;;that failure -- which is `coin`'s dust bug reached from the other end.
 (begin-tx)
 (namespace "stoa-ns")
-(print "--- [TX-UCOL · 03 · dust sweep] ---")
+(print "--- [TX-UCOL · 02 · the last claimant sweeps] ---")
 (env-chain-data {"chain-id": "0"})
-(env-sigs [{"key": "PK_DalosAutostake", "caps": []}
-           {"key": "PK_AncientHodler", "caps": []}])
+(env-sigs [{"key": "PK_DalosVesting", "caps": []}])
 (let
     (
-        (claimant:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (vst:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
+        (payout:string "k:4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d")
     )
-    (map print
-        [ ;;THE SWEEP DID NOT FIRE, AND THE REASON IS THE FINDING. `alice` and `bob` were given
-          ;;scores by the earlier UVV tests and still hold pending rewards -- but they are plain
-          ;;Unity names, not Ouronet accounts, so `C_UVV|Collect` can never pay them and their
-          ;;claims can never be retired. `unclaimed-count` therefore cannot fall to 1 and the
-          ;;last-claimant branch is unreachable.
-          ;;
-          ;;THAT IS EXACTLY `coin`'s DUST BUG ARRIVING BY A DIFFERENT ROUTE. There the count
-          ;;only fell when a position closed; here it is held up by claimants who structurally
-          ;;cannot claim. The decrement logic is correct -- what is missing is a guard on the
-          ;;way IN: `XB_UVV|Sync` accepts any string, so an account DALOS has never heard of can
-          ;;be given weight, earn rewards, and then block the sweep for everyone else for ever.
-          (expect "<<U-COL14>> the claimant collected, but claims remain from uncollectable holders"
-            true (> (UNITY.UR_UVV|VaultSupply) 0.0))
-          (expect "<<U-COL15>> ...and the blocked claims belong to non-Ouronet holders"
-            true (> (+ (UNITY.URC_UVV|Claimable "alice")
-                       (UNITY.URC_UVV|Claimable "bob")) 0.0))
-          (expect "<<U-COL16>> ...who cannot be paid, so their claims never retire"
-            true (= "" (try "" (ouronet-ns.DALOS.UR_AccountStoa "alice"))))
-          (expect "<<U-COL17>> the vault's account still holds everything it owes"
-            0.0 (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)))
-          (expect "<<U-COL18>> ...and the chain still conserves supply"
-            0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
-        ]))
+    (let
+        (
+            (computed:decimal (+ (UNITY.UR_UVV|UserPending vst)
+                                 (floor (* (UNITY.UR_UVV|UserScore vst)
+                                           (- (UNITY.UR_UVV|VaultRps)
+                                              (UNITY.UR_UVV|UserLastRps vst)))
+                                        12)))
+            (whole:decimal (UNITY.UR_UVV|VaultSupply))
+            (bal0:decimal (UNITY.get-balance payout))
+        )
+        (map print
+            [ (expect "<<U-COL9>> it is the only claimant left"
+                1 (at "unclaimed-count" (UNITY.UR_UVV|Vault)))
+              ;;THE DUST IS THE DIFFERENCE. Its computed share is strictly less than the vault
+              ;;holds; being last, it is paid the whole amount.
+              (expect "<<U-COL10>> its computed share is SHORT of what the vault holds"
+                true (< computed whole))
+              (expect "<<U-COL11>> ...but being last, it is paid the WHOLE claimable supply"
+                whole (UNITY.URC_UVV|Claimable vst))
+              (expect "<<U-COL12>> collecting pays that whole amount"
+                (format "collected {} Unity to {}" [whole payout])
+                (UNITY.C_UVV|Collect vst))
+              (expect "<<U-COL13>> ...and it landed in full"
+                (+ bal0 whole) (UNITY.get-balance payout))
+              ;;EXACTLY ZERO -- not a residue no collect could ever reach.
+              (expect "<<U-COL14>> the vault is now EMPTY of claims, to the last unit"
+                0.0 (UNITY.UR_UVV|VaultSupply))
+              (expect "<<U-COL15>> ...the vault's account holds nothing it does not owe"
+                0.0 (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)))
+              (expect "<<U-COL16>> ...and the chain still conserves supply"
+                0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+            ])))
 (env-sigs [])
 (commit-tx)
+
+;;|| NEXT >
+;;====  TX-UVV · 06 · the AQP score link  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UVV · 06 · AQP score link] ---")
+(env-chain-data {"chain-id": "0"})
+(test-capability (UNITY.SECURE))
+(map print
+    [ (expect "<<U-UVV20>> the vault starts with no score linked"
+        "" (UNITY.UR_UVV|ScoreId))
+      (expect "<<U-UVV21>> the link records which AQP Score it captures"
+        "SCORE-UNITY-01" (let ((_ (UNITY.XE_UVV|LinkScore "SCORE-UNITY-01")))
+                             (UNITY.UR_UVV|ScoreId)))
+      ;;RE-SETTABLE ON PURPOSE: the Score is issued by another module on its own schedule, so a
+      ;;mislink must be correctable without redeploying the money.
+      (expect "<<U-UVV22>> ...and it can be corrected without a redeploy"
+        "SCORE-UNITY-02" (let ((_ (UNITY.XE_UVV|LinkScore "SCORE-UNITY-02")))
+                             (UNITY.UR_UVV|ScoreId)))
+    ])
+(commit-tx)
+

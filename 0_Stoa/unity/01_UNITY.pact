@@ -2312,6 +2312,28 @@
             \ charset\", which made the vault unusable by exactly the accounts it exists for. \
             \ Ouronet names are DALOS's to validate, and the caller is DALOS-side."
         @event
+        ;;THE PARTICIPANT MUST BE AN ACTIVATED OURONET ACCOUNT, and DALOS is the only thing that
+        ;;can say so -- `UEV_EnforceAccountExists` reads the account's DEB and refuses anything
+        ;;below 1.0. UNITY must not re-derive that test; it cannot see DALOS's table and a second
+        ;;implementation of "is this account real" is a second thing to drift.
+        ;;
+        ;;WITHOUT THIS, ANY STRING COULD BE GIVEN WEIGHT -- and the damage is not that it earns,
+        ;;it is that it can never be PAID. `C_UVV|Collect` resolves a claimant through DALOS, so
+        ;;an account DALOS has never heard of accrues rewards it can never collect, its claim
+        ;;never retires, `unclaimed-count` can never fall to 1, and the dust sweep is dead FOR
+        ;;EVERY OTHER CLAIMANT, permanently. Measured in the harness before this existed.
+        ;;
+        ;;IT IS AN ENFORCE, AND THE SEC4.5 RULE AGAINST THOSE STILL HOLDS. That rule is about
+        ;;enforces on GLOBAL state -- one of those fails identically for every account for ever
+        ;;and cannot be repaired, because any repair write goes through the same broken check.
+        ;;This one reads the state of the ONE account being scored, so a bad argument refuses
+        ;;that call and nothing else.
+        (let
+            (
+                (ref-DALOS:module{ouronet-ns.OuronetDalosV3} ouronet-ns.DALOS)
+            )
+            (ref-DALOS::UEV_EnforceAccountExists ouronet-account)
+        )
         (compose-capability (SECURE))
     )
 
