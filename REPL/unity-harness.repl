@@ -36,6 +36,7 @@
 (create-table stoa-ns.UNITY.P|T)
 (create-table stoa-ns.UNITY.P|MT)
 (create-table stoa-ns.UNITY.UNITY|SealTable)
+(create-table stoa-ns.UNITY.UNITY|CriticalIMP)
 (create-table stoa-ns.UNITY.UVV|Vault)
 (create-table stoa-ns.UNITY.UVV|VaultUser)
 (create-table stoa-ns.UNITY.UVV|Epoch)
@@ -276,9 +277,7 @@
         ;;proved nothing. expect-failure asserts the abort itself.
         (expect-failure "<<U-IMC2>> and the gate REFUSES a caller with no guard in scope"
             (UNITY.P|UEV_IMC))
-        ;;THE SEAL STARTS OPEN -- that is what makes the four-step deploy possible at all.
-        (expect "<<U-IMC3>> the IMP chain starts UNSEALED" false (UNITY.UR_ImpSealed))
-        ;;REGISTRATION WORKS WHILE OPEN.
+        ;;=== THE ORDINARY CHAIN: plain OuronetPolicyV2 semantics, mutable for ever. ===
         ;;REGISTER A DISTINCT GUARD AND WATCH THE CHAIN GROW. The first draft registered a
         ;;guard identical to the default seed, so idempotency made it a no-op and the assertion
         ;;could not have failed. Use a different capability.
@@ -288,29 +287,68 @@
         (expect "<<U-IMC4b>> ...and registering it AGAIN is idempotent, still two"
             2 (let ((_ (UNITY.P|A_AddIMP (create-capability-guard (UNITY.GOV|STOA_MASTERS)))))
                   (length (UNITY.P|UR_IMP))))
-        ;;REMOVAL IS A NO-OP, ALWAYS -- the interface mandates the function, the no-kill-switch
-        ;;rule forbids it doing anything. <<U-IMC5>> proves the chain is unchanged by a call that
-        ;;an inherited implementation would have honoured.
-        (expect "<<U-IMC5>> P|A_RemoveIMP is a NO-OP -- the chain is untouched"
-            (UNITY.P|UR_IMP)
-            (let ((before (UNITY.P|UR_IMP)))
-                (UNITY.P|A_RemoveIMP (create-capability-guard (UNITY.SECURE)))
-                (UNITY.P|UR_IMP)))
-        ;;SEAL IT, AND BOTH MUTATING DOORS SHUT. P|A_SetIMP is the one a neutered RemoveIMP would
-        ;;have left open: replace the chain with a list omitting coin's guard and the mint aborts,
-        ;;the coinbase aborts, block production stops.
-        (expect "<<U-IMC6>> sealing reports it did so"
-            "UNITY inter-module guard chain SEALED -- permanently" (UNITY.A_SealImp))
-        (expect "<<U-IMC7>> the chain now reads SEALED" true (UNITY.UR_ImpSealed))
-        (expect "<<U-IMC8>> P|A_AddIMP is refused once sealed"
-            "IMP chain is SEALED -- registration refused"
-            (UNITY.P|A_AddIMP (create-capability-guard (UNITY.SECURE))))
-        (expect "<<U-IMC9>> P|A_SetIMP is refused once sealed -- the back door is shut too"
-            "IMP chain is SEALED -- replacement refused" (UNITY.P|A_SetIMP []))
-        (expect "<<U-IMC10>> and the chain really is unchanged after both refusals"
+        ;;REMOVAL REALLY REMOVES -- and THAT IS THE POINT OF THE SPLIT. This function used to be
+        ;;a deliberate no-op, because the mint hung off this chain and revoking `coin`'s guard
+        ;;would have aborted the coinbase and STOPPED BLOCK PRODUCTION. The mint now hangs off
+        ;;the critical chain, so nothing reachable from here can stop a block and the interface's
+        ;;ordinary semantics are restored.
+        (expect "<<U-IMC5a>> P|A_RemoveIMP removes -- the chain falls back to one"
+            1 (let ((_ (UNITY.P|A_RemoveIMP
+                          (create-capability-guard (UNITY.GOV|STOA_MASTERS)))))
+                  (length (UNITY.P|UR_IMP))))
+        (expect "<<U-IMC5b>> ...removing an absent guard is a no-op, not an error"
+            1 (let ((_ (UNITY.P|A_RemoveIMP
+                          (create-capability-guard (UNITY.GOV|STOA_MASTERS)))))
+                  (length (UNITY.P|UR_IMP))))
+        ;;AND SETTING REPLACES WHOLESALE -- the door that, on a chain gating the mint, made a
+        ;;neutered RemoveIMP pointless: a `set` that merely OMITS a guard revokes it.
+        (expect "<<U-IMC5c>> P|A_SetIMP replaces the chain wholesale"
+            2 (let ((_ (UNITY.P|A_SetIMP
+                          [ (create-capability-guard (UNITY.SECURE))
+                            (create-capability-guard (UNITY.GOV|STOA_MASTERS)) ])))
+                  (length (UNITY.P|UR_IMP))))
+
+        ;;=== THE CRITICAL CHAIN: separate table, separate gate, one-way latch. ===
+        ;;IT IS NOT THE SAME CHAIN WEARING A SECOND NAME. Registering on one must not show up
+        ;;in the other, or the split is cosmetic and the latch protects nothing.
+        (expect "<<U-IMC6a>> the critical chain defaults to the module's own SECURE guard, one"
+            1 (length (UNITY.P|UR_CriticalIMP)))
+        (expect-failure "<<U-IMC6b>> and the CRITICAL gate refuses a caller with no guard"
+            (UNITY.P|UEV_IMC-Critical))
+        (expect "<<U-IMC6c>> the critical latch starts OPEN -- the staged deploy needs it"
+            false (UNITY.UR_CriticalImpSealed))
+        (expect "<<U-IMC6d>> registering on the critical chain grows IT"
+            2 (let ((_ (UNITY.P|A_AddCriticalIMP
+                          (create-capability-guard (UNITY.GOV|STOA_MASTERS)))))
+                  (length (UNITY.P|UR_CriticalIMP))))
+        (expect "<<U-IMC6e>> ...and is idempotent"
+            "already registered"
+            (UNITY.P|A_AddCriticalIMP (create-capability-guard (UNITY.GOV|STOA_MASTERS))))
+        (expect "<<U-IMC6f>> ...while the ORDINARY chain is untouched by all of that"
             2 (length (UNITY.P|UR_IMP)))
-        (expect "<<U-IMC11>> sealing twice is harmless, not an error"
-            "UNITY inter-module guard chain SEALED -- permanently" (UNITY.A_SealImp))
+
+        ;;SEAL, AND ONLY THE CRITICAL CHAIN SHUTS.
+        (expect "<<U-IMC7a>> sealing reports it did so"
+            "UNITY critical inter-module guard chain SEALED -- permanently" (UNITY.A_SealImp))
+        (expect "<<U-IMC7b>> the critical chain now reads SEALED" true
+            (UNITY.UR_CriticalImpSealed))
+        (expect "<<U-IMC8>> P|A_AddCriticalIMP is refused once sealed"
+            "Critical IMP chain is SEALED -- registration refused"
+            (UNITY.P|A_AddCriticalIMP (create-capability-guard (UNITY.TRANSFER "a" "b" 1.0))))
+        (expect "<<U-IMC9a>> ...and the critical chain really is unchanged by the refusal"
+            2 (length (UNITY.P|UR_CriticalIMP)))
+        ;;THIS IS THE WHOLE REASON THE CHAINS WERE SPLIT. Sealing the mint must NOT freeze the
+        ;;score pusher and the link orchestrator -- a single latched chain forced a choice
+        ;;between protecting block production and ever linking a Score at all, and sealing
+        ;;before Stage 2 existed would have left the vault permanently unlinkable.
+        (expect "<<U-IMC9b>> the ORDINARY chain is still mutable after the seal -- add"
+            3 (let ((_ (UNITY.P|A_AddIMP (create-capability-guard (UNITY.DEBIT "x")))))
+                  (length (UNITY.P|UR_IMP))))
+        (expect "<<U-IMC9c>> ...and still removable"
+            2 (let ((_ (UNITY.P|A_RemoveIMP (create-capability-guard (UNITY.DEBIT "x")))))
+                  (length (UNITY.P|UR_IMP))))
+        (expect "<<U-IMC10>> sealing twice is harmless, not an error"
+            "UNITY critical inter-module guard chain SEALED -- permanently" (UNITY.A_SealImp))
     ]
 )
 (env-sigs [])
@@ -1618,44 +1656,72 @@
 (commit-tx)
 
 ;;|| NEXT >
-;;====  TX-USEAL · 01 · the sealing trap that would make linking impossible FOR EVER  ====
+;;====  TX-USEAL · 01 · the sealing trap the split was built to remove  ====
 ;;
-;;THE SHAPE OF THE HAZARD. `XE_UVV|LinkScore` is IMC-gated, so it is satisfied from the CALL
-;;STACK: the orchestrator's module must hold a capability guard registered in UNITY's IMP chain.
-;;`A_SealImp` closes that chain PERMANENTLY -- there is no unseal, `P|A_AddIMP` is refused
-;;afterwards, and `P|A_SetIMP` is refused too, which was the back door.
+;;THE SHAPE OF THE HAZARD, AS IT ONCE WAS. `XE_UVV|LinkScore` is IMC-gated, so it is satisfied
+;;from the CALL STACK: the orchestrator's module must hold a capability guard registered in
+;;UNITY's chain. When there was ONE chain, `A_SealImp` closed that chain PERMANENTLY -- no
+;;unseal, `P|A_AddIMP` refused afterwards, `P|A_SetIMP` refused too.
 ;;
-;;SO THE ORDER IS ONE-WAY AND UNRECOVERABLE. Seal before the Stage 2 Talos guard is registered,
-;;and the vault can never be linked to a Score again -- not by governance, not by a redeploy,
-;;because a deployed module's IMP chain survives the upgrade. The vault would mint fees for ever
-;;into a pot no Score could ever point at.
+;;SO THE ORDER WAS ONE-WAY AND UNRECOVERABLE. Seal before the Stage 2 Talos guard is
+;;registered, and the vault could never be linked to a Score again -- not by governance, not by
+;;a redeploy, because a deployed module's chain survives the upgrade. The vault would mint fees
+;;for ever into a pot no Score could ever point at. The deploy runbook was the only thing
+;;standing between the system and that, and a runbook is a sentence, not a mechanism.
 ;;
-;;THIS BLOCK IS THE CHECK. It asserts what the sealed chain actually contains, so the deploy
-;;runbook has something executable to compare against rather than a sentence in a comment.
+;;THE SPLIT REMOVES THE TRAP RATHER THAN DOCUMENTING IT. The latch now covers ONLY the chain
+;;gating `XE_Mint`, which is the one thing that genuinely must never be repointed; the ordinary
+;;chain carrying the link orchestrator and the score pusher stays mutable for ever. Sealing in
+;;the wrong order is no longer unrecoverable because there is no longer an order to get wrong.
+;;
+;;THIS BLOCK ASSERTS BOTH HALVES -- what the sealed chain refuses, and what it leaves alone.
 (begin-tx)
 (namespace "stoa-ns")
-(print "--- [TX-USEAL · 01 · what the sealed IMP chain contains] ---")
+(print "--- [TX-USEAL · 01 · what the seal does and does not cover] ---")
 ;;the registry functions are governance-gated, so the refusals below are the SEAL refusing,
 ;;not the admin gate -- sign as a master so only one thing can say no.
 (env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
 (map print
-    [ (expect "<<U-SEAL1>> the chain is sealed, as production will leave it"
-        true (UNITY.UR_ImpSealed))
-      ;;EVERY GUARD THAT WILL EVER EXIST IS ALREADY IN IT.
-      (expect "<<U-SEAL2>> ...and nothing further can be registered"
-        "IMP chain is SEALED -- registration refused"
-        (UNITY.P|A_AddIMP (create-capability-guard (UNITY.SECURE))))
-      (expect "<<U-SEAL3>> ...nor replaced wholesale"
-        "IMP chain is SEALED -- replacement refused" (UNITY.P|A_SetIMP []))
+    [ (expect "<<U-SEAL1>> the critical chain is sealed, as production will leave it"
+        true (UNITY.UR_CriticalImpSealed))
+      ;;EVERY GUARD THAT WILL EVER GATE THE MINT IS ALREADY IN IT.
+      (expect "<<U-SEAL2>> ...and nothing further can be registered on it"
+        "Critical IMP chain is SEALED -- registration refused"
+        (UNITY.P|A_AddCriticalIMP (create-capability-guard (UNITY.DEBIT "sealed-probe"))))
+      ;;THERE IS NO SET AND NO REMOVE ON THE CRITICAL SURFACE AT ALL. That is deliberate and it
+      ;;is the lesson from the single-chain design: a `set` that merely OMITS a guard revokes it
+      ;;just as effectively as a `remove`, so a latch on `add` alone would have been theatre.
+      ;;ASKED OF THE DEPLOYED SOURCE, NOT OF A MEMORY. `describe-module` returns the module's
+      ;;`code`, so this is a substring search over what is actually on chain -- the moment
+      ;;somebody defines either function, the assertion goes red. (The first draft asked for
+      ;;`(at "functions" …)`, which Pact 5's describe-module does not return at all; it failed
+      ;;loudly, which is the only reason this is a real check rather than a vacuous one.)
+      (expect "<<U-SEAL3>> the critical surface exposes ADD and nothing else"
+        [true false false]
+        (let ((src:string (at "code" (describe-module "stoa-ns.UNITY"))))
+            [ (contains "P|A_AddCriticalIMP" src)
+              (contains "P|A_SetCriticalIMP" src)
+              (contains "P|A_RemoveCriticalIMP" src) ]))
       ;;THE CONSEQUENCE, STATED AS A TEST: a module whose guard is not in the chain cannot
-      ;;reach the IMC-gated surface, and after sealing it never will be able to.
-      (expect "<<U-SEAL4>> a caller with NO guard in scope is refused by the gate"
-        true (!= "" (try "refused" (UNITY.P|UEV_IMC))))
-      ;;DEPLOY RUNBOOK, ASSERTED. The chain must already carry the Stage 2 Talos guard before
-      ;;A_SealImp is ever sent on chain. Here the count is what this harness registered; on
-      ;;chain it must also include the orchestrator's.
-      (expect "<<U-SEAL5>> the chain holds exactly the guards registered before sealing"
-        2 (length (UNITY.P|UR_IMP)))
+      ;;reach the mint, and after sealing it never will be able to.
+      (expect-failure "<<U-SEAL4>> a caller with NO guard in scope is refused by the mint's gate"
+        (UNITY.P|UEV_IMC-Critical))
+      ;;DEPLOY RUNBOOK, ASSERTED. The critical chain must already carry `coin`'s guard before
+      ;;A_SealImp is ever sent on chain. Here the count is what this harness registered.
+      (expect "<<U-SEAL5>> the critical chain holds exactly the guards registered before sealing"
+        2 (length (UNITY.P|UR_CriticalIMP)))
+      ;;AND THE HALF THAT MATTERS MOST: the trap in this block's own header is GONE. Linking a
+      ;;Score after sealing was the unrecoverable case; it is now an ordinary registration.
+      (expect "<<U-SEAL6>> the ORDINARY chain is still open after sealing -- no link trap"
+        false (contains (create-capability-guard (UNITY.DEBIT "post-seal")) (UNITY.P|UR_IMP)))
+      (expect "<<U-SEAL7>> ...demonstrably: a new orchestrator registers AFTER the seal"
+        true (let ((_ (UNITY.P|A_AddIMP (create-capability-guard (UNITY.DEBIT "post-seal")))))
+                 (contains (create-capability-guard (UNITY.DEBIT "post-seal"))
+                           (UNITY.P|UR_IMP))))
+      (expect "<<U-SEAL8>> ...and is removed again, leaving the chain as it was"
+        false (let ((_ (UNITY.P|A_RemoveIMP (create-capability-guard (UNITY.DEBIT "post-seal")))))
+                  (contains (create-capability-guard (UNITY.DEBIT "post-seal"))
+                            (UNITY.P|UR_IMP))))
     ])
 (env-sigs [])
 (commit-tx)

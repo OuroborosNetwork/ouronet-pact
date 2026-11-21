@@ -108,12 +108,83 @@
             mp
         )
     )
+    ;;<=========================================================================>
+    ;;THE CRITICAL MIRROR -- a SECOND inter-module chain, for the one guard that must never
+    ;;change.
+    ;;
+    ;;WHY TWO CHAINS AND NOT ONE. Three functions here are reachable from other modules, and
+    ;;they do not deserve the same treatment:
+    ;;
+    ;;  XE_Mint              `coin.coinbase` calls it. A wrong or missing guard means NO BLOCK
+    ;;                       PRODUCTION, and a spurious one means uncontrolled minting. It must
+    ;;                       be fixed before the chain runs and never movable afterwards.
+    ;;  XB_UVV|Sync          whichever module pushes Score weights -- which may legitimately be
+    ;;                       replaced as the scoring side evolves.
+    ;;  XE_UVV|LinkScore     the Stage 2 Talos orchestrator, likewise.
+    ;;
+    ;;ONE SEALED CHAIN FORCED THE WORST CASE ON ALL THREE. Sealing to protect the mint also
+    ;;froze the other two for ever -- and because `A_SealImp` is irreversible in both directions,
+    ;;sealing before the Talos guard was registered would have left the vault unlinkable to any
+    ;;Score, permanently, by anyone. That is a deploy-ordering trap with no recovery.
+    ;;
+    ;;SO THE LATCH IS SCOPED TO WHAT NEEDS IT. This chain holds the mint's guard and seals
+    ;;one-way; the ordinary `P|` chain below keeps its standard, mutable behaviour for
+    ;;everything else. The interface surface is untouched -- `OuronetPolicyV2` sees exactly the
+    ;;`P|` functions it declares, and this mirror is additional.
+    ;;<=========================================================================>
+    (defun P|UEV_IMC-Critical ()
+        @doc "The gate on UNITY's CRITICAL surface -- today, the mint and nothing else. \
+            \ \
+            \ Succeeds if ANY guard in the critical chain is satisfied. Same mechanics as \
+            \ `P|UEV_IMC`: satisfied from the CALL STACK rather than from a signature, because \
+            \ a coinbase has no signer to offer."
+        (let
+            (
+                ;;FULLY QUALIFIED. UNITY lives in `stoa-ns`, so a bare `U|G` would resolve to
+                ;;`stoa-ns.U|G`, which does not exist. The guard helpers are Ouronet's.
+                (ref-U|G:module{ouronet-ns.OuronetGuardsV2} ouronet-ns.U|G)
+            )
+            (ref-U|G::UEV_Any (P|UR_CriticalIMP))
+        )
+    )
+    (defun P|UR_CriticalIMP:[guard] ()
+        @doc "The critical chain. Defaults to this module's own SECURE guard so the surface is \
+            \ never ungated, even before anything is registered."
+        (with-default-read UNITY|CriticalIMP P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := g}
+            g
+        )
+    )
+    (defun P|A_AddCriticalIMP:string (policy-guard:guard)
+        @doc "Register a guard on the CRITICAL chain. Governance only, and REFUSED once \
+            \ sealed. \
+            \ \
+            \ Idempotent: registering a guard already present is a no-op rather than an error, \
+            \ so a repeated deploy step cannot grow the chain."
+        (with-capability (GOV|STOA_MASTERS)
+            (if (UR_CriticalImpSealed)
+                "Critical IMP chain is SEALED -- registration refused"
+                (let
+                    (
+                        (current:[guard] (P|UR_CriticalIMP))
+                    )
+                    (if (contains policy-guard current)
+                        "already registered"
+                        (with-capability (SECURE)
+                            (WW_CriticalIMP (+ current [policy-guard]))
+                        )
+                    )
+                )
+            )
+        )
+    )
     (defun P|UEV_IMC ()
         @doc "The gate every protected UNITY entrypoint opens with. Succeeds if ANY registered \
             \ guard is satisfied."
         (let
             (
-    ;;FULLY QUALIFIED. UNITY lives in `stoa-ns`, so a bare `U|G` resolves to
+                ;;FULLY QUALIFIED. UNITY lives in `stoa-ns`, so a bare `U|G` resolves to
                 ;;`stoa-ns.U|G`, which does not exist. The guard helpers are Ouronet's.
                 (ref-U|G:module{ouronet-ns.OuronetGuardsV2} ouronet-ns.U|G)
             )
@@ -128,13 +199,18 @@
         )
     )
     (defun P|A_AddIMP (policy-guard:guard)
-        @doc "Registers <policy-guard> as a trusted inter-module caller. IDEMPOTENT: a guard \
-            \ already in the chain is left alone rather than appended twice. \
+        @doc "Registers <policy-guard> as a trusted inter-module caller on the ORDINARY chain. \
+            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended twice. \
             \ \
-            \ REFUSED ONCE THE CHAIN IS SEALED -- see UNITY|IMP-SEALED."
+            \ ORDINARY, MUTABLE BEHAVIOUR -- the plain OuronetPolicyV2 semantics, nothing \
+            \ special. This chain gates `XB_UVV|Sync` and `XE_UVV|LinkScore`: the score pusher \
+            \ and the link orchestrator, both of which may legitimately be replaced as the \
+            \ Ouronet side evolves. The one guard that must never move -- `coin`'s, gating the \
+            \ mint -- lives on the CRITICAL chain, which is where the one-way latch is. \
+            \ Freezing this chain too would buy nothing and cost the ability to repoint either \
+            \ caller, which is a live requirement rather than a hypothetical one."
         (with-capability (GOV|STOA_MASTERS)
-            (if (UR_ImpSealed)
-                "IMP chain is SEALED -- registration refused"
+            (with-capability (SECURE)
                 (let
                     (
                         (dg:guard (create-capability-guard (SECURE)))
@@ -142,47 +218,50 @@
                     (with-default-read P|MT P|I
                         {"m-policies" : [dg]}
                         {"m-policies" := mp}
-                        (write P|MT P|I
-                            {"m-policies" :
-                                (if (contains policy-guard mp) mp (+ mp [policy-guard]))}
-                        )
+                        (WW_ImpChain
+                            (if (contains policy-guard mp) mp (+ mp [policy-guard])))
                     )
                 )
             )
         )
     )
     (defun P|A_RemoveIMP (policy-guard:guard)
-        @doc "A NO-OP. Deliberately. \
+        @doc "Removes <policy-guard> from the ORDINARY chain. Absent guard: no change, no error. \
             \ \
-            \ OuronetPolicyV2 DECLARES this, so it cannot simply be omitted -- `implements` would \
-            \ fail. But UNITY sits on the coinbase path with NO KILL SWITCH by owner decision, \
-            \ and `P|UEV_IMC` is an `enforce`: revoke `coin`'s guard and the mint aborts, the \
-            \ coinbase aborts, and block production STOPS. Inheriting the ordinary implementation \
-            \ would leave a live halt-the-chain button in the admin surface, which is the exact \
-            \ opposite of what the no-kill-switch rule asks for. \
+            \ THIS USED TO BE A NO-OP, and the reason it no longer has to be is the whole point \
+            \ of the critical split. `P|UEV_IMC` is an `enforce`, so when the mint hung off \
+            \ this chain, revoking `coin`'s guard aborted the mint, aborted the coinbase, and \
+            \ STOPPED BLOCK PRODUCTION -- a live halt-the-chain button sitting in the admin \
+            \ surface of a module whose owner ruled it has no kill switch. Neutering the \
+            \ function was a poor answer twice over: it broke the interface's contract for \
+            \ every ordinary caller, and `P|A_SetIMP` reopened the same door anyway. \
             \ \
-            \ A no-op keeps interface conformance while making the button inert."
-        policy-guard
-        "P|A_RemoveIMP is a NO-OP on UNITY -- the inter-module chain is append-only"
+            \ With the mint moved to the latched critical chain, nothing reachable from here \
+            \ can stop a block, so the ordinary removal semantics are restored in full."
+        (with-capability (GOV|STOA_MASTERS)
+            (with-capability (SECURE)
+                (WW_ImpChain (filter (!= policy-guard) (P|UR_IMP)))
+            )
+        )
     )
     (defun P|A_SetIMP (policy-guards:[guard])
-        @doc "Replaces the whole chain -- and is REFUSED once sealed. \
+        @doc "Replaces the whole ORDINARY chain with <policy-guards>. \
             \ \
-            \ THIS IS THE DOOR A NEUTERED `P|A_RemoveIMP` WOULD HAVE LEFT OPEN. Making removal a \
-            \ no-op stops nobody who can call SetIMP with a list that simply omits `coin`'s \
-            \ guard: same outcome, same halted chain, one function along. The interface's own \
-            \ guarantee -- that the module's SECURE seed survives -- says nothing about `coin`'s."
+            \ Mutable by design, and safe to be mutable only because the mint no longer hangs \
+            \ off this chain. Before the split, a `SetIMP` with a list that merely OMITTED \
+            \ `coin`'s guard halted block production -- same outcome as a revoke, one function \
+            \ along -- which is why the latch could not live here. It lives on the critical \
+            \ chain now, and this surface is free to behave normally."
         (with-capability (GOV|STOA_MASTERS)
-            (if (UR_ImpSealed)
-                "IMP chain is SEALED -- replacement refused"
-                (write P|MT P|I {"m-policies" : policy-guards})
+            (with-capability (SECURE)
+                (WW_ImpChain policy-guards)
             )
         )
     )
     (defun P|A_Define ()
         @doc "UNITY registers no outbound policies: it calls DOWN into nothing. The inbound \
-            \ direction -- `coin` calling IN -- is registered by `P|A_AddIMP`, from `coin`'s \
-            \ side, at deploy step 3."
+            \ direction -- `coin` calling IN -- is registered by `P|A_AddCriticalIMP`, from \
+            \ `coin`'s side, at deploy step 3."
         (with-capability (GOV|STOA_MASTERS)
             "UNITY defines no outbound inter-module policies"
         )
@@ -190,6 +269,12 @@
 
     ;;<=========================================================================>
     ;;{3}  CST
+    ;;<=========================================================================>
+    ;;THE CRITICAL CHAIN'S OWN TABLE. Deliberately a PLAIN table of this module's own, not a
+    ;;second use of `P|MT`: the interface owns `P|T`/`P|MT` and their semantics, and overloading
+    ;;them would make a standard reader of `OuronetPolicyV2` report a chain that is not the one
+    ;;actually gating the mint.
+    (deftable UNITY|CriticalIMP:{ouronet-ns.OuronetPolicyV2.P|MS})
     ;;<=========================================================================>
     ;;{GEN-EMISSION-BEGIN}
     ;;<=========================================================================>
@@ -1334,26 +1419,30 @@
     )
 
     ;;{5.3}  Read [UR/URC/URCi]
-    (defun UR_ImpSealed:bool ()
-        @doc "Is the inter-module guard chain frozen? \
+    (defun UR_CriticalImpSealed:bool ()
+        @doc "Is the CRITICAL inter-module chain latched shut? Once true, for ever. \
             \ \
-            \ THE LATCH EXISTS BECAUSE THERE IS NO KILL SWITCH. `P|UEV_IMC` is an `enforce` on \
-            \ the coinbase path: if `coin`'s guard ever leaves this module's chain, the mint \
-            \ aborts, `coinbase` aborts, and block production stops. So once the wiring is \
-            \ confirmed, the chain is frozen and BOTH doors that could change it -- \
-            \ `P|A_AddIMP` and `P|A_SetIMP` -- refuse. (`P|A_RemoveIMP` is a no-op regardless.) \
+            \ THE LATCH EXISTS BECAUSE THERE IS NO KILL SWITCH. `P|UEV_IMC-Critical` is an \
+            \ `enforce` on the coinbase path: if `coin`'s guard ever left the critical chain, \
+            \ the mint aborts, `coinbase` aborts, and block production stops. So once the \
+            \ wiring is confirmed the chain is frozen and `P|A_AddCriticalIMP` refuses -- and \
+            \ there is deliberately no set-whole-chain or remove on this surface at all, \
+            \ because an omitting `set` revokes just as effectively as a `remove`. \
             \ \
-            \ DEFAULTS TO FALSE, which is what makes the four-step deploy possible: steps 1-3 \
-            \ run with the latch OPEN, so `coin`'s guard can be registered at all. \
+            \ IT COVERS THIS CHAIN ONLY. The ordinary `P|` chain stays mutable, so the score \
+            \ pusher and the link orchestrator can still be repointed after sealing. A single \
+            \ latched chain would have forced a choice between protecting the mint and ever \
+            \ linking a Score -- and sealing before Stage 2 existed would have made the vault \
+            \ permanently unlinkable with no recovery of any kind. \
+            \ \
+            \ DEFAULTS TO FALSE, which is what makes the staged deploy possible: the early \
+            \ steps run with the latch OPEN, so `coin`'s guard can be registered at all. \
             \ \
             \ A READ, NEVER A WRITE, ON THE COINBASE PATH. Sealing is an explicit admin act \
-            \ (A_SealImp), not a side effect of the first mint -- a latch that writes on first \
+            \ (`A_SealImp`), not a side effect of the first mint -- a latch that wrote on first \
             \ use would put a table write on the one path that must never fail."
         (with-default-read UNITY|SealTable P|I
-            {"sealed" : false}
-            {"sealed" := s}
-            s
-        )
+            {"sealed" : false} {"sealed" := s} s)
     )
     (defun URC_Emissions:object{UnityEmissionSchema} (stoa-height:integer)
         @doc "The emission record for the Stoa block <stoa-height>. Takes the STOA height, not a \
@@ -1700,6 +1789,16 @@
         (require-capability (SECURE))
         (write LocalSupply CSK {"local-circulating" : supply})
     )
+    (defun WW_ImpChain:string (guards:[guard])
+        @doc "UPSERT the ORDINARY inter-module chain."
+        (require-capability (SECURE))
+        (write P|MT P|I {"m-policies" : guards})
+    )
+    (defun WW_CriticalIMP:string (guards:[guard])
+        @doc "UPSERT the critical inter-module chain."
+        (require-capability (SECURE))
+        (write UNITY|CriticalIMP P|I {"m-policies" : guards})
+    )
     (defun WW_SealTable:string (sealed:bool)
         @doc "UPSERT the one-way latch over the inter-module guard chain. Only ever written \
             \ `true`; there is no unseal, which is the whole point of the latch."
@@ -1708,8 +1807,7 @@
     )
 
     ;;{5.6}  Aux/X [XI/XE/XB]
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          UNITY|XE>MINT
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_Mint:string (account:string guard:guard amount:decimal)
         @doc "MINT <amount> of Unity to <account>. The one way Unity comes into existence. \
             \ \
@@ -1725,8 +1823,12 @@
             \ \
             \ THERE IS NO BURN COUNTERPART AND THERE WILL NOT BE ONE. Unity has no kill \
             \ switch; a function that can destroy supply is one, and `coin` already holds the \
-            \ only key that reaches this."
-        (P|UEV_IMC)
+            \ only key that reaches this. \
+            \ \
+            \ GATED BY THE CRITICAL CHAIN, not the ordinary one. A wrong or missing guard here \
+            \ stops block production outright, so this is the surface whose wiring is latched \
+            \ shut once and never reopened."
+        (P|UEV_IMC-Critical)
         (with-capability (UNITY|XE>MINT account amount)
             (XI_Credit account guard amount)
             (X_UpdateLocalSupply amount true)
@@ -2017,15 +2119,27 @@
     )
 
     ;;{5.7}  User [A/C]
-    (defun A_SealImp ()
-        @doc "Freeze the inter-module guard chain, FOR EVER. \
+    (defun A_SealImp:string ()
+        @doc "Latch the CRITICAL inter-module chain shut, FOR EVER. \
             \ \
-            \ Run it as the last act of wiring, after `coin`'s guard is registered and a block \
+            \ WHAT IT FREEZES, AND WHAT IT DOES NOT. Only the critical chain -- the one gating \
+            \ `XE_Mint`. The ordinary `P|` chain is untouched and stays mutable, so the score \
+            \ pusher and the link orchestrator can still be registered or repointed afterwards. \
+            \ \
+            \ THAT SEPARATION IS THE POINT. A single sealed chain meant that protecting the \
+            \ mint also froze every other inter-module caller -- and sealing before the Stage 2 \
+            \ Talos guard was registered would have left the vault unlinkable to any Score, \
+            \ permanently, with no recovery of any kind. The irreversible commitment now covers \
+            \ only what genuinely cannot be allowed to change. \
+            \ \
+            \ Run it as the last act of wiring, once `coin`'s guard is registered and a block \
             \ has demonstrably minted. There is no unseal: that is the point. Idempotent, so a \
             \ second call is harmless rather than an error."
         (with-capability (GOV|STOA_MASTERS)
-            (WW_SealTable true)
-            "UNITY inter-module guard chain SEALED -- permanently"
+            (with-capability (SECURE)
+                (WW_SealTable true)
+            )
+            "UNITY critical inter-module guard chain SEALED -- permanently"
         )
     )
     (defun C_CreateAccount:string (account:string guard:guard)
@@ -2718,10 +2832,14 @@
     ;;and the only way to be sure was to read all five. Now it has one answer per operation, and
     ;;an audit of the money is an audit of the four functions below.
     ;;
-    ;;THE `P|` POLICY WRITES ARE DELIBERATELY NOT HERE. `P|A_Add` / `P|A_AddIMP` / `P|A_SetIMP`
-    ;;write raw, exactly as the same boilerplate does in every Ouronet module (02_IGNIS.pact
-    ;;`P|A_Add` is the reference). That is standardised structural code, identical across 59
-    ;;modules, and giving UNITY alone a private variant of it would be the drift, not the fix.
+    ;;`P|A_Add` IS DELIBERATELY NOT HERE. It writes raw to `P|T`, exactly as the same
+    ;;boilerplate does in every Ouronet module (02_IGNIS.pact `P|A_Add` is the reference). That
+    ;;is standardised structural code, identical across 59 modules, and giving UNITY alone a
+    ;;private variant of it would be the drift, not the fix.
+    ;;
+    ;;THE TWO IMC CHAINS *ARE* HERE -- `WW_ImpChain` and `WW_CriticalIMP` -- because they are
+    ;;not boilerplate in this module. One of them gates block production, and "where can the
+    ;;mint's gate change?" must have exactly one answer.
     ;;<=========================================================================>
     (defun WW_UVV|Vault:string (row:object{UVV|VaultSchema})
         @doc "UPSERT the vault's global row. Upsert because the first injection writes the row \
@@ -2791,12 +2909,14 @@
             \ guessing. That is why this sits behind the IMC gate: the orchestrator that checks \
             \ them lives in Stage 2, where both this vault and the Score module are visible. \
             \ \
-            \ DEPLOY-ORDER WARNING, AND IT IS ONE-WAY. This gate is satisfied from the CALL \
-            \ STACK, so the orchestrator's module must have a capability guard registered in \
-            \ the IMP chain. `A_SealImp` closes that chain PERMANENTLY -- there is no unseal \
-            \ and `P|A_SetIMP` is refused afterwards. Seal before the Stage 2 Talos guard is \
-            \ registered and the vault can never be linked to a Score again, by anyone, for \
-            \ ever. Register it first; see <<U-SEAL>> in the harness."
+            \ IT RIDES THE ORDINARY CHAIN, AND THAT IS NOT AN ACCIDENT. This gate is satisfied \
+            \ from the CALL STACK, so the orchestrator's module must hold a capability guard \
+            \ registered in the inter-module chain -- and orchestrators get replaced. When \
+            \ there was a single chain, `A_SealImp` froze this one too, so sealing before the \
+            \ Stage 2 Talos guard was registered left the vault unlinkable to any Score, by \
+            \ anyone, for ever, with no recovery: a deploy-order trap whose only mitigation \
+            \ was a sentence in a runbook. The critical chain now carries the mint alone, this \
+            \ one stays mutable, and the trap is gone rather than documented. See <<U-SEAL>>."
         (P|UEV_IMC)
         (with-capability (SECURE)
             (enforce (= "" (UR_UVV|ScoreId))
