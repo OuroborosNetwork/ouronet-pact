@@ -72,12 +72,12 @@
                 ;;<<UL-4>> pass for the wrong reason, for ever.
                 (expect "<<UL-1>> fixtures: classes are 1 / 1 / 1 / 2 / 4"
                     [1 1 1 2 4]
-                    (let ((ref-SCR:module{AcquisitionScoresV8} AQP-SCORE))
+                    (let ((ref-SCR:module{AcquisitionScoresV9} AQP-SCORE))
                         (map (ref-SCR::UR_SCR|ScoreClass)
                              [tf-score tf2-score staked-score of-score nf-score])))
                 (expect "<<UL-2>> fixtures: the staker count is 0 everywhere but DrainVacScore"
                     [0 0 1 0 0]
-                    (let ((ref-SCR:module{AcquisitionScoresV8} AQP-SCORE))
+                    (let ((ref-SCR:module{AcquisitionScoresV9} AQP-SCORE))
                         (map (ref-SCR::UR_SCR|ScoreNzsCount)
                              [tf-score tf2-score staked-score of-score nf-score])))
                 (expect "<<UL-3>> and the vault starts with NO Score linked"
@@ -267,7 +267,7 @@
         (stake-amount:decimal 100.0)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
         (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
     )
     (let
@@ -398,6 +398,211 @@
               (expect "<<UL-29>> ...and after ejecting, the score is no longer critical"
                 false (let ((_ (ref-UVV::A_UVV|EjectScore)))
                           (ref-UVV::UR_UVV|IzScoreCritical score-id)))
+            ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UL · 07 · THE MANAGEMENT LOCK -- a critical score's definition is frozen  ====
+;;
+;;THE RULE: while a Score is critical, its DEFINITION cannot be managed. To manage it, eject it
+;;from the vault first. Ejection is O(1) on UNITY's side (it closes the reward epoch rather than
+;;walking participants), so "eject, change, re-link" is a cheap sequence, not a punishment.
+;;
+;;THE FIXTURE IS TfMosaicScore AND THE CHOICE IS LOAD-BEARING. Three things have to be true of
+;;it at once or this block tests the wrong guard:
+;;
+;;  nzs-count 0    -- most weight-input gates ALREADY refuse unless the score is empty (the
+;;                    2026-11-08 owner ruling on weight inputs). With a staker present every
+;;                    refusal below would come from THAT guard, and the lock could be deleted
+;;                    with all assertions still green.
+;;  NOT drift-locked -- the same gates also refuse a drift-locked score. The first draft of this
+;;                    block used TfStakeScore, which the AQP suite drift-locks for its streaming
+;;                    FVT test, and four assertions failed with "must not be drift-locked".
+;;                    That is the same vacuous-pass trap in a second costume, and it took the
+;;                    actual run to see it -- reading the defcaps was not enough.
+;;  deb-boost off, no boost links -- so ENABLE-DEB-BOOST and the two link gates reach their own
+;;                    final check and pass it.
+;;
+;;WHAT THE LOCK NEWLY PROTECTS, MEASURED BY RUNNING IT rather than by reading the defcaps:
+;;
+;;  CONTROL-SCORE, ISSUE-TRIPLET, UPDATE-MULTIPLIERS -- no emptiness guard of their own in this
+;;  module. UPDATE-MULTIPLIERS is the one that matters: multipliers ARE a weight input, and its
+;;  emptiness guard lives in ANOTHER MODULE's client body (`AQP::UEV_AQP|ScoreMxChangeSafe`),
+;;  so this module's own defcap would not notice if that call were ever refactored away.
+;;
+;;  The aqpool-link pair is NOT in that list, and I claimed it was. Measured: `C_RevokeScore`
+;;  and `C_AddScore` are both refused by the POOL module's validators before the SCORE defcap
+;;  is ever composed -- which is exactly what `SCR|XE>REVOKE-AQPOOL-LINK`'s own doc already
+;;  said ("UNREACHABLE via its only caller"). <<UL-31>> and <<UL-32>> assert that, by their
+;;  messages, so the claim is now pinned rather than asserted. The lock stays on those two
+;;  gates as defence-in-depth against a future caller that does not validate first.
+(begin-tx "UNITY-LINK — the management lock")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}
+           {"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (patron:string KST.ANHD)
+        (executor:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+        (frozen:string "is CRITICAL -- it is linked to the Unity Vesta Vault")
+    )
+    (let
+        (
+            (score-id:string (ref-U|DALOS::UDC_Makeid "TfMosaicScore"))
+            (pool-id:string  (ref-U|DALOS::UDC_Makeid "TfMosaicPool"))
+            (other-a:string  (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
+            (other-b:string  (ref-U|DALOS::UDC_Makeid "ResumeVacScore"))
+        )
+        (map print
+            [
+                ;;THE FIXTURE, ASSERTED IN FULL. Every one of these four is a precondition of
+                ;;some gate below; a drift of any one makes a refusal come from the wrong place.
+                (expect "<<UL-30>> critical, empty, NOT drift-locked, deb-boost off"
+                    [true 0 false false]
+                    (let ((_ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical pool-id score-id)))
+                        [ (ref-UVV::UR_UVV|IzScoreCritical score-id)
+                          (ref-SCR::UR_SCR|ScoreNzsCount score-id)
+                          (ref-SCR::UR_SCR|ScoreDriftLocked score-id)
+                          (ref-SCR::UR_SCR|ScoreDebBoost score-id) ]))
+
+                ;;=== THE STRUCTURAL GATES THE POOL ALREADY GUARDS. ===
+                ;;ASSERTED BY MESSAGE, BECAUSE THE MESSAGE IS THE FINDING. These two are refused
+                ;;by AQP-POOL's own validators before the SCORE defcap -- and hence before the
+                ;;lock -- so the lock on them is unreachable defence-in-depth, not protection.
+                ;;Pinning the message means that if a future caller ever bypasses those
+                ;;validators, THIS assertion goes red and tells whoever is reading why.
+                (expect-failure "<<UL-31>> revoke is refused by the POOL's validator, before the lock"
+                    "Invalid score revoke for pool"
+                    (ref-TS02-C3::AQP-POOL|C_RevokeScore patron executor pool-id score-id))
+                (expect-failure "<<UL-32>> ...and a second pool assignment likewise"
+                    "Invalid score-id for pool assignment"
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron executor
+                        (ref-U|DALOS::UDC_Makeid "TfStakePool") score-id))
+
+                ;;=== WHAT THE LOCK GENUINELY ADDS. ===
+                (expect-failure "<<UL-33>> the control flags are frozen -- by the LOCK"
+                    frozen
+                    (ref-TS02-C3::AQP-SCR|C_ControlScore patron executor score-id true true))
+                (expect-failure "<<UL-34>> ...it cannot be bundled into a triplet"
+                    frozen
+                    (ref-TS02-C3::AQP-SCR|C_IssueTriplet patron executor
+                        score-id other-a other-b))
+                ;;THE IMPORTANT ONE. A weight input whose only emptiness guard lives in another
+                ;;module's client body.
+                (expect-failure "<<UL-35>> the multipliers are frozen"
+                    frozen
+                    (ref-TS02-C3::AQP-POOL|CC_UpdateScoreMultipliers patron executor score-id
+                        5.0 1.999 1.0))
+
+                ;;=== REINFORCEMENT -- gates with their own emptiness guard, which this fixture
+                ;;=== satisfies, so the lock is the only thing left that can refuse. ===
+                (expect-failure "<<UL-36>> deb-boost cannot be enabled"
+                    frozen
+                    (ref-TS02-C3::AQP-SCR|C_EnableDebBoost patron executor score-id))
+                (expect-failure "<<UL-37>> the single-share-weight flag is frozen"
+                    frozen
+                    (ref-TS02-C3::AQP-SCR|C_SetSingleShareWeight patron executor score-id true))
+                (expect-failure "<<UL-38>> drift cannot be locked while critical"
+                    frozen
+                    (ref-TS02-C3::AQP-SCR|C_LockScoreDrift patron executor score-id))
+                (expect-failure "<<UL-39>> nor a boost-class link attached"
+                    frozen
+                    (ref-TS02-C3::AQP-SCR|C_CreateScoreBoostClassLink patron executor score-id
+                        (ref-U|DALOS::UDC_Makeid "NFTraitBoost")))
+
+                ;;=== THE ONE EXCEPTION. ===
+                ;;OWNERSHIP ROTATION IS NOT LOCKED, and this proves it NEGATIVELY rather than by
+                ;;actually rotating -- rotating would move the fixture's owner and break every
+                ;;later assertion. Rotating to the CURRENT owner is refused by the path's own
+                ;;"distinct new owner" rule. If the lock were wired into this gate the message
+                ;;would be the critical one instead, so the refusal's IDENTITY is the evidence.
+                (expect-failure "<<UL-40>> ownership rotation is NOT locked -- it refuses for its own reason"
+                    "requires can-change-owner true and a distinct new owner-konto"
+                    (ref-TS02-C3::AQP-SCR|C_RotateScoreOwnership patron executor executor score-id))
+
+                ;;=== THE OWNERSHIP GATE IS NOT SHADOWED. ===
+                ;;THE 2026-09-14 RULING, APPLIED AND THEN TESTED. The lock is called AFTER the
+                ;;ownership check in every gate, so a NON-OWNER is still refused by OWNERSHIP.
+                ;;Had the lock been put first, every ownership check behind it would be
+                ;;unreachable for exactly the scores anyone would test with -- and a red-team
+                ;;test could report "a stranger was refused" while proving nothing, because
+                ;;deleting the ownership gate would not have changed the outcome.
+                (expect-failure "<<UL-41>> a NON-OWNER is refused by OWNERSHIP, not by the lock"
+                    "is not Score"
+                    (let ((_ (env-sigs [{"key": "PK_Emma", "caps": []}])))
+                        (ref-TS02-C3::AQP-SCR|C_EnableDebBoost KST.EMMA KST.EMMA score-id)))
+            ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UL · 08 · eject, and every one of them works again  ====
+;;
+;;THE OTHER HALF OF THE RULE, AND THE HALF THAT IS EASY TO LEAVE UNTESTED. "Frozen while
+;;critical" is only acceptable if ejecting really does thaw it. A refusal for some OTHER latent
+;;reason -- a drift latch tripped earlier, a stale vacate generation, an emptiness guard reading
+;;something unexpected -- looks identical to the lock from TX-UL-07 alone. The only way to tell
+;;them apart is to remove the criticality and watch the same calls succeed. The first draft of
+;;TX-UL-07 WAS such a case: four of its refusals came from a drift latch, not from the lock.
+(begin-tx "UNITY-LINK — eject, then manage")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}
+           {"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (patron:string KST.ANHD)
+        (executor:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+    )
+    (let
+        (
+            (score-id:string (ref-U|DALOS::UDC_Makeid "TfMosaicScore"))
+        )
+        (map print
+            [
+                (expect "<<UL-42>> ejecting clears criticality"
+                    false (let ((_ (ref-UVV::A_UVV|EjectScore)))
+                              (ref-UVV::UR_UVV|IzScoreCritical score-id)))
+                ;;THE SAME CALLS, NOW ADMITTED. Each was refused in TX-UL-07 by nothing but the
+                ;;lock; with the lock gone they reach their own logic and change the row.
+                (expect "<<UL-43>> the control flags move again"
+                    [true false]
+                    (let ((_ (ref-TS02-C3::AQP-SCR|C_ControlScore patron executor score-id
+                                 true false)))
+                        [ (ref-SCR::UR_SCR|ScoreCanUpgrade score-id)
+                          (ref-SCR::UR_SCR|ScoreCanChangeOwner score-id) ]))
+                (expect "<<UL-44>> the multipliers move again"
+                    5.0
+                    (let ((_ (ref-TS02-C3::AQP-POOL|CC_UpdateScoreMultipliers patron executor
+                                 score-id 5.0 1.999 1.0)))
+                        (ref-SCR::UR_SCR|ScoreMxFrozen score-id)))
+                (expect "<<UL-45>> the single-share-weight flag moves again"
+                    true
+                    (let ((_ (ref-TS02-C3::AQP-SCR|C_SetSingleShareWeight patron executor
+                                 score-id true)))
+                        (ref-SCR::UR_SCR|SingleShareWeight score-id)))
+                (expect "<<UL-46>> and deb-boost can be enabled again -- a ONE-WAY latch, last"
+                    true
+                    (let ((_ (ref-TS02-C3::AQP-SCR|C_EnableDebBoost patron executor score-id)))
+                        (ref-SCR::UR_SCR|ScoreDebBoost score-id)))
+                ;;AND THE RULE CLOSES: with deb-boost now latched on, re-linking is still
+                ;;allowed -- criticality constrains MANAGEMENT, not eligibility. The three
+                ;;eligibility clauses (class 1, employed, empty) are unchanged by any of this.
+                (expect "<<UL-47>> ...and the managed score can be made critical again"
+                    score-id
+                    (let ((_ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical
+                                 (ref-U|DALOS::UDC_Makeid "TfMosaicPool") score-id)))
+                        (ref-UVV::UR_UVV|ScoreId)))
             ])))
 (env-sigs [])
 (commit-tx)

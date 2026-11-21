@@ -32,7 +32,7 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
         (bunnies-pool:string (ref-U|DALOS::UDC_Makeid "DHBunnies"))

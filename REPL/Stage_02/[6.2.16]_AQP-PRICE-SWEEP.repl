@@ -33,7 +33,7 @@
     (
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
         (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
         (score:string "TheCodingDivision-98c486052a51")
         (fvt:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
@@ -131,7 +131,7 @@
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-        (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
         (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)

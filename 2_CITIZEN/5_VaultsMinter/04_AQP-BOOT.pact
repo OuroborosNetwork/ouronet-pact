@@ -1337,7 +1337,7 @@
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
-                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                     (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_CUSTODIANS_VAULT))
                     (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_CUSTODIANS))
                     (pool-owner:string (AQP-POOL.URC_AqpOwnerKonto pool-id))

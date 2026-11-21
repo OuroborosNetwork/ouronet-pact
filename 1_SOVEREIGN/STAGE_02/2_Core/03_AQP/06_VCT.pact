@@ -2156,7 +2156,7 @@
         (let
             (
                 (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 ;;
                 (nns:integer (ref-AQP::UR_AQP|PoolNns pool-id))
             )
@@ -2469,7 +2469,7 @@
         (let
             (
                 (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
                 (fvt-ids:[string]
                     (distinct
@@ -2633,7 +2633,7 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 ;;
                 (settle-bundle:object
                     (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id)
@@ -2948,7 +2948,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 ;;
                 (settle-bundle:object
                     (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id)
@@ -2988,7 +2988,7 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 ;;
                 (settle-bundle:object
                     (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id)
@@ -3779,7 +3779,7 @@
             (let
                 (
                     (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 )
                 ;; 1] nuke each employed score: bulk-zero aggregates + bump vacate-generation (≤7 point writes)
                 (map

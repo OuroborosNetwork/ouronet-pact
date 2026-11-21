@@ -83,15 +83,9 @@
    "live_bytes": 62406,
    "repo_bytes": 62406
   },
-  "AcquisitionScoresV8": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "d857ac7d7b3508a6",
-   "live_sig_count": 156,
-   "live_bytes": 18572,
-   "repo_bytes": 18572
+  "AcquisitionScoresV9": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact"
   },
   "AcquisitionVacateV7": {
    "live": true,

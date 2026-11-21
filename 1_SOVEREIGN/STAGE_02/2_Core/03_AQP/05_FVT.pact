@@ -1430,7 +1430,7 @@
             (let
             (
                 (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 ;;
                 ;;THE TWO HALVES OF THE CUSTODY RULE.
                 ;;
@@ -1839,7 +1839,7 @@
         (let
             (
                 (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 (ref-SWP:module{SwapperV5} SWP)
                 (sentinel:string "|")
                 (pool-score-id:string
@@ -1870,7 +1870,7 @@
         @doc "Pool id for collect/settle SCR reads: score pool or triplet silver pool."
         (let 
             (
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_SCORE)
                 (ref-SCR::UR_SCR|ScoreAqpoolLink score-entity-id)
@@ -2001,7 +2001,7 @@
             \ the whole member. See AQP-SCORE's SCR|C>LOCK-SCORE-DRIFT for what the latch proves."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (enforce
@@ -2059,7 +2059,7 @@
             )
             (let
             (
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 (fvt-class:integer (ref-RPS::UR_FVT|FvtClass fvt-id))
@@ -2118,7 +2118,7 @@
         ;;eagerly, so a triplet that does not exist aborted on "row not found" and the guard was
         ;;unreachable for EVERY input. URC_TripletExists is a with-default-read written precisely
         ;;to answer for a missing row -- it simply never got the chance. Hoisted here.
-        (let ((ref-SCR:module{AcquisitionScoresV8} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV9} AQP-SCORE))
             (enforce (ref-SCR::URC_TripletExists triplet-id) "Triplet must be issued in AQP-SCORE"))
         (let
             (
@@ -2126,7 +2126,7 @@
             )
             (let
             (
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 (fvt-class:integer (ref-RPS::UR_FVT|FvtClass fvt-id))
@@ -2351,7 +2351,7 @@
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                 (reward-kind:string (ref-RPS::UR_FVT-RG|RewardKind fvt-id reward-dptf-id))
                 ;; the score's employing pool (triplet ⇒ silver leg's pool — mirrors CC_Collect's resolution)
@@ -2716,7 +2716,7 @@
             (let
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                     (score-ids:[string]
                         (ref-ANK::UR_BC|ScoreLinks (ref-ANK::UR_ANK|BoostClassId anchor-id)))
@@ -2740,7 +2740,7 @@
             (let
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                     (score-ids:[string]
                         (ref-ANK::UR_BC|ScoreLinks (ref-ANK::UR_ANK|BoostClassId anchor-id)))
@@ -2990,7 +2990,7 @@
             (P|UEV_IMC)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (fvt-class:integer (ref-RPS::UR_FVT|FvtClass fvt-id))
                 (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
@@ -3638,7 +3638,7 @@
             (let
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                     ;;
                     (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
@@ -3693,7 +3693,7 @@
             (let
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                     ;;
                     (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
@@ -4161,7 +4161,7 @@
             (let
                 (
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                     ;;
                     (cursor:object{AcquisitionSchemasV5.FVT|SweepProgress} (UR_FVT|SweepProgress anchor-id))
@@ -4289,7 +4289,7 @@
             \ always used. Lifted out of <CC_Collect>'s let so the evict path derives it identically."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (ref-SCR::UR_SCR|ScoreAqpoolLink (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id))
@@ -4916,7 +4916,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators
@@ -5055,7 +5055,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators
@@ -5177,7 +5177,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
             )
             (ref-IGNIS::UDC_ConcatenateOutputCumulators
@@ -5301,7 +5301,7 @@
         (let
             (
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
             )
             (> (length
                    (filter
@@ -5543,7 +5543,7 @@
             (with-capability (GOV|FVT_ADMIN)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 )
                 (with-capability (SECURE)
                     (WI_Fvt fvt-id
@@ -5583,7 +5583,7 @@
             (with-capability (GOV|FVT_ADMIN)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
                 )
                 (with-capability (SECURE)
                     (WI_Fvt fvt-id

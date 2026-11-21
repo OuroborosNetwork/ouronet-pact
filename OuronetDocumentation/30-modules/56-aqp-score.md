@@ -57,7 +57,7 @@ Between the pools and the reward distributor.
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
-> - **functions** in the repository only: `P|A_DefineUnity`
+> - **functions** in the repository only: `P|A_DefineUnity`, `UEV_ScoreNotCritical`
 
 **Capabilities** -- 41
 

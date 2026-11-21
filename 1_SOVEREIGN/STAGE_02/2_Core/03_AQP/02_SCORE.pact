@@ -5,7 +5,7 @@
 ;; PRIOR: AcquisitionScoresV2 -> V2 (2026-10-06): five URH_ definition-inspection
 ;; readers added. The bump was affordable only because the canon sweep already redeploys all ten
 ;; modules that name the interface; on its own it would not have been worth the cascade.
-(interface AcquisitionScoresV8
+(interface AcquisitionScoresV9
     @doc "Interface for the AQP scoring layer. Declares readers for score config/totals, \
         \ per-(account,pool,score) user weights, SF nonce weights, and NF trait/class \
         \ definitions with revision nonces; stake-weight URC_ deltas; XE_ hooks for \
@@ -277,6 +277,13 @@
     (defun URH_SCR|ScoreHolderAccounts:[string] (pool-id:string score-id:string))
     (defun UR_SCR|ModelEntityType:integer (model-id:string))
     (defun UR_SCR|SleepRemainingAtStake:decimal (dpof-id:string nonce:integer))
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun UEV_ScoreNotCritical (score-id:string))
 )
 (module AQP-SCORE GOV
     @doc "AQP-SCORE — sovereign acquisition scoring for AQP pools. Owns global score configuration and totals (SCR|T|Score), per (ouronet-account, pool-id, score-id) user triples (SCR|T|UserScore), semi-fungible nonce weights (SCR|T|SF|Score) and SF DefRevision, and non-fungible definitions on SCR|T|NF|TraitScore vs SCR|T|NF|ClassScore with NF DefRevision split into global-, trait-, and class-revision nonces so trackers and URCX stake math can gate expensive selects. \
@@ -288,7 +295,7 @@
     ;; REPL: REPL/Stage_02/[6.2.2]_AQP-SCORE.repl — intra-tx groups TX-SCORE-nn · mm in ;;==== … ==== lines (mm = 01.. within each begin-tx).
     ;;
     (implements OuronetPolicyV2)
-    (implements AcquisitionScoresV8)
+    (implements AcquisitionScoresV9)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -885,6 +892,7 @@
             )
             (enforce can-upgrade "Score control requires can-upgrade true")
             (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (UEV_ScoreNotCritical score-id)
             (compose-capability (SECURE))
         )
     )
@@ -1022,6 +1030,7 @@
                       (UC_MxOrderingOk mx-frozen mx-sleeping) ])
                 "every multiplier must be >= 1.0, (mx-sleeping - 1) must divide by 3 exactly, and mx-frozen >= 2*mx-sleeping - 1"
             )
+            (UEV_ScoreNotCritical score-id)
             (compose-capability (SECURE))
         )
     )
@@ -1058,6 +1067,7 @@
                 "The score must have no stakers (nzs-count = 0) -- vacate to reconfigure -- and must not be drift-locked"
             )
             (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (UEV_ScoreNotCritical score-id)
             (compose-capability (SECURE))
         )
     )
@@ -1085,6 +1095,7 @@
                 "Deb-boost must be off, the score must have no stakers (nzs-count = 0) — vacate to reconfigure — and the score must not be drift-locked"
             )
             (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (UEV_ScoreNotCritical score-id)
             (compose-capability (SECURE))
         )
     )
@@ -1130,6 +1141,7 @@
                 )
                 "SCR|C>LOCK-SCORE-DRIFT: already locked, or the score can still drift -- deb-boost must be off and boost-class-link must be BAR"
             )
+            (UEV_ScoreNotCritical score-id)
             (compose-capability (SECURE))
         )
     )
@@ -1216,6 +1228,7 @@
                 )
                 (enumerate 0 (- l1 1))
             )
+            (UEV_ScoreNotCritical score-id)
             (compose-capability (SECURE))
         )
     )
@@ -1315,6 +1328,7 @@
             )
             (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
             (ref-DPDC::UEV_id dpnf-id false)
+            (UEV_ScoreNotCritical score-id)
             (compose-capability (SECURE))
         )
     )
@@ -1344,6 +1358,7 @@
             )
             (enforce (ref-ANK::UR_BC|Active boost-class-id) "BoostClass must be active")
             (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (UEV_ScoreNotCritical score-id)
             (compose-capability (SECURE))
         )
     )
@@ -1386,6 +1401,7 @@
                 "SCR|C>CREATE-BOOST-LINK-SCORE: boost-score-id must exist, be non-BAR, not equal this score-id (no self-link); the score must have no stakers (nzs-count = 0) — vacate to reconfigure — and must not be drift-locked"
             )
             (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (UEV_ScoreNotCritical score-id)
             (compose-capability (SECURE))
         )
     )
@@ -1455,6 +1471,9 @@
                 true
             )
             (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (UEV_ScoreNotCritical bronze-score-id)
+            (UEV_ScoreNotCritical silver-score-id)
+            (UEV_ScoreNotCritical golden-score-id)
             (compose-capability (SECURE))
         )
     )
@@ -1480,6 +1499,7 @@
                 "Aqpool link slot must be unset and pool-id must be non-BAR"
             )
             (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (UEV_ScoreNotCritical score-id)
             (compose-capability (SECURE))
         )
     )
@@ -1501,6 +1521,7 @@
                 "Aqpool link must match pool-id and pool-id must be non-BAR"
             )
             (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (UEV_ScoreNotCritical score-id)
             (compose-capability (SECURE))
         )
     )
@@ -1518,6 +1539,7 @@
                 "FVT link slot must be unset and fvt-id must be non-BAR"
             )
             (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (UEV_ScoreNotCritical score-id)
             (compose-capability (SECURE))
         )
     )
@@ -5390,6 +5412,80 @@
     ;; [C]   client
     ;;
     ;;Issue by score-class (SCR|T|Score / SCR|Schema)
+    (defun UEV_ScoreNotCritical (score-id:string)
+        @doc "REFUSES while <score-id> is CRITICAL -- bound to the Unity Vesta Vault. The \
+            \ management lock. \
+            \ \
+            \ THE RULE, IN ONE SENTENCE: a critical score's DEFINITION is frozen while it is \
+            \ critical; to manage it, eject it from the vault first. Ejection is O(1) on \
+            \ UNITY's side -- it closes the reward epoch rather than walking participants -- \
+            \ so \"eject, change, re-link\" is a cheap sequence and not a punishment. \
+            \ \
+            \ ONE RULE IN ONE PLACE, CALLED FROM EVERY GATE THAT MUTATES A DEFINITION. The \
+            \ alternative was thirteen copies of the same two lines, which is thirteen chances \
+            \ for one to be forgotten when a fourteenth gate is added. \
+            \ \
+            \ WHAT IT NEWLY PROTECTS, AND WHAT IT MERELY REINFORCES -- worth separating, \
+            \ because a check that only duplicates an existing one is a check nobody \
+            \ maintains. MEASURED BY RUNNING THE GATES (<<UL-30..41>>), not by reading them, \
+            \ because the first version of this list was written from a static read and was \
+            \ WRONG about three of them: \
+            \ \
+            \   NEWLY PROTECTED -- `CONTROL-SCORE`, `ISSUE-TRIPLET` and `UPDATE-MULTIPLIERS`, \
+            \   which carry no emptiness guard of their own in this module. \
+            \   `UPDATE-MULTIPLIERS` is the one that matters: multipliers ARE a weight input, \
+            \   and its only emptiness guard lives in ANOTHER MODULE's client body \
+            \   (`AQP::UEV_AQP|ScoreMxChangeSafe`), so this module's defcap would not notice \
+            \   if that call were ever refactored away. \
+            \ \
+            \   UNREACHABLE DEFENCE-IN-DEPTH -- the aqpool-link pair. I first listed these as \
+            \   newly protected, on the reasoning that revoking the pool link un-employs the \
+            \   score so nothing pushes weights to UNITY again while the vault stays pointed \
+            \   at it. The reasoning is right and the claim was wrong: AQP-POOL refuses both \
+            \   `C_RevokeScore` and `C_AddScore` in its OWN validators, before this defcap is \
+            \   composed -- which is exactly what `SCR|XE>REVOKE-AQPOOL-LINK`'s own doc \
+            \   already said -- UNREACHABLE via its only caller. The calls were measured. The \
+            \   checks stay, against a future caller that does not validate first, and \
+            \   <<UL-31>>/<<UL-32>> pin the pool-side messages so that the day one does, those \
+            \   assertions go red and say why. `CREATE-FVT-LINK` is the same shape. \
+            \ \
+            \   REINFORCED -- the remaining WEIGHT-INPUT gates, which already refuse unless \
+            \   `nzs-count` is 0 AND the score is not drift-locked \
+            \   (`SET-SINGLE-SHARE-WEIGHT`, `ENABLE-DEB-BOOST`, both boost links, the SF and \
+            \   NF definition revisions). Those are genuinely safe today; the lock gives a \
+            \   clearer refusal and one fewer thing to reason about. \
+            \ \
+            \ IT DOES NOT ASSUME CLASS 1. Only class-1 scores can currently be made critical, \
+            \ but that rule lives in `TS02-C3::AQP-SCR|A_MakeScoreCritical`, not here -- so the \
+            \ SF and NF definition gates get the check too. A module that assumed a restriction \
+            \ enforced somewhere else would acquire a silent hole the day that restriction was \
+            \ relaxed. \
+            \ \
+            \ ROTATING OWNERSHIP IS THE ONE EXCEPTION and `SCR|C>ROTATE-OWNERSHIP-SCORE` does \
+            \ NOT call this. It moves no weight and changes no weight basis; it changes who may \
+            \ manage a score that, while critical, cannot be managed anyway. Blocking it would \
+            \ mean a critical score whose owner loses their key can never be recovered without \
+            \ first ejecting -- an admin act on a different module, for a problem that is not \
+            \ UNITY's. (ENGINEERING POSITION, not an owner ruling.) \
+            \ \
+            \ CALLED AFTER THE OWNERSHIP GATE, EVERY TIME, and that ordering is the 2026-09-14 \
+            \ ruling applied: a non-owner must still be refused BY THE OWNERSHIP GATE, so that \
+            \ deleting that gate would turn a test red rather than leave it green. Put this \
+            \ first and every ownership check behind it becomes unreachable for exactly the \
+            \ scores anyone would test with."
+        (let
+            (
+                ;;READ FROM UNITY, NOT MIRRORED HERE. A local `critical:bool` column would be a
+                ;;second source of truth for a fact UNITY owns, and the two would disagree the
+                ;;first time a link or an ejection failed to write both.
+                (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+            )
+            (enforce (not (ref-UVV::UR_UVV|IzScoreCritical score-id))
+                (format
+                    "Score {} is CRITICAL -- it is linked to the Unity Vesta Vault and its definition is frozen. Eject it from the vault first."
+                    [score-id]))
+        )
+    )
     (defun UEV_ExecutorIzScoreOwner (executor:string score-id:string)
         @doc "BINDS <executor> to <score-id>'s owner-konto. \
             \ \

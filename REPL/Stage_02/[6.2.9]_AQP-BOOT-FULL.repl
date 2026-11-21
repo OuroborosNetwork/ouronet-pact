@@ -1601,7 +1601,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
-        (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
     )
     (let
         (
