@@ -1,0 +1,407 @@
+;;<=========================================================================>
+;;|| FILE  REPL/modules/UNITY-LINK.repl
+;;||
+;;|| Legend:  <<UL-n>>  the Score -> Unity Vesta Vault link orchestrator
+;;||
+;;|| Source:  1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
+;;||            AQP-SCR|A_MakeScoreCritical, P|A_DefineUnity
+;;||          0_Stoa/unity/01_UNITY.pact
+;;||            XE_UVV|LinkScore, A_UVV|EjectScore, UR_UVV|IzScoreCritical
+;;||
+;;|| WHAT THIS FILE IS FOR. `XE_UVV|LinkScore` deliberately validates NOTHING about the Score
+;;|| it is handed -- UNITY cannot see AQP's tables and has no business guessing. Every condition
+;;|| that makes a link safe therefore lives in exactly ONE place, the Talos orchestrator, and a
+;;|| condition that lives in one place is a condition that can be deleted by accident with
+;;|| nothing else to catch it. This suite is that something else.
+;;<=========================================================================>
+(load "../deploy-stage00.repl")
+(load "../deploy-stage01.repl")
+(load "../deploy-stage02.repl")
+;;THE AQP SUITE IS THE FIXTURE. It leaves behind pools with employed scores of every class and
+;;in both states -- staked and empty -- which is exactly the matrix this needs. Building a
+;;private fixture would mean a second opinion about what a pool looks like.
+(load "../Stage_02/[6.2]_AQP.repl")
+
+;;|| NEXT >
+;;====  TX-UL · 01 · only a TRUE FUNGIBLE, EMPLOYED, EMPTY score may be made critical  ====
+;;
+;;THE THREE CONDITIONS ARE NOT INTERCHANGEABLE and each has its own failure:
+;;  class    -- a DPSF/DPNF score's weight basis can be REWRITTEN by a score-definition
+;;              revision, which would move a live Unity payout's denominator underneath it.
+;;  employed -- an unemployed score has nothing pushing weights, so the vault would pay for
+;;              ever to a participant set that can never change.
+;;  empty    -- a score with live stakers has weights in AQP's tables and none in UNITY's, so
+;;              the vault would start from a blank list while the world believes those stakes
+;;              are earning. There is no re-sync anything triggers.
+(begin-tx "UNITY-LINK — the three conditions")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)
+;;THE ADMIN KEY. Every refusal below must come from the BUSINESS rule, not from the admin gate,
+;;or the assertion proves only that an unsigned call fails -- which <<UL-6>> tests separately
+;;and on purpose.
+(env-sigs [{"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+    )
+    (let
+        (
+            ;;CLASS 1, EMPLOYED, EMPTY -- the only shape that may be linked.
+            (tf-score:string   (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
+            (tf-pool:string    (ref-U|DALOS::UDC_Makeid "TfStakePool"))
+            ;;CLASS 1, EMPLOYED, EMPTY -- a SECOND one, for the eject-then-relink leg.
+            (tf2-score:string  (ref-U|DALOS::UDC_Makeid "TfMosaicScore"))
+            (tf2-pool:string   (ref-U|DALOS::UDC_Makeid "TfMosaicPool"))
+            ;;CLASS 1, EMPLOYED, but WITH A STAKER (nzs 1).
+            (staked-score:string (ref-U|DALOS::UDC_Makeid "DrainVacScore"))
+            (staked-pool:string  (ref-U|DALOS::UDC_Makeid "DrainVacPool"))
+            ;;CLASS 2 (DPOF) and CLASS 4 (DPNF), both employed and empty -- so the ONLY thing
+            ;;left that can refuse them is the class clause.
+            (of-score:string   (ref-U|DALOS::UDC_Makeid "OfStakeScore"))
+            (of-pool:string    (ref-U|DALOS::UDC_Makeid "OfStakePool"))
+            (nf-score:string   (ref-U|DALOS::UDC_Makeid "NfSyncScore"))
+            (nf-pool:string    (ref-U|DALOS::UDC_Makeid "NfSyncPool"))
+        )
+        (map print
+            [
+                ;;THE FIXTURES ARE WHAT THIS FILE BELIEVES THEY ARE. Asserted first, because
+                ;;every expect-failure below is only meaningful if the row it names has the
+                ;;shape the comment claims -- a fixture that quietly became class 2 would make
+                ;;<<UL-4>> pass for the wrong reason, for ever.
+                (expect "<<UL-1>> fixtures: classes are 1 / 1 / 1 / 2 / 4"
+                    [1 1 1 2 4]
+                    (let ((ref-SCR:module{AcquisitionScoresV8} AQP-SCORE))
+                        (map (ref-SCR::UR_SCR|ScoreClass)
+                             [tf-score tf2-score staked-score of-score nf-score])))
+                (expect "<<UL-2>> fixtures: the staker count is 0 everywhere but DrainVacScore"
+                    [0 0 1 0 0]
+                    (let ((ref-SCR:module{AcquisitionScoresV8} AQP-SCORE))
+                        (map (ref-SCR::UR_SCR|ScoreNzsCount)
+                             [tf-score tf2-score staked-score of-score nf-score])))
+                (expect "<<UL-3>> and the vault starts with NO Score linked"
+                    "" (ref-UVV::UR_UVV|ScoreId))
+
+                ;;=== THE CLASS CLAUSE ===
+                (expect-failure "<<UL-4>> a DPOF score (class 2) cannot be made critical"
+                    "needs score-class 1"
+                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical of-pool of-score))
+                (expect-failure "<<UL-5>> nor a DPNF score (class 4)"
+                    "needs score-class 1"
+                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical nf-pool nf-score))
+
+                ;;=== THE EMPLOYMENT CLAUSE ===
+                ;;A VALID SCORE AND A VALID POOL THAT DO NOT BELONG TOGETHER. Both halves exist
+                ;;and both are class 1, so nothing but the pairing can refuse this.
+                (expect-failure "<<UL-6>> a class-1 score paired with a pool that does not employ it"
+                    "employment by pool"
+                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical tf2-pool tf-score))
+
+                ;;=== THE EMPTINESS CLAUSE ===
+                (expect-failure "<<UL-7>> a class-1 employed score WITH a staker is refused"
+                    "and no stakers"
+                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical staked-pool staked-score))
+
+                ;;NOTHING LEAKED. Four refusals, and the vault must still be unlinked -- the
+                ;;orchestrator validates BEFORE it calls UNITY, so a refusal must leave no trace.
+                (expect "<<UL-8>> after four refusals the vault is still unlinked"
+                    "" (ref-UVV::UR_UVV|ScoreId))
+            ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UL · 02 · the admin gate, proven separately from the business rules  ====
+;;
+;;WHY THIS IS ITS OWN TRANSACTION. `P|ADMINISTRATIVE-SUMMONER` runs BEFORE the business
+;;enforces -- authorisation precedes validation. So an unsigned call with an INVALID score
+;;would be refused by the keyset and the test could not tell which gate spoke. This uses the
+;;VALID pair: the only thing that can refuse it is the admin keyset, and if that keyset were
+;;deleted from the capability the call would SUCCEED and this assertion would go red.
+(begin-tx "UNITY-LINK — the admin gate")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)
+(env-sigs [])
+(let
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+    )
+    (map print
+        [ (expect-failure "<<UL-9>> UNSIGNED, with a perfectly valid pair, is refused by the ADMIN keyset"
+            "Keyset failure"
+            (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical
+                (ref-U|DALOS::UDC_Makeid "TfStakePool")
+                (ref-U|DALOS::UDC_Makeid "TfStakeScore")))
+        ]))
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UL · 03 · the link, the criticality readback, and the second-link refusal  ====
+(begin-tx "UNITY-LINK — linking")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)
+(env-sigs [{"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+    )
+    (let
+        (
+            (tf-score:string  (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
+            (tf-pool:string   (ref-U|DALOS::UDC_Makeid "TfStakePool"))
+            (tf2-score:string (ref-U|DALOS::UDC_Makeid "TfMosaicScore"))
+            (tf2-pool:string  (ref-U|DALOS::UDC_Makeid "TfMosaicPool"))
+        )
+        (map print
+            [
+                ;;THE WHOLE CHAIN IN ONE CALL: the Talos admin gate, three business clauses,
+                ;;then UNITY's IMC gate -- which is satisfied from the CALL STACK by the guard
+                ;;`P|A_DefineUnity` registered during the Stage 2 executor. Without that row
+                ;;this line dies with "None of the guards passed", which is a deploy-level gap
+                ;;no unit test of either module alone can see.
+                (expect "<<UL-10>> the valid pair links, and the orchestrator says so"
+                    (format "Score {} is now CRITICAL -- the Unity Vesta Vault pays out against it, employed by pool {}."
+                        [tf-score tf-pool])
+                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical tf-pool tf-score))
+                (expect "<<UL-11>> UNITY now names it as the linked Score"
+                    tf-score (ref-UVV::UR_UVV|ScoreId))
+                ;;THE QUESTION THE SCORE MODULE ASKS BEFORE IT MUTATES ANYTHING.
+                (expect "<<UL-12>> it reads CRITICAL, and the other class-1 score does not"
+                    [true false]
+                    [ (ref-UVV::UR_UVV|IzScoreCritical tf-score)
+                      (ref-UVV::UR_UVV|IzScoreCritical tf2-score) ])
+                ;;REFUSED BY UNITY, NOT BY TALOS. The orchestrator carries no "already linked"
+                ;;check on purpose -- that rule belongs to UNITY, and a copy here would be a
+                ;;second implementation to keep in step.
+                (expect-failure "<<UL-13>> a SECOND link is refused -- by UNITY, naming the incumbent"
+                    (format "UVV is already linked to Score {}" [tf-score])
+                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical tf2-pool tf2-score))
+            ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UL · 04 · eject, then relink -- the swap is two acts, and the chain survives it  ====
+;;
+;;THIS IS THE LEG THE OLD SINGLE-CHAIN DESIGN COULD NOT HAVE. `A_SealImp` used to freeze the
+;;ONE inter-module chain, so sealing to protect the mint also froze the orchestrator's
+;;registration -- and sealing before it was registered left the vault unlinkable for ever, by
+;;anyone, with no recovery. The mint now sits behind a separate one-way-sealed chain and this
+;;one stays mutable, so a Score can be swapped at any time, in any order, after any seal.
+(begin-tx "UNITY-LINK — eject and relink")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)
+;;TWO KEYS, TWO DIFFERENT AUTHORITIES, AND THAT IS THE DESIGN. Ejecting is UNITY's own admin
+;;(GOV|STOA_MASTERS, a STOA key); linking is Ouronet's (the Talos admin keyset). Removing a
+;;Score is destructive and local; adding one needs conditions only Stage 2 can check.
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}
+           {"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+    )
+    (let
+        (
+            (tf2-score:string (ref-U|DALOS::UDC_Makeid "TfMosaicScore"))
+            (tf2-pool:string  (ref-U|DALOS::UDC_Makeid "TfMosaicPool"))
+        )
+        (map print
+            [
+                (expect "<<UL-14>> ejecting unlinks the Score"
+                    "" (let ((_ (ref-UVV::A_UVV|EjectScore))) (ref-UVV::UR_UVV|ScoreId)))
+                (expect "<<UL-15>> ...and the ejected Score stops reading critical"
+                    false (ref-UVV::UR_UVV|IzScoreCritical
+                              (ref-U|DALOS::UDC_Makeid "TfStakeScore")))
+                (expect "<<UL-16>> a DIFFERENT class-1 empty score links in its place"
+                    tf2-score
+                    (let ((_ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical tf2-pool tf2-score)))
+                        (ref-UVV::UR_UVV|ScoreId)))
+                (expect "<<UL-17>> ...and the vault's own invariants survived the swap"
+                    [0.0 0.0]
+                    [ (at "drift" (ref-UVV::URH_UVV|ScoreAudit))
+                      (at "books-drift" (ref-UVV::URH_UVV|ScoreAudit)) ])
+            ])))
+(env-sigs [])
+(commit-tx)
+;;|| NEXT >
+;;====  TX-UL · 05 · a STAKE on the critical score reaches UNITY's vault  ====
+;;
+;;THIS IS THE ONE THAT MATTERS. Everything above tests the LINK; this tests that the link does
+;;anything. The weight has to travel from a user's stake, through the FVT phase chain, through
+;;`XI_2|ApplySingularUserScoreDelta` -- the single writer of the per-user score row -- and land
+;;in UNITY's vault as that account's rps share.
+;;
+;;WHAT IT PINS, AND WHY IT IS ONE INSERTION RATHER THAN SEVEN. `XI_2` is the only caller of
+;;`WW_UserScore`, `WU3_Score|VaultTotals` and `WU_Score|NzsCount`. So the hook there covers
+;;stake, unstake, drain, re-rate and the lazy deb refresh, through all seven
+;;`XI_1|UpdateScoreDataFor*` legs and all three `XE_Apply*StakeDelta` entries. Hooking the
+;;stake paths one by one would have been seven sites to keep in step, and would still have
+;;missed the three that are not stakes.
+;;
+;;THE INVARIANT IS AN EQUALITY, NOT A BOUND. UNITY's `UR_UVV|VaultScore` must EQUAL
+;;AQP-SCORE's `total-deb-score` for the linked Score, and each participant's
+;;`UR_UVV|UserScore` must equal its `UR_U-SCR|UserScoreDebScore`. That is only checkable
+;;because the weights are pushed ABSOLUTE and because a Score cannot be linked unless both
+;;sides start at zero -- which is what `AQP-SCR|A_MakeScoreCritical`'s emptiness clause buys.
+;;
+;;DEB, NOT BOOSTED. Measured here: a 100-unit stake on an unboosted class-1 score leaves base
+;;100, deb 100 and boosted 0.0. The first draft mirrored "boosted", so both ledgers read 0.0
+;;and every equality assertion below passed while measuring nothing.
+(begin-tx "UNITY-LINK — a stake reaches the vault")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}
+           {"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (patron:string KST.ANHD)
+        (owner-id:string KST.ANHD)
+        (beneficiary-id:string KST.ANHD)
+        (ouro-id:string "OURO-98c486052a51")
+        (stake-amount:decimal 100.0)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+    )
+    (let
+        (
+            ;;ResumeVacPool, NOT TfStakePool. The VCT suite leaves TfStakePool
+            ;;VACATE-IN-PROGRESS with stake DISABLED, so a stake there dies on
+            ;;"pool stake disabled" before it can reach any score at all -- which would have
+            ;;made this block prove nothing while looking like a UNITY failure. ResumeVacPool
+            ;;ends [6.2.5] fully vacated and AUTO-FINALIZED: stake re-enabled, not
+            ;;vacate-in-progress, score empty. It is the one genuinely clean owned pool the
+            ;;fixture leaves behind, and its score is class 1.
+            (score-id:string (ref-U|DALOS::UDC_Makeid "ResumeVacScore"))
+            (pool-id:string  (ref-U|DALOS::UDC_Makeid "ResumeVacPool"))
+        )
+        (map print
+            [
+                ;;RE-POINT THE VAULT AT ResumeVacScore -- TX-UL-04 left TfMosaicScore linked.
+                ;;Eject (UNITY admin) then link (Ouronet admin), which is the swap as the two
+                ;;acts it is.
+                (expect "<<UL-18>> the vault is re-pointed at the pool we are about to stake in"
+                    score-id
+                    (let ((_ (ref-UVV::A_UVV|EjectScore)))
+                        (let ((__ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical pool-id score-id)))
+                            (ref-UVV::UR_UVV|ScoreId))))
+                ;;BOTH SIDES START AT ZERO. Asserted, because the equality below is only
+                ;;meaningful if it did not start out true by coincidence.
+                (expect "<<UL-19>> both ledgers start empty -- AQP's deb total and UNITY's vault"
+                    [0.0 0.0]
+                    [ (ref-SCR::UR_SCR|ScoreTotalDebScore score-id)
+                      (ref-UVV::UR_UVV|VaultScore) ])
+                ;;THE STAKE.
+                (format "<(AQP-POOL|CC_StakeTrueFungible {})> => {}"
+                    [ stake-amount
+                      (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible
+                          patron owner-id beneficiary-id pool-id ouro-id stake-amount) ])
+                ;;AQP MOVED.
+                ;;NON-ZERO FIRST, EQUALITY SECOND, AND THAT ORDER IS NOT DECORATION. The first
+                ;;draft of this pushed `new-user-boosted-score` and compared it to UNITY. Both
+                ;;sides were 0.0, so the equality assertions PASSED and measured nothing -- it
+                ;;was this line, and only this line, that went red and exposed it. An equality
+                ;;between two quantities that can both be legitimately zero needs a witness
+                ;;that they are not.
+                (expect "<<UL-20>> AQP now carries a non-zero DEB weight for the staker"
+                    true (> (ref-SCR::UR_U-SCR|UserScoreDebScore
+                                beneficiary-id pool-id score-id) 0.0))
+                ;;AND SO DID UNITY -- the same number, not merely a non-zero one.
+                (expect "<<UL-21>> UNITY's vault carries the staker at EXACTLY that weight"
+                    (ref-SCR::UR_U-SCR|UserScoreDebScore beneficiary-id pool-id score-id)
+                    (ref-UVV::UR_UVV|UserScore beneficiary-id))
+                (expect "<<UL-22>> ...and the vault TOTAL equals AQP's deb total for the Score"
+                    (ref-SCR::UR_SCR|ScoreTotalDebScore score-id)
+                    (ref-UVV::UR_UVV|VaultScore))
+                ;;THE VAULT'S OWN BOOKS ARE STILL EXACT. A weight push settles the participant
+                ;;at the old weight first, so this is where a settle bug would show.
+                (expect "<<UL-23>> the vault's drift and books-drift are both zero"
+                    [0.0 0.0]
+                    [ (at "drift" (ref-UVV::URH_UVV|ScoreAudit))
+                      (at "books-drift" (ref-UVV::URH_UVV|ScoreAudit)) ])
+
+                ;;=== AND THE WEIGHT MUST COME BACK DOWN. ===
+                ;;ONE HOOK, BOTH DIRECTIONS. `XI_2|ApplySingularUserScoreDelta` is reached with
+                ;;`direction` false on an unstake -- the same function, which is why a single
+                ;;insertion covers both and why there is no second site that could drift. A
+                ;;mirror that only ever went UP would look perfect on every test that never
+                ;;unstaked, and would leave the vault paying Unity on withdrawn stake for ever.
+                (format "<(AQP-POOL|CC_UnstakeTrueFungible 40.0)> => {}"
+                    [ (ref-TS02-C3::AQP-POOL|CC_UnstakeTrueFungible
+                          patron owner-id beneficiary-id pool-id ouro-id 40.0) ])
+                (expect "<<UL-24>> AQP's deb weight FELL, and is still positive"
+                    true (let ((w:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore
+                                              beneficiary-id pool-id score-id)))
+                             (and (> w 0.0) (< w stake-amount))))
+                (expect "<<UL-25>> UNITY followed it DOWN, to exactly the same weight"
+                    (ref-SCR::UR_U-SCR|UserScoreDebScore beneficiary-id pool-id score-id)
+                    (ref-UVV::UR_UVV|UserScore beneficiary-id))
+                (expect "<<UL-26>> ...and the vault's books are still exact after the fall"
+                    [0.0 0.0]
+                    [ (at "drift" (ref-UVV::URH_UVV|ScoreAudit))
+                      (at "books-drift" (ref-UVV::URH_UVV|ScoreAudit)) ])
+            ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UL · 06 · a critical score cannot be VACATED out from under the vault  ====
+;;
+;;THE ONE PATH THAT BYPASSES THE CHOKE POINT. `XE_NukeScoreForVacate` bulk-zeroes the aggregates
+;;and bumps `vacate-generation` so every per-user row reads 0 LAZILY -- without a single
+;;per-user write. So it changes every participant's weight while passing through
+;;`XI_2|ApplySingularUserScoreDelta` zero times, and nothing would push the zeros to UNITY.
+;;
+;;WHAT THAT WOULD HAVE COST. AQP reading all-zero while UNITY still carried the full weight of
+;;every staker, with the vault paying Unity against a participant list AQP no longer believes
+;;in. Nothing aborts, nothing drift-checks, and no later stake repairs it -- a lazy
+;;invalidation leaves nothing to re-push. So the nuke REFUSES a critical score instead.
+(begin-tx "UNITY-LINK — the vacate refusal")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}
+           {"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+    )
+    (let
+        (
+            ;;TfStakePool HERE, AND THAT IS THE POINT OF CHOOSING IT. The VCT suite leaves it
+            ;;VACATE-IN-PROGRESS, so `A_FinalizeVacate` is genuinely reachable on it -- which
+            ;;makes the refusal below attributable to criticality and nothing else. On a pool
+            ;;with no vacate in progress, finalize would refuse for its own reasons and this
+            ;;assertion would have passed while testing nothing. The message is asserted.
+            (pool-id:string  (ref-U|DALOS::UDC_Makeid "TfStakePool"))
+            (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
+        )
+        (map print
+            [ (expect "<<UL-27>> re-point the vault at the vacate-in-progress pool's score"
+                true (let ((_ (ref-UVV::A_UVV|EjectScore)))
+                         (let ((__ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical pool-id score-id)))
+                             (ref-UVV::UR_UVV|IzScoreCritical score-id))))
+              ;;FINALIZE IS THE NUKE'S ONLY DOOR, and it is admin-gated -- signed here, so the
+              ;;refusal below is the CRITICAL check speaking and not the keyset.
+              (expect-failure "<<UL-28>> finalizing a vacate on the critical score's pool is REFUSED"
+                "is CRITICAL -- it is linked to the Unity Vesta Vault"
+                (ref-TS02-C3::AQP-POOL|A_FinalizeVacate pool-id))
+              ;;AND THE WAY OUT IS THE DOCUMENTED ONE: eject first.
+              (expect "<<UL-29>> ...and after ejecting, the score is no longer critical"
+                false (let ((_ (ref-UVV::A_UVV|EjectScore)))
+                          (ref-UVV::UR_UVV|IzScoreCritical score-id)))
+            ])))
+(env-sigs [])
+(commit-tx)
+
+(print "")
+(print "=== END FILE REPL/modules/UNITY-LINK.repl ===")
+(print "")

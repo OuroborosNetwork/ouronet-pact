@@ -52,7 +52,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV9} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
         (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
         (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
@@ -214,7 +214,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV9} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
         (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
         ;;

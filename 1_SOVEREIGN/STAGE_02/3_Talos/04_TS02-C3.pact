@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_02/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TalosStageTwo_ClientThreeV9
+(interface TalosStageTwo_ClientThreeV10
     @doc "Exposes Stage Two Third Batch of Client Functions: \
         \ the AcquisitionPools Client Functions"
 
@@ -485,6 +485,13 @@
             nonce-count:integer
         ))
     (defun UC_ShortAccount:string (account:string))
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun AQP-SCR|A_MakeScoreCritical:string (pool-id:string score-id:string))
 )
 ;;
 (module TS02-C3 GOV
@@ -494,7 +501,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageTwo_ClientThreeV9)
+    (implements TalosStageTwo_ClientThreeV10)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -709,6 +716,36 @@
             ;;behind `P|UEV_IMC`, so every module that bills must be a registered IMP peer
             ;;of IGNIS or the fee call dies with "None of the guards passed".
             (ref-P|IGNIS::P|A_AddIMP mg)
+        )
+    )
+    (defun P|A_DefineUnity ()
+        @doc "Registers this Talos as a trusted inter-module caller of UNITY -- the ONE \
+            \ registration that cannot ride in `P|A_Define`. \
+            \ \
+            \ WHY IT IS SEPARATE. UNITY lives in `stoa-ns` and its `P|A_AddIMP` is gated by \
+            \ `GOV|STOA_MASTERS`, the seven STOA master keysets -- not by anything Ouronet \
+            \ holds. Folding this into `P|A_Define` would make EVERY policy definition, on \
+            \ every deploy and in every test fixture, require a STOA master signature it has \
+            \ no reason to carry. Keeping it apart means one extra transaction in the UNITY \
+            \ runbook instead of a new signing requirement on an existing step. \
+            \ \
+            \ WHAT IT UNLOCKS: `AQP-SCR|A_MakeScoreCritical`, whose whole body is a call to \
+            \ UNITY's IMC-gated `XE_UVV|LinkScore`. That gate is satisfied from the CALL \
+            \ STACK, so without this row the orchestrator dies with \"None of the guards \
+            \ passed\" -- the same deploy-level gap that once left launchpad collectable fuel \
+            \ IMC-blocked with no test able to see it. \
+            \ \
+            \ IT RIDES UNITY'S ORDINARY CHAIN, WHICH STAYS MUTABLE FOR EVER. That is \
+            \ deliberate on UNITY's side: the mint sits behind a SEPARATE, one-way-sealed \
+            \ chain, precisely so that protecting block production does not also freeze this \
+            \ registration. A single latched chain would have made the order of two deploy \
+            \ steps unrecoverable -- seal first and no Score could ever be linked, by anyone."
+        (let
+            (
+                (ref-P|UNITY:module{OuronetPolicyV2} stoa-ns.UNITY)
+                (mg:guard (create-capability-guard (P|TALOS-SUMMONER)))
+            )
+            (ref-P|UNITY::P|A_AddIMP mg)
         )
     )
 
@@ -1744,6 +1781,95 @@
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_LockScoreDrift patron executor score-id))
                 (format "Score {} is now permanently drift-locked." [score-id])
+            )
+        )
+    )
+    ;;Protection: Class 3 — Custom: P|ADMINISTRATIVE-SUMMONER
+    (defun AQP-SCR|A_MakeScoreCritical:string (pool-id:string score-id:string)
+        @doc "OURONET ADMIN: bind <score-id> to the Unity Vesta Vault, making it a CRITICAL \
+            \ score -- one whose staking weights drive a live Unity payout. \
+            \ \
+            \ WHY THIS LIVES IN TALOS AND ITS OPPOSITE DOES NOT. Ejecting a Score is \
+            \ destructive and purely local to UNITY, so `A_UVV|EjectScore` sits in UNITY \
+            \ under its own admin. ADDING one is the dangerous direction: it starts paying \
+            \ real Unity against weights UNITY cannot see and cannot check. The conditions \
+            \ that make it safe live in two OTHER modules, so the function has to live where \
+            \ both are visible -- which is here, and only here. \
+            \ \
+            \ THE THREE CONDITIONS, AND WHY EACH. \
+            \   TRUE FUNGIBLE -- score-class 1, and ONLY class 1. The vault pays Unity \
+            \   against staked Vesta, so the critical score is a plain DPTF stake weight. \
+            \   Class 0 is excluded even though LP tokens are themselves true fungibles: an \
+            \   LP score weighs pool LEGS against a `lp-denominator`, which is a different \
+            \   quantity that happens to share a type. Classes 2-4 (DPOF / DPSF / DPNF) are \
+            \   excluded outright -- collectable weights are per-nonce and re-rateable by \
+            \   score-definition revisions, so a linked one could have its whole weight \
+            \   basis rewritten underneath a live Unity payout. \
+            \   EMPLOYED -- a pool must actually use the score, or the vault would pay out \
+            \   against weights nothing ever pushes, accruing to a participant set that can \
+            \   never change. \
+            \   EMPTY -- nobody may be staked in it yet. A score with live stakers has \
+            \   weights ALREADY in AQP's tables and none of them in UNITY's; linking it \
+            \   would start the vault from a blank participant list while the world believes \
+            \   those stakes are earning, and the only repair is a full re-sync nothing \
+            \   triggers. Both halves are asserted: `nzs-count` counts participants and the \
+            \   DEB total sums their weight, so a bug in either one alone is caught. \
+            \ \
+            \ THE DEB TOTAL, NOT THE BOOSTED ONE, and that correction came from a measurement. \
+            \ A 100-unit stake on an unboosted class-1 score leaves base 100, deb 100 and \
+            \ BOOSTED 0.0 -- that field is populated only where a boost link exists. So a \
+            \ check against the boosted total was satisfied by EVERY unboosted score however \
+            \ heavily staked, and would have let a full one through. Deb is also what UNITY \
+            \ mirrors, because it is the share basis this subsystem pays its own rewards \
+            \ against -- so the two ledgers start equal and stay comparable. \
+            \ \
+            \ ALL THREE IN ONE PLACE, WHICH IS THE POINT. This is the ONLY door into the \
+            \ vault's Score link -- UNITY's `XE_UVV|LinkScore` deliberately validates nothing \
+            \ about the Score, because it cannot see AQP's tables. So a restriction added \
+            \ here is a restriction that holds everywhere, and there is no second site to \
+            \ keep in step. The failure message reports every observed value rather than just \
+            \ the verdict, because one `enforce` over a folded conjunction cannot say which \
+            \ clause refused. \
+            \ \
+            \ UNITY REFUSES A SECOND LINK ITSELF, so there is no check for that here. Its \
+            \ `XE_UVV|LinkScore` aborts unless no Score is currently linked -- eject first, \
+            \ then link, so that a swap reads as the two acts it is. Duplicating that test \
+            \ here would be a second implementation of a rule UNITY already owns. \
+            \ \
+            \ ADMIN-GATED BY `P|ADMINISTRATIVE-SUMMONER` rather than by P|TS alone, for the \
+            \ reason that capability was created: every ordinary admin path in this module \
+            \ reaches a core `A_` that enforces its own GOV keyset, so P|TS suffices there. \
+            \ This one does not -- UNITY's gate is INTER-MODULE, satisfied by this module's \
+            \ registered guard, so it admits Talos and asks nothing about who called Talos. \
+            \ Without the admin keyset here, every holder of a pool would be able to point \
+            \ the Unity vault at a score of their choosing. \
+            \ \
+            \ NO IGNIS, NO PATRON. Pure governance, master-signed, no OutputCumulator -- the \
+            \ same shape as AQP-DSA|A_ToggleExternalOracle and AQP-POOL|A_FinalizeVacate."
+        (with-capability (P|ADMINISTRATIVE-SUMMONER)
+            (let
+                (
+                    (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+                )
+                (enforce
+                    (fold (and) true
+                        [ (= 1 (ref-SCR::UR_SCR|ScoreClass score-id))
+                          (contains score-id (ref-AQP::URC_PoolActiveScoreIds pool-id))
+                          (= 0 (ref-SCR::UR_SCR|ScoreNzsCount score-id))
+                          (= 0.0 (ref-SCR::UR_SCR|ScoreTotalDebScore score-id)) ])
+                    (format
+                        "Score {} cannot be made critical: needs score-class 1 (TRUE FUNGIBLE, got {}), employment by pool {} (employs {}), and no stakers (nzs {}, deb weight {})"
+                        [ score-id
+                          (ref-SCR::UR_SCR|ScoreClass score-id)
+                          pool-id
+                          (ref-AQP::URC_PoolActiveScoreIds pool-id)
+                          (ref-SCR::UR_SCR|ScoreNzsCount score-id)
+                          (ref-SCR::UR_SCR|ScoreTotalDebScore score-id) ]))
+                (ref-UVV::XE_UVV|LinkScore score-id)
+                (format "Score {} is now CRITICAL -- the Unity Vesta Vault pays out against it, employed by pool {}."
+                    [score-id pool-id])
             )
         )
     )

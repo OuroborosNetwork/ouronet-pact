@@ -315,8 +315,15 @@ that a price classification driven by prose will move when prose moves, so a flo
 fixed charge should be confirmed against the cumulator rather than trusted.)*
 
 ```
-206 exact  ·  192 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  15 unpriced
+206 exact  ·  192 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  16 unpriced
 ```
+
+**NEW OP, 2026-11-21: `AQP-SCR|A_MakeScoreCritical`.** UNPRICED, which takes the tally from 15
+to 16. It binds a Score to the Unity Vesta Vault, and it is an ADMIN entrypoint -- free by the
+owner rule that every `A_` is free, and it builds no cumulator at all, so there is nothing to
+price rather than a price that was overlooked. It is the fourth of the three admin ops that line
+284 counts; that sentence's "3 admin ops" is now 4, and the generator is what keeps the arithmetic
+honest rather than this prose.
 
 **NEW OP, 2026-10-12: `AQP-POOL|CC_ReassignTrueFungibleStakeBeneficiary`.** TF's counterpart to
 the OF/collectable beneficiary reassigns, published COMPLEX/floor like its siblings — the TF phase

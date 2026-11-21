@@ -495,6 +495,40 @@
             \ landed in the genesis chain and the full gate was green regardless."
         true
     )
+    (defun P|A_DefineUnity ()
+        @doc "Registers THIS module as a trusted inter-module caller of UNITY. The one \
+            \ registration this module does need, and the reason `P|A_Define` above still \
+            \ registers nothing. \
+            \ \
+            \ WHY NOT RELY ON DEPTH-INVARIANCE, LIKE THE IGNIS CASE DOES. `P|A_Define`'s \
+            \ argument is sound and still holds for IGNIS: a billed `C_` is reached through \
+            \ TS02-C3, whose `P|TALOS-SUMMONER` is still in scope at any depth, so a second \
+            \ guard would be a permanent gas tax for an answer already given. The same \
+            \ argument does NOT cover UNITY, for the reason that doc itself names as the thing \
+            \ that would change it: a `defpact` STEP arrives in its own transaction with an \
+            \ EMPTY capability scope and inherits nothing. `XB_UVV|Sync` fires from \
+            \ `XI_2|ApplySingularUserScoreDelta`, which sits under `XE_RefreshUserScoreDeb` -- \
+            \ reachable from MTX-AQP's inject defpact. Relying on inheritance there means a \
+            \ stake or an inject that happens to arrive by defpact aborts the WHOLE \
+            \ transaction with \"None of the guards passed\", on a path no unit test of either \
+            \ module alone exercises. \
+            \ \
+            \ AND THE TAX IS NOT THE SAME TAX. IGNIS' chain is walked on every billed \
+            \ operation on the chain; UNITY's is walked only when something calls into the \
+            \ Vesta Vault. One extra entry there costs gas on vault calls and nowhere else. \
+            \ \
+            \ SIGNED BY A STOA MASTER, NOT BY OURONET, which is the other reason it cannot \
+            \ ride `P|A_Define`: UNITY lives in `stoa-ns` and gates `P|A_AddIMP` on \
+            \ `GOV|STOA_MASTERS`. Folding it in would put a STOA signing requirement on every \
+            \ policy definition in every deploy and every fixture."
+        (let
+            (
+                (ref-P|UNITY:module{OuronetPolicyV2} stoa-ns.UNITY)
+                (mg:guard (create-capability-guard (P|AQP-SCORE|CALLER)))
+            )
+            (ref-P|UNITY::P|A_AddIMP mg)
+        )
+    )
 
     ;;<=========================================================================>
     ;;{3}  CST
@@ -658,7 +692,37 @@
         @doc "Forward (AQP-VCT finalize): vacate-v2 §5 nuke of one employed score — bulk-zero the aggregate totals \
             \ + nzs and bump vacate-generation (lazily invalidating every per-user row). Only reached from \
             \ C_FinalizeVacate, which is pool-owner gated and requires nns==0 (the pool is verified empty and \
-            \ every beneficiary already settled during the drain). Composes SECURE."
+            \ every beneficiary already settled during the drain). Composes SECURE. \
+            \ \
+            \ REFUSED FOR THE CRITICAL SCORE, and this is the ONE place the nuke has to be \
+            \ told about UNITY. Every ordinary weight change reaches UNITY through \
+            \ `XI_2|ApplySingularUserScoreDelta`, the single writer of the per-user row. The \
+            \ nuke is the documented exception: it bulk-zeroes the aggregates and bumps \
+            \ `vacate-generation` so per-user rows read 0 LAZILY, without a single per-user \
+            \ write -- so it changes every participant's weight while passing through that \
+            \ choke point zero times. \
+            \ \
+            \ WHAT WOULD HAPPEN WITHOUT THIS. AQP's side would read all zero while UNITY's \
+            \ vault still carried the full weight of every staker, and the vault would go on \
+            \ paying Unity against a participant list AQP no longer believes in. Nothing would \
+            \ abort, nothing would drift-check, and no later stake would repair it -- a lazy \
+            \ invalidation leaves nothing to re-push. \
+            \ \
+            \ SO THE ANSWER IS \"EJECT FIRST\", the same rule the owner set for managing a \
+            \ critical score at all: `A_UVV|EjectScore` retires the link in UNITY (O(1), by \
+            \ closing the epoch), and then the pool may be vacated normally. Choosing to \
+            \ REFUSE rather than to call UNITY here is deliberate: a vacate is a heavy admin \
+            \ operation and making it silently unlink a live Unity payout would be a surprise \
+            \ with real money behind it."
+        (let
+            (
+                (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+            )
+            (enforce (not (ref-UVV::UR_UVV|IzScoreCritical score-id))
+                (format
+                    "Score {} is CRITICAL -- it is linked to the Unity Vesta Vault. Eject it from the vault before vacating the pool."
+                    [score-id]))
+        )
         (compose-capability (SECURE))
     )
     ;;{C2}  Simple
@@ -4884,8 +4948,7 @@
             )
         )
     )
-    ;;Protection: Class 1 — Innate protection offered by WW_UserScore,
-    ;;Protection:          WU3_Score|VaultTotals, WU_Score|NzsCount
+    ;;Protection: Class 3 — Custom: P|AQP-SCORE|CALLER
     (defun XI_2|ApplySingularUserScoreDelta:string
         (ouronet-account:string pool-id:string score-id:string signed-user-base-delta:decimal)
         @doc "PHASE 4 orchestrator — UrStoa 2.2 + 2.3 NZS: 4.2 user → 4.1 vault → 4.3 nzs per score row."
@@ -4896,6 +4959,13 @@
                 (d:object{AcquisitionSchemasV5.SCR|SingularUserScoreDelta}
                     (URC_SingularUserScoreDeltaFromSignedUserBase ouronet-account pool-id score-id signed-user-base-delta)
                 )
+                ;;THE VAULT, READ INLINE RATHER THAN THROUGH A LOCAL READER. A one-line
+                ;;`UR_` wrapper around this would be an unprotected reader, and by the §5
+                ;;membership rule an unprotected reader belongs in AcquisitionScoresV8 -- which
+                ;;means V9 and a cascade through every consumer of a widely-named interface, to
+                ;;publish a function that forwards one call. Two inline bindings are cheaper
+                ;;than a deployed interface revision and say exactly the same thing.
+                (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
             )
             (do
                 (WW_UserScore ouronet-account pool-id score-id
@@ -4915,6 +4985,48 @@
                 )
                 (WU3_Score|VaultTotals score-id scr d)
                 (WU_Score|NzsCount score-id scr d)
+                ;;UNITY MIRROR. If <score-id> is the CRITICAL score -- the one bound to the
+                ;;Unity Vesta Vault -- push this account's NEW ABSOLUTE weight into the vault.
+                ;;
+                ;;HERE AND NOWHERE ELSE, AND THAT IS THE WHOLE DESIGN. This function is the
+                ;;only caller of `WW_UserScore`, `WU3_Score|VaultTotals` and `WU_Score|NzsCount`
+                ;;-- "there is exactly one piece of code that knows how a base is written", as
+                ;;`XE_ApplyRawBaseDelta`'s own doc puts it. So one insertion covers stake,
+                ;;unstake, drain, re-rate and the lazy deb refresh, through all seven
+                ;;`XI_1|UpdateScoreDataFor*` legs and all three `XE_Apply*StakeDelta` entries.
+                ;;Hooking the stake paths individually would have been seven sites to keep in
+                ;;step and would still have missed the three that are not stakes.
+                ;;
+                ;;ABSOLUTE, NOT A DELTA. `new-user-deb-score` is the post-write total, so a
+                ;;missed call is self-correcting on the next one; a missed delta is wrong for
+                ;;ever. It also makes the invariant checkable from outside: UNITY's
+                ;;`UR_UVV|VaultScore` must equal this module's `total-deb-score` for the linked
+                ;;score, always -- and it starts equal, because a Score cannot be made critical
+                ;;unless its nzs-count and deb total are both zero.
+                ;;
+                ;;THE *DEB* SCORE, AND NOT THE BOOSTED ONE. Measured: a 100-unit stake on an
+                ;;unboosted class-1 score leaves base 100, deb 100 and BOOSTED 0.0 -- "boosted"
+                ;;is populated only where a boost-class or boost link exists, so mirroring it
+                ;;would have pushed zero for every ordinary staker, and an equality assertion
+                ;;against it would have passed as 0.0 == 0.0 while measuring nothing. Deb is
+                ;;also the RIGHT quantity on the merits: it is the share basis this subsystem
+                ;;pays its own rewards against -- RPS mirrors `total-deb-score` into the FVT --
+                ;;so a staker's share of Unity matches their share of pool rewards, including
+                ;;whatever DEB boost the score owner has configured.
+                ;;
+                ;;THE `if` IS NOT A VALIDATION. `XI_` must not enforce, and this does not: a
+                ;;non-critical score takes the empty branch and nothing is refused.
+                (if (ref-UVV::UR_UVV|IzScoreCritical score-id)
+                    ;;`P|AQP-SCORE|CALLER` IS WHAT SATISFIES UNITY'S GATE. `XB_UVV|Sync` opens
+                    ;;with `P|UEV_IMC`, which is satisfied from the CALL STACK, and
+                    ;;`P|A_DefineUnity` registered a capability guard over exactly this
+                    ;;capability. Acquiring it here rather than inheriting a Talos capability
+                    ;;from above is deliberate -- see that function's doc for the defpact step
+                    ;;that arrives with an empty scope and inherits nothing.
+                    (with-capability (P|AQP-SCORE|CALLER)
+                        (ref-UVV::XB_UVV|Sync ouronet-account (at "new-user-deb-score" d)))
+                    ""
+                )
             )
         )
     )

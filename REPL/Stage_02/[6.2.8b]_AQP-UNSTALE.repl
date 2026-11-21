@@ -104,7 +104,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV9} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHWonderCoach"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryWonderCoach"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))

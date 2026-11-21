@@ -162,6 +162,43 @@
 ;;|| NEXT                   >
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
 (print "")
+(begin-tx "TX-01u [4.1u] - UNITY INIT: register this Talos in UNITY's inter-module chain")
+;;==== TX-01u [4.1u] - UNITY INIT · 01 · why this is its OWN transaction ==== =====================
+(print "--- [TX-01u [4.1u] - UNITY INIT: Talos into UNITY's IMP chain · 01 · invocation] ---")
+;;
+;;A SEPARATE TRANSACTION, AND A SEPARATE SIGNATURE, ON PURPOSE. Every other registration above
+;;rides `P|A_Define` under Ouronet's own keys. UNITY does not: it lives in `stoa-ns` and its
+;;`P|A_AddIMP` is gated by GOV|STOA_MASTERS -- the seven STOA master keysets, which Ouronet does
+;;not hold. Folding this into TX-01 would make EVERY policy definition, on every deploy and in
+;;every fixture, require a STOA master signature it has no reason to carry.
+;;
+;;WHAT BREAKS WITHOUT IT: `AQP-SCR|A_MakeScoreCritical`'s whole body is a call to UNITY's
+;;IMC-gated `XE_UVV|LinkScore`. That gate is satisfied from the CALL STACK, so with no row here
+;;the orchestrator dies with "None of the guards passed" -- a deploy-level gap of exactly the
+;;kind that once left launchpad collectable fuel IMC-blocked with nothing able to see it.
+;;
+;;IT RIDES UNITY'S ORDINARY CHAIN, WHICH STAYS MUTABLE FOR EVER -- the mint sits behind a
+;;separate, one-way-sealed chain. So this step has no ordering trap against `A_SealImp`: seal
+;;the mint whenever the mint is ready, and register orchestrators before or after, as needed.
+(env-sigs
+  [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
+(ouronet-ns.TS02-C3.P|A_DefineUnity)
+;;AND AQP-SCORE'S OWN, which is a SECOND entry and not a redundant one. The Talos guard covers
+;;`AQP-SCR|A_MakeScoreCritical`, where Talos is the caller. AQP-SCORE calls UNITY itself, from
+;;`XI_2|ApplySingularUserScoreDelta`, on every weight change to the critical score -- and while
+;;`P|UEV_IMC` is depth-invariant (so the Talos guard WOULD cover an ordinary stake), a `defpact`
+;;step arrives in its own transaction with an EMPTY capability scope and inherits nothing. That
+;;path exists: MTX-AQP's inject defpact reaches `XE_RefreshUserScoreDeb`, which reaches the same
+;;choke point. Relying on inheritance there means the whole transaction aborts with "None of the
+;;guards passed", on a path no unit test of either module alone exercises.
+(ouronet-ns.AQP-SCORE.P|A_DefineUnity)
+(env-sigs [])
+(commit-tx)
+(print "")
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
 (begin-tx "TX-02 [4.2] - Issue Ouronet Custodians Collection")
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)

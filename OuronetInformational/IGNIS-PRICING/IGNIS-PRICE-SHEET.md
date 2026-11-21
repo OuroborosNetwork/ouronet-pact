@@ -664,6 +664,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 | AQP-POOL\|CC_VacateOrtoFungible | no core client op reached from body |
 | AQP-POOL\|CC_VacateSemiFungible | no core client op reached from body |
 | AQP-POOL\|CC_VacateTrueFungible | no core client op reached from body |
+| AQP-SCR\|A_MakeScoreCritical | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 | DALOS\|C_UpdateEliteAccount | billed by the wrapper itself (shape B) through `DALOS\|URCi_UpdateEliteAccount` — no core op to key a row on; read the cost there |
 | DALOS\|C_UpdateEliteAccountSquared | billed by the wrapper itself (shape B) through `DALOS\|URCi_UpdateEliteAccountSquared` — no core op to key a row on; read the cost there |
 | DPOF\|A_DeployAccount | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
@@ -677,7 +678,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 | P\|A_SetIMP | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 
 ---
-206 simple (exact price) · 192 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 15 unpriced · 466 Talos client functions
+206 simple (exact price) · 192 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 16 unpriced · 466 Talos client functions
 
 `×N` on a core op = the wrapper drives N priced core ops in a FIXED composition (still exactly knowable).
 

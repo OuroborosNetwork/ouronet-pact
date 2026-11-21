@@ -1,15 +1,16 @@
 ;; ---------------------------------------------------------------------------
-;; OURONET DEPLOY -- file 10 of 25
-;; This is STEP 10 of 26 in the full sequence (see Deploy/MANIFEST.md).
+;; OURONET DEPLOY -- file 10 of 26
+;; This is STEP 10 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-9 must have run first, including the init steps between deploys.
-;; 3 source file(s), 512,981 gas measured in the REPL gas model, 295,515 bytes
+;; 4 source file(s), 465,857 gas measured in the REPL gas model, 287,004 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/Z_Reads/02_INFO-ONE+.pact
 ;;   2_CITIZEN/1_AOZ/01_AOZ+.pact
-;;   1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/01_DPDC-UDC.pact
+;;   0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact
+;;   0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact
 ;;
-;; TOTAL: 1 interface(s), 3 module(s), 10 table(s)
+;; TOTAL: 3 interface(s), 2 module(s), 8 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/Z_Reads/02_INFO-ONE+.pact
 ;;      interface  InfoOneV5
@@ -24,10 +25,10 @@
 ;;      table      AOZ|T|OrtoFungibles
 ;;      table      AOZ|T|SemiFungibles
 ;;      table      AOZ|T|NonFungibles
-;;   -- 1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/01_DPDC-UDC.pact
-;;      module     DPDC-UDC
-;;      table      P|T
-;;      table      P|MT
+;;   -- 0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact
+;;      interface  UnityMakerV1
+;;   -- 0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact
+;;      interface  UnityVestaVaultV1
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
 ;; and the `ouronet-ns` namespace, which the first line sets.
@@ -4763,448 +4764,309 @@
 ;; (create-table AOZ|T|SemiFungibles)
 ;; (create-table AOZ|T|NonFungibles)
 
-;; ===== 1_SOVEREIGN/STAGE_02/2_Core/01_DPDC/01_DPDC-UDC.pact ========
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-;; DpdcUdcV2: already deployed and unchanged -- see LIVE_INTERFACES
+;; ===== 0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact ==============
+;;<=========================================================================>
+;;|| FILE  0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact
+;;||
+;;|| The contract between `coin` and UNITY: how a Stoa block height becomes a
+;;|| Unity emission, and how that emission is minted.
+;;||
+;;|| WHY IT EXISTS AT ALL. Every cross-module call in this system goes through
+;;|| a MODULE REFERENCE -- `(ref-coin:module{stoa-ns.fungible-v1} coin)` and
+;;|| its fifteen siblings -- so that a caller couples to an interface rather
+;;|| than to a module body. Before this file, `XE_Mint` and `URC_Emissions`
+;;|| belonged to no interface, which meant `coin` could not reach them AT ALL
+;;|| by the house pattern. The emission existed and nothing could mint it.
+;;<=========================================================================>
+(namespace "stoa-ns")
 
-
-(module DPDC-UDC GOV
-    @doc "DPDC-UDC is the data-construction module for the DPDC collectables family, \
-        \ implementing DpdcUdcV2 and OuronetPolicyV2. It defines the core collectables \
-        \ schemas (Properties, NonceElement/NonceData, VerumRoles, per-account roles, \
-        \ AccountSupply, Set definitions, URI type/data, metadata) and exposes named UDC_ \
-        \ constructors for each — including zero/default builders. It holds no domain tables \
-        \ (only its policy tables), serving purely as the shared object-builder layer other \
-        \ DPDC modules call."
+(interface UnityMakerV1
+    @doc "The MAKER half of UNITY -- emission and mint, and nothing else. \
+        \ \
+        \ `coin.coinbase` is the only intended consumer. It asks `URC_Emissions` what this \
+        \ block owes, and calls `XE_Mint` to pay it. Those two calls are the entire surface \
+        \ between the two modules, which is why they are the entire surface of this interface. \
+        \ \
+        \ WHAT IS DELIBERATELY ABSENT, AND WHY. The emission CURVE -- `UC_UnityEmission`, \
+        \ `UC_UnityPremine`, `UC_UnityBlockTotal`, the wedge arithmetic under them -- is public \
+        \ on the module and is not declared here. Two reasons, and the second is the binding \
+        \ one. It is UNITY's own derivation, used by UNITY to answer `URC_Emissions`, and a \
+        \ caller that wanted it would be recomputing the answer it was just given. And the \
+        \ constants those functions read are GENERATED, between `{GEN-EMISSION-BEGIN}` and \
+        \ `{GEN-EMISSION-END}` in the module, by `REPL/tools/_unityera.py`. Binding a generated \
+        \ region into a deployed interface means a regeneration can leave the interface \
+        \ describing a curve the module no longer has -- and a deployed interface cannot be \
+        \ edited, only superseded. The frozen thing should be the ANSWER, not the arithmetic. \
+        \ \
+        \ THE VAULT IS NOT HERE EITHER. It is a separate consumer -- Ouronet's Stage 2 Talos \
+        \ and the AQP pools, not `coin` -- so it is a separate interface, `UnityVestaVaultV1`. \
+        \ Splitting them means `coin` binds the mint without binding a vault it has no business \
+        \ knowing about, and a vault-side revision does not force a `coin` redeploy."
 
     ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
-    (implements OuronetPolicyV2)
-    (implements DpdcUdcV2)
-
+    ;;{1}  SCHEMAS
     ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;
-    (defconst GOV|MD_DPDC-UDC                           (keyset-ref-guard (GOV|Demiurgoi)))
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    (defcap GOV ()                                      (compose-capability (GOV|DPDC-UDC_ADMIN)))
-    (defcap GOV|DPDC-UDC_ADMIN ()                       (enforce-guard GOV|MD_DPDC-UDC))
-    ;;{G5}  functions
-    (defun GOV|Demiurgoi ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::GOV|Demiurgoi)
-        )
-    )
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    (defconst P|I                                       (P|Info))
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;
-    (deftable P|T:{OuronetPolicyV2.P|S})
-    (deftable P|MT:{OuronetPolicyV2.P|MS})
-    ;;{P4}  capabilities
-    (defcap P|DPDC-UDC|CALLER ()
-        true
-    )
-    (defcap P|SECURE-CALLER ()
-        (compose-capability (P|DPDC-UDC|CALLER))
-        (compose-capability (SECURE))
-    )
-    ;;{P5}  functions
-    (defun P|Info ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::P|Info)
-        )
-    )
-    (defun P|UR:guard (policy-name:string)
-        (at "policy" (read P|T policy-name ["policy"]))
-    )
-    (defun P|UR_IMP:[guard] ()
-        ;;DEFAULT ADDED 2026-09-14 (owner ruling). This was a bare `read`, which RAISES
-        ;;`No value found in table <M>_P|MT for key: InterModulePolicies` when the row does not
-        ;;exist -- i.e. before ANY module has registered. P|UEV_IMC is built on this, so in that
-        ;;window the inter-module gate answered with a raw table error naming a row key instead of
-        ;;refusing cleanly. Surfaced by the X-01 repair, which removed the harness registration
-        ;;that had been creating the row as a side effect.
-        ;;
-        ;;The default is the module's OWN SECURE capability guard, which is exactly what
-        ;;P|A_AddIMP already seeds the row with. So reader and writer now agree on what an
-        ;;unregistered policy list contains, and the gate's answer is the same before and after
-        ;;the first registration: satisfiable only from inside this module.
-        (with-default-read P|MT P|I
-            {"m-policies" : [(create-capability-guard (SECURE))]}
-            {"m-policies" := mp}
-            mp
-        )
-    )
-    (defun P|UEV_IMC ()
-        (let
-            (
-                (ref-U|G:module{OuronetGuardsV2} U|G)
-            )
-            (ref-U|G::UEV_Any (P|UR_IMP))
-        )
-    )
-    (defun P|A_Add (policy-name:string policy-guard:guard)
-        (with-capability (GOV|DPDC-UDC_ADMIN)
-            (write P|T policy-name
-                {"policy" : policy-guard}
-            )
-        )
-    )
-    (defun P|A_AddIMP (policy-guard:guard)
-        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
-            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
-            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
-        (with-capability (GOV|DPDC-UDC_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" :
-                            (if (contains policy-guard mp)
-                                mp
-                                (ref-U|LST::UC_AppL mp policy-guard)
-                            )
-                        }
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_RemoveIMP (policy-guard:guard)
-        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
-            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
-            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
-        (with-capability (GOV|DPDC-UDC_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_SetIMP (policy-guards:[guard])
-        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
-            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
-            \ the module can no longer reach its own P|UEV_IMC-gated functions."
-        (with-capability (GOV|DPDC-UDC_ADMIN)
-            (let
-                (
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
-                (write P|MT P|I
-                    {"m-policies" : (distinct policy-guards)}
-                )
-            )
-        )
-    )
-    (defun P|A_Define ()
-        (let
-            (
-                (ref-P|DALOS:module{OuronetPolicyV2} DALOS)
-                (mg:guard (create-capability-guard (P|DPDC-UDC|CALLER)))
-            )
-            (ref-P|DALOS::P|A_AddIMP mg)
-        )
+    ;;DEFINED HERE, NOT IN THE MODULE, AND THAT IS FORCED. `URC_Emissions` returns
+    ;;`object{UnityEmissionSchema}`. The repo's interface object-return rule says a function
+    ;;returning a schema the IMPLEMENTING MODULE owns must stay out of the interface, because
+    ;;the interface loads before the module's schemas exist. The rule's other horn is this one:
+    ;;move the schema INTO the interface and the function may be declared. UNITY then writes
+    ;;`object{stoa-ns.UnityMakerV1.UnityEmissionSchema}`, exactly as it already writes
+    ;;`object{stoa-ns.fungible-v1.account-details}` for `details`.
+    (defschema UnityEmissionSchema
+        @doc "Everything a coinbase needs for one Unity block, and nothing it has to re-derive."
+        unity-block-height:integer      ;;stoa height - 1,000,000
+        block-emission:decimal          ;;EVERYTHING minted at this height
+        stake-emission:decimal          ;;the 90% part -- lands in the Vesta Vault, CHAIN 0 ONLY
+        chains:integer                  ;;chain count AT THE TIME OF COMPUTATION
+        chain-emission:decimal          ;;what ONE chain credits its producer
+        foundation-emission:decimal     ;;an Era's 500,000,000 premine, UNSPLIT, to the foundation
     )
 
     ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    (defconst BAR                                       (CT_Bar))
-    ;;{3.2}  schemas
-    ;;{3.3}  tables
-
+    ;;{2}  FUNCTIONS
     ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;
-    (defcap SECURE ()
-        true
+    ;;  [URC]
+    (defun URC_Emissions:object{UnityEmissionSchema} (stoa-height:integer)
+        @doc "The emission record for the Stoa block <stoa-height>. \
+            \ \
+            \ TAKES THE STOA HEIGHT, NOT A UNITY INDEX, because that is what a coinbase has in \
+            \ hand. The conversion is UNITY's to make, so that `coin` carries no second copy of \
+            \ the genesis offset -- a constant that two modules both believe in is a constant \
+            \ that can be updated in one of them. \
+            \ \
+            \ PURE. It reads the chain count and the curve constants, writes nothing, and may \
+            \ be called by anyone to preview any height, past or future."
     )
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
 
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
-    (defun CT_Bar ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_BAR)
-        )
+    ;;  [XE]
+    (defun XE_Mint:string (account:string guard:guard amount:decimal)
+        @doc "Create <amount> Unity and credit it to <account>. The ONLY function in the module \
+            \ that increases supply. \
+            \ \
+            \ GATED ON THE CRITICAL INTER-MODULE CHAIN, which is satisfied from the CALL STACK \
+            \ rather than from a signature -- a coinbase has no signer to offer. The caller's \
+            \ module must hold a capability guard registered via `P|A_AddCriticalIMP`, and that \
+            \ chain is LATCHED ONE-WAY by `A_SealImp` once the wiring is confirmed. \
+            \ \
+            \ A WRONG OR MISSING GUARD HERE STOPS BLOCK PRODUCTION. `P|UEV_IMC-Critical` is an \
+            \ `enforce`, so a failure aborts the mint, aborts the coinbase, and halts the \
+            \ chain. That is the whole reason this one call sits behind its own sealed chain \
+            \ instead of the ordinary mutable one."
     )
-    ;;
-    ;;Properties UDCs
-    ;;
-    ;;  [1]
-    ;;
-    (defun UDC_DPDC|Properties:object{DpdcUdcV2.DPDC|Properties}
-        (
-            a:string b:string c:string d:string e:string
-            f:bool g:bool h:bool i:bool
-            j:bool k:bool l:bool m:bool
-            n:bool o:integer p:integer
-        )
-        {"id"                           : a
-        ,"owner-konto"                  : b
-        ,"creator-konto"                : c
-        ,"name"                         : d
-        ,"ticker"                       : e
-        ,"can-upgrade"                  : f
-        ,"can-change-owner"             : g
-        ,"can-change-creator"           : h
-        ,"can-add-special-role"         : i
-        ,"can-transfer-nft-create-role" : j
-        ,"can-freeze"                   : k
-        ,"can-wipe"                     : l
-        ,"can-pause"                    : m
-        ,"is-paused"                    : n
-        ,"nonces-used"                  : o
-        ,"set-classes-used"             : p}
-    )
-    ;;
-    ;;  [2]
-    ;;
-    (defun UDC_NonceElement:object{DpdcUdcV2.DPDC|NonceElement} 
-        (   
-            a:integer b:integer c:integer d:string
-            e:object{DpdcUdcV2.DPDC|NonceData}
-            f:object{DpdcUdcV2.DPDC|NonceData}
-        )
-        {"nonce-class"      : a
-        ,"nonce-value"      : b
-        ,"nonce-supply"     : c
-        ,"nonce-holder"     : d
-        ,"nonce-data"       : e
-        ,"split-data"       : f}
-    )
-    (defun UDC_NonceData:object{DpdcUdcV2.DPDC|NonceData} 
-        (
-            a:decimal b:decimal c:string d:string 
-            e:object{DpdcUdcV2.NonceMetaData}
-            f:object{DpdcUdcV2.URI|Type}
-            g:object{DpdcUdcV2.URI|Data}
-            h:object{DpdcUdcV2.URI|Data}
-            i:object{DpdcUdcV2.URI|Data}
-        )
-        {"royalty"          : a
-        ,"ignis"            : b
-        ,"name"             : c
-        ,"description"      : d
-        ,"meta-data"        : e
-        ,"asset-type"       : f
-        ,"uri-primary"      : g
-        ,"uri-secondary"    : h
-        ,"uri-tertiary"     : i}
-    )
-    (defun UDC_NonceMetaData:object{DpdcUdcV2.NonceMetaData}
-        (a:decimal b:[integer] c:object)
-        {"score"            : a
-        ,"composition"      : b
-        ,"meta-data"        : c}
-    )
-    (defun UDC_URI|Type:object{DpdcUdcV2.URI|Type}
-        (a:bool b:bool c:bool d:bool e:bool f:bool g:bool)
-        {"image"            : a
-        ,"audio"            : b
-        ,"video"            : c
-        ,"document"         : d
-        ,"archive"          : e
-        ,"model"            : f
-        ,"exotic"           : g}
-    )
-    (defun UDC_URI|Data:object{DpdcUdcV2.URI|Data}
-        (a:string b:string c:string d:string e:string f:string g:string)
-        {"image"            : a
-        ,"audio"            : b
-        ,"video"            : c
-        ,"document"         : d
-        ,"archive"          : e
-        ,"model"            : f
-        ,"exotic"           : g}
-    )
-    ;;
-    ;;  [3]
-    ;;
-    (defun UDC_DPDC|VerumRoles:object{DpdcUdcV2.DPDC|VerumRoles}
-        (a:[string] b:[string] c:[string] d:[string] e:string f:string g:[string] h:[string] i:[string] j:string k:[string])
-        {"a-frozen"                 : a
-        ,"r-exemption"              : b
-        ,"r-nft-add-quantity"       : c
-        ,"r-nft-burn"               : d
-        ,"r-nft-create"             : e
-        ,"r-nft-recreate"           : f
-        ,"r-nft-update"             : g
-        ,"r-modify-creator"         : h
-        ,"r-modify-royalties"       : i
-        ,"r-set-new-uri"            : j
-        ,"r-transfer"               : k}
-    )
-    ;;
-    ;;  [4]
-    ;;
-    (defun UDC_DPSF|AccountRoles:object{DpdcUdcV2.DPSF|AccountRoles}
-        (a:object{DpdcUdcV2.AccountRoles} b:bool c:string d:string)
-        {"roles"                : a
-        ,"role-nft-add-quantity": b
-        ,"id"                   : c
-        ,"account"              : d}
-    )
-    (defun UDC_DPNF|AccountRoles:object{DpdcUdcV2.DPNF|AccountRoles}
-        (a:object{DpdcUdcV2.AccountRoles} b:string c:string)
-        {"roles"                : a
-        ,"id"                   : b
-        ,"account"              : c}
-    )
-    (defun UDC_AccountRoles:object{DpdcUdcV2.AccountRoles}
-        (a:bool b:bool c:bool d:bool e:bool f:bool g:bool h:bool i:bool j:bool)
-        {"frozen"               : a
-        ,"role-exemption"       : b
-        ,"role-nft-burn"        : c
-        ,"role-nft-create"      : d
-        ,"role-nft-recreate"    : e
-        ,"role-nft-update"      : f
-        ,"role-modify-creator"  : g
-        ,"role-modify-royalties": h
-        ,"role-set-new-uri"     : i
-        ,"role-transfer"        : j}
-    )
-    ;;
-    ;;  [5]
-    ;;
-    (defun UDC_DPDC|AccountSupply:object{DpdcUdcV2.DPDC|AccountSupply} 
-        (a:string b:string c:integer d:integer)
-        {"account"  : a
-        ,"id"       : b
-        ,"nonce"    : c
-        ,"supply"   : d}
-    )
-    ;;
-    ;;  [6]
-    ;;
-    (defun UDC_DPDC|AllowedClassForSetPosition:object{DpdcUdcV2.DPDC|AllowedClassForSetPosition} 
-        (a:integer)
-        @doc "<C> = AllowedClassForSetPosition"
-        {"allowed-sclass"   : a}
-    )
-    (defun UDC_DPDC|AllowedNonceForSetPosition:object{DpdcUdcV2.DPDC|AllowedNonceForSetPosition} 
-        (a:[integer])
-        @doc "<N> = AllowedNonceForSetPosition"
-        {"allowed-nonces"   : a}
-    )
-    (defun UDC_DPDC|Set:object{DpdcUdcV2.DPDC|Set}
-        (
-            a:integer b:string c:decimal d:integer e:bool f:bool g:bool
-            h:[object{DpdcUdcV2.DPDC|AllowedNonceForSetPosition}]
-            i:[object{DpdcUdcV2.DPDC|AllowedClassForSetPosition}]
-            j:object{DpdcUdcV2.DPDC|NonceData}
-            k:object{DpdcUdcV2.DPDC|NonceData}
-        )
-        @doc "<S> = Set"
-        {"set-class"                    : a
-        ,"set-name"                     : b
-        ,"set-score-multiplier"         : c
-        ,"nonce-of-set"                 : d
-        ,"iz-active"                    : e
-        ,"primordial"                   : f
-        ,"composite"                    : g
-        ,"primordial-set-definition"    : h
-        ,"composite-set-definition"     : i
-        ,"nonce-data"                   : j
-        ,"split-data"                   : k}
-    )
-    ;;
-    ;;  [CUSTOM]
-    ;;
-    ;;  [2]
-    ;;
-    (defun UDC_ZeroNonceElement:object{DpdcUdcV2.DPDC|NonceElement} ()
-        (UDC_NonceElement
-            0 0 0 BAR
-            (UDC_ZeroNonceData)
-            (UDC_ZeroNonceData)
-        )
-    )
-    (defun UDC_ZeroNonceData:object{DpdcUdcV2.DPDC|NonceData} ()
-        (UDC_NonceData
-            0.0 0.0 BAR BAR (UDC_NoMetaData)
-            (UDC_ZeroURI|Type) (UDC_ZeroURI|Data)
-            (UDC_ZeroURI|Data) (UDC_ZeroURI|Data)
-        )
-    )
-    (defun UDC_NoMetaData:object{DpdcUdcV2.NonceMetaData} ()
-        (UDC_MetaData {})
-    )
-    (defun UDC_MetaData:object{DpdcUdcV2.NonceMetaData}
-        (meta-data:object)
-        (UDC_NonceMetaData -1.0 [0] meta-data)
-    )
-    ;; UDC_ScoreMetaData removed — DPDC Audit #45L: see interface-side removal note above.
-    (defun UDC_ZeroURI|Type:object{DpdcUdcV2.URI|Type} ()
-        (UDC_URI|Type false false false false false false false)
-    )
-    (defun UDC_ZeroURI|Data:object{DpdcUdcV2.URI|Data} ()
-        (UDC_URI|Data BAR BAR BAR BAR BAR BAR BAR)
-    )
-    ;;
-    ;;  [6]
-    ;;
-    (defun UDC_NoPrimordialSet:[object{DpdcUdcV2.DPDC|AllowedNonceForSetPosition}] ()
-        [(UDC_DPDC|AllowedNonceForSetPosition [0])]
-    )
-    (defun UDC_NoCompositeSet:[object{DpdcUdcV2.DPDC|AllowedClassForSetPosition}] ()
-        [(UDC_DPDC|AllowedClassForSetPosition -1)]
-    )
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
 
-;; --- tables for 01_DPDC-UDC.pact (2 defined) ---
-;; UPGRADE MODE: this module is assumed already deployed, so its
-;; tables already exist and (create-table) would ABORT the whole
-;; transaction. They are listed here, commented, for reference.
-;; If any of these is NEW since the last deploy, uncomment JUST it.
-;; (create-table P|T)
-;; (create-table P|MT)
+;; ===== 0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact =========
+;;<=========================================================================>
+;;|| FILE  0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact
+;;||
+;;|| The contract between OURONET and the Unity Vesta Vault: how a Score is
+;;|| bound to the vault, how staking weight is pushed into it, and how the
+;;|| accrued Unity comes back out.
+;;||
+;;|| THE DIRECTION OF THE DEPENDENCY IS THE POINT. UNITY must not know AQP --
+;;|| it deploys BETWEEN Stage 1 and Stage 2 precisely so that it cannot. AQP
+;;|| and the Stage 2 Talos know UNITY, through this interface and nothing else.
+;;<=========================================================================>
+(namespace "stoa-ns")
+
+(interface UnityVestaVaultV1
+    @doc "The VAULT half of UNITY -- a reward-per-share pot fed by the 90% stake emission and \
+        \ by every transfer fee, paid out in proportion to a Score's staking weights. \
+        \ \
+        \ WHO CALLS WHAT, AND WHY IT SPLITS THE WAY IT DOES. Three distinct callers reach this \
+        \ surface, and they do not all deserve the same trust: \
+        \ \
+        \   XE_UVV|LinkScore   the Stage 2 Talos orchestrator. It is the only thing that can \
+        \                      check what UNITY cannot see -- that a Score exists, that a pool \
+        \                      employs it, that nothing is staked in it yet. \
+        \   XB_UVV|Sync        whichever module pushes staking weight. Today the AQP pools, on \
+        \                      every stake and unstake of a critical Score. \
+        \   C_/A_              ordinary signed clients and the UNITY admin. \
+        \ \
+        \ The first two ride the ORDINARY inter-module chain, which stays mutable for ever, \
+        \ because both callers may legitimately be replaced as the Ouronet side evolves. The \
+        \ mint rides a separate SEALED chain. That separation exists because one latched chain \
+        \ forced sealing to protect the mint to also freeze these two -- and sealing before the \
+        \ Stage 2 guard was registered would have left the vault unlinkable to any Score, \
+        \ permanently, by anyone, with no recovery. \
+        \ \
+        \ WHAT IS DELIBERATELY ABSENT. Every reader that returns `object{UVV|VaultSchema}` or \
+        \ `object{UVV|UserSchema}` -- `UR_UVV|Vault`, `UR_UVV|User`, and the two `UDC_` \
+        \ constructors. Those row shapes belong to the MODULE, and an interface loads before \
+        \ the module's schemas exist, so declaring them is not possible; the repo's \
+        \ interface object-return rule (AQP-ANK and AQP-SCORE set the precedent) says they stay \
+        \ module-only. Every field they carry is reachable here as a plainly-typed reader, \
+        \ which is what an outside caller actually wants. \
+        \ \
+        \ The `XI_` internals and the `WW_` writers are absent for the ordinary reason: they \
+        \ are this module's private hands on its own tables."
+
+    ;;<=========================================================================>
+    ;;{1}  CAPABILITIES
+    ;;<=========================================================================>
+    ;;DECLARED SO THAT CONFORMANCE IS MACHINE-CHECKED. A client composing a signature names
+    ;;these caps directly -- `(stoa-ns.UNITY.UVV|COLLECT "my-account")` -- so their SHAPE is
+    ;;part of the public contract even though a capability cannot be acquired through a modref.
+    ;;Declaring them here means a parameter list that drifts breaks the load rather than
+    ;;breaking a wallet.
+    ;;
+    ;;`UVV|NATIVE-AUTOMATIC` IS NOT HERE, ON PURPOSE. It owns the vault's Unity pot and its
+    ;;only protection is that nothing outside the module can acquire it. Exporting it would be
+    ;;exporting the key to the rewards.
+    (defcap UVV|INJECT:bool (amount:decimal)
+        @doc "Gate for putting Unity into the vault."
+        @event
+    )
+    (defcap UVV|COLLECT:bool (ouronet-account:string)
+        @doc "Gate for taking accrued rewards out. Ownership is proven against the OURONET \
+            \ account through DALOS's governor guard -- NOT against the Stoa account the money \
+            \ lands in. The claimant is the identity that earned the score; where it chooses to \
+            \ be paid is a property of that identity, so proving the payout address would be \
+            \ proving the wrong thing."
+        @event
+    )
+    (defcap UVV|SYNC:bool (ouronet-account:string new-score:decimal)
+        @doc "Gate for setting a participant's staking weight. IMC-reachable, because the \
+            \ pusher is a module and not a signer."
+        @event
+    )
+
+    ;;<=========================================================================>
+    ;;{2}  FUNCTIONS
+    ;;<=========================================================================>
+    ;;  [UR] -- the vault
+    (defun UR_UVV|ScoreId:string ()
+        @doc "The Score this vault currently pays out against, or \"\" when none is linked."
+    )
+    (defun UR_UVV|IzScoreCritical:bool (score-id:string)
+        @doc "Is <score-id> THE Score linked to this vault? \
+            \ \
+            \ THE QUESTION THE SCORE MODULE ASKS BEFORE IT CHANGES ANYTHING. A critical Score \
+            \ is one whose weights drive a live Unity payout, so it is immutable while \
+            \ critical -- to manage it, eject it from the vault first. Asking UNITY is the only \
+            \ correct way to find out, because UNITY is where the link lives."
+    )
+    (defun UR_UVV|VaultScore:decimal ()
+        @doc "Total staking weight across every participant -- the rps denominator."
+    )
+    (defun UR_UVV|VaultSupply:decimal ()
+        @doc "Unity held by the vault and owed to participants."
+    )
+    (defun UR_UVV|VaultRps:decimal ()
+        @doc "The running reward-per-share accumulator."
+    )
+    (defun UR_UVV|ZombieRewards:decimal ()
+        @doc "Unity that accrued while total weight was zero, plus every grain of recycled \
+            \ dust, waiting for the next participant to arrive."
+    )
+    (defun UR_UVV|EpochCloseRps:decimal (epoch:integer)
+        @doc "The rps at which <epoch> was closed -- the ceiling for anyone who stopped \
+            \ accruing in it."
+    )
+    (defun URC_UVV|CeilingRps:decimal (ouronet-account:string)
+        @doc "The rps <ouronet-account> accrues UP TO: the live vault rps while its epoch is \
+            \ current, the closed rps of its epoch once a Score ejection has moved on."
+    )
+
+    ;;  [UR] -- the participant
+    (defun UR_UVV|UserScore:decimal (ouronet-account:string)
+        @doc "The participant's staking weight, as last pushed by `XB_UVV|Sync`."
+    )
+    (defun UR_UVV|UserLastRps:decimal (ouronet-account:string)
+        @doc "The rps at which this participant was last settled."
+    )
+    (defun UR_UVV|UserPending:decimal (ouronet-account:string)
+        @doc "Unity already settled to this participant and not yet collected."
+    )
+    (defun URC_UVV|ClaimableExact:decimal (ouronet-account:string)
+        @doc "What the BOOKS owe, unrounded -- pending plus the accrual since last settlement. \
+            \ \
+            \ THE BOOKS ARE KEPT IN THIS, not in the payable figure, which is what makes the \
+            \ vault exactly conserving: `unity-supply` equals the sum of this over every \
+            \ participant, always."
+    )
+    (defun URC_UVV|Claimable:decimal (ouronet-account:string)
+        @doc "What is actually PAYABLE -- the exact claim floored to Unity's 12 decimals. \
+            \ \
+            \ THE DIFFERENCE IS DUST, and it is not lost: on collection the books fall by the \
+            \ exact figure while only the floored figure moves, and the grain between them is \
+            \ swept to `zombie-rewards`, where the next injection redistributes it to everyone."
+    )
+
+    ;;  [URH] -- the heavy audit
+    (defun URH_UVV|ScoreAudit:object ()
+        @doc "A read-only reconciliation of the vault against its own invariants: weight drift \
+            \ between the participants and the vault total, and books-drift between \
+            \ `unity-supply` and the summed exact claims. \
+            \ \
+            \ HEAVY, AND NEVER ON A WRITE PATH. It iterates every participant. It exists to be \
+            \ asserted against in tests and read by an operator, not to be called by code."
+    )
+
+    ;;  [XB]
+    (defun XB_UVV|Sync:string (ouronet-account:string new-score:decimal)
+        @doc "Set <ouronet-account>'s staking weight to <new-score> -- an ABSOLUTE value, not a \
+            \ delta. Settles what the old weight earned first, then switches. \
+            \ \
+            \ ABSOLUTE BECAUSE DELTAS DRIFT. The caller already knows the account's total \
+            \ weight after the stake or unstake it just performed; sending that total means a \
+            \ missed call is self-correcting on the next one, while a missed delta is wrong \
+            \ for ever. \
+            \ \
+            \ IT DOES NOT VALIDATE THE NAME AS A UNITY ACCOUNT, and must not: this ledger is \
+            \ keyed by OURONET account. It DOES require the account to be an activated Ouronet \
+            \ account, which only DALOS can attest."
+    )
+
+    ;;  [XE]
+    (defun XE_UVV|LinkScore:string (score-id:string)
+        @doc "Bind the vault to <score-id>. Refused unless no Score is currently linked -- \
+            \ eject first, then link, so that a swap reads as the two acts it is. \
+            \ \
+            \ IT DOES NOT VALIDATE THE SCORE, and must not. Whether <score-id> is a real \
+            \ Score, whether a staking pool employs it, and whether anything is staked in it \
+            \ yet are the CALLER's conditions: UNITY cannot see AQP's tables and has no \
+            \ business guessing. That is what the IMC gate is for -- the orchestrator that can \
+            \ check them lives in Stage 2, where both this vault and the Score module are \
+            \ visible."
+    )
+
+    ;;  [A]
+    (defun A_UVV|EjectScore:string ()
+        @doc "Unlink the current Score and retire every participant's claim to it. \
+            \ \
+            \ ZEROING WITHOUT WALKING THE LIST. It closes the epoch at the current rps and \
+            \ bumps the vault's epoch, which makes every outstanding participant stop accruing \
+            \ at that ceiling -- the same outcome as setting a hundred weights to zero, at O(1) \
+            \ instead of O(n), with no batch to run out of gas halfway through. Banked rewards \
+            \ survive, and so do zombie rewards: both are owed independently of which Score was \
+            \ linked when they were earned. \
+            \ \
+            \ UNITY ADMIN ONLY. Removing a Score is destructive and local, so it sits here; \
+            \ ADDING one is an Ouronet-admin act on the Talos side, because only Stage 2 can \
+            \ check the conditions that make a Score safe to link."
+    )
+
+    ;;  [C]
+    (defun C_UVV|Inject:string (unity-account:string amount:decimal)
+        @doc "Move <amount> of Unity from <unity-account> into the vault, to be shared out \
+            \ across the current participants in proportion to their weights. \
+            \ \
+            \ TAKES A UNITY (CHAINWEB) ACCOUNT, because the money comes from a balance. \
+            \ Contrast `C_UVV|Collect`, which takes an OURONET account, because a claim belongs \
+            \ to an identity. The two sides of this vault are keyed differently on purpose and \
+            \ `REPL/tools/_unityaccounts.py` is fatal on a confusion between them."
+    )
+    (defun C_UVV|Collect:string (ouronet-account:string payment-guard:guard)
+        @doc "Pay <ouronet-account> everything it is owed, to the Unity account named by its \
+            \ DALOS payment key. \
+            \ \
+            \ <payment-guard> IS FOR CREATION, NOT FOR AUTHORISATION. A claimant whose payment \
+            \ account does not exist yet must be payable -- an Ouronet identity can earn a \
+            \ Unity reward long before it has ever held Unity -- so the guard is what the \
+            \ account is opened with if it is absent. Authorisation is the Ouronet account's \
+            \ own DALOS guard, which `UVV|COLLECT` enforces."
+    )
+)
 

@@ -185,7 +185,7 @@
         (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
         (ref-EQUITY:module{EquityV6} EQUITY)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV9} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
     )
     (let
         (
@@ -282,7 +282,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV9} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
     )
     (let
         (
@@ -457,7 +457,7 @@
 ;;holders.
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV9} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV8} AQP-SCORE)
         ;;
         (patron:string KST.ANHD)

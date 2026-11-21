@@ -30,3 +30,7 @@
 ;;CITIZEN DEPLOYER + EXECUTOR
 (load "Stage_01/[5.1]_Aoz+.repl")
 (load "Stage_01/[5.2]_Dispenser+.repl")
+;;UNITY — the stoa-ns coin, deployed BETWEEN Stage 1 and Stage 2. Last here because it needs
+;;DALOS; before Stage 2 because TS02-C3 and AQP-SCORE name `stoa-ns.UNITY` in modref bindings
+;;and will not LOAD without it.
+(load "deploy-unity.repl")

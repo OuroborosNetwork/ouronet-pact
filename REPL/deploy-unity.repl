@@ -1,0 +1,57 @@
+(print "")
+(print "================================================================")
+(print "FILE  REPL/deploy-unity.repl")
+(print "================================================================")
+;; deploy-unity.repl -- UNITY's interfaces, module and tables. Deploy ONLY, no assertions.
+;;
+;; LOADED AT THE END OF deploy-stage01.repl, AND THAT POSITION IS THE WHOLE POINT. UNITY sits
+;; BETWEEN Stage 1 and Stage 2: it NEEDS DALOS (its `P|UEV_IMC` calls `U|G::UEV_Any`, and the
+;; vault resolves claimants through DALOS), it MUST NOT know AQP, and AQP MUST know it -- the
+;; Stage 2 Talos orchestrates `XE_UVV|LinkScore` and AQP-SCORE pushes weights into the vault.
+;;
+;; WHICH MEANS EVERY STAGE-2 SUITE NEEDS IT DEPLOYED. `stoa-ns.UNITY` is named as a literal in
+;; TS02-C3's modref bindings, so a Stage 2 that loads without UNITY does not merely skip a test
+;; -- TS02-C3 fails to LOAD. Putting the deploy here, in the shared Stage 1 bootstrap, is what
+;; makes that true for all ~60 downstream suites at once rather than in each of them.
+;;
+;; Assumes Stage 00 (the Stoa sandbox, for `coin` and the `stoa-ns` namespace) is loaded.
+
+(begin-tx "UNITY — its own two interfaces")
+;;UNITY'S OWN SURFACE, as interfaces, so that `coin` and Ouronet's Stage 2 can reach it by
+;;MODULE REFERENCE like everything else in this system does. Before these existed, `XE_Mint`
+;;and the whole UVV surface belonged to no interface -- so no module could call them by the
+;;house pattern at all. They deploy FIRST because UNITY `implements` both.
+(env-sigs
+  [{"key": "1a4e15d3c51e0b73e92644600487ba8eaae312e1a178b91801d54e13c1b350a5", "caps": []}])
+(load "../0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact")
+(load "../0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact")
+(env-sigs [])
+(commit-tx)
+
+(begin-tx "UNITY — deploy")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;UNITY's GOVERNANCE composes GOV|STOA_MASTERS -- the SAME seven keysets as `coin` (owner,
+;;2026-11-19: two modules on the coinbase path, ONE key). So it deploys under the same signature
+;;the Stoa sandbox uses for `coin` itself, in init-phase-04-coin.repl.
+;;TWO signatures are needed, and they guard different things -- a point worth stating because
+;;the first attempt supplied only one and the error named a keyset that looked like neither:
+;;  ns-operate-keyset  guards the `stoa-ns` NAMESPACE  (define-namespace, phase 01)
+;;  stoa_master_one    satisfies UNITY's own GOVERNANCE (the same keysets as `coin`)
+(env-sigs
+  [{"key": "1a4e15d3c51e0b73e92644600487ba8eaae312e1a178b91801d54e13c1b350a5", "caps": []}
+   {"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
+(load "../0_Stoa/unity/01_UNITY.pact")
+;;TABLES. `coin-table`/`LocalSupply` come with the carried fungible surface; `P|T`/`P|MT` back
+;;the inter-module policy chain; `UNITY|SealTable` is the one-way latch over it.
+(create-table stoa-ns.UNITY.coin-table)
+(create-table stoa-ns.UNITY.LocalSupply)
+(create-table stoa-ns.UNITY.P|T)
+(create-table stoa-ns.UNITY.P|MT)
+(create-table stoa-ns.UNITY.UNITY|SealTable)
+(create-table stoa-ns.UNITY.UNITY|CriticalIMP)
+(create-table stoa-ns.UNITY.UVV|Vault)
+(create-table stoa-ns.UNITY.UVV|VaultUser)
+(create-table stoa-ns.UNITY.UVV|Epoch)
+(env-sigs [])
+(print (format "UNITY deployed — gas {}" [(env-gas)]))
+(commit-tx)
