@@ -37,7 +37,9 @@ _To be written._
 | `C_` client | 19 | reached via Talos, never called directly | `C_IssueGenericEarningVault`, `C_Step0_WireImcAndGovernor`, `C_Step10_IssueMultipletFamily`, `C_Step11_WireFarmTriplet`, `C_Step12_AddFvtRewardLinks`, `C_Step12b_AddLateFvtRewardLinks` …+13 |
 | *(unclassified)* | 1 | carries no StoicSyntax prefix | `GOV|Demiurgoi` |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **functions** in the repository only: `CC_Step19_SplitVestaEmission`, `C_Step15_CreateVestaPoolAndScores`, `C_Step16_CreateMakerVaults`, `C_Step17_CreateSilverStoaLpFarm`, `C_Step18_AddVestaRewardLanes`
 
 **Capabilities** -- 2
 

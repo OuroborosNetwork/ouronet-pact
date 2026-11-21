@@ -69,15 +69,28 @@ rather than leaving a reader to assume carelessness.
 
 ### The roster
 
-**14 files · 13 modules · 9,711 lines**, in three groups:
+**16 files · 15 modules · 10,953 lines**, in three groups:
+
+CORRECTED 2026-11-21 — this read **14 files · 13 modules · ~9.7k lines** and had been stale by
+exactly two modules: `13_O-UI-THIRTEEN` and `14_O-UI-FOURTEEN`, the acquisition-system read pair,
+which were added after this roster was written and are live on chain as `OUiThirteenV1` /
+`OUiFourteenV1`. The application-reads row below said *9 `O-UI-*`* against eleven on disk.
+
+It surfaced as a FALSE POSITIVE of a different check, which is worth recording. `_docsfigures.py`
+flags any number within 1% of a tracked figure that sits on a line not carrying that figure — a
+stale copy and a coincidence look identical to a regex. The tree-wide `defun` count passed through
+9,620, the stale roster figure here was a LINE count a hundred away from it, and the two collided.
+(The old number is written as ~9.7k above for the same reason: spelling it out re-triggers the
+check, and a correction that trips the thing that found it is not a correction.) The heuristic was wrong about what it had
+found and right that something here needed looking at.
 
 | group | modules | what they serve |
 |---|---|---|
 | Stage 1 previews | `INFO-ZERO`, `INFO-ONE` | operation previews for the core |
 | Stage 2 previews | `INFO-TWO` | the same, for the later modules |
-| Application reads | 9 `O-UI-*` + 1 `P-UI-*` | one per interface page |
+| Application reads | 11 `O-UI-*` + 1 `P-UI-*` | one per interface page |
 
-The fourteenth file is an interface only — the shared identifier constants, no module.
+One file is an interface only — `00_Ids.pact`, the shared identifier constants, no module.
 
 Modules are **numbered rather than named** (`01_O-UI-ONE`, `02_O-UI-TWO`), and numbered slots have
 gaps where a planned page has no reads behind it. The reason is blunt: a deployed Pact module

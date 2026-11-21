@@ -23,15 +23,9 @@
    "live_bytes": 17628,
    "repo_bytes": 17628
   },
-  "AcquisitionPoolBootV2": {
-   "live": true,
-   "source": "2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "69b5fc033a68e5aa",
-   "live_sig_count": 17,
-   "live_bytes": 5247,
-   "repo_bytes": 5247
+  "AcquisitionPoolBootV3": {
+   "live": false,
+   "source": "2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact"
   },
   "AcquisitionPoolsV4": {
    "live": true,

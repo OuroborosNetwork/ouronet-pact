@@ -1,0 +1,292 @@
+;;<=========================================================================>
+;;|| FILE  REPL/modules/AQP-BOOT-VESTA.repl
+;;||
+;;|| Legend:  <<BOOT-V-n>>  AQP-BOOT Steps 15-19, the Vesta emission vertical
+;;||
+;;|| Source:  2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact
+;;||            C_Step15_CreateVestaPoolAndScores, C_Step16_CreateMakerVaults,
+;;||            C_Step17_CreateSilverStoaLpFarm, C_Step18_AddVestaRewardLanes,
+;;||            CC_Step19_SplitVestaEmission
+;;||
+;;|| IT HAS ITS OWN ENTRYPOINT FOR A MEASURED REASON. These blocks were first APPENDED to
+;;|| `Stage_02/[6.2.9]_AQP-BOOT-FULL.repl`, which is where the house guidance says new boot
+;;|| steps belong -- and the gate went red in two unrelated suites. `[6.2.9]` is loaded
+;;|| MID-CHAIN by `AQP-FULL.repl` and friends, so everything these steps create (a VESTA token,
+;;|| two pools, three scores, three FVTs, five reward lanes and a 1,000,000-unit injection)
+;;|| became part of the shared fixture for every suite loaded after it:
+;;||
+;;||   [6.4]_AQP-TRIPLET-COLLECT  <<TX-AQP-CL04>>  claimant counter 1 -> 2
+;;||   Kursan/dsa-hetero-split    <<TX-HET-02>>    "Reward link row must exist" became
+;;||                                               "Quality split requires a MULTIPLET_BASE reward",
+;;||                                               because a link it relied on being ABSENT now existed
+;;||
+;;|| Neither is a defect in the new steps; both are a fixture appearing under a test that had
+;;|| every right to assume it would not. Loading `[6.2.9]` here and running afterwards gives
+;;|| the same coverage and perturbs nothing -- the suite ends where it ended.
+;;<=========================================================================>
+(load "../Stage00_Sanboxes.repl")
+(load "../Stage01_Tester.repl")
+(load "../deploy-stage02.repl")
+(load "../Stage_02/[5.4]_PopulateBunnies.repl")
+(load "../Stage_02/[6.2.1]_AQP-ANK.repl")
+(load "../Stage_02/[6.2.2]_AQP-SCORE.repl")
+(load "../Stage_02/[6.2.3]_AQP-POOL.repl")
+(load "../Stage_02/[6.2.9]_AQP-BOOT-FULL.repl")
+
+;;====  TX-BOOT-VESTA — Steps 15-19: the Vesta emission vertical  ====
+;;
+;;WHAT THIS BLOCK IS FOR. Steps 15-18 stand up the four farms that share Vesta emission and --
+;;the part with no precedent anywhere in this repository -- give StoaBooster, UnityBooster and
+;;VestaBooster their FIRST EVER score links. `C_Step3_CreateBoosterAnchorClasses` has been
+;;minting their eleven anchors since it was written and its own doc ends "NEXT=none-for-Steps4-7";
+;;grep `C_CreateScoreBoostClassLink` and the only classes that appear are the three SnakePower
+;;ones. On chain that reads as SnakePower "1 score link -- boosters locked" and the three
+;;boosters at zero: anchors present, nothing boosted, anchors still revocable.
+;;
+;;THE ORDER BELOW IS FORCED, not stylistic. `C_CreateScoreBoostClassLink` refuses a score with
+;;stakers AND refuses a CRITICAL score (UEV_ScoreNotCritical). So: Step 15 links the boosters,
+;;THEN A_MakeScoreCritical binds the Unified Mining Index to the Unity Vesta Vault, THEN anyone
+;;stakes. Reverse any two and the only way back is A_UVV|EjectScore under UNITY's own key.
+(begin-tx "TX-BOOT-VESTA - issue VESTA and its satellite family")
+(env-gasmodel "table")(env-gaslimit 900000000)(env-gas 0)
+(namespace "ouronet-ns")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+      "caps":
+        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+    )
+    (print (format "<(VESTA issued)> => {}"
+        [(ref-TS01-C1::DPTF|C_Issue patron patron
+             ["Vesta"] ["VESTA"] [12] [true] [true] [true] [false] [false] [true])])))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx "TX-BOOT-VESTA - the four legs, then Steps 15-18")
+(env-gasmodel "table")(env-gaslimit 900000000)(env-gas 0)
+(namespace "ouronet-ns")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+      "caps":
+        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-SWP:module{SwapperV5} SWP)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+    )
+    (let
+        (
+            (vesta:string (U|DALOS.UDC_Makeid "VESTA"))
+            (sstoa:string (ref-DALOS::UR_SilverStoaID))
+            (wstoa:string (ref-DALOS::UR_WrappedStoaID))
+            (unity-bc:string (U|DALOS.UDC_Makeid "UnityBooster"))
+            (stoa-bc:string  (U|DALOS.UDC_Makeid "StoaBooster"))
+            (vesta-bc:string (U|DALOS.UDC_Makeid "VestaBooster"))
+            (umi:string (U|DALOS.UDC_Makeid "UnifiedMiningIndex"))
+            (vp:string  (U|DALOS.UDC_Makeid "VestaPower"))
+            (lp-score:string (U|DALOS.UDC_Makeid "SilverStoaLpPower"))
+            (swpair:string "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
+            (lp-denom:string "DLK-98c486052a51")
+        )
+        (let
+            (
+                (lp-asset:string (ref-SWP::UR_TokenLP swpair))
+            )
+        (map print
+            [
+                ;;THE PRECONDITION THE WHOLE BLOCK RESTS ON. Three booster classes exist, with
+                ;;the anchor counts Step 3 minted -- and NOT ONE SCORE LINK between them.
+                (expect "<<BOOT-V1>> the three boosters exist with Step 3's anchor counts"
+                    [2 4 5]
+                    (map (ref-ANK::UR_BC|Anchors) [stoa-bc unity-bc vesta-bc]))
+                (expect "<<BOOT-V2>> ...and NONE of them boosts anything yet"
+                    [0 0 0]
+                    (map (ref-ANK::UR_BC|ScoreLinkCount) [stoa-bc unity-bc vesta-bc]))
+
+                ;;THE FOUR LEGS. F| is a true fungible, Z| and H| are DPOF collections -- each a
+                ;;SEPARATELY MINTED token with its own suffix, which is why the pool matches
+                ;;them by stored reverse link and never by string prefix.
+                (format "<(VST links)> frozen={} sleeping={} hibernating={}"
+                    [ (ref-TS01-C2::VST|C_CreateFrozenLink patron patron vesta)
+                      (ref-TS01-C2::VST|C_CreateSleepingLink patron patron vesta)
+                      (ref-TS01-C2::VST|C_CreateHibernatingLink patron patron vesta) ])
+
+                ;;STEP 15 — one pool, two scores, two first-ever booster links
+                (format "<(C_Step15)> => {}"
+                    [(AQP-BOOT.C_Step15_CreateVestaPoolAndScores
+                         patron patron vesta unity-bc vesta-bc)])
+                (expect "<<BOOT-V3>> ONE pool employs BOTH scores, and both are class 1"
+                    [true true 1 1]
+                    [ (contains umi (ref-AQP::URC_PoolActiveScoreIds (U|DALOS.UDC_Makeid "VestaPool")))
+                      (contains vp  (ref-AQP::URC_PoolActiveScoreIds (U|DALOS.UDC_Makeid "VestaPool")))
+                      (ref-SCR::UR_SCR|ScoreClass umi)
+                      (ref-SCR::UR_SCR|ScoreClass vp) ])
+                ;;THE POINT OF TWO SCORES: a score row holds ONE boost-class-link, so a single
+                ;;score could not carry both boosters -- the second would re-point the first.
+                (expect "<<BOOT-V4>> each score carries exactly ONE, DIFFERENT, booster"
+                    [unity-bc vesta-bc true]
+                    [ (ref-SCR::UR_SCR|ScoreBoostClassLink umi)
+                      (ref-SCR::UR_SCR|ScoreBoostClassLink vp)
+                      (!= (ref-SCR::UR_SCR|ScoreBoostClassLink umi)
+                          (ref-SCR::UR_SCR|ScoreBoostClassLink vp)) ])
+                (expect "<<BOOT-V5>> ...and UnityBooster and VestaBooster are now LOCKED"
+                    [1 1]
+                    (map (ref-ANK::UR_BC|ScoreLinkCount) [unity-bc vesta-bc]))
+
+                ;;STEP 16 — the two Maker Vaults
+                (format "<(C_Step16)> => {}"
+                    [(AQP-BOOT.C_Step16_CreateMakerVaults patron patron umi vp vesta wstoa)])
+                (expect "<<BOOT-V6>> UnityMaker has TWO lanes, VestaMaker one"
+                    [2 1]
+                    (map (ref-FVT::UR_FVT|EnabledRewardCount)
+                         [ (U|DALOS.UDC_Makeid "UnityMakerVault")
+                           (U|DALOS.UDC_Makeid "VestaMakerVault") ]))
+                ;;STAKE-READY IS THE REAL TEST OF A WIRING STEP. An admitted score on a vault
+                ;;with no enabled reward token refuses every stake, silently, at the pool.
+                (expect "<<BOOT-V7>> and the Vesta pool ACCEPTS stakes -- both vaults are live"
+                    true (RPS.URC_PoolEmployedScoresFvtStakeReady (U|DALOS.UDC_Makeid "VestaPool")))
+
+                ;;STEP 17 — the LP farm on the SAME LP TOKEN as the OURO line, differing only
+                ;;in its DENOMINATOR. That is exactly the SilverStoa-versus-OURO distinction:
+                ;;one swap pair, one LP token, two farms denominated in two of its members.
+                ;;
+                ;;THE FIXTURE HAS NO SSTOA PAIR, so the denominator here is DLK -- another
+                ;;member of the pair the suite does build. The code path is identical:
+                ;;`UEV_LpStakeScoreContext` only asks `(contains lp-denom pool-tokens)`. On
+                ;;mainnet the call passes `DALOS::UR_SilverStoaID` and the primordial
+                ;;OURO/WSTOA/SSTOA LP token, which is why the step takes both as arguments.
+                (expect "<<BOOT-V8>> the chosen denominator is a member of the pair"
+                    [true true]
+                    [ (contains lp-denom (ref-SWP::UR_PoolTokens swpair))
+                      (= lp-asset (ref-SWP::UR_TokenLP swpair)) ])
+                (format "<(C_Step17)> => {}"
+                    [(AQP-BOOT.C_Step17_CreateSilverStoaLpFarm
+                         patron patron lp-asset lp-denom stoa-bc vesta)])
+                (expect "<<BOOT-V9>> StoaBooster now boosts its FIRST score, and is LOCKED"
+                    [1 lp-score]
+                    [ (ref-ANK::UR_BC|ScoreLinkCount stoa-bc)
+                      (at 0 (ref-ANK::UR_BC|ScoreLinks stoa-bc)) ])
+                (expect "<<BOOT-V10>> the farm is class-0, denominated, and its LP pool accepts stakes"
+                    [0 lp-denom true]
+                    [ (ref-SCR::UR_SCR|ScoreClass lp-score)
+                      (ref-SCR::UR_SCR|ScoreLpDenominator lp-score)
+                      (RPS.URC_PoolEmployedScoresFvtStakeReady
+                          (U|DALOS.UDC_Makeid "SilverStoaLpPool")) ])
+
+                ;;STEP 18 — the Vesta lane on the two farms that already existed
+                (format "<(C_Step18)> => {}"
+                    [(AQP-BOOT.C_Step18_AddVestaRewardLanes
+                         patron (U|DALOS.UDC_Makeid "OuroLpFarm")
+                         (U|DALOS.UDC_Makeid "StoicismVault") vesta)])
+                (expect "<<BOOT-V11>> every one of the five Vesta-earning entities has a Vesta lane"
+                    [true true true true true]
+                    (map (lambda (f:string) (ref-FVT::UR_FVT-RG|RewardEnabled f vesta))
+                        [ (U|DALOS.UDC_Makeid "SilverStoaLpFarm")
+                          (U|DALOS.UDC_Makeid "OuroLpFarm")
+                          (U|DALOS.UDC_Makeid "StoicismVault")
+                          (U|DALOS.UDC_Makeid "VestaMakerVault")
+                          (U|DALOS.UDC_Makeid "UnityMakerVault") ]))
+                ;;AND THE THREE BOOSTERS ARE ALL LIVE -- the thing nothing in this repository
+                ;;had ever done before these steps existed.
+                (expect "<<BOOT-V12>> all three booster classes now boost exactly one score"
+                    [1 1 1]
+                    (map (ref-ANK::UR_BC|ScoreLinkCount) [stoa-bc unity-bc vesta-bc]))
+            ]))))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx "TX-BOOT-VESTA - Step 19: the 40/30/20/10 emission split")
+(env-gasmodel "table")(env-gaslimit 900000000)(env-gas 0)
+(namespace "ouronet-ns")
+(env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+        (vesta:string (U|DALOS.UDC_Makeid "VESTA"))
+        (emission:decimal 1000000.0)
+    )
+    (let
+        (
+            (silver-farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+            (ouro-farm:string   (U|DALOS.UDC_Makeid "OuroLpFarm"))
+            (stoicism:string    (U|DALOS.UDC_Makeid "StoicismVault"))
+            (vesta-maker:string (U|DALOS.UDC_Makeid "VestaMakerVault"))
+        )
+        ;;MINT THE BLOCK'S VESTA TO THE INJECTOR. On chain this is VST-FORGE's job; here it
+        ;;only has to exist so the four injections have something to move.
+        (ref-TS01-C1::DPTF|C_Mint patron patron vesta (* emission 2.0) true)
+        (map print
+            [
+                (format "<(CC_Step19 {} VESTA)> => {}"
+                    [emission
+                     (AQP-BOOT.CC_Step19_SplitVestaEmission
+                         patron patron silver-farm ouro-farm stoicism vesta-maker vesta emission)])
+                ;;THE SPLIT LANDED WHERE IT WAS AIMED -- counted as AVAILABLE + ZOMBIE.
+                ;;
+                ;;WHY BOTH, AND WHY THE FIRST DRAFT READ FOUR ZEROES. `AvailableRewards` is
+                ;;what STAKERS can claim. These four farms are freshly wired and nobody has
+                ;;staked into them, so an injection has no weight to distribute against and the
+                ;;whole amount parks as ZOMBIE rewards until the first staker arrives. Asserting
+                ;;on `AvailableRewards` alone reported 0.0 four times while the split had in
+                ;;fact landed perfectly. The sum is the honest measure of "did the money arrive",
+                ;;and it holds whether or not anyone is staked.
+                (expect "<<BOOT-V13>> the four farms hold 40/30/20/10 of the emission"
+                    [400000.0 300000.0 200000.0 100000.0]
+                    (map (lambda (f:string)
+                             (+ (ref-FVT::UR_FVT-RG|AvailableRewards f vesta)
+                                (ref-FVT::UR_FVT-RG|ZombieRewards f vesta)))
+                        [silver-farm ouro-farm stoicism vesta-maker]))
+                ;;AND NOTHING WAS LOST. The fourth share is a REMAINDER, not a fourth floored
+                ;;percentage, so the parts sum to the input EXACTLY -- by construction, not by
+                ;;the input happening to divide evenly. Four independent floors would shed dust
+                ;;on every emission for ever with nothing to sweep it.
+                (expect "<<BOOT-V14>> ...and the four shares sum to the emission EXACTLY"
+                    emission
+                    (fold (+) 0.0
+                        (map (lambda (f:string)
+                                 (+ (ref-FVT::UR_FVT-RG|AvailableRewards f vesta)
+                                    (ref-FVT::UR_FVT-RG|ZombieRewards f vesta)))
+                             [silver-farm ouro-farm stoicism vesta-maker])))
+                ;;THE UNITY MAKER TOOK NOTHING, and that is the design rather than an omission:
+                ;;Step 16 opened its Vesta lane so the choice stays available, but its yield is
+                ;;native Unity from the UVV plus WSTOA. Step 19 names the Vesta recipient as an
+                ;;argument, so moving the 10% is a call-site change, not a redeploy.
+                (expect "<<BOOT-V15>> the Unity Maker has a Vesta LANE but no Vesta in it"
+                    [true 0.0]
+                    [ (ref-FVT::UR_FVT-RG|RewardEnabled (U|DALOS.UDC_Makeid "UnityMakerVault") vesta)
+                      (+ (ref-FVT::UR_FVT-RG|AvailableRewards (U|DALOS.UDC_Makeid "UnityMakerVault") vesta)
+                         (ref-FVT::UR_FVT-RG|ZombieRewards (U|DALOS.UDC_Makeid "UnityMakerVault") vesta)) ])
+            ])))
+(env-sigs [])
+(commit-tx)
+
+(print "")
+(print "=== END FILE REPL/modules/AQP-BOOT-VESTA.repl ===")
+(print "")

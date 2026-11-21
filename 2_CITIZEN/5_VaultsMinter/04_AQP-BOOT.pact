@@ -29,7 +29,7 @@
 ;;   Step 0 — after sovereign AQP modules (ANK, SCR, AQP-POOL, FVT) are deployed: IMC + vault governor.
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface AcquisitionPoolBootV2
+(interface AcquisitionPoolBootV3
 
 
 
@@ -145,6 +145,22 @@
     ;;
     ;;DO NOT ADD THEM BACK unless this interface is being versioned on purpose.
 
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun CC_Step19_SplitVestaEmission:string (patron:string executor:string silver-lp-farm-id:string ouro-lp-farm-id:string stoicism-vault-id:string vesta-earner-fvt-id:string vesta-id:string amount:decimal))
+    (defun C_Step12b_AddLateFvtRewardLinks:string (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string nosferatu-reward-id:string wondercoach-reward-id:string stoicism-reward-id:string))
+    (defun C_Step15_CreateVestaPoolAndScores:string (patron:string owner-konto:string vesta-id:string unity-boost-class-id:string vesta-boost-class-id:string))
+    (defun C_Step16_CreateMakerVaults:string (patron:string owner-konto:string unified-mining-score-id:string vesta-power-score-id:string vesta-id:string wstoa-id:string))
+    (defun C_Step17_CreateSilverStoaLpFarm:string (patron:string owner-konto:string lp-asset-id:string lp-denominator-id:string stoa-boost-class-id:string vesta-id:string))
+    (defun C_Step18_AddVestaRewardLanes:string (patron:string ouro-lp-farm-id:string stoicism-vault-id:string vesta-id:string))
+    (defun C_Step7b_CreateStoicismPool:string (patron:string stoicism-dptf-id:string stoic-power-score-id:string))
+    (defun C_Step8b_IssueLateFvtEntities:string (patron:string owner-konto:string))
+    (defun C_Step9b_AddLateFvtScoreEntities:string (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string core-nosferatu-score-id:string core-wondercoach-score-id:string stoic-power-score-id:string))
+    (defun UEV_BootStepState (step-name:string what:string actual:integer expected:integer))
 )
 
 (module AQP-BOOT GOV
@@ -157,7 +173,7 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     ;;
-    (implements AcquisitionPoolBootV2)
+    (implements AcquisitionPoolBootV3)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -233,6 +249,33 @@
     (defconst BOOT|FVT_WONDERCOACH_TREASURY:string      "WonderCoachTreasury")
     (defconst BOOT|FVT_STOICISM_VAULT:string            "StoicismVault")
     (defconst BOOT|POOL_STOICISM:string                 "StoicismPool")
+    ;;<=========================================================================>
+    ;;  THE VESTA EMISSION VERTICAL -- the four farms that share Vesta emission, and the
+    ;;  first score links the three BOOSTER classes have ever had.
+    ;;
+    ;;  WHY THE BOOSTERS WERE INERT UNTIL NOW. `C_Step3_CreateBoosterAnchorClasses` mints 11
+    ;;  anchors across StoaBooster / UnityBooster / VestaBooster and its own doc ends
+    ;;  "NEXT=none-for-Steps4-7". Nothing in this repository has ever called
+    ;;  `C_CreateScoreBoostClassLink` with any of the three -- grep it. On chain that shows as
+    ;;  the three SnakePower classes reading "1 score link -- boosters locked" while these
+    ;;  three read none: anchors present, nothing boosted, still revocable. Steps 15 and 17
+    ;;  below are where that changes.
+    (defconst BOOT|POOL_VESTA:string                    "VestaPool")
+    (defconst BOOT|SCORE_UNIFIED_MINING:string          "UnifiedMiningIndex")
+    (defconst BOOT|SCORE_VESTA_POWER:string             "VestaPower")
+    (defconst BOOT|FVT_UNITY_MAKER:string               "UnityMakerVault")
+    (defconst BOOT|FVT_VESTA_MAKER:string               "VestaMakerVault")
+    (defconst BOOT|SCORE_SILVER_STOA_LP:string          "SilverStoaLpPower")
+    (defconst BOOT|POOL_SILVER_STOA_LP:string           "SilverStoaLpPool")
+    (defconst BOOT|FVT_SILVER_STOA_LP_FARM:string       "SilverStoaLpFarm")
+    (defconst BOOT|FVT_CLASS_FARM:integer               0)
+    ;;THE VESTA EMISSION SPLIT. Three fractions and a REMAINDER, never four fractions: the
+    ;;fourth share is `amount - (sum of the first three)`, so the four parts add to the input
+    ;;EXACTLY by construction rather than by luck. Four independent floors would shed dust on
+    ;;every emission for ever, which is the same reasoning UNITY's own block split uses.
+    (defconst BOOT|VESTA_SPLIT_SILVER_LP:decimal        0.40)
+    (defconst BOOT|VESTA_SPLIT_OURO_LP:decimal          0.30)
+    (defconst BOOT|VESTA_SPLIT_STOICISM:decimal         0.20)
     ;;CLASS CONSTANTS, named rather than written as digits at the call site. The two sovereign
     ;;admission rules disagree about SF/NF (see Step 8's @doc), so the one thing that must not be
     ;;a bare literal is the class.
@@ -1565,6 +1608,330 @@
                         wondercoach-treasury-id wondercoach-reward-id
                         stoicism-vault-id stoicism-reward-id
                     ]
+                )
+            )
+        )
+    )
+    (defun C_Step15_CreateVestaPoolAndScores:string
+        (patron:string owner-konto:string vesta-id:string unity-boost-class-id:string vesta-boost-class-id:string)
+        @doc "Step 15 -- ONE Vesta pool, TWO scores, and the first score links UnityBooster and \
+            \ VestaBooster have ever had. \
+            \ \
+            \ ONE POOL HOLDS ALL FOUR VESTA VARIANTS, AND NEEDS NO HELP TO DO IT. A class-1 \
+            \ pool is issued over a single NATIVE dptf and admits that token's VST satellite \
+            \ family automatically: `URC_StakeTrueFungibleDptfMatchesPool` admits the native id \
+            \ and `DPTF::UR_Frozen` of it, and `URC_StakeOrtoFungibleDpofMatchesPool` admits the \
+            \ `Z|` sleeping and `H|` hibernated DPOFs whose stored reverse link is this asset. \
+            \ So native + F| + Z| + H| -- the four variants -- stake into this one pool, each \
+            \ weighted by its own multiplier on the score row. \
+            \ \
+            \ THE SATELLITES MUST EXIST FIRST, created by `VST|C_CreateFrozenLink`, \
+            \ `VST|C_CreateSleepingLink` and `VST|C_CreateHibernatingLink` on <vesta-id>. They \
+            \ are SEPARATELY MINTED TOKENS, not string prefixes -- `F|` of a token carries its \
+            \ own block-hash suffix, which is why the pool matches by stored link and never by \
+            \ `take 2`. Nothing here creates them; VST-FORGE will. \
+            \ \
+            \ WHY TWO SCORES ON ONE POOL, AND WHY IT IS THE ONLY EXPRESSIBLE DESIGN. A score \
+            \ row carries ONE `boost-class-link`. A single score therefore CANNOT hold both \
+            \ UnityBooster and VestaBooster -- the second link re-points the first and the \
+            \ reverse index moves with it. Splitting the stake into two scores over the same \
+            \ pool is not a preference, it is the only way to have the two boosters act \
+            \ independently on the same staked Vesta: \
+            \ \
+            \   UnifiedMiningIndex  boosted by UnityBooster. THIS is the score the Unity Vesta \
+            \                       Vault captures, and the one `A_MakeScoreCritical` binds. \
+            \   VestaPower          boosted by VestaBooster. Feeds the Vesta Maker Vault. \
+            \ \
+            \ ORDERING, AND IT IS A HARD ONE. Both boost links are made HERE, before anything \
+            \ is staked and before UnifiedMiningIndex is made critical. \
+            \ `C_CreateScoreBoostClassLink` refuses a score with `nzs-count != 0` AND refuses a \
+            \ CRITICAL score outright (`UEV_ScoreNotCritical`, the management lock). So the \
+            \ sequence is: this step, THEN `AQP-SCR|A_MakeScoreCritical`, THEN stakers. Bind the \
+            \ vault first and the only way back is `A_UVV|EjectScore` under UNITY's own key. \
+            \ \
+            \ !! MAINNET: PASTE THE TWO BOOST CLASS IDS FROM STEP 3's OUTPUT. Recomputing them \
+            \ with `UDC_Makeid` is correct only in the REPL, where one prev-block-hash covers \
+            \ the whole suite. On chain Step 3 is its own transaction and the recomputed ids \
+            \ name classes that do not exist; the links would silently wire to nothing."
+        (with-capability (GOV|AQP_BOOT_ADMIN)
+            (let
+                (
+                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_VESTA))
+                    (umi-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_UNIFIED_MINING))
+                    (vp-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_VESTA_POWER))
+                    ;;Pool executor = the staked asset's owner konto, DERIVED not assumed, and
+                    ;;from the CLASS+ASSET form rather than `URC_AqpOwnerKonto` -- the latter
+                    ;;reads the pool row, which does not exist yet in this transaction.
+                    (stake-asset-owner:string
+                        (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset
+                            BOOT|POOL_CLASS_TF vesta-id))
+                )
+                ;; 1. the pool -- one native asset, four admitted legs
+                (ref-TS02-C3::AQP-POOL|C_Issue
+                    patron stake-asset-owner BOOT|POOL_VESTA vesta-id BOOT|POOL_CLASS_TF)
+                ;; 2. the two class-1 scores. mx-frozen must be >= 2*mx-sleeping - 1, and
+                ;;    `BOOT|MX_FROZEN` (2.998) is exactly that bound at the 1.999 default.
+                (ref-TS02-C3::AQP-SCR|C_IssueTrueFungibleScore
+                    patron owner-konto BOOT|SCORE_UNIFIED_MINING BOOT|PRECISION BOOT|MX_FROZEN)
+                (ref-TS02-C3::AQP-SCR|C_IssueTrueFungibleScore
+                    patron owner-konto BOOT|SCORE_VESTA_POWER BOOT|PRECISION BOOT|MX_FROZEN)
+                ;; 3. employ BOTH on the one pool -- slots primary and secondary
+                (ref-TS02-C3::AQP-POOL|C_AddScore patron stake-asset-owner pool-id umi-id)
+                (ref-TS02-C3::AQP-POOL|C_AddScore patron stake-asset-owner pool-id vp-id)
+                ;; 4. one booster each. THE FIRST SCORE LINKS THESE TWO CLASSES HAVE EVER HAD;
+                ;;    from here their anchors are locked against revocation.
+                (ref-TS02-C3::AQP-SCR|C_CreateScoreBoostClassLink
+                    patron owner-konto umi-id unity-boost-class-id)
+                (ref-TS02-C3::AQP-SCR|C_CreateScoreBoostClassLink
+                    patron owner-konto vp-id vesta-boost-class-id)
+                (format "AQP-BOOT Step 15 done. pool={} asset={} scores=[unified-mining-index={} (UnityBooster {}) vesta-power={} (VestaBooster {})]. The four Vesta legs (native/F|/Z|/H|) all stake here. NEXT=Step16:C_CreateMakerVaults, and AQP-SCR|A_MakeScoreCritical on the Unified Mining Index AFTER this step, never before."
+                    [pool-id vesta-id umi-id unity-boost-class-id vp-id vesta-boost-class-id]
+                )
+            )
+        )
+    )
+    (defun C_Step16_CreateMakerVaults:string
+        (patron:string owner-konto:string unified-mining-score-id:string vesta-power-score-id:string vesta-id:string wstoa-id:string)
+        @doc "Step 16 -- the two Maker Vaults, the Ouronet-side reflection of the Vesta stake. \
+            \ \
+            \ UnityMakerVault  employs the Unified Mining Index. It is the OURONET REFLECTION \
+            \                  of the Unity Vesta Vault: the UVV pays NATIVE Unity on StoaChain \
+            \                  against the same score, and this vault lets the same index earn \
+            \                  ordinary true fungibles on Ouronet. It gets BOTH a Vesta lane and \
+            \                  a WSTOA lane. \
+            \ VestaMakerVault  employs Vesta Power, boosted by VestaBooster. One Vesta lane. \
+            \ \
+            \ BOTH LANES ON THE UNITY MAKER, AND THAT DEFERS AN ECONOMIC DECISION RATHER THAN \
+            \ TAKING ONE. A reward lane is a registration, not an allocation -- `C_AddRewardLink` \
+            \ enables a token, and a lane nobody injects into pays nothing at all. So opening \
+            \ both leaves the Vesta split between the two Maker Vaults to \
+            \ `CC_Step19_SplitVestaEmission`, where it is an argument, instead of welding it \
+            \ into a deployed module. Closing the lane later is the expensive direction. \
+            \ \
+            \ STEP 12's RULE APPLIES AND IS NOT OPTIONAL: an employed score whose FVT has NO \
+            \ enabled reward token makes every stake into it ABORT in the FVT pipeline. The \
+            \ reward links are therefore in this step rather than a later one -- a vault stood \
+            \ up without them is a vault nobody can stake into. \
+            \ \
+            \ HARD PRECONDITION: both scores must ALREADY be employed in a pool (Step 15). \
+            \ `URC_ResolveScoreEntitySwpair` binds the pool row in an EAGER `let`, so a BAR \
+            \ aqpool-link is fatal AT ADMISSION with `No value found in table ... for key: |`, \
+            \ not later at earning time."
+        (with-capability (GOV|AQP_BOOT_ADMIN)
+            (let
+                (
+                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                    (unity-maker-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_UNITY_MAKER))
+                    (vesta-maker-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_VESTA_MAKER))
+                )
+                (let
+                    (
+                        (bar:string (ref-U|CT::CT_BAR))
+                    )
+                    ;; 1. two class-1 vaults -- class 1 is TF, matching the class-1 scores
+                    (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
+                        BOOT|FVT_UNITY_MAKER BOOT|FVT_CLASS_VAULT BOOT|TREASURY_COMMON)
+                    (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
+                        BOOT|FVT_VESTA_MAKER BOOT|FVT_CLASS_VAULT BOOT|TREASURY_COMMON)
+                    ;; 2. admit one score each (score-entity type 1 = singular score)
+                    (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
+                        (AQP-FVT.UR_FVT|OwnerKonto unity-maker-id)
+                        unity-maker-id BOOT|SCORE_ENTITY_SCORE unified-mining-score-id)
+                    (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
+                        (AQP-FVT.UR_FVT|OwnerKonto vesta-maker-id)
+                        vesta-maker-id BOOT|SCORE_ENTITY_SCORE vesta-power-score-id)
+                    ;; 3. the reward lanes. `bar` in the family slot = a plain token lane, not
+                    ;;    a multiplet ladder.
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                        (AQP-FVT.UR_FVT|OwnerKonto unity-maker-id)
+                        unity-maker-id vesta-id false bar)
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                        (AQP-FVT.UR_FVT|OwnerKonto unity-maker-id)
+                        unity-maker-id wstoa-id false bar)
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                        (AQP-FVT.UR_FVT|OwnerKonto vesta-maker-id)
+                        vesta-maker-id vesta-id false bar)
+                    (format "AQP-BOOT Step 16 done. unity-maker={} (scores {}, lanes [vesta={} wstoa={}]) vesta-maker={} (score {}, lane vesta={}). NEXT=Step17:C_CreateSilverStoaLpFarm."
+                        [
+                            unity-maker-id unified-mining-score-id vesta-id wstoa-id
+                            vesta-maker-id vesta-power-score-id vesta-id
+                        ]
+                    )
+                )
+            )
+        )
+    )
+    (defun C_Step17_CreateSilverStoaLpFarm:string
+        (patron:string owner-konto:string lp-asset-id:string lp-denominator-id:string stoa-boost-class-id:string vesta-id:string)
+        @doc "Step 17 -- the SilverStoa LP farm, and the first score link StoaBooster has ever \
+            \ had. \
+            \ \
+            \ IT NEEDS NO NEW SWAP PAIR, AND THAT IS THE WHOLE TRICK. SilverStoa already sits in \
+            \ the primordial OURO/WSTOA/SSTOA pool, so the SilverStoa LP score is issued over \
+            \ THE SAME native LP token as the OURO LP triplet -- what differs is the \
+            \ `lp-denominator`, which is SSTOA here and OURO there. A class-0 score's \
+            \ denominator is a VALIDATION KEY against the pair's token list \
+            \ (`UEV_LpStakeScoreContext` requires `(contains lp-denom pool-tokens)`), not a \
+            \ valuation multiplier -- the function that used it as one, \
+            \ `URC_LpAmountToLpDenominatorEquivalent`, is dead code by its own comment. \
+            \ \
+            \ SO <lp-asset-id> IS THE NATIVE LP TOKEN of that pair, shaped `W|...|LP-...`, and \
+            \ it must round-trip `UR_GetLpSwpair` -> `UR_TokenLP` back to itself, which is what \
+            \ `UEV_IssuePoolClassAndAsset` checks at class 0. <lp-denominator-id> is \
+            \ `DALOS::UR_SilverStoaID` ON MAINNET -- the full id, never the ticker. The \
+            \ parameter is named for what it IS rather than for that one value, because the \
+            \ mechanism is denominator-agnostic: any member of the pair's token list is legal, \
+            \ and the REPL fixture has no SSTOA pair, so it exercises the same code path with \
+            \ a different member of the pair it does have. Same LP token, different \
+            \ denominator, separate farm -- which IS the SilverStoa-versus-OURO distinction. \
+            \ \
+            \ A SEPARATE POOL FROM THE OURO LP ONE, ON THE SAME LP TOKEN. A score's \
+            \ `aqpool-link` is single, so a score belongs to exactly one pool; giving this farm \
+            \ its own pool is what lets a holder stake the same LP into the OURO line and this \
+            \ one independently, with separate positions. If the intent is instead that one \
+            \ position should feed both, the SilverStoa score belongs in the EXISTING OURO LP \
+            \ pool's free slots (it has seven, three used) and this step should take that \
+            \ pool-id as an argument rather than issuing one. \
+            \ \
+            \ !! MAINNET: PASTE <stoa-boost-class-id> FROM STEP 3's OUTPUT, and <lp-asset-id> \
+            \ from the SWP pair -- never recompute either with `UDC_Makeid`."
+        (with-capability (GOV|AQP_BOOT_ADMIN)
+            (let
+                (
+                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                    (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_SILVER_STOA_LP))
+                    (score-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_SILVER_STOA_LP))
+                    (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_SILVER_STOA_LP_FARM))
+                    (lp-owner:string
+                        (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset
+                            BOOT|FVT_CLASS_FARM lp-asset-id))
+                )
+                (let
+                    (
+                        (bar:string (ref-U|CT::CT_BAR))
+                    )
+                    ;; 1. the class-0 LP score, denominated in SilverStoa
+                    (ref-TS02-C3::AQP-SCR|C_IssueLiquidityScore
+                        patron owner-konto BOOT|SCORE_SILVER_STOA_LP BOOT|PRECISION
+                        lp-denominator-id BOOT|MX_FROZEN BOOT|MX_SLEEPING)
+                    ;; 2. StoaBooster -- its first score link, and the lock on its anchors
+                    (ref-TS02-C3::AQP-SCR|C_CreateScoreBoostClassLink
+                        patron owner-konto score-id stoa-boost-class-id)
+                    ;; 3. the class-0 pool over the native LP token, employing that one score
+                    (ref-TS02-C3::AQP-POOL|C_Issue
+                        patron lp-owner BOOT|POOL_SILVER_STOA_LP lp-asset-id BOOT|FVT_CLASS_FARM)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron lp-owner pool-id score-id)
+                    ;; 4. the farm. fvt-class 0, and its common-denominator is a REAL dptf --
+                    ;;    the same SSTOA the score is denominated in, as Step 8 does for OURO.
+                    (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
+                        BOOT|FVT_SILVER_STOA_LP_FARM BOOT|FVT_CLASS_FARM lp-denominator-id)
+                    (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
+                        (AQP-FVT.UR_FVT|OwnerKonto fvt-id)
+                        fvt-id BOOT|SCORE_ENTITY_SCORE score-id)
+                    ;; 5. the Vesta lane -- without it every stake into this farm aborts
+                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                        (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id vesta-id false bar)
+                    (format "AQP-BOOT Step 17 done. farm={} pool={} lp-asset={} score={} (lp-denominator {}, StoaBooster {}) lane vesta={}. NEXT=Step18:C_AddVestaRewardLanes."
+                        [fvt-id pool-id lp-asset-id score-id lp-denominator-id stoa-boost-class-id vesta-id]
+                    )
+                )
+            )
+        )
+    )
+    (defun C_Step18_AddVestaRewardLanes:string
+        (patron:string ouro-lp-farm-id:string stoicism-vault-id:string vesta-id:string)
+        @doc "Step 18 -- open a Vesta reward lane on the two farms that ALREADY EXIST. \
+            \ \
+            \ OuroLpFarm and StoicismVault are live; Steps 11 and 12b gave them their original \
+            \ lanes (OURO on the farm, its own reward on the vault). This adds Vesta beside \
+            \ those, which is all that is needed for them to take a share of Vesta emission -- \
+            \ `FVT|T|RPS|Global` is keyed `fvt-id | dptf-id`, so a second lane is a second row \
+            \ and the existing one is untouched. \
+            \ \
+            \ THE TWO FARMS ARE PASSED IN, NOT DERIVED, for the usual reason: both were created \
+            \ in earlier transactions on chain, and `UDC_Makeid` appends the block hash. \
+            \ Recomputing their ids here yields names that do not exist and the links go \
+            \ nowhere, silently. Paste them from Step 8's and Step 8b's output. \
+            \ \
+            \ AFTER THIS STEP all four Vesta-earning farms have a Vesta lane: SilverStoaLpFarm \
+            \ (Step 17), OuroLpFarm and StoicismVault (here), VestaMakerVault (Step 16) -- plus \
+            \ UnityMakerVault, whose Vesta lane Step 16 also opened."
+        (with-capability (GOV|AQP_BOOT_ADMIN)
+            (let
+                (
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                    (bar:string (ref-U|CT::CT_BAR))
+                )
+                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                    (AQP-FVT.UR_FVT|OwnerKonto ouro-lp-farm-id)
+                    ouro-lp-farm-id vesta-id false bar)
+                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                    (AQP-FVT.UR_FVT|OwnerKonto stoicism-vault-id)
+                    stoicism-vault-id vesta-id false bar)
+                (format "AQP-BOOT Step 18 done. vesta={} lanes opened on [ouro-lp-farm={} stoicism-vault={}]. NEXT=Step19:CC_SplitVestaEmission."
+                    [vesta-id ouro-lp-farm-id stoicism-vault-id]
+                )
+            )
+        )
+    )
+    (defun CC_Step19_SplitVestaEmission:string
+        (patron:string executor:string silver-lp-farm-id:string ouro-lp-farm-id:string stoicism-vault-id:string vesta-earner-fvt-id:string vesta-id:string amount:decimal)
+        @doc "Step 19 -- inject <amount> of Vesta across the four farms at 40/30/20/10. \
+            \ \
+            \ THE FOURTH SHARE IS A REMAINDER, NOT A FOURTH PERCENTAGE. 40%, 30% and 20% are \
+            \ each floored to the token's precision and the last share is \
+            \ `amount - (a + b + c)`. Four independent floors would shed dust on every emission \
+            \ for ever, with nothing to sweep it -- the same reasoning UNITY's own block split \
+            \ uses, and the residue lands on the Vesta side rather than being lost. \
+            \ \
+            \ <vesta-earner-fvt-id> IS AN ARGUMENT BECAUSE THE 10% IS A POLICY CHOICE, not a \
+            \ structural one. Step 16 opens a Vesta lane on BOTH Maker Vaults, so either can \
+            \ receive it; naming the recipient here keeps that decision at the call site. Pass \
+            \ VestaMakerVault for the reading where the Unity Maker's yield is Unity (from the \
+            \ UVV) plus WSTOA, and Vesta belongs to the Vesta Maker. \
+            \ \
+            \ <executor>'s Vesta is what is debited -- `XE_FvtInjectCore` moves the reward \
+            \ principal out of the executor's account, four times. It must hold the full \
+            \ <amount> before this runs. \
+            \ \
+            \ HEAVY (`CC_`): each `CC_Inject` unstales every stale present user on its FVT \
+            \ before distributing, which is a scan per farm."
+        (with-capability (GOV|AQP_BOOT_ADMIN)
+            (let
+                (
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                )
+                (let
+                    (
+                        (p:integer (ref-DPTF::UR_Decimals vesta-id))
+                    )
+                    (let
+                        (
+                            (silver:decimal (floor (* amount BOOT|VESTA_SPLIT_SILVER_LP) p))
+                            (ouro:decimal   (floor (* amount BOOT|VESTA_SPLIT_OURO_LP) p))
+                            (stoic:decimal  (floor (* amount BOOT|VESTA_SPLIT_STOICISM) p))
+                        )
+                        (let
+                            (
+                                (vesta-share:decimal (- amount (+ silver (+ ouro stoic))))
+                            )
+                            (ref-TS02-C3::AQP-FVT|CC_Inject patron executor silver-lp-farm-id vesta-id silver)
+                            (ref-TS02-C3::AQP-FVT|CC_Inject patron executor ouro-lp-farm-id vesta-id ouro)
+                            (ref-TS02-C3::AQP-FVT|CC_Inject patron executor stoicism-vault-id vesta-id stoic)
+                            (ref-TS02-C3::AQP-FVT|CC_Inject patron executor vesta-earner-fvt-id vesta-id vesta-share)
+                            (format "AQP-BOOT Step 19 done. vesta={} total={} split=[silver-lp-farm={} ouro-lp-farm={} stoicism-vault={} vesta-earner={}] (the last is the REMAINDER, so the four sum to the input exactly)."
+                                [vesta-id amount silver ouro stoic vesta-share]
+                            )
+                        )
+                    )
                 )
             )
         )
