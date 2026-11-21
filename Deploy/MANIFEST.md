@@ -100,18 +100,18 @@ Read top to bottom. **`step`** is the position in the full sequence; **`file`** 
 | step | file | what | gas | source |
 |---:|:---:|---|---:|---|
 | 1 | **01** | DEPLOY 14 modules: 01_U_CT, 02_U_G, 03_U_ST, 04_U_RS, 05_U_LST, 06_U_INT, 07_U_DEC, 08_U_DALOS, 09_U_ATS, 10_U_DPTF, 11_U_VST, 12_U_SWP, 13_U_BFS, 01_DALOS | 276,225 | `Deploy/1_Pure/01_deploy.pact` |
-| 2 | **02** | DEPLOY 3 modules: 02_IGNIS, 04_BRD, 05_DPTF | 277,735 | `Deploy/1_Pure/02_deploy.pact` |
-| 3 | **03** | DEPLOY 3 modules: 06_DPOF, 07_ELITE, 08_ATS | 367,880 | `Deploy/1_Pure/03_deploy.pact` |
-| 4 | **04** | DEPLOY 2 modules: 09_TFT, 10_ATSU | 275,785 | `Deploy/1_Pure/04_deploy.pact` |
-| 5 | **05** | DEPLOY 4 modules: 11_VST, 12_LIQUID, 13_OUROBOROS, 14_SWPT | 318,721 | `Deploy/1_Pure/05_deploy.pact` |
-| 6 | **06** | DEPLOY 2 modules: 15_SWP, 16_SWPI | 265,585 | `Deploy/1_Pure/06_deploy.pact` |
-| 7 | **07** | DEPLOY 3 modules: 17_SWPL, 18_SWPLC, 19_SWPU | 368,139 | `Deploy/1_Pure/07_deploy.pact` |
-| 8 | **08** | DEPLOY 4 modules: 20_MTX-SWP, 21_CODEX, 22_PYTHIA, 01_TS01-A | 253,272 | `Deploy/1_Pure/08_deploy.pact` |
-| 9 | **09** | DEPLOY 6 modules: 02_TS01-C1, 03_TS01-C2, 04_TS01-C3, 06_TS01-C4, 05_TS01-P, 01_INFO-ZERO | 340,232 | `Deploy/1_Pure/09_deploy.pact` |
-| 10 | **10** | DEPLOY 4 modules: 02_INFO-ONE+, 01_AOZ+, 01_UnityMakerV1, 02_UnityVestaVaultV1 | 465,857 | `Deploy/1_Pure/10_deploy.pact` |
-| 11 | **11** | DEPLOY 3 modules: 01_UNITY, 01_DPDC-UDC, 02_DPDC | 200,711 | `Deploy/1_Pure/11_deploy.pact` |
-| 12 | **12** | DEPLOY 5 modules: 03_DPDC-C, 04_DPDC-I, 05_DPDC-R, 06_DPDC-MNG, 07_DPDC-T | 276,106 | `Deploy/1_Pure/12_deploy.pact` |
-| 13 | **13** | DEPLOY 4 modules: 08_DPDC-S, 09_DPDC-F, 10_DPDC-N, 11_EQUITY+ | 272,943 | `Deploy/1_Pure/13_deploy.pact` |
+| 2 | **02** | DEPLOY 5 modules: 01_UnityMakerV1, 02_UnityVestaVaultV1, 01_UNITY, 02_IGNIS, 04_BRD | 113,575 | `Deploy/1_Pure/02_deploy.pact` |
+| 3 | **03** | DEPLOY 3 modules: 05_DPTF, 06_DPOF, 07_ELITE | 347,419 | `Deploy/1_Pure/03_deploy.pact` |
+| 4 | **04** | DEPLOY 2 modules: 08_ATS, 09_TFT | 297,450 | `Deploy/1_Pure/04_deploy.pact` |
+| 5 | **05** | DEPLOY 3 modules: 10_ATSU, 11_VST, 12_LIQUID | 368,952 | `Deploy/1_Pure/05_deploy.pact` |
+| 6 | **06** | DEPLOY 3 modules: 13_OUROBOROS, 14_SWPT, 15_SWP | 244,782 | `Deploy/1_Pure/06_deploy.pact` |
+| 7 | **07** | DEPLOY 2 modules: 16_SWPI, 17_SWPL | 240,130 | `Deploy/1_Pure/07_deploy.pact` |
+| 8 | **08** | DEPLOY 3 modules: 18_SWPLC, 19_SWPU, 20_MTX-SWP | 336,005 | `Deploy/1_Pure/08_deploy.pact` |
+| 9 | **09** | DEPLOY 4 modules: 21_CODEX, 22_PYTHIA, 01_TS01-A, 02_TS01-C1 | 273,967 | `Deploy/1_Pure/09_deploy.pact` |
+| 10 | **10** | DEPLOY 5 modules: 03_TS01-C2, 04_TS01-C3, 06_TS01-C4, 05_TS01-P, 01_INFO-ZERO | 245,069 | `Deploy/1_Pure/10_deploy.pact` |
+| 11 | **11** | DEPLOY 3 modules: 02_INFO-ONE+, 01_AOZ+, 01_DPDC-UDC | 512,981 | `Deploy/1_Pure/11_deploy.pact` |
+| 12 | **12** | DEPLOY 5 modules: 02_DPDC, 03_DPDC-C, 04_DPDC-I, 05_DPDC-R, 06_DPDC-MNG | 379,580 | `Deploy/1_Pure/12_deploy.pact` |
+| 13 | **13** | DEPLOY 5 modules: 07_DPDC-T, 08_DPDC-S, 09_DPDC-F, 10_DPDC-N, 11_EQUITY+ | 323,056 | `Deploy/1_Pure/13_deploy.pact` |
 | 14 | **14** | DEPLOY 3 modules: 00_Demipad, 00_AQP-SCHEMAS, 01_ANK | 272,450 | `Deploy/1_Pure/14_deploy.pact` |
 | 15 | **15** | DEPLOY 1 modules: 02_SCORE | 269,902 | `Deploy/1_Pure/15_deploy.pact` |
 | 16 | **16** | DEPLOY 1 modules: 03_AQP | 242,927 | `Deploy/1_Pure/16_deploy.pact` |

@@ -2,15 +2,23 @@
 ;; OURONET DEPLOY -- file 2 of 26
 ;; This is STEP 2 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-1 must have run first, including the init steps between deploys.
-;; 3 source file(s), 277,735 gas measured in the REPL gas model, 285,488 bytes
+;; 5 source file(s), 113,575 gas measured in the REPL gas model, 328,312 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
+;;   0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact
+;;   0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact
+;;   0_Stoa/unity/01_UNITY.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/04_BRD.pact
-;;   1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact
 ;;
-;; TOTAL: 4 interface(s), 3 module(s), 10 table(s)
+;; TOTAL: 4 interface(s), 3 module(s), 5 table(s)
 ;; What it DEPLOYS, in load order:
+;;   -- 0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact
+;;      interface  UnityMakerV1
+;;   -- 0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact
+;;      interface  UnityVestaVaultV1
+;;   -- 0_Stoa/unity/01_UNITY.pact
+;;      module     UNITY
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
 ;;      interface  OuronetInfoV4
 ;;      module     IGNIS
@@ -22,21 +30,3570 @@
 ;;      table      P|T
 ;;      table      P|MT
 ;;      table      BRD|BrandingTable
-;;   -- 1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact
-;;      interface  BrandingUsagePrimaryV4
-;;      interface  DemiourgosPactTrueFungibleV4
-;;      module     DPTF
-;;      table      P|T
-;;      table      P|MT
-;;      table      DPTF|PropertiesTable
-;;      table      DPTF|BalanceTable
-;;      table      DPTF|RoleTable
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
 ;; and the `ouronet-ns` namespace, which the first line sets.
 ;; ---------------------------------------------------------------------------
 
 (namespace "ouronet-ns")
+
+;; ===== 0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact ==============
+;;<=========================================================================>
+;;|| FILE  0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact
+;;||
+;;|| The contract between `coin` and UNITY: how a Stoa block height becomes a
+;;|| Unity emission, and how that emission is minted.
+;;||
+;;|| WHY IT EXISTS AT ALL. Every cross-module call in this system goes through
+;;|| a MODULE REFERENCE -- `(ref-coin:module{stoa-ns.fungible-v1} coin)` and
+;;|| its fifteen siblings -- so that a caller couples to an interface rather
+;;|| than to a module body. Before this file, `XE_Mint` and `URC_Emissions`
+;;|| belonged to no interface, which meant `coin` could not reach them AT ALL
+;;|| by the house pattern. The emission existed and nothing could mint it.
+;;<=========================================================================>
+(namespace "stoa-ns")
+
+(interface UnityMakerV1
+    @doc "The MAKER half of UNITY -- emission and mint, and nothing else. \
+        \ \
+        \ `coin.coinbase` is the only intended consumer. It asks `URC_Emissions` what this \
+        \ block owes, and calls `XE_Mint` to pay it. Those two calls are the entire surface \
+        \ between the two modules, which is why they are the entire surface of this interface. \
+        \ \
+        \ WHAT IS DELIBERATELY ABSENT, AND WHY. The emission CURVE -- `UC_UnityEmission`, \
+        \ `UC_UnityPremine`, `UC_UnityBlockTotal`, the wedge arithmetic under them -- is public \
+        \ on the module and is not declared here. Two reasons, and the second is the binding \
+        \ one. It is UNITY's own derivation, used by UNITY to answer `URC_Emissions`, and a \
+        \ caller that wanted it would be recomputing the answer it was just given. And the \
+        \ constants those functions read are GENERATED, between `{GEN-EMISSION-BEGIN}` and \
+        \ `{GEN-EMISSION-END}` in the module, by `REPL/tools/_unityera.py`. Binding a generated \
+        \ region into a deployed interface means a regeneration can leave the interface \
+        \ describing a curve the module no longer has -- and a deployed interface cannot be \
+        \ edited, only superseded. The frozen thing should be the ANSWER, not the arithmetic. \
+        \ \
+        \ THE VAULT IS NOT HERE EITHER. It is a separate consumer -- Ouronet's Stage 2 Talos \
+        \ and the AQP pools, not `coin` -- so it is a separate interface, `UnityVestaVaultV1`. \
+        \ Splitting them means `coin` binds the mint without binding a vault it has no business \
+        \ knowing about, and a vault-side revision does not force a `coin` redeploy."
+
+    ;;<=========================================================================>
+    ;;{1}  SCHEMAS
+    ;;<=========================================================================>
+    ;;DEFINED HERE, NOT IN THE MODULE, AND THAT IS FORCED. `URC_Emissions` returns
+    ;;`object{UnityEmissionSchema}`. The repo's interface object-return rule says a function
+    ;;returning a schema the IMPLEMENTING MODULE owns must stay out of the interface, because
+    ;;the interface loads before the module's schemas exist. The rule's other horn is this one:
+    ;;move the schema INTO the interface and the function may be declared. UNITY then writes
+    ;;`object{stoa-ns.UnityMakerV1.UnityEmissionSchema}`, exactly as it already writes
+    ;;`object{stoa-ns.fungible-v1.account-details}` for `details`.
+    (defschema UnityEmissionSchema
+        @doc "Everything a coinbase needs for one Unity block, and nothing it has to re-derive."
+        unity-block-height:integer      ;;stoa height - 1,000,000
+        block-emission:decimal          ;;EVERYTHING minted at this height
+        stake-emission:decimal          ;;the 90% part -- lands in the Vesta Vault, CHAIN 0 ONLY
+        chains:integer                  ;;chain count AT THE TIME OF COMPUTATION
+        chain-emission:decimal          ;;what ONE chain credits its producer
+        foundation-emission:decimal     ;;an Era's 500,000,000 premine, UNSPLIT, to the foundation
+    )
+
+    ;;<=========================================================================>
+    ;;{2}  FUNCTIONS
+    ;;<=========================================================================>
+    ;;  [URC]
+    (defun URC_Emissions:object{UnityEmissionSchema} (stoa-height:integer)
+        @doc "The emission record for the Stoa block <stoa-height>. \
+            \ \
+            \ TAKES THE STOA HEIGHT, NOT A UNITY INDEX, because that is what a coinbase has in \
+            \ hand. The conversion is UNITY's to make, so that `coin` carries no second copy of \
+            \ the genesis offset -- a constant that two modules both believe in is a constant \
+            \ that can be updated in one of them. \
+            \ \
+            \ PURE. It reads the chain count and the curve constants, writes nothing, and may \
+            \ be called by anyone to preview any height, past or future."
+    )
+
+    ;;  [XE]
+    (defun XE_Mint:string (account:string guard:guard amount:decimal)
+        @doc "Create <amount> Unity and credit it to <account>. The ONLY function in the module \
+            \ that increases supply. \
+            \ \
+            \ GATED ON THE CRITICAL INTER-MODULE CHAIN, which is satisfied from the CALL STACK \
+            \ rather than from a signature -- a coinbase has no signer to offer. The caller's \
+            \ module must hold a capability guard registered via `P|A_AddCriticalIMP`, and that \
+            \ chain is LATCHED ONE-WAY by `A_SealImp` once the wiring is confirmed. \
+            \ \
+            \ A WRONG OR MISSING GUARD HERE STOPS BLOCK PRODUCTION. `P|UEV_IMC-Critical` is an \
+            \ `enforce`, so a failure aborts the mint, aborts the coinbase, and halts the \
+            \ chain. That is the whole reason this one call sits behind its own sealed chain \
+            \ instead of the ordinary mutable one."
+    )
+)
+
+;; ===== 0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact =========
+;;<=========================================================================>
+;;|| FILE  0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact
+;;||
+;;|| The contract between OURONET and the Unity Vesta Vault: how a Score is
+;;|| bound to the vault, how staking weight is pushed into it, and how the
+;;|| accrued Unity comes back out.
+;;||
+;;|| THE DIRECTION OF THE DEPENDENCY IS THE POINT. UNITY must not know AQP --
+;;|| it deploys BETWEEN Stage 1 and Stage 2 precisely so that it cannot. AQP
+;;|| and the Stage 2 Talos know UNITY, through this interface and nothing else.
+;;<=========================================================================>
+(namespace "stoa-ns")
+
+(interface UnityVestaVaultV1
+    @doc "The VAULT half of UNITY -- a reward-per-share pot fed by the 90% stake emission and \
+        \ by every transfer fee, paid out in proportion to a Score's staking weights. \
+        \ \
+        \ WHO CALLS WHAT, AND WHY IT SPLITS THE WAY IT DOES. Three distinct callers reach this \
+        \ surface, and they do not all deserve the same trust: \
+        \ \
+        \   XE_UVV|LinkScore   the Stage 2 Talos orchestrator. It is the only thing that can \
+        \                      check what UNITY cannot see -- that a Score exists, that a pool \
+        \                      employs it, that nothing is staked in it yet. \
+        \   XB_UVV|Sync        whichever module pushes staking weight. Today the AQP pools, on \
+        \                      every stake and unstake of a critical Score. \
+        \   C_/A_              ordinary signed clients and the UNITY admin. \
+        \ \
+        \ The first two ride the ORDINARY inter-module chain, which stays mutable for ever, \
+        \ because both callers may legitimately be replaced as the Ouronet side evolves. The \
+        \ mint rides a separate SEALED chain. That separation exists because one latched chain \
+        \ forced sealing to protect the mint to also freeze these two -- and sealing before the \
+        \ Stage 2 guard was registered would have left the vault unlinkable to any Score, \
+        \ permanently, by anyone, with no recovery. \
+        \ \
+        \ WHAT IS DELIBERATELY ABSENT. Every reader that returns `object{UVV|VaultSchema}` or \
+        \ `object{UVV|UserSchema}` -- `UR_UVV|Vault`, `UR_UVV|User`, and the two `UDC_` \
+        \ constructors. Those row shapes belong to the MODULE, and an interface loads before \
+        \ the module's schemas exist, so declaring them is not possible; the repo's \
+        \ interface object-return rule (AQP-ANK and AQP-SCORE set the precedent) says they stay \
+        \ module-only. Every field they carry is reachable here as a plainly-typed reader, \
+        \ which is what an outside caller actually wants. \
+        \ \
+        \ The `XI_` internals and the `WW_` writers are absent for the ordinary reason: they \
+        \ are this module's private hands on its own tables."
+
+    ;;<=========================================================================>
+    ;;{1}  CAPABILITIES
+    ;;<=========================================================================>
+    ;;DECLARED SO THAT CONFORMANCE IS MACHINE-CHECKED. A client composing a signature names
+    ;;these caps directly -- `(stoa-ns.UNITY.UVV|COLLECT "my-account")` -- so their SHAPE is
+    ;;part of the public contract even though a capability cannot be acquired through a modref.
+    ;;Declaring them here means a parameter list that drifts breaks the load rather than
+    ;;breaking a wallet.
+    ;;
+    ;;`UVV|NATIVE-AUTOMATIC` IS NOT HERE, ON PURPOSE. It owns the vault's Unity pot and its
+    ;;only protection is that nothing outside the module can acquire it. Exporting it would be
+    ;;exporting the key to the rewards.
+    (defcap UVV|INJECT:bool (amount:decimal)
+        @doc "Gate for putting Unity into the vault."
+        @event
+    )
+    (defcap UVV|COLLECT:bool (ouronet-account:string)
+        @doc "Gate for taking accrued rewards out. Ownership is proven against the OURONET \
+            \ account through DALOS's governor guard -- NOT against the Stoa account the money \
+            \ lands in. The claimant is the identity that earned the score; where it chooses to \
+            \ be paid is a property of that identity, so proving the payout address would be \
+            \ proving the wrong thing."
+        @event
+    )
+    (defcap UVV|SYNC:bool (ouronet-account:string new-score:decimal)
+        @doc "Gate for setting a participant's staking weight. IMC-reachable, because the \
+            \ pusher is a module and not a signer."
+        @event
+    )
+
+    ;;<=========================================================================>
+    ;;{2}  FUNCTIONS
+    ;;<=========================================================================>
+    ;;  [UR] -- the vault
+    (defun UR_UVV|ScoreId:string ()
+        @doc "The Score this vault currently pays out against, or \"\" when none is linked."
+    )
+    (defun UR_UVV|IzScoreCritical:bool (score-id:string)
+        @doc "Is <score-id> THE Score linked to this vault? \
+            \ \
+            \ THE QUESTION THE SCORE MODULE ASKS BEFORE IT CHANGES ANYTHING. A critical Score \
+            \ is one whose weights drive a live Unity payout, so it is immutable while \
+            \ critical -- to manage it, eject it from the vault first. Asking UNITY is the only \
+            \ correct way to find out, because UNITY is where the link lives."
+    )
+    (defun UR_UVV|VaultScore:decimal ()
+        @doc "Total staking weight across every participant -- the rps denominator."
+    )
+    (defun UR_UVV|VaultSupply:decimal ()
+        @doc "Unity held by the vault and owed to participants."
+    )
+    (defun UR_UVV|VaultRps:decimal ()
+        @doc "The running reward-per-share accumulator."
+    )
+    (defun UR_UVV|ZombieRewards:decimal ()
+        @doc "Unity that accrued while total weight was zero, plus every grain of recycled \
+            \ dust, waiting for the next participant to arrive."
+    )
+    (defun UR_UVV|EpochCloseRps:decimal (epoch:integer)
+        @doc "The rps at which <epoch> was closed -- the ceiling for anyone who stopped \
+            \ accruing in it."
+    )
+    (defun URC_UVV|CeilingRps:decimal (ouronet-account:string)
+        @doc "The rps <ouronet-account> accrues UP TO: the live vault rps while its epoch is \
+            \ current, the closed rps of its epoch once a Score ejection has moved on."
+    )
+
+    ;;  [UR] -- the participant
+    (defun UR_UVV|UserScore:decimal (ouronet-account:string)
+        @doc "The participant's staking weight, as last pushed by `XB_UVV|Sync`."
+    )
+    (defun UR_UVV|UserLastRps:decimal (ouronet-account:string)
+        @doc "The rps at which this participant was last settled."
+    )
+    (defun UR_UVV|UserPending:decimal (ouronet-account:string)
+        @doc "Unity already settled to this participant and not yet collected."
+    )
+    (defun URC_UVV|ClaimableExact:decimal (ouronet-account:string)
+        @doc "What the BOOKS owe, unrounded -- pending plus the accrual since last settlement. \
+            \ \
+            \ THE BOOKS ARE KEPT IN THIS, not in the payable figure, which is what makes the \
+            \ vault exactly conserving: `unity-supply` equals the sum of this over every \
+            \ participant, always."
+    )
+    (defun URC_UVV|Claimable:decimal (ouronet-account:string)
+        @doc "What is actually PAYABLE -- the exact claim floored to Unity's 12 decimals. \
+            \ \
+            \ THE DIFFERENCE IS DUST, and it is not lost: on collection the books fall by the \
+            \ exact figure while only the floored figure moves, and the grain between them is \
+            \ swept to `zombie-rewards`, where the next injection redistributes it to everyone."
+    )
+
+    ;;  [URH] -- the heavy audit
+    (defun URH_UVV|ScoreAudit:object ()
+        @doc "A read-only reconciliation of the vault against its own invariants: weight drift \
+            \ between the participants and the vault total, and books-drift between \
+            \ `unity-supply` and the summed exact claims. \
+            \ \
+            \ HEAVY, AND NEVER ON A WRITE PATH. It iterates every participant. It exists to be \
+            \ asserted against in tests and read by an operator, not to be called by code."
+    )
+
+    ;;  [XB]
+    (defun XB_UVV|Sync:string (ouronet-account:string new-score:decimal)
+        @doc "Set <ouronet-account>'s staking weight to <new-score> -- an ABSOLUTE value, not a \
+            \ delta. Settles what the old weight earned first, then switches. \
+            \ \
+            \ ABSOLUTE BECAUSE DELTAS DRIFT. The caller already knows the account's total \
+            \ weight after the stake or unstake it just performed; sending that total means a \
+            \ missed call is self-correcting on the next one, while a missed delta is wrong \
+            \ for ever. \
+            \ \
+            \ IT DOES NOT VALIDATE THE NAME AS A UNITY ACCOUNT, and must not: this ledger is \
+            \ keyed by OURONET account. It DOES require the account to be an activated Ouronet \
+            \ account, which only DALOS can attest."
+    )
+
+    ;;  [XE]
+    (defun XE_UVV|LinkScore:string (score-id:string)
+        @doc "Bind the vault to <score-id>. Refused unless no Score is currently linked -- \
+            \ eject first, then link, so that a swap reads as the two acts it is. \
+            \ \
+            \ IT DOES NOT VALIDATE THE SCORE, and must not. Whether <score-id> is a real \
+            \ Score, whether a staking pool employs it, and whether anything is staked in it \
+            \ yet are the CALLER's conditions: UNITY cannot see AQP's tables and has no \
+            \ business guessing. That is what the IMC gate is for -- the orchestrator that can \
+            \ check them lives in Stage 2, where both this vault and the Score module are \
+            \ visible."
+    )
+
+    ;;  [A]
+    (defun A_UVV|EjectScore:string ()
+        @doc "Unlink the current Score and retire every participant's claim to it. \
+            \ \
+            \ ZEROING WITHOUT WALKING THE LIST. It closes the epoch at the current rps and \
+            \ bumps the vault's epoch, which makes every outstanding participant stop accruing \
+            \ at that ceiling -- the same outcome as setting a hundred weights to zero, at O(1) \
+            \ instead of O(n), with no batch to run out of gas halfway through. Banked rewards \
+            \ survive, and so do zombie rewards: both are owed independently of which Score was \
+            \ linked when they were earned. \
+            \ \
+            \ UNITY ADMIN ONLY. Removing a Score is destructive and local, so it sits here; \
+            \ ADDING one is an Ouronet-admin act on the Talos side, because only Stage 2 can \
+            \ check the conditions that make a Score safe to link."
+    )
+
+    ;;  [C]
+    (defun C_UVV|Inject:string (unity-account:string amount:decimal)
+        @doc "Move <amount> of Unity from <unity-account> into the vault, to be shared out \
+            \ across the current participants in proportion to their weights. \
+            \ \
+            \ TAKES A UNITY (CHAINWEB) ACCOUNT, because the money comes from a balance. \
+            \ Contrast `C_UVV|Collect`, which takes an OURONET account, because a claim belongs \
+            \ to an identity. The two sides of this vault are keyed differently on purpose and \
+            \ `REPL/tools/_unityaccounts.py` is fatal on a confusion between them."
+    )
+    (defun C_UVV|Collect:string (ouronet-account:string payment-guard:guard)
+        @doc "Pay <ouronet-account> everything it is owed, to the Unity account named by its \
+            \ DALOS payment key. \
+            \ \
+            \ <payment-guard> IS FOR CREATION, NOT FOR AUTHORISATION. A claimant whose payment \
+            \ account does not exist yet must be payable -- an Ouronet identity can earn a \
+            \ Unity reward long before it has ever held Unity -- so the guard is what the \
+            \ account is opened with if it is absent. Authorisation is the Ouronet account's \
+            \ own DALOS guard, which `UVV|COLLECT` enforces."
+    )
+)
+
+;; ===== 0_Stoa/unity/01_UNITY.pact ==================================
+(namespace "stoa-ns")
+
+(module UNITY GOVERNANCE
+    @doc "UNITY -- the staking money of StoaChain, and the Vesta Vault it funds. \
+        \ \
+        \ WHAT IT IS. A full STOA-shaped coin rather than a vault-internal accounting unit: \
+        \ Unity has its own tables and its own transfer surface, and there is NO UR-companion \
+        \ token, because its vault weight comes entirely from an external score push and never \
+        \ from users staking Unity into the vault. \
+        \ \
+        \ WHY IT IS ITS OWN MODULE AND NOT PART OF `coin`. The root namespace is closed -- the \
+        \ chain refuses to install modules there -- so the only way to sit beside `coin` was to \
+        \ sit INSIDE it. That would not have removed the risk it appears to: a broken `coin` \
+        \ deploy halts block production whether the vault logic is in-module or not. What it \
+        \ WOULD have guaranteed is that every Unity fix becomes a `coin` redeploy across every \
+        \ chain. Separate, Unity is fixable in place, atomically, without a block missed -- and \
+        \ it can implement INTERFACES, so consumers bind `module{...}` and reach it by `::` \
+        \ instead of hardcoding an unversioned root module for ever. \
+        \ \
+        \ DEPLOY POSITION: above Ouronet Stage 1, below Stage 2. It NEEDS DALOS, because \
+        \ collecting resolves an Ouronet account's payment key; it must NOT know the \
+        \ acquisition layer; and the acquisition layer must know IT, because a score flagged \
+        \ for Unity pushes weight into the vault. \
+        \ \
+        \ THE COINBASE PATH IS TOTAL, AND THAT IS NOT A STYLE NOTE. There is no kill switch, by \
+        \ design: a single paused block would break `unity-height = stoa-height - 1,000,000` for \
+        \ ever and nothing could repair it. So every branch reachable from the mint RETURNS; \
+        \ none enforces. An abort there stops the chain."
+
+    ;;THE INTER-MODULE CONTRACT. `coin` must be able to call UNITY's mint from `coinbase`, and
+    ;;`coinbase` HAS NO SIGNER -- so the gate cannot be a signature. OuronetPolicyV2's guard
+    ;;chain is satisfied by a CAPABILITY GUARD being in scope on the call stack, which is exactly
+    ;;what `(with-capability (UNITY|MINT) (UNITY::XE_Mint ...))` provides. IMC is direction-
+    ;;agnostic; nothing in it cares which module is "forward".
+    (implements ouronet-ns.OuronetPolicyV2)
+    (implements stoa-ns.fungible-v1)
+    (implements stoa-ns.fungible-xchain-v1)
+    (implements stoa-ns.stoic-fungible-v1)
+    (implements stoa-ns.stoic-bulk-fungible-v2)
+    ;;UNITY'S OWN TWO. The four above are the carried fungible surface; these are what makes
+    ;;this module UNITY rather than another fungible. They are SEPARATE because their consumers
+    ;;are separate -- `coin` binds the Maker and must not be made to know about a vault, while
+    ;;Ouronet's Stage 2 binds the Vault and has no business minting.
+    (implements stoa-ns.UnityMakerV1)
+    (implements stoa-ns.UnityVestaVaultV1)
+
+
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    ;;<=========================================================================>
+    ;;
+    ;;THE SAME KEYSETS AS `coin`, deliberately. Two modules sit on the
+    ;;coinbase path; ONE key governs them. That removes the only genuine advantage the
+    ;;in-module variant had -- a single governance surface -- at no cost.
+    (defconst STOA|MasterOne                        "stoa-ns.stoa_master_one")
+    (defconst STOA|MasterTwo                        "stoa-ns.stoa_master_two")
+    (defconst STOA|MasterThree                      "stoa-ns.stoa_master_three")
+    (defconst STOA|MasterFour                       "stoa-ns.stoa_master_four")
+    (defconst STOA|MasterFive                       "stoa-ns.stoa_master_five")
+    (defconst STOA|MasterSix                        "stoa-ns.stoa_master_six")
+    (defconst STOA|MasterSeven                      "stoa-ns.stoa_master_seven")
+
+    ;;{G4}  capabilities
+    ;;<=========================================================================>
+    (defcap GOVERNANCE ()
+        (compose-capability (GOV|STOA_MASTERS))
+    )
+    (defcap GOV|STOA_MASTERS ()
+        @event
+        ;;SECURE IS COMPOSED SO THE `W_` WRITERS BELOW THIS PATH ARE REACHABLE. Every writer
+        ;;is SECURE-gated without exception (StoicSyntax Sec7.18), so a capability that leads
+        ;;to a write must carry SECURE or the write is unreachable rather than merely
+        ;;unauthorised.
+        (compose-capability (SECURE))
+        (enforce-one
+            "Stoa Masters Permission not satisfied"
+            [
+                (enforce-guard (keyset-ref-guard STOA|MasterOne))
+                (enforce-guard (keyset-ref-guard STOA|MasterTwo))
+                (enforce-guard (keyset-ref-guard STOA|MasterThree))
+                (enforce-guard (keyset-ref-guard STOA|MasterFour))
+                (enforce-guard (keyset-ref-guard STOA|MasterFive))
+                (enforce-guard (keyset-ref-guard STOA|MasterSix))
+                (enforce-guard (keyset-ref-guard STOA|MasterSeven))
+            ]
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;<=========================================================================>
+    ;;
+    ;;WHY UNITY CARRIES THIS AT ALL. `coin.coinbase` calls into UNITY to mint, and a coinbase has
+    ;;no signer, so the gate has to be satisfiable from the CALL STACK rather than from a
+    ;;signature. A `create-capability-guard` is exactly that: `coin` registers a guard built from
+    ;;its own capability, and `(with-capability (coin.UNITY|MINT) (UNITY::...))` satisfies it.
+    ;;
+    (defun P|Info ()                                    (at 0 ["InterModulePolicies"]))
+    (defconst P|I                                       (P|Info))
+    (deftable P|T:{ouronet-ns.OuronetPolicyV2.P|S})
+    (deftable P|MT:{ouronet-ns.OuronetPolicyV2.P|MS})
+    (defun P|UR:guard (policy-name:string)
+        (at "policy" (read P|T policy-name ["policy"]))
+    )
+    (defun P|UR_IMP:[guard] ()
+        @doc "The inter-module guard chain. DEFAULTS to this module's own SECURE guard, so the \
+            \ reader and `P|A_AddIMP`'s seed agree about what an unregistered chain contains and \
+            \ the gate answers the same before and after the first registration: satisfiable \
+            \ only from inside this module. A bare `read` here would RAISE on the missing row."
+        (with-default-read P|MT P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := mp}
+            mp
+        )
+    )
+    ;;<=========================================================================>
+    ;;THE CRITICAL MIRROR -- a SECOND inter-module chain, for the one guard that must never
+    ;;change.
+    ;;
+    ;;WHY TWO CHAINS AND NOT ONE. Three functions here are reachable from other modules, and
+    ;;they do not deserve the same treatment:
+    ;;
+    ;;  XE_Mint              `coin.coinbase` calls it. A wrong or missing guard means NO BLOCK
+    ;;                       PRODUCTION, and a spurious one means uncontrolled minting. It must
+    ;;                       be fixed before the chain runs and never movable afterwards.
+    ;;  XB_UVV|Sync          whichever module pushes Score weights -- which may legitimately be
+    ;;                       replaced as the scoring side evolves.
+    ;;  XE_UVV|LinkScore     the Stage 2 Talos orchestrator, likewise.
+    ;;
+    ;;ONE SEALED CHAIN FORCED THE WORST CASE ON ALL THREE. Sealing to protect the mint also
+    ;;froze the other two for ever -- and because `A_SealImp` is irreversible in both directions,
+    ;;sealing before the Talos guard was registered would have left the vault unlinkable to any
+    ;;Score, permanently, by anyone. That is a deploy-ordering trap with no recovery.
+    ;;
+    ;;SO THE LATCH IS SCOPED TO WHAT NEEDS IT. This chain holds the mint's guard and seals
+    ;;one-way; the ordinary `P|` chain below keeps its standard, mutable behaviour for
+    ;;everything else. The interface surface is untouched -- `OuronetPolicyV2` sees exactly the
+    ;;`P|` functions it declares, and this mirror is additional.
+    ;;<=========================================================================>
+    (defun P|UEV_IMC-Critical ()
+        @doc "The gate on UNITY's CRITICAL surface -- today, the mint and nothing else. \
+            \ \
+            \ Succeeds if ANY guard in the critical chain is satisfied. Same mechanics as \
+            \ `P|UEV_IMC`: satisfied from the CALL STACK rather than from a signature, because \
+            \ a coinbase has no signer to offer."
+        (let
+            (
+                ;;FULLY QUALIFIED. UNITY lives in `stoa-ns`, so a bare `U|G` would resolve to
+                ;;`stoa-ns.U|G`, which does not exist. The guard helpers are Ouronet's.
+                (ref-U|G:module{ouronet-ns.OuronetGuardsV2} ouronet-ns.U|G)
+            )
+            (ref-U|G::UEV_Any (P|UR_CriticalIMP))
+        )
+    )
+    (defun P|UR_CriticalIMP:[guard] ()
+        @doc "The critical chain. Defaults to this module's own SECURE guard so the surface is \
+            \ never ungated, even before anything is registered."
+        (with-default-read UNITY|CriticalIMP P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := g}
+            g
+        )
+    )
+    (defun P|A_AddCriticalIMP:string (policy-guard:guard)
+        @doc "Register a guard on the CRITICAL chain. Governance only, and REFUSED once \
+            \ sealed. \
+            \ \
+            \ Idempotent: registering a guard already present is a no-op rather than an error, \
+            \ so a repeated deploy step cannot grow the chain."
+        (with-capability (GOV|STOA_MASTERS)
+            (if (UR_CriticalImpSealed)
+                "Critical IMP chain is SEALED -- registration refused"
+                (let
+                    (
+                        (current:[guard] (P|UR_CriticalIMP))
+                    )
+                    (if (contains policy-guard current)
+                        "already registered"
+                        (with-capability (SECURE)
+                            (WW_CriticalIMP (+ current [policy-guard]))
+                        )
+                    )
+                )
+            )
+        )
+    )
+    (defun P|UEV_IMC ()
+        @doc "The gate every protected UNITY entrypoint opens with. Succeeds if ANY registered \
+            \ guard is satisfied."
+        (let
+            (
+                ;;FULLY QUALIFIED. UNITY lives in `stoa-ns`, so a bare `U|G` resolves to
+                ;;`stoa-ns.U|G`, which does not exist. The guard helpers are Ouronet's.
+                (ref-U|G:module{ouronet-ns.OuronetGuardsV2} ouronet-ns.U|G)
+            )
+            (ref-U|G::UEV_Any (P|UR_IMP))
+        )
+    )
+    (defun P|A_Add (policy-name:string policy-guard:guard)
+        @doc "Writes a NAMED policy. This touches `P|T`, not the inter-module chain, so it cannot \
+            \ affect the mint -- and is therefore left live rather than latched."
+        (with-capability (GOV|STOA_MASTERS)
+            (write P|T policy-name {"policy" : policy-guard})
+        )
+    )
+    (defun P|A_AddIMP (policy-guard:guard)
+        @doc "Registers <policy-guard> as a trusted inter-module caller on the ORDINARY chain. \
+            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended twice. \
+            \ \
+            \ ORDINARY, MUTABLE BEHAVIOUR -- the plain OuronetPolicyV2 semantics, nothing \
+            \ special. This chain gates `XB_UVV|Sync` and `XE_UVV|LinkScore`: the score pusher \
+            \ and the link orchestrator, both of which may legitimately be replaced as the \
+            \ Ouronet side evolves. The one guard that must never move -- `coin`'s, gating the \
+            \ mint -- lives on the CRITICAL chain, which is where the one-way latch is. \
+            \ Freezing this chain too would buy nothing and cost the ability to repoint either \
+            \ caller, which is a live requirement rather than a hypothetical one."
+        (with-capability (GOV|STOA_MASTERS)
+            (with-capability (SECURE)
+                (let
+                    (
+                        (dg:guard (create-capability-guard (SECURE)))
+                    )
+                    (with-default-read P|MT P|I
+                        {"m-policies" : [dg]}
+                        {"m-policies" := mp}
+                        (WW_ImpChain
+                            (if (contains policy-guard mp) mp (+ mp [policy-guard])))
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_RemoveIMP (policy-guard:guard)
+        @doc "Removes <policy-guard> from the ORDINARY chain. Absent guard: no change, no error. \
+            \ \
+            \ THIS USED TO BE A NO-OP, and the reason it no longer has to be is the whole point \
+            \ of the critical split. `P|UEV_IMC` is an `enforce`, so when the mint hung off \
+            \ this chain, revoking `coin`'s guard aborted the mint, aborted the coinbase, and \
+            \ STOPPED BLOCK PRODUCTION -- a live halt-the-chain button sitting in the admin \
+            \ surface of a module whose owner ruled it has no kill switch. Neutering the \
+            \ function was a poor answer twice over: it broke the interface's contract for \
+            \ every ordinary caller, and `P|A_SetIMP` reopened the same door anyway. \
+            \ \
+            \ With the mint moved to the latched critical chain, nothing reachable from here \
+            \ can stop a block, so the ordinary removal semantics are restored in full."
+        (with-capability (GOV|STOA_MASTERS)
+            (with-capability (SECURE)
+                (WW_ImpChain (filter (!= policy-guard) (P|UR_IMP)))
+            )
+        )
+    )
+    (defun P|A_SetIMP (policy-guards:[guard])
+        @doc "Replaces the whole ORDINARY chain with <policy-guards>. \
+            \ \
+            \ Mutable by design, and safe to be mutable only because the mint no longer hangs \
+            \ off this chain. Before the split, a `SetIMP` with a list that merely OMITTED \
+            \ `coin`'s guard halted block production -- same outcome as a revoke, one function \
+            \ along -- which is why the latch could not live here. It lives on the critical \
+            \ chain now, and this surface is free to behave normally."
+        (with-capability (GOV|STOA_MASTERS)
+            (with-capability (SECURE)
+                (WW_ImpChain policy-guards)
+            )
+        )
+    )
+    (defun P|A_Define ()
+        @doc "UNITY registers no outbound policies: it calls DOWN into nothing. The inbound \
+            \ direction -- `coin` calling IN -- is registered by `P|A_AddCriticalIMP`, from \
+            \ `coin`'s side, at deploy step 3."
+        (with-capability (GOV|STOA_MASTERS)
+            "UNITY defines no outbound inter-module policies"
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;<=========================================================================>
+    ;;THE CRITICAL CHAIN'S OWN TABLE. Deliberately a PLAIN table of this module's own, not a
+    ;;second use of `P|MT`: the interface owns `P|T`/`P|MT` and their semantics, and overloading
+    ;;them would make a standard reader of `OuronetPolicyV2` report a chain that is not the one
+    ;;actually gating the mint.
+    (deftable UNITY|CriticalIMP:{ouronet-ns.OuronetPolicyV2.P|MS})
+    ;;<=========================================================================>
+    ;;{GEN-EMISSION-BEGIN}
+    ;;<=========================================================================>
+    ;;{U}  UNITY EMISSION -- the seven-fold camel, in closed form
+    ;;
+    ;;  GENERATED by REPL/tools/_unityemission.py. DO NOT EDIT BY HAND: every
+    ;;  constant below is a 40-decimal seed or an apex residual, this code mints
+    ;;  for ever and has no kill switch, and a single transposed digit in an apex
+    ;;  changes one block in every 637 for the life of the chain.
+    ;;
+    ;;  A block's reward is  100 + AREA_RATIO * height(block).  `height` is a camel
+    ;;  fractal: 15 wedges (A..O) composed seven-at-a-time into 15 camel grades
+    ;;  (PU..W). Locating a block is a DESCENT of at most 9 levels through a fixed
+    ;;  table -- constant time, no recursion, no iteration over data. That shape is
+    ;;  the only reason this curve can live in Pact.
+    ;;
+    ;;  NODE INDEX SPACE: wedges A..O are 0..14, camels PU..W are 15..29, so
+    ;;  "is this a wedge?" is the single test (< node 15).
+    ;;<=========================================================================>
+
+    ;;ERA -- 7^7 * 637 blocks. One White camel; the curve repeats identically after it.
+    (defconst UNITY|ERA:integer                  524596891)
+    ;;PURPLE -- blocks in the smallest interval, and the unit the descent locates. A
+    ;;block's position splits into (which interval, where inside it) by dividing by this.
+    (defconst UNITY|PURPLE:integer               637)
+    (defconst UNITY|PREMINE:decimal              500000000.0)
+    (defconst UNITY|ERA-EMISSION:decimal         99999500000000.0)
+    ;;THE ROUNDING RESIDUE OF A WHOLE ERA, so the total is EXACT rather than nearly
+    ;;right.
+    ;;
+    ;;Every block floors to 12 decimals, and A SUM OF FLOORS IS NOT THE FLOOR OF A SUM:
+    ;;524,596,891 blocks each shed up to 1e-12, so the curve lands 0.000262297788 short
+    ;;of 99,999,500,000,000. The figure is measured exhaustively -- every block of a
+    ;;full Era summed -- by `_unityera.py --verify`, which re-derives it in minutes.
+    ;;
+    ;;Two properties make it usable rather than merely known: it is exactly
+    ;;representable at 12 decimals, so paying it introduces no new rounding; and the
+    ;;curve repeats identically every Era, so one constant closes every Era for ever.
+    (defconst UNITY|ERA-DUST:decimal             0.000262297788)
+    ;;THE PEAK, by exhaustive argmax over a full Era: one block, no ties. Declared
+    ;;because it is a published figure, and a reader should be able to check it against
+    ;;the contract rather than against a document.
+    (defconst UNITY|PEAK-BLOCK:integer           101230320)
+    (defconst UNITY|PEAK-REWARD:decimal          363280.028626142501)
+    ;;WHERE THE RESIDUE IS PAID: AT THE TIP -- the single highest-paying block of an
+    ;;Era.
+    ;;
+    ;;The Era total is identical wherever one constant is added, so the only question is
+    ;;where the correction can be SEEN. THE CAMEL IS SYMMETRIC AT ITS TAILS: block 1 and
+    ;;block 524,596,891 both pay 100.004552323460, and block 2 and block 524,596,890
+    ;;both pay 100.013656970381. A residue parked on an Era's last block is therefore
+    ;;INDISTINGUISHABLE from the ordinary curve -- nothing in the value would reveal it.
+    ;;The peak is the one block in 524,596,891 whose value is unique, so a correction
+    ;;placed there is self-evident to anyone reading the chain.
+    ;;
+    ;;`UC_UnityEmission` is the CURVE and returns the published peak figure either way.
+    ;;Only `UC_UnityBlockTotal` -- what is actually MINTED -- carries the residue.
+    ;;
+    ;;KEYED ON THE INDEX, NEVER ON A REWARD VALUE. The original Go implementation fires
+    ;;its closing dust correction by testing `BR == HighestComputedBR`, a constant that
+    ;;is NOT the maximum, so it fires at the wrong block. Locating a position by
+    ;;comparing decimals is the bug -- and here it would be a tempting one, because the
+    ;;tip genuinely IS identifiable by value. Use the index.
+    ;;DERIVED, not a second literal. `UNITY|PEAK-BLOCK` is a FACT about the curve;
+    ;;`UNITY|DUST-BLOCK` is the DECISION to pay the residue there. Writing the decision
+    ;;in terms of the fact says exactly that, and means the two can never drift apart
+    ;;by someone editing one of two identical literals.
+    (defconst UNITY|DUST-BLOCK:integer           UNITY|PEAK-BLOCK)
+    ;;START-BR -- the curve's floor. A block pays this PLUS the scaled height, so the
+    ;;very first and very last blocks of an Era pay almost exactly this.
+    (defconst UNITY|START-BR:decimal             100.0)
+    (defconst UNITY|DECIMALS:integer             12)
+    ;;The three 40-decimal seeds (Cryptoplasm-Core BlockChainParameters.go).
+    (defconst UNITY|BASE-AREA:decimal            0.7412804842563701273935785745772150152399)
+    (defconst UNITY|BASE-HEIGHT:decimal          1.4825609685127402547871571491544300304798)
+    (defconst UNITY|AREA-RATIO:decimal           0.0061411618911384368190200232738753822284)
+
+    ;;SPAN -- how many 637-block intervals each node covers. A WEDGE is one interval by
+    ;;definition, so the first fifteen entries are 1; a camel grade covers seven times
+    ;;its child, so the rest climb 1,7,49,...,823543. The descent uses this to decide
+    ;;whether a block falls inside a run or past it: `span = SPAN[child] * count`.
+    (defconst UNITY|SPAN:[integer]
+        [1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 7 7 49 49 343 343 2401 2401 16807 16807 117649 117649 823543]
+    )
+    ;;RISE -- how far the curve has climbed (or fallen) by the END of each node, relative
+    ;;to where it started. THIS IS WHAT MAKES THE DESCENT CONSTANT TIME: stepping over a
+    ;;run of entire sub-camels adds `count * RISE[child]` in one multiplication instead
+    ;;of summing their millions of blocks. Negative for the DOWN grades (PD, ID, BD, ...),
+    ;;which is why the camel returns to its floor at an Era's end.
+    (defconst UNITY|RISE:[decimal]
+        [
+            909.7302802947269378763139749440449711467316
+            -732.7846753997830870932228632878163206032142
+            458.9111778370467284362043581893618334806483
+            381.8064188746302072671293276020255040603225
+            -478.9040423687162704145585733430684419287750
+            60.4801406253969681955672975171257116900208
+            111.8438950170378749137571471887605954622164
+            432.0518773260566120066094740814362455715120
+            289.7729212414708818791070741090082183417430
+            269.3351469003894115627079132197617241905450
+            179.7509619098377040536257598287503155662095
+            280.4243040081237796219338046539550049529617
+            185.2707213895297693451326061147780910517883
+            561.2112652145994814286298512397167158889632
+            -380.1281559433085894190653590677886632087970
+            909.7302802947269378763139749440449711467316
+            -732.7846753997830870932228632878163206032142
+            5917.2928596054083556940882078536316603610379
+            -4014.9016335240683152922078521248724195589627
+            37198.2048856430754410687808469792687636179504
+            -21855.5778901396713462388696420315615622832574
+            226254.0537904153221449422829547556142677068050
+            -116173.7254331481531458549347542063266659211998
+            1329519.3004254362575553276733724410793251322750
+            -587095.8581524612287431841389442411439591445350
+            7496463.2163179072717599322872168256158631572487
+            -2669320.3087912602321877773924951848550011661549
+            39847587.8235698165290282426206927700464109712611
+            -9201771.2732091287683776882355325936206595553930
+            -0.0000000000000000000000000000000000009493
+        ]
+    )
+    ;;PEAK-INDEX -- where each wedge's apex sits inside its 637 blocks, 1-based. It is
+    ;;the branch point of `UC_UnityWedgeValue`: below it the wedge rises, at it the value
+    ;;is the stored apex, above it the wedge falls.
+    (defconst UNITY|PEAK-INDEX:[integer]
+        [626 72 474 448 157 339 357 465 417 410 380 414 381 508 191]
+    )
+    ;;APEX -- the value AT each wedge's peak index. Not computed from the rise/fall lines:
+    ;;it is the RESIDUAL that makes the wedge's total area come out exactly right, which
+    ;;is why it is a stored constant rather than a formula.
+    (defconst UNITY|APEX:[decimal]
+        [
+            926.6368792463187524595525240796216190462843
+            105.4057699231086897300579874010784610230189
+            701.2020183770690100360160465410921409954130
+            662.6469479628568631672974405231121236379504
+            232.0205625953989160179068230804183311887415
+            501.8312157945367224913559670069674471027087
+            527.6306016695393170246836818284027860697439
+            687.7274292363716880224905921225692802549456
+            616.6011177979774085009296616330087159827068
+            606.4519572660969937911078327593390218230244
+            561.4884253300197137573712250630698284035948
+            611.7684980583240922488447014510937931822604
+            564.1140370136185103444657289796035928447173
+            752.3218691976750999554389296178679224792362
+            281.7017430571879573158485318744846501128118
+        ]
+    )
+    ;;WEDGE-RISE -- each wedge's net height change end to end. Positive wedges climb,
+    ;;negative ones fall; the falling branch of `UC_UnityWedgeValue` adds it so the wedge
+    ;;lands at the right height for whatever follows.
+    (defconst UNITY|WEDGE-RISE:[decimal]
+        [
+            909.7302802947269378763139749440449711467316
+            -732.7846753997830870932228632878163206032142
+            458.9111778370467284362043581893618334806483
+            381.8064188746302072671293276020255040603225
+            -478.9040423687162704145585733430684419287750
+            60.4801406253969681955672975171257116900208
+            111.8438950170378749137571471887605954622164
+            432.0518773260566120066094740814362455715120
+            289.7729212414708818791070741090082183417430
+            269.3351469003894115627079132197617241905450
+            179.7509619098377040536257598287503155662095
+            280.4243040081237796219338046539550049529617
+            185.2707213895297693451326061147780910517883
+            561.2112652145994814286298512397167158889632
+            -380.1281559433085894190653590677886632087970
+        ]
+    )
+    ;;RUNS -- the camel tree itself. One row per grade PU..W, in the order PU,PD,IU,ID,
+    ;;BU,BD,GU,GD,YU,YD,OU,OD,RU,RD,W, each an ordered list of `[child count]` pairs
+    ;;meaning "then `count` copies of node `child`". Every grade is exactly seven camels
+    ;;of the grade below, spread across these runs. Row 15 (W) is a whole Era.
+    (defconst UNITY|RUNS:[[[integer]]]
+        [
+            [[0 1]]
+            [[1 1]]
+            [[15 6] [2 1]]
+            [[3 1] [16 6]]
+            [[17 6] [15 4] [4 1] [16 2]]
+            [[15 4] [5 1] [16 2] [18 6]]
+            [[19 6] [17 3] [15 1] [6 1] [16 5] [18 3]]
+            [[17 4] [15 2] [7 1] [16 4] [18 2] [20 6]]
+            [[21 6] [19 2] [17 1] [15 2] [8 1] [16 4] [18 5] [20 4]]
+            [[19 4] [17 3] [15 2] [9 1] [16 4] [18 3] [20 2] [22 6]]
+            [[23 6] [19 6] [17 2] [15 1] [10 1] [16 5] [18 4] [22 6]]
+            [[21 4] [19 5] [17 4] [15 3] [11 1] [16 3] [18 2] [20 1] [22 2] [24 6]]
+            [[25 5] [23 4] [21 4] [19 6] [17 2] [15 2] [12 1] [16 4] [18 4] [22 2] [24 2] [26 1]]
+            [[23 5] [21 4] [19 3] [17 6] [15 2] [13 1] [16 4] [20 3] [22 2] [24 1] [26 6]]
+            [[27 1] [25 2] [23 3] [21 1] [19 2] [17 1] [15 3] [14 1] [16 3] [18 5] [20 4] [22 5] [24 3] [26 4] [28 5]]
+        ]
+    )
+    ;;{GEN-EMISSION-END}
+    ;;<=========================================================================>
+    ;;THE FEE ACCOUNTS. Written BELOW the generated region on purpose: these five constants were
+    ;;first placed next to UNITY|DECIMALS, which sits INSIDE `{GEN-EMISSION-BEGIN}`/`{END}`, and
+    ;;the next `_unityemission.py --write` would have deleted them without a word -- taking the
+    ;;escrow and vault account identities with it. The generator's staleness check is what caught
+    ;;that. Nothing hand-written belongs between those markers.
+    ;;
+    ;;THE HOME CHAIN. The Vesta Vault lives on chain 0, so a fee taken anywhere else cannot be
+    ;;injected where it is taken -- the entire escrow mechanism exists to answer that.
+    (defconst UNITY|HOME-CHAIN:string            "0")
+    ;;
+    ;;THE ESCROW POT, capability-guarded so no key can ever reach it. EVERY Unity fee lands
+    ;;here, on every chain. Chain 0's is drained by the vault's `inject`; the others are carried
+    ;;to chain 0 by cross-chain traffic first.
+    ;;
+    ;;EACH IS THE SAME STRING ON EVERY CHAIN, AND THAT IS THE POINT. A capability guard hashes
+    ;;the module, the capability name and its arguments; the chain is NOT an input, so all twenty
+    ;;chains derive the identical account. The BALANCES are per-chain, because each chain has its
+    ;;own `coin-table` and the same key names a different row on each. One name, twenty
+    ;;independent pots, nothing to initialise per chain, and no way for two chains to disagree
+    ;;about where the fees went.
+    (defconst UNITY|ESCROW-GUARD:guard           (create-capability-guard (UNITY|ESCROW)))
+    (defconst UNITY|ESCROW-POOL:string           (create-principal UNITY|ESCROW-GUARD))
+    (defschema UnitySealSchema
+        @doc "A one-way latch over the inter-module guard chain."
+        sealed:bool
+    )
+    (deftable UNITY|SealTable:{UnitySealSchema})
+    ;;<=========================================================================>
+    (defconst UNITY|GENESIS-STOA-HEIGHT:integer     1000000)
+    (defconst UNITY|FOUNDATION:string               "stoa-foundation")
+    ;;`UnityEmissionSchema` USED TO BE DEFINED HERE and now lives in `stoa-ns.UnityMakerV1`.
+    ;;That is forced, not stylistic: `URC_Emissions` returns it, and a function returning a
+    ;;schema the IMPLEMENTING MODULE owns cannot be declared in an interface at all -- the
+    ;;interface loads before the module's schemas exist. Moving the schema into the interface
+    ;;is the other horn of that rule, and it is the same shape as `details` already returning
+    ;;`object{stoa-ns.fungible-v1.account-details}`.
+    ;;<=========================================================================>
+    ;;  THE FUNGIBLE SURFACE -- carried from `coin` (00_StoaSandbox/coin.pact).
+    ;;  90 of coin's 207 definitions, closed under reference. The rest are absent
+    ;;  deliberately:
+    ;;    UrStoa VAULT   -- the MODEL for Unity's own vault, adapted, never inherited
+    ;;    UrStoa TOKEN   -- Unity has NO UR-companion token at all
+    ;;    GAS            -- Unity is not the gas token; STOA is
+    ;;    chain-level    -- coinbase/genesis/remediate/allocations belong to `coin`
+    ;;    STOA emission  -- wall-clock, chain-count immune; Unity's is BLOCK-indexed
+    ;;<=========================================================================>
+    (defschema coin-schema
+        @doc "\
+            \ The STOA contract token schema"
+        balance:decimal
+        guard:guard
+    )
+    (defschema crosschain-schema
+        @doc "What one chain hands the next in a Unity cross-chain transfer. \
+            \ \
+            \ `amount` is the NET the receiver is owed -- the fee has already been subtracted \
+            \ at the source, so the destination credits exactly this and computes nothing. \
+            \ \
+            \ `carried` is Unity destined for the VAULT, riding along to chain 0 -- this \
+            \ transfer's own fee and the source chain's whole accumulated escrow, as a single \
+            \ sum, because the fee is paid INTO the escrow before the escrow is drained. It is \
+            \ 0.0 whenever the source is chain 0, which injects on the spot and never escrows. \
+            \ \
+            \ It has to ride along because a capability-guarded escrow can never send itself \
+            \ anywhere: TRANSFER_XCHAIN is @managed and wants a signature no such account can \
+            \ produce."
+        receiver:string
+        receiver-guard:guard
+        amount:decimal
+        source-chain:string
+        carried:decimal
+    )
+    (deftable coin-table:{coin-schema})             ;;<ORIGINAL>
+    (deftable LocalSupply:{stoa-ns.stoic-fungible-v1.LocalSupplySchema})
+    (defconst COIN_CHARSET                          CHARSET_LATIN1
+        "The default coin contract character set"
+    )
+    (defconst MINIMUM_PRECISION                     12
+        "Minimum allowed precision for coin transactions"
+    )
+    (defconst MINIMUM_ACCOUNT_LENGTH                3
+        "Minimum account length admissible for coin accounts"
+    )
+    (defconst MAXIMUM_ACCOUNT_LENGTH                256
+        "Maximum account name length admissible for coin accounts"    
+    )
+    (defconst CSK                                   (CoinSupplyKey))
+    (defconst STOA_PREC                             MINIMUM_PRECISION)
+    ;;
+    (defconst MAX_BULK_BATCH                        5000
+        "Maximum recipients per bulk transfer call"
+    )
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  true / composes only true
+    ;;<=========================================================================>
+    (defcap SECURE ()
+        true
+    )
+    (defcap TRANSFER_XCHAIN_RECD:bool
+        (sender:string receiver:string amount:decimal source-chain:string)
+        @event
+        true
+    )
+    (defcap BULK|X>SPEND:bool ()
+        @doc "Write gate for bulk coin-table updates; composed only from BULK_TRANSFER_DETAIL"
+        true
+    )
+    (defcap UNITY|ESCROW:bool ()
+        @doc "Owns the per-chain fee escrow, and is the ONLY thing that can spend it. \
+            \ \
+            \ `true`-bodied on purpose: the protection is not in this body, it is in WHO CAN \
+            \ ACQUIRE IT. A capability can only be brought into scope by code inside its own \
+            \ module, so no signature, no keyset and no external module can ever satisfy the \
+            \ escrow's guard -- the escrow is spendable by UNITY's own sweep path and by \
+            \ nothing else in the system. Do NOT add this to the interface; exporting it would \
+            \ hand every caller the drain."
+        true
+    )
+
+    ;;{C3}  custom, composing
+    (defcap CREDIT (receiver:string)
+        @doc "Capability for managing crediting operations"
+        ;;SECURE IS COMPOSED HERE, not only in X_TRANSFER. DEBIT and CREDIT are the two
+        ;;capabilities that gate the balance writers, and they are acquired DIRECTLY on
+        ;;paths that never touch X_TRANSFER -- the cross-chain steps are exactly that.
+        ;;Relying on the composing parent to supply SECURE made the writers reachable on
+        ;;the local path and unreachable on the cross-chain one.
+        (compose-capability (SECURE))
+        (enforce (!= receiver "") "valid receiver")
+    )
+    ;;
+    ;;<=========================================================================>
+    ;;CAPABILITIES
+    (defcap UPDATE-LOCAL-SUPPLY:bool ()
+        @doc "Required for Local Supply Update"
+        ;;SECURE IS COMPOSED SO THE `W_` WRITERS BELOW THIS PATH ARE REACHABLE. Every writer
+        ;;is SECURE-gated without exception (StoicSyntax Sec7.18), so a capability that leads
+        ;;to a write must carry SECURE or the write is unreachable rather than merely
+        ;;unauthorised.
+        (compose-capability (SECURE))
+        true
+    )
+    (defcap ROTATE (account:string)
+        @doc "Autonomously managed capability for guard rotation"
+        @event
+        ;;SECURE IS COMPOSED SO THE `W_` WRITERS BELOW THIS PATH ARE REACHABLE. Every writer
+        ;;is SECURE-gated without exception (StoicSyntax Sec7.18), so a capability that leads
+        ;;to a write must carry SECURE or the write is unreachable rather than merely
+        ;;unauthorised.
+        (compose-capability (SECURE))
+        true
+    )
+    (defcap UNITY|XE>MINT:bool (account:string amount:decimal)
+        @doc "Gate for the inter-module MINT. Holds every check `XE_Mint` needs, so the \
+            \ defun body is writes only."
+        @event
+        ;;SECURE IS COMPOSED SO THE `W_` WRITERS BELOW THIS PATH ARE REACHABLE. Every writer
+        ;;is SECURE-gated without exception (StoicSyntax Sec7.18), so a capability that leads
+        ;;to a write must carry SECURE or the write is unreachable rather than merely
+        ;;unauthorised.
+        (compose-capability (SECURE))
+        (UEV_Account account)
+        (UEV_Amount amount "Mint amount must be positive")
+        (UEV_CoinPrecision amount)
+        (compose-capability (CREDIT account))
+        (compose-capability (UPDATE-LOCAL-SUPPLY))
+    )
+    (defcap BULK_TRANSFER_DETAIL:bool
+        (sender:string receivers:[string] amounts:[decimal])
+        @doc "Explorer detail + receiver/amount validations for bulk line items"
+        @event
+        (UEV_Account sender)
+        (UEV_BulkListShape receivers amounts)
+        (UEV_BulkUniqueReceivers receivers)
+        (UEV_BulkReceiversNotSender sender receivers)
+        (UEV_BulkValidateReceivers receivers)
+        (UEV_SufficientBalance sender (UEV_BulkFoldAmounts amounts))
+        (compose-capability (BULK|X>SPEND))
+    )
+    (defcap BULK_TRANSFER_DETAIL_ANEW:bool
+        (sender:string receivers:[string] receiver-guards:[guard] amounts:[decimal])
+        @doc "Bulk anew detail gate: guard list shape then compose line-item detail"
+        ;;RESTORED FROM THE LIVE CHAIN 2026-11-09. This `@event` is present in the DEPLOYED coin and
+        ;;was absent from this repo copy -- the single divergence between the two, found by fetching
+        ;;`(at "code" (describe-module "coin"))` and diffing. Deploying the repo version as-is would
+        ;;have SILENTLY REMOVED an event from a live capability, which is not a no-op: anything
+        ;;watching the event stream for bulk-transfer detail would simply stop seeing it, with no
+        ;;error anywhere.
+        ;;
+        ;;NOTHING IN THE GATE CAN SEE THIS. `_livemodules.py --diff` and the parity rule in
+        ;;CLAUDE.md cover `1_SOVEREIGN/`; `00_StoaSandbox/coin.pact` is treated as a sandbox fixture
+        ;;and has no parity check at all, so it drifted from the chain unnoticed. See
+        ;;FINDINGS-2026-11-08.md F9.
+        @event
+        (enforce
+            (= (length receivers) (length receiver-guards))
+            "Receivers and receiver-guards length mismatch"
+        )
+        (compose-capability (BULK_TRANSFER_DETAIL sender receivers amounts))
+    )
+    (defcap BULK_TRANSFER_DETAIL_HYBRID:bool
+        (sender:string receivers:[[string]] receiver-guards:[guard] amounts:[[decimal]])
+        @doc "Hybrid bulk detail: [[existing][anew]] receivers and amounts; guards for anew partition only"
+        @event
+        (let
+            (
+                (l1:integer (length receivers))
+                (l2:integer (length amounts))
+            )
+            (enforce (= l1 2) "Hybrid bulk receivers must be [[existing][anew]]")
+            (enforce (= l2 2) "Hybrid bulk amounts must be [[existing][anew]]")
+            (let
+                (
+                    (existing-rcv:[string] (at 0 receivers))
+                    (anew-rcv:[string] (at 1 receivers))
+                    (existing-amt:[decimal] (at 0 amounts))
+                    (anew-amt:[decimal] (at 1 amounts))
+                    (l3:integer (length existing-rcv))
+                    (l4:integer (length existing-amt))
+                    (l5:integer (length anew-rcv))
+                    (l6:integer (length anew-amt))
+                    (l7:integer (length receiver-guards))
+                    ;;
+                    (all-rcv:[string] (+ existing-rcv anew-rcv))
+                    (all-amt:[decimal] (+ existing-amt anew-amt))
+                    (total-rcv:integer (+ l3 l5))
+                    ;;
+                    (are-equal-l3l4:bool (= l3 l4))
+                    (are-equal-l5l6:bool (= l5 l6))
+                    (iz-l3:bool (>= l3 1))
+                    (iz-l5:bool (>= l5 1))
+                    (iz-l5l7:bool (= l5 l7))
+                    (iz-batch:bool (<= total-rcv MAX_BULK_BATCH))
+                    (iz-hybrid:bool
+                        (fold (and) true
+                            [
+                                are-equal-l3l4
+                                are-equal-l5l6
+                                iz-l5l7
+                                iz-l3
+                                iz-l5
+                                iz-batch
+                            ]
+                        )
+                    )
+                )
+                (enforce iz-hybrid "Hybrid bulk receivers and amounts shape violation")
+                (UEV_Account sender)
+                ;;
+                (UEV_BulkListShape all-rcv all-amt)
+                (UEV_BulkUniqueReceivers all-rcv)
+                (UEV_BulkReceiversNotSender sender all-rcv)
+                (UEV_BulkValidateReceivers all-rcv)
+                (UEV_SufficientBalance sender (UEV_BulkFoldAmounts all-amt))
+                (compose-capability (BULK|X>SPEND))
+            )
+        )
+    )
+    (defcap TRANSMIT:bool (sender:string receiver:string amount:decimal)
+        @doc "Similar to TRANSFER, but unmanaged"
+        @event
+        (compose-capability (X_TRANSFER sender receiver amount))
+    )
+    (defcap TRANSFER:bool (sender:string receiver:string amount:decimal)
+        @doc "TRANSFER Capability"
+        @managed amount TRANSFER-mgr
+        (compose-capability (X_TRANSFER sender receiver amount))
+    )
+    (defcap X_TRANSFER:bool (sender:string receiver:string amount:decimal)
+        ;;SECURE IS COMPOSED HERE SO THE FEE CAN BE SETTLED. `XI_UnitySettleFee` is Class 2,
+        ;;and every taxed movement reaches it through this capability; without this line the
+        ;;settle would be unreachable from the one place that must always perform it.
+        (compose-capability (SECURE))
+        (UEV_Account sender)
+        (UEV_Account receiver)
+        (UEV_SenderWithReceiver sender receiver)
+        (UEV_Amount amount "Transfer requires a positive amount")
+        (UEV_CoinPrecision amount)
+        (compose-capability (DEBIT sender))
+        (compose-capability (CREDIT receiver))
+    )
+    (defcap TRANSFER_XCHAIN:bool (sender:string receiver:string amount:decimal target-chain:string)
+        @doc "TRANSFER_XCHAIN Capability"
+        @managed amount TRANSFER_XCHAIN-mgr
+        ;;SECURE IS COMPOSED SO THE `W_` WRITERS BELOW THIS PATH ARE REACHABLE. Every writer
+        ;;is SECURE-gated without exception (StoicSyntax Sec7.18), so a capability that leads
+        ;;to a write must carry SECURE or the write is unreachable rather than merely
+        ;;unauthorised.
+        (compose-capability (SECURE))
+        (UEV_Account sender)
+        (UEV_Account receiver)
+        (UEV_Amount amount "Transfer-Across requires a positive amount")
+        (UEV_CoinPrecision amount)
+        (UEV_AcrossChainID target-chain)
+        (compose-capability (DEBIT sender))
+        (compose-capability (UPDATE-LOCAL-SUPPLY))
+    )
+    (defcap TRANSMIT_BULK:bool (sender:string total:decimal)
+        @doc "Unmanaged bulk transfer capability"
+        @event
+        (compose-capability (SECURE))
+        (UEV_Account sender)
+        (UEV_Amount total "Bulk total must be positive")
+        (compose-capability (DEBIT sender))
+    )
+    (defcap TRANSFER_BULK:bool (sender:string total:decimal)
+        @doc "Managed capability authorizing aggregate bulk spend from <sender>"
+        @managed total TRANSFER_BULK-mgr
+        (compose-capability (SECURE))
+        (UEV_Account sender)
+        (UEV_Amount total "Bulk total must be positive")
+        (compose-capability (DEBIT sender))
+    )
+
+    ;;{C4}  ownership / governance
+    (defcap DEBIT (sender:string)
+        @doc "Capability for managing debiting operations"
+        ;;SECURE IS COMPOSED HERE, not only in X_TRANSFER. DEBIT and CREDIT are the two
+        ;;capabilities that gate the balance writers, and they are acquired DIRECTLY on
+        ;;paths that never touch X_TRANSFER -- the cross-chain steps are exactly that.
+        ;;Relying on the composing parent to supply SECURE made the writers reachable on
+        ;;the local path and unreachable on the cross-chain one.
+        (compose-capability (SECURE))
+        (enforce-guard (UR_Guard sender))
+        (enforce (!= sender "") "valid sender")
+    )
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.0}  non-canon names [interface-mandated]
+    ;;<=========================================================================>
+    ;;
+    ;;Protection: Class 3 — Custom: UPDATE-LOCAL-SUPPLY
+    (defun X_UpdateLocalSupply (amount:decimal direction:bool)
+        (require-capability (UPDATE-LOCAL-SUPPLY))
+        (UEV_CoinPrecision amount)
+        (let
+            (
+                (current-supply:decimal (UR_LocalCoinSupply))
+                (updated-supply:decimal
+                    (if direction
+                        (+ current-supply amount)
+                        (- current-supply amount)
+                    )
+                )
+            )
+            (WW_LocalSupply updated-supply)
+        )
+    )
+    ;;
+    (defun precision:integer ()
+        @doc "Returns the Minimum Precision"
+        MINIMUM_PRECISION
+    )
+    (defun CoinSupplyKey ()
+        stoa-ns.stoic-fungible-v1.CSK
+    )
+    (defun TRANSFER-mgr:decimal (managed:decimal requested:decimal)
+        (let
+            (
+                (newbal:decimal (- managed requested))
+            )
+            (enforce 
+                (>= newbal 0.0)
+                (format "STOA TRANSFER exceeded for balance {}" [managed])
+            )
+            newbal
+        )
+    )
+    (defun TRANSFER_XCHAIN-mgr:decimal (managed:decimal requested:decimal)
+        (enforce 
+            (>= managed requested)
+            (format "STOA TRANSFER_XCHAIN exceeded for balance {}" [managed])
+        )
+        0.0
+    )
+    (defun TRANSFER_BULK-mgr:decimal (managed:decimal requested:decimal)
+        (enforce
+            (<= requested managed)
+            (format "bulk total {} exceeds authorized {}" [requested managed])
+        )
+        (- managed requested)
+    )
+    ;;
+    (defun get-balance:decimal (account:string)
+        @doc "Gets the balance of a Stoa Account"
+        (with-read coin-table account
+            { "balance" := balance }
+            balance
+        )
+    )
+    (defun details:object{stoa-ns.fungible-v1.account-details} (account:string)
+        @doc "Gets full details of a Stoa Account"
+        (with-read coin-table account
+            {"balance"  := bal
+            ,"guard"    := g}
+            (UDC_AccountDetails account bal g)
+        )
+    )
+    (defun enforce-unit:bool (amount:decimal)
+        @doc "Enforce minimum precision allowed for coin transactions"
+        (enforce
+            (= 
+                (floor amount STOA_PREC)
+                amount
+            )
+            (format 
+                "Amount {} violates Stoa Precision of {}" 
+                [amount STOA_PREC]
+            )
+        )
+    )
+    ;;
+    (defun create-account:string (account:string guard:guard)
+        @doc "<C_CreateAccount>: Creates a new Stoa Account"
+        (UEV_Account account)
+        (UEV_Reserved account guard)
+        (with-capability (SECURE)
+            (WI_CoinTable account (UDC_AccountData 0.0 guard))
+        )
+    )
+    (defun rotate:string (account:string new-guard:guard)
+        @doc "<C_RotateAccount>: Rotates the guard of an existing Stoa Account"
+        (with-capability (ROTATE account)
+            (UEV_Rotate account new-guard)
+            (WU_CoinTable|Guard account new-guard)
+        )
+    )
+    (defun transfer:string (sender:string receiver:string amount:decimal)
+        @doc "<C_Transfer>: Transfers <amount> from <sender> to <receiver>"
+        (with-capability (TRANSFER sender receiver amount)
+            (XI_UnitySpend sender receiver (UR_Guard receiver) amount)
+        )
+    )
+    (defun transfer-create:string (sender:string receiver:string receiver-guard:guard amount:decimal)
+        @doc "<C_TransferAnew>: Transfers <amount> from <sender> to <receiver> \
+            \ when <receiver> doesnt exist; It is being created with the <receiver-guard>"
+        (with-capability (TRANSFER sender receiver amount)
+            (XI_UnitySpend sender receiver receiver-guard amount)
+        )
+    )
+    (defpact transfer-crosschain:string 
+        (sender:string receiver:string receiver-guard:guard target-chain:string amount:decimal)
+        @doc "Move Unity to another chain, taxed -- the DIRECT route, for a transfer with chain \
+            \ 0 at one end. \
+            \ \
+            \   0 -> n   the vault is on the source chain: the fee is injected on the spot and \
+            \            nothing travels. \
+            \   n -> 0   the fee is paid into the source chain's escrow, the WHOLE escrow is \
+            \            drained, and it rides to chain 0 to be injected on arrival. \
+            \ \
+            \ m -> n IS REFUSED HERE and belongs to `C_TransferAcrossRouted`, which goes via \
+            \ chain 0 in THREE steps. The reason is the escrow, not the fee: a fee taken on m \
+            \ could perfectly well sit in m's escrow, but then m's escrow would only ever be \
+            \ emptied by traffic that happened to be aimed at chain 0, and a chain whose \
+            \ transfers all went to other non-zero chains would accumulate for ever with \
+            \ nothing in the protocol coming for it. Routing through 0 makes clearing the \
+            \ escrow a property of LEAVING a chain rather than of arriving at one. \
+            \ \
+            \ A defpact's step count is LEXICAL, so the two routes cannot share one defpact; \
+            \ they share `XI_UnityDepart` instead, which is where the rule actually lives."
+        (step
+            (with-capability (TRANSFER_XCHAIN sender receiver amount target-chain)
+                (enforce
+                    (or (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
+                        (UC_UnityIzHomeChain target-chain))
+                    "Neither end is chain 0 -- use C_TransferAcrossRouted (3-step, via chain 0)"
+                )
+                (let
+                    (
+                        (fee:decimal (UC_UnityTransferFee sender receiver amount))
+                        (here:string (at "chain-id" (chain-data)))
+                    )
+                    (emit-event (TRANSFER sender "" amount))
+                    (let
+                        (
+                            (carried:decimal (XI_UnityDepart sender receiver amount))
+                        )
+                        ;;WHAT LEAVES is the receiver's net plus whatever is being carried to the
+                        ;;vault. A fee injected at home never leaves and is not counted here.
+                        (X_UpdateLocalSupply (+ (- amount fee) carried) false)
+                        (yield
+                            (UDC_AcrossData receiver receiver-guard (- amount fee) here carried)
+                            target-chain
+                        )
+                        ;;A STEP RETURNS ITS LAST FORM, and `yield` returns the yielded OBJECT --
+                        ;;which fails the `:string` the interface declares the moment anything
+                        ;;calls this in a typed position.
+                        (format "{} Unity departed chain {}, {} carried to the vault"
+                                [(- amount fee) here carried])
+                    )
+                )
+            )
+        )
+        (step
+            (resume
+                {"receiver"         := receiver
+                ,"receiver-guard"   := receiver-guard
+                ,"amount"           := amount
+                ,"source-chain"     := source-chain
+                ,"carried"          := carried}
+                (emit-event (TRANSFER "" receiver amount))
+                (emit-event (TRANSFER_XCHAIN_RECD "" receiver amount source-chain))
+                (with-capability (CREDIT receiver)
+                    (XI_Credit receiver receiver-guard amount)
+                )
+                (with-capability (UPDATE-LOCAL-SUPPLY)
+                    (X_UpdateLocalSupply (+ amount carried) true)
+                    ;;Anything carried is vault money and this is chain 0, so inject it. On the
+                    ;;0 -> n direction nothing is ever carried and this is a no-op.
+                    (if (> carried 0.0) (XI_UVV|Receive carried) "nothing carried")
+                )
+                (format "{} Unity received, {} injected" [amount carried])
+            )
+        )
+    )
+    (defpact transfer-crosschain-routed:string
+        (sender:string receiver:string receiver-guard:guard target-chain:string amount:decimal)
+        @doc "Move Unity from one non-zero chain to another, VIA CHAIN 0, in three steps. \
+            \ \
+            \   step 0 @ m   debit, pay the fee into m's escrow, drain the WHOLE escrow, and \
+            \                send it with the transfer. \
+            \   step 1 @ 0   inject everything carried into the vault, and pass the receiver's \
+            \                net onward. \
+            \   step 2 @ n   credit the receiver. \
+            \ \
+            \ WHY THE MIDDLE HOP EXISTS. Not to make the fee collectable -- m's escrow could \
+            \ hold it -- but to make it COLLECTED. Chain 0 is the only place an injection can \
+            \ happen, and an escrow cannot travel on its own, so a route that never touches \
+            \ chain 0 leaves m's balance to grow without bound. Sending m -> n through 0 makes \
+            \ emptying the origin a property of every departure. \
+            \ \
+            \ THE FEE IS TAKEN ONCE, at the only hop that can inject it. Splitting this into \
+            \ two ordinary transfers would make the second leg indistinguishable from a plain \
+            \ 0 -> n, so either everyone dodges the fee by claiming to be a second leg or \
+            \ routed transfers pay twice. Inside one defpact there is no second transfer to \
+            \ exempt. \
+            \ \
+            \ Two cross-chain yields, each provenance-bound: a step cannot be landed on a \
+            \ chain its predecessor did not name."
+        (step
+            (with-capability (TRANSFER_XCHAIN sender receiver amount UNITY|HOME-CHAIN)
+                (enforce
+                    (not (UC_UnityIzHomeChain (at "chain-id" (chain-data))))
+                    "Leaving chain 0 -- use transfer-crosschain, the direct 2-step route"
+                )
+                (enforce
+                    (not (UC_UnityIzHomeChain target-chain))
+                    "Arriving at chain 0 -- use transfer-crosschain, the direct 2-step route"
+                )
+                (UEV_AcrossChainID target-chain)
+                (let
+                    (
+                        (fee:decimal (UC_UnityTransferFee sender receiver amount))
+                        (here:string (at "chain-id" (chain-data)))
+                    )
+                    (emit-event (TRANSFER sender "" amount))
+                    (let
+                        (
+                            (carried:decimal (XI_UnityDepart sender receiver amount))
+                        )
+                        (X_UpdateLocalSupply (+ (- amount fee) carried) false)
+                        (yield
+                            (UDC_AcrossData receiver receiver-guard (- amount fee) here carried)
+                            UNITY|HOME-CHAIN
+                        )
+                        (format "{} Unity departed chain {} for chain 0, {} carried"
+                                [(- amount fee) here carried])
+                    )
+                )
+            )
+        )
+        (step
+            (resume
+                {"receiver"         := receiver
+                ,"receiver-guard"   := receiver-guard
+                ,"amount"           := amount
+                ,"source-chain"     := source-chain
+                ,"carried"          := carried}
+                (with-capability (UPDATE-LOCAL-SUPPLY)
+                    ;;Everything arrives here; the carried part STAYS as vault money and the
+                    ;;receiver's net moves on, so chain 0 nets the carried sum.
+                    (X_UpdateLocalSupply carried true)
+                    (if (> carried 0.0) (XI_UVV|Receive carried) "nothing carried")
+                )
+                (yield
+                    (UDC_AcrossData receiver receiver-guard amount source-chain 0.0)
+                    target-chain
+                )
+                (format "{} injected at chain 0, {} forwarded to chain {}"
+                        [carried amount target-chain])
+            )
+        )
+        (step
+            (resume
+                {"receiver"         := receiver
+                ,"receiver-guard"   := receiver-guard
+                ,"amount"           := amount
+                ,"source-chain"     := source-chain}
+                (emit-event (TRANSFER "" receiver amount))
+                (emit-event (TRANSFER_XCHAIN_RECD "" receiver amount source-chain))
+                (with-capability (CREDIT receiver)
+                    (XI_Credit receiver receiver-guard amount)
+                )
+                (with-capability (UPDATE-LOCAL-SUPPLY)
+                    (X_UpdateLocalSupply amount true)
+                )
+                (format "{} Unity received via chain 0 from chain {}" [amount source-chain])
+            )
+        )
+    )
+
+    ;;{5.1}  Construct [UDC]
+    ;;<=========================================================================>
+    (defun UDC_AccountDetails:object{stoa-ns.fungible-v1.account-details}
+        (a:string b:decimal c:guard)
+        {"account"          : a
+        ,"balance"          : b
+        ,"guard"            : c}
+    )
+    (defun UDC_AccountData:object{coin-schema} 
+        (a:decimal b:guard)
+        {"balance"          : a
+        ,"guard"            : b}
+    )
+    (defun UDC_AcrossData:object{crosschain-schema}
+        (a:string b:guard c:decimal d:string e:decimal)
+        {"receiver"         : a
+        ,"receiver-guard"   : b
+        ,"amount"           : c
+        ,"source-chain"     : d
+        ,"carried"          : e}
+    )
+
+    ;;{5.2}  Compute [UC]
+    ;;<=========================================================================>
+    ;;{U}  UNITY EMISSION -- the closed form (the FUNCTIONS; the constants above are
+    ;;     GENERATED by REPL/tools/_unityemission.py).
+    ;;
+    ;;  A block's reward is  100 + AREA-RATIO * height(block).  `height` is a camel
+    ;;  fractal: fifteen 637-block wedges (A..O) composed seven-at-a-time into fifteen
+    ;;  camel grades (PU..W), one White camel spanning an Era of 7^7 * 637 blocks.
+    ;;
+    ;;  LOCATING A BLOCK IS A DESCENT, not a walk. At most nine levels, each a scan of
+    ;;  a fixed table of at most fifteen runs, and every step adds the PRECOMPUTED total
+    ;;  rise of an entire sub-camel rather than summing its blocks. Constant time, no
+    ;;  recursion, no iteration over data -- which is the only reason this curve fits in
+    ;;  Pact at all, and why one block costs ~216 gas.
+    ;;
+    ;;  TOTAL BY CONSTRUCTION: every branch RETURNS, none enforces. That is the invariant
+    ;;  the coinbase path needs -- with no kill switch, an abort in the mint stops block
+    ;;  production.
+    ;;<=========================================================================>
+    (defun UCx_UnityRunStep:object (acc:object run:[integer])
+        @doc "ONE [child count] run of one camel grade. Either the segment falls inside this run \
+            \ -- in which case we descend into <child> and stop -- or it does not, and we step \
+            \ over the whole run, carrying its height."
+        (if (at "found" acc)
+            acc
+            (let
+                (
+                    (child:integer  (at 0 run))
+                    (count:integer  (at 1 run))
+                    (cspan:integer  (at child UNITY|SPAN))
+                    (span:integer   (* cspan count))
+                    (seg:integer    (at "seg" acc))
+                    (h:decimal      (at "height" acc))
+                )
+                (if (< seg span)
+                    { "seg"    : (mod seg cspan)
+                    , "height" : (+ h (* (/ seg cspan) (at child UNITY|RISE)))
+                    , "node"   : child
+                    , "found"  : true }
+                    { "seg"    : (- seg span)
+                    , "height" : (+ h (* count (at child UNITY|RISE)))
+                    , "node"   : (at "node" acc)
+                    , "found"  : false }
+                )
+            )
+        )
+    )
+    (defun UCx_UnityLevel:object (acc:object ignored:integer)
+        @doc "ONE level of the descent. A wedge (node < 15) is terminal and passes through."
+        (let
+            (
+                (node:integer (at "node" acc))
+            )
+            (if (< node 15)
+                acc
+                (fold UCx_UnityRunStep
+                    { "seg": (at "seg" acc), "height": (at "height" acc)
+                    , "node": node, "found": false }
+                    (at (- node 15) UNITY|RUNS)
+                )
+            )
+        )
+    )
+    (defun UC_UnityLocate:object (segment:integer)
+        @doc "Which wedge covers this Purple interval, and how high the curve already stands when \
+            \ it begins. At most NINE levels, each a scan of a fixed table of at most fifteen \
+            \ runs -- constant time, no recursion, no iteration over data."
+        (fold UCx_UnityLevel
+            { "seg": segment, "height": 0.0, "node": 29, "found": false }
+            [0 1 2 3 4 5 6 7 8]
+        )
+    )
+    (defun UC_UnityWedgeValue:decimal (wedge:integer pos:integer)
+        @doc "Value of <wedge> at <pos> in 0..636. Three branches: the rising side, the apex, and \
+            \ the falling side."
+        (let
+            (
+                (c:integer (at wedge UNITY|PEAK-INDEX))
+                (d:decimal (at wedge UNITY|WEDGE-RISE))
+            )
+            (cond
+                ((< pos (- c 1)) (+ UNITY|BASE-AREA (* pos UNITY|BASE-HEIGHT)))
+                ((= pos (- c 1)) (at wedge UNITY|APEX))
+                (+ UNITY|BASE-AREA (+ d (* (- 636 pos) UNITY|BASE-HEIGHT)))
+            )
+        )
+    )
+    (defun UC_UnityGeometricHeight:decimal (block:integer)
+        @doc "The curve's height at <block> (1-based). ZERO outside the Era -- a RETURN, never an \
+            \ enforce: this runs on the coinbase path and an abort there stops block production."
+        (if (or (< block 1) (> block UNITY|ERA))
+            0.0
+            (let
+                (
+                    (b:integer (- block 1))
+                )
+                (let
+                    (
+                        (loc:object (UC_UnityLocate (/ b UNITY|PURPLE)))
+                    )
+                    (+ (at "height" loc)
+                       (UC_UnityWedgeValue (at "node" loc) (mod b UNITY|PURPLE)))
+                )
+            )
+        )
+    )
+    (defun UC_UnityEraIndex:integer (block:integer)
+        @doc "The block's position INSIDE its Era, in 1..ERA. \
+            \ \
+            \ THE CURVE REPEATS. A direct transcription of the reference returns a flat \
+            \ height of zero past the Era, because the reference never had to model a second \
+            \ one, and would therefore pay a bare 100 for ever after the first Era closes. \
+            \ This does not: \
+            \ every Era runs the same camel again, so cumulative supply is N x 10^14 after Era N \
+            \ (Era 2 tops at 200 trillion). \
+            \ \
+            \ Below Unity block 1 this returns a non-positive number and the caller pays zero; \
+            \ it does NOT enforce, because this is on the coinbase path."
+        (if (< block 1)
+            block
+            (+ 1 (mod (- block 1) UNITY|ERA))
+        )
+    )
+    (defun UC_UnityIzEraEnd:bool (block:integer)
+        @doc "Is <block> the LAST block of an Era? That block mints the next Era's 500,000,000 \
+            \ seed ON TOP of its ordinary emission, following the ordinary split -- each Era \
+            \ hands the next one its premine. Era 1's seed is the genesis \
+            \ mint instead, which is a one-shot to the foundation account and not this."
+        (and (> block 0) (= 0 (mod block UNITY|ERA)))
+    )
+    (defun UC_UnityEmission:decimal (block:integer)
+        @doc "Unity issued by the network in the round at <block>, floored to UNITY|DECIMALS. \
+            \ Repeats every Era. EXCLUDES the Era-boundary seed -- that is UC_UnityEraBonus. \
+            \ \
+            \ TOTAL by construction: every branch RETURNS, none enforces. With no kill switch, \
+            \ an abort here stops block production."
+        (if (< block 1)
+            0.0
+            (floor (+ UNITY|START-BR
+                      (* UNITY|AREA-RATIO (UC_UnityGeometricHeight (UC_UnityEraIndex block))))
+                   UNITY|DECIMALS)
+        )
+    )
+    (defun UC_UnityEraDust:decimal (block:integer)
+        @doc "The Era's accumulated rounding residue, paid by its LAST block, or zero. \
+            \ \
+            \ WHY IT EXISTS. Every block floors to 12 decimals and a sum of floors is not the \
+            \ floor of a sum, so the curve lands 0.000262297788 SHORT of ERA-EMISSION across \
+            \ 524,596,891 blocks. Measured EXHAUSTIVELY -- every block of a full Era summed, not \
+            \ sampled. Paying it makes each Era total EXACTLY 99,999,500,000,000, and with the \
+            \ seed exactly 10^14, for ever. \
+            \ \
+            \ PAID AT THE TIP, because the tip is the only block whose VALUE is unique. The \
+            \ camel is symmetric at its tails -- block 1 and block 524,596,891 both pay \
+            \ 100.004552323460 -- so a residue on the Era's last block would be \
+            \ indistinguishable from the curve itself. At the peak it is self-evident."
+        (if (and (> block 0) (= UNITY|DUST-BLOCK (UC_UnityEraIndex block)))
+            UNITY|ERA-DUST
+            0.0
+        )
+    )
+    (defun UC_UnityIzEraSeed:bool (block:integer)
+        @doc "Is <block> the one that mints an Era's 500,000,000 premine? \
+            \ \
+            \ TRUE at Unity block 0 -- Era 1's premine, the genesis supply -- and at the FIRST \
+            \ block of every later Era. One rule, two readings of the same event: each Era is \
+            \ seeded at its own start, and Era 1's start is block 0."
+        (or (= block 0)
+            (and (> block UNITY|ERA) (= 1 (UC_UnityEraIndex block)))
+        )
+    )
+    (defun UC_UnityPremine:decimal (block:integer)
+        @doc "The 500,000,000 that seeds an Era, or zero. \
+            \ \
+            \ IT GOES WHOLE TO THE FOUNDATION AND NEVER INTO THE SPLIT. Paying it as ordinary \
+            \ emission would hand one lucky miner a tenth of it and whoever happened to be \
+            \ staked the rest -- a lottery, not an emission. It funds the Era; it is not mined. \
+            \ \
+            \ This was two functions while genesis went to the foundation and later seeds were \
+            \ split. With both now routed the same way they are the same event, and one reader \
+            \ says so."
+        (if (UC_UnityIzEraSeed block) UNITY|PREMINE 0.0)
+    )
+    (defun UC_UnityBlockTotal:decimal (block:integer)
+        @doc "Everything minted at <block>: the curve, plus the Era's rounding residue at the \
+            \ TIP, plus an Era's 500,000,000 seed at its START, plus the genesis 500,000,000 at \
+            \ block 0. Four separate readers so none can hide inside another's total."
+        (fold (+) 0.0
+            [ (UC_UnityEmission block)
+              (UC_UnityEraDust block)
+              (UC_UnityPremine block) ]
+        )
+    )
+    (defun UC_UnityIzHomeChain:bool (chain:string)
+        @doc "Is <chain> the chain the Vesta Vault lives on? Decides whether a fee can be \
+            \ injected where it was taken or has to wait in escrow."
+        (= chain UNITY|HOME-CHAIN)
+    )
+    (defun UC_UnityTransferFee:decimal (sender:string receiver:string amount:decimal)
+        @doc "THE FEE ON ONE MOVEMENT. This is the ONLY place the rate is decided; every route \
+            \ -- local, cross-chain, and every bulk leg -- asks this and nothing else, so the \
+            \ policy cannot disagree with itself across six call sites. \
+            \ \
+            \ MOVING YOUR OWN MONEY IS NOT A TRANSFER AND IS NOT TAXED. When sender and \
+            \ receiver are the same account the fee is zero. This matters on exactly one path: \
+            \ a cross-chain hop to the same address, which is how a holder relocates their own \
+            \ balance between chains. There is no counterparty, nothing changes hands, and \
+            \ charging for it would tax a holder for where they keep their coins. \
+            \ \
+            \ IT CANNOT ARISE ANYWHERE ELSE, which is why the test lives here rather than in \
+            \ each route. A local transfer to self is already refused by \
+            \ `UEV_SenderWithReceiver` inside `X_TRANSFER`, and a bulk leg to self by \
+            \ `UEV_BulkReceiversNotSender`. Only `TRANSFER_XCHAIN` permits it -- deliberately, \
+            \ because same-address relocation is the normal reason to move across chains. \
+            \ \
+            \ Otherwise the rate is the Volumetric Transaction Tax, the same logic Ouronet's \
+            \ DPTF charges, so native Unity and wrapped Unity are taxed identically. BELOW 10 \
+            \ UNITS IT IS ZERO by the VTT's construction -- see `UC_UnityVolumetricTax` -- so \
+            \ callers must treat a zero fee as ordinary rather than exceptional."
+        (if (= sender receiver)
+            0.0
+            (UC_UnityVolumetricTax amount)
+        )
+    )
+    (defun UCx_UnityVolumetricPermile:decimal (unit:integer)
+        @doc "The per-mille weight of ONE decimal position of the amount. Auxiliary to \
+            \ `UC_UnityVolumetricTax`; see there for what the weights mean. \
+            \ \
+            \ `unit` is the digit's position, 0 = units. The weight is built from the repunit of \
+            \ sevens of that length -- 7, 77, 777 -- as `10^unit * log_(7..7)(10^unit) / 1000`. \
+            \ Position 0 weighs ZERO, which is the whole of the warning on the function below."
+        (let
+            (
+                (base:decimal
+                    (if (= unit 0) 0.0 (dec (str-to-int 10 (concat (make-list unit "7"))))))
+                (number:decimal (dec (^ 10 unit)))
+                (logarithm:decimal (floor (log base number) UNITY|DECIMALS))
+            )
+            (floor (* number (/ logarithm 1000.0)) UNITY|DECIMALS)
+        )
+    )
+    (defun UC_UnityVolumetricTax:decimal (amount:decimal)
+        @doc "The Volumetric Transaction Tax on <amount> -- PORTED from Ouronet's \
+            \ `U|DPTF.UC_VolumetricTax`, not re-derived, and pinned against it as an oracle in \
+            \ `unity-harness.repl`. \
+            \ \
+            \ HOW IT WORKS. The amount's INTEGER part is read digit by digit, each digit \
+            \ weighted by its position, and the weighted digits summed. The result is a little \
+            \ over 1 per mille and very slowly regressive -- 0.1183% at 10, 0.1060% at 100, \
+            \ 0.1019% at 1,000,000. \
+            \ \
+            \ WARNING -- IT IS ZERO BELOW 10, AND THAT IS NOT A ROUNDING ARTEFACT. The units \
+            \ digit carries weight zero, so every amount under 10 is taxed EXACTLY NOTHING, and \
+            \ any sum can be decomposed into sub-10 pieces. Ported as-is so that UNITY and \
+            \ Ouronet agree digit for digit; whether a native coin SHOULD charge this is a \
+            \ policy question answered in `URC_UnityTransferFee`, not here."
+        (let
+            (
+                (digits:[decimal]
+                    (map (lambda (x:string) (dec (str-to-int 10 x)))
+                         (reverse (str-to-list (int-to-str 10 (floor amount))))))
+                (weights:[decimal]
+                    (map (lambda (u:integer) (UCx_UnityVolumetricPermile u))
+                         (enumerate 0 (- (length digits) 1))))
+            )
+            (floor (fold (+) 0.0 (zip (*) digits weights)) UNITY|DECIMALS)
+        )
+    )
+    (defun UC_UnityIndex:integer (stoa-height:integer)
+        @doc "Unity block 1 IS Stoa block 1,000,001. The identity this preserves \
+            \ -- `unity-height = stoa-height - 1,000,000` -- is the whole reason there is no kill \
+            \ switch: it must be DERIVABLE, never recorded, so a Unity-mode explorer can compute \
+            \ it rather than trust a ledger."
+        (- stoa-height UNITY|GENESIS-STOA-HEIGHT)
+    )
+    (defun UC_CheckReserved:string (account:string)
+        @doc "Checks <account> for reserved name and returns type if found or empty string. \
+            \ Reserved names start with a single char and colon, e.g. 'c:foo', which would return 'c' as type."
+        (let
+            (
+                (pfx:string (take 2 account))
+            )
+            (if (= ":" (take -1 pfx))
+                (take 1 pfx)
+                ""
+            )
+        )
+    )
+    (defun UC_UnityBulkFees:[decimal] (amounts:[decimal])
+        @doc "The fee on each leg of a bulk transfer, in order. \
+            \ \
+            \ PER LEG, NOT ON THE TOTAL, matching how Ouronet's `UC_BulkFees` folds DPTF's \
+            \ per-transfer fee across a bulk. The consequence is worth stating plainly: \
+            \ because the VTT is zero below 10 units, a bulk of many small legs is taxed \
+            \ nothing at all even when the legs sum to a large amount."
+        ;;`UEV_BulkReceiversNotSender` already refuses a leg back to the sender, so no leg can
+        ;;be a self-move and every one is taxed. The sender is passed to BOTH slots rather than
+        ;;threading the receiver list purely so this reads as the same rule as everywhere else;
+        ;;see `UC_UnityTransferFee` for why self-moves are untaxed.
+        (map (lambda (a:decimal) (UC_UnityVolumetricTax a)) amounts)
+    )
+    (defun UC_UnityNetAmounts:[decimal] (amounts:[decimal])
+        @doc "Each bulk leg's amount less its own fee -- what the receivers actually get."
+        (zip (-) amounts (UC_UnityBulkFees amounts))
+    )
+
+    ;;{5.3}  Read [UR/URC/URCi]
+    (defun UR_CriticalImpSealed:bool ()
+        @doc "Is the CRITICAL inter-module chain latched shut? Once true, for ever. \
+            \ \
+            \ THE LATCH EXISTS BECAUSE THERE IS NO KILL SWITCH. `P|UEV_IMC-Critical` is an \
+            \ `enforce` on the coinbase path: if `coin`'s guard ever left the critical chain, \
+            \ the mint aborts, `coinbase` aborts, and block production stops. So once the \
+            \ wiring is confirmed the chain is frozen and `P|A_AddCriticalIMP` refuses -- and \
+            \ there is deliberately no set-whole-chain or remove on this surface at all, \
+            \ because an omitting `set` revokes just as effectively as a `remove`. \
+            \ \
+            \ IT COVERS THIS CHAIN ONLY. The ordinary `P|` chain stays mutable, so the score \
+            \ pusher and the link orchestrator can still be repointed after sealing. A single \
+            \ latched chain would have forced a choice between protecting the mint and ever \
+            \ linking a Score -- and sealing before Stage 2 existed would have made the vault \
+            \ permanently unlinkable with no recovery of any kind. \
+            \ \
+            \ DEFAULTS TO FALSE, which is what makes the staged deploy possible: the early \
+            \ steps run with the latch OPEN, so `coin`'s guard can be registered at all. \
+            \ \
+            \ A READ, NEVER A WRITE, ON THE COINBASE PATH. Sealing is an explicit admin act \
+            \ (`A_SealImp`), not a side effect of the first mint -- a latch that wrote on first \
+            \ use would put a table write on the one path that must never fail."
+        (with-default-read UNITY|SealTable P|I
+            {"sealed" : false} {"sealed" := s} s)
+    )
+    (defun URC_Emissions:object{stoa-ns.UnityMakerV1.UnityEmissionSchema} (stoa-height:integer)
+        @doc "The emission record for the Stoa block <stoa-height>. Takes the STOA height, not a \
+            \ Unity index, because that is what a coinbase has in hand. \
+            \ \
+            \ THE SPLIT IS MEASURED ONCE AND DIFFERENCED, never multiplied twice. 10% is taken, \
+            \ divided by the chain count, and floored to 12 decimals to give what one chain \
+            \ pays its producer. The stake share is then the REMAINDER: \
+            \ \
+            \     chain-emission = floor(block-emission x 0.10 / chains, 12) \
+            \     stake-emission = block-emission - (chain-emission x chains) \
+            \ \
+            \ so `chain x chains + stake + foundation = block-emission` EXACTLY, by \
+            \ construction rather than by luck. Round both sides independently and they miss by \
+            \ dust on every block for ever, with no kill switch to stop it -- Unity carries 12 \
+            \ decimals while the curve runs deeper, and the 0.10/0.90 split adds places again. \
+            \ Any residue lands on the STAKE side, which is the side nobody can game. \
+            \ \
+            \ <chains> is recorded in the output rather than assumed, because it is read at \
+            \ computation time and a reader three years later should not have to guess what it \
+            \ was then. \
+            \ \
+            \ TOTAL: every branch returns. Division is by `(length coin.VALID_CHAIN_IDS)`, a non-empty \
+            \ constant, so it cannot divide by zero."
+        (let
+            (
+                (uh:integer     (UC_UnityIndex stoa-height))
+                ;;THE CHAIN COUNT IS READ FROM `coin`, NOT COPIED. It is the chain's own
+                ;;definition of how many chains exist, and a second copy here would be a second
+                ;;thing to update when the fleet grows -- with no error when somebody updates
+                ;;only one of them. Reading it also means a chain-count change needs no UNITY
+                ;;redeploy at all.
+                (chains:integer (length coin.VALID_CHAIN_IDS))
+            )
+            (let
+                (
+                    (total:decimal      (UC_UnityBlockTotal uh))
+                    (foundation:decimal (UC_UnityPremine uh))
+                )
+                (let
+                    (
+                        ;;THE FOUNDATION SHARE IS TAKEN OFF THE TOP, BEFORE THE SPLIT. An Era's
+                        ;;500,000,000 premine is not mined and is not staked -- it goes whole to
+                        ;;UNITY|FOUNDATION. Splitting it would hand one lucky miner 50,000,000
+                        ;;for a block nobody worked harder on than any other.
+                        (splittable:decimal (- total foundation))
+                    )
+                    (let
+                        (
+                            (per-chain:decimal
+                                (floor (/ (* splittable 0.10) chains) UNITY|DECIMALS))
+                        )
+                        { "unity-block-height"  : uh
+                        , "block-emission"      : total
+                        , "stake-emission"      : (- splittable (* per-chain chains))
+                        , "chains"              : chains
+                        , "chain-emission"      : per-chain
+                        , "foundation-emission" : foundation }
+                    )
+                )
+            )
+        )
+    )
+    ;;
+    (defun UR_Precision:integer ()
+        @doc "Returns the precision of the Stoa Coin"
+        (precision)
+    )
+    (defun UR_Details:object{stoa-ns.fungible-v1.account-details} (account:string)
+        (details account)
+    )
+    (defun UR_Balance:decimal (account:string)
+        (get-balance account)
+    )
+    (defun URH_UnitySupplyAudit:object ()
+        @doc "THE CONSERVATION CHECK: does the ledger's own supply figure match the money that \
+            \ actually exists in accounts on this chain? \
+            \ \
+            \ `local-circulating` is maintained by hand at every mint, burn and cross-chain \
+            \ hop, while the balances are maintained by the writers. Those are two independent \
+            \ records of the same quantity, and the ONLY way to know they still agree is to \
+            \ add the balances up and look. Nothing else in the module compares them. \
+            \ \
+            \ `unbacked` is the number that matters. It is ledger minus balances, and it must \
+            \ be ZERO. Anything else means Unity was conjured or destroyed without the supply \
+            \ figure following -- for example a fee debited from a sender and injected into \
+            \ the vault's ACCOUNTING without ever being credited to the vault's ACCOUNT. \
+            \ \
+            \ `vault-shortfall` is the same question for the vault: it says what it owes its \
+            \ claimants in `unity-supply`, and its account must actually hold at least that. \
+            \ \
+            \ HEAVY -- it walks every account on the chain, so it is a `URH_`. Read it from a \
+            \ local call or a test, never from a transaction path."
+        (let
+            (
+                (ledger:decimal (UR_LocalCoinSupply))
+                (summed:decimal
+                    (fold (+) 0.0
+                          (map (lambda (k:string) (at "balance" (read coin-table k ["balance"])))
+                               (keys coin-table))))
+                ;;WHAT THE VAULT IS ON THE HOOK FOR IS NOT JUST `unity-supply`. Money injected
+                ;;while nobody had a score is held in `zombie-rewards` -- the account holds it,
+                ;;but it is not claimable yet, so it is absent from `unity-supply`. Comparing
+                ;;the balance against claimable alone reports a phantom SURPLUS the size of the
+                ;;limbo, which is how this metric first read -519.72 on a perfectly solvent vault.
+                (owed:decimal (+ (UR_UVV|VaultSupply) (UR_UVV|ZombieRewards)))
+                (held:decimal
+                    (at "balance"
+                        (with-default-read coin-table UVV|KONTO
+                            {"balance" : 0.0} {"balance" := b} {"balance" : b})))
+            )
+            { "ledger"          : ledger
+            , "balances"        : summed
+            , "unbacked"        : (- ledger summed)
+            , "vault-owed"      : owed
+            , "vault-held"      : held
+            , "vault-shortfall" : (- owed held) }
+        )
+    )
+    (defun UR_UnityEscrowBalance:decimal ()
+        @doc "What this chain's fee escrow is holding, 0.0 if it has never been credited."
+        (with-default-read coin-table UNITY|ESCROW-POOL
+            {"balance" : 0.0}
+            {"balance" := b}
+            b
+        )
+    )
+    (defun UR_Guard:guard (account:string)
+        (at "guard" (read coin-table account ["guard"]))
+    )
+    ;;
+    (defun UR_LocalCoinSupply:decimal ()
+        (with-default-read LocalSupply CSK
+            {"local-circulating": 0.0}
+            {"local-circulating" := supply}
+            supply
+        )
+    )
+    (defun UR_BulkTotal:decimal (amounts:[decimal])
+        @doc "Sum bulk line amounts; no validation — use only after BULK_TRANSFER_DETAIL"
+        (fold (+) 0.0 amounts)
+    )
+    (defun UR_BulkHybridTotal:decimal (amounts:[[decimal]])
+        @doc "Sum hybrid bulk partitions; no validation — use only after BULK_TRANSFER_DETAIL_HYBRID"
+        (+
+            (UR_BulkTotal (at 0 amounts))
+            (UR_BulkTotal (at 1 amounts))
+        )
+    )
+
+    ;;{5.4}  Validate [UEV/CAP]
+    (defun UEV_IzAccount:bool (account:string)
+        @doc "Does <account> hold a Unity row? A predicate, not an enforce -- the caller \
+            \ decides what absence means."
+        (with-default-read coin-table account
+            {"balance" : -1.0} {"balance" := b} (!= b -1.0))
+    )
+    (defun UEV_SenderWithReceiver (sender:string receiver:string)
+        @doc "Enforces <sender> is different from <receiver>"
+        (enforce (!= sender receiver) "Sender and Receiver must be different for execution!")
+    )
+    (defun UEV_Amount (amount:decimal message:string)
+        @doc "Enforces the <amount> is greater than 0.0 \
+            \ Displaying <message> if it isn't"
+        (enforce (> amount 0.0) message)
+    )
+    (defun UEV_MngAmount (amount:decimal message:string)
+        @doc "Enforces the <amount> is greater than or equal to 0.0 \
+            \ Displaying <message> if it isn't"
+        (enforce (>= amount 0.0) message)
+    )
+    (defun UEV_CoinPrecision:bool (amount:decimal)
+        @doc "Enforces Stoa Coin Precision"
+        (enforce-unit amount)
+    )
+    (defun UEV_SufficientBalance (account:string amount:decimal)
+        @doc "Enforces that <amount> is sufficient for <account> for debiting operations"
+        (let
+            (
+                (account-balance:decimal (UR_Balance account))
+            )
+            (enforce 
+                (<= amount account-balance)
+                (format "The amount of {} is to great to XI_Debit from Account {}" [amount account])
+            )
+        )
+    )
+    (defun UEV_AcrossChainID (across-chain-id:string)
+        (enforce (!= "" across-chain-id) "Empty target-chain!")
+        (enforce (!= (at "chain-id" (chain-data)) across-chain-id) "Cannot run cross-chain transfers to the same chain")
+        (enforce (contains across-chain-id coin.VALID_CHAIN_IDS) "Target Chain is not a valid chainweb chain id")
+    )
+    (defun UEV_Rotate:bool (account:string new-guard:guard)
+        @doc "Validation for Rotation"
+        ;;1]Enforces existing account guard
+        (CAP_Account account)
+        (UEV_PureRotate account new-guard)
+    )
+    (defun UEV_PureRotate:bool (account:string new-guard:guard)
+        ;;1]Allow rotation only for vanity accounts, or
+        ;;  re-rotating a principal account back to its proper guard
+        (enforce 
+            (or 
+                (not (is-principal account))
+                (validate-principal new-guard account)
+            )
+            "It is unsafe for principal accounts to rotate their guard"
+        )
+    )
+    (defun UEV_BulkListShape (receivers:[string] amounts:[decimal])
+        @doc "Once: non-empty batch, matching list lengths, within MAX_BULK_BATCH"
+        (let
+            (
+                (n1:integer (length receivers))
+                (n2:integer (length amounts))
+            )
+            (enforce
+                (fold (and) true
+                    [
+                        (> n1 0)
+                        (= n1 n2)
+                        (<= n1 MAX_BULK_BATCH)
+                    ]
+                )
+                "Bulk transfer list shape violation"
+            )
+        )
+    )
+    (defun UEV_BulkFoldAmounts:decimal (amounts:[decimal])
+        @doc "Per-item amount validation folded into a single total"
+        (fold
+            (lambda (acc:decimal amt:decimal)
+                (UEV_Amount amt "Bulk transfer requires positive amounts")
+                (UEV_CoinPrecision amt)
+                (+ acc amt)
+            )
+            0.0
+            amounts
+        )
+    )
+    (defun UEV_BulkUniqueReceivers (receivers:[string])
+        @doc "Rejects duplicate receiver names"
+        (enforce
+            (= receivers (distinct receivers))
+            "Duplicate receiver in bulk transfer"
+        )
+    )
+    (defun UEV_BulkReceiversNotSender (sender:string receivers:[string])
+        @doc "Sender must not appear in receiver list"
+        (enforce
+            (not (contains sender receivers))
+            "Sender cannot appear in bulk receiver list"
+        )
+    )
+    (defun UEV_BulkValidateReceivers (receivers:[string])
+        @doc "Per-item account-name validation only"
+        (map (UEV_Account) receivers)
+        true
+    )
+    ;;
+    (defun UEV_Account (account:string)
+        @doc "\
+            \ Enforce that an account name conforms to the coin contract \
+            \ minimum and maximum length requirements, as well as the    \
+            \ latin-1 character set."
+        (let
+            (
+                (account-length:integer (length account))
+                (check:bool
+                    (and
+                        (>= account-length MINIMUM_ACCOUNT_LENGTH)
+                        (<= account-length MAXIMUM_ACCOUNT_LENGTH)
+                    )
+                )
+            )
+            (enforce check (format "Account {} has invalid length" [account]))
+            (enforce
+                (is-charset COIN_CHARSET account)
+                (format
+                    "Account does not conform to the coin contract charset: {}"
+                    [account]
+                )
+            )
+        )
+    )
+    (defun UEV_Reserved:bool (account:string guard:guard)
+        @doc "Enforce reserved account name protocols"
+        (if (validate-principal guard account)
+            true
+            (let
+                (
+                    (r:string (UC_CheckReserved account))
+                )
+                (if (= r "")
+                    true
+                    (if (= r "k")
+                        (enforce false "Single-key account protocol violation")
+                        (enforce false (format "Reserved protocol guard violation: {}" [r]))
+                    )
+                )
+            )
+        )
+    )
+    (defun CAP_Account (account:string)
+        (enforce-guard (UR_Guard account))
+    )
+    ;;
+    (defun UEV_ChainZero ()
+        (let
+            (
+                (chain-id:string (at "chain-id" (chain-data)))
+            )
+            (enforce (= chain-id "0") "UR-STOA Operations are restricted to ChainId 0")
+        )
+    )
+
+    ;;{5.5}  Write [W]
+    (defun WI_CoinTable:string (account:string row:object{coin-schema})
+        @doc "INSERT a brand-new Unity account. Fails if the account already exists, which is \
+            \ the point: `create-account` must never silently overwrite a funded row."
+        (require-capability (SECURE))
+        (insert coin-table account row)
+    )
+    (defun WW_CoinTable:string (account:string row:object{coin-schema})
+        @doc "UPSERT a Unity account row -- the credit path, which must work whether or not the \
+            \ account already exists."
+        (require-capability (SECURE))
+        (write coin-table account row)
+    )
+    (defun WU_CoinTable|Balance:string (account:string balance:decimal)
+        @doc "UPDATE one account's balance. The debit path: the row must already exist, and a \
+            \ debit that created one would be minting."
+        (require-capability (SECURE))
+        (update coin-table account {"balance" : balance})
+    )
+    (defun WU_CoinTable|Guard:string (account:string guard:guard)
+        @doc "UPDATE one account's guard -- the key-rotation path, balance untouched."
+        (require-capability (SECURE))
+        (update coin-table account {"guard" : guard})
+    )
+    (defun WW_LocalSupply:string (supply:decimal)
+        @doc "UPSERT this chain's circulating Unity. Upsert rather than update because the \
+            \ first mint on a chain writes the row that every later one updates."
+        (require-capability (SECURE))
+        (write LocalSupply CSK {"local-circulating" : supply})
+    )
+    (defun WW_ImpChain:string (guards:[guard])
+        @doc "UPSERT the ORDINARY inter-module chain."
+        (require-capability (SECURE))
+        (write P|MT P|I {"m-policies" : guards})
+    )
+    (defun WW_CriticalIMP:string (guards:[guard])
+        @doc "UPSERT the critical inter-module chain."
+        (require-capability (SECURE))
+        (write UNITY|CriticalIMP P|I {"m-policies" : guards})
+    )
+    (defun WW_SealTable:string (sealed:bool)
+        @doc "UPSERT the one-way latch over the inter-module guard chain. Only ever written \
+            \ `true`; there is no unseal, which is the whole point of the latch."
+        (require-capability (SECURE))
+        (write UNITY|SealTable P|I {"sealed" : sealed})
+    )
+
+    ;;{5.6}  Aux/X [XI/XE/XB]
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_Mint:string (account:string guard:guard amount:decimal)
+        @doc "MINT <amount> of Unity to <account>. The one way Unity comes into existence. \
+            \ \
+            \ WHO CALLS IT. `coin.coinbase`, once per block, under \
+            \ `(with-capability (coin.UNITY|MINT) (UNITY::XE_Mint ...))`. A coinbase has no \
+            \ signer, which is the whole reason the gate below is `P|UEV_IMC` and not a \
+            \ keyset: a capability guard registered by `coin` is satisfiable from the CALL \
+            \ STACK, and a signature is not available to satisfy anything. \
+            \ \
+            \ IT RAISES LOCAL SUPPLY, because minted Unity is new money on this chain -- unlike \
+            \ the cross-chain path, where the two chains' local supplies move in opposite \
+            \ directions and the global total does not change. \
+            \ \
+            \ THERE IS NO BURN COUNTERPART AND THERE WILL NOT BE ONE. Unity has no kill \
+            \ switch; a function that can destroy supply is one, and `coin` already holds the \
+            \ only key that reaches this. \
+            \ \
+            \ GATED BY THE CRITICAL CHAIN, not the ordinary one. A wrong or missing guard here \
+            \ stops block production outright, so this is the surface whose wiring is latched \
+            \ shut once and never reopened."
+        (P|UEV_IMC-Critical)
+        (with-capability (UNITY|XE>MINT account amount)
+            (XI_Credit account guard amount)
+            (X_UpdateLocalSupply amount true)
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UnityDepart:decimal (sender:string receiver:string amount:decimal)
+        @doc "The source-chain half of EVERY cross-chain route: debit the sender, settle the \
+            \ fee, and return what must travel to chain 0 for injection. \
+            \ \
+            \ TWO CASES, AND THE RULE IS ABOUT THE SOURCE CHAIN, not the destination: \
+            \ \
+            \   leaving chain 0  -- the vault is right here, so the fee is INJECTED on the \
+            \                       spot and nothing travels. Chain 0 never escrows. \
+            \   leaving chain n  -- the fee is paid INTO this chain's escrow, and then the \
+            \                       WHOLE escrow is drained and carried. So every outbound \
+            \                       cross-chain transfer empties the chain it leaves. \
+            \ \
+            \ THAT SECOND RULE IS WHAT BOUNDS THE ESCROW. If only transfers ENDING on chain 0 \
+            \ swept, a chain whose traffic all went to other non-zero chains would accumulate \
+            \ for ever and nothing in the protocol would ever come for it -- the escrow cannot \
+            \ send itself home. Making the sweep a property of LEAVING rather than of arriving \
+            \ means a chain's escrow can only hold what its purely local transfers have \
+            \ produced since its last cross-chain departure. \
+            \ \
+            \ Returns the carried sum; the caller yields it onward."
+        (require-capability (SECURE))
+        (let
+            (
+                (fee:decimal (UC_UnityTransferFee sender receiver amount))
+            )
+            (XI_Debit sender amount)
+            ;;A ZERO FEE MUST NOT TOUCH AN ACCOUNT, and this is not a tidiness point: `XI_Credit`
+            ;;REFUSES a non-positive amount, so passing a zero fee to either settlement path
+            ;;aborts the whole departure. Two ordinary cases produce one -- a sub-10 transfer,
+            ;;which the VTT taxes at nothing, and a same-address relocation, which is not a
+            ;;transfer at all. Without these guards both were impossible to send across chains.
+            (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
+                (let
+                    (
+                        (ignore:string (if (> fee 0.0) (XI_UVV|Receive fee) "no fee"))
+                    )
+                    0.0
+                )
+                (let
+                    (
+                        (ignore:string
+                            (if (> fee 0.0) (XI_UnityEscrowAccrue fee) "no fee"))
+                    )
+                    ;;the escrow is still drained: this chain may be carrying earlier fees home
+                    ;;even when THIS transfer contributed none.
+                    (XI_UnityEscrowDrain)
+                )
+            )
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UnitySettleFee:string (amount:decimal)
+        @doc "Put a collected fee where it belongs, which depends on the chain. \
+            \ \
+            \   chain 0  -- the Vesta Vault is local, so INJECT the fee straight into it, \
+            \               inline, in the same transaction as the transfer that produced it. \
+            \               No escrow is involved: escrowing on the home chain would park \
+            \               money one call away from its destination. \
+            \   chain n  -- there is no vault here to inject into, so ACCRUE to this chain's \
+            \               escrow and let cross-chain traffic carry it home. \
+            \ \
+            \ INJECTING IS NOT CREDITING, which is why this calls `XI_UVV|Inject` rather than \
+            \ moving a balance. Money entering the vault has to update the reward-per-share \
+            \ accounting that decides who is owed what; a plain credit would move the balance \
+            \ and tell the vault nothing, leaving the fee in the pot undistributable and \
+            \ invisible to every claimant. \
+            \ \
+            \ THE HOME BRANCH CANNOT ABORT ON AN EMPTY VAULT. `XI_UVV|Inject` parks into \
+            \ limbo when there is no score to divide by, which matters here more than \
+            \ anywhere: this runs inside an ordinary transfer, so an aborting inject would \
+            \ abort the transfer. \
+            \ \
+            \ A ZERO FEE IS THE COMMON CASE, not an error: every transfer under 10 units pays \
+            \ nothing. Returning early on it keeps dust transfers from touching a table at all."
+        (require-capability (SECURE))
+        (if (= amount 0.0)
+            "no fee"
+            (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
+                (XI_UVV|Receive amount)
+                (XI_UnityEscrowAccrue amount)
+            )
+        )
+    )
+    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_Credit,
+    ;;Protection:          XI_UnitySettleFee
+    (defun XI_UnitySpend:string (sender:string receiver:string receiver-guard:guard amount:decimal)
+        @doc "ONE taxed movement of Unity: debit the sender the FULL <amount>, credit the \
+            \ receiver the NET, and settle the fee. Returns the fee taken. \
+            \ \
+            \ WHY EVERY ROUTE GOES THROUGH HERE. The fee must be charged exactly once per \
+            \ movement, and the surest way to guarantee that is to leave exactly one function \
+            \ that moves Unity between two accounts. The sender is always debited the amount \
+            \ they asked to send; the shortfall is the receiver's, which is what \
+            \ fee-on-transfer means and what DPTF already does."
+        (let
+            (
+                (fee:decimal (UC_UnityTransferFee sender receiver amount))
+            )
+            (XI_Debit sender amount)
+            (XI_Credit receiver receiver-guard (- amount fee))
+            (XI_UnitySettleFee fee)
+            ;;RETURNS A STRING, NOT THE FEE. Every caller is a `:string` entrypoint -- `transfer`
+            ;;and `transfer-create` are declared that way by `fungible-v1` -- so returning the
+            ;;decimal fee here made the whole transfer surface fail its own typecheck at the
+            ;;first real call. The fee is recoverable from `UC_UnityTransferFee` by anyone who
+            ;;wants it, and is stated here so a client does not have to.
+            (format "{} Unity moved, {} fee" [amount fee])
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UnityEscrowAccrue:string (amount:decimal)
+        @doc "Park <amount> of fee in this chain's escrow, because it cannot be injected here. \
+            \ \
+            \ Used by every fee-bearing path on a NON-ZERO chain. The vault lives on chain 0, \
+            \ so a fee taken on chain 5 has nowhere to go at the moment it is taken; it waits \
+            \ here until cross-chain traffic involving chain 5 sweeps it. Creates the escrow \
+            \ row on first use -- there is no bootstrap step that can be forgotten on one chain."
+        (require-capability (SECURE))
+        (with-capability (CREDIT UNITY|ESCROW-POOL)
+            (XI_Credit UNITY|ESCROW-POOL UNITY|ESCROW-GUARD amount)
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UnityEscrowDrain:decimal ()
+        @doc "Empty this chain's fee escrow and RETURN what was in it; 0.0 if it was empty. \
+            \ \
+            \ The caller decides where the money goes -- injected directly when this is chain \
+            \ 0, or carried in a cross-chain yield when it is not. Returning the amount rather \
+            \ than moving it keeps this function ignorant of the routes, so a new route does \
+            \ not need a new drain. \
+            \ \
+            \ Acquiring UNITY|ESCROW here is what satisfies the escrow's own guard inside \
+            \ DEBIT: `enforce-guard` on a capability guard succeeds exactly when that \
+            \ capability is in scope. Draining an empty escrow is a NO-OP, not an error, \
+            \ because the sweep rides along with ordinary traffic and most transfers will find \
+            \ nothing to sweep."
+        (require-capability (SECURE))
+        (let
+            (
+                (escrow:string UNITY|ESCROW-POOL)
+                (held:decimal (UR_UnityEscrowBalance))
+            )
+            (if (> held 0.0)
+                (with-capability (UNITY|ESCROW)
+                    (with-capability (DEBIT escrow)
+                        (XI_Debit escrow held)
+                    )
+                )
+                ""
+            )
+            held
+        )
+    )
+    ;;Protection: Class 3 — Custom: DEBIT
+    (defun XI_Debit:string (account:string amount:decimal)
+        @doc "Debits <amount> from <account> balance"
+        (UEV_Account account)
+        (UEV_Amount amount "Debit Amount must be positive")
+        (UEV_CoinPrecision amount)
+        (UEV_SufficientBalance account amount)
+        (require-capability (DEBIT account))
+        (with-read coin-table account
+            {"balance" := balance}
+            (WU_CoinTable|Balance account (- balance amount))
+        )
+    )
+    ;;Protection: Class 3 — Custom: BULK|X>SPEND, CREDIT
+    (defun XI_Credit:string (account:string guard:guard amount:decimal)
+        @doc "Credits <amount> to <account> balance"
+        (UEV_Account account)
+        (UEV_Amount amount "Credit Amount must be positive")
+        (UEV_CoinPrecision amount)
+        (enforce-one
+            "Valid XI_Credit guard was not found"
+            [
+                (require-capability (CREDIT account))
+                (require-capability (BULK|X>SPEND))
+            ]
+        )
+        (with-default-read coin-table account
+            (UDC_AccountData -1.0 guard)
+            {"balance"  := balance
+            ,"guard"    := retg}
+            ;We don't want to overwrite an existing guard with the user-supplied one
+            (enforce (= retg guard) "Account guards do not match !")
+            (let
+                (
+                    (is-new:bool 
+                        (if (= balance -1.0)
+                            (UEV_Reserved account guard)
+                            false
+                        )
+                    )
+                )
+                (WW_CoinTable account
+                    (UDC_AccountData (if is-new amount (+ balance amount)) retg)
+                )
+            )
+        )
+    )
+    ;;Protection: Class 3 — Custom: BULK|X>SPEND
+    (defun XI_BulkCreditExisting (receivers:[string] amounts:[decimal])
+        @doc "Credits each EXISTING receiver in a bulk leg. Gated by BULK|X>SPEND."
+        (require-capability (BULK|X>SPEND))
+        (zip
+            (lambda (receiver:string amount:decimal)
+                (XI_Credit receiver (UR_Guard receiver) amount)
+            )
+            receivers
+            amounts
+        )
+    )
+    ;;Protection: Class 3 — Custom: BULK|X>SPEND
+    (defun XI_BulkCreditAnew
+        (receivers:[string] receiver-guards:[guard] amounts:[decimal])
+        @doc "Credits each receiver in a bulk leg, creating the account from the supplied guard. \
+            \ Gated by BULK|X>SPEND."
+        (require-capability (BULK|X>SPEND))
+        (fold
+            (lambda (_:bool idx:integer)
+                (let
+                    (
+                        (receiver:string (at idx receivers))
+                        (receiver-guard:guard (at idx receiver-guards))
+                        (amount:decimal (at idx amounts))
+                    )
+                    (XI_Credit receiver receiver-guard amount)
+                )
+                true
+            )
+            true
+            (enumerate 0 (- (length receivers) 1))
+        )
+    )
+    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_BulkCreditExisting,
+    ;;Protection:          XI_BulkCreditAnew, XI_UnitySettleFee
+    (defun XI_BulkSpendHybrid
+        (
+            sender:string
+            total:decimal
+            receivers:[[string]]
+            amounts:[[decimal]]
+            receiver-guards:[guard]
+        )
+        @doc "Debits the sender once, then credits a HYBRID bulk line -- existing receivers and \
+            \ brand-new ones in one pass, guards supplied for the new partition only."
+        (XI_Debit sender total)
+        (XI_BulkCreditExisting (at 0 receivers) (UC_UnityNetAmounts (at 0 amounts)))
+        (XI_BulkCreditAnew (at 1 receivers) receiver-guards (UC_UnityNetAmounts (at 1 amounts)))
+        ;;ONE settle across BOTH partitions, for the same reason as XI_BulkSpend.
+        (XI_UnitySettleFee
+            (+ (fold (+) 0.0 (UC_UnityBulkFees (at 0 amounts)))
+               (fold (+) 0.0 (UC_UnityBulkFees (at 1 amounts)))))
+    )
+    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_BulkCreditAnew,
+    ;;Protection:          XI_BulkCreditExisting, XI_UnitySettleFee
+    (defun XI_BulkSpend
+        ( 
+            sender:string
+            total:decimal
+            receivers:[string]
+            amounts:[decimal]
+            receiver-guards:[guard]
+            iz-anew:bool
+        )
+        @doc "Debits the sender once, then credits every receiver on the line. The writes are \
+            \ gated by XI_Debit and the XI_BulkCredit* callees rather than here."
+        (XI_Debit sender total)
+        (let
+            (
+                (nets:[decimal] (UC_UnityNetAmounts amounts))
+            )
+            (if iz-anew
+                (XI_BulkCreditAnew receivers receiver-guards nets)
+                (XI_BulkCreditExisting receivers nets)
+            )
+            ;;ONE SETTLE FOR THE WHOLE BATCH -- this is the entire reason the bulk variant
+            ;;exists. N legs produce N fees, but a single escrow credit or a single vault
+            ;;injection, not N of them.
+            (XI_UnitySettleFee (fold (+) 0.0 (UC_UnityBulkFees amounts)))
+        )
+    )
+
+    ;;{5.7}  User [A/C]
+    (defun A_SealImp:string ()
+        @doc "Latch the CRITICAL inter-module chain shut, FOR EVER. \
+            \ \
+            \ WHAT IT FREEZES, AND WHAT IT DOES NOT. Only the critical chain -- the one gating \
+            \ `XE_Mint`. The ordinary `P|` chain is untouched and stays mutable, so the score \
+            \ pusher and the link orchestrator can still be registered or repointed afterwards. \
+            \ \
+            \ THAT SEPARATION IS THE POINT. A single sealed chain meant that protecting the \
+            \ mint also froze every other inter-module caller -- and sealing before the Stage 2 \
+            \ Talos guard was registered would have left the vault unlinkable to any Score, \
+            \ permanently, with no recovery of any kind. The irreversible commitment now covers \
+            \ only what genuinely cannot be allowed to change. \
+            \ \
+            \ Run it as the last act of wiring, once `coin`'s guard is registered and a block \
+            \ has demonstrably minted. There is no unseal: that is the point. Idempotent, so a \
+            \ second call is harmless rather than an error."
+        (with-capability (GOV|STOA_MASTERS)
+            (with-capability (SECURE)
+                (WW_SealTable true)
+            )
+            "UNITY critical inter-module guard chain SEALED -- permanently"
+        )
+    )
+    (defun C_CreateAccount:string (account:string guard:guard)
+        @doc "Open a Unity account under `guard`, with a zero balance. \
+            \ \
+            \ The Ouronet-named face of the interface-mandated `create-account`. Both exist \
+            \ because the lower-case name is a CONTRACT with `stoa-ns.fungible-v1` and cannot \
+            \ be renamed, while every Ouronet caller reaches a module through its `C_` surface. \
+            \ Use this one; `create-account` is there for wallets and generic fungible tooling."
+        (create-account account guard)
+    )
+    (defun C_RotateAccount:string (account:string new-guard:guard)
+        @doc "Replace an account's guard with `new-guard` -- the key-rotation path. \
+            \ \
+            \ Requires the CURRENT guard, so a rotation is authorised by the key being \
+            \ retired. An account whose guard is lost cannot be rotated and its Unity is \
+            \ unreachable; there is no administrative recovery, by design."
+        (rotate account new-guard)
+    )
+    (defun C_Transfer:string (sender:string receiver:string amount:decimal)
+        @doc "Move `amount` Unity between two accounts that BOTH ALREADY EXIST. \
+            \ \
+            \ Signature-scoped: `TRANSFER` is `@managed`, so the sender signs for a specific \
+            \ sender/receiver/amount and the managed balance decrements as it is spent. This \
+            \ is the transfer a wallet sends. Compare `C_Transmit`, which is the same movement \
+            \ with the UNMANAGED capability, for callers authorised by the call stack instead. \
+            \ Fails if the receiver has no account -- use `C_TransferAnew` to create one."
+        (transfer sender receiver amount)
+    )
+    (defun C_TransferAnew:string (sender:string receiver:string receiver-guard:guard amount:decimal)
+        @doc "Move `amount` Unity, CREATING the receiver under `receiver-guard` if absent. \
+            \ \
+            \ Signature-scoped, exactly as `C_Transfer`. `Anew` throughout this module means \
+            \ 'and open the destination if it is not there yet'. If the receiver DOES exist, \
+            \ its stored guard wins and `receiver-guard` is required to match it -- so this \
+            \ cannot be used to re-guard somebody else's account."
+        (transfer-create sender receiver receiver-guard amount)
+    )
+    (defun C_TransferAcross:string 
+        (sender:string receiver:string receiver-guard:guard target-chain:string amount:decimal)
+        @doc "Move `amount` Unity to `receiver` on ANOTHER Chainweb chain. \
+            \ \
+            \ A two-step defpact: step 1 burns on this chain and yields; step 2 is submitted on \
+            \ `target-chain` with an SPV proof of step 1 and mints there. The two chains' local \
+            \ supplies move in opposite directions, so the global supply is unchanged. The \
+            \ receiving account is created from `receiver-guard` if it does not exist, because \
+            \ step 2 runs on a chain that may never have seen the account."
+        (transfer-crosschain sender receiver receiver-guard target-chain amount)
+    )
+    (defun C_TransferAcrossRouted:string
+        (sender:string receiver:string receiver-guard:guard target-chain:string amount:decimal)
+        @doc "Move Unity between two NON-ZERO chains, routed through chain 0 so the origin's \
+            \ fee escrow is emptied on the way. Three steps, two SPV proofs. \
+            \ \
+            \ Use `C_TransferAcross` when either end is chain 0; it is cheaper and this one \
+            \ refuses those routes."
+        (transfer-crosschain-routed sender receiver receiver-guard target-chain amount)
+    )
+    (defun C_Transmit:string (sender:string receiver:string amount:decimal)
+        @doc "Move `amount` Unity between existing accounts WITHOUT a managed signature. \
+            \ \
+            \ Identical movement to `C_Transfer`; the difference is the capability. `TRANSMIT` \
+            \ is unmanaged and `@event`, so authority comes from whatever already holds the \
+            \ sender's `DEBIT` in scope -- a vault paying out, a Talos flow acting for a user \
+            \ who signed once for the whole sequence. A wallet should NOT call this; it is the \
+            \ in-protocol movement path and it has no per-transfer spending limit."
+        (with-capability (TRANSMIT sender receiver amount)
+            (XI_UnitySpend sender receiver (UR_Guard receiver) amount)
+        )
+    )
+    (defun C_TransmitAnew:string (sender:string receiver:string receiver-guard:guard amount:decimal)
+        @doc "Unmanaged move that CREATES the receiver under `receiver-guard` if absent. \
+            \ \
+            \ `C_Transmit` plus the `Anew` destination-opening of `C_TransferAnew`. This is the \
+            \ shape a distribution uses: it must not fail merely because one recipient has \
+            \ never held Unity before."
+        (with-capability (TRANSMIT sender receiver amount)
+            (XI_UnitySpend sender receiver receiver-guard amount)
+        )
+    )
+    (defun C_BulkTransfer:string (sender:string receivers:[string] amounts:[decimal])
+        @doc "Pay a LIST of existing accounts from one sender, in one transaction. \
+            \ \
+            \ `receivers` and `amounts` are parallel lists. Signature-scoped: the sender signs \
+            \ `TRANSFER_BULK` for the AGGREGATE, so one signature authorises the whole payout \
+            \ and the managed total caps it. One debit of the sum and N credits -- which is why \
+            \ it is far cheaper than N separate `C_Transfer` calls. Fails whole if ANY receiver \
+            \ is missing; use `C_BulkTransferAnew` when some may be new."
+        (with-capability (BULK_TRANSFER_DETAIL sender receivers amounts)
+            (let
+                (
+                    (total:decimal (UR_BulkTotal amounts))
+                    (count:integer (length receivers))
+                )
+                (with-capability (TRANSFER_BULK sender total)
+                    (XI_BulkSpend sender total receivers amounts [] false)
+                )
+                (format "BulkTransfer: {} recipients, total {}" [count total])
+            )
+        )
+    )
+    (defun C_BulkTransferAnew:string
+        (sender:string receivers:[string] receiver-guards:[guard] amounts:[decimal])
+        @doc "Pay a list of accounts from one sender, OPENING any that do not exist. \
+            \ \
+            \ `C_BulkTransfer` with a parallel `receiver-guards` list used only for recipients \
+            \ that must be created; an existing recipient keeps its stored guard. Still one \
+            \ aggregate `TRANSFER_BULK` signature. This is the airdrop / reward-distribution \
+            \ entrypoint, where the sender cannot know in advance who already holds Unity."
+        (with-capability (BULK_TRANSFER_DETAIL_ANEW sender receivers receiver-guards amounts)
+            (let
+                (
+                    (total:decimal (UR_BulkTotal amounts))
+                    (count:integer (length receivers))
+                )
+                (with-capability (TRANSFER_BULK sender total)
+                    (XI_BulkSpend sender total receivers amounts receiver-guards true)
+                )
+                (format "BulkTransferAnew: {} recipients, total {}" [count total])
+            )
+        )
+    )
+    (defun C_BulkTransmit:string (sender:string receivers:[string] amounts:[decimal])
+        @doc "`C_BulkTransfer` under the UNMANAGED capability -- the in-protocol payout. \
+            \ \
+            \ Same parallel-list payout, but gated by `TRANSMIT_BULK` rather than the managed \
+            \ `TRANSFER_BULK`, so authority comes from the call stack rather than a signature \
+            \ carrying a spend limit. This is what a vault or a reward eviction calls when it \
+            \ pays many accounts at once."
+        (with-capability (BULK_TRANSFER_DETAIL sender receivers amounts)
+            (let
+                (
+                    (total:decimal (UR_BulkTotal amounts))
+                    (count:integer (length receivers))
+                )
+                (with-capability (TRANSMIT_BULK sender total)
+                    (XI_BulkSpend sender total receivers amounts [] false)
+                )
+                (format "BulkTransmit: {} recipients, total {}" [count total])
+            )
+        )
+    )
+    (defun C_BulkTransmitAnew:string
+        (sender:string receivers:[string] receiver-guards:[guard] amounts:[decimal])
+        @doc "`C_BulkTransferAnew` under the UNMANAGED capability. \
+            \ \
+            \ The in-protocol mass payout that must not fail on a first-time recipient: it \
+            \ opens absent accounts from `receiver-guards` and is authorised by the sender's \
+            \ `DEBIT` already being in scope. The eviction path for staking rewards."
+        (with-capability (BULK_TRANSFER_DETAIL_ANEW sender receivers receiver-guards amounts)
+            (let
+                (
+                    (total:decimal (UR_BulkTotal amounts))
+                    (count:integer (length receivers))
+                )
+                (with-capability (TRANSMIT_BULK sender total)
+                    (XI_BulkSpend sender total receivers amounts receiver-guards true)
+                )
+                (format "BulkTransmitAnew: {} recipients, total {}" [count total])
+            )
+        )
+    )
+    (defun C_HybridBulkTransmit:string
+        (sender:string receivers:[[string]] receiver-guards:[guard] amounts:[[decimal]])
+        @doc "One payout to BOTH kinds of recipient at once, partitioned by the caller. \
+            \ \
+            \ WHY IT EXISTS. `C_BulkTransmit` refuses an absent recipient and \
+            \ `C_BulkTransmitAnew` demands a guard for every recipient including the ones that \
+            \ already exist -- which a distributor does not have and must not need. So the \
+            \ caller splits the payout itself: `receivers` is `[[existing] [new]]`, `amounts` \
+            \ matches that shape, and `receiver-guards` covers the SECOND partition only. \
+            \ \
+            \ The partitioning is the caller's claim, not a fact this module trusts: an \
+            \ `existing` entry that does not exist still fails, and a `new` entry that does \
+            \ exist keeps its stored guard. Sorting them correctly buys cheapness, not \
+            \ authority. One debit of the combined total, one `TRANSMIT_BULK`."
+        (with-capability (BULK_TRANSFER_DETAIL_HYBRID sender receivers receiver-guards amounts)
+            (let
+                (
+                    (existing-rcv:[string] (at 0 receivers))
+                    (anew-rcv:[string] (at 1 receivers))
+                    (total:decimal (UR_BulkHybridTotal amounts))
+                    (count:integer (+ (length existing-rcv) (length anew-rcv)))
+                )
+                (with-capability (TRANSMIT_BULK sender total)
+                    (XI_BulkSpendHybrid sender total receivers amounts receiver-guards)
+                )
+                (format "HybridBulkTransmit: {} recipients, total {}" [count total])
+            )
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;{6}  [UNITY-VESTA-VAULT Submodule]
+    ;;{UVV.3}  CST
+    ;;<=========================================================================>
+    ;;THE VAULT'S OWN POT AND LEDGER KEY.
+    (defconst UVV|VAULT-KEY:string               "UVV")
+    (defconst UVV|GUARD:guard                    (create-capability-guard (UVV|NATIVE-AUTOMATIC)))
+    (defconst UVV|KONTO:string                   (create-principal UVV|GUARD))
+    ;;48 DECIMALS, NOT 12. Unity injects a fee from every transfer into a potentially enormous
+    ;;score total. At 12 decimals `floor(small / large)` is zero, and the injection vanishes
+    ;;without an error. RPS already established 48 as the precision that survives that
+    ;;(CT_FVT_RPS_PREC); `coin`'s UrStoa vault uses 12 and has the bug.
+    (defconst UVV|RPS-PRECISION:integer          48)
+    ;;<=========================================================================>
+    ;;WHAT THE UNITY VESTA VAULT IS.
+    ;;
+    ;;WHAT IT IS. The place Unity's transfer fees go, and the ledger that decides who is owed
+    ;;what out of them. It is a reward-per-share vault: every injection raises a global
+    ;;`current-rps`, and an account's claim is its score multiplied by the rps GROWTH since it
+    ;;last touched the vault. That makes a payout O(1) no matter how many participants there
+    ;;are -- nothing ever iterates the holders.
+    ;;
+    ;;IT IS MODELLED ON `coin`'s UrStoa vault AND DIFFERS IN FOUR WAYS, each deliberate:
+    ;;
+    ;;  1. IT ACCEPTS AN INJECTION WHEN NOBODY IS STAKED. `coin` computes
+    ;;     `(/ stoa-amount vault-score)` with no zero guard, so an injection into an empty vault
+    ;;     ABORTS on division by zero. Unity cannot afford that: fees arrive from ordinary
+    ;;     transfers, which do not wait for the vault to have participants, and an aborting
+    ;;     inject would abort the transfer that triggered it. Empty-vault injections are parked
+    ;;     in `zombie-rewards` and flushed into the next injection that has somebody to pay.
+    ;;     The pattern is RPS's (04_RPS.pact XI_DistributeInjectAmount), copied rather than
+    ;;     re-derived.
+    ;;  2. NO STAKE / UNSTAKE. Unity is not staked into this vault; weight comes from an
+    ;;     external score pushed in by `XB_UVV|Sync`, so there is one score-setting path
+    ;;     instead of two balance-moving ones.
+    ;;  3. SCORES ARE SET ABSOLUTELY, NEVER ADJUSTED BY A DELTA. Each call re-anchors to the
+    ;;     account's true current score, so a missed or doubled call cannot compound into
+    ;;     permanent drift the way an accumulating delta would.
+    ;;  4. 48-DECIMAL RPS, not `coin`'s 12. Unity injects a fee on every transfer into a
+    ;;     potentially huge score total; at 12 decimals a small injection into a large total
+    ;;     floors to zero and is silently lost. 48 is what RPS already proved necessary
+    ;;     (CT_FVT_RPS_PREC).
+    ;;<=========================================================================>
+    (defschema UVV|VaultSchema
+        @doc "The vault's single global row -- everything true of the vault as a whole."
+        ;;THE DENOMINATOR. The sum of every participant's LIVE weight, and the number each
+        ;;injection is divided by. Maintained incrementally: every sync moves it by a delta, and
+        ;;an eject sets it to zero in one write. ZERO IS LEGAL and is exactly the case
+        ;;`XI_UVV|Inject` branches on -- `coin`'s vault divides by it regardless and aborts.
+        vault-score:decimal
+        ;;WHAT THE VAULT OWES ITS CLAIMANTS, and what the dust sweep hands to the last of them.
+        ;;Raised by every injection that has weight to divide by; lowered by exactly what each
+        ;;collect pays out. The vault's ACCOUNT must hold at least this (`vault-shortfall`).
+        unity-supply:decimal
+        ;;REWARD PER SHARE, at 48 decimals. The running total of `injection / weight` over the
+        ;;vault's life. A participant's claim is `weight x (this - the rps it last settled at)`,
+        ;;which is what makes a payout O(1): nothing ever iterates the participants. 48 rather
+        ;;than 12 because a small injection into a large weight floors to zero at 12 and
+        ;;vanishes silently.
+        current-rps:decimal
+        ;;THE UNDISTRIBUTED POOL. Two quite different things land here, and both are paid out
+        ;;by the next injection that has weight to divide by:
+        ;;
+        ;;  1. money injected while NOBODY held weight -- there was no denominator, so it waits
+        ;;     here rather than aborting the transfer that produced it
+        ;;  2. ROUNDING REMAINDERS. `floor(effective / weight)` cannot distribute every unit,
+        ;;     and a payout floored to 12 decimals leaves a sliver behind. Both are computed
+        ;;     exactly where they arise and swept in here.
+        ;;
+        ;;THE SECOND IS WHY THIS VAULT NEEDS NO CLAIMANT COUNTERS. `coin`'s vault leaves its
+        ;;remainders inside `unity-supply`, which makes them unreachable by any ordinary collect
+        ;;-- so it needs an `unclaimed-count` to spot the last claimant and hand it the lot.
+        ;;Recycling the remainder at the moment it is created keeps `unity-supply` exactly equal
+        ;;to the sum of outstanding claims, so there is never a residue to chase and nothing to
+        ;;count. It is normal for this to sit permanently non-zero and small.
+        zombie-rewards:decimal
+        ;;PARTICIPANTS WITH LIVE WEIGHT -- those currently earning. Observability only: nothing
+        ;;prices off it. It is exact by construction, moved one at a time by `XI_UVV|SetScore`
+        ;;and zeroed outright by an eject.
+        nzs-count:integer
+        ;;THE AQP SCORE THIS VAULT DRAWS ITS WEIGHTS FROM, or "" when none is linked. Held as
+        ;;data because the Score is issued by another module on its own schedule, so the vault
+        ;;must be deployable before the thing it reads exists. `UR_UVV|IzScoreCritical` answers
+        ;;from this and nothing else, so no second copy of the fact can disagree with it.
+        score-id:string
+        ;;THE GENERATION OF THAT LINK -- see the note below the user schema. Bumped by every
+        ;;eject. A participant row carries the generation its weight belongs to, and a row from
+        ;;an older generation is no longer earning.
+        score-epoch:integer
+    )
+    (defschema UVV|UserSchema
+        @doc "One participant's standing in the vault."
+        ;;THIS ACCOUNT'S WEIGHT, set absolutely by `XB_UVV|Sync` -- never adjusted by a delta,
+        ;;so a missed or doubled sync self-corrects instead of compounding into drift.
+        ;;
+        ;;READ IT THROUGH `UR_UVV|UserScore`, NOT DIRECTLY. That reader returns ZERO when the
+        ;;row belongs to a retired generation (see `epoch`), which is what "this account's
+        ;;weight is live" means. The raw number stays here because it is still needed to
+        ;;compute what the account earned BEFORE it was retired.
+        user-score:decimal
+        ;;THE RPS THIS ACCOUNT WAS LAST SETTLED AT. Its unbanked claim is
+        ;;`user-score x (ceiling - this)`, so moving this forward is what "banking" means.
+        last-rps:decimal
+        ;;ALREADY ACCRUED AND BANKED, NOT YET COLLECTED. Survives everything: a weight change, a
+        ;;retirement, a re-link. Money earned under a weight genuinely held is not unearned by
+        ;;anything that happens later.
+        pending-rewards:decimal
+        ;;THE SCORE GENERATION THIS WEIGHT BELONGS TO. Equal to the vault's `score-epoch` while
+        ;;the account is live; behind it once an eject has retired the weight.
+        epoch:integer
+    )
+    ;;<=========================================================================>
+    ;;WHAT AN EPOCH IS, AND WHY ONE EXISTS AT ALL
+    ;;
+    ;;THE PROBLEM. Ejecting a Score must do to every participant exactly what an unstake does:
+    ;;bank what it has earned, and set its weight to zero. Done directly that is a write per
+    ;;participant -- unbounded, so it cannot fit in one transaction, and a half-finished eject
+    ;;would leave the vault's denominator disagreeing with its rows while injections continue
+    ;;to arrive against it.
+    ;;
+    ;;THE MECHANISM. An eject instead does two O(1) things:
+    ;;
+    ;;   1. it writes down the rps the generation CLOSED at, into UVV|Epoch
+    ;;   2. it increments `score-epoch` and sets `vault-score` to zero
+    ;;
+    ;;A participant row still carries its old weight and its old `epoch`. Two readers do the
+    ;;rest:
+    ;;
+    ;;   `UR_UVV|UserScore`    returns 0 when the row's epoch is behind the vault's, so the
+    ;;                         account holds no LIVE weight and earns nothing further
+    ;;   `URC_UVV|CeilingRps`  returns that generation's CLOSING rps rather than the current
+    ;;                         one, so the account's claim stops growing at the moment of the
+    ;;                         eject -- frozen at exactly what banking would have computed
+    ;;
+    ;;WHY THIS IS NOT A FICTION. `pending + weight x (ceiling - last-rps)` is the SAME NUMBER
+    ;;an eager bank-and-zero would have written into the row. Future injections raise
+    ;;`current-rps` but never a closed generation's ceiling, so a retired account earns nothing
+    ;;more -- identical to holding a weight of zero. The row is brought into line lazily, when
+    ;;the account is next touched: `XI_UVV|Settle` banks that exact figure, drops the weight to
+    ;;zero and stamps the current epoch. The work is not skipped, it is deferred to the one
+    ;;account it concerns, at a moment that already has to write that row anyway.
+    ;;
+    ;;MULTIPLE EJECTS ARE HANDLED, which is why UVV|Epoch is a TABLE and not one field. A row
+    ;;left at generation 3 while the vault has reached 7 is measured against generation 3's
+    ;;close, not the most recent one.
+    ;;
+    ;;WHAT IT COSTS. One counter cannot be kept exact this way. An eject adds `nzs` to
+    ;;`dormant-claim-count`, which over-counts any live participant that happened to be owed
+    ;;nothing -- a figure only a walk could know. Over-counting is the safe direction (it
+    ;;SUPPRESSES the dust sweep; under-counting hands a claimant the whole vault), and
+    ;;`AA_UVV|RecountClaimants` restores exactness. That function exists solely because of this
+    ;;choice; an eager eject would not need it.
+    ;;<=========================================================================>
+    (defschema UVV|EpochSchema
+        @doc "The reward-per-share at which one score generation CLOSED."
+        ;;WHY A ROW PER GENERATION RATHER THAN ONE FIELD. A participant may sit untouched across
+        ;;several ejects -- at generation 3 while the vault has reached 7 -- and its final
+        ;;accrual must be measured against the close of ITS generation, not the most recent
+        ;;one. A single "previous close" field would pay such an account for a period it did
+        ;;not hold weight, or rob it of one it did.
+        close-rps:decimal
+    )
+    (deftable UVV|Epoch:{UVV|EpochSchema})              ;;Key = the epoch number, as a string
+    (deftable UVV|Vault:{UVV|VaultSchema})             ;;Key = UVV|VAULT-KEY (single row)
+    ;;KEYED BY OURONET ACCOUNT, NOT BY UNITY ACCOUNT. The weight comes from an AQP Score,
+    ;;which is keyed that way, so anything else would need a mapping that could drift.
+    ;;
+    ;;THIS DISTINCTION IS NOT COSMETIC AND HAS ALREADY COST A BUG. `UVV|SYNC` validated its
+    ;;argument with `UEV_Account` -- the coin contract's ASCII charset check, meant for CHAINWEB
+    ;;accounts -- while every real key here is a 162-character Unicode glyph address. The result
+    ;;was that no genuine participant could ever be given a score. Every parameter on this path
+    ;;is therefore named `ouronet-account`, so the next reader cannot attach the wrong validator
+    ;;without the name contradicting them.
+    (deftable UVV|VaultUser:{UVV|UserSchema})     ;;Key = <ouronet-account>
+
+    ;;{UVV.4}  CAPABILITIES
+    (defcap UVV|NATIVE-AUTOMATIC:bool ()
+        @doc "Owns the vault's Unity pot. Same reasoning as UNITY|ESCROW: `true`-bodied, and \
+            \ the protection is that only this module can acquire it, so no signature reaches \
+            \ the rewards. Do NOT export it."
+        true
+    )
+    (defcap UVV|INJECT:bool (amount:decimal)
+        @doc "Gate for putting Unity into the vault."
+        @event
+        (compose-capability (SECURE))
+        (UEV_Amount amount "Injected amount must be positive")
+        (UEV_CoinPrecision amount)
+    )
+    (defcap UVV|COLLECT:bool (ouronet-account:string)
+        @doc "Gate for taking accrued rewards out. \
+            \ \
+            \ OWNERSHIP IS PROVEN AGAINST THE OURONET ACCOUNT, through DALOS's own governor \
+            \ guard -- not against the Stoa account the money lands in. The claimant is the \
+            \ Ouronet identity that earned the score; where it chooses to be paid is a \
+            \ property of that identity, so proving the payout address would be proving the \
+            \ wrong thing."
+        @event
+        (compose-capability (SECURE))
+        (let
+            (
+                (ref-DALOS:module{ouronet-ns.OuronetDalosV3} ouronet-ns.DALOS)
+            )
+            (enforce-guard (ref-DALOS::UR_AccountGuard ouronet-account))
+        )
+        (compose-capability (UVV|NATIVE-AUTOMATIC))
+    )
+    (defcap UVV|SYNC:bool (ouronet-account:string new-score:decimal)
+        @doc "Gate for setting a participant's score. IMC-reachable, because the pusher is the \
+            \ scoring module and not a signer. \
+            \ \
+            \ IT DOES NOT VALIDATE THE NAME AS A UNITY ACCOUNT, and must not. This ledger is \
+            \ keyed by OURONET account -- 162-character glyph addresses full of Unicode -- \
+            \ while `UEV_Account` enforces the coin contract's ASCII charset. Calling it here \
+            \ rejected every real claimant with \"Account does not conform to the coin contract \
+            \ charset\", which made the vault unusable by exactly the accounts it exists for. \
+            \ Ouronet names are DALOS's to validate, and the caller is DALOS-side."
+        @event
+        ;;THE PARTICIPANT MUST BE AN ACTIVATED OURONET ACCOUNT, and DALOS is the only thing that
+        ;;can say so -- `UEV_EnforceAccountExists` reads the account's DEB and refuses anything
+        ;;below 1.0. UNITY must not re-derive that test; it cannot see DALOS's table and a second
+        ;;implementation of "is this account real" is a second thing to drift.
+        ;;
+        ;;WITHOUT THIS, ANY STRING COULD BE GIVEN WEIGHT -- and the damage is not that it earns,
+        ;;it is that it can never be PAID. `C_UVV|Collect` resolves a claimant through DALOS, so
+        ;;an account DALOS has never heard of accrues a share of every injection for ever and
+        ;;can never collect it. The vault stays solvent -- the books are exact either way -- but
+        ;;that share is stranded, and nothing in the module can ever release it: there is no
+        ;;surface that writes off a claim. Measured in the harness before this existed.
+        ;;
+        ;;IT IS AN ENFORCE, AND THE SEC4.5 RULE AGAINST THOSE STILL HOLDS. That rule is about
+        ;;enforces on GLOBAL state -- one of those fails identically for every account for ever
+        ;;and cannot be repaired, because any repair write goes through the same broken check.
+        ;;This one reads the state of the ONE account being scored, so a bad argument refuses
+        ;;that call and nothing else.
+        (let
+            (
+                (ref-DALOS:module{ouronet-ns.OuronetDalosV3} ouronet-ns.DALOS)
+            )
+            (ref-DALOS::UEV_EnforceAccountExists ouronet-account)
+        )
+        (compose-capability (SECURE))
+    )
+
+    ;;{UVV.5.1}  Construct [UDC]
+    (defun UDC_UVV|VaultData:object{UVV|VaultSchema}
+        (a:decimal b:decimal c:decimal d:decimal e:integer h:string i:integer)
+        @doc "The vault's global row, named. Used by the reader's default and by every writer, \
+            \ so the field set exists in ONE place -- a reader spelling the row out inline and \
+            \ a writer spelling it out again is two chances to disagree about it. \
+            \ \
+            \ a  vault-score     total LIVE weight; the number an injection is divided by \
+            \ b  unity-supply    the sum of outstanding claims, EXACTLY -- no residue hides here \
+            \ c  current-rps     reward-per-share, 48dp; claims are weight x its growth \
+            \ d  zombie-rewards  undistributed: injected with no weight, plus rounding remainders \
+            \ e  nzs-count       participants currently earning; observability only \
+            \ h  score-id        the AQP Score linked, or \"\" when none \
+            \ i  score-epoch     the generation counter; every eject increments it"
+        { "vault-score"         : a
+        , "unity-supply"        : b
+        , "current-rps"         : c
+        , "zombie-rewards"      : d
+        , "nzs-count"           : e
+        , "score-id"            : h
+        , "score-epoch"         : i }
+    )
+    (defun UDC_UVV|UserData:object{UVV|UserSchema}
+        (a:decimal b:decimal c:decimal d:integer)
+        @doc "One participant's row, named. \
+            \ \
+            \ a  user-score       its weight. READ IT THROUGH `UR_UVV|UserScore`, which returns \
+            \                     zero when `epoch` is behind the vault's -- the raw number \
+            \                     survives only to price what it earned before retirement \
+            \ b  last-rps         the rps it was last settled at; its unbanked claim is \
+            \                     `user-score x (ceiling - this)` \
+            \ c  pending-rewards  already accrued and banked, not yet collected; survives a \
+            \                     weight change, a retirement and a re-link alike \
+            \ d  epoch            the score generation this weight belongs to"
+        { "user-score"      : a
+        , "last-rps"        : b
+        , "pending-rewards" : c
+        , "epoch"           : d }
+    )
+
+    ;;{UVV.5.3}  Read [UR/URC]
+    (defun URH_UVV|ScoreAudit:object ()
+        @doc "Does the vault's aggregate weight match the weight its participants actually \
+            \ hold? \
+            \ \
+            \ `vault-score` is maintained incrementally -- every sync moves it by a delta, and \
+            \ a re-link zeroes it in a single write WITHOUT touching the participant rows. \
+            \ That is only sound if a retired row reads as zero LIVE weight, which is a \
+            \ property of `UR_UVV|UserScore` rather than of the data. This walks the rows and \
+            \ checks the two agree. \
+            \ \
+            \ `drift` must be ZERO. Anything else means the denominator every payout divides \
+            \ by disagrees with the weights it is meant to represent -- which silently \
+            \ mis-prices every claim in the vault rather than failing. \
+            \ \
+            \ `stale-rows` is not a fault. It counts participants retired by a re-link whose \
+            \ rows have not been touched since: they hold a stored weight that is no longer \
+            \ live and an unbanked claim frozen at their generation's close, and they are \
+            \ cleaned up lazily when next settled. \
+            \ \
+            \ HEAVY -- it walks every participant. Read it from a local call or a test."
+        (let
+            (
+                (ks:[string] (keys UVV|VaultUser))
+                (epoch:integer (at "score-epoch" (UR_UVV|Vault)))
+            )
+            (let
+                (
+                    (live:decimal
+                        (fold (+) 0.0 (map (lambda (k:string) (UR_UVV|UserScore k)) ks)))
+                    (stale:integer
+                        (length (filter (lambda (k:string)
+                                    (!= epoch (at "epoch" (UR_UVV|User k)))) ks)))
+                    (owed:decimal
+                        (fold (+) 0.0 (map (lambda (k:string) (URC_UVV|Claimable k)) ks)))
+                    ;;THE EXACT TOTAL, which is what the books are kept in. `unity-supply` must
+                    ;;EQUAL this -- not merely cover it. Any excess would be stranded residue of
+                    ;;the kind the old last-claimant sweep existed to chase, and its absence is
+                    ;;what lets this vault do without claimant counters at all.
+                    (exact:decimal
+                        (fold (+) 0.0 (map (lambda (k:string) (URC_UVV|ClaimableExact k)) ks)))
+                )
+                { "participants" : (length ks)
+                , "live-weight"  : live
+                , "vault-score"  : (UR_UVV|VaultScore)
+                , "drift"        : (- (UR_UVV|VaultScore) live)
+                , "stale-rows"   : stale
+                , "claims-total" : owed
+                , "claims-exact" : exact
+                , "claimable"    : (UR_UVV|VaultSupply)
+                ;;MUST BE ZERO. Non-zero means the books have drifted from the claims they
+                ;;represent -- money booked as owed that no participant can claim.
+                , "books-drift"  : (- (UR_UVV|VaultSupply) exact) }
+            )
+        )
+    )
+    (defun UR_UVV|Vault:object{UVV|VaultSchema} ()
+        @doc "The vault's whole global row, defaulting to a fresh vault so every reader works \
+            \ before anything has ever been written."
+        (with-default-read UVV|Vault UVV|VAULT-KEY
+            (UDC_UVV|VaultData 0.0 0.0 0.0 0.0 0 "" 0)
+            { "vault-score"         := a
+            , "unity-supply"        := b
+            , "current-rps"         := c
+            , "zombie-rewards"      := d
+            , "nzs-count"           := e
+            , "score-id"            := h
+            , "score-epoch"         := i }
+            (UDC_UVV|VaultData a b c d e h i)
+        )
+    )
+    (defun UR_UVV|VaultScore:decimal ()
+        @doc "Total weight across all participants -- the rps denominator. ZERO IS A LEGAL \
+            \ VALUE and is exactly the case `XI_UVV|Inject` branches on."
+        (at "vault-score" (UR_UVV|Vault))
+    )
+    (defun UR_UVV|VaultSupply:decimal ()
+        @doc "Unity sitting in the vault as claimable rewards."
+        (at "unity-supply" (UR_UVV|Vault))
+    )
+    (defun UR_UVV|EpochCloseRps:decimal (epoch:integer)
+        @doc "The rps at which <epoch> closed. Defaults to 0.0 for an epoch that has not \
+            \ closed, which is only ever the current one."
+        (with-default-read UVV|Epoch (int-to-str 10 epoch)
+            {"close-rps" : 0.0} {"close-rps" := r} r)
+    )
+    (defun URC_UVV|CeilingRps:decimal (ouronet-account:string)
+        @doc "The rps a participant's accrual is measured UP TO. \
+            \ \
+            \ For a live participant that is simply the vault's current rps. For one whose \
+            \ weight was retired by a re-link it is the rps its own generation closed at -- so \
+            \ it keeps everything it earned while it held weight, and earns nothing from \
+            \ injections made after it stopped."
+        (let
+            (
+                (e:integer (at "epoch" (UR_UVV|User ouronet-account)))
+            )
+            (if (= e (at "score-epoch" (UR_UVV|Vault)))
+                (UR_UVV|VaultRps)
+                (UR_UVV|EpochCloseRps e)
+            )
+        )
+    )
+    (defun UR_UVV|VaultRps:decimal ()
+        @doc "The vault's reward-per-share, at 48 decimals."
+        (at "current-rps" (UR_UVV|Vault))
+    )
+    (defun UR_UVV|ZombieRewards:decimal ()
+        @doc "Unity injected while the vault had no weight to divide it by. Held in limbo, \
+            \ flushed into the next injection that has somebody to pay."
+        (at "zombie-rewards" (UR_UVV|Vault))
+    )
+    (defun UR_UVV|IzScoreCritical:bool (score-id:string)
+        @doc "Is <score-id> the Score this vault depends on? \
+            \ \
+            \ FOR AQP TO ASK BEFORE IT TOUCHES A SCORE. A Score the vault is linked to cannot \
+            \ be retired, re-pointed or wound down without stranding every Unity claimant, so \
+            \ the scoring side needs a way to find out. \
+            \ \
+            \ THERE IS NO `iz-unity` FLAG ON THE SCORE, deliberately. A boolean stored beside \
+            \ the Score would be a second copy of this fact, and the two could disagree the \
+            \ moment a re-link happened without it. The vault's own `score-id` is the single \
+            \ record of what the vault uses; asking it cannot be stale. \
+            \ \
+            \ A READ, SO `UR_`. It returns a verdict rather than enforcing one -- the caller \
+            \ decides what a critical Score means for the operation it is attempting."
+        (and (!= score-id "") (= score-id (UR_UVV|ScoreId)))
+    )
+    (defun UR_UVV|ScoreId:string ()
+        @doc "The AQP Score this vault captures its weights from, \"\" until linked."
+        (at "score-id" (UR_UVV|Vault))
+    )
+    (defun UR_UVV|User:object{UVV|UserSchema} (ouronet-account:string)
+        @doc "One participant's row, VERBATIM, defaulting to a clean slate. \
+            \ \
+            \ IT NO LONGER ZEROES A STALE SCORE, and that correction is the whole fix. Reading \
+            \ a retired weight as 0 made the account's unbanked accrual compute to nothing, so \
+            \ a re-link silently destroyed everything earned since each participant was last \
+            \ settled. Staleness is now expressed as a CEILING on the rps \
+            \ (`URC_UVV|CeilingRps`) rather than as a lie about the weight: the weight is real, \
+            \ it simply stops earning at the moment its generation closed."
+        (with-default-read UVV|VaultUser ouronet-account
+            (UDC_UVV|UserData 0.0 0.0 0.0 0)
+            { "user-score"      := a
+            , "last-rps"        := b
+            , "pending-rewards" := c
+            , "epoch"           := d }
+            (UDC_UVV|UserData a b c d)
+        )
+    )
+    (defun UR_UVV|UserScore:decimal (ouronet-account:string)
+        @doc "The participant's LIVE weight: its stored score if it belongs to the current \
+            \ generation, otherwise zero. This is the figure the vault's totals are about -- \
+            \ what is still earning. Use the row itself when you need the historical weight an \
+            \ unbanked claim is measured against."
+        (let
+            (
+                (u:object{UVV|UserSchema} (UR_UVV|User ouronet-account))
+            )
+            (if (= (at "epoch" u) (at "score-epoch" (UR_UVV|Vault)))
+                (at "user-score" u)
+                0.0
+            )
+        )
+    )
+    (defun UR_UVV|UserLastRps:decimal (ouronet-account:string)
+        (at "last-rps" (UR_UVV|User ouronet-account))
+    )
+    (defun UR_UVV|UserPending:decimal (ouronet-account:string)
+        (at "pending-rewards" (UR_UVV|User ouronet-account))
+    )
+    (defun URC_UVV|ClaimableExact:decimal (ouronet-account:string)
+        @doc "What <ouronet-account> has earned, UNROUNDED -- `pending + weight x rps growth`. \
+            \ \
+            \ THE VAULT'S BOOKS ARE KEPT IN THIS FIGURE, not the rounded one. `unity-supply` is \
+            \ the sum of these across every participant, exactly, which is what lets the vault \
+            \ reach zero when everyone has collected instead of retaining a residue nobody can \
+            \ reach. Rounding happens once, at the moment Unity actually moves. \
+            \ \
+            \ Measured to the CEILING, not the current rps: for a live participant they are the \
+            \ same, but one retired by an eject stops at the rps its generation closed at."
+        (let
+            (
+                (u:object{UVV|UserSchema} (UR_UVV|User ouronet-account))
+            )
+            (+ (at "pending-rewards" u)
+               (* (at "user-score" u)
+                  (- (URC_UVV|CeilingRps ouronet-account) (at "last-rps" u))))
+        )
+    )
+    (defun URC_UVV|Claimable:decimal (ouronet-account:string)
+        @doc "What <ouronet-account> can actually be PAID: its exact claim, floored to Unity's \
+            \ 12 decimals. \
+            \ \
+            \ THERE IS NO LAST-CLAIMANT BRANCH, and that is the point of the design. `coin`'s \
+            \ vault quotes its final claimant the WHOLE claimable supply, because its rounding \
+            \ remainders accumulate inside that figure and no ordinary collect can reach them \
+            \ -- which forces it to track how many claimants remain, and that count going wrong \
+            \ hands somebody the entire vault. Here each remainder is swept into \
+            \ `zombie-rewards` the moment it is created and paid out at the next injection, so \
+            \ nothing is ever stranded and there is nothing to count. \
+            \ \
+            \ O(1): nothing here walks the participants."
+        (floor (URC_UVV|ClaimableExact ouronet-account) UNITY|DECIMALS)
+    )
+
+    ;;{UVV.5.5}  Write [W]
+    ;;<=========================================================================>
+    ;;THE WRITERS. Raw persistence, one write site each, every one gated on SECURE
+    ;;(StoicSyntax-Prefixes Sec7.18: "`W_` writers are SECURE-protected direct data writers -- all
+    ;;of them, without exception" -- and they are only ever called from inside this module).
+    ;;
+    ;;WHY SEPARATE THEM AT ALL. Before this pass the module wrote to `coin-table` from five
+    ;;different functions. Each was correct, but "where can a balance change?" had five answers
+    ;;and the only way to be sure was to read all five. Now it has one answer per operation, and
+    ;;an audit of the money is an audit of the four functions below.
+    ;;
+    ;;`P|A_Add` IS DELIBERATELY NOT HERE. It writes raw to `P|T`, exactly as the same
+    ;;boilerplate does in every Ouronet module (02_IGNIS.pact `P|A_Add` is the reference). That
+    ;;is standardised structural code, identical across 59 modules, and giving UNITY alone a
+    ;;private variant of it would be the drift, not the fix.
+    ;;
+    ;;THE TWO IMC CHAINS *ARE* HERE -- `WW_ImpChain` and `WW_CriticalIMP` -- because they are
+    ;;not boilerplate in this module. One of them gates block production, and "where can the
+    ;;mint's gate change?" must have exactly one answer.
+    ;;<=========================================================================>
+    (defun WW_UVV|Vault:string (row:object{UVV|VaultSchema})
+        @doc "UPSERT the vault's global row. Upsert because the first injection writes the row \
+            \ every later one updates. \
+            \ \
+            \ CALLERS BUILD <row> AS `(+ {overrides} current)` -- OVERRIDES ON THE LEFT. Pact's \
+            \ object `+` is LEFT-BIASED: `(+ {a:1} {a:2})` is `{a:1}`. Written the natural way \
+            \ round, `(+ current {overrides})`, every override is silently discarded and this \
+            \ function writes the row back unchanged -- no error, no diagnostic, and an inject \
+            \ that reports success while moving nothing. All eight call sites had it backwards \
+            \ once; pinned by <<U-OBJ>> in the harness."
+        (require-capability (SECURE))
+        (write UVV|Vault UVV|VAULT-KEY row)
+    )
+    (defun WW_UVV|Epoch:string (epoch:integer close-rps:decimal)
+        @doc "UPSERT the rps a score generation closed at. Written once per re-link."
+        (require-capability (SECURE))
+        (write UVV|Epoch (int-to-str 10 epoch) {"close-rps" : close-rps})
+    )
+    (defun WW_UVV|User:string (ouronet-account:string row:object{UVV|UserSchema})
+        @doc "UPSERT one participant's row."
+        (require-capability (SECURE))
+        (write UVV|VaultUser ouronet-account row)
+    )
+
+    ;;{UVV.5.6}  Aux/X [XI/XE/XB]
+    ;;
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          UVV|SYNC
+    (defun XB_UVV|Sync:string (ouronet-account:string new-score:decimal)
+        @doc "Set <ouronet-account>'s vault weight to <new-score>. The ONE way a score ever changes. \
+            \ \
+            \ IMC-GATED, because the caller is the scoring module and not a signer -- the same \
+            \ reason `XE_Mint` is. `XB_` rather than `XE_` so the vault's own REPL fixtures and \
+            \ any future internal rebalance can reach it. \
+            \ \
+            \ AUTHORISATION ONLY, NO BUSINESS ENFORCE, and that is a deliberate refusal to add \
+            \ safety checks. Pact has no exception handling: an `enforce` here that fails on \
+            \ GLOBAL state would fail identically for every ouronet-account, for ever, and no \
+            \ fix-forward transaction could repair it because any repair write would go \
+            \ through the same broken invariant. A wrong number that is visible beats a \
+            \ correct check that can brick every payout on the chain. Clamp and flag, never \
+            \ enforce and abort."
+        (P|UEV_IMC)
+        (with-capability (UVV|SYNC ouronet-account new-score)
+            (XI_UVV|SetScore ouronet-account (if (< new-score 0.0) 0.0 new-score))
+        )
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_UVV|LinkScore:string (score-id:string)
+        @doc "Point the vault at the AQP Score it draws its weights from. \
+            \ \
+            \ IT ONLY WRITES THE ID. It retires nothing, settles nothing and touches no \
+            \ participant -- because it can only run on a vault that has no Score, and such a \
+            \ vault has no live weight to retire. That is the whole reason for the \
+            \ precondition below. \
+            \ \
+            \ REFUSING A SECOND LINK IS A SAFETY PROPERTY, not a limitation. Linking used to \
+            \ retire the existing population as a side effect, so a wrong id silently wiped \
+            \ every live weight in the vault. Now a vault that is already linked simply says \
+            \ no: to change Score you must EJECT first, which is a separate call that names \
+            \ what it does. A swap is a retire followed by an add, and it should read that way. \
+            \ \
+            \ IT DOES NOT VALIDATE THE SCORE. Whether <score-id> is a real Score, whether a \
+            \ staking pool employs it, and whether anything is staked in it yet are the \
+            \ CALLER's conditions -- UNITY cannot see AQP's tables and has no business \
+            \ guessing. That is why this sits behind the IMC gate: the orchestrator that checks \
+            \ them lives in Stage 2, where both this vault and the Score module are visible. \
+            \ \
+            \ IT RIDES THE ORDINARY CHAIN, AND THAT IS NOT AN ACCIDENT. This gate is satisfied \
+            \ from the CALL STACK, so the orchestrator's module must hold a capability guard \
+            \ registered in the inter-module chain -- and orchestrators get replaced. When \
+            \ there was a single chain, `A_SealImp` froze this one too, so sealing before the \
+            \ Stage 2 Talos guard was registered left the vault unlinkable to any Score, by \
+            \ anyone, for ever, with no recovery: a deploy-order trap whose only mitigation \
+            \ was a sentence in a runbook. The critical chain now carries the mint alone, this \
+            \ one stays mutable, and the trap is gone rather than documented. See <<U-SEAL>>."
+        (P|UEV_IMC)
+        (with-capability (SECURE)
+            (enforce (= "" (UR_UVV|ScoreId))
+                (format "UVV is already linked to Score {} -- eject it before linking another"
+                        [(UR_UVV|ScoreId)]))
+            (WW_UVV|Vault (+ { "score-id" : score-id } (UR_UVV|Vault)))
+            (format "UVV linked to Score {}" [score-id])
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UVV|Receive:string (amount:decimal)
+        @doc "Take CUSTODY of <amount> and then account for it -- the pair, in that order. \
+            \ \
+            \ `XI_UVV|Inject` only moves NUMBERS: it raises the rps and the claimable supply. \
+            \ It does not move Unity, because one of its callers has already moved it. Every \
+            \ OTHER caller must put the money somewhere first, and that somewhere is the \
+            \ vault's own account. \
+            \ \
+            \ MISSING THIS CONJURES MONEY. A fee debited from a sender and passed straight to \
+            \ `XI_UVV|Inject` leaves no account holding it while the vault's books say it is \
+            \ owed -- the supply ledger and the sum of balances drift apart silently, and the \
+            \ first claimant to collect discovers the pot is short. Measured on this module \
+            \ before the fix: 505.72 Unity unbacked. `URH_UnitySupplyAudit` is the check."
+        (require-capability (SECURE))
+        (with-capability (CREDIT UVV|KONTO)
+            (XI_Credit UVV|KONTO UVV|GUARD amount)
+        )
+        (XI_UVV|Inject amount)
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UVV|Inject:string (amount:decimal)
+        @doc "Put <amount> of Unity into the vault and make it claimable. \
+            \ \
+            \ TWO BRANCHES, AND THE SECOND IS THE WHOLE REASON THIS IS NOT `coin`'s INJECT. \
+            \ \
+            \   score > 0  FLUSH. The effective amount is <amount> PLUS anything previously \
+            \              parked as zombie, and the rps rises by effective/score. The zombie \
+            \              pot is consumed, so money parked in an empty vault is paid to the \
+            \              first participants rather than stranded. \
+            \   score = 0  PARK. Nobody is owed anything, so there is no denominator to divide \
+            \              by. The amount is added to `zombie-rewards` and NOTHING ELSE moves \
+            \              -- not the rps, not the claimable supply. \
+            \ \
+            \ `coin`'s vault has no second branch: it computes `(/ amount vault-score)` flat, \
+            \ so an injection into an empty vault aborts on division by zero. Unity cannot \
+            \ live with that, because injections are produced by ORDINARY TRANSFERS -- an \
+            \ aborting inject would abort the transfer that caused it, and the chain's money \
+            \ would stop moving the moment the vault happened to be empty. \
+            \ \
+            \ CALLED AN ARBITRARY NUMBER OF TIMES PER BLOCK, by design: once from the coinbase \
+            \ and once per fee-bearing transfer. Every branch is O(1), so that costs nothing."
+        (require-capability (SECURE))
+        (let
+            (
+                (v:object{UVV|VaultSchema} (UR_UVV|Vault))
+            )
+            (let
+                (
+                    (score:decimal (at "vault-score" v))
+                    (zombie:decimal (at "zombie-rewards" v))
+                )
+                (if (> score 0.0)
+                    (let
+                        (
+                            (effective:decimal (+ amount zombie))
+                        )
+                        (let
+                            (
+                                ;;WHAT THE RPS CAN ACTUALLY CARRY. `gained` is floored at 48
+                                ;;decimals, so `gained x weight` is a shade under `effective` --
+                                ;;and that shade is the first of the vault's two dust sources.
+                                (gained:decimal (floor (/ effective score) UVV|RPS-PRECISION))
+                            )
+                            (WW_UVV|Vault
+                            (+ { "current-rps"    : (+ (at "current-rps" v) gained)
+                               ;;THE BOOKS RISE BY WHAT WAS DISTRIBUTED, not by what arrived.
+                               ;;`gained x weight` is exactly the sum of every holder's claim
+                               ;;increase, so `unity-supply` stays equal to the sum of claims.
+                               , "unity-supply"   : (+ (at "unity-supply" v) (* gained score))
+                               ;;...AND THE UNDISTRIBUTABLE REMAINDER STAYS IN LIMBO rather than
+                               ;;being booked as owed. It is paid out by the next injection.
+                               , "zombie-rewards" : (- effective (* gained score))
+                               }
+                               v))
+                        (format "injected {} (incl. {} released from limbo)"
+                                [effective zombie])
+                    ))
+                    (do
+                        (WW_UVV|Vault (+ { "zombie-rewards" : (+ zombie amount) } v))
+                        (format "parked {} -- the vault has no score to divide by" [amount])
+                    )
+                )
+            )
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UVV|Settle:string (ouronet-account:string)
+        @doc "Bank whatever <ouronet-account> has earned since it was last settled, and re-anchor it to \
+            \ the current rps. \
+            \ \
+            \ Called before ANY change to a score. Without it a score change would silently \
+            \ re-price history: the claim is score x rps-growth, so raising the score first \
+            \ would pay the new weight for a period the ouronet-account did not hold it, and lowering \
+            \ it first would confiscate earnings already accrued."
+        (require-capability (SECURE))
+        (let
+            (
+                (u:object{UVV|UserSchema} (UR_UVV|User ouronet-account))
+                (rps:decimal (UR_UVV|VaultRps))
+            )
+            ;;BANK, THEN RE-ANCHOR. A stale row is retired HERE, lazily and losslessly: its
+            ;;accrual is banked up to its generation's close, its weight drops to zero, and it
+            ;;is stamped with the current epoch. That is why a re-link needs no loop -- the
+            ;;retirement happens one account at a time, when that account is next touched.
+            (let
+                (
+                    (stale:bool (!= (at "epoch" u) (at "score-epoch" (UR_UVV|Vault))))
+                )
+                (WW_UVV|User ouronet-account
+                    (UDC_UVV|UserData
+                        (if stale 0.0 (at "user-score" u))
+                        rps
+                        ;;BANKED UNROUNDED. Rounding here would quietly shave a sliver off
+                        ;;every weight change; the vault rounds once, when Unity moves.
+                        (URC_UVV|ClaimableExact ouronet-account)
+                        (at "score-epoch" (UR_UVV|Vault))))
+            )
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_UVV|SetScore:string (ouronet-account:string new-score:decimal)
+        @doc "Set <ouronet-account>'s weight to <new-score> ABSOLUTELY, banking what it has \
+            \ earned first, and move the vault's totals by the difference. \
+            \ \
+            \ IT IS A CHECKPOINT, exactly as a stake or an unstake is. `coin`'s `C_URV|Stake` \
+            \ banks pending rewards, then moves the weights, then re-anchors the account's rps; \
+            \ this does the same through `XI_UVV|Settle`. Changing a weight without banking \
+            \ first would re-price history -- a claim is weight x rps-growth, so a raise would \
+            \ pay the new weight for a period the account did not hold it, and a cut would \
+            \ confiscate what was already earned. \
+            \ \
+            \ ABSOLUTE, NOT A DELTA: every call re-anchors to the account's true current \
+            \ weight, so a missed or doubled call self-corrects at the next sync instead of \
+            \ compounding into permanent drift in the denominator every payout divides by."
+        (require-capability (SECURE))
+        (let
+            (
+                ;;STATE BEFORE, captured before the settle moves anything. Dormancy is about
+                ;;being OWED while not EARNING, so it is asked of the claim and not of the
+                ;;banked balance -- an account can be owed a great deal with `pending-rewards`
+                ;;still at zero, because the accrual has not been banked yet.
+                (was-live:bool (> (UR_UVV|UserScore ouronet-account) 0.0))
+                (was-owed:bool (> (URC_UVV|Claimable ouronet-account) 0.0))
+            )
+            (XI_UVV|Settle ouronet-account)
+            (let
+                (
+                    (v:object{UVV|VaultSchema} (UR_UVV|Vault))
+                    (u:object{UVV|UserSchema} (UR_UVV|User ouronet-account))
+                    (old:decimal (UR_UVV|UserScore ouronet-account))
+                )
+                ;;RE-STAMPED WITH THE CURRENT EPOCH. Setting a weight is exactly the act that
+                ;;brings an account into the live generation, so one retired by an eject rejoins
+                ;;the moment the new Score reports a value for it.
+                (WW_UVV|User ouronet-account
+                    (UDC_UVV|UserData new-score (at "last-rps" u) (at "pending-rewards" u)
+                                      (at "score-epoch" v)))
+                (WW_UVV|Vault
+                    (+ { "vault-score" : (+ (at "vault-score" v) (- new-score old))
+                       ;;`nzs-count` IS EXACT and stays that way: it moves by one account's
+                       ;;transition at a time and an eject zeroes it outright. Nothing prices
+                       ;;off it -- it exists so an operator can see how many are earning.
+                       , "nzs-count"   :
+                           (+ (at "nzs-count" v)
+                              (- (if (> new-score 0.0) 1 0) (if (> old 0.0) 1 0))) }
+                       v))
+            )
+        )
+    )
+
+    ;;{UVV.5.7}  User [A/C]
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun A_UVV|EjectScore:string ()
+        @doc "EJECT the vault's Score: retire every weight it set, bank nothing, lose nothing, \
+            \ and leave the vault linked to no Score at all. \
+            \ \
+            \ THIS IS THE DESTRUCTIVE HALF, AND IT HAS ITS OWN NAME FOR THAT REASON. It used \
+            \ to be fused into linking, so pointing the vault at a new Score ALSO wiped the \
+            \ live population's weights -- and a mislinked id would have done that silently. \
+            \ Split, the wipe is something a caller has to ask for. \
+            \ \
+            \ IT IS ALSO THE ONLY WAY TO MAKE A SCORE UNCRITICAL. A Score the vault is linked \
+            \ to cannot be managed, because any change to it re-prices claims the vault has \
+            \ already accrued; `UR_UVV|IzScoreCritical` is how the Score side asks. Ejecting is \
+            \ what releases it. \
+            \ \
+            \ ONE WRITE, NOT A WALK OVER THE HOLDERS. The epoch is bumped and the rps that \
+            \ generation CLOSED at is recorded, so every participant is retired lazily when \
+            \ next touched -- `XI_UVV|Settle` banks its accrual up to that ceiling and drops \
+            \ its weight. Logically this IS a mass unstake: every weight to zero, every reward \
+            \ banked. What it avoids is STORING that result per row, which is what would make \
+            \ it unbounded and force it into a paged recipe. \
+            \ \
+            \ NOTHING ALREADY EARNED IS LOST. An earlier version bumped the epoch without the \
+            \ ceiling, and every participant silently forfeited whatever it had accrued since \
+            \ its last settle. \
+            \ \
+            \ UNITY'S OWN ADMIN, NOT THE INTER-MODULE GATE. Ejecting is the vault's business \
+            \ and needs nothing from AQP: it retires weights this module already holds, and \
+            \ its only precondition is internal. So it answers to the Stoa masters directly \
+            \ rather than to whichever modules happen to sit in the IMP chain -- an operation \
+            \ that wipes every weight in the vault should not be reachable by anything that \
+            \ merely holds a registered guard."
+        (with-capability (GOV|STOA_MASTERS)
+        (with-capability (SECURE)
+            (let
+                (
+                    (v:object{UVV|VaultSchema} (UR_UVV|Vault))
+                )
+                ;;RECORD THE CEILING BEFORE MOVING THE EPOCH -- everything retired here measures
+                ;;its final accrual against this number.
+                (WW_UVV|Epoch (at "score-epoch" v) (at "current-rps" v))
+                (WW_UVV|Vault
+                    (UDC_UVV|VaultData
+                        0.0                                 ;;no live weight remains
+                        (at "unity-supply" v)               ;;...but what is owed is still owed
+                        (at "current-rps" v)
+                        (at "zombie-rewards" v)
+                        0                                   ;;and no live scorers
+                        ""                                  ;;linked to nothing
+                        (+ 1 (at "score-epoch" v))))
+                (format "UVV ejected Score {} -- epoch {} closed at rps {}, weights retired"
+                        [(at "score-id" v) (at "score-epoch" v) (at "current-rps" v)])
+            )
+        ))
+    )
+    (defun C_UVV|Inject:string (unity-account:string amount:decimal)
+        @doc "Donate <amount> of your own Unity into the Vesta Vault, for anybody to earn. \
+            \ \
+            \ PERMISSIONLESS BY DESIGN. There is nothing to protect: the money moves OUT of \
+            \ the caller's unity-account and into a pot the caller has no special claim on. It is \
+            \ also what makes the escrow sweep work without a privileged operator. \
+            \ \
+            \ Taxed like any other movement, because it IS one -- the fee lands in the same \
+            \ vault a moment later."
+        (with-capability (UVV|INJECT amount)
+            ;;UNTAXED, AND DELIBERATELY SO. A fee on a gift to the vault would be injected into
+            ;;that same vault a moment later -- circular, and it would be counted twice.
+            (with-capability (DEBIT unity-account)
+                (XI_Debit unity-account amount)
+            )
+            (XI_UVV|Receive amount)
+        )
+    )
+    (defun C_UVV|Collect:string (ouronet-account:string payment-guard:guard)
+        @doc "Pay out everything <ouronet-account> has earned, TO ITS PAYMENT ACCOUNT. \
+            \ \
+            \ PARTICIPANTS ARE OURONET ACCOUNTS, NOT UNITY ACCOUNTS. The weight comes from an \
+            \ AQP Score, keyed by Ouronet account, so the vault's ledger is keyed that way too. \
+            \ Unity is a Stoa fungible and cannot be credited to an Ouronet name, so the \
+            \ destination is resolved through DALOS AT PAYOUT -- not cached, because an account \
+            \ can rotate its payment address and a stored copy would keep paying the old one. \
+            \ \
+            \ <payment-guard> IS ONLY USED IF THE ADDRESS HAS NO UNITY ACCOUNT YET -- a first \
+            \ collect opens it, so holding Unity is not a precondition of earning it. It is \
+            \ validated against the address by `UEV_Reserved`, so it cannot open somebody \
+            \ else's. An existing address keeps its own guard. \
+            \ \
+            \ THE ROUNDING REMAINDER IS RECYCLED, NOT STRANDED. The claim is held unrounded in \
+            \ the vault's books and floored only here, where Unity actually moves; the sliver \
+            \ between the two goes to `zombie-rewards` and is paid out at the next injection. \
+            \ That is why this vault needs no last-claimant sweep and no claimant counters. \
+            \ \
+            \ IT NEVER MINTS -- a transfer out of a pot already filled by injections."
+        (with-capability (UVV|COLLECT ouronet-account)
+            (let
+                (
+                    (exact:decimal (URC_UVV|ClaimableExact ouronet-account))
+                    (owed:decimal (URC_UVV|Claimable ouronet-account))
+                    (ref-DALOS:module{ouronet-ns.OuronetDalosV3} ouronet-ns.DALOS)
+                )
+                (if (> owed 0.0)
+                    (let
+                        (
+                            (payment-account:string (ref-DALOS::UR_AccountStoa ouronet-account))
+                        )
+                        ;;VALIDATE BEFORE ANY WRITE. On chain a failed enforce aborts the whole
+                        ;;transaction, so the order is invisible there -- but the canon puts
+                        ;;checks ahead of writes precisely so no reading of the code has to rely
+                        ;;on rollback for its safety.
+                        (if (UEV_IzAccount payment-account)
+                            true
+                            (UEV_Reserved payment-account payment-guard))
+                        (XI_UVV|Settle ouronet-account)
+                        (WW_UVV|User ouronet-account
+                            (UDC_UVV|UserData
+                                (at "user-score" (UR_UVV|User ouronet-account))
+                                (at "last-rps" (UR_UVV|User ouronet-account))
+                                0.0
+                                (at "epoch" (UR_UVV|User ouronet-account))))
+                        (WW_UVV|Vault
+                            (+ { ;;THE CLAIM IS EXTINGUISHED IN FULL, including the sliver too
+                                 ;;small to pay, so the books never drift from the claims.
+                                 "unity-supply"   : (- (UR_UVV|VaultSupply) exact)
+                                 ;;...AND THAT SLIVER IS RECYCLED rather than stranded. It never
+                                 ;;left the vault's account, so it is findable again.
+                               , "zombie-rewards" : (+ (UR_UVV|ZombieRewards) (- exact owed)) }
+                               (UR_UVV|Vault)))
+                        (with-capability (DEBIT UVV|KONTO)
+                            (XI_Debit UVV|KONTO owed)
+                        )
+                        (with-capability (CREDIT payment-account)
+                            (XI_Credit payment-account
+                                (if (UEV_IzAccount payment-account)
+                                    (UR_Guard payment-account)
+                                    payment-guard)
+                                owed)
+                        )
+                        (format "collected {} Unity to {}" [owed payment-account])
+                    )
+                    "nothing to collect"
+                )
+            )
+        )
+    )
+
+)
 
 ;; ===== 1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact ===================
 
@@ -2710,3551 +6267,4 @@
 ;; (create-table P|T)
 ;; (create-table P|MT)
 ;; (create-table BRD|BrandingTable)
-
-;; ===== 1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact ====================
-;(namespace "n_9d612bcfe2320d6ecbbaa99b47aab60138a2adea")
-;; Deploy: load THIS file — interface(s) + module ship together.
-;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
-;;
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface BrandingUsagePrimaryV4
-    @doc "Exposes Branding Functions for True-Fungibles (T), Orto-Fungibles (M), ATS-Pairs (A) and SWP-Pairs (S)"
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    (defun C_UpdatePendingBranding:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
-    (defun C_UpgradeBranding (patron:string executor:string entity-id:string months:integer))
-
-)
-
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DemiourgosPactTrueFungibleV4
-    @doc "Exposes most of the Functions related to True-Fungibles"
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
-    ;;  [UDC]
-    ;;
-    (defun UDC_TrueFungibleAccount:object{OuronetDalosV3.DPTF|BalanceSchema} (a:decimal b:bool c:bool d:bool e:bool f:bool g:string h:string))
-    ;;{5.2}  Compute [UC]
-    (defun UC_IdAccount:string (id:string account:string))
-    (defun UC_VolumetricTax (id:string amount:decimal))
-    (defun UC_TreasuryLowestDispo (ouro-supply:decimal ouro-precision:integer dispo-type:integer tdp:decimal tds:decimal))
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    ;;  [UC]
-    ;;
-    (defun URU_UpgradeTruefungibleToV2 (ids:[string]))
-    ;;
-    ;;  [UR]
-    ;;
-    (defun UR_P-KEYS:[string] ())
-    (defun UR_KEYS:[string] ())
-    ;;
-    ;;  [0] DPTF|PropertiesTable:{DPTF|PropertiesSchema}
-    (defun UR_Konto:string (id:string))
-    (defun UR_Name:string (id:string))
-    (defun UR_Ticker:string (id:string))
-    (defun UR_Decimals:integer (id:string))
-    (defun UR_CanUpgrade:bool (id:string))
-    (defun UR_CanChangeOwner:bool (id:string))
-    (defun UR_CanAddSpecialRole:bool (id:string))
-    (defun UR_CanFreeze:bool (id:string))
-    (defun UR_CanWipe:bool (id:string))
-    (defun UR_CanPause:bool (id:string))
-    (defun UR_Paused:bool (id:string))
-    (defun UR_Supply:decimal (id:string))
-    (defun UR_OriginMint:bool (id:string))
-    (defun UR_OriginAmount:decimal (id:string))
-    (defun UR_FeeToggle:bool (id:string))
-    (defun UR_MinMove:decimal (id:string))
-    (defun UR_FeePromile:decimal (id:string))
-    (defun UR_FeeTarget:string (id:string))
-    (defun UR_FeeLock:bool (id:string))
-    (defun UR_FeeUnlocks:integer (id:string))
-    (defun UR_PrimaryFeeVolume:decimal (id:string))
-    (defun UR_SecondaryFeeVolume:decimal (id:string))
-    (defun UR_RewardToken:[string] (id:string))
-    (defun UR_RewardBearingToken:[string] (id:string))
-    (defun UR_Vesting:string (id:string))
-    (defun UR_Sleeping:string (id:string))
-    (defun UR_Hibernation:string (id:string))
-    (defun UR_Frozen:string (id:string))
-    (defun UR_Reservation:string (id:string))
-    (defun UR_IzReservationOpen:bool (id:string))
-    (defun UR_IzId:bool (id:string))
-    ;;  [1]     DPTF|RoleTable:{DPTF|RoleSchema}
-    (defun UR_Verum1:[string] (id:string))
-    (defun UR_Verum2:[string] (id:string))
-    (defun UR_Verum3:[string] (id:string))
-    (defun UR_Verum4:[string] (id:string))
-    (defun UR_Verum5:[string] (id:string))
-    ;;  [2]     DPTF|BalanceTable:{OuronetDalosV3.DPTF|BalanceSchema}
-    (defun UR_IzAccount:bool (id:string account:string))
-    (defun UR_AccountSupply:decimal (id:string account:string))
-    (defun UR_AccountFrozenState:bool (id:string account:string))
-    (defun UR_AccountRoleBurn:bool (id:string account:string))
-    (defun UR_AccountRoleMint:bool (id:string account:string))
-    (defun UR_AccountRoleTransfer:bool (id:string account:string))
-    (defun UR_AccountRoleFeeExemption:bool (id:string account:string))
-    ;;
-    ;;  [URC]
-    ;;
-    (defun URC_IzRT:bool (reward-token:string))
-    (defun URC_IzRTg:bool (atspair:string reward-token:string))
-    (defun URC_IzRBT:bool (reward-bearing-token:string))
-    (defun URC_IzRBTg:bool (atspair:string reward-bearing-token:string))
-    (defun URC_IzCoreDPTF:bool (id:string))
-    (defun URC_Fee:[decimal] (id:string amount:decimal))
-        ;;
-    (defun URC_HasVesting:bool (id:string))
-    (defun URC_HasSleeping:bool (id:string))
-    (defun URC_HasHibernation:bool (id:string))
-    (defun URC_HasFrozen:bool (id:string))
-    (defun URC_HasReserved:bool (id:string))
-    ;;ADDED BY HAND. `_ifacemembership.py` flagged UR_Blessing / UEV_Blessing / UEV_FeeIsMutable
-    ;;as gaps but not this one, so `_ifacebump.py` carried three stubs where four were owed. Its
-    ;;siblings URC_HasFrozen and URC_HasReserved are both declared here; leaving this one out
-    ;;would make the Blessed surface the only incomplete one of the three.
-    (defun URC_HasBlessing:bool (id:string))
-    (defun URCv_Parent:string (dptf:string))
-    (defun URC_TreasuryLowestDispo:decimal ())
-    ;;
-    ;;  [URD]
-    ;;
-    (defun URH_HeldTrueFungibles:[string] (account:string))
-    (defun URH_ExistingTrueFungibles:[string] (dptf:string))
-    (defun URH_OwnedTrueFungibles:[string] (account:string))
-    ;;
-    ;;  [URCi] cost readers — single source per op (the C_ bills them, INFO previews from them)
-    (defun URCi_UpdatePendingBranding:object{IgnisCollectorV4.OutputCumulator} (entity-id:string))
-    (defun URCi_RotateOwnership:object{IgnisCollectorV4.OutputCumulator} (id:string))
-    (defun URCi_Control:object{IgnisCollectorV4.OutputCumulator} (id:string))
-    (defun URCi_TogglePause:object{IgnisCollectorV4.OutputCumulator} (id:string))
-    (defun URCi_ToggleReservation:object{IgnisCollectorV4.OutputCumulator} (id:string))
-    (defun URCi_ToggleFee:object{IgnisCollectorV4.OutputCumulator} (id:string))
-    (defun URCi_SetMinMove:object{IgnisCollectorV4.OutputCumulator} (id:string))
-    (defun URCi_SetFee:object{IgnisCollectorV4.OutputCumulator} (id:string))
-    (defun URCi_SetFeeTarget:object{IgnisCollectorV4.OutputCumulator} (id:string))
-    (defun URCi_ToggleFreezeAccount:object{IgnisCollectorV4.OutputCumulator} (id:string))
-    (defun URCi_ToggleBurnRole:object{IgnisCollectorV4.OutputCumulator} (id:string))
-    (defun URCi_ToggleMintRole:object{IgnisCollectorV4.OutputCumulator} (id:string))
-    (defun URCi_ToggleFeeExemptionRole:object{IgnisCollectorV4.OutputCumulator} (id:string))
-    (defun URCi_ToggleTransferRole:object{IgnisCollectorV4.OutputCumulator} (id:string))
-    (defun URCi_WipeSlim:object{IgnisCollectorV4.OutputCumulator} (id:string))
-    (defun URCi_Wipe:object{IgnisCollectorV4.OutputCumulator} (id:string))
-    (defun URCi_Burn:object{IgnisCollectorV4.OutputCumulator} (id:string account:string))
-    (defun URCi_Mint:object{IgnisCollectorV4.OutputCumulator} (id:string account:string origin:bool))
-    (defun URCi_UpdateSpecialTrueFungible:object{IgnisCollectorV4.OutputCumulator} (main-dptf:string))
-    (defun URCi_ToggleFeeLock:object{IgnisCollectorV4.OutputCumulator} (id:string toggle:bool))
-    (defun URCi_IssueGas:decimal (token-count:integer))
-    (defun URCi_IssueStoa:decimal (token-count:integer))
-    (defun URCi_UpgradeBranding:decimal (months:integer))
-    (defun URCi_DeployAccount:object{IgnisCollectorV4.OutputCumulator} (account:string))
-    (defun URCi_ToggleFeeLockStoa:decimal (id:string toggle:bool))
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
-    ;;  [UEV]
-    ;;
-    (defun UEV_ParentOwnership (dptf:string))
-    (defun UEV_ExecutorIsKonto (executor:string id:string))
-    (defun UEV_ExecutorIsParentKonto (executor:string entity-id:string))
-    (defun UEV_id (id:string))
-    (defun UEV_CheckID:bool (id:string))
-    (defun UEV_Amount (id:string amount:decimal))
-    (defun UEV_CheckAmount:bool (id:string amount:decimal))
-        ;;
-    (defun UEV_CanChangeOwnerON (id:string))
-    (defun UEV_CanUpgradeON (id:string))
-    (defun UEV_CanAddSpecialRoleON (id:string))
-    (defun UEV_CanFreezeON (id:string))
-    (defun UEV_CanWipeON (id:string))
-    (defun UEV_CanPauseON (id:string))
-        ;;
-    (defun UEV_PauseState (id:string state:bool))
-    (defun UEV_ReservationState (id:string state:bool))
-    (defun UEV_AccountBurnState (id:string account:string state:bool))
-    (defun UEV_AccountTransferState (id:string account:string state:bool))
-    (defun UEV_AccountFreezeState (id:string account:string state:bool))
-    (defun UEV_Virgin (id:string))
-    (defun UEV_FeeLockState (id:string state:bool))
-    (defun UEV_FeeToggleState (id:string state:bool))
-    (defun UEV_AccountMintState (id:string account:string state:bool))
-    (defun UEV_AccountFeeExemptionState (id:string account:string state:bool))
-    (defun UEV_Vesting (id:string existance:bool))
-    (defun UEV_Sleeping (id:string existance:bool))
-    (defun UEV_Hibernation (id:string existance:bool))
-    (defun UEV_Frozen (id:string existance:bool))
-    (defun UEV_Reserved (id:string existance:bool))
-    ;;
-    ;;  [CAP]
-    ;;
-    (defun CAP_Owner (id:string))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;
-    ;;  [X]
-    ;;
-    (defun XE_IssueLP:object{IgnisCollectorV4.OutputCumulator} (name:string ticker:string))
-    (defun XB_IssueFree:object{IgnisCollectorV4.OutputCumulator}
-        (
-            account:string
-            name:[string]
-            ticker:[string]
-            decimals:[integer]
-            ;;
-            can-upgrade:[bool]
-            can-change-owner:[bool]
-            can-add-special-role:[bool]
-            ;;
-            can-freeze:[bool]
-            can-wipe:[bool]
-            can-pause:[bool]
-            ;;
-            iz-special:[bool]
-        )
-    )
-    (defun XBv_DeployAccount (id:string account:string))
-    (defun XB_DeployAccountWNE (account:string id:string))
-    (defun XBv_UpdateSupply (id:string amount:decimal direction:bool))
-    (defun XE_UpdateFeeVolume (id:string amount:decimal primary:bool))
-    (defun XE_UpdateRewardToken (atspair:string id:string direction:bool))
-    (defun XE_UpdateRewardBearingToken (atspair:string id:string))
-    (defun XE_UpdateVesting (dptf:string dpof:string))
-    (defun XE_UpdateSleeping (dptf:string dpof:string))
-    (defun XE_UpdateHibernation (dptf:string dpof:string))
-    (defun XE_UpdateSpecialTrueFungible:object{IgnisCollectorV4.OutputCumulator}
-        (main-dptf:string secondary-dptf:string fr-tag:integer)
-    )
-    (defun XB_DebitTrueFungible (id:string account:string amount:decimal dispo-data:object{UtilityDptfV2.DispoData} wipe-mode:bool))
-    (defun XB_CreditTrueFungible (id:string account:string amount:decimal))
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;  [A]
-    ;;
-    (defun A_UpdateTreasury (patron:string executor:string type:integer tdp:decimal tds:decimal))
-    (defun A_WipeTreasuryDebt (patron:string executor:string))
-    (defun A_WipeTreasuryDebtPartial (patron:string executor:string debt-to-be-wiped:decimal))
-    ;;
-    ;;  [C]
-    ;;
-    (defun C_Issue:object{IgnisCollectorV4.OutputCumulator}
-        (
-            patron:string executor:string 
-            name:[string] ticker:[string] decimals:[integer] 
-            can-upgrade:[bool] can-change-owner:[bool] can-add-special-role:[bool] 
-            can-freeze:[bool] can-wipe:[bool] can-pause:[bool]
-        )
-    )
-    (defun C_RotateOwnership:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string))
-    (defun C_Control:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string cu:bool cco:bool casr:bool cf:bool cw:bool cp:bool))
-    (defun C_TogglePause:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string toggle:bool))
-    (defun C_ToggleReservation:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string toggle:bool))
-        ;;
-    (defun C_ToggleFee:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string toggle:bool))
-    (defun C_SetMinMove:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string min-move-value:decimal))
-    (defun C_SetFee:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string fee:decimal))
-    (defun C_SetFeeTarget:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string target:string))
-    (defun C_ToggleFeeLock:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string toggle:bool))
-        ;;
-    (defun C_ToggleFreezeAccount:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string toggle:bool))
-    (defun C_ToggleBurnRole:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string toggle:bool))
-    (defun C_ToggleMintRole:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string toggle:bool))
-    (defun C_ToggleFeeExemptionRole:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string toggle:bool))
-    (defun C_ToggleTransferRole:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string toggle:bool))
-        ;;
-    (defun C_Burn:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string amount:decimal))
-    (defun C_Mint:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string id:string amount:decimal origin:bool))
-    (defun C_WipeSlim:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string amount-to-be-wiped:decimal))
-    (defun C_Wipe:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string))
-
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun UEV_Blessing (id:string existance:bool))
-    (defun UEV_FeeIsMutable (id:string))
-    (defun UEV_TransferRoleIsMutable (id:string))
-    (defun URC_ActiveTransferRoles:integer (id:string))
-    (defun UR_Blessing:string (id:string))
-)
-;;
-(module DPTF GOV
-    @doc "DPTF — the True-Fungible token core, implementing DemiourgosPactTrueFungibleV2 and \
-        \ the primary branding interface. It owns a properties table (ownership, decimals, \
-        \ control flags, supply, fee config, reward-token/RBT and \
-        \ vesting/sleeping/frozen/reservation links), a role table and a balance table. \
-        \ Client ops include issue, mint/burn, control flags, pause, reservation, fee \
-        \ set/target/lock/exemption, account freeze, mint/burn/transfer roles, wipe, \
-        \ ownership rotation and treasury-debt admin."
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
-    (implements OuronetPolicyV2)
-    (implements BrandingUsagePrimaryV4)
-    (implements DemiourgosPactTrueFungibleV4)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;
-    (defconst GOV|MD_DPTF                               (keyset-ref-guard (GOV|Demiurgoi)))
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    (defcap GOV ()                                      (compose-capability (GOV|DPTF_ADMIN)))
-    (defcap GOV|DPTF_ADMIN ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (master:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
-                (g1:guard GOV|MD_DPTF)
-                (g2:guard (ref-DALOS::UR_AccountGuard master))
-            )
-            (enforce-one
-                "DPTF Ownership not verified"
-                [
-                    (enforce-guard g1)
-                    (enforce-guard g2)
-                ]
-            )
-        )
-    )
-    (defcap GOV|SET_TREASURY-DISPO (type:integer tdp:decimal tds:decimal)
-        @event
-        (compose-capability (GOV|DPTF_ADMIN))
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ouro:string (ref-DALOS::UR_OuroborosID))
-                (ouro-supply:decimal (UR_Supply ouro))
-                (op:integer (UR_Decimals ouro))
-                (treasury:string (at 0 (ref-DALOS::UR_DemiurgoiID)))
-                (treasury-supply:decimal (UR_AccountSupply ouro treasury))
-            )
-            ;;Type can only pe 0, 1, 2 or 3
-            ;;Type 0 = No Treasury Dispo
-            ;;Type 1 = Maximum Dispo equal to Total Supply
-            ;;Type 2 = Percent Based Dispo
-            ;:Type 3 = Absolute Value Dispo in Thousands
-            (enforce (= (contains type (enumerate 0 3)) true) "Treasury Dispo Type can only be 0, 1, 2 or 3!")
-            (let
-                (
-                    (lowest-dispo:decimal (UC_TreasuryLowestDispo ouro-supply op type tdp tds))
-                )
-                (enforce
-                    (<= lowest-dispo treasury-supply)
-                    (format "A Type {} Treasury Dispo cannot be set at {} because it surpases the Current Treasury Value of {}" [type tdp treasury-supply])
-                )
-            )
-        )
-    )
-    (defcap GOV|WIPE_ALL-TREASURY-DEBT ()
-        @event
-        (compose-capability (GOV|DPTF_ADMIN))
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ouro:string (ref-DALOS::UR_OuroborosID))
-                (ouro-supply:decimal (UR_Supply ouro))
-                (op:integer (UR_Decimals ouro))
-                (treasury:string (at 0 (ref-DALOS::UR_DemiurgoiID)))
-                (treasury-supply:decimal (UR_AccountSupply ouro treasury))
-            )
-            (enforce (< treasury-supply 0.0) "Cannot Wipe Positive Treasury Balance")
-            (compose-capability (SECURE))
-        )
-    )
-    (defcap GOV|WIPE_PARTIAL-TREASURY-DEBT (debt-to-be-wiped:decimal)
-        @event
-        (compose-capability (GOV|DPTF_ADMIN))
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ouro:string (ref-DALOS::UR_OuroborosID))
-                (ouro-supply:decimal (UR_Supply ouro))
-                (op:integer (UR_Decimals ouro))
-                (treasury:string (at 0 (ref-DALOS::UR_DemiurgoiID)))
-                (treasury-supply:decimal (UR_AccountSupply ouro treasury))
-            )
-            (enforce (< treasury-supply 0.0) "Cannot Wipe Positive Treasury Balance")
-            (enforce (<= debt-to-be-wiped (abs treasury-supply))
-                "Debt to be wiped must be smaller than or equal to the absolute value of the current Treasury Debt"
-            )
-            (compose-capability (SECURE))
-        )
-    )
-    ;;{G5}  functions
-    (defun GOV|Demiurgoi ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::GOV|Demiurgoi)
-        )
-    )
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    (defconst P|I                                       (P|Info))
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;
-    (deftable P|T:{OuronetPolicyV2.P|S})
-    (deftable P|MT:{OuronetPolicyV2.P|MS})
-    ;;{P4}  capabilities
-    (defcap P|DPTF|CALLER ()
-        true
-    )
-    (defcap P|SECURE-CALLER ()
-        (compose-capability (P|DPTF|CALLER))
-        (compose-capability (SECURE))
-    )
-    ;;{P5}  functions
-    (defun P|Info ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::P|Info)
-        )
-    )
-    (defun P|UR:guard (policy-name:string)
-        (at "policy" (read P|T policy-name ["policy"]))
-    )
-    (defun P|UR_IMP:[guard] ()
-        ;;DEFAULT ADDED 2026-09-14 (owner ruling). This was a bare `read`, which RAISES
-        ;;`No value found in table <M>_P|MT for key: InterModulePolicies` when the row does not
-        ;;exist -- i.e. before ANY module has registered. P|UEV_IMC is built on this, so in that
-        ;;window the inter-module gate answered with a raw table error naming a row key instead of
-        ;;refusing cleanly. Surfaced by the X-01 repair, which removed the harness registration
-        ;;that had been creating the row as a side effect.
-        ;;
-        ;;The default is the module's OWN SECURE capability guard, which is exactly what
-        ;;P|A_AddIMP already seeds the row with. So reader and writer now agree on what an
-        ;;unregistered policy list contains, and the gate's answer is the same before and after
-        ;;the first registration: satisfiable only from inside this module.
-        (with-default-read P|MT P|I
-            {"m-policies" : [(create-capability-guard (SECURE))]}
-            {"m-policies" := mp}
-            mp
-        )
-    )
-    (defun P|UEV_IMC ()
-        (let
-            (
-                (ref-U|G:module{OuronetGuardsV2} U|G)
-            )
-            (ref-U|G::UEV_Any (P|UR_IMP))
-        )
-    )
-    (defun P|A_Add (policy-name:string policy-guard:guard)
-        (with-capability (GOV|DPTF_ADMIN)
-            (write P|T policy-name
-                {"policy" : policy-guard}
-            )
-        )
-    )
-    (defun P|A_AddIMP (policy-guard:guard)
-        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
-            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
-            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
-        (with-capability (GOV|DPTF_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" :
-                            (if (contains policy-guard mp)
-                                mp
-                                (ref-U|LST::UC_AppL mp policy-guard)
-                            )
-                        }
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_RemoveIMP (policy-guard:guard)
-        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
-            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
-            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
-        (with-capability (GOV|DPTF_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_SetIMP (policy-guards:[guard])
-        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
-            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
-            \ the module can no longer reach its own P|UEV_IMC-gated functions."
-        (with-capability (GOV|DPTF_ADMIN)
-            (let
-                (
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
-                (write P|MT P|I
-                    {"m-policies" : (distinct policy-guards)}
-                )
-            )
-        )
-    )
-    (defun P|A_Define ()
-        (let
-            (
-                (ref-P|DALOS:module{OuronetPolicyV2} DALOS)
-                (ref-P|BRD:module{OuronetPolicyV2} BRD)
-                (ref-P|IGNIS:module{OuronetPolicyV2} IGNIS)
-                (mg:guard (create-capability-guard (P|DPTF|CALLER)))
-            )
-            (ref-P|DALOS::P|A_AddIMP mg)
-            (ref-P|BRD::P|A_AddIMP mg)
-            (ref-P|IGNIS::P|A_AddIMP mg)
-        )
-    )
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    (defconst BAR                                       (CT_Bar))
-    (defconst DALOS|SC_NAME
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::GOV|DALOS|SC_NAME)
-        )
-    )
-    ;;THE BLESSED TYPE'S INNATE FEE. Owner, 2026-11-18: *"has a flat 25% transfer fee, collected
-    ;;similary (same target) as Ignis gas"* and *"must be innate and unchangeable ... set at link
-    ;;definition and is later unchangeable for the blessed type."*
-    ;;
-    ;;IT IS SET WHERE THE ROW IS BORN, in XB_IssueFree below, not applied afterwards by a setter.
-    ;;That is what makes it innate rather than configured: there is no moment at which a B| token
-    ;;exists without it, so there is no window and no sequencing to get wrong. `UEV_FeeIsMutable`
-    ;;then refuses every later mutation.
-    ;;
-    ;;250.0 promile = 25%. The target is DALOS|SC_NAME, which is where IGNIS gas is collected --
-    ;;the same destination, as specified, rather than a parallel pot.
-    (defconst BLESSED|FEE_PROMILE                       250.0)
-    (defconst BLESSED|PREFIX                            "B|")
-    (defconst OUROBOROS|SC_NAME
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::GOV|OUROBOROS|SC_NAME)
-        )
-    )
-    ;;{3.2}  schemas
-    ;;
-    (defschema DPTF|PropertiesSchema
-        id:string
-        owner-konto:string
-        name:string
-        ticker:string
-        decimals:integer
-        ;;
-        can-upgrade:bool
-        can-change-owner:bool
-        can-add-special-role:bool
-        can-freeze:bool
-        can-wipe:bool
-        can-pause:bool
-        ;;
-        is-paused:bool
-        ;;
-        supply:decimal
-        origin-mint:bool
-        origin-mint-amount:decimal
-        ;;
-        fee-toggle:bool
-        min-move:decimal
-        fee-promile:decimal
-        fee-target:string
-        fee-lock:bool
-        fee-unlocks:integer
-        primary-fee-volume:decimal
-        secondary-fee-volume:decimal
-        ;;
-        reward-token:[string]
-        reward-bearing-token:[string]
-        ;;
-        vesting-link:string
-        sleeping-link:string
-        hibernation-link:string
-        frozen-link:string
-        reservation-link:string
-        ;;ADDED with the Blessed <B|> variant. A LATE FIELD ON A DEPLOYED SCHEMA, which does not
-        ;;retroactively backfill existing rows -- the same situation `hibernation-link` was in,
-        ;;and `UR_Blessing` carries the identical in-memory default so a row written before this
-        ;;field existed reads BAR instead of failing. The repair transaction populates them for
-        ;;real; the reader is what makes the two orderings both safe.
-        blessing-link:string
-        reservation:bool
-    )
-    (defschema DPTF|RoleSchema
-        a-frozen:[string]
-        r-burn:[string]
-        r-mint:[string]
-        r-fee-exemption:[string]
-        r-transfer:[string]
-    )
-    ;;{3.3}  tables
-    (deftable DPTF|PropertiesTable:{DPTF|PropertiesSchema})             ;;Key = <DPTF-id>
-    (deftable DPTF|RoleTable:{DPTF|RoleSchema})                         ;;Key = <DPTF-id>
-    (deftable DPTF|BalanceTable:{OuronetDalosV3.DPTF|BalanceSchema})    ;;Key = <DPTF-id> + BAR + <account> 
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;
-    (defcap SECURE ()
-        true
-    )
-    ;;{C2}  Simple
-    (defcap DPTF|S>ROTATE-OWNERSHIP (id:string new-owner:string)
-        @event
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::UEV_SenderWithReceiver (UR_Konto id) new-owner)
-            (ref-DALOS::UEV_EnforceAccountExists new-owner)
-            (CAP_Owner id)
-            (UEV_CanChangeOwnerON id)
-        )
-    )
-    (defcap DPTF|S>CONTROL (id:string)
-        @event
-        (CAP_Owner id)
-        (UEV_CanUpgradeON id)
-    )
-    (defcap DPTF|S>TOGGLE_PAUSE (id:string pause:bool)
-        @event
-        (if pause
-            (UEV_CanPauseON id)
-            true
-        )
-        (CAP_Owner id)
-        (UEV_PauseState id (not pause))
-    )
-    (defcap DPTF|S>TOGGLE_RESERVATION (id:string toggle:bool)
-        @event
-        (CAP_Owner id)
-        (UEV_ReservationState id (not toggle))
-    )
-    ;;
-    (defcap DPTF|S>SET_FEE (id:string fee:decimal)
-        @event
-        (let
-            (
-                (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-            )
-            (ref-U|DALOS::UEV_Fee fee)
-            (CAP_Owner id)
-            (UEV_FeeIsMutable id)
-            (UEV_FeeLockState id false)
-        )
-    )
-    (defcap DPTF|S>SET_FEE-TARGET (id:string target:string) ;;add blacklisted accounts. eventual D Accounts.
-        @event
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (current-fee-target:string (UR_FeeTarget id))
-                (target-type:bool (ref-DALOS::UR_AccountType target))
-                (dalos-sc:string (ref-DALOS::GOV|DALOS|SC_NAME))
-                (orbr-sc:string (ref-DALOS::GOV|OUROBOROS|SC_NAME))
-            )
-            (UEV_FeeIsMutable id)
-            (enforce (!= target current-fee-target) "New Fee Target must be different than the current <fee-target>")
-            (if target-type
-                (enforce (or (= target dalos-sc)(= target orbr-sc)) "As Smart OURONET Accounts, only DALOS and OUROBOROS can be set as as fee Target")
-                (ref-DALOS::UEV_EnforceAccountExists target)
-            )
-            (CAP_Owner id)
-            (UEV_FeeLockState id false)
-        )
-    )
-    (defcap DPTF|S>SET_MIN-MOVE (id:string min-move-value:decimal)
-        @event
-        (let
-            (
-                (decimals:integer (UR_Decimals id))
-            )
-            (enforce
-                (= (floor min-move-value decimals) min-move-value)
-                (format "Min tr amount {} does not conform with the {} DPTF dec. no." [min-move-value id])
-            )
-            (enforce (or (= min-move-value -1.0) (> min-move-value 0.0)) "Min-Move Value does not compute")
-            (CAP_Owner id)
-            (UEV_FeeLockState id false)
-        )
-    )
-    (defcap DPTF|S>TOGGLE_FEE (id:string toggle:bool)
-        @event
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (fee-promile:decimal (UR_FeePromile id))
-            )
-            (enforce (or (= fee-promile -1.0) (and (>= fee-promile 0.0) (<= fee-promile 1000.0))) "Please Set up Fee Promile before Turning Fee Collection on !")
-            (ref-DALOS::UEV_EnforceAccountExists (UR_FeeTarget id))
-            (UEV_FeeIsMutable id)
-            (CAP_Owner id)
-            (UEV_FeeLockState id false)
-            (UEV_FeeToggleState id (not toggle))
-        )
-    )
-    (defcap DPTF|S>X_TG_FEE-LOCK (id:string toggle:bool)
-        ;;THE UNLOCK PATH IS THE ONE THAT MATTERS MOST HERE. `fee-lock` alone is a DETERRENT, not
-        ;;a guarantee: `C_ToggleFeeLock` with toggle=false reopens the fee for
-        ;;`UC_FeeUnlockPrice` and increments `fee-unlocks`, which permanently raises the
-        ;;secondary fee. For a Blessed token the 25% is INNATE -- a property of the type, fixed
-        ;;at link definition -- so the lock must not be openable at any price.
-        (UEV_FeeIsMutable id)
-        (CAP_Owner id)
-        (UEV_FeeLockState id (not toggle))
-    )
-    ;;{C3}  Composed
-    ;;
-    ;;
-    (defcap AHU ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ah:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership ah)
-            (compose-capability (SECURE))
-        )
-    )
-    ;;
-    (defcap DPTF|C>UPDATE-BRD (dptf:string)
-        @event
-        (UEV_ParentOwnership dptf)
-        (compose-capability (P|DPTF|CALLER))
-    )
-    (defcap DPTF|C>UPGRADE-BRD (dptf:string)
-        @event
-        (UEV_ParentOwnership dptf)
-        (compose-capability (P|DPTF|CALLER))
-    )
-    ;;
-    (defcap DPTF|C>ISSUE (account:string name:[string] ticker:[string] decimals:[integer] can-change-owner:[bool] can-upgrade:[bool] can-add-special-role:[bool] can-freeze:[bool] can-wipe:[bool] can-pause:[bool])
-        @event
-        (let
-            (
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-U|INT:module{OuronetIntegersV2} U|INT)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (l1:integer (length name))
-                (l2:integer (length ticker))
-                (l3:integer (length decimals))
-                (l4:integer (length can-change-owner))
-                (l5:integer (length can-upgrade))
-                (l6:integer (length can-add-special-role))
-                (l7:integer (length can-freeze))
-                (l8:integer (length can-wipe))
-                (l9:integer (length can-pause))
-                (lengths:[integer] [l1 l2 l3 l4 l5 l6 l7 l8 l9])
-            )
-            (ref-U|INT::UEV_UniformList lengths)
-            (ref-U|LST::UEV_IzUnique name)
-            (ref-U|LST::UEV_IzUnique ticker)
-            (ref-DALOS::CAP_EnforceAccountOwnership account)
-            (compose-capability (P|SECURE-CALLER))
-        )
-    )
-    ;;
-    (defcap DPTF|C>TOGGLE_FEE-LOCK (id:string toggle:bool)
-        @event
-        (compose-capability (DPTF|S>X_TG_FEE-LOCK id toggle))
-        (compose-capability (SECURE))
-    )
-    ;;
-    (defcap DPTF|C>FREEZE (id:string account:string frozen:bool)
-        @doc "Toggle Verum 1"
-        @event
-        (compose-capability (DPTF|C>X_FREEZE id account frozen))
-        (compose-capability (SECURE))
-    )
-    (defcap DPTF|C>X_FREEZE (id:string account:string frozen:bool)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::UEV_NotSmartOuronetAccount account)
-            (CAP_Owner id)
-            (UEV_AccountFreezeState id account (not frozen))
-            (if frozen
-                (UEV_CanFreezeON id)
-                true
-            )
-            (compose-capability (P|DPTF|CALLER))
-        )
-    )
-    (defcap DPTF|C>TOGGLE-BURN-ROLE (id:string account:string toggle:bool)
-        @doc "Toggle Verum 2"
-        @event
-        (compose-capability (DPTF|C>X_TOGGLE-BURN-ROLE id account toggle))
-        (compose-capability (SECURE))
-    )
-    (defcap DPTF|C>X_TOGGLE-BURN-ROLE (id:string account:string toggle:bool)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::UEV_NotSmartOuronetAccount account)
-            (CAP_Owner id)
-            (UEV_AccountBurnState id account (not toggle))
-            (if toggle
-                (UEV_CanAddSpecialRoleON id)
-                true
-            )
-            (compose-capability (P|DPTF|CALLER))
-        )
-    )
-    (defcap DPTF|C>TOGGLE-MINT-ROLE (id:string account:string toggle:bool)
-        @doc "Toggle Verum 3"
-        @event
-        (compose-capability (DPTF|C>X_TOGGLE-MINT-ROLE id account toggle))
-        (compose-capability (SECURE))
-    )
-    (defcap DPTF|C>X_TOGGLE-MINT-ROLE (id:string account:string toggle:bool)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::UEV_NotSmartOuronetAccount account)
-            (CAP_Owner id)
-            (UEV_AccountMintState id account (not toggle))
-            (if toggle
-                (UEV_CanAddSpecialRoleON id)
-                true
-            )
-        )
-        (compose-capability (P|DPTF|CALLER))
-    )
-    (defcap DPTF|C>TOGGLE-FEE-EXEMPTION-ROLE (id:string account:string toggle:bool)
-        @doc "Toggle Verum 4"
-        @event
-        (compose-capability (DPTF|C>X_TOGGLE-FEE-EXEMPTION-ROLE id account toggle))
-        (compose-capability (SECURE))
-    )
-    (defcap DPTF|C>X_TOGGLE-FEE-EXEMPTION-ROLE (id:string account:string toggle:bool)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::UEV_NotSmartOuronetAccount account)
-            (ref-DALOS::UEV_EnforceAccountType account true)
-            (CAP_Owner id)
-            (UEV_AccountFeeExemptionState id account (not toggle))
-            (if toggle
-                (UEV_CanAddSpecialRoleON id)
-                true
-            )
-            (compose-capability (P|DPTF|CALLER))
-        )
-    )
-    (defcap DPTF|C>TOGGLE_TRANSFER-ROLE (id:string account:string toggle:bool)
-        @doc "Toggle Verum 5"
-        @event
-        (compose-capability (DPTF|C>X_TOGGLE-TRANSFER-ROLE id account toggle))
-        (compose-capability (SECURE))
-    )
-    (defcap DPTF|C>X_TOGGLE-TRANSFER-ROLE (id:string account:string toggle:bool)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                ;;B| ADDED 2026-11-18 with the Blessed variant. Every special true fungible is
-                ;;issued BY, and owned by, VST|SC_NAME -- a Smart Ouronet Account -- and the last
-                ;;act of creating the link is VST granting itself the transfer role so the token
-                ;;is transfer-restricted. Without B| here that final step refused its own creator
-                ;;with "Non Smart Ouronet Accounts required for exec", and the whole link
-                ;;creation aborted.
-                ;;
-                ;;FOUND BY RUNNING IT, NOT BY READING IT. `Z.repl` loaded green with this list
-                ;;reading ["F|" "R|"] -- loading never reaches the branch. It is the second guard
-                ;;in this file keyed on a literal variant list that the Blessed work had to widen
-                ;;(see DPTF|C>UPDATE-SPECIAL's fr-tag), and both were invisible until a test
-                ;;actually created a B| token.
-                (special:[string] ["F|" "R|"])
-                (ft:string (take 2 id))
-                (iz-special:bool (contains ft special))
-            )
-            ;;Frozen and Reserved Special Tokens can use Core Smart Ouronet Accounts for Transfer Roles Setup.
-            ;;
-            ;;BLESSED IS REFUSED OUTRIGHT, not exempted. It is FREELY TRANSFERABLE by design
-            ;;(owner, 2026-11-18) and that has to be as innate as its fee: a transfer role set
-            ;;after the fact would restrict it, and a 25% tax on a token nobody can move
-            ;;collects from nobody. So the toggle is not merely skipped at creation -- it is
-            ;;closed for the lifetime of the token.
-            (UEV_TransferRoleIsMutable id)
-            (if (not iz-special)
-                (do
-                    (ref-DALOS::UEV_NotSmartOuronetAccount account)
-                    (UEV_AccountTransferState id account (not toggle))
-                )
-                true
-            )
-            (CAP_Owner id)
-            (if toggle
-                (UEV_CanAddSpecialRoleON id)
-                true
-            )
-            (compose-capability (P|DPTF|CALLER))
-        )
-    )
-    (defcap DPTF|C>BURN (id:string client:string amount:decimal)
-        @event
-        (let
-            (
-                (ref-U|DPTF:module{UtilityDptfV2} U|DPTF)
-            )
-            (UEV_AccountBurnState id client true)
-            (compose-capability (DPTF|C>DEBIT client id amount (ref-U|DPTF::UDC_EmptyDispo) false))
-        )
-    )
-    (defcap DPTF|C>MINT (id:string client:string amount:decimal origin:bool)
-        @event
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (lp-prefix:[string] ["S|" "W|" "P|"])
-                (ft:string (take 2 id))
-                (iz-lp:bool (contains ft lp-prefix))
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership client)
-            (if origin
-                (do
-                    (CAP_Owner id)
-                    (UEV_Virgin id)
-                    (if (not iz-lp)
-                        (ref-DALOS::UEV_NotSmartOuronetAccount client)
-                        true
-                    )
-                )
-                (UEV_AccountMintState id client true)  
-            )
-            (compose-capability (DPTF|C>CREDIT client id amount))
-        )
-    )
-    (defcap DPTF|C>WIPE-SLIM (id:string account-to-be-wiped:string amount:decimal)
-        @event
-        (compose-capability (DPTF|C>X_WIPE id account-to-be-wiped amount))
-    )
-    (defcap DPTF|C>WIPE (id:string account-to-be-wiped:string)
-        @event
-        (compose-capability (DPTF|C>X_WIPE id account-to-be-wiped (UR_AccountSupply id account-to-be-wiped)))
-    )
-    (defcap DPTF|C>X_WIPE (id:string account-to-be-wiped:string amount:decimal)
-        (let
-            (
-                (ref-U|DPTF:module{UtilityDptfV2} U|DPTF)
-            )
-            (UEV_CanWipeON id)
-            (UEV_AccountFreezeState id account-to-be-wiped true)
-            (compose-capability (DPTF|C>DEBIT account-to-be-wiped id amount (ref-U|DPTF::UDC_EmptyDispo) true))
-        )
-    )
-    ;;
-    (defcap DPTF|C>DEBIT (account:string id:string amount:decimal dispo-data:object{UtilityDptfV2.DispoData} wipe-mode:bool)
-        (UEV_Amount id amount)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (current-supply:decimal (UR_AccountSupply id account))
-                (debit-result:decimal (- current-supply amount))
-                (ouro-id:string (ref-DALOS::UR_OuroborosID))
-            )
-            (if (= id ouro-id)
-                (let
-                    (
-                        (ref-U|DPTF:module{UtilityDptfV2} U|DPTF)
-                        (ea-id:string (ref-DALOS::UR_EliteAurynID))
-                        (treasury:string (at 0 (ref-DALOS::UR_DemiurgoiID)))
-                        (account-type:bool (ref-DALOS::UR_AccountType account))
-                        (lowest-dispo:decimal
-                            (if account-type
-                                (if (= account treasury)
-                                    (URC_TreasuryLowestDispo)
-                                    0.0
-                                )
-                                (if (= ea-id BAR)
-                                    0.0
-                                    (- (ref-U|DPTF::UC_OuroDispo dispo-data))
-                                )
-                            )
-                        )
-                    )
-                    (enforce (>= debit-result lowest-dispo) (format "Cannot Debit OURO from {}, dispo capabilities exceeded!" [account]))
-                )
-                (enforce (>= debit-result 0.0) (format "Cannot Debit DPTF {} from {} into the negatives" [id account]))
-            )
-            (if wipe-mode
-                (CAP_Owner id)
-                (ref-DALOS::CAP_EnforceAccountOwnership account)
-            )
-            (if (and (= id ouro-id) wipe-mode)
-                ;;UNREACHABLE -- a fail-closed backstop that no input can trip. Proven in
-                ;;REPL/modules/DPTF.repl <<DPTF-G7>> section 02, four facts: (a) wipe-mode TRUE
-                ;;implies the wipe path (all five external callers in 09_TFT pass FALSE);
-                ;;(b) the wipe path always passes UDC_EmptyDispo, so the floor is 0.0;
-                ;;(c) the treasury -- the only account with a non-zero floor -- is a SMART account
-                ;;and can never be frozen, hence never wiped; (d) UEV_Amount forces amount > 0.0.
-                ;;Compose (b)+(d): reaching this line at all requires current-supply > 0, which is
-                ;;exactly what it tests. NOTE: the condition tests current-supply while the message
-                ;;names the amount; if `(> amount 0.0)` was intended, (d) already enforces it.
-                (enforce (> current-supply 0.0) "Can only Debit positive OURO Amounts")
-                true
-            )
-            (compose-capability (SECURE))
-        )
-    )
-    (defcap DPTF|C>CREDIT (account:string id:string amount:decimal)
-        (UEV_Amount id amount)
-        (compose-capability (SECURE))
-    )
-    (defcap DPTF|C>UPDATE-SPECIAL (main-dptf:string secondary-dptf:string fr-tag:integer)
-        ;;UNREACHABLE BY CONSTRUCTION, and a DUPLICATE. The only path in is
-        ;;VST::XI_CreateSpecialTrueFungibleLink -> XE_UpdateSpecialTrueFungible, and VST already
-        ;;runs the identical check under the identical message in VST|C>REPURPOSE-TRUE-FUNGIBLE.
-        ;;Every caller passes a literal 1, 2 or 3 and no client supplies <fr-tag>. Kept as this
-        ;;module's own fail-closed backstop for a future external caller; because the wording is
-        ;;shared with VST it also cannot be pinned distinctly by message.
-        ;;
-        ;;TAG 3 (BLESSED) ADDED 2026-11-18 -- and this guard is the reason the Blessed link could
-        ;;not be created at all until it was. It is described above as "UNREACHABLE BY
-        ;;CONSTRUCTION", which was true of tags 1 and 2 and made it easy to miss: nothing in the
-        ;;gate can reach an unreachable guard, and `Z.repl` loaded green with this still reading
-        ;;[1 2]. Only running the Blessed path found it. A backstop that no test can reach is a
-        ;;backstop nobody updates.
-        (enforce (contains fr-tag [1 2 3]) "Invalid Frozen|Reserve Tag")
-        (let
-            (
-                (main-special-id:string
-                    (cond
-                        ((= fr-tag 1) (UR_Frozen main-dptf))
-                        ((= fr-tag 2) (UR_Reservation main-dptf))
-                        ((= fr-tag 3) (UR_Blessing main-dptf))
-                        BAR
-                    )
-                )
-                (secondary-special-id:string
-                    (cond
-                        ((= fr-tag 1) (UR_Frozen secondary-dptf))
-                        ((= fr-tag 2) (UR_Reservation secondary-dptf))
-                        ((= fr-tag 3) (UR_Blessing secondary-dptf))
-                        BAR
-                    )
-                )
-                (iz-secondary-rt:bool (URC_IzRT secondary-dptf))
-                (iz-secondary-rbt:bool (URC_IzRBT secondary-dptf))
-                (main-dptf-ftc:string (take 2 main-dptf))
-            )
-            (CAP_Owner main-dptf)
-            (CAP_Owner secondary-dptf)
-            (enforce
-                (and (= main-special-id BAR) (= secondary-special-id BAR) )
-                "Special True Fungible Links (Frozen, Reserved or Blessed) are immutable !"
-            )
-            ;;UNREACHABLE -- <secondary-dptf> is ALWAYS a token issued moments earlier, and a
-            ;;just-issued token can be neither an RT nor a Cold-RBT (both require registration on
-            ;;an ATS pair, which cannot have happened yet). The single caller,
-            ;;VST::XI_CreateSpecialTrueFungibleLink, calls DPTF::XB_IssueFree and passes THAT id
-            ;;straight into XE_UpdateSpecialTrueFungible in the same expression -- there is no input
-            ;;by which a client names the secondary. Fail-closed backstop for a future caller that
-            ;;does. Its sibling one `cond` below (the Special/LP prefix rule on the MAIN token) IS
-            ;;reachable and is pinned by REPL/modules/VST.repl <<VST-G9>>.
-            (enforce
-                (and (not iz-secondary-rt) (not iz-secondary-rbt))
-                "Special True Fungible cannot be RTs or Cold-RBTs"
-            )
-            (cond
-                ((= fr-tag 1)
-                    (enforce
-                        (not (contains main-dptf-ftc ["R|" "F|"]))
-                        (format "When setting a Frozen Link, the main DPTF {} cannot be a Special Token" [main-dptf])
-                        ;;But can be an LP Token
-                    )
-                )
-                ((= fr-tag 2)
-                    (enforce
-                        (not (contains main-dptf-ftc ["R|" "F|" "S|" "W|" "P|"]))
-                        (format "When setting a Reserve Link, the main DPTF {} cannot be a Special or LP Token" [main-dptf])
-                    )
-                )
-                true
-            )
-            (compose-capability (SECURE))
-        )
-    )
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    (defun CT_Bar ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_BAR)
-        )
-    )
-    ;;
-    (defun UDC_VerumRoles:object{DPTF|RoleSchema}
-        (a:[string] b:[string] c:[string] d:[string] e:[string])
-        {"a-frozen"             : a
-        ,"r-burn"               : b
-        ,"r-mint"               : c
-        ,"r-fee-exemption"      : d
-        ,"r-transfer"           : e}
-    )
-    (defun UDC_TrueFungibleAccount:object{OuronetDalosV3.DPTF|BalanceSchema}
-        (a:decimal b:bool c:bool d:bool e:bool f:bool g:string h:string)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::UDC_TrueFungibleAccount a b c d e f g h)
-        )
-    )
-    ;;{5.2}  Compute [UC]
-    (defun UC_IdAccount:string (id:string account:string)
-        (format "{}{}{}" [id BAR account])
-    )
-    (defun UC_VolumetricTax (id:string amount:decimal)
-        (let
-            (
-                (ref-U|DPTF:module{UtilityDptfV2} U|DPTF)
-            )
-            (UEV_Amount id amount)
-            (ref-U|DPTF::UC_VolumetricTax (UR_Decimals id) amount)
-        )
-    )
-    (defun UC_TreasuryLowestDispo
-        (ouro-supply:decimal ouro-precision:integer dispo-type:integer tdp:decimal tds:decimal)
-        (let
-            (
-                (max-dispo:decimal
-                    (cond
-                        ((= dispo-type 1) ouro-supply)
-                        ((= dispo-type 2) (floor (/ (* tdp ouro-supply) 1000.0) ouro-precision))
-                        ((= dispo-type 3) (floor (* tds 1000.0) ouro-precision))
-                        0.0
-                    )
-                )
-            )
-            (- 0.0 max-dispo)
-        )
-    )
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    (defun URU_UpgradeTruefungibleToV2 (ids:[string])
-        (map
-            (lambda
-                (id:string)
-                (UR_Hibernation id)
-            )
-            ids
-        )
-    )
-    (defun UR_P-KEYS:[string] ()
-        (keys DPTF|PropertiesTable)
-    )
-    (defun UR_KEYS:[string] ()
-        (keys DPTF|BalanceTable)
-    )
-    ;;
-    ;;
-    (defun UR_Konto:string (id:string)
-        (at "owner-konto" (read DPTF|PropertiesTable id ["owner-konto"]))
-    )
-    (defun UR_Name:string (id:string)
-        (at "name" (read DPTF|PropertiesTable id ["name"]))
-    )
-    (defun UR_Ticker:string (id:string)
-        (at "ticker" (read DPTF|PropertiesTable id ["ticker"]))
-    )
-    (defun UR_Decimals:integer (id:string)
-        (at "decimals" (read DPTF|PropertiesTable id ["decimals"]))
-    )
-    ;;
-    (defun UR_CanUpgrade:bool (id:string)
-        (at "can-upgrade" (read DPTF|PropertiesTable id ["can-upgrade"]))
-    )
-    (defun UR_CanChangeOwner:bool (id:string)
-        (at "can-change-owner" (read DPTF|PropertiesTable id ["can-change-owner"]))
-    )
-    (defun UR_CanAddSpecialRole:bool (id:string)
-        (at "can-add-special-role" (read DPTF|PropertiesTable id ["can-add-special-role"]))
-    )
-    (defun UR_CanFreeze:bool (id:string)
-        (at "can-freeze" (read DPTF|PropertiesTable id ["can-freeze"]))
-    )
-    (defun UR_CanWipe:bool (id:string)
-        (at "can-wipe" (read DPTF|PropertiesTable id ["can-wipe"]))
-    )
-    (defun UR_CanPause:bool (id:string)
-        (at "can-pause" (read DPTF|PropertiesTable id ["can-pause"]))
-    )
-    ;;
-    (defun UR_Paused:bool (id:string)
-        (at "is-paused" (read DPTF|PropertiesTable id ["is-paused"]))
-    )
-    ;;
-    (defun UR_Supply:decimal (id:string)
-        (at "supply" (read DPTF|PropertiesTable id ["supply"]))
-    )
-    (defun UR_OriginMint:bool (id:string)
-        (at "origin-mint" (read DPTF|PropertiesTable id ["origin-mint"]))
-    )
-    (defun UR_OriginAmount:decimal (id:string)
-        (at "origin-mint-amount" (read DPTF|PropertiesTable id ["origin-mint-amount"]))
-    )
-    ;;
-    (defun UR_FeeToggle:bool (id:string)
-        (at "fee-toggle" (read DPTF|PropertiesTable id ["fee-toggle"]))
-    )
-    (defun UR_MinMove:decimal (id:string)
-        (at "min-move" (read DPTF|PropertiesTable id ["min-move"]))
-    )
-    (defun UR_FeePromile:decimal (id:string)
-        (at "fee-promile" (read DPTF|PropertiesTable id ["fee-promile"]))
-    )
-    (defun UR_FeeTarget:string (id:string)
-        (at "fee-target" (read DPTF|PropertiesTable id ["fee-target"]))
-    )
-    (defun UR_FeeLock:bool (id:string)
-        (at "fee-lock" (read DPTF|PropertiesTable id ["fee-lock"]))
-    )
-    (defun UR_FeeUnlocks:integer (id:string)
-        (at "fee-unlocks" (read DPTF|PropertiesTable id ["fee-unlocks"]))
-    )
-    (defun UR_PrimaryFeeVolume:decimal (id:string)
-        (at "primary-fee-volume" (read DPTF|PropertiesTable id ["primary-fee-volume"]))
-    )
-    (defun UR_SecondaryFeeVolume:decimal (id:string)
-        (at "secondary-fee-volume" (read DPTF|PropertiesTable id ["secondary-fee-volume"]))
-    )
-    ;;
-    (defun UR_RewardToken:[string] (id:string)
-        (at "reward-token" (read DPTF|PropertiesTable id ["reward-token"]))
-    )
-    (defun UR_RewardBearingToken:[string] (id:string)
-        (at "reward-bearing-token" (read DPTF|PropertiesTable id ["reward-bearing-token"]))
-    )
-    ;;
-    (defun UR_Vesting:string (id:string)
-        (at "vesting-link" (read DPTF|PropertiesTable id ["vesting-link"]))
-    )
-    (defun UR_Sleeping:string (id:string)
-        (at "sleeping-link" (read DPTF|PropertiesTable id ["sleeping-link"]))
-    )
-    (defun UR_Hibernation:string (id:string)
-        ;;#30M fix: was a "read" that silently backfilled a missing hibernation-link with a
-        ;;live table `update` - a read/write-separation violation of the UR_* prefix contract.
-        ;;Confirmed via a live StoaChain dirty-read (2026-08-28, see
-        ;;OuronetInformational/memories/2026-08-28-querying-live-stoachain-via-pythia-dirty-read.md)
-        ;;that every one of the 18 real deployed DPTF tokens already has this field populated -
-        ;;the backfill branch was fully dead code, so no migration step was needed. The write is
-        ;;removed; the in-memory default-value fallback (for any future schema-incomplete row)
-        ;;is kept, so the return value is unchanged for every caller.
-        (let
-            (
-                (default-value:string BAR)
-                (temp (read DPTF|PropertiesTable id ["hibernation-link"]))
-                (needs-populate:bool (= temp {}))
-            )
-            (if needs-populate default-value (at "hibernation-link" temp))
-        )
-    )
-    (defun UR_Frozen:string (id:string)
-        (at "frozen-link" (read DPTF|PropertiesTable id ["frozen-link"]))
-    )
-    (defun UR_Reservation:string (id:string)
-        (at "reservation-link" (read DPTF|PropertiesTable id ["reservation-link"]))
-    )
-    (defun UR_Blessing:string (id:string)
-        @doc "Blessed <B|> sibling of <id>, or BAR when it has none."
-        ;;THE IN-MEMORY DEFAULT IS NOT OPTIONAL, and `UR_Hibernation` above is the precedent that
-        ;;says why: `blessing-link` is a field added to an ALREADY-DEPLOYED schema, and a field
-        ;;added to a deployed schema does not retroactively appear on existing rows. Every DPTF
-        ;;issued before this round has a row with no such field, and `read` returns {} for it.
-        ;;Read it bare and every one of those rows fails -- not this token's reads, EVERY token's.
-        ;;
-        ;;NO WRITE HERE. `UR_Hibernation` used to backfill from inside the reader and that was
-        ;;removed as a read/write-separation violation of the UR_ contract. The repair
-        ;;transaction owns the write; this owns only the answer.
-        (let
-            (
-                (default-value:string BAR)
-                (temp (read DPTF|PropertiesTable id ["blessing-link"]))
-                (needs-populate:bool (= temp {}))
-            )
-            (if needs-populate default-value (at "blessing-link" temp))
-        )
-    )
-    (defun UR_IzReservationOpen:bool (id:string)
-        (at "reservation" (read DPTF|PropertiesTable id ["reservation"]))
-    )
-    ;;
-    (defun UR_IzId:bool (id:string)
-        (let
-            (
-                (trial (try false (read DPTF|PropertiesTable id))) 
-            )
-            (if (= (typeof trial) "bool") false true)
-        )
-    )
-    ;;
-    ;;
-    (defun UR_Verum1:[string] (id:string)
-        (at "a-frozen" (read DPTF|RoleTable id ["a-frozen"]))
-    )
-    (defun UR_Verum2:[string] (id:string)
-        (at "r-burn" (read DPTF|RoleTable id ["r-burn"]))
-    )
-    (defun UR_Verum3:[string] (id:string)
-        (at "r-mint" (read DPTF|RoleTable id ["r-mint"]))
-    )
-    (defun UR_Verum4:[string] (id:string)
-        (at "r-fee-exemption" (read DPTF|RoleTable id ["r-fee-exemption"]))
-    )
-    (defun UR_Verum5:[string] (id:string)
-        (at "r-transfer" (read DPTF|RoleTable id ["r-transfer"]))
-    )
-    ;;
-    ;;
-    (defun UR_IzAccount:bool (id:string account:string)
-        (let
-            (
-                (trial (try false (read DPTF|BalanceTable (UC_IdAccount id account))))
-            )
-            (if (= (typeof trial) "bool") false true)
-        )
-    )
-    (defun UR_AccountSupply:decimal (id:string account:string)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (if (URC_IzCoreDPTF id)
-                (ref-DALOS::UR_TF_AccountSupply account (= id (ref-DALOS::UR_OuroborosID)))
-                (with-default-read DPTF|BalanceTable (UC_IdAccount id account)
-                    { "balance" : 0.0 }
-                    { "balance" := b}
-                    b
-                )
-            )
-        )
-    )
-    (defun UR_AccountFrozenState:bool (id:string account:string)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (and
-                (if (URC_IzCoreDPTF id)
-                    (ref-DALOS::UR_TF_AccountFreezeState account (= id (ref-DALOS::UR_OuroborosID)))
-                    (with-default-read DPTF|BalanceTable (UC_IdAccount id account)
-                        { "frozen" : false}
-                        { "frozen" := fr }
-                        fr
-                    )
-                )
-                (not (ref-DALOS::UR_AutonomicRoles account))
-            )
-        )
-    )
-    (defun UR_AccountRoleBurn:bool (id:string account:string)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (or
-                (if (URC_IzCoreDPTF id)
-                    (ref-DALOS::UR_TF_AccountRoleBurn account (= id (ref-DALOS::UR_OuroborosID)))
-                    (with-default-read DPTF|BalanceTable (UC_IdAccount id account)
-                        { "role-burn" : false}
-                        { "role-burn" := rb }
-                        rb
-                    )
-                )
-                (ref-DALOS::UR_AutonomicRoles account)
-            )
-            
-        )
-    )
-    (defun UR_AccountRoleMint:bool (id:string account:string)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (or
-                (if (URC_IzCoreDPTF id)
-                    (ref-DALOS::UR_TF_AccountRoleMint account (= id (ref-DALOS::UR_OuroborosID)))
-                    (with-default-read DPTF|BalanceTable (UC_IdAccount id account)
-                        { "role-mint" : false}
-                        { "role-mint" := rm }
-                        rm
-                    )
-                )
-                (ref-DALOS::UR_AutonomicRoles account)
-            )
-        )
-    )
-    (defun UR_AccountRoleTransfer:bool (id:string account:string)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (or
-                (if (URC_IzCoreDPTF id)
-                    (ref-DALOS::UR_TF_AccountRoleTransfer account (= id (ref-DALOS::UR_OuroborosID)))
-                    (with-default-read DPTF|BalanceTable (UC_IdAccount id account)
-                        { "role-transfer" : false}
-                        { "role-transfer" := rt }
-                        rt
-                    )
-                )
-                (ref-DALOS::UR_AutonomicRoles account)
-            )
-            
-        )
-    )
-    (defun UR_AccountRoleFeeExemption:bool (id:string account:string)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (owner:string (UR_Konto id))
-            )
-            (fold (or) false
-                [
-                    (if (URC_IzCoreDPTF id)
-                        (ref-DALOS::UR_TF_AccountRoleFeeExemption account (= id (ref-DALOS::UR_OuroborosID)))
-                        (with-default-read DPTF|BalanceTable (UC_IdAccount id account)
-                            { "role-fee-exemption" : false}
-                            { "role-fee-exemption" := rfe }
-                            rfe
-                        )
-                    )
-                    (= account owner)
-                    (ref-DALOS::UR_AutonomicRoles account)
-                ]
-            )
-        )
-    )
-    (defun URC_IzRT:bool (reward-token:string)
-        @doc "Returns a boolean, if token id is RT in any atspair"
-        (UEV_id reward-token)
-        (if (= (UR_RewardToken reward-token) [BAR])
-            false
-            true
-        )
-    )
-    (defun URC_IzRTg:bool (atspair:string reward-token:string)
-        @doc "Returns a boolean, if token id is RT in a specific atspair"
-        (UEV_id reward-token)
-        (if (= (UR_RewardToken reward-token) [BAR])
-            false
-            (if (= (contains atspair (UR_RewardToken reward-token)) true)
-                true
-                false
-            )
-        )
-    )
-    (defun URC_IzRBT:bool (reward-bearing-token:string)
-        @doc "Returns a boolean, if token id is RBT in any atspair"
-        (UEV_id reward-bearing-token)
-        (if (= (UR_RewardBearingToken reward-bearing-token) [BAR])
-            false
-            true
-        )
-    )
-    (defun URC_IzRBTg:bool (atspair:string reward-bearing-token:string)
-        @doc "Returns a boolean, if token id is RBT in a specific atspair"
-        (UEV_id reward-bearing-token)
-        (if (= (UR_RewardBearingToken reward-bearing-token) [BAR])
-            false
-            (if (contains atspair (UR_RewardBearingToken reward-bearing-token))
-                true
-                false
-            )
-        )
-    )
-    (defun URC_IzCoreDPTF:bool (id:string)
-        @doc "Returns a boolean, if id is a Core DPTF \
-            \ Core DPTFs are OUROBOROS and IGNIS"
-        (UEV_id id)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ouro-id:string (ref-DALOS::UR_OuroborosID))
-                (ignis-id:string (ref-DALOS::UR_IgnisID))
-                (iz-ouro-defined:bool (not (= ouro-id BAR)))
-                (iz-ignis-defined:bool (not (= ignis-id BAR)))
-            )
-            (if (not iz-ouro-defined)
-                (if (not iz-ignis-defined)
-                        false
-                        (= id ignis-id)
-                    )
-                (if (= id ouro-id)
-                    true
-                    (if (not iz-ignis-defined)
-                        false
-                        (= id ignis-id)
-                    )
-                )
-            )
-        )
-    )
-    (defun URC_Fee:[decimal] (id:string amount:decimal)
-        @doc "Computes the DPTF transfer fee split given a DPTF Id and amount \
-            \ Returns a list of decimals: \
-            \ <primary-fee-value> - the actual transfer fee \
-            \ <secondary-fee-value> - results when to many Fee-Unlocks have been executed \
-            \ <remainder> - the Token amount that reaches the target"
-        (let
-            (
-                (fee-toggle:bool (UR_FeeToggle id))
-            )
-            (if (= fee-toggle false)
-                [0.0 0.0 amount]
-                (let
-                    (
-                        (precision:integer (UR_Decimals id))
-                        (fee-promile:decimal (UR_FeePromile id))
-                        (fee-unlocks:integer (UR_FeeUnlocks id))
-                        (volumetric-fee:decimal (UC_VolumetricTax id amount))
-                        (primary-fee-value:decimal
-                            (if (= fee-promile -1.0)
-                                volumetric-fee
-                                (floor (* (/ fee-promile 1000.0) amount) precision)
-                            )
-                        )
-                        (secondary-fee-value:decimal
-                            (if (= fee-unlocks 0)
-                                0.0
-                                (* (dec fee-unlocks) volumetric-fee)
-                            )
-                        )
-                        (remainder:decimal (- amount (+ primary-fee-value secondary-fee-value)))
-                    )
-                    [primary-fee-value secondary-fee-value remainder]
-                )
-            )
-        )
-    )
-    ;;
-    (defun URC_HasVesting:bool (id:string)
-        @doc "Returns a boolean if DPTF has a vesting counterpart"
-        (if (= (UR_Vesting id) BAR)
-            false
-            true
-        )
-    )
-    (defun URC_HasSleeping:bool (id:string)
-        @doc "Returns a boolean if DPTF has a sleeping counterpart"
-        (if (= (UR_Sleeping id) BAR)
-            false
-            true
-        )
-    )
-    (defun URC_HasHibernation:bool (id:string)
-        @doc "Returns a boolean if DPTF has a hibernation counterpart"
-        (if (= (UR_Hibernation id) BAR)
-            false
-            true
-        )
-    )
-    (defun URC_HasBlessing:bool (id:string)
-        @doc "Returns a boolean if DPTF has a blessed counterpart"
-        (if (= (UR_Blessing id) BAR)
-            false
-            true
-        )
-    )
-    (defun URC_HasFrozen:bool (id:string)
-        @doc "Returns a boolean if DPTF has a frozen counterpart"
-        (if (= (UR_Frozen id) BAR)
-            false
-            true
-        )
-    )
-    (defun URC_HasReserved:bool (id:string)
-        @doc "Returns a boolean if DPTF has a reserved counterpart"
-        (if (= (UR_Reservation id) BAR)
-            false
-            true
-        )
-    )
-    (defun URCv_Parent:string (dptf:string)
-        @doc "Computes <dptf> parent"
-        (let
-            (
-                (fourth:string (drop 3 (take 4 dptf)))
-            )
-            (enforce (!= fourth BAR) "Frozen LP Tokens not allowed for this operation")
-            (let
-                (
-                    (first-two:string (take 2 dptf))
-                )
-                (cond
-                    ((= first-two "F|") (UR_Frozen dptf))
-                    ((= first-two "R|") (UR_Reservation dptf))
-                    ((= first-two "B|") (UR_Blessing dptf))
-                    dptf
-                )
-            )
-        )
-    )
-    (defun URC_TreasuryLowestDispo:decimal ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ouro:string (ref-DALOS::UR_OuroborosID))
-            )
-            (UC_TreasuryLowestDispo
-                (UR_Supply ouro)
-                (UR_Decimals ouro)
-                (ref-DALOS::UR_DispoType)
-                (ref-DALOS::UR_DispoTDP)
-                (ref-DALOS::UR_DispoTDS)
-            )
-        )
-    )
-    ;;
-    ;;  [URD]
-    ;;
-    ;;1] Returns True Fungibles held by Account
-    (defun URH_HeldTrueFungibles:[string] (account:string)
-        @doc "Returns all True Fungibles that are registered for a given <account>"
-        (map (at "id")
-            (select DPTF|BalanceTable ["id"]
-                (where "account" (= account))
-            )
-        )
-    )
-    ;;2]Returns Accounts that are registered for a given DPTF
-    (defun URH_ExistingTrueFungibles:[string] (dptf:string)
-        @doc "Returns all Ouronet Accounts that are registered for a given <dptf>"
-        (map (at "account")
-            (select DPTF|BalanceTable ["account"]
-                (where "id" (= dptf))
-            )
-        )
-    )
-    ;;3]Returns a List of DPTFs that are owned by a given Account for Management Purposes
-    (defun URH_OwnedTrueFungibles:[string] (account:string)
-        @doc "Returns all True Fungibles that can be managed by the given <account>"
-        (map (at "id")
-            (select DPTF|PropertiesTable ["id"]
-                (where "owner-konto" (= account))
-            )
-        )
-    )
-    ;;
-    ;;[URCi] cost readers — the single cost source per client/forward op. The C_/XE_ returns its URCi
-    ;;  (billing); Phase 1.2 INFO previews from the same reader. Each == the prior inline cumulator.
-    (defun URCi_UpdatePendingBranding:object{IgnisCollectorV4.OutputCumulator} (entity-id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_BrandingCumulator (UR_Konto entity-id) 1.0)
-        )
-    )
-    (defun URCi_RotateOwnership:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_RotateOwnership" "auth")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_Control:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_Control" "setup")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_TogglePause:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_TogglePause" "setup")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_ToggleReservation:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_ToggleReservation" "setup")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_ToggleFee:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_ToggleFee" "fee")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_SetMinMove:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_SetMinMove" "setup")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_SetFee:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_SetFee" "fee")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_SetFeeTarget:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_SetFeeTarget" "fee")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_ToggleFreezeAccount:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_ToggleFreezeAccount" "setup")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_ToggleBurnRole:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_ToggleBurnRole" "auth")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_ToggleMintRole:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_ToggleMintRole" "auth")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_ToggleFeeExemptionRole:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_ToggleFeeExemptionRole" "fee")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_ToggleTransferRole:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_ToggleTransferRole" "usage")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_WipeSlim:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_WipeSlim" "setup")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_Wipe:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_Wipe" "setup")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_Burn:object{IgnisCollectorV4.OutputCumulator} (id:string account:string)
-        ;;REFUSAL PARITY (family K, 2026-09-15): this reader is shared by the exec's cumulator and
-        ;;by INFO_DPTF|Burn, and without this line the PREVIEW narrated
-        ;;"Succesfully burned 1.0 NOSUCHTOKEN-98c486052a51 on Account ..." for a token that does not
-        ;;exist, while C_Burn refuses with UEV_id's own message. A non-existent token is a
-        ;;STRUCTURAL impossibility -- no action by the caller makes the op available -- so the quote
-        ;;was simply wrong, not merely optimistic about a balance. Guarded HERE rather than in the
-        ;;INFO wrapper so both paths keep using one message.
-        ;;Pinned by RedTeam/[RT-K]_PreviewParity.repl <<RT-K-002b>>.
-        (UEV_id id)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator (ref-IGNIS::UC_IgnisPrice "DPTF|C_Burn" "usage") account (ref-IGNIS::URC_ZeroGAS id account) [])
-        )
-    )
-    (defun URCi_Mint:object{IgnisCollectorV4.OutputCumulator} (id:string account:string origin:bool)
-        ;;REFUSAL PARITY (family K, 2026-09-15): this reader is shared by the exec's cumulator and
-        ;;by INFO_DPTF|Mint, and without this line the PREVIEW narrated
-        ;;"Succesfully minted 1.0 NOSUCHTOKEN-98c486052a51 on Account ..." for a token that does not
-        ;;exist, while C_Mint refuses with UEV_id's own message. A non-existent token is a
-        ;;STRUCTURAL impossibility -- no action by the caller makes the op available -- so the quote
-        ;;was simply wrong, not merely optimistic about a balance. Guarded HERE rather than in the
-        ;;INFO wrapper so both paths keep using one message.
-        ;;Pinned by RedTeam/[RT-K]_PreviewParity.repl <<RT-K-002c>>.
-        (UEV_id id)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_Mint" "usage")
-                account (ref-IGNIS::URC_ZeroGAS id account) []
-            )
-        )
-    )
-    (defun URCi_UpdateSpecialTrueFungible:object{IgnisCollectorV4.OutputCumulator} (main-dptf:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_LegCumulator "special-tf-link" (UR_Konto main-dptf))
-        )
-    )
-    ;;  Group C — pure cost readers whose cumulator/price were previously coupled to a write.
-    ;;  ToggleFeeLock: full cumulator, re-derived from fee-unlocks (must be read PRE-increment — see C_).
-    (defun URCi_ToggleFeeLock:object{IgnisCollectorV4.OutputCumulator} (id:string toggle:bool)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (unlock-costs:[decimal] (if toggle [0.0 0.0] (ref-IGNIS::UC_FeeUnlockPrice)))
-                (gas-costs:decimal (+ (ref-IGNIS::UC_IgnisLeg "tier-small") (at 0 unlock-costs)))
-                (output:bool (> (at 1 unlock-costs) 0.0))
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator gas-costs (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [output])
-        )
-    )
-    ;;  Issue: two native/gas price rails per issued token; the cumulator's output (created IDs) stays in XB_IssueFree.
-    (defun URCi_IssueGas:decimal (token-count:integer)
-        @doc "IGNIS issuance price per token. Sourced from the CENTRAL IG|DETER map in the \
-            \ IGNIS module (rehaul substage 5, 1 ignis = 1 cent): true fungible issuance = $10 = 1000 ignis/token (owner 2026-09-05). \
-            \ Shared by the exec path and its INFO_* preview, so both move as one."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            ;;deterrence scales PER TOKEN; the op's own compute is charged ONCE
-            (+ (* (dec token-count) (ref-IGNIS::UC_IgnisDeter "issue-tf"))
-               (ref-IGNIS::UC_IgnisComponents "DPTF|C_Issue"))
-        )
-    )
-    (defun URCi_IssueStoa:decimal (token-count:integer)
-        @doc "STOA leg of issuance, per token. Carries the SAME DOLLAR VALUE as the IGNIS deter \
-            \ (true fungible = $10 => 100 STOA), converted at the live STOA price by UC_StoaPrice — so \
-            \ when a real STOA price replaces the $0.10 peg the AMOUNT moves but the value the \
-            \ user pays does not. Shared by the exec path and its INFO_* preview."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (* (dec token-count) (ref-IGNIS::UC_StoaPrice "issue-tf"))
-        )
-    )
-    ;;  UpgradeBranding: STOA price is unconditionally months x "blue" (BRD's XE_UpgradeBranding returns the same).
-    (defun URCi_UpgradeBranding:decimal (months:integer)
-        (let
-            (
-                (ref-BRD:module{BrandingV3} BRD)
-            )
-            (ref-BRD::URCi_UpgradeBranding months)
-        )
-    )
-    ;;  DeployAccount: CORE XBv_DeployAccount returns no cumulator; the ignis|small toll is billed
-    ;;  by Talos keyed on the deployed account. This reader single-sources that toll for exec + INFO.
-    (defun URCi_DeployAccount:object{IgnisCollectorV4.OutputCumulator} (account:string)
-        @doc "IGNIS cost of DELIBERATE token-account creation (the explicit DPTF|C_DeployAccount \
-            \ entrypoint, billed at its Talos wrapper): the central IG|DETER token-account tier \
-            \ (50) — an anti-spam deterrent per owner 2026-09-05. Auto-creation inside a transfer \
-            \ never reaches this reader and stays FREE (S1 constraint). Shared by exec + INFO_*."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPTF|C_DeployAccount" "token-account")
-                account (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    ;;  ToggleFeeLock STOA leg: the unlock price rail (0.0 when locking); mirrors the STOA amount
-    ;;  C_ToggleFeeLock collects (at 1 (IGNIS::UC_FeeUnlockPrice)) — FLAT since 2026-09-06; the
-    ;;  <fee-unlocks> count no longer scales it (this line described the retired ladder). Pure.
-    (defun URCi_ToggleFeeLockStoa:decimal (id:string toggle:bool)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (if toggle 0.0 (at 1 (ref-IGNIS::UC_FeeUnlockPrice)))
-        )
-    )
-    ;;{5.4}  Validate [UEV/CAP]
-    (defun UEV_ParentOwnership (dptf:string)
-        @doc "Enforces: \
-            \ <dptf> Ownership, if <dptf> is pure \
-            \ <(UR_Frozen dptf)>, if its a f|dptf \
-            \ (UR_Reservation dptf), if its a r|dptf \
-            \ While ensuring a Frozen LP cant be used for this operation."
-        (CAP_Owner (URCv_Parent dptf))
-    )
-    (defun UEV_ExecutorIsKonto (executor:string id:string)
-        @doc "BINDS the named <executor> to DPTF <id>'s owner. \
-            \ \
-            \ Ownership of <executor> is proven INDIRECTLY: every entrypoint that calls this \
-            \ reaches <CAP_Owner id>, which enforces ownership of <(UR_Konto id)>. This supplies \
-            \ the other half -- that the account the caller NAMED is that same owner. Without \
-            \ it the executor parameter would be DECORATIVE, a name the function never reads, \
-            \ which is worse than absent because it reads as verified. \
-            \ (patron/executor canon 2.2: an indirect route is permitted and MUST be named.) \
-            \ \
-            \ NOT used by C_Mint / C_Burn. Their capabilities enforce \
-            \ CAP_EnforceAccountOwnership on the executor DIRECTLY and unconditionally, so the \
-            \ executor is already proven there and a binding would re-check a settled fact."
-        (enforce (= executor (UR_Konto id)) "Executor is not the Token Owner")
-    )
-    (defun UEV_ExecutorIsParentKonto (executor:string entity-id:string)
-        @doc "The <UEV_ExecutorIsKonto> binding for the BRANDING entrypoints, whose authority is \
-            \ the PARENT token's owner rather than the entity's own -- branding an f|/r| variant \
-            \ is the pure parent's right. Mirrors <UEV_ParentOwnership>, which is the capability \
-            \ half of the same pair."
-        (enforce (= executor (UR_Konto (URCv_Parent entity-id))) "Executor is not the Parent Token Owner")
-    )
-    (defun UEV_id (id:string)
-        (with-default-read DPTF|PropertiesTable id
-            { "supply" : -1.0 }
-            { "supply" := s }
-            (enforce
-                (>= s 0.0)
-                (format "DPTF ID {} does not exist" [id])
-            )
-        )
-    )
-    (defun UEV_CheckID:bool (id:string)
-        (with-default-read DPTF|PropertiesTable id
-            { "supply" : -1.0 }
-            { "supply" := s }
-            (if (>= s 0.0)
-                true
-                false
-            )
-        )
-    )
-    (defun UEV_Amount (id:string amount:decimal)
-        (let
-            (
-                (decimals:integer (UR_Decimals id))
-            )
-            (enforce
-                (= (floor amount decimals) amount)
-                (format "{} is not conform with the {} prec." [amount id])
-            )
-            (enforce
-                (> amount 0.0)
-                (format "{} is not a Valid Transaction amount" [amount])
-            )
-        )
-    )
-    (defun UEV_CheckAmount:bool (id:string amount:decimal)
-        (let
-            (
-                (decimals:integer (UR_Decimals id))
-                (decimal-check:bool (if (= (floor amount decimals) amount) true false))
-                (positivity-check:bool (if (> amount 0.0) true false))
-                (result:bool (and decimal-check positivity-check))
-            )
-            result
-        )
-    )
-    (defun UEV_CanChangeOwnerON (id:string)
-        (let
-            (
-                (x:bool (UR_CanChangeOwner id))
-            )
-            (enforce x (format "{} ownership cannot be changed" [id]))
-        )
-    )
-    (defun UEV_CanUpgradeON (id:string)
-        (let
-            (
-                (x:bool (UR_CanUpgrade id))
-            )
-            (enforce x (format "{} properties cannot be upgraded" [id]))
-        )
-    )
-    (defun UEV_CanAddSpecialRoleON (id:string)
-        (let
-            (
-                (x:bool (UR_CanAddSpecialRole id))
-            )
-            (enforce x (format "For {} no special roles can be added" [id])
-            )
-        )
-    )
-    (defun UEV_CanFreezeON (id:string)
-        (let
-            (
-                (x:bool (UR_CanFreeze id))
-            )
-            (enforce x (format "{} cannot be freezed" [id])
-            )
-        )
-    )
-    (defun UEV_CanWipeON (id:string)
-        (let
-            (
-                (x:bool (UR_CanWipe id))
-            )
-            (enforce x (format "{} cannot be wiped" [id])
-            )
-        )
-    )
-    (defun UEV_CanPauseON (id:string)
-        (let
-            (
-                (x:bool (UR_CanPause id))
-            )
-            (enforce x (format "{} cannot be paused" [id])
-            )
-        )
-    )
-    (defun UEV_PauseState (id:string state:bool)
-        (let
-            (
-                (x:bool (UR_Paused id))
-            )
-            ;;Arm 1 fires when the token is NOT paused (it enforces x = is-paused), so the old
-            ;;wording "must not be paused for action" said the opposite of the condition that
-            ;;produced it. Aligned with DPOF/DPDC/DPMF, which all word this arm "is already
-            ;;unpaused". Arm 2 was already correct and is left as-is.
-            (if state
-                (enforce x (format "{} is already unpaused" [id]))
-                (enforce (not x) (format "{} is paused; transfers are paused" [id]))
-            )
-        )
-    )
-    (defun UEV_ReservationState (id:string state:bool)
-        (let
-            (
-                (x:bool (UR_IzReservationOpen id))
-            )
-            ;;Both messages were INVERTED: arm 1 enforces x (= is-open) so it fires when
-            ;;reservations are CLOSED, yet reported "already open"; arm 2 fires when they are
-            ;;OPEN and reported "already closed". Swapped, so each names the state that actually
-            ;;tripped it -- the same "is already <current state>" shape the sibling
-            ;;UEV_PauseState guards use across DPOF/DPDC/DPMF.
-            (if state
-                (enforce x (format "{} is already closed for reservations" [id]))
-                (enforce (not x) (format "{} is already open for reservations" [id]))
-            )
-        )
-    )
-    (defun UEV_AccountBurnState (id:string account:string state:bool)
-        (let
-            (
-                (x:bool (UR_AccountRoleBurn id account))
-            )
-            (enforce (= x state) (format "Burn Role for {} on Account {} must be set to {} for exec" [id account state]))
-        )
-    )
-    (defun UEV_AccountTransferState (id:string account:string state:bool)
-        (let
-            (
-                (x:bool (UR_AccountRoleTransfer id account))
-            )
-            (enforce (= x state) (format "Transfer Role for {} on Account {} must be set to {} for exec" [id account state]))
-        )
-    )
-    (defun UEV_AccountFreezeState (id:string account:string state:bool)
-        (let
-            (
-                (x:bool (UR_AccountFrozenState id account))
-            )
-            (enforce (= x state) (format "Frozen for {} on Account {} must be set to {} for exec" [id account state]))
-        )
-    )
-    (defun UEV_Virgin (id:string)
-        (let
-            (
-                (om:bool (UR_OriginMint id))
-                (oma:decimal (UR_OriginAmount id))
-            )
-            (enforce
-                (and (= om false) (= oma 0.0))
-                (format "Origin Mint for {} is offline" [id])
-            )
-        )
-    )
-    (defun URC_ActiveTransferRoles:integer (id:string)
-        @doc "How many accounts actually hold the transfer role -- BAR-aware."
-        ;;KEPT AFTER A REVERTED GUARD, because the number is worth being able to read even
-        ;;though nothing enforces on it.
-        ;;
-        ;;It arrived with `UEV_SpecialTransferRoleFloor`, which refused to let a Frozen token's
-        ;;LAST transfer role be lifted on the grounds that doing so silently un-restricts the
-        ;;token. The observation was correct and the conclusion was wrong:
-        ;;`VST|C_ToggleTransferRoleFrozenDPTF` exists PRECISELY so the parent owner can manage
-        ;;that role, lifting included. Owner, 2026-11-18: *"if there is a function specially
-        ;;created to lift the role, then that must be permitted."* A capability built on purpose
-        ;;is not a gap, and a guard that closes one is a regression wearing a fix's clothes.
-        ;;
-        ;;`VST-B6` now pins the lift as DELIBERATE, using this reader to show it genuinely
-        ;;reaches zero -- so the next reader who notices what it allows finds a decision rather
-        ;;than an oversight.
-        ;;THE BAR-AWARE COUNT, AND IT IS NOT THE LIST LENGTH. `09_TFT.pact` decides whether a
-        ;;token is transfer-restricted with
-        ;;    (if (and (= lvf 1) (= verum-five [BAR])) 0 lvf)
-        ;;because a role list that has been emptied reads [BAR], not []. Any guard that counted
-        ;;`length` instead would see 1 where the transfer path sees 0, and would be guarding a
-        ;;number nothing else uses. Duplicated here rather than imported because DPTF cannot
-        ;;call forward into TFT.
-        (let
-            (
-                (v5:[string] (UR_Verum5 id))
-            )
-            (if (and (= (length v5) 1) (= v5 [BAR]))
-                0
-                (length v5)
-            )
-        )
-    )
-    (defun UEV_TransferRoleIsMutable (id:string)
-        @doc "Refuses any transfer-role mutation on a Blessed <B|> true fungible."
-        ;;FREE TRANSFERABILITY IS A PROPERTY OF THE TYPE, exactly as the 25% fee is, and for the
-        ;;same reason: the two only make sense together. `XI_CreateSpecialTrueFungibleLink`
-        ;;declines to grant the role for fr-tag 3; this is what stops anyone granting it
-        ;;afterwards. Without it, "not restricted" would mean "not restricted YET".
-        (enforce (!= (take 2 id) BLESSED|PREFIX)
-            "Blessed Tokens are freely transferable and cannot be transfer restricted")
-    )
-    (defun UEV_FeeIsMutable (id:string)
-        @doc "Refuses any fee mutation on a Blessed <B|> true fungible."
-        ;;THE BLESSED FEE IS INNATE, NOT CONFIGURED. Owner, 2026-11-18: *"The fee for the bless
-        ;;variant must be innate and unchangeable. That's how it should work, so it's set at link
-        ;;definition and is later unchangeable for the blessed type."*
-        ;;
-        ;;A STRUCTURAL REFUSAL, NOT `fee-lock`. The lock was the obvious lever and it is the
-        ;;wrong one: it can be reopened through `DPTF|S>X_TG_FEE-LOCK` for a price. Innate means
-        ;;there is no price, so the refusal keys on what the token IS -- its `B|` prefix -- and
-        ;;is composed into all four fee-mutating capabilities (SET_FEE, SET_FEE-TARGET,
-        ;;TOGGLE_FEE, X_TG_FEE-LOCK). Missing any one of them would leave a way around the
-        ;;other three.
-        ;;
-        ;;`(take 2 id)` is this module's own prefix idiom -- see `URCv_Parent`, which dispatches
-        ;;F| / R| / B| the same way.
-        (enforce (!= (take 2 id) "B|")
-            "Blessed Tokens carry an innate transfer fee that cannot be changed")
-    )
-    (defun UEV_FeeLockState (id:string state:bool)
-        (let
-            (
-                (x:bool (UR_FeeLock id))
-            )
-            (enforce (= x state) (format "Fee-lock for {} must be set to {} for exec" [id state]))
-        )
-    )
-    (defun UEV_FeeToggleState (id:string state:bool)
-        (let
-            (
-                (x:bool (UR_FeeToggle id))
-            )
-            (enforce (= x state) (format "Fee-Toggle for {} must be set to {} for exec" [id state]))
-        )
-    )
-    (defun UEV_AccountMintState (id:string account:string state:bool)
-        (let
-            (
-                (x:bool (UR_AccountRoleMint id account))
-            )
-            (enforce (= x state) (format "Mint Role for {} on Account {} must be set to {} for exec" [id account state]))
-        )
-    )
-    (defun UEV_AccountFeeExemptionState (id:string account:string state:bool)
-        (let
-            (
-                (x:bool (UR_AccountRoleFeeExemption id account))
-            )
-            (enforce (= x state) (format "Fee-Exemption Role for {} on Account {} must be set to {} for exec" [id account state]))
-        )
-    )
-    (defun UEV_Vesting (id:string existance:bool)
-        (let
-            (
-                (has-vesting:bool (URC_HasVesting id))
-            )
-            (enforce (= has-vesting existance) (format "Vesting for the Token {} is not satisfied with existance {}" [id existance]))
-        )
-    )
-    (defun UEV_Sleeping (id:string existance:bool)
-        (let
-            (
-                (has-sleeping:bool (URC_HasSleeping id))
-            )
-            (enforce (= has-sleeping existance) (format "Sleeping for the Token {} is not satisfied with existance {}" [id existance]))
-        )
-    )
-    (defun UEV_Hibernation (id:string existance:bool)
-        (let
-            (
-                (has-hibernation:bool (URC_HasHibernation id))
-            )
-            (enforce (= has-hibernation existance) (format "Hibernation for the Token {} is not satisfied with existance {}" [id existance]))
-        )
-    )
-    (defun UEV_Blessing (id:string existance:bool)
-        (let
-            (
-                (has-blessing:bool (URC_HasBlessing id))
-            )
-            (enforce (= has-blessing existance) (format "Blessing for the Token {} is not satisfied with existance {}" [id existance]))
-        )
-    )
-    (defun UEV_Frozen (id:string existance:bool)
-        (let
-            (
-                (has-frozen:bool (URC_HasFrozen id))
-            )
-            (enforce (= has-frozen existance) (format "Frozen for the Token {} is not satisfied with existance {}" [id existance]))
-        )
-    )
-    (defun UEV_Reserved (id:string existance:bool)
-        (let
-            (
-                (has-reserved:bool (URC_HasReserved id))
-            )
-            (enforce (= has-reserved existance) (format "Reserved for the Token {} is not satisfied with existance {}" [id existance]))
-        )
-    )
-    (defun CAP_Owner (id:string)
-        @doc "Enforces DPTF Token ID Ownership"
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership (UR_Konto id))
-        )
-    )
-    ;;{5.5}  Write [W]
-    (defun WW_UpdateBalance (id:string account:string new-balance:decimal)
-        (require-capability (SECURE))
-        (let
-            (
-                (tk:string (UC_IdAccount id account))
-                (data-obj:object (read DPTF|BalanceTable tk))
-                (has-removable:bool (contains "exist" data-obj))
-                (new-balance-obj:object
-                    (+
-                        {"balance" : new-balance}
-                        (remove "balance" data-obj)
-                    )
-                )
-            )
-            (write DPTF|BalanceTable tk
-                (if has-removable
-                    (remove "exist" new-balance-obj)
-                    new-balance-obj
-                )
-            )
-        )
-    )
-    ;;{5.6}  Aux/X
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XE_IssueLP:object{IgnisCollectorV4.OutputCumulator}
-        (name:string ticker:string)
-        @doc "Issues a DPTF Token as a Liquidity Pool Token. A LP DPTF follows specific rules in naming."
-        (P|UEV_IMC)
-        (with-capability (SECURE)
-            (let
-                (
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (swp-sc:string (ref-DALOS::GOV|SWP|SC_NAME))
-                )
-                (XB_IssueFree swp-sc [name] [ticker] [24] [false] [false] [true] [false] [false] [false] [true])
-            )
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          DPTF|C>ISSUE
-    (defun XB_IssueFree:object{IgnisCollectorV4.OutputCumulator}
-        (
-            account:string
-            name:[string]
-            ticker:[string]
-            decimals:[integer]
-            ;;
-            can-upgrade:[bool]
-            can-change-owner:[bool]
-            can-add-special-role:[bool]
-            ;;
-            can-freeze:[bool]
-            can-wipe:[bool]
-            can-pause:[bool]
-            ;;
-            iz-special:[bool]
-        )
-        (P|UEV_IMC)
-        (with-capability (DPTF|C>ISSUE account name ticker decimals can-change-owner can-upgrade can-add-special-role can-freeze can-wipe can-pause)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-BRD:module{BrandingV3} BRD)
-                    (l1:integer (length name))
-                    (gas-costs:decimal (URCi_IssueGas l1))
-                    (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-                    (folded-lst:[string]
-                        (fold
-                            (lambda
-                                (acc:[string] index:integer)
-                                (let
-                                    (
-                                        (id:string
-                                            (XIv_Issue
-                                                account
-                                                (at index name)
-                                                (at index ticker)
-                                                (at index decimals)
-                                                (at index can-change-owner)
-                                                (at index can-upgrade)
-                                                (at index can-add-special-role)
-                                                (at index can-freeze)
-                                                (at index can-wipe)
-                                                (at index can-pause)
-                                                (at index iz-special)
-                                            )
-                                        )
-                                    )
-                                    (ref-BRD::XE_Issue id)
-                                    (ref-U|LST::UC_AppL acc id)
-                                )
-                            )
-                            []
-                            (enumerate 0 (- l1 1))
-                        )
-                    )
-                )
-                (ref-IGNIS::UDC_ConstructOutputCumulator gas-costs account trigger folded-lst)
-            )
-        )
-    )
-    ;;Enforce: <account> existence cannot be relocated. There is no defcap on this path to
-    ;;          host it, and the two Talos doors differ precisely here: the CLIENT door proves
-    ;;          existence as a side effect of CAP_EnforceAccountOwnership, but the ADMIN door
-    ;;          deliberately has NO ownership check on the target -- that absence is its reason
-    ;;          to exist. Hoisting the check into the doors would therefore duplicate it into
-    ;;          one that does not need it and one that does, and would leave XB_DeployAccountWNE's
-    ;;          external callers (ATS/SWP/VST) unguarded. It guards the write, so it lives here.
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XBv_DeployAccount (id:string account:string)
-        @doc "Activates DPTF <id> on <account> -- writes the zero balance row if absent, \
-            \ preserving an existing row's fields. \
-            \ \
-            \ RECLASSIFIED FROM `C_DeployAccount` 2026-09-21 (owner). It was never a client \
-            \ function: it builds no OutputCumulator, and it was called by `XIv_Issue` and \
-            \ `XB_DeployAccountWNE` -- an X_ reaching into a C_, which inverts the layering. \
-            \ A `C_` and an `A_` are the FINAL functions of a module, the ones Talos wraps; \
-            \ nothing inside the module may call them. Both Talos doors now wrap this X_ \
-            \ instead, and they are where the two policies differ: \
-            \ \
-            \   DPTF|C_DeployAccount  self-service. The caller must own <account>, and PAYS. \
-            \   DPTF|A_DeployAccount  admin only. Deploys for SOMEONE ELSE, no ownership check \
-            \                         on the target -- the case a user cannot serve. \
-            \ \
-            \ Neither is usually needed: an account is created automatically as required. Both \
-            \ exist for flexibility."
-        (P|UEV_IMC)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (f:bool false)
-                (tk:string (UC_IdAccount id account))
-            )
-            (ref-DALOS::UEV_EnforceAccountExists account)
-            (UEV_id id)
-            (with-default-read DPTF|BalanceTable tk
-                (UDC_TrueFungibleAccount 0.0 f f f f f id account)
-                {"balance"                  := b
-                ,"frozen"                   := f
-                ,"role-burn"                := rb
-                ,"role-mint"                := rm
-                ,"role-transfer"            := rt
-                ,"role-fee-exemption"       := rfe
-                ,"id"                       := i
-                ,"account"                  := a
-                }
-                (write DPTF|BalanceTable tk
-                    (UDC_TrueFungibleAccount b f rb rm rt rfe i a)
-                )
-            )
-        )
-    )
-    ;;Enforce: per-element-in-map -- XB_IssueFree maps this over LISTS (name/ticker/decimals), so
-    ;;          UEV_Decimals validates one element. DPTF|C>ISSUE receives the whole [integer] list and has
-    ;;          no per-element loop; adding one purely for decimals is more code. (ATS does have such a
-    ;;          loop, so ATS's copy was a true duplicate and was deleted.)
-    ;;Protection: Class 2 — SECURE
-    (defun XIv_Issue:string
-        (
-            account:string
-            name:string
-            ticker:string
-            decimals:integer
-            can-change-owner:bool
-            can-upgrade:bool
-            can-add-special-role:bool
-            can-freeze:bool
-            can-wipe:bool
-            can-pause:bool
-            iz-special:bool
-        )
-        (require-capability (SECURE))
-        (let
-            (
-                (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (id:string (ref-U|DALOS::UDC_Makeid ticker))
-            )
-            (ref-U|DALOS::UEV_Decimals decimals)
-            (ref-U|DALOS::UEV_NameOrTicker name true iz-special)
-            (ref-U|DALOS::UEV_NameOrTicker ticker false iz-special)
-            (insert DPTF|PropertiesTable id
-                {"id"                   : id
-                ,"owner-konto"          : account
-                ,"name"                 : name
-                ,"ticker"               : ticker
-                ,"decimals"             : decimals
-                ;;
-                ,"can-upgrade"          : can-upgrade
-                ,"can-change-owner"     : can-change-owner
-                ,"can-add-special-role" : can-add-special-role
-                ,"can-freeze"           : can-freeze
-                ,"can-wipe"             : can-wipe
-                ,"can-pause"            : can-pause
-                ;;
-                ,"is-paused"            : false
-                ;;
-                ,"supply"               : 0.0
-                ,"origin-mint"          : false
-                ,"origin-mint-amount"   : 0.0
-                ;;
-                ;;THE BLESSED BRANCH IS THE WHOLE INNATE-FEE MECHANISM. Every other token is
-                ;;issued fee-less and configured later by its owner; a B| token is issued WITH
-                ;;its fee, because for that type the fee is not a setting, it is what the type
-                ;;IS. `fee-lock` goes on in the same breath, and `UEV_FeeIsMutable` refuses the
-                ;;unlock -- lock alone is only a price, not a guarantee.
-                ,"fee-toggle"           : (= (take 2 id) BLESSED|PREFIX)
-                ,"min-move"             : -1.0
-                ,"fee-promile"          : (if (= (take 2 id) BLESSED|PREFIX) BLESSED|FEE_PROMILE 0.0)
-                ,"fee-target"           : (if (= (take 2 id) BLESSED|PREFIX) DALOS|SC_NAME OUROBOROS|SC_NAME)
-                ,"fee-lock"             : (= (take 2 id) BLESSED|PREFIX)
-                ,"fee-unlocks"          : 0
-                ,"primary-fee-volume"   : 0.0
-                ,"secondary-fee-volume" : 0.0
-                ;;
-                ,"reward-token"         : [BAR]
-                ,"reward-bearing-token" : [BAR]
-                ;;
-                ,"vesting-link"         : BAR
-                ,"sleeping-link"        : BAR
-                ,"frozen-link"          : BAR
-                ,"blessing-link"        : BAR
-                ,"reservation-link"     : BAR
-                ,"hibernation-link"     : BAR
-                ,"reservation"          : false}
-            )
-            (XI_WriteRoles id
-                (UDC_VerumRoles
-                    [BAR]
-                    [BAR]
-                    [BAR]
-                    [BAR]
-                    [BAR]
-                )
-            )
-            (XBv_DeployAccount id account)
-            id
-        )
-    )
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XB_DeployAccountWNE (account:string id:string)
-        (P|UEV_IMC)
-        (let
-            (
-                (exist-account:bool (UR_IzAccount id account))
-            )
-            (if (not exist-account)
-                (XBv_DeployAccount id account)
-                true
-            )
-        )
-    )
-    ;;1]DPTF|PropertiesTable
-    ;;Protection: Class 3 — Custom: DPTF|S>ROTATE-OWNERSHIP
-    (defun XI_ChangeOwnership (id:string new-owner:string)
-        (require-capability (DPTF|S>ROTATE-OWNERSHIP id new-owner))
-        (update DPTF|PropertiesTable id
-            {"owner-konto"                      : new-owner}
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPTF|S>CONTROL
-    (defun XI_Control (id:string can-upgrade:bool can-change-owner:bool can-add-special-role:bool can-freeze:bool can-wipe:bool can-pause:bool)
-        (require-capability (DPTF|S>CONTROL id))
-        (update DPTF|PropertiesTable id
-            {"can-upgrade"                      : can-upgrade
-            ,"can-change-owner"                 : can-change-owner
-            ,"can-add-special-role"             : can-add-special-role
-            ,"can-freeze"                       : can-freeze
-            ,"can-wipe"                         : can-wipe
-            ,"can-pause"                        : can-pause}
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPTF|S>TOGGLE_PAUSE
-    (defun XI_TogglePause (id:string toggle:bool)
-        (require-capability (DPTF|S>TOGGLE_PAUSE id toggle))
-        (update DPTF|PropertiesTable id
-            { "is-paused" : toggle}
-        )
-    )
-    ;;Enforce: 5 call sites (C_Burn, C_Mint, C_Wipe, C_WipeSlim, XI_CPF_BurnFee) -- relocating UEV_Amount
-    ;;          duplicates it 5x. AND read-and-write-in-one: the supply-underflow guard reads <supply> and
-    ;;          writes it back, so a defcap would have to re-read the same row.
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XBv_UpdateSupply (id:string amount:decimal direction:bool)
-        (P|UEV_IMC)
-        (UEV_Amount id amount)
-        (if (= direction true)
-            (with-read DPTF|PropertiesTable id
-                { "supply" := s }
-                ;;UNREACHABLE BY ARITHMETIC -- unlike its twin on the debit branch below, which is a
-                ;;live backstop. `UEV_Amount` runs FIRST (two lines up) and enforces `amount > 0.0`,
-                ;;and a supply is never negative (this very pair of guards is what keeps it so). So
-                ;;`(+ s amount)` is a positive added to a non-negative and cannot be < 0.0.
-                ;;The DEBIT branch IS reachable -- `(- s amount)` goes negative when an account holds
-                ;;more than the token's total supply -- and is driven by
-                ;;REPL/modules/DPTF.repl <<DPTF-G12>>, which forces that corruption and watches this
-                ;;message stop the burn. Both sites share the wording, so only that test proves one.
-                (enforce (>= (+ s amount) 0.0) "DPTF Token Supply cannot be updated to negative values!")
-                (update DPTF|PropertiesTable id { "supply" : (+ s amount)})
-            )
-            (with-read DPTF|PropertiesTable id
-                { "supply" := s }
-                (enforce (>= (- s amount) 0.0) "DPTF Token Supply cannot be updated to negative values!")
-                (update DPTF|PropertiesTable id { "supply" : (- s amount)})
-            )
-        )
-    )
-    ;;
-    ;;Protection: Class 3 — Custom: DPTF|S>TOGGLE_FEE
-    (defun XI_ToggleFee(id:string toggle:bool)
-        (require-capability (DPTF|S>TOGGLE_FEE id toggle))
-        (update DPTF|PropertiesTable id
-            { "fee-toggle" : toggle}
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPTF|S>SET_MIN-MOVE
-    (defun XI_SetMinMove (id:string min-move-value:decimal)
-        (require-capability (DPTF|S>SET_MIN-MOVE id min-move-value))
-        (update DPTF|PropertiesTable id
-            { "min-move" : min-move-value}
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPTF|S>SET_FEE
-    (defun XI_SetFee (id:string fee:decimal)
-        (require-capability (DPTF|S>SET_FEE id fee))
-        (update DPTF|PropertiesTable id
-            { "fee-promile" : fee}
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPTF|S>SET_FEE-TARGET
-    (defun XI_SetFeeTarget (id:string target:string)
-        (require-capability (DPTF|S>SET_FEE-TARGET id target))
-        (update DPTF|PropertiesTable id
-            { "fee-target" : target}
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPTF|S>X_TG_FEE-LOCK
-    (defun XI_ToggleFeeLock:[decimal] (id:string toggle:bool)
-        (require-capability (DPTF|S>X_TG_FEE-LOCK id toggle))
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (update DPTF|PropertiesTable id
-                { "fee-lock" : toggle}
-            )
-            (if (= toggle true)
-                [0.0 0.0]
-                (ref-IGNIS::UC_FeeUnlockPrice)
-            )
-        )
-    )
-    ;;Enforce: read-and-write-in-one -- <fee-unlocks> is read here and written back incremented, so a
-    ;;          defcap would have to re-read the same row. The cap is economic, not cosmetic: URC_Fee
-    ;;          prices every transfer's secondary fee at (fee-unlocks - 1) x volumetric-fee.
-    ;;Protection: Class 2 — SECURE
-    (defun XIv_IncrementFeeUnlocks (id:string)
-        (require-capability (SECURE))
-        (with-read DPTF|PropertiesTable id
-            { "fee-unlocks" := fu }
-            ;;UNTESTABLE-EXTERNALLY: XIv_IncrementFeeUnlocks sits behind (require-capability (SECURE)), and SECURE cannot be acquired from outside
-            ;;this module -- so no REPL negative test can reach this line. The guard is LIVE and
-            ;;does real work on the in-module path; it is NOT dead code. Distinguished from
-            ;;the UNREACHABLE marker deliberately: that marker means no input can trip the guard at all.
-            (enforce (< fu 7) (format "Cannot increment Fee Unlocks for Token {}" [id]))
-            (update DPTF|PropertiesTable id
-                {"fee-unlocks" : (+ fu 1)}
-            )
-        )
-    )
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XE_UpdateFeeVolume (id:string amount:decimal primary:bool)
-        (P|UEV_IMC)
-        (UEV_Amount id amount)
-        (if primary
-            (with-read DPTF|PropertiesTable id
-                { "primary-fee-volume" := pfv }
-                (update DPTF|PropertiesTable id
-                    {"primary-fee-volume" : (+ pfv amount)}
-                )
-            )
-            (with-read DPTF|PropertiesTable id
-                { "secondary-fee-volume" := sfv }
-                (update DPTF|PropertiesTable id
-                    {"secondary-fee-volume" : (+ sfv amount)}
-                )
-            )
-        )
-    )
-    ;;
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XE_UpdateRewardToken (atspair:string id:string direction:bool)
-        (P|UEV_IMC)
-        (let
-            (
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-            )
-            (with-read DPTF|PropertiesTable id
-                {"reward-token" := rt}
-                (if (= direction true)
-                    (if (= (at 0 rt) BAR)
-                        (update DPTF|PropertiesTable id
-                            {"reward-token" : [atspair]}
-                        )
-                        (update DPTF|PropertiesTable id
-                            {"reward-token" : (ref-U|LST::UC_AppL rt atspair)}
-                        )
-                    )
-                    ;;SENTINEL RESTORED ON REMOVE (2026-09-13). `UC_RemoveItem` is
-                    ;;`(filter (!= item) in)`, so removing the LAST remaining atspair yields the bare
-                    ;;empty list -- breaking the `[BAR]`-sentinel invariant that the ADD branch
-                    ;;directly above this one is careful to maintain. The two branches were
-                    ;;asymmetric: ADD understood the sentinel, REMOVE did not.
-                    ;;
-                    ;;WHY IT MATTERED. `URC_IzRT` decides "is this token a reward token anywhere?" by
-                    ;;`(if (= (UR_RewardToken id) [BAR]) false true)`. An empty list is not `[BAR]`,
-                    ;;so the token would answer TRUE -- claiming to be a reward token while holding
-                    ;;no pairs -- and every transfer of it routes into `TFT::URCx_CPF_RT`, which does
-                    ;;`(enumerate 0 (- (length ats-pairs) 1))`. On an empty list that is
-                    ;;`(enumerate 0 -1)` = the DESCENDING PAIR `[0, -1]`, so `(at 0 [])` faults.
-                    ;;The token becomes permanently untransferable -- and un-repairable, because the
-                    ;;ADD branch opens with `(at 0 rt)`, which faults on `[]` too.
-                    ;;
-                    ;;The `(> rt-position 0)` guard in `ATSU|C>X_REMOVE-SECONDARY` does NOT prevent
-                    ;;this: it protects position 0 of the ATS PAIR's reward-token list, a different
-                    ;;list from the DPTF's list of pairs. A token that is the sole SECONDARY RT of
-                    ;;one pair passes that guard; the precondition is reachable through the ordinary
-                    ;;`ATS|C_AddSecondary` client path (verified live).
-                    ;;
-                    ;;Restoring the sentinel is the minimal repair and is symmetric with ADD: lists
-                    ;;of length >= 1 after the filter are untouched, so this changes behaviour ONLY
-                    ;;in the case that was broken. Invariant swept by REPL/modules/ATS.repl <<ATS-F1>>.
-                    (update DPTF|PropertiesTable id
-                        {"reward-token" :
-                            (let
-                                (
-                                    (remaining:[string] (ref-U|LST::UC_RemoveItem rt atspair))
-                                )
-                                (if (= (length remaining) 0) [BAR] remaining)
-                            )
-                        }
-                    )
-                )
-            )
-        )
-    )
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XE_UpdateRewardBearingToken (atspair:string id:string)
-        (P|UEV_IMC)
-        (let
-            (
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-            )
-            (with-read DPTF|PropertiesTable id
-                {"reward-bearing-token" := rbt}
-                (if (= (at 0 rbt) BAR)
-                    (update DPTF|PropertiesTable id
-                        {"reward-bearing-token" : [atspair]}
-                    )
-                    (update DPTF|PropertiesTable id
-                        {"reward-bearing-token" : (ref-U|LST::UC_AppL rbt atspair)}
-                    )
-                )
-            )
-        )
-    )
-    ;;
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XE_UpdateVesting (dptf:string dpof:string)
-        (P|UEV_IMC)
-        (update DPTF|PropertiesTable dptf
-            {"vesting-link" : dpof}
-        )
-    )
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XE_UpdateSleeping (dptf:string dpof:string)
-        (P|UEV_IMC)
-        (update DPTF|PropertiesTable dptf
-            {"sleeping-link" : dpof}
-        )
-    )
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XE_UpdateHibernation (dptf:string dpof:string)
-        (P|UEV_IMC)
-        (update DPTF|PropertiesTable dptf
-            {"hibernation-link" : dpof}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateFrozen (core-dptf:string frozen-dptf:string)
-        (require-capability (SECURE))
-        (update DPTF|PropertiesTable core-dptf
-            {"frozen-link" : frozen-dptf}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateBlessing (core-dptf:string blessed-dptf:string)
-        (require-capability (SECURE))
-        (update DPTF|PropertiesTable core-dptf
-            {"blessing-link" : blessed-dptf}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateReserved (core-dptf:string reserved-dptf:string)
-        (require-capability (SECURE))
-        (update DPTF|PropertiesTable core-dptf
-            {"reservation-link" : reserved-dptf}
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPTF|S>TOGGLE_RESERVATION
-    (defun XI_ToggleReservation (id:string toggle:bool)
-        (require-capability (DPTF|S>TOGGLE_RESERVATION id toggle))
-        (update DPTF|PropertiesTable id
-            { "reservation" : toggle}
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          DPTF|C>UPDATE-SPECIAL
-    (defun XE_UpdateSpecialTrueFungible:object{IgnisCollectorV4.OutputCumulator}
-        (main-dptf:string secondary-dptf:string fr-tag:integer)
-        (P|UEV_IMC)
-        (with-capability (DPTF|C>UPDATE-SPECIAL main-dptf secondary-dptf fr-tag)
-            (cond
-                ((= fr-tag 1)
-                    (do
-                        (XI_UpdateFrozen main-dptf secondary-dptf)
-                        (XI_UpdateFrozen secondary-dptf main-dptf)
-                    )
-                )
-                ((= fr-tag 2)
-                    (do
-                        (XI_UpdateReserved main-dptf secondary-dptf)
-                        (XI_UpdateReserved secondary-dptf main-dptf)
-                    )
-                )
-                ((= fr-tag 3)
-                    (do
-                        (XI_UpdateBlessing main-dptf secondary-dptf)
-                        (XI_UpdateBlessing secondary-dptf main-dptf)
-                    )
-                )
-                true
-            )
-            (URCi_UpdateSpecialTrueFungible main-dptf)
-        )
-    )
-    ;;2]DPTF|RoleTable
-    ;;Protection: Class 2 — SECURE
-    (defun XI_WriteRoles (id:string verum-roles:object{DPTF|RoleSchema})
-        (require-capability (SECURE))
-        (write DPTF|RoleTable id verum-roles)
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateVerum1 (id:string new-verum1:[string])
-        (require-capability (SECURE))  
-        (update DPTF|RoleTable id
-            {"a-frozen" : new-verum1}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateVerum2 (id:string new-verum2:[string])
-        (require-capability (SECURE))  
-        (update DPTF|RoleTable id
-            {"r-burn" : new-verum2}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateVerum3 (id:string new-verum3:[string])
-        (require-capability (SECURE))  
-        (update DPTF|RoleTable id
-            {"r-mint" : new-verum3}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateVerum4 (id:string new-verum4:[string])
-        (require-capability (SECURE))  
-        (update DPTF|RoleTable id
-            {"r-fee-exemption" : new-verum4}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateVerum5 (id:string new-verum5:[string])
-        (require-capability (SECURE))  
-        (update DPTF|RoleTable id
-            {"r-transfer" : new-verum5}
-        )
-    )
-    ;;3]DPTF|BalanceTable
-    ;;Protection: Class 3 — Custom: DPTF|C>X_FREEZE
-    (defun XI_ToggleFreezeAccount (id:string account:string toggle:bool)
-        @doc "Toggle Verum 1"
-        (require-capability (DPTF|C>X_FREEZE id account toggle))
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (if (URC_IzCoreDPTF id)
-                (ref-DALOS::XE_UpdateFreeze account (= id (ref-DALOS::UR_OuroborosID)) toggle)
-                (update DPTF|BalanceTable (UC_IdAccount id account)
-                    { "frozen" : toggle}
-                )
-            )
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPTF|C>X_TOGGLE-BURN-ROLE
-    (defun XI_ToggleBurnRole (id:string account:string toggle:bool)
-        @doc "Toggle Verum 2"
-        (require-capability (DPTF|C>X_TOGGLE-BURN-ROLE id account toggle))
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (if (URC_IzCoreDPTF id)
-                (ref-DALOS::XE_UpdateBurnRole account (= id (ref-DALOS::UR_OuroborosID)) toggle)
-                (update DPTF|BalanceTable (UC_IdAccount id account)
-                    {"role-burn" : toggle}
-                )
-            )
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPTF|C>X_TOGGLE-MINT-ROLE
-    (defun XI_ToggleMintRole (id:string account:string toggle:bool)
-        @doc "Toggle Verum 3"
-        (require-capability (DPTF|C>X_TOGGLE-MINT-ROLE id account toggle))
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (if (URC_IzCoreDPTF id)
-                (ref-DALOS::XE_UpdateMintRole account (= id (ref-DALOS::UR_OuroborosID)) toggle)
-                (update DPTF|BalanceTable (UC_IdAccount id account)
-                    {"role-mint" : toggle}
-                )
-            )
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPTF|C>X_TOGGLE-FEE-EXEMPTION-ROLE
-    (defun XI_ToggleFeeExemptionRole (id:string account:string toggle:bool)
-        @doc "Toggle Verum 4"
-        (require-capability (DPTF|C>X_TOGGLE-FEE-EXEMPTION-ROLE id account toggle))
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (if (URC_IzCoreDPTF id)
-                (ref-DALOS::XE_UpdateFeeExemptionRole account (= id (ref-DALOS::UR_OuroborosID)) toggle)
-                (update DPTF|BalanceTable (UC_IdAccount id account)
-                    {"role-fee-exemption" : toggle}
-                )
-            )
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPTF|C>X_TOGGLE-TRANSFER-ROLE
-    (defun XI_ToggleTransferRole (id:string account:string toggle:bool)
-        @doc "Toggle Verum 5"                
-        (require-capability (DPTF|C>X_TOGGLE-TRANSFER-ROLE id account toggle))
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (if (URC_IzCoreDPTF id)
-                (ref-DALOS::XE_UpdateTransferRole account (= id (ref-DALOS::UR_OuroborosID)) toggle)
-                (update DPTF|BalanceTable (UC_IdAccount id account)
-                    {"role-transfer" : toggle}
-                )
-            )
-        )
-    )
-    ;;
-    ;;
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          DPTF|C>DEBIT
-    (defun XB_DebitTrueFungible (id:string account:string amount:decimal dispo-data:object{UtilityDptfV2.DispoData} wipe-mode:bool)
-        @doc "Debit DPTF <id> on <account> with <amount> \
-            \ Ouronet Account <account> must exist \
-            \ Assumes DPTF Account with key <(UC_IdAccount id account)> exists\
-            \ Only Performs Debitation, does not update supply"
-        (P|UEV_IMC)
-        (with-capability (DPTF|C>DEBIT account id amount dispo-data wipe-mode)
-            (let
-                (
-                    (current-supply:decimal (UR_AccountSupply id account))
-                )
-                (XI_UpdateBalance id account (- current-supply amount))
-            )
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          DPTF|C>CREDIT
-    (defun XB_CreditTrueFungible (id:string account:string amount:decimal)
-        @doc "Debit DPTF <id> on <account> with <amount> \
-            \ Ouronet Account <account> must exist \
-            \ DPTF Account with key <(UC_IdAccount id account)> may exist or not\
-            \ Only Performs Creditation, does not update supply"
-        (P|UEV_IMC)
-        (with-capability (DPTF|C>CREDIT account id amount)
-            (XB_DeployAccountWNE account id)
-            (let
-                (
-                    (current-supply:decimal (UR_AccountSupply id account))
-                )
-                (XI_UpdateBalance id account (+ current-supply amount))
-            )
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateBalance (id:string account:string new-balance:decimal)
-        (require-capability (SECURE))
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (if (URC_IzCoreDPTF id)
-                ;;Updates for Core Tokens
-                (with-capability (P|DPTF|CALLER)
-                    (ref-DALOS::XB_UpdateBalance account (= id (ref-DALOS::UR_OuroborosID)) new-balance)
-                )
-                ;;Updates for Non Core Tokens
-                (WW_UpdateBalance id account new-balance)
-            )
-        )
-    )
-    ;;{5.7}  User [A/C]
-    ;;
-    (defun A_UpdateTreasury (patron:string executor:string type:integer tdp:decimal tds:decimal)
-        @doc "ADMIN op. Executor: ENFORCED DIRECTLY below -- and it is enforced for \
-            \ ATTRIBUTION, not for authority: the GOV|*_ADMIN gate inside the capability decides \
-            \ WHETHER this may happen, while <executor> records WHO made it happen. Before the \
-            \ 2026-09-21 attribution ruling this parameter was present and never checked, which \
-            \ is strictly worse than absent -- the caller could name any account and the event \
-            \ would implicate it. (patron/executor canon 2.2.)"
-        (P|UEV_IMC)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership executor)
-            (with-capability (GOV|SET_TREASURY-DISPO type tdp tds)
-                (ref-DALOS::XE_UpdateTreasury type tdp tds)
-            )
-        )
-    )
-    (defun A_WipeTreasuryDebt (patron:string executor:string)
-        @doc "ADMIN op. Executor: ENFORCED DIRECTLY below -- and it is enforced for \
-            \ ATTRIBUTION, not for authority: the GOV|*_ADMIN gate inside the capability decides \
-            \ WHETHER this may happen, while <executor> records WHO made it happen. Before the \
-            \ 2026-09-21 attribution ruling this parameter was present and never checked, which \
-            \ is strictly worse than absent -- the caller could name any account and the event \
-            \ would implicate it. (patron/executor canon 2.2.)"
-        (P|UEV_IMC)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ouro:string (ref-DALOS::UR_OuroborosID))
-                (treasury:string (at 0 (ref-DALOS::UR_DemiurgoiID)))
-                (treasury-supply:decimal (UR_AccountSupply ouro treasury))
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership executor)
-            (with-capability (GOV|WIPE_ALL-TREASURY-DEBT)
-                (C_Mint patron treasury ouro (abs treasury-supply) false)
-                (ref-DALOS::XE_UpdateTreasury 0 0.0 0.0)
-            )
-        )
-    )
-    (defun A_WipeTreasuryDebtPartial (patron:string executor:string debt-to-be-wiped:decimal)
-        @doc "ADMIN op. Executor: ENFORCED DIRECTLY below -- and it is enforced for \
-            \ ATTRIBUTION, not for authority: the GOV|*_ADMIN gate inside the capability decides \
-            \ WHETHER this may happen, while <executor> records WHO made it happen. Before the \
-            \ 2026-09-21 attribution ruling this parameter was present and never checked, which \
-            \ is strictly worse than absent -- the caller could name any account and the event \
-            \ would implicate it. (patron/executor canon 2.2.)"
-        (P|UEV_IMC)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ouro:string (ref-DALOS::UR_OuroborosID))
-                (treasury:string (at 0 (ref-DALOS::UR_DemiurgoiID)))
-                (treasury-supply:decimal (UR_AccountSupply ouro treasury))
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership executor)
-            (with-capability (GOV|WIPE_PARTIAL-TREASURY-DEBT debt-to-be-wiped)
-                (C_Mint patron treasury ouro debt-to-be-wiped false)
-            )
-        )
-    )
-    (defun AU_TrueFungibleAccounts (keyz:[string])
-        @doc "Get <keyz> with <(UR_KEYS)>, or update one a time"
-        (with-capability (AHU)
-            (map (AU_TrueFungibleAccount) keyz)
-        )
-    )
-    (defun AU_TrueFungibleAccount (ky:string)
-        (require-capability (SECURE))
-        (let
-            (
-                (input-obj:object (read DPTF|BalanceTable ky))
-                (has-exist:bool (contains "exist" input-obj))
-                (v1:object
-                    (+
-                        {"id" : (drop -163 ky)}
-                        (remove "id" input-obj)
-                    )
-                )
-                (v2:object
-                    (+
-                        {"account" : (take -162 ky)}
-                        (remove "account" v1)
-                    )
-                )
-                (v3:object
-                    (if has-exist
-                        (remove "exist" v2)
-                        v2
-                    )
-                )
-            )
-            (write DPTF|BalanceTable ky v3)
-        )
-    )
-    (defun AU_TrueFungibles (ids:[string])
-        @doc "Get <ids> with <(UR_P-KEYS)>, or update one a time"
-        (with-capability (AHU)
-            (map (AU_TrueFungible) ids)
-        )
-    )
-    (defun AU_TrueFungible (id:string)
-        (require-capability (SECURE))
-        (update DPTF|PropertiesTable id
-            {"id"       : id}
-        )
-    )
-    (defun C_UpdatePendingBranding:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}])
-        (P|UEV_IMC)
-        (UEV_ExecutorIsParentKonto executor entity-id)
-        (let
-            (
-                (ref-BRD:module{BrandingV3} BRD)
-            )
-            (with-capability (DPTF|C>UPDATE-BRD entity-id)
-                (ref-BRD::XE_UpdatePendingBranding entity-id logo description website social)
-                (URCi_UpdatePendingBranding entity-id)
-            )
-        )
-    )
-    (defun C_UpgradeBranding (patron:string executor:string entity-id:string months:integer)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsParentKonto executor entity-id)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-BRD:module{BrandingV3} BRD)
-                (parent:string (URCv_Parent entity-id))
-                (parent-owner:string (UR_Konto parent))
-            )
-            ;;Perform the branding upgrade (side effect); bill the STOA via the URCi (== XE_UpgradeBranding's price)
-            (with-capability (DPTF|C>UPGRADE-BRD entity-id)
-                (ref-BRD::XE_UpgradeBranding entity-id parent-owner months)
-            )
-            (ref-IGNIS::XB_CollectStoaWithTrigger patron (URCi_UpgradeBranding months) false)
-        )
-    )
-    ;;
-    (defun C_Issue:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string name:[string] ticker:[string] decimals:[integer] can-upgrade:[bool] can-change-owner:[bool] can-add-special-role:[bool] can-freeze:[bool] can-wipe:[bool] can-pause:[bool])
-        @doc "Issues one or more DPTF tokens owned by <executor>, charging STOA to <patron>. \
-            \ \
-            \ Executor: ENFORCED INDIRECTLY -- XB_IssueFree -> DPTF|C>ISSUE -> \
-            \ CAP_EnforceAccountOwnership <executor>. Note that the (SECURE) capability wrapping \
-            \ the call provides NO protection (SECURE is `true`); the real gate is the one named \
-            \ above, inside XB_IssueFree. Without it anyone could mint a token into someone \
-            \ else's ownership. (patron/executor canon 2.2, indirect route named.)"
-        (P|UEV_IMC)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (l1:integer (length name))
-                (tl:[bool] (make-list l1 false))
-                (stoa-costs:decimal (URCi_IssueStoa l1))
-                (ico:object{IgnisCollectorV4.OutputCumulator}
-                    (with-capability (SECURE)
-                        (XB_IssueFree executor name ticker decimals can-upgrade can-change-owner can-add-special-role can-freeze can-wipe can-pause tl)
-                    )
-                )
-            )
-            (ref-IGNIS::XE_CollectStoa patron stoa-costs)
-            ico
-        )
-    )
-    (defun C_RotateOwnership:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPTF|S>ROTATE-OWNERSHIP id executee)
-            (XI_ChangeOwnership id executee)
-            (URCi_RotateOwnership id)
-        )
-    )
-    (defun C_Control:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string id:string cu:bool cco:bool casr:bool cf:bool cw:bool cp:bool)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPTF|S>CONTROL id)
-            (XI_Control id cu cco casr cf cw cp)
-            (URCi_Control id)
-        )
-    )
-    (defun C_TogglePause:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string id:string toggle:bool)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPTF|S>TOGGLE_PAUSE id toggle)
-            (XI_TogglePause id toggle)
-            (URCi_TogglePause id)
-        )
-    )
-    (defun C_ToggleReservation:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string id:string toggle:bool)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPTF|S>TOGGLE_RESERVATION id toggle)
-            (XI_ToggleReservation id toggle)
-            (URCi_ToggleReservation id)
-        )
-    )
-    ;;
-    (defun C_ToggleFee:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string id:string toggle:bool)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPTF|S>TOGGLE_FEE id toggle)
-            (XI_ToggleFee id toggle)
-            (URCi_ToggleFee id)
-        )
-    )
-    (defun C_SetMinMove:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string id:string min-move-value:decimal)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPTF|S>SET_MIN-MOVE id min-move-value)
-            (XI_SetMinMove id min-move-value)
-            (URCi_SetMinMove id)
-        )
-    )
-    (defun C_SetFee:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string id:string fee:decimal)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPTF|S>SET_FEE id fee)
-            (XI_SetFee id fee)
-            (URCi_SetFee id)
-        )
-    )
-    (defun C_SetFeeTarget:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string id:string target:string)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPTF|S>SET_FEE-TARGET id target)
-            (XI_SetFeeTarget id target)
-            (URCi_SetFeeTarget id)
-        )
-    )
-    (defun C_ToggleFeeLock:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string id:string toggle:bool)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPTF|C>TOGGLE_FEE-LOCK id toggle)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (toggle-costs:[decimal] (XI_ToggleFeeLock id toggle))
-                    (stoa-costs:decimal (at 1 toggle-costs))
-                    ;;URCi computed HERE — reads fee-unlocks BEFORE XIv_IncrementFeeUnlocks below mutates it
-                    (cumulator:object{IgnisCollectorV4.OutputCumulator} (URCi_ToggleFeeLock id toggle))
-                )
-                (if (> stoa-costs 0.0)
-                    (do
-                        (XIv_IncrementFeeUnlocks id)
-                        (ref-IGNIS::XE_CollectStoa patron stoa-costs)
-                    )
-                    true
-                )
-                cumulator
-            )
-        )
-    )
-    ;;
-    (defun C_ToggleFreezeAccount:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggle Verum 1"
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPTF|C>FREEZE id executee toggle)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (verum-one:[string] (UR_Verum1 id))
-                    (updated-verum-one:[string] (ref-U|DALOS::UCv_NewRoleList verum-one executee toggle))
-                )
-                ;;Deploy WNE
-                (XB_DeployAccountWNE executee id)
-                ;;Update Verum Roles
-                (XI_UpdateVerum1 id updated-verum-one)
-                ;;Update Account Roles
-                (XI_ToggleFreezeAccount id executee toggle)
-                ;;Output
-                (URCi_ToggleFreezeAccount id)
-            )
-        )
-    )
-    (defun C_ToggleBurnRole:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggle Verum 2"
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPTF|C>TOGGLE-BURN-ROLE id executee toggle)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (verum-two:[string] (UR_Verum2 id))
-                    (updated-verum-two:[string] (ref-U|DALOS::UCv_NewRoleList verum-two executee toggle))
-                )
-                ;;Deploy WNE
-                (XB_DeployAccountWNE executee id)
-                ;;Update Verum Roles
-                (XI_UpdateVerum2 id updated-verum-two)
-                ;;Update Account Roles
-                (XI_ToggleBurnRole id executee toggle)
-                ;;Output
-                (URCi_ToggleBurnRole id)
-            )
-        )
-    )
-    (defun C_ToggleMintRole:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggle Verum 3"
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPTF|C>TOGGLE-MINT-ROLE id executee toggle)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (verum-three:[string] (UR_Verum3 id))
-                    (updated-verum-three:[string] (ref-U|DALOS::UCv_NewRoleList verum-three executee toggle))
-                )
-                ;;Deploy WNE
-                (XB_DeployAccountWNE executee id)
-                ;;Update Verum Roles
-                (XI_UpdateVerum3 id updated-verum-three)
-                ;;Update Account Roles
-                (XI_ToggleMintRole id executee toggle)
-                ;;Output
-                (URCi_ToggleMintRole id)
-            )
-        )
-    )
-    ;;Toggle Verum 4
-    (defun C_ToggleFeeExemptionRole:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggle Verum 4"
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPTF|C>TOGGLE-FEE-EXEMPTION-ROLE id executee toggle)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (verum-four:[string] (UR_Verum4 id))
-                    (updated-verum-four:[string] (ref-U|DALOS::UCv_NewRoleList verum-four executee toggle))
-                )
-                ;;Deploy WNE
-                (XB_DeployAccountWNE executee id)
-                ;;Update Verum Roles
-                (XI_UpdateVerum4 id updated-verum-four)
-                ;;Update Account Roles
-                (XI_ToggleFeeExemptionRole id executee toggle)
-                ;;Output
-                (URCi_ToggleFeeExemptionRole id)
-            )
-        )
-    )
-    ;;Toggle Verum 5
-    (defun C_ToggleTransferRole:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggle Verum 5"
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPTF|C>TOGGLE_TRANSFER-ROLE id executee toggle)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (verum-five:[string] (UR_Verum5 id))
-                    (updated-verum-five:[string] (ref-U|DALOS::UCv_NewRoleList verum-five executee toggle))
-                )
-                ;;Deploy WNE
-                (XB_DeployAccountWNE executee id)
-                ;;Update Verum Roles
-                (XI_UpdateVerum5 id updated-verum-five)
-                ;;Update Account Roles
-                (XI_ToggleTransferRole id executee toggle)
-                ;;Output
-                (URCi_ToggleTransferRole id)
-            )
-        )
-    )
-    ;;
-    (defun C_Burn:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string id:string amount:decimal)
-        (P|UEV_IMC)
-        (let
-            (
-                (ref-U|DPTF:module{UtilityDptfV2} U|DPTF)
-            )
-            (with-capability (DPTF|C>BURN id executor amount)
-                (XB_DebitTrueFungible id executor amount (ref-U|DPTF::UDC_EmptyDispo) false)
-                (XBv_UpdateSupply id amount false)
-                (URCi_Burn id executor)
-            )
-        )
-    )
-    (defun C_Mint:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string id:string amount:decimal origin:bool)
-        (P|UEV_IMC)
-        (with-capability (DPTF|C>MINT id executor amount origin)
-            (XB_CreditTrueFungible id executor amount)
-            (XBv_UpdateSupply id amount true)
-            (if origin
-                (update DPTF|PropertiesTable id
-                    {"origin-mint"          : false
-                    ,"origin-mint-amount"   : amount}
-                )
-                true
-            )
-            (URCi_Mint id executor origin)
-        )
-    )
-    ;;
-    (defun C_WipeSlim:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string amount-to-be-wiped:decimal)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (let
-            (
-                (ref-U|DPTF:module{UtilityDptfV2} U|DPTF)
-            )
-            (with-capability (DPTF|C>WIPE-SLIM id executee amount-to-be-wiped)
-                (XB_DebitTrueFungible id executee amount-to-be-wiped (ref-U|DPTF::UDC_EmptyDispo) true)
-                (XBv_UpdateSupply id amount-to-be-wiped false)
-                (URCi_WipeSlim id)
-            )
-        )
-    )
-    (defun C_Wipe:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (let
-            (
-                (ref-U|DPTF:module{UtilityDptfV2} U|DPTF)
-                (amount-to-be-wiped:decimal (UR_AccountSupply id executee))
-            )
-            (with-capability (DPTF|C>WIPE id executee)
-                (XB_DebitTrueFungible id executee amount-to-be-wiped (ref-U|DPTF::UDC_EmptyDispo) true)
-                (XBv_UpdateSupply id amount-to-be-wiped false)
-                (URCi_Wipe id)
-            )
-        )
-    )
-
-)
-
-;; --- tables for 05_DPTF.pact (5 defined) ---
-;; UPGRADE MODE: this module is assumed already deployed, so its
-;; tables already exist and (create-table) would ABORT the whole
-;; transaction. They are listed here, commented, for reference.
-;; If any of these is NEW since the last deploy, uncomment JUST it.
-;; (create-table P|T)
-;; (create-table P|MT)
-;; (create-table DPTF|PropertiesTable)
-;; (create-table DPTF|BalanceTable)
-;; (create-table DPTF|RoleTable)
 

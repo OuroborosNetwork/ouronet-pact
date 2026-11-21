@@ -21,6 +21,19 @@
 (load "Stage_01/[0.1]_Interfaces.repl")
 (load "Stage_01/[1]_Utilities.repl")
 (load "Stage_01/[2.1]_Dalos.repl")
+;;UNITY — the stoa-ns coin, deployed BETWEEN Dalos and the rest of Core.
+;;
+;;WHY HERE AND NOT AT THE END, where it used to sit. UNITY depends on exactly TWO Ouronet
+;;modules -- `DALOS` (UEV_EnforceAccountExists, UR_AccountGuard, UR_AccountStoa) and
+;;`U|G` (UEV_Any). Both are already loaded above. Nothing else in Ouronet is needed, which
+;;is why it can come this early.
+;;
+;;AND IT HAS TO, because the dependency runs the OTHER WAY for two modules in Core:
+;;  DPTF    the wrapped-Unity transfer fee is burned on the DPTF side and settled natively
+;;          by UNITY, so DPTF holds a modref to it.
+;;  LIQUID  wrap/unwrap for Unity call UNITY's custody entrypoints.
+;;Loaded last, UNITY was AFTER both of them and neither could name it.
+(load "deploy-unity.repl")
 (load "Stage_01/[2.2]_Core.repl")
 (load "Stage_01/[3]_Talos.repl")
 ;;Z_READS — read-only presentation layer, deployed LAST (after 3_Talos): INFO-ZERO
@@ -30,7 +43,4 @@
 ;;CITIZEN DEPLOYER + EXECUTOR
 (load "Stage_01/[5.1]_Aoz+.repl")
 (load "Stage_01/[5.2]_Dispenser+.repl")
-;;UNITY — the stoa-ns coin, deployed BETWEEN Stage 1 and Stage 2. Last here because it needs
-;;DALOS; before Stage 2 because TS02-C3 and AQP-SCORE name `stoa-ns.UNITY` in modref bindings
-;;and will not LOAD without it.
-(load "deploy-unity.repl")
+

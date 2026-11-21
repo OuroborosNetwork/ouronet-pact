@@ -316,6 +316,9 @@ It returns a row per table that exists and errors on the first that does not, so
 | `12_U_SWP.pact` | *none* |
 | `13_U_BFS.pact` | *none* |
 | `01_DALOS.pact` | `P|T`, `P|MT`, `DALOS|PropertiesTable`, `DALOS|GasManagementTable`, `DALOS|PricesTable`, `DALOS|AccountTable`, `DALOS|KadenaLedger` |
+| `01_UnityMakerV1.pact` | *none* |
+| `02_UnityVestaVaultV1.pact` | *none* |
+| `01_UNITY.pact` | *none* |
 | `02_IGNIS.pact` | `P|T`, `P|MT` |
 | `04_BRD.pact` | `P|T`, `P|MT`, `BRD|BrandingTable` |
 | `05_DPTF.pact` | `P|T`, `P|MT`, `DPTF|PropertiesTable`, `DPTF|BalanceTable`, `DPTF|RoleTable` |
@@ -345,9 +348,6 @@ It returns a row per table that exists and errors on the first that does not, so
 | `01_INFO-ZERO.pact` | *none* |
 | `02_INFO-ONE+.pact` | *none* |
 | `01_AOZ+.pact` | `AOZ|T|AssetCounter`, `AOZ|T|PrimalTrueFungibles`, `AOZ|T|PrimalOrtoFungibles`, `AOZ|T|AutostakePairs`, `AOZ|T|TrueFungibles`, `AOZ|T|OrtoFungibles`, `AOZ|T|SemiFungibles`, `AOZ|T|NonFungibles` |
-| `01_UnityMakerV1.pact` | *none* |
-| `02_UnityVestaVaultV1.pact` | *none* |
-| `01_UNITY.pact` | *none* |
 | `01_DPDC-UDC.pact` | `P|T`, `P|MT` |
 | `02_DPDC.pact` | `P|T`, `P|MT`, `DPSF|T|Properties`, `DPSF|T|Nonces`, `DPSF|T|VerumRoles`, `DPSF|T|Account`, `DPSF|T|AccountSupplies`, `DPNF|T|Properties`, `DPNF|T|Nonces`, `DPNF|T|VerumRoles`, `DPNF|T|Account`, `DPNF|T|AccountSupplies` |
 | `03_DPDC-C.pact` | `P|T`, `P|MT` |
