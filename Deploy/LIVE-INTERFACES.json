@@ -869,15 +869,9 @@
    "live_bytes": 6785,
    "repo_bytes": 6785
   },
-  "TalosStageOne_ClientTwoV5": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "59c3a456e44440aa",
-   "live_sig_count": 80,
-   "live_bytes": 10376,
-   "repo_bytes": 10376
+  "TalosStageOne_ClientTwoV6": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact"
   },
   "TalosStageTwo_ClientOneV6": {
    "live": true,

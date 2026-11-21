@@ -336,7 +336,7 @@
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
@@ -520,7 +520,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
@@ -690,7 +690,7 @@
     (
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         ;;KST.ANHD'S OWN TOKEN, not a smart-account-owned one. `VST|C>LINK` composes

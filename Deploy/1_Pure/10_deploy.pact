@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 10 of 26
 ;; This is STEP 10 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-9 must have run first, including the init steps between deploys.
-;; 5 source file(s), 245,069 gas measured in the REPL gas model, 209,337 bytes
+;; 5 source file(s), 245,069 gas measured in the REPL gas model, 211,677 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact
@@ -14,7 +14,7 @@
 ;; TOTAL: 4 interface(s), 5 module(s), 8 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact
-;;      interface  TalosStageOne_ClientTwoV5
+;;      interface  TalosStageOne_ClientTwoV6
 ;;      module     TS01-C2
 ;;      table      P|T
 ;;      table      P|MT
@@ -47,7 +47,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TalosStageOne_ClientTwoV5
+(interface TalosStageOne_ClientTwoV6
     @doc "Exposes Ouronet Stage One Second Batch of Client Functions \
         \ Modules: ATS, VST, LQD and ORBR are included in the Second Batch"
 
@@ -195,6 +195,14 @@
     (defun ORBR|C_Sublimate (executor:string executee:string ouro-amount:decimal))
     (defun ORBR|C_SublimateV2 (executor:string executee:string ouro-amount:decimal))
     (defun ORBR|C_WithdrawFees (patron:string executor:string executee:string id:string))
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun LQD|C_UnwrapUnity (patron:string executor:string amount:decimal))
+    (defun LQD|C_WrapUnity (patron:string executor:string amount:decimal))
 )
 ;;
 (module TS01-C2 GOV
@@ -204,7 +212,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientTwoV5)
+    (implements TalosStageOne_ClientTwoV6)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -1894,6 +1902,44 @@
                     (ref-LIQUID::C_WrapStoa patron executor amount)
                 )
                 (format "Succesfully Wrapped {} STOA on Account {}" [amount sw])
+            )
+        )
+    )
+    (defun LQD|C_WrapUnity (patron:string executor:string amount:decimal)
+        @doc "Wraps NATIVE Unity into the Unity DPTF. The client door to the Unity peg."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                    (sw:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-LIQUID::C_WrapUnity patron executor amount)
+                )
+                (format "Succesfully Wrapped {} UNITY on Account {}" [amount sw])
+            )
+        )
+    )
+    (defun LQD|C_UnwrapUnity (patron:string executor:string amount:decimal)
+        @doc "Unwraps the Unity DPTF back to NATIVE Unity. \
+            \ \
+            \ UNTAXED, unlike a transfer: the volumetric fee applies to value moving between \
+            \ parties, and a redemption is the same holder swapping one representation of \
+            \ their own Unity for the other."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                    (sw:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-LIQUID::C_UnwrapUnity patron executor amount)
+                )
+                (format "Succesfully Unwrapped {} UNITY on Account {}" [amount sw])
             )
         )
     )

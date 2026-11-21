@@ -1,0 +1,290 @@
+;;<=========================================================================>
+;;|| FILE  REPL/modules/UNITY-WRAP.repl
+;;||
+;;|| Legend:  <<UW-n>>  the wrapped-Unity peg, end to end
+;;||
+;;|| Source:  0_Stoa/unity/01_UNITY.pact       UNITY|WRAP-KONTO, XE_UnwrapWithdraw,
+;;||                                           XE_SettleWrappedFee
+;;||          1_SOVEREIGN/STAGE_01/2_Core/12_LIQUID.pact  C_WrapUnity / C_UnwrapUnity
+;;||          1_SOVEREIGN/STAGE_01/2_Core/09_TFT.pact     XI_CreditPrimaryFee, Unity branch
+;;||
+;;|| THE INVARIANT UNDER TEST: `Unity DPTF supply == UNITY|WRAP-KONTO balance`, across a wrap,
+;;|| a TAXED transfer, and an unwrap. The transfer is the interesting one -- it changes the
+;;|| DPTF side by burning the fee, and the native side must follow IN THE SAME TRANSACTION or
+;;|| the peg is briefly wrong.
+;;||
+;;|| THIS SUITE ISSUES ITS OWN UNITY DPTF rather than loading [6.2]_DPTF.repl, for a reason
+;;|| worth stating: that suite issues it at PRECISION 24 as the first of a 21-token element
+;;|| batch, while native Unity carries 12. A 24dp wrapper over a 12dp native cannot be a peg
+;;|| -- an unwrap of a sub-12dp amount has no native representation to pay out. This issues at
+;;|| 12, which is what the real one must be.
+;;<=========================================================================>
+(load "../deploy-stage00.repl")
+(load "../deploy-stage01.repl")
+
+;;|| NEXT >
+;;====  TX-UW · 01 · issue the Unity DPTF to spec: volumetric, locked, registered  ====
+;;
+;;THIS BLOCK IS THE RUNBOOK. Every line of it has to happen on mainnet too, in this order, and
+;;it is written here rather than hidden in a fixture so there is one description of what a
+;;correctly configured Unity DPTF looks like.
+(begin-tx "UNITY-WRAP - issue the Unity DPTF")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+(namespace "ouronet-ns")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+      "caps":
+        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+    )
+    ;;PRECISION 12 -- THE SAME AS NATIVE UNITY, and that is the peg's precondition rather than
+    ;;a preference. A wrapper with MORE decimals than its backing can hold a balance that
+    ;;cannot be redeemed; one with fewer loses value on every wrap.
+    (print (format "<(Unity DPTF issued)> => {}"
+        [(ref-TS01-C1::DPTF|C_Issue patron patron
+             ["Unity"] ["UNITY"] [12] [true] [true] [true] [false] [false] [true])]))
+    (let
+        (
+            (unity-dptf:string (U|DALOS.UDC_Makeid "UNITY"))
+        )
+        ;;THE FEE, EXACTLY AS THE LIVE FIXTURE SETS IT. -1.0 is the VOLUMETRIC sentinel in
+        ;;`URC_Fee`, not a rate: any other value is read as per-mille.
+        (ref-TS01-C1::DPTF|C_SetFee patron (DPTF.UR_Konto unity-dptf) unity-dptf -1.0)
+        (ref-TS01-C1::DPTF|C_ToggleFee patron (DPTF.UR_Konto unity-dptf) unity-dptf true)
+        (ref-TS01-C1::DPTF|C_ToggleFeeLock patron (DPTF.UR_Konto unity-dptf) unity-dptf true)
+        ;;REGISTERED IN DALOS. Written by module admin rather than through a setter, because
+        ;;no setter exists and adding one would bump OuronetDalosV3 -- a cascade through
+        ;;essentially every module, to write one field once.
+        (acquire-module-admin ouronet-ns.DALOS)
+        (update DALOS.DALOS|PropertiesTable (DALOS.CT_Info) { "unity-id" : unity-dptf })
+        (map print
+            [ (expect "<<UW-1>> DALOS now resolves the Unity DPTF by id"
+                  unity-dptf (ref-DALOS::UR_UnityID))
+              (expect "<<UW-2>> ...at precision 12, matching native Unity"
+                  [12 12] [ (DPTF.UR_Decimals unity-dptf) (stoa-ns.UNITY.precision) ])
+              (expect "<<UW-3>> ...with the fee VOLUMETRIC, on, and LOCKED"
+                  [-1.0 true true]
+                  [ (DPTF.UR_FeePromile unity-dptf)
+                    (DPTF.UR_FeeToggle unity-dptf)
+                    (DPTF.UR_FeeLock unity-dptf) ]) ])
+    )
+)
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UW · 02 · wrap, and the peg forms  ====
+(begin-tx "UNITY-WRAP - wrap")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+(namespace "ouronet-ns")
+(env-chain-data {"chain-id": "0"})
+;;NATIVE UNITY FIRST. The holder's Stoa-side account is where wrapping debits from, so it has
+;;to hold something. XE_Mint is the only function that increases Unity supply.
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;THE GUARD IS SUPPLIED, NOT READ. `XE_Mint` takes one precisely because the account may not
+;;exist yet -- and here it does not: ANHD has never held native Unity. Reading it first
+;;(`UR_Guard`) fails with "No value found in table ... for key: k:6fa1d9c3...", which is the
+;;correct behaviour of a reader asked about an account that was never opened.
+(env-data {"anhd-ks": {"keys": ["6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"], "pred": "keys-all"}})
+(let
+    (
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+    )
+    (let
+        (
+            (anhd-stoa:string (ref-DALOS::UR_AccountStoa KST.ANHD))
+        )
+        (test-capability (stoa-ns.UNITY.SECURE))
+        (stoa-ns.UNITY.XE_Mint anhd-stoa (read-keyset "anhd-ks") 1000000.0)
+    )
+)
+(commit-tx)
+
+(begin-tx "UNITY-WRAP - wrap 100000")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+(namespace "ouronet-ns")
+(env-chain-data {"chain-id": "0"})
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (unity-dptf:string (U|DALOS.UDC_Makeid "UNITY"))
+        (konto:string stoa-ns.UNITY.UNITY|WRAP-KONTO)
+    )
+    (let
+        (
+            (anhd-stoa:string (ref-DALOS::UR_AccountStoa patron))
+        )
+        (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }
+                   ;;UNSCOPED, and that is not laziness. `XE_WrapDeposit` authorises through
+                   ;;`DEBIT`, which does a plain `enforce-guard` on the depositor's own guard
+                   ;;rather than acquiring a managed TRANSFER. A signature scoped to TRANSFER
+                   ;;does not satisfy a bare `enforce-guard`, and the first draft scoped it and
+                   ;;died on "Keyset failure (keys-all)".
+                   {"key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+                   ,"caps": []}])
+        (map print
+            [
+                ;;THE BACKING ACCOUNT DOES NOT EXIST YET -- `get-balance` on it would raise,
+                ;;not return zero. `XE_WrapDeposit` opens it on first use, which is the point
+                ;;of crediting with `UNITY|WRAP-GUARD` rather than requiring a deploy step.
+                (expect "<<UW-4>> before wrapping, nothing is wrapped and no backing exists"
+                    [0.0 "no konto"]
+                    [ (ref-DPTF::UR_Supply unity-dptf)
+                      (try "no konto" (format "{}" [(stoa-ns.UNITY.get-balance konto)])) ])
+                (format "<(LQD|C_WrapUnity 100000)> => {}"
+                    [(ref-TS01-C2::LQD|C_WrapUnity patron patron 100000.0)])
+                ;;THE PEG. Wrapped supply equals native backing, exactly.
+                (expect "<<UW-5>> wrapped supply EQUALS the native backing"
+                    (ref-DPTF::UR_Supply unity-dptf) (stoa-ns.UNITY.get-balance konto))
+                (expect "<<UW-6>> ...and it is the amount wrapped, not zero"
+                    100000.0 (ref-DPTF::UR_Supply unity-dptf))
+                (expect "<<UW-7>> the holder got the wrapped token"
+                    100000.0 (ref-DPTF::UR_AccountSupply unity-dptf patron))
+            ])
+    )
+)
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UW · 03 · a TAXED transfer: the fee burns here and settles natively there  ====
+;;
+;;THE ONE THAT MATTERS. The fee is taken in the WRAPPED token and burned, so DPTF supply falls.
+;;`TFT::XI_CreditPrimaryFee`'s Unity branch then calls `XE_SettleWrappedFee`, which moves the
+;;same amount of NATIVE Unity out of the backing and into the vault. Three things must move
+;;together, in one transaction: wrapped supply down, backing down, vault up -- all by the fee.
+(begin-tx "UNITY-WRAP - a taxed transfer")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+(namespace "ouronet-ns")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }
+           { "key": "PK_Emma", "caps": [] }])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (unity-dptf:string (U|DALOS.UDC_Makeid "UNITY"))
+        (konto:string stoa-ns.UNITY.UNITY|WRAP-KONTO)
+    )
+    (let
+        (
+            (supply0:decimal (ref-DPTF::UR_Supply unity-dptf))
+            (backing0:decimal (stoa-ns.UNITY.get-balance konto))
+            (vault0:decimal (stoa-ns.UNITY.UR_UVV|VaultSupply))
+            (zombie0:decimal (stoa-ns.UNITY.UR_UVV|ZombieRewards))
+            (tally0:decimal (stoa-ns.UNITY.UR_UnityFeeInjected))
+            (fee:decimal (at 0 (ref-DPTF::URC_Fee unity-dptf 20000.0)))
+        )
+        (map print
+            [
+                (expect "<<UW-8>> the volumetric fee on 20,000 is real and non-zero"
+                    true (> fee 0.0))
+                ;;FUND EMMA FIRST, AND THIS LEG IS UNTAXED -- the token's OWNER carries the
+                ;;fee-exemption role, so a transfer from the issuer charges nothing. The first
+                ;;draft used this leg as the taxed one and measured a supply that had not
+                ;;moved at all; asserting the exemption rather than working around it is what
+                ;;keeps the next reader from making the same mistake.
+                (format "<(fund EMMA, issuer is exempt)> => {}"
+                    [(ref-TS01-C1::DPTF|C_Transfer patron patron KST.EMMA unity-dptf 50000.0 false)])
+                (expect "<<UW-8b>> the ISSUER is fee-exempt, so that leg burned nothing"
+                    [true 100000.0]
+                    [ (ref-DPTF::UR_AccountRoleFeeExemption unity-dptf patron)
+                      (ref-DPTF::UR_Supply unity-dptf) ])
+                ;;THE TAXED LEG: EMMA, who is NOT the issuer, pays the volumetric fee.
+                (format "<(DPTF|C_Transfer 20000, EMMA -> FLRN)> => {}"
+                    [(ref-TS01-C1::DPTF|C_Transfer patron KST.EMMA KST.FLRN unity-dptf 20000.0 false)])
+                ;;WRAPPED SUPPLY FELL BY EXACTLY THE FEE -- the burn.
+                (expect "<<UW-9>> wrapped supply fell by EXACTLY the fee"
+                    (- supply0 fee) (ref-DPTF::UR_Supply unity-dptf))
+                ;;AND SO DID THE BACKING -- the settle. Same transaction, same amount.
+                (expect "<<UW-10>> the native backing fell by EXACTLY the fee"
+                    (- backing0 fee) (stoa-ns.UNITY.get-balance konto))
+                ;;THE PEG HELD THROUGHOUT.
+                (expect "<<UW-11>> ...so the peg still holds: supply == backing"
+                    (ref-DPTF::UR_Supply unity-dptf) (stoa-ns.UNITY.get-balance konto))
+                ;;AND THE VAULT GOT IT. With nobody staked it parks as zombie, which is where
+                ;;a native fee of the same size would also land.
+                (expect "<<UW-12>> the vault received the fee -- as a native Unity fee would"
+                    (+ (+ vault0 zombie0) fee)
+                    (+ (stoa-ns.UNITY.UR_UVV|VaultSupply) (stoa-ns.UNITY.UR_UVV|ZombieRewards)))
+                ;;AND IT COUNTS AS VOLUME, because it is.
+                (expect "<<UW-13>> ...and the fee tally moved by the same amount"
+                    (+ tally0 fee) (stoa-ns.UNITY.UR_UnityFeeInjected))
+                (expect "<<UW-14>> native Unity supply is still fully backed by real balances"
+                    [0.0 0.0]
+                    [ (at "unbacked" (stoa-ns.UNITY.URH_UnitySupplyAudit))
+                      (at "vault-shortfall" (stoa-ns.UNITY.URH_UnitySupplyAudit)) ])
+            ])
+    )
+)
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UW · 04 · unwrap, UNTAXED, and the peg closes  ====
+(begin-tx "UNITY-WRAP - unwrap")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+(namespace "ouronet-ns")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (unity-dptf:string (U|DALOS.UDC_Makeid "UNITY"))
+        (konto:string stoa-ns.UNITY.UNITY|WRAP-KONTO)
+    )
+    (let
+        (
+            (anhd-stoa:string (ref-DALOS::UR_AccountStoa patron))
+            (supply0:decimal (ref-DPTF::UR_Supply unity-dptf))
+            (tally0:decimal (stoa-ns.UNITY.UR_UnityFeeInjected))
+        )
+        (let
+            (
+                (native0:decimal (stoa-ns.UNITY.get-balance anhd-stoa))
+            )
+            (map print
+                [
+                    (format "<(LQD|C_UnwrapUnity 1000)> => {}"
+                        [(ref-TS01-C2::LQD|C_UnwrapUnity patron patron 1000.0)])
+                    ;;UNTAXED: the redeemer gets back EXACTLY what they burned. A transfer
+                    ;;between parties is taxed; swapping your own Unity between two
+                    ;;representations of itself is not.
+                    (expect "<<UW-15>> the redeemer received EXACTLY the amount unwrapped"
+                        (+ native0 1000.0) (stoa-ns.UNITY.get-balance anhd-stoa))
+                    (expect "<<UW-16>> ...and no fee was tallied for it"
+                        tally0 (stoa-ns.UNITY.UR_UnityFeeInjected))
+                    (expect "<<UW-17>> wrapped supply fell by exactly the unwrapped amount"
+                        (- supply0 1000.0) (ref-DPTF::UR_Supply unity-dptf))
+                    (expect "<<UW-18>> ...and the peg STILL holds after the round trip"
+                        (ref-DPTF::UR_Supply unity-dptf) (stoa-ns.UNITY.get-balance konto))
+                    (expect "<<UW-19>> native supply conserved across wrap, transfer and unwrap"
+                        0.0 (at "unbacked" (stoa-ns.UNITY.URH_UnitySupplyAudit)))
+                ])
+        )
+    )
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "=== END FILE REPL/modules/UNITY-WRAP.repl ===")
+(print "")

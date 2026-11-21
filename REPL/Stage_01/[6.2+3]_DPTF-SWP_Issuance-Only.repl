@@ -303,10 +303,23 @@
             )
             (unity-id:string (at 0 issued-ids))
         )
-        (acquire-module-admin ouronet-ns.DALOS)
-        (update ref-DALOS::DALOS|PropertiesTable info
-            { "unity-id" : unity-id}
-        )
+        ;;THE `unity-id` REGISTRATION IS DELIBERATELY NOT MADE HERE -- removed 2026-11-21.
+        ;;
+        ;;This suite MINTS its "UNITY" directly, as the first of a 21-ticker element batch.
+        ;;A Unity DPTF whose supply was minted rather than WRAPPED has no native Unity behind
+        ;;it, and once `TFT::XI_CreditPrimaryFee` learned to settle wrapped-Unity fees against
+        ;;that backing, every transfer and transmute of this token aborted -- correctly. The
+        ;;settle debits `UNITY|WRAP-KONTO`, which an unbacked token has never funded.
+        ;;
+        ;;THIRTEEN SUITES WENT RED AND THE CODE WAS RIGHT. Registering a minted token as THE
+        ;;Unity DPTF asserts a peg that does not exist. The real one is created by the deploy
+        ;;runbook and its supply comes only from `LIQUID::C_WrapUnity`; `modules/UNITY-WRAP.repl`
+        ;;stands that up and asserts `supply == backing` across a wrap, a taxed transfer and an
+        ;;unwrap.
+        ;;
+        ;;Leaving `unity-id` as BAR keeps the fee branch inert here, which is what it should be
+        ;;on a chain where Unity has not been issued. The only readers of `UR_UnityID` in this
+        ;;file were already commented out.
         (ref-TS01-C1::DPTF|C_SetFee patron (DPTF.UR_Konto unity-id) unity-id -1.0)
         (ref-TS01-C1::DPTF|C_DonateFees patron (DPTF.UR_Konto unity-id) unity-id)
         (ref-TS01-C1::DPTF|C_ToggleFee patron (DPTF.UR_Konto unity-id) unity-id true)
@@ -443,7 +456,7 @@
 (print "--- [SWP|TX 001 - Make 10k DWK · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
     )
     (ref-TS01-C2::LQD|C_WrapStoa KST.ANHD KST.ANHD 20000.0)
 )
@@ -485,7 +498,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
 
         (dwk-id:string (ref-DALOS::UR_WrappedStoaID))
         (dlk-id:string (ref-DALOS::UR_SilverStoaID))

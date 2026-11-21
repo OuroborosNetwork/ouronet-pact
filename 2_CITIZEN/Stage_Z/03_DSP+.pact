@@ -649,7 +649,7 @@
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ouro:string (ref-DALOS::UR_OuroborosID))
                     (op:integer (ref-DPTF::UR_Decimals ouro))
                     (daily:decimal (URC_DailyOURO))
@@ -767,7 +767,7 @@
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
                     (ouro:string (ref-DALOS::UR_OuroborosID))
                     (op:integer (ref-DPTF::UR_Decimals ouro))
@@ -854,7 +854,7 @@
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-ATS:module{AutostakeV4} ATS)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ouro:string (ref-DALOS::UR_OuroborosID))
                     (op:integer (ref-DPTF::UR_Decimals ouro))
                     (daily:decimal (URC_DailyOURO))
@@ -1004,7 +1004,7 @@
                 (ref-TS01-C1::DPTF|C_Transfer GASLESS-PATRON dispenser smart-treasury PrimordialKosonID ps20 true)
                 (let
                     (
-                        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+                        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                         (PlebeicStrengthID:string       (ref-AOZ::UR_AutostakePair 1))
                         (ComatiCommandID:string         (ref-AOZ::UR_AutostakePair 2))
                         (PileatiPowerID:string          (ref-AOZ::UR_AutostakePair 3))
@@ -1078,7 +1078,7 @@
             (let
                 (
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     ;;
                     (PrimordialKosonID:string       (ref-AOZ::UR_PrimalTrueFungible 1))
@@ -1111,7 +1111,7 @@
             (let
                 (
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
                     ;;
                     (EsothericKosonID:string        (ref-AOZ::UR_PrimalTrueFungible 2))

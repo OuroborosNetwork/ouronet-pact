@@ -506,8 +506,10 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 | Talos function | core op | role | IGNIS | STOA | $ (ignis) | charge breakdown |
 |----------------|---------|------|------:|-----:|----------:|------------------|
 | `C_UnwrapStoa` | `C_UnwrapStoa` | USAGE | **≥ 78** | — | COMPLEX | composes other client ops (legs may repeat — floor); legs: deter:usage 1 + components:DPTF|C_Burn 71 + smallest 1 + small 2 + medium 3 |
+| `C_UnwrapUnity` | `C_UnwrapUnity` | USAGE | **≥ 78** | — | COMPLEX | composes other client ops (legs may repeat — floor); legs: deter:usage 1 + components:DPTF|C_Burn 71 + smallest 1 + small 2 + medium 3 |
 | `C_UnwrapUrStoa` | `C_UnwrapUrStoa` | USAGE | **≥ 78** | — | COMPLEX | composes other client ops (legs may repeat — floor); legs: deter:usage 1 + components:DPTF|C_Burn 71 + smallest 1 + small 2 + medium 3 |
 | `C_WrapStoa` | `C_WrapStoa` | USAGE | **≥ 93** | — | COMPLEX | composes other client ops (legs may repeat — floor); legs: deter:usage 1 + components:DPTF|C_Mint 86 + smallest 1 + small 2 + medium 3 |
+| `C_WrapUnity` | `C_WrapUnity` | USAGE | **≥ 93** | — | COMPLEX | composes other client ops (legs may repeat — floor); legs: deter:usage 1 + components:DPTF|C_Mint 86 + smallest 1 + small 2 + medium 3 |
 | `C_WrapUrStoa` | `C_WrapUrStoa` | USAGE | **≥ 93** | — | COMPLEX | composes other client ops (legs may repeat — floor); legs: deter:usage 1 + components:DPTF|C_Mint 86 + smallest 1 + small 2 + medium 3 |
 
 ## MTX-AQP
@@ -678,7 +680,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 | P\|A_SetIMP | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 
 ---
-206 simple (exact price) · 192 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 16 unpriced · 466 Talos client functions
+206 simple (exact price) · 194 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 16 unpriced · 468 Talos client functions
 
 `×N` on a core op = the wrapper drives N priced core ops in a FIXED composition (still exactly knowable).
 

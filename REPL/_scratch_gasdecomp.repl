@@ -95,7 +95,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV5} TS01-C1)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
         (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
         (ouro-id:string "OURO-98c486052a51")

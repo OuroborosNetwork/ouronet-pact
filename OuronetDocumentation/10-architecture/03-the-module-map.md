@@ -15,7 +15,7 @@ arrange.
   interface and no module.
 - **fn / cap** — counts of `defun` and `defcap` **forms** in the module body. A function declared in
   an interface and defined in the module is counted once here (the interface half is excluded),
-  which is why these sum lower than the tree-wide 9,626 on the front page. Different question,
+  which is why these sum lower than the tree-wide 9,632 on the front page. Different question,
   different number, both stated.
 - **sch/tbl** — `defschema` and `deftable` forms in the file.
 - **`@doc`** — the module author's own first clause, truncated. It is orientation, not a
@@ -58,7 +58,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 1
 
-22 file(s) · 22 module(s) · 29 interface(s) · 43,400 lines
+22 file(s) · 22 module(s) · 29 interface(s) · 43,487 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -70,10 +70,10 @@ is*; that section answers *what it does and why*.
 | `DPOF` | `STAGE_01/2_Core/06_DPOF.pact` | 3,487 | 197 | 39 | 7/6 | DPOF — the OrtoFungible token core, the modern successor to DPMF for metadata-rich, NFT-like fungibles; |
 | `ELITE` | `STAGE_01/2_Core/07_ELITE.pact` | 400 | 16 | 5 | 0/2 | ELITE — the Elite-account helper core, implementing EliteV2. |
 | `ATS` | `STAGE_01/2_Core/08_ATS.pact` | 3,455 | 201 | 39 | 9/4 | ATS — the autostake pool core, implementing AutostakeV3, AutostakeComputerV2 and branding. |
-| `TFT` | `STAGE_01/2_Core/09_TFT.pact` | 2,089 | 73 | 26 | 1/2 | TFT — the True-Fungible transfer core, the movement layer over DPTF, implementing TrueFungibleTransferV2. |
+| `TFT` | `STAGE_01/2_Core/09_TFT.pact` | 2,149 | 74 | 26 | 1/2 | TFT — the True-Fungible transfer core, the movement layer over DPTF, implementing TrueFungibleTransferV2. |
 | `ATSU` | `STAGE_01/2_Core/10_ATSU.pact` | 2,494 | 55 | 27 | 0/2 | ATSU — the Autostake usage core, performing the token-moving operations on ATS pools; |
 | `VST` | `STAGE_01/2_Core/11_VST.pact` | 2,874 | 88 | 46 | 2/2 | VST — the vesting/lockup core that mints special DPTF/DPOF derivative tokens; |
-| `LIQUID` | `STAGE_01/2_Core/12_LIQUID.pact` | 855 | 30 | 16 | 0/2 | LIQUID — the Stoa liquid-staking core, implementing StoaLiquidStakingV2. |
+| `LIQUID` | `STAGE_01/2_Core/12_LIQUID.pact` | 882 | 31 | 16 | 0/2 | LIQUID — the Stoa liquid-staking core, implementing StoaLiquidStakingV2. |
 | `OUROBOROS` | `STAGE_01/2_Core/13_OUROBOROS.pact` | 927 | 31 | 14 | 0/2 | OUROBOROS — the OURO token / exchange core at the top of the Stage 1 stack, implementing OuroborosV2. |
 | `SWPT` | `STAGE_01/2_Core/14_SWPT.pact` | 1,376 | 45 | 4 | 5/5 | SWPT (SwapTracerV3) is the swap-graph tracer for the SWP liquidity-pool family. |
 | `SWP` | `STAGE_01/2_Core/15_SWP.pact` | 2,463 | 130 | 29 | 7/7 | SWP (SwapperV4) is the core swapper/liquidity-pool module holding all per-pool state in SWP\|Pairs (owner, weights, token supplies, fees, amplifier, ST… |
@@ -118,13 +118,13 @@ is*; that section answers *what it does and why*.
 
 ### Talos
 
-11 file(s) · 11 module(s) · 11 interface(s) · 15,139 lines
+11 file(s) · 11 module(s) · 11 interface(s) · 15,185 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
 | `TS01-A` | `STAGE_01/3_Talos/01_TS01-A.pact` | 940 | 42 | 8 | 0/2 | TALOS Stage 1 Administrator Functions Contains All Administrator functions [DALOS BRD ORBR SWP] Also contains Fueling Functions needed in all subseque… |
 | `TS01-C1` | `STAGE_01/3_Talos/02_TS01-C1.pact` | 1,636 | 73 | 5 | 0/2 | TALOS Stage 1 Client Functiones Part 1 |
-| `TS01-C2` | `STAGE_01/3_Talos/03_TS01-C2.pact` | 1,980 | 91 | 5 | 0/2 | TALOS Client Module for Stage 1, namely ATS VST LIQUID and OUROBOROS Modules |
+| `TS01-C2` | `STAGE_01/3_Talos/03_TS01-C2.pact` | 2,026 | 93 | 5 | 0/2 | TALOS Client Module for Stage 1, namely ATS VST LIQUID and OUROBOROS Modules |
 | `TS01-C3` | `STAGE_01/3_Talos/04_TS01-C3.pact` | 1,364 | 45 | 5 | 0/2 | TALOS Administrator and Client Module for Stage 1 |
 | `TS01-CP` | `STAGE_01/3_Talos/05_TS01-P.pact` | 386 | 18 | 5 | 0/2 | TALOS Administrator and Client Module for Stage 1 |
 | `TS01-C4` | `STAGE_01/3_Talos/06_TS01-C4.pact` | 566 | 25 | 5 | 0/2 | TALOS Client Module for Stage 1 — CODEX + PYTHIA (Apollo keys + Pyth ledger flush). |
@@ -201,8 +201,8 @@ is*; that section answers *what it does and why*.
 | files | 109 |
 | module forms | 103 |
 | interface forms | 102 |
-| lines | 136,911 |
-| `defun` forms | 5,904 |
+| lines | 137,044 |
+| `defun` forms | 5,908 |
 | `defcap` forms | 1044 |
 | schemas / tables | 207 / 234 |
 <!-- @end:module-map -->
@@ -235,9 +235,9 @@ identical to a regex.)
 
 | figure | front page | this page | why |
 |---|---|---|---|
-| `defun` forms | 9,626 | **5,904** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,722** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
+| `defun` forms | 9,632 | **5,908** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,724** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
 | `defcap` forms | 1,042 | **1,041** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 136,911 | **136,911** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 136,353. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `136,042 + 73 = 136,026`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
+| lines | 137,044 | **137,044** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 136,353. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `136,042 + 73 = 136,026`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
 
 The line-count case is the instructive one. Counting a final unterminated line *as a line* is
 arguably more correct, and it was the wrong choice: it put a 73-line discrepancy between two

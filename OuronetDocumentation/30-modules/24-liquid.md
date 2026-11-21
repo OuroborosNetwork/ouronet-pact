@@ -43,7 +43,7 @@ A Stage-1 core near the top of the stack. It is one of the four recipients of pr
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
 > - **capabilities** in the repository only: `LIQUID|C>UNITY-UNWRAP`, `LIQUID|C>UNITY-WRAP`
-> - **functions** in the repository only: `C_UnwrapUnity`, `C_WrapUnity`
+> - **functions** in the repository only: `C_UnwrapUnity`, `C_WrapUnity`, `P|A_DefineUnity`
 
 **Capabilities** -- 14
 

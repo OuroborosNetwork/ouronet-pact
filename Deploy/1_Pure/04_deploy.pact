@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 4 of 26
 ;; This is STEP 4 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-3 must have run first, including the init steps between deploys.
-;; 3 source file(s), 312,488 gas measured in the REPL gas model, 260,016 bytes
+;; 3 source file(s), 312,488 gas measured in the REPL gas model, 263,539 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact
@@ -3820,6 +3820,32 @@
             (ref-P|ATS::P|A_AddIMP mg)
         )
     )
+    (defun P|A_DefineUnity ()
+        @doc "Registers THIS module as a trusted inter-module caller of UNITY. \
+            \ \
+            \ WHAT IT UNLOCKS: `XI_CreditPrimaryFee`'s Unity branch, whose whole job is to \
+            \ burn the wrapped fee and call UNITY's IMC-gated `XE_SettleWrappedFee`. That \
+            \ gate is satisfied from the CALL STACK, so without this row every wrapped-Unity \
+            \ transfer aborts with \"None of the guards passed\" -- not a lost fee, a dead \
+            \ token. \
+            \ \
+            \ IT CANNOT RIDE INHERITANCE. `P|UEV_IMC` is depth-invariant, so a guard acquired \
+            \ higher up would do -- but the one acquired above a DPTF transfer belongs to \
+            \ TS01-C1, and only TS02-C3's and AQP-SCORE's guards are registered on UNITY's \
+            \ chain. Nothing on this path carries one. \
+            \ \
+            \ SEPARATE FROM `P|A_Define` AND SIGNED BY A STOA MASTER. UNITY lives in \
+            \ `stoa-ns` and gates `P|A_AddIMP` on `GOV|STOA_MASTERS`, which Ouronet does not \
+            \ hold. Folding it in would put a STOA signing requirement on every policy \
+            \ definition in every deploy and every fixture."
+        (let
+            (
+                (ref-P|UNITY:module{OuronetPolicyV2} stoa-ns.UNITY)
+                (mg:guard (create-capability-guard (P|TFT|CALLER)))
+            )
+            (ref-P|UNITY::P|A_AddIMP mg)
+        )
+    )
 
     ;;<=========================================================================>
     ;;{3}  CST
@@ -5004,8 +5030,8 @@
             (XI_ComplexCredit id receiver transfer-amount)
         )
     )
-    ;;Protection: Class 1 — Innate protection offered by XB_CreditTrueFungible,
-    ;;Protection:          XE_UpdateFeeVolume
+    ;;Protection: Class 1 — Innate protection offered by XI_CreditPrimaryFee,
+    ;;Protection:          XB_CreditTrueFungible, XE_UpdateFeeVolume
     (defun XI_ComplexCredit (id:string receiver:string transfer-amount:decimal)
         (let
             (
@@ -5122,16 +5148,50 @@
         )
     )
     ;;  [Aux Credit-Primary-Fee]
-    ;;Protection: Class 1 — Innate protection offered by XI_CPF_StillFee, XI_CPF_CreditFee,
-    ;;Protection:          XI_CPF_BurnFee, XB_CreditTrueFungible, XE_UpdateFeeVolume
+    ;;Protection: Class 3 — Custom: P|TFT|CALLER
     (defun XI_CreditPrimaryFee (id:string pf:decimal native:bool)
         (let
             (
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (rt:bool (ref-DPTF::URC_IzRT id))
                 (rbt:bool (ref-DPTF::URC_IzRBT id))
                 (target:string (ref-DPTF::UR_FeeTarget id))
             )
+            ;;THE WRAPPED-UNITY BRANCH, AND IT COMES FIRST because Unity is neither an RT
+            ;;nor an RBT and would otherwise fall through to the plain credit below.
+            ;;
+            ;;BURN HERE, SETTLE NATIVELY THERE. The fee is taken in the WRAPPED token and
+            ;;burned, so the Ouronet-side supply falls by <pf>. UNITY's backing konto is then
+            ;;over-collateralised by exactly that, and `XE_SettleWrappedFee` moves the excess
+            ;;to wherever a native Unity fee of the same size would go -- the vault on the home
+            ;;chain, the escrow elsewhere. Supply falls, backing falls, the peg holds, and
+            ;;nothing was ever unwrapped.
+            ;;
+            ;;WHICH IS THE POINT: unwrapping would have needed LIQUID, module 12, and this is
+            ;;module 09. Burn-and-settle needs only UNITY, which deploys before Core.
+            ;;
+            ;;ONE BRANCH COVERS EVERY ROUTE. This function is reached by `XI_ComplexCredit`
+            ;;(single transfer), the bulk credit block, and the transmute path -- so single,
+            ;;bulk and transmute all settle identically and there is no second site to keep in
+            ;;step.
+            ;;
+            ;;`UR_UnityID` IS BAR UNTIL THE TOKEN IS ISSUED, and a BAR id matches nothing, so
+            ;;this branch is inert on a chain where Unity does not exist yet. It does not need
+            ;;a separate "is it configured" test.
+            (if (= id (ref-DALOS::UR_UnityID))
+                (let
+                    (
+                        (ref-wrap:module{stoa-ns.UnityWrapV1} stoa-ns.UNITY)
+                    )
+                    (XI_CPF_BurnFee id target pf)
+                    ;;`P|TFT|CALLER` IS WHAT SATISFIES UNITY'S GATE -- registered by
+                    ;;`P|A_DefineUnity`. Acquired here rather than inherited, because nothing
+                    ;;on a DPTF transfer's call stack carries a guard UNITY knows.
+                    (with-capability (P|TFT|CALLER)
+                        (ref-wrap::XE_SettleWrappedFee pf)
+                    )
+                )
             (if (and rt rbt)
                 (let
                     (
@@ -5165,7 +5225,7 @@
                         (ref-DPTF::XB_CreditTrueFungible id target pf)
                     )
                 )
-            )
+            ))
             (if native
                 (ref-DPTF::XE_UpdateFeeVolume id pf true)
                 true

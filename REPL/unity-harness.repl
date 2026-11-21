@@ -264,11 +264,19 @@
   [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
 (map print
     [
-        ;;UNREGISTERED, THE GATE IS CLOSED -- and it answers cleanly rather than raising a table
-        ;;error about a missing row. P|UR_IMP defaults to this module's own SECURE guard, so the
-        ;;chain is never empty and reader and writer agree about what "unregistered" contains.
-        (expect "<<U-IMC1>> the default chain is the module's own SECURE guard, one entry"
-            1 (length (UNITY.P|UR_IMP)))
+        ;;THE CHAIN IS NOT EMPTY WHEN THIS BLOCK RUNS, and the count says why. `P|UR_IMP`
+        ;;defaults to this module's own SECURE guard -- so it is never empty even before
+        ;;anything registers, and reader and writer agree about what "unregistered" contains.
+        ;;On top of that seed, Stage 1's executor has already registered TFT
+        ;;(`TFT::P|A_DefineUnity`), because the wrapped-Unity fee branch needs it or every
+        ;;such transfer aborts. So: seed + TFT = 2.
+        ;;
+        ;;CORRECTED when that registration was added. This asserted 1 and measured 2, which is
+        ;;the right failure: a test that pins "how many guards may reach the mint's siblings"
+        ;;SHOULD go red when the answer changes, rather than being written loosely enough not
+        ;;to notice.
+        (expect "<<U-IMC1>> the chain holds the SECURE seed plus Stage 1's TFT and LIQUID"
+            3 (length (UNITY.P|UR_IMP)))
         ;;AN ABORT, NOT A VALUE. The first draft of this wrapped the call in `try` and asserted
         ;;the result was non-empty -- which is true whether the gate refuses or admits, i.e. it
         ;;proved nothing. expect-failure asserts the abort itself.
@@ -278,23 +286,23 @@
         ;;REGISTER A DISTINCT GUARD AND WATCH THE CHAIN GROW. The first draft registered a
         ;;guard identical to the default seed, so idempotency made it a no-op and the assertion
         ;;could not have failed. Use a different capability.
-        (expect "<<U-IMC4a>> registering a DISTINCT guard grows the chain to two"
-            2 (let ((_ (UNITY.P|A_AddIMP (create-capability-guard (UNITY.GOV|STOA_MASTERS)))))
+        (expect "<<U-IMC4a>> registering a DISTINCT guard grows the chain to four"
+            4 (let ((_ (UNITY.P|A_AddIMP (create-capability-guard (UNITY.GOV|STOA_MASTERS)))))
                   (length (UNITY.P|UR_IMP))))
-        (expect "<<U-IMC4b>> ...and registering it AGAIN is idempotent, still two"
-            2 (let ((_ (UNITY.P|A_AddIMP (create-capability-guard (UNITY.GOV|STOA_MASTERS)))))
+        (expect "<<U-IMC4b>> ...and registering it AGAIN is idempotent, still four"
+            4 (let ((_ (UNITY.P|A_AddIMP (create-capability-guard (UNITY.GOV|STOA_MASTERS)))))
                   (length (UNITY.P|UR_IMP))))
         ;;REMOVAL REALLY REMOVES -- and THAT IS THE POINT OF THE SPLIT. This function used to be
         ;;a deliberate no-op, because the mint hung off this chain and revoking `coin`'s guard
         ;;would have aborted the coinbase and STOPPED BLOCK PRODUCTION. The mint now hangs off
         ;;the critical chain, so nothing reachable from here can stop a block and the interface's
         ;;ordinary semantics are restored.
-        (expect "<<U-IMC5a>> P|A_RemoveIMP removes -- the chain falls back to one"
-            1 (let ((_ (UNITY.P|A_RemoveIMP
+        (expect "<<U-IMC5a>> P|A_RemoveIMP removes -- the chain falls back to three"
+            3 (let ((_ (UNITY.P|A_RemoveIMP
                           (create-capability-guard (UNITY.GOV|STOA_MASTERS)))))
                   (length (UNITY.P|UR_IMP))))
         (expect "<<U-IMC5b>> ...removing an absent guard is a no-op, not an error"
-            1 (let ((_ (UNITY.P|A_RemoveIMP
+            3 (let ((_ (UNITY.P|A_RemoveIMP
                           (create-capability-guard (UNITY.GOV|STOA_MASTERS)))))
                   (length (UNITY.P|UR_IMP))))
         ;;AND SETTING REPLACES WHOLESALE -- the door that, on a chain gating the mint, made a
@@ -321,6 +329,9 @@
         (expect "<<U-IMC6e>> ...and is idempotent"
             "already registered"
             (UNITY.P|A_AddCriticalIMP (create-capability-guard (UNITY.GOV|STOA_MASTERS))))
+        ;;TWO, NOT THREE: <<U-IMC5c>> above replaced the chain WHOLESALE with a two-entry
+        ;;list, so Stage 1's registrations are gone by this point. "Untouched" here means
+        ;;untouched by the CRITICAL-chain operations between the two, which is the claim.
         (expect "<<U-IMC6f>> ...while the ORDINARY chain is untouched by all of that"
             2 (length (UNITY.P|UR_IMP)))
 

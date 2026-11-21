@@ -760,7 +760,7 @@
     (
         
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
         (id1:string "DHCD-98c486052a51")

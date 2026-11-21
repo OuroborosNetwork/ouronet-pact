@@ -1891,6 +1891,40 @@
 
     ;;{5.6}  Aux/X [XI/XE/XB]
     ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_WrapDeposit:string (depositor:string amount:decimal)
+        @doc "Take <amount> of native Unity from <depositor> into the wrap backing, UNTAXED. \
+            \ The deposit half of the wrapped-Unity peg. \
+            \ \
+            \ IT EXISTS BECAUSE AN ORDINARY TRANSFER WOULD BREAK THE PEG, and that correction \
+            \ cost a test. The first design had the wrapper simply `transfer` the user's Unity \
+            \ to a known address and claimed no entrypoint was needed, since crediting an \
+            \ account requires no capability. True of crediting -- false of THIS token: \
+            \ `transfer` routes through `XI_UnitySpend`, which applies the VOLUMETRIC FEE. The \
+            \ backing would have received `amount - fee` while the wrapper minted `amount`, so \
+            \ every wrap would have broken the peg by exactly the fee it charged. \
+            \ \
+            \ WRAPPING IS NOT A TRANSFER BETWEEN PARTIES. It is one holder swapping a \
+            \ representation of their own Unity for another, which is the same reason \
+            \ `XE_UnwrapWithdraw` is untaxed. The fee belongs to value CHANGING HANDS, and the \
+            \ wrapped token pays it on its own transfers instead. \
+            \ \
+            \ AUTHORISED BY THE DEPOSITOR, NOT BY THE CALLER. `DEBIT` enforces the depositor's \
+            \ own guard, so a wrapper cannot deposit somebody else's Unity even though it is \
+            \ the one calling. \
+            \ \
+            \ IT OPENS THE KONTO ON FIRST USE. `XI_Credit` with `UNITY|WRAP-GUARD` creates the \
+            \ row if absent, so no deploy step has to pre-create it."
+        (P|UEV_IMC)
+        (with-capability (SECURE)
+            (with-capability (DEBIT depositor)
+                (XI_Debit depositor amount)
+            )
+            (with-capability (CREDIT UNITY|WRAP-KONTO)
+                (XI_Credit UNITY|WRAP-KONTO UNITY|WRAP-GUARD amount)
+            )
+        )
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_UnwrapWithdraw:string (receiver:string receiver-guard:guard amount:decimal)
         @doc "Release <amount> of native Unity from the wrap backing to <receiver>. The UNWRAP \
             \ half of the wrapped-Unity peg. \

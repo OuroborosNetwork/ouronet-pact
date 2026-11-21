@@ -281,7 +281,7 @@ table is the completion ledger.
 | **P5** migrate ~200 `URCi_` readers off legacy tiers | **done** — zero deterrence-only readers, zero legacy tier calls on a client path |
 | **P6** retire dead cumulator constructors | **done in practice** — the 11 surviving `UDC_<tier>Cumulator` refs are all in `00_DPMF.pact`, dead code that is out of scope |
 | **P7** REPL price assertions (acceptance gate) | **done** — 73 assertions in `[6.1]_Cumulator.repl` plus 8 full-module sweeps (DPTF, ATS, DPDC, DPOF, SWP, SCORE/RPS, AQP, IG\|LEGS) |
-| **P8** the documentation price list | **done** — 443 Talos client functions priced, 0 unresolved. (2026-09-17: was published as **431** — the generator's headline summed exact+floor+exempt and silently dropped the 11 STOA-only rows, which ARE priced client functions, billed in STOA rather than IGNIS. `_pricesync --check` requires this prose to quote the generator's total, so the gate ENFORCED the undercount and would have gone red on anyone correcting it.) 5 entrypoints carry no row: 3 admin ops (free by rule) and 2 shape-B wrappers that bill through their own `URCi_` reader. All 5 are listed in the sheet's `UNPRICED` section (2026-09-15: they used to be dropped silently) |
+| **P8** the documentation price list | **done** — **468** Talos client functions priced, 0 unresolved. (2026-09-17: was published as **431** — the generator's headline summed exact+floor+exempt and silently dropped the 11 STOA-only rows, which ARE priced client functions, billed in STOA rather than IGNIS. `_pricesync --check` requires this prose to quote the generator's total, so the gate ENFORCED the undercount and would have gone red on anyone correcting it.) 5 entrypoints carry no row: 3 admin ops (free by rule) and 2 shape-B wrappers that bill through their own `URCi_` reader. All 5 are listed in the sheet's `UNPRICED` section (2026-09-15: they used to be dropped silently) |
 
 **Beyond the original plan** (owner decisions taken after it was written): the dollar rule for all
 STOA; the constants-only conversion (65 table reads lifted); the `define-set` / `ats-secondary` /
@@ -315,7 +315,7 @@ that a price classification driven by prose will move when prose moves, so a flo
 fixed charge should be confirmed against the cumulator rather than trusted.)*
 
 ```
-206 exact  ·  192 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  16 unpriced
+206 exact  ·  194 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  16 unpriced
 ```
 
 **NEW OP, 2026-11-21: `AQP-SCR|A_MakeScoreCritical`.** UNPRICED, which takes the tally from 15

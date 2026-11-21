@@ -324,6 +324,25 @@
             (ref-P|IGNIS::P|A_AddIMP mg)
         )
     )
+    (defun P|A_DefineUnity ()
+        @doc "Registers THIS module as a trusted inter-module caller of UNITY. \
+            \ \
+            \ WHAT IT UNLOCKS: both halves of the Unity wrap. `XE_WrapDeposit` and \
+            \ `XE_UnwrapWithdraw` are IMC-gated and satisfied from the CALL STACK, so without \
+            \ this row every wrap and every unwrap aborts with \"None of the guards passed\". \
+            \ \
+            \ SEPARATE FROM `P|A_Define` AND SIGNED BY A STOA MASTER, like TFT's and AQP-SCORE's \
+            \ twins: UNITY gates `P|A_AddIMP` on `GOV|STOA_MASTERS`, which Ouronet does not \
+            \ hold, and folding it in would put a STOA signing requirement on every policy \
+            \ definition in every deploy and every fixture."
+        (let
+            (
+                (ref-P|UNITY:module{OuronetPolicyV2} stoa-ns.UNITY)
+                (mg:guard (create-capability-guard (P|LQD|CALLER)))
+            )
+            (ref-P|UNITY::P|A_AddIMP mg)
+        )
+    )
 
     ;;<=========================================================================>
     ;;{3}  CST
@@ -667,15 +686,13 @@
             \ `C_WrapStoa`, with two forced substitutions and no third. \
             \ \
             \ 1. THE TOKEN. `UR_WrappedStoaID` becomes `UR_UnityID`. \
-            \ 2. THE NATIVE MOVER. `IGNIS::XB_MoveDalosFuel` is hardwired to `coin` -- it binds \
-            \    `module{stoa-ns.fungible-v1} coin` and transfers THAT. Unity is a different \
-            \    fungible, so the move is made here against `stoa-ns.UNITY`, which implements \
-            \    the same interface. No IGNIS change, and therefore no `IgnisCollectorV4` bump \
-            \    rippling through every module that bills. \
-            \ \
-            \ THE DEPOSIT NEEDS NO CAPABILITY FROM ANYONE. It is an ordinary transfer OUT OF \
-            \ THE USER'S OWN native account, authorised by the user's own guard, into a known \
-            \ address. That is why only the unwrap has an entrypoint on UNITY's side."
+            \ 2. THE NATIVE MOVER. `IGNIS::XB_MoveDalosFuel` is hardwired to `coin`, and in \
+            \    any case an ordinary transfer is the WRONG instrument here: UNITY's \
+            \    `transfer` applies the VOLUMETRIC FEE, so the backing would arrive short by \
+            \    exactly the fee while the mint above is for the full amount. The peg would \
+            \    break on the first wrap. `XE_WrapDeposit` is the untaxed equivalent, and it \
+            \    still enforces the DEPOSITOR's own guard -- this module cannot wrap somebody \
+            \    else's Unity."
         (P|UEV_IMC)
         (let
             (
@@ -683,7 +700,7 @@
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (ref-unity:module{stoa-ns.fungible-v1} stoa-ns.UNITY)
+                (ref-wrap:module{stoa-ns.UnityWrapV1} stoa-ns.UNITY)
                 (lq-sc:string LIQUID|SC_NAME)
                 (stoa-patron:string (ref-DALOS::UR_AccountStoa executor))
                 (unity-id:string (ref-DALOS::UR_UnityID))
@@ -701,7 +718,15 @@
                             )
                         )
                     )
-                    (ref-unity::transfer stoa-patron stoa-ns.UNITY.UNITY|WRAP-KONTO amount)
+                    ;;`XE_WrapDeposit`, NOT a plain transfer. UNITY's `transfer` routes
+                    ;;through `XI_UnitySpend` and applies the VOLUMETRIC FEE, so the backing
+                    ;;would arrive short by exactly the fee while the mint above is for the
+                    ;;full amount -- the peg would break on the first wrap. Wrapping is one
+                    ;;holder swapping a representation of their own Unity, not a transfer
+                    ;;between parties, so it is untaxed on both halves.
+                    (with-capability (P|LQD|CALLER)
+                        (ref-wrap::XE_WrapDeposit stoa-patron amount)
+                    )
                     output
                 )
             )
@@ -757,8 +782,10 @@
                     ;;`fungible-v1`, so this reads the redeemer's OWN existing guard rather
                     ;;than letting a caller nominate one -- a supplied guard would let the
                     ;;wrapper redirect someone else's redemption.
-                    (ref-wrap::XE_UnwrapWithdraw
-                        stoa-patron (at "guard" (ref-ustoa::details stoa-patron)) amount)
+                    (with-capability (P|LQD|CALLER)
+                        (ref-wrap::XE_UnwrapWithdraw
+                            stoa-patron (at "guard" (ref-ustoa::details stoa-patron)) amount)
+                    )
                     output
                 )
             )

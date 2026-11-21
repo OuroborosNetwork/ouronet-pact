@@ -204,6 +204,35 @@
 (print (format "<<<<<<<Dalos INIT [02] Costs {} GAS>>>>>>>" [(env-gas)]))
 (print "")
 (commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+(begin-tx "TX-01u [1u] - UNITY INIT: register TFT in UNITY's inter-module chain")
+(print "--- [TX-01u [1u] - TFT into UNITY's IMP chain · 01 · invocation] ---")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;
+;;A SEPARATE TRANSACTION AND A SEPARATE SIGNATURE, for the same reason as the Stage 2 one.
+;;Every registration above rides `P|A_Define` under Ouronet's own keys. UNITY does not: it
+;;lives in `stoa-ns` and gates `P|A_AddIMP` on GOV|STOA_MASTERS, which Ouronet does not hold.
+;;Folding this into the block above would make EVERY policy definition, on every deploy and in
+;;every fixture, require a STOA master signature it has no reason to carry.
+;;
+;;WHAT BREAKS WITHOUT IT: `TFT::XI_CreditPrimaryFee`'s Unity branch burns the wrapped fee and
+;;calls UNITY's IMC-gated `XE_SettleWrappedFee`. That gate is satisfied from the CALL STACK,
+;;so with no row here EVERY wrapped-Unity transfer aborts with "None of the guards passed" --
+;;not a lost fee, a dead token. And inheritance does not cover it: the guard above a DPTF
+;;transfer belongs to TS01-C1, which UNITY has never heard of.
+(env-sigs
+  [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
+(ouronet-ns.TFT.P|A_DefineUnity)
+;;AND LIQUID'S, for the wrap pair. `XE_WrapDeposit` and `XE_UnwrapWithdraw` are IMC-gated too,
+;;so without this row every wrap and unwrap aborts the same way.
+(ouronet-ns.LIQUID.P|A_DefineUnity)
+(env-sigs [])
+(commit-tx)
 (print "")
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
 ;;|| NEXT                   >
@@ -803,7 +832,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         ;;
         (patron:string KST.ANHD)
         (OuroID:string (ref-DALOS::UR_OuroborosID))
@@ -848,7 +877,7 @@
 (let
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         ;;
         (patron:string KST.ANHD)
         (OuroID:string (ref-DALOS::UR_OuroborosID))
@@ -972,7 +1001,7 @@
 (print "--- [TX-09 [4.1.9] - Dalos INIT [09]: Make Startup GAS(IGNIS) · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (patron:string KST.ANHD)
         (aozt:string KST.AOZT)
         (emma:string KST.EMMA)
@@ -1091,7 +1120,7 @@
 (print "--- [TX-11 [4.1.11] - Dalos INIT [11]: Wrap Stoa · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (patron:string KST.ANHD)
     )
     (ref-TS01-C2::LQD|C_WrapStoa patron patron 1.0)
@@ -1168,7 +1197,7 @@
 (print "--- [TX-11b [4.1.11b] - Dalos INIT [11b]: Wrap UrStoa (mirror WrapStoa) · 02 · let / invocation] ---")
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-ur-coin:module{stoa-ns.ur-stoic-fungible-v1} coin)
@@ -1228,7 +1257,7 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         ;;
         (patron:string KST.ANHD)
     )
@@ -1273,7 +1302,7 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         ;;
         (patron:string KST.ANHD)
         (atspair:string  (at 0 (ref-DPTF::UR_RewardBearingToken (ref-DALOS::UR_AurynID))))
@@ -1315,7 +1344,7 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         ;;
         (patron:string KST.ANHD)
         (atspair:string  (at 0 (ref-DPTF::UR_RewardBearingToken (ref-DALOS::UR_EliteAurynID))))
@@ -1483,7 +1512,7 @@
     (
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         ;;
         (patron:string KST.ANHD)
         (OuroID:string (ref-DALOS::UR_OuroborosID))
@@ -1777,7 +1806,7 @@
 
             (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
             (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-            (ref-TS01-C2:module{TalosStageOne_ClientTwoV5} TS01-C2)
+            (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
             (ref-ATS:module{AutostakeV4} ATS)
             ;;
             (patron:string KST.ANHD)

@@ -13,11 +13,10 @@
         \ is one native unit held in custody, and both of this interface's functions exist to \
         \ keep that true across an operation that changes one side. \
         \ \
-        \ THERE IS NO DEPOSIT FUNCTION, and the asymmetry is the shape of the thing. Crediting \
-        \ the backing needs no capability: the wrapper moves the USER's native Unity in, \
-        \ authorised by the user's own guard, with an ordinary transfer to a known address. \
-        \ Taking it back out is guarded by a capability only UNITY can acquire. So one \
-        \ direction is a transfer anybody may make and the other is an entrypoint. \
+        \ BOTH DIRECTIONS ARE ENTRYPOINTS, AND BOTH ARE UNTAXED. An earlier draft had only \
+        \ the withdraw, reasoning that a deposit is just a transfer the user authorises. That \
+        \ was wrong for this token: `transfer` applies the volumetric fee, so a deposit made \
+        \ that way arrives short by exactly the fee and the peg breaks on the first wrap. \
         \ \
         \ WHY CUSTODY IS UNITY'S AND NOT THE WRAPPER'S, given that LIQUID already owns a `c:` \
         \ account backing WSTOA and UrStoa and the wrap logic is otherwise the same shape. \
@@ -32,6 +31,24 @@
         \ TWO CONSUMERS, ONE INTERFACE. `LIQUID` for the unwrap, `TFT` for the fee. They are \
         \ split across modules but not across concerns -- both are the peg -- so they share an \
         \ interface rather than getting one each."
+
+    (defun XE_WrapDeposit:string (depositor:string amount:decimal)
+        @doc "Take <amount> of native Unity from <depositor> into the backing, UNTAXED. \
+            \ \
+            \ IT EXISTS BECAUSE AN ORDINARY TRANSFER WOULD BREAK THE PEG. This interface's \
+            \ first draft said there was no deposit function, on the reasoning that crediting \
+            \ an account needs no capability so the wrapper could just transfer in. True of \
+            \ crediting, false of this token: `transfer` applies the VOLUMETRIC FEE, so the \
+            \ backing would receive `amount - fee` while the wrapper minted `amount`, and \
+            \ every wrap would break the peg by exactly the fee it charged. \
+            \ \
+            \ WRAPPING IS NOT A TRANSFER BETWEEN PARTIES -- it is one holder swapping a \
+            \ representation of their own Unity for another, which is why both halves of the \
+            \ peg are untaxed. The wrapped token pays the fee on its OWN transfers instead. \
+            \ \
+            \ AUTHORISED BY THE DEPOSITOR, not the caller: the depositor's own guard is \
+            \ enforced, so a wrapper cannot deposit somebody else's Unity."
+    )
 
     (defun XE_UnwrapWithdraw:string (receiver:string receiver-guard:guard amount:decimal)
         @doc "Release <amount> of native Unity from the backing to <receiver>. \

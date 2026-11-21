@@ -42,11 +42,8 @@ whether they belong in this round is a separate decision — do not sweep them i
 
 ## 2. What is NOT built yet
 
-4 is DONE as of 2026-11-21 — see §2b. Only 3 remains:
-
-3. **The Unity DPTF volumetric fee, burned and settled on the spot**, in
-   `TFT::XI_CreditPrimaryFee`. UNITY's half exists (`XE_SettleWrappedFee`); the branch in the
-   fee router does not.
+**NOTHING. Items 3 and 4 are both DONE as of 2026-11-21** — see §2b and §2c. What remains is the
+round itself, plus `coin`, which the owner has deferred.
 
 What is already there, and worth knowing before building either:
 
@@ -94,6 +91,48 @@ audit run in that window reports a real-looking discrepancy against a system tha
 
 ---
 
+## 2c. The DPTF fee path — BUILT
+
+One branch in `TFT::XI_CreditPrimaryFee`, which turns out to be the single choke point for
+**every** route: `XI_ComplexCredit` (single transfer), the bulk credit block, and transmute all
+reach it. Burn the wrapped fee with the burn path that was already there, then
+`UNITY::XE_SettleWrappedFee` moves the matching native Unity from the backing to wherever a
+NATIVE fee of the same size would go — vault on the home chain, escrow elsewhere. One rule.
+
+Three modules now need a row on UNITY's ordinary IMC chain, each registered by its own
+`P|A_DefineUnity` under a STOA-master signature: **TS02-C3** (link), **AQP-SCORE** (score push),
+**TFT** (fee settle), **LIQUID** (wrap pair). The Stage 1 and Stage 2 executors each carry one
+extra transaction for this.
+
+### Three corrections this work forced, all mine
+
+**`XE_WrapDeposit` had to exist after all.** The interface's first draft said there was no
+deposit function, because crediting an account needs no capability — true in general, false for
+this token. UNITY's `transfer` routes through `XI_UnitySpend` and applies the VOLUMETRIC FEE, so
+the backing would have received `amount - fee` while the wrapper minted `amount`. **Every wrap
+would have broken the peg by exactly the fee it charged.** Both halves are untaxed now: wrapping
+is one holder swapping a representation of their own Unity, not value changing hands.
+
+**The Unity DPTF must be 12 dp, matching native Unity.** `Stage_01/[6.2]_DPTF.repl` issues its
+"UNITY" at 24 as the first of a 21-ticker element batch. A wrapper with MORE decimals than its
+backing can hold a balance that cannot be redeemed.
+
+**A minted Unity DPTF is unbacked, and the fee path correctly refuses it.** That same fixture
+MINTS its UNITY and registered it as `unity-id`. Once the fee branch existed, every transfer and
+transmute of it aborted — the settle debits a backing konto an unbacked token never funded.
+**Thirteen suites went red and the code was right.** The registration is removed; `unity-id`
+stays BAR there, which keeps the branch inert on a chain where Unity has not been issued. THE
+RULE IT VIOLATED IS WORTH STATING: the Unity DPTF's supply must come only from
+`LIQUID::C_WrapUnity`.
+
+**TESTS: `REPL/modules/UNITY-WRAP.repl`, 20 assertions.** It issues the token to spec (12 dp,
+volumetric, locked, registered) — that block IS the runbook — then asserts `supply == backing`
+across a wrap, a TAXED transfer and an unwrap, with the vault and the fee tally moving by exactly
+the fee. `<<UW-8b>>` records that the token's ISSUER is fee-exempt, which is why the taxed leg
+has to come from somebody else.
+
+---
+
 ## 2b. The wrap pair — BUILT
 
 `C_WrapUnity` / `C_UnwrapUnity` in LIQUID, `StoaLiquidStakingV3` → **V4** (7 consumers), beside
@@ -137,6 +176,7 @@ must still ship.
 | `AcquisitionScoresV8` → **V9** | 47 files |
 | `AcquisitionPoolBootV2` → **V3** | 0 |
 | `StoaLiquidStakingV3` → **V4** | 7 |
+| `TalosStageOne_ClientTwoV5` → **V6** | 31 |
 
 **Modules that must redeploy because they NAME a bumped interface** (`.pact` only):
 
