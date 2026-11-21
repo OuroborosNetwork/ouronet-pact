@@ -1,0 +1,768 @@
+;;<=========================================================================>
+;;|| FILE  REPL/modules/UNITY-VESTA.repl
+;;||
+;;|| Legend:  <<UV-n>>  the Unity Vesta Vault capture loop, end to end
+;;||
+;;|| Source:  0_Stoa/unity/01_UNITY.pact
+;;||            XB_UVV|Sync, XI_UVV|SetScore, UR_UVV|UserScore, UR_UVV|VaultScore
+;;||          1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact
+;;||            XI_2|ApplySingularUserScoreDelta -- the single writer
+;;||          1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
+;;||            AQP-SCR|A_MakeScoreCritical
+;;||
+;;|| WHAT THIS FILE IS FOR, AND WHY IT BUILDS ITS OWN WORLD. `modules/UNITY-LINK.repl` tests
+;;|| the LINK and the management lock against the AQP suite's leftovers. This one tests the
+;;|| CAPTURE: a token, a score, a pool and three stakers created from nothing, so that every
+;;|| precondition is visible in this file instead of inherited from a suite that might change.
+;;||
+;;|| THE CLAIM UNDER TEST. `XI_2|ApplySingularUserScoreDelta` is the ONLY caller of
+;;|| `WW_UserScore`, `WU3_Score|VaultTotals` and `WU_Score|NzsCount` -- so one `XB_UVV|Sync`
+;;|| inserted there should capture EVERY event that moves a user's weight. "Should" is the
+;;|| word this file exists to remove. Each of the six AQP-SCORE doors into that writer is
+;;|| driven through a real Talos entrypoint:
+;;||
+;;||   XE_ApplyTrueFungibleStakeDelta   stake <<UV-7..9>>, unstake <<UV-10,11>>,
+;;||                                    reassign <<UV-12..14>>, vacate <<UV-28,29>>
+;;||   XE_RefreshUserScoreDeb           inject-unstall <<UV-15..20>>, collect <<UV-25>>
+;;||   XE_ApplyRawBaseDelta             backfill / re-rate <<UV-26>>
+;;||
+;;|| and `XE_NukeScoreForVacate`, the one door that BYPASSES the writer, is driven as a
+;;|| negative <<UV-30>>. The two collectable doors (`XE_ApplyOrtoFungibleStakeDelta`,
+;;|| `XE_ApplyCollectableStakeDelta`) cannot apply to a class-1 score and are out of reach by
+;;|| construction -- only class 1 may be made critical.
+;;||
+;;|| THREE STAKERS, NOT ONE, AND THAT IS THE POINT THE OWNER MADE. Capturing a user's score
+;;|| has to update the USER's row AND the VAULT TOTAL. With one staker those are the same
+;;|| number and no assertion can tell a working total from a broken one. With three, on three
+;;|| distinct amounts, the total is only right if every leg landed -- and `vault-score` is
+;;|| maintained INCREMENTALLY by `XI_UVV|SetScore` (`+ old (- new old)`), which is exactly the
+;;|| arithmetic that drifts without any single write being wrong. So every checkpoint asserts
+;;|| the per-user rows, the total, and `(at "drift" (URH_UVV|ScoreAudit))` -- which recomputes
+;;|| the total from the rows independently.
+;;<=========================================================================>
+(load "../deploy-stage00.repl")
+(load "../deploy-stage01.repl")
+(load "../deploy-stage02.repl")
+
+;;====  TX-UV · 01 · issue the VESTA token  ====
+(begin-tx "UNITY-VESTA — issue VESTA")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+(namespace "ouronet-ns")
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (split-stoa:[decimal]
+            (ref-DALOS::URC_SplitSTOAPrices patron (ref-DALOS::UR_UsagePrice "dptf")))
+    )
+    (env-sigs
+        [
+            { "key": "PK_AncientHodler", "caps": [] }
+            { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" ,
+              "caps":
+                [
+                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+                        "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
+                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+                        "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
+                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+                        "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
+                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+                        "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa))
+                ]
+            }
+        ]
+    )
+    (let
+        (
+            (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        )
+        (print (format "issued => {}"
+            [(ref-TS01-C1::DPTF|C_Issue patron patron
+                ["Vesta"] ["VESTA"]
+                [12] [true] [true] [true] [false] [false] [true])]))
+    )
+)
+(env-sigs [])
+(commit-tx)
+
+(begin-tx "UNITY-VESTA — mint and spread VESTA")
+(env-gasmodel "table")(env-gaslimit 150000000)
+(namespace "ouronet-ns")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+    )
+    (let
+        (
+            (vesta:string (ref-U|DALOS::UDC_Makeid "VESTA"))
+        )
+        (ref-TS01-C1::DPTF|C_Mint patron patron vesta 1000000.0 true)
+        (ref-TS01-C1::DPTF|C_Transfer patron patron KST.EMMA vesta 200000.0 true)
+        (ref-TS01-C1::DPTF|C_Transfer patron patron KST.FLRN vesta 200000.0 true)
+        (map print
+            [ (expect "<<UV-1>> VESTA exists, owned by the patron" KST.ANHD (ref-DPTF::UR_Konto vesta))
+              (format "balances anhd {} emma {} flrn {}"
+                  [ (ref-DPTF::UR_AccountSupply vesta KST.ANHD)
+                    (ref-DPTF::UR_AccountSupply vesta KST.EMMA)
+                    (ref-DPTF::UR_AccountSupply vesta KST.FLRN) ]) ])
+    )
+)
+(env-sigs [])
+(commit-tx)
+
+;;====  TX-UV · 03 · score + pool + vault, in one call  ====
+(begin-tx "UNITY-VESTA — the earning vault")
+(env-gasmodel "table")(env-gaslimit 900000000)(env-gas 0)
+(namespace "ouronet-ns")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+      "caps":
+        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+    )
+    (let
+        (
+            (vesta:string (ref-U|DALOS::UDC_Makeid "VESTA"))
+            (ouro:string  "OURO-98c486052a51")
+        )
+        (print (format "generic vault => {}"
+            [(ref-TS02-C3::AQP-FVT|C_IssueGenericEarningVault patron patron "UnityVesta" vesta ouro)]))
+        (let
+            (
+                (score-id:string (ref-U|DALOS::UDC_Makeid "UnityVestaScore"))
+                (pool-id:string  (ref-U|DALOS::UDC_Makeid "UnityVestaPool"))
+                (fvt-id:string   (ref-U|DALOS::UDC_Makeid "UnityVestaVault"))
+            )
+            (map print
+                [ (expect "<<UV-2>> the score is class 1 and employed by the pool"
+                      [1 true]
+                      [ (ref-SCR::UR_SCR|ScoreClass score-id)
+                        (contains score-id (ref-AQP::URC_PoolActiveScoreIds pool-id)) ])
+                  (expect "<<UV-3>> the pool stakes VESTA and is stake-enabled"
+                      [1 true] [ (ref-AQP::UR_AQP|PoolAqpClass pool-id)
+                                 (ref-AQP::UR_AQP|PoolStakeEnabled pool-id) ])
+                  (expect "<<UV-4>> the FVT is wired: score entity enabled, one reward, stake-ready"
+                      [true 1 true]
+                      [ (ref-FVT::UR_FVT-SEL|Enabled fvt-id score-id)
+                        (ref-FVT::UR_FVT|EnabledRewardCount fvt-id)
+                        (ref-FVT::URC_PoolEmployedScoresFvtStakeReady pool-id) ])
+                  (expect "<<UV-5>> and nobody is staked yet, on either side of the mirror"
+                      [0 0.0] [ (ref-SCR::UR_SCR|ScoreNzsCount score-id)
+                                (ref-SCR::UR_SCR|ScoreTotalDebScore score-id) ]) ])
+        )
+    )
+)
+(env-sigs [])
+(commit-tx)
+
+;;====  TX-UV · 03b · the PRE-CRITICAL window: deb-boost and a boost class  ====
+;;
+;;EVERYTHING THAT CONFIGURES THE WEIGHT BASIS HAPPENS HERE, AND IT HAS TO. Two independent
+;;constraints both point at this moment:
+;;
+;;  nzs-count must be 0   -- `C_EnableDebBoost` and `C_CreateScoreBoostClassLink` refuse a score
+;;                           with stakers (the 2026-11-08 owner ruling on weight inputs: a
+;;                           weight change does not re-value positions already staked).
+;;  NOT critical          -- `UEV_ScoreNotCritical`, the management lock, refuses both outright
+;;                           once the score is bound to the Unity Vesta Vault.
+;;
+;;So the order is forced: configure, THEN make critical, THEN stake. Get it wrong and the only
+;;way back is `A_UVV|EjectScore` under UNITY's own admin key.
+;;
+;;WHY DEB-BOOST AT ALL. Without it a user's deb weight does not depend on their Elite-DEB tier,
+;;so the score can never go STALE and the whole unstall path below is unreachable. The first
+;;draft of <<UV-15>> moved 99% of the Elite balance and the row stayed fresh -- correctly, since
+;;there was nothing for the tier to affect. That is the test discovering a fixture error rather
+;;than a bug, but the lesson is the same: a path you cannot make fire is a path you have not
+;;tested.
+(begin-tx "UNITY-VESTA — deb-boost and the boost class")
+(env-gasmodel "table")(env-gaslimit 900000000)
+(namespace "ouronet-ns")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+      "caps":
+        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+    )
+    (let
+        (
+            (score-id:string (ref-U|DALOS::UDC_Makeid "UnityVestaScore"))
+            (vesta:string    (ref-U|DALOS::UDC_Makeid "VESTA"))
+            (boost-id:string (ref-U|DALOS::UDC_Makeid "UnityBoost"))
+        )
+        (print (format "deb-boost => {}"
+            [(ref-TS02-C3::AQP-SCR|C_EnableDebBoost patron
+                 (AQP-SCORE.UR_SCR|ScoreOwnerKonto score-id) score-id)]))
+        ;;THE ANCHOR CREATES THE BOOST CLASS (acnoi = true, so slot 6 is a NAME). A holder's
+        ;;promile is `held / reference x anchor-promile`, so the boost tracks a BALANCE rather
+        ;;than a stake -- which is what makes it movable later without touching the pool.
+        (print (format "anchor => {}"
+            [(ref-TS02-C3::AQP-ANK|C_IssueTrueFungibleAnchor patron
+                 (AQP-ANK.URC_AnchorableAssetOwner vesta [true true])
+                 "UnityAnchor" vesta true "UnityBoost" 3 500.0 100000.0)]))
+        (print (format "boost link => {}"
+            [(ref-TS02-C3::AQP-SCR|C_CreateScoreBoostClassLink patron
+                 (AQP-SCORE.UR_SCR|ScoreOwnerKonto score-id) score-id boost-id)]))
+        (map print
+            [ (expect "<<UV-5b>> deb-boost is on and the boost class is linked and active"
+                  [true boost-id true]
+                  [ (ref-SCR::UR_SCR|ScoreDebBoost score-id)
+                    (ref-SCR::UR_SCR|ScoreBoostClassLink score-id)
+                    (ref-ANK::UR_BC|Active boost-id) ]) ])
+    )
+)
+(env-sigs [])
+(commit-tx)
+
+;;====  TX-UV · 04 · make the score critical, then stake from THREE accounts  ====
+(begin-tx "UNITY-VESTA — critical, then three stakers")
+(env-gasmodel "table")(env-gaslimit 900000000)
+(namespace "ouronet-ns")
+(env-sigs
+  [ {"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}
+    {"key": "PK_AncientHodler", "caps": []}
+    {"key": "PK_Emma", "caps": []}
+    {"key": "PK_Florean", "caps": []} ])
+(let
+    (
+        (a:string KST.ANHD) (b:string KST.EMMA) (c:string KST.FLRN)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+    )
+    (let
+        (
+            (score-id:string (ref-U|DALOS::UDC_Makeid "UnityVestaScore"))
+            (pool-id:string  (ref-U|DALOS::UDC_Makeid "UnityVestaPool"))
+            (vesta:string    (ref-U|DALOS::UDC_Makeid "VESTA"))
+        )
+        (map print
+            [
+                (expect "<<UV-6>> the score becomes CRITICAL"
+                    score-id
+                    (let ((_ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical pool-id score-id)))
+                        (ref-UVV::UR_UVV|ScoreId)))
+                ;;THREE DIFFERENT AMOUNTS, so no two legs can be confused for each other and
+                ;;the total cannot be right by coincidence.
+                ;;
+                ;;ANHD IS THE PATRON FOR ALL THREE, and that is not cosmetic. The patron pays
+                ;;IGNIS, and after Stage 01 only ANHD holds GAS -- FLRN's own stake aborted with
+                ;;"Insufficient GAS for GAS-Debiting". Splitting the triple
+                ;;(patron / executor / executee) is the supported shape: ANHD funds, the staker
+                ;;still signs for its own VESTA, and the weight still accrues to the staker.
+                (format "stakes => {} | {} | {}"
+                    [ (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible a a a pool-id vesta 1000.0)
+                      (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible a b b pool-id vesta 2500.0)
+                      (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible a c c pool-id vesta 7000.0) ])
+                (expect "<<UV-7>> AQP carries three DISTINCT non-zero deb weights"
+                    true
+                    (let ((w:[decimal] (map (lambda (u:string)
+                                  (ref-SCR::UR_U-SCR|UserScoreDebScore u pool-id score-id))
+                                  [a b c])))
+                        (and (= 3 (length (distinct w))) (not (contains 0.0 w)))))
+                ;;THE WHOLE POINT, IN ONE ASSERTION: per user AND in total.
+                (expect "<<UV-8>> UNITY mirrors all three users AND the vault total"
+                    [ (ref-SCR::UR_U-SCR|UserScoreDebScore a pool-id score-id)
+                      (ref-SCR::UR_U-SCR|UserScoreDebScore b pool-id score-id)
+                      (ref-SCR::UR_U-SCR|UserScoreDebScore c pool-id score-id)
+                      (ref-SCR::UR_SCR|ScoreTotalDebScore score-id) ]
+                    [ (ref-UVV::UR_UVV|UserScore a)
+                      (ref-UVV::UR_UVV|UserScore b)
+                      (ref-UVV::UR_UVV|UserScore c)
+                      (ref-UVV::UR_UVV|VaultScore) ])
+                ;;AND THE TOTAL IS NOT MERELY EQUAL TO AQP -- it is the SUM of the three legs.
+                ;;`vault-score` is maintained INCREMENTALLY (+ old (- new old)), which is exactly
+                ;;the arithmetic that drifts, so this is checked independently.
+                (expect "<<UV-9>> the vault total IS the sum of the three legs, and drift is zero"
+                    [true 0.0 3]
+                    [ (= (ref-UVV::UR_UVV|VaultScore)
+                         (fold (+) 0.0 (map (lambda (u:string) (ref-UVV::UR_UVV|UserScore u))
+                                            [a b c])))
+                      (at "drift" (ref-UVV::URH_UVV|ScoreAudit))
+                      (at "participants" (ref-UVV::URH_UVV|ScoreAudit)) ])
+            ])
+    )
+)
+(env-sigs [])
+(commit-tx)
+
+
+;;====  TX-UV · 05 · UNSTAKE -- the mirror must come DOWN  ====
+(begin-tx "UNITY-VESTA — unstake")
+(env-gasmodel "table")(env-gaslimit 900000000)
+(namespace "ouronet-ns")
+(env-sigs [ {"key": "PK_AncientHodler", "caps": []}
+            {"key": "PK_Florean", "caps": []} ])
+(let
+    (
+        (a:string KST.ANHD) (b:string KST.EMMA) (c:string KST.FLRN)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+    )
+    (let
+        (
+            (score-id:string (ref-U|DALOS::UDC_Makeid "UnityVestaScore"))
+            (pool-id:string  (ref-U|DALOS::UDC_Makeid "UnityVestaPool"))
+            (vesta:string    (ref-U|DALOS::UDC_Makeid "VESTA"))
+            (c-before:decimal (stoa-ns.UNITY.UR_UVV|UserScore KST.FLRN))
+            (total-before:decimal (stoa-ns.UNITY.UR_UVV|VaultScore))
+        )
+        (map print
+            [
+                ;;A MIRROR THAT ONLY EVER WENT UP would look perfect on every test that never
+                ;;unstaked, and would leave the vault paying Unity on withdrawn stake for ever.
+                (format "unstake => {}"
+                    [(ref-TS02-C3::AQP-POOL|CC_UnstakeTrueFungible a c c pool-id vesta 3000.0)])
+                (expect "<<UV-10>> the unstaker's weight FELL and the total fell with it"
+                    [true true]
+                    [ (< (ref-UVV::UR_UVV|UserScore c) c-before)
+                      (< (ref-UVV::UR_UVV|VaultScore) total-before) ])
+                (expect "<<UV-11>> ...and both ledgers still agree, per user and in total"
+                    [ (ref-SCR::UR_U-SCR|UserScoreDebScore a pool-id score-id)
+                      (ref-SCR::UR_U-SCR|UserScoreDebScore b pool-id score-id)
+                      (ref-SCR::UR_U-SCR|UserScoreDebScore c pool-id score-id)
+                      (ref-SCR::UR_SCR|ScoreTotalDebScore score-id) ]
+                    [ (ref-UVV::UR_UVV|UserScore a)
+                      (ref-UVV::UR_UVV|UserScore b)
+                      (ref-UVV::UR_UVV|UserScore c)
+                      (ref-UVV::UR_UVV|VaultScore) ])
+            ])
+    )
+)
+(env-sigs [])
+(commit-tx)
+
+;;====  TX-UV · 06 · REASSIGN a beneficiary -- weight moves, the TOTAL must not  ====
+;;
+;;THE SHARPEST TEST OF THE VAULT TOTAL IN THIS FILE. Weight moves from one participant to
+;;another, so BOTH user rows change and the total must be recomputed from them. A mirror that
+;;wrote only the user rows, or only the total, would still look right against a one-sided
+;;check. Only comparing both against both catches either.
+;;
+;;THE TOTAL IS *NOT* CONSERVED, AND ASSERTING THAT IT WAS IS A MISTAKE I MADE HERE. The first
+;;version of <<UV-12>> required `vault-score` to be unchanged, on the reasoning that weight
+;;merely moves between two participants. That is true only while every participant carries the
+;;SAME boost. Once `UnityBoost` is linked, 400 units of stake weigh differently for ANHD than
+;;for EMMA -- their promiles differ because their VESTA balances differ -- so a reassignment
+;;legitimately changes the total. The assertion failed, and it was the assertion that was
+;;wrong. What must hold is the weaker and actually-correct statement below: the total equals
+;;the sum of the legs, whatever that sum now is.
+(begin-tx "UNITY-VESTA — reassign")
+(env-gasmodel "table")(env-gaslimit 900000000)
+(namespace "ouronet-ns")
+(env-sigs [ {"key": "PK_AncientHodler", "caps": []} ])
+(let
+    (
+        (a:string KST.ANHD) (b:string KST.EMMA) (c:string KST.FLRN)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+    )
+    (let
+        (
+            (score-id:string (ref-U|DALOS::UDC_Makeid "UnityVestaScore"))
+            (pool-id:string  (ref-U|DALOS::UDC_Makeid "UnityVestaPool"))
+            (vesta:string    (ref-U|DALOS::UDC_Makeid "VESTA"))
+            (a-before:decimal (stoa-ns.UNITY.UR_UVV|UserScore KST.ANHD))
+            (b-before:decimal (stoa-ns.UNITY.UR_UVV|UserScore KST.EMMA))
+            (total-before:decimal (stoa-ns.UNITY.UR_UVV|VaultScore))
+        )
+        (map print
+            [
+                (format "reassign => {}"
+                    [(ref-TS02-C3::AQP-POOL|CC_ReassignTrueFungibleStakeBeneficiary
+                         a a pool-id vesta 400.0 a b)])
+                (expect "<<UV-12>> the giver FELL, the taker ROSE, and the total IS the sum"
+                    [true true true true]
+                    [ (< (ref-UVV::UR_UVV|UserScore a) a-before)
+                      (> (ref-UVV::UR_UVV|UserScore b) b-before)
+                      ;;RECOMPUTED INDEPENDENTLY of `vault-score`, which UNITY maintains as an
+                      ;;incremental delta -- the one piece of arithmetic in the mirror that can
+                      ;;drift without any single write being wrong.
+                      (= (ref-UVV::UR_UVV|VaultScore)
+                         (fold (+) 0.0 (map (lambda (u:string) (ref-UVV::UR_UVV|UserScore u))
+                                            [a b c])))
+                      ;;AND IT MOVED, which is the part that makes the equality meaningful: a
+                      ;;conserved total would satisfy the sum check trivially.
+                      (!= (ref-UVV::UR_UVV|VaultScore) total-before) ])
+                (expect "<<UV-13>> ...and the mirror is exact on every leg after the move"
+                    [ (ref-SCR::UR_U-SCR|UserScoreDebScore a pool-id score-id)
+                      (ref-SCR::UR_U-SCR|UserScoreDebScore b pool-id score-id)
+                      (ref-SCR::UR_U-SCR|UserScoreDebScore c pool-id score-id)
+                      (ref-SCR::UR_SCR|ScoreTotalDebScore score-id) ]
+                    [ (ref-UVV::UR_UVV|UserScore a)
+                      (ref-UVV::UR_UVV|UserScore b)
+                      (ref-UVV::UR_UVV|UserScore c)
+                      (ref-UVV::UR_UVV|VaultScore) ])
+                (expect "<<UV-14>> drift and books-drift are both still zero"
+                    [0.0 0.0]
+                    [ (at "drift" (ref-UVV::URH_UVV|ScoreAudit))
+                      (at "books-drift" (ref-UVV::URH_UVV|ScoreAudit)) ])
+            ])
+    )
+)
+(env-sigs [])
+(commit-tx)
+
+;;====  TX-UV · 07 · make a staker DEB-STALE, then INJECT -- the unstall path  ====
+;;
+;;THE THIRD DOOR INTO THE CHOKE POINT, and the least obvious one. A user's deb weight depends
+;;on their Elite-DEB tier, which can move WITHOUT them touching the pool -- so a score row goes
+;;STALE on its own. `CC_Inject` unstales every stale present user before it distributes, which
+;;reaches `XE_RefreshUserScoreDeb` -> `XI_2|ApplySingularUserScoreDelta` with a zero delta.
+;;
+;;WHAT THE MIRROR MUST DO. While the row is stale, UNITY must agree with the STORED weight --
+;;not with the recomputed one, because the stored weight is what AQP itself is still using. Then
+;;at the refresh BOTH must move together. Asserting agreement only at the end would pass even if
+;;UNITY had been wrong throughout the stale window.
+(begin-tx "UNITY-VESTA — go stale")
+(env-gasmodel "table")(env-gaslimit 900000000)
+(namespace "ouronet-ns")
+(env-sigs [ {"key": "PK_AncientHodler", "caps": []} ])
+(let
+    (
+        (a:string KST.ANHD) (b:string KST.EMMA) (c:string KST.FLRN)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+    )
+    (let
+        (
+            (score-id:string (ref-U|DALOS::UDC_Makeid "UnityVestaScore"))
+            (pool-id:string  (ref-U|DALOS::UDC_Makeid "UnityVestaPool"))
+            (ea-id:string    (ref-DALOS::UR_EliteAurynID))
+        )
+        (ref-TS01-C1::DPTF|C_Transfer a a b ea-id
+            (floor (* (ref-DPTF::UR_AccountSupply ea-id a) 0.99) 4) false)
+        (map print
+            [ (expect "<<UV-15>> moving the Elite tier made the staker's score row STALE"
+                  true (ref-SCR::URC_U-SCR|UserScoreDebStale a pool-id score-id))
+              ;;AND THE MIRROR STILL AGREES, because the stale row is what both sides hold.
+              (expect "<<UV-16>> ...and UNITY still agrees with the STORED weight while stale"
+                  [ (ref-SCR::UR_U-SCR|UserScoreDebScore a pool-id score-id)
+                    (ref-SCR::UR_SCR|ScoreTotalDebScore score-id) ]
+                  [ (ref-UVV::UR_UVV|UserScore a)
+                    (ref-UVV::UR_UVV|VaultScore) ]) ])
+    )
+)
+(env-sigs [])
+(commit-tx)
+
+(begin-tx "UNITY-VESTA — inject, which unstales")
+(env-gasmodel "table")(env-gaslimit 900000000)
+(namespace "ouronet-ns")
+(env-sigs [ {"key": "PK_AncientHodler", "caps": []} ])
+(let
+    (
+        (a:string KST.ANHD) (b:string KST.EMMA) (c:string KST.FLRN)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+    )
+    (let
+        (
+            (score-id:string (ref-U|DALOS::UDC_Makeid "UnityVestaScore"))
+            (pool-id:string  (ref-U|DALOS::UDC_Makeid "UnityVestaPool"))
+            (fvt-id:string   (ref-U|DALOS::UDC_Makeid "UnityVestaVault"))
+            (ouro:string     "OURO-98c486052a51")
+            (a-before:decimal (stoa-ns.UNITY.UR_UVV|UserScore KST.ANHD))
+        )
+        (map print
+            [
+                (format "inject => {}"
+                    [(ref-TS02-C3::AQP-FVT|CC_Inject a a fvt-id ouro 500.0)])
+                (expect "<<UV-17>> the inject UNSTALED the row"
+                    false (ref-SCR::URC_U-SCR|UserScoreDebStale a pool-id score-id))
+                ;;THE WEIGHT ACTUALLY MOVED -- otherwise the assertion below is satisfied by
+                ;;nothing having happened at all, which is the whole hazard of a no-op path.
+                (expect "<<UV-18>> ...and the refreshed weight DIFFERS from the stale one"
+                    true (!= (ref-UVV::UR_UVV|UserScore a) a-before))
+                (expect "<<UV-19>> UNITY followed the refresh -- per user AND in total"
+                    [ (ref-SCR::UR_U-SCR|UserScoreDebScore a pool-id score-id)
+                      (ref-SCR::UR_U-SCR|UserScoreDebScore b pool-id score-id)
+                      (ref-SCR::UR_U-SCR|UserScoreDebScore c pool-id score-id)
+                      (ref-SCR::UR_SCR|ScoreTotalDebScore score-id) ]
+                    [ (ref-UVV::UR_UVV|UserScore a)
+                      (ref-UVV::UR_UVV|UserScore b)
+                      (ref-UVV::UR_UVV|UserScore c)
+                      (ref-UVV::UR_UVV|VaultScore) ])
+                (expect "<<UV-20>> drift and books-drift are both still zero"
+                    [0.0 0.0]
+                    [ (at "drift" (ref-UVV::URH_UVV|ScoreAudit))
+                      (at "books-drift" (ref-UVV::URH_UVV|ScoreAudit)) ])
+            ])
+    )
+)
+(env-sigs [])
+(commit-tx)
+
+;;====  TX-UV · 08 · THE BOOST MOVES -- and UNITY must follow the boosted weight  ====
+;;
+;;THIS IS THE ANCHOR/BOOST LEG, AND IT IS THE REASON THE BOOST CLASS EXISTS IN THIS FILE. A
+;;holder's promile on `UnityBoost` is `held / reference x anchor-promile`, so it moves when
+;;their VESTA BALANCE moves -- without them touching the pool at all. Their stored score weight
+;;is then mis-rated until the next pass through `XI_2|ApplySingularUserScoreDelta`, which a
+;;stake supplies (PHASE 3.1 refreshes the anchor promile, PHASE 4 recomputes the weight).
+;;
+;;WHAT IS ASSERTED IS THE *RATE*, NOT THE AMOUNT. Comparing raw weights after a stake proves
+;;nothing -- the weight would rise from the stake alone. The boost shows up as a change in
+;;weight PER UNIT STAKED, which is `deb / base`. That ratio rising is the boost, and it is the
+;;thing UNITY has to inherit for a Unity payout to reflect a booster at all.
+;;
+;;ON BUNNIES, PLAINLY. The production booster is `UnityBooster` in
+;;`2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact` C_Step3 -- four NF trait anchors on KBN
+;;("Elk0nite Unity Glasses" 100, "Osmiridium" 300, "Titaniumgold" 900, Legendary 1000). It is
+;;the SAME mechanism exercised here: a BoostClass linked to the score, raising the holder's
+;;aggregate promile. The only difference is which asset the anchor sits on, and a KBN anchor
+;;needs minted bunny nonces carrying "Eyes"/"Rarity" traits, which only `[5.4]` provides. The
+;;TF anchor used here is the self-contained equivalent, and nothing anywhere ties KBunnies to
+;;`stoa-ns.UNITY` -- the boost reaches Unity because UNITY mirrors the DEB score, which already
+;;includes whatever boost applies.
+(begin-tx "UNITY-VESTA — the boost moves")
+(env-gasmodel "table")(env-gaslimit 900000000)
+(namespace "ouronet-ns")
+(env-sigs [ {"key": "PK_AncientHodler", "caps": []}
+            {"key": "PK_Emma", "caps": []}
+            {"key": "PK_Florean", "caps": []} ])
+(let
+    (
+        (a:string KST.ANHD) (b:string KST.EMMA) (c:string KST.FLRN)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+    )
+    (let
+        (
+            (score-id:string (ref-U|DALOS::UDC_Makeid "UnityVestaScore"))
+            (pool-id:string  (ref-U|DALOS::UDC_Makeid "UnityVestaPool"))
+            (vesta:string    (ref-U|DALOS::UDC_Makeid "VESTA"))
+            (boost-id:string (ref-U|DALOS::UDC_Makeid "UnityBoost"))
+        )
+        (let
+            (
+                (pro-before:decimal (ref-ANK::UR_UB|AggregatePromile b boost-id))
+                (rate-before:decimal
+                    (/ (ref-SCR::UR_U-SCR|UserScoreDebScore b pool-id score-id)
+                       (ref-SCR::UR_U-SCR|UserScoreBaseScore b pool-id score-id)))
+            )
+            (map print
+                [
+                    ;;GIVE EMMA A MUCH BIGGER BAG. Her promile tracks her BALANCE, so this is a
+                    ;;boost change with no pool interaction whatsoever.
+                    (format "vesta moved => {}"
+                        [(ref-TS01-C1::DPTF|C_Transfer a c b vesta 150000.0 false)])
+                    ;;A SMALL STAKE IS THE REFRESH TRIGGER, not the subject. 1.0 unit, so that
+                    ;;any change in the RATE cannot be an artefact of the amount.
+                    (format "refresh stake => {}"
+                        [(ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible a b b pool-id vesta 1.0)])
+                    (expect "<<UV-21>> her aggregate promile ROSE on the boost class"
+                        true (> (ref-ANK::UR_UB|AggregatePromile b boost-id) pro-before))
+                    (expect "<<UV-22>> ...and her weight PER UNIT STAKED rose with it"
+                        true
+                        (> (/ (ref-SCR::UR_U-SCR|UserScoreDebScore b pool-id score-id)
+                              (ref-SCR::UR_U-SCR|UserScoreBaseScore b pool-id score-id))
+                           rate-before))
+                    (expect "<<UV-23>> UNITY inherited the BOOSTED weight -- per user and total"
+                        [ (ref-SCR::UR_U-SCR|UserScoreDebScore a pool-id score-id)
+                          (ref-SCR::UR_U-SCR|UserScoreDebScore b pool-id score-id)
+                          (ref-SCR::UR_U-SCR|UserScoreDebScore c pool-id score-id)
+                          (ref-SCR::UR_SCR|ScoreTotalDebScore score-id) ]
+                        [ (ref-UVV::UR_UVV|UserScore a)
+                          (ref-UVV::UR_UVV|UserScore b)
+                          (ref-UVV::UR_UVV|UserScore c)
+                          (ref-UVV::UR_UVV|VaultScore) ])
+                    (expect "<<UV-24>> drift and books-drift are both still zero"
+                        [0.0 0.0]
+                        [ (at "drift" (ref-UVV::URH_UVV|ScoreAudit))
+                          (at "books-drift" (ref-UVV::URH_UVV|ScoreAudit)) ])
+                ])
+        )
+    )
+)
+(env-sigs [])
+(commit-tx)
+
+;;====  TX-UV · 09 · COLLECT and BACKFILL -- the last two doors into the choke point  ====
+;;
+;;COLLECT reaches `XE_RefreshUserScoreDeb` unconditionally, from PHASE 6 of
+;;`XI_1|CollectPayCore` -- so claiming a reward also re-rates the claimant's score. BACKFILL
+;;(`CCp_BackfillScoreSlice`) is the repair path for a score whose rate changed under live
+;;holders; it reaches `XE_ApplyRawBaseDelta`, a third distinct door. Both end at the same
+;;single writer, which is the claim this file is really testing.
+(begin-tx "UNITY-VESTA — collect and backfill")
+(env-gasmodel "table")(env-gaslimit 900000000)
+(namespace "ouronet-ns")
+(env-sigs [ {"key": "PK_AncientHodler", "caps": []}
+            {"key": "PK_Emma", "caps": []} ])
+(let
+    (
+        (a:string KST.ANHD) (b:string KST.EMMA) (c:string KST.FLRN)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+    )
+    (let
+        (
+            (score-id:string (ref-U|DALOS::UDC_Makeid "UnityVestaScore"))
+            (pool-id:string  (ref-U|DALOS::UDC_Makeid "UnityVestaPool"))
+            (fvt-id:string   (ref-U|DALOS::UDC_Makeid "UnityVestaVault"))
+            (ouro:string     "OURO-98c486052a51")
+        )
+        (map print
+            [
+                (format "collect => {}"
+                    [(ref-TS02-C3::AQP-FVT|CC_Collect a b fvt-id 1 score-id ouro)])
+                (expect "<<UV-25>> after a COLLECT the mirror is still exact"
+                    [ (ref-SCR::UR_U-SCR|UserScoreDebScore a pool-id score-id)
+                      (ref-SCR::UR_U-SCR|UserScoreDebScore b pool-id score-id)
+                      (ref-SCR::UR_U-SCR|UserScoreDebScore c pool-id score-id)
+                      (ref-SCR::UR_SCR|ScoreTotalDebScore score-id) ]
+                    [ (ref-UVV::UR_UVV|UserScore a)
+                      (ref-UVV::UR_UVV|UserScore b)
+                      (ref-UVV::UR_UVV|UserScore c)
+                      (ref-UVV::UR_UVV|VaultScore) ])
+                ;;BACKFILL ALL THREE, then the SAME SLICE AGAIN -- it is idempotent by
+                ;;construction (the target is recomputed immediately before each write), so a
+                ;;replayed slice must not double anything in UNITY either.
+                (format "backfill => {}"
+                    [(ref-TS02-C3::AQP-POOL|CCp_BackfillScoreSlice a pool-id score-id [a b c])])
+                (format "backfill again => {}"
+                    [(ref-TS02-C3::AQP-POOL|CCp_BackfillScoreSlice a pool-id score-id [a b c])])
+                (expect "<<UV-26>> a BACKFILL, replayed, leaves the mirror exact and undoubled"
+                    [ (ref-SCR::UR_U-SCR|UserScoreDebScore a pool-id score-id)
+                      (ref-SCR::UR_U-SCR|UserScoreDebScore b pool-id score-id)
+                      (ref-SCR::UR_U-SCR|UserScoreDebScore c pool-id score-id)
+                      (ref-SCR::UR_SCR|ScoreTotalDebScore score-id) ]
+                    [ (ref-UVV::UR_UVV|UserScore a)
+                      (ref-UVV::UR_UVV|UserScore b)
+                      (ref-UVV::UR_UVV|UserScore c)
+                      (ref-UVV::UR_UVV|VaultScore) ])
+                (expect "<<UV-27>> drift and books-drift are both still zero"
+                    [0.0 0.0]
+                    [ (at "drift" (ref-UVV::URH_UVV|ScoreAudit))
+                      (at "books-drift" (ref-UVV::URH_UVV|ScoreAudit)) ])
+            ])
+    )
+)
+(env-sigs [])
+(commit-tx)
+
+;;====  TX-UV · 10 · VACATE the pool -- the mirror must empty, and FINALIZE must refuse  ====
+;;
+;;VACATE unstakes everybody through the ordinary phase chain, so it passes through the choke
+;;point once per participant and the mirror must empty with it. FINALIZE -- the nuke -- does
+;;NOT: it bumps `vacate-generation` so per-user rows read 0 LAZILY, with no per-user write at
+;;all, and so would leave UNITY carrying the full weight of every staker against an AQP that
+;;reads zero. That is why it refuses a critical score outright.
+(begin-tx "UNITY-VESTA — vacate")
+(env-gasmodel "table")(env-gaslimit 900000000)
+(namespace "ouronet-ns")
+(env-sigs [ {"key": "PK_AncientHodler", "caps": []} ])
+(let
+    (
+        (a:string KST.ANHD) (b:string KST.EMMA) (c:string KST.FLRN)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+    )
+    (let
+        (
+            (score-id:string (ref-U|DALOS::UDC_Makeid "UnityVestaScore"))
+            (pool-id:string  (ref-U|DALOS::UDC_Makeid "UnityVestaPool"))
+        )
+        (map print
+            [
+                (format "vacate => {}"
+                    [(ref-TS02-C3::AQP-POOL|CC_VacateTrueFungible a
+                         (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id)])
+                (expect "<<UV-28>> AQP is empty on every leg and in total"
+                    [0.0 0.0 0.0 0.0 0]
+                    [ (ref-SCR::UR_U-SCR|UserScoreDebScore a pool-id score-id)
+                      (ref-SCR::UR_U-SCR|UserScoreDebScore b pool-id score-id)
+                      (ref-SCR::UR_U-SCR|UserScoreDebScore c pool-id score-id)
+                      (ref-SCR::UR_SCR|ScoreTotalDebScore score-id)
+                      (ref-SCR::UR_SCR|ScoreNzsCount score-id) ])
+                (expect "<<UV-29>> ...and UNITY emptied with it, including the vault total"
+                    [0.0 0.0 0.0 0.0 0]
+                    [ (ref-UVV::UR_UVV|UserScore a)
+                      (ref-UVV::UR_UVV|UserScore b)
+                      (ref-UVV::UR_UVV|UserScore c)
+                      (ref-UVV::UR_UVV|VaultScore)
+                      (at "nzs-count" (ref-UVV::UR_UVV|Vault)) ])
+                ;;THE NUKE IS THE ONE PATH THAT BYPASSES THE CHOKE POINT -- and on THIS pool it
+                ;;is refused one gate EARLIER than the critical lock, which is worth recording
+                ;;rather than papering over.
+                ;;
+                ;;WHY. `A_FinalizeVacate` hardcodes the gasless Talos account as the executor,
+                ;;and `AQP-VCT::C_FinalizeVacate` checks pool ownership against THAT executor.
+                ;;A pool issued the ordinary way (`AQP-POOL|C_Issue`) is owned by the derived
+                ;;`URC_AqpOwnerKontoFromClassAndAsset` smart account, which is what makes the
+                ;;finalize reachable in `[6.2.5]` and in `UNITY-LINK` <<UL-28>>. A pool issued
+                ;;by `C_IssueGenericEarningVault` is owned by the CALLER, so the ownership gate
+                ;;speaks first. Asserting the message we actually get keeps both facts true:
+                ;;the critical refusal is pinned in `modules/UNITY-LINK.repl` <<UL-28>>, on a
+                ;;pool where it is the thing that refuses.
+                (expect-failure "<<UV-30>> FINALIZE is refused -- here by pool OWNERSHIP, see <<UL-28>> for the critical refusal"
+                    "is not the owner of pool"
+                    (ref-TS02-C3::AQP-POOL|A_FinalizeVacate pool-id))
+                (expect "<<UV-31>> drift and books-drift are both still zero at the end"
+                    [0.0 0.0]
+                    [ (at "drift" (ref-UVV::URH_UVV|ScoreAudit))
+                      (at "books-drift" (ref-UVV::URH_UVV|ScoreAudit)) ])
+            ])
+    )
+)
+(env-sigs [])
+(commit-tx)
+
+(print "")
+(print "=== END FILE REPL/modules/UNITY-VESTA.repl ===")
+(print "")
