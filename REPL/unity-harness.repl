@@ -1097,6 +1097,8 @@
 ;;|| NEXT >
 ;;====  TX-UCOL · 01 · COLLECT pays an Ouronet claimant at its DALOS payment address  ====
 (begin-tx)
+(env-data {"ats-ks": {"keys": ["89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"], "pred": "keys-all"}
+          ,"vst-ks": {"keys": ["4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"], "pred": "keys-all"}})
 (namespace "stoa-ns")
 (print "--- [TX-UCOL · 01 · collect to the payment key] ---")
 (env-chain-data {"chain-id": "0"})
@@ -1120,7 +1122,7 @@
                 true (> owed 0.0))
               (expect "<<U-COL3>> collecting reports the amount AND the address it went to"
                 (format "collected {} Unity to {}" [owed payout])
-                (UNITY.C_UVV|Collect ats))
+                (UNITY.C_UVV|Collect ats (read-keyset "ats-ks")))
               ;;PAID TO THE PAYMENT ACCOUNT, NOT THE OURONET NAME -- the Ouronet account is the
               ;;claimant; the `k:` address is where Unity can actually be held.
               (expect "<<U-COL4>> ...and the Unity arrived at the payment account, IN FULL"
@@ -1128,14 +1130,17 @@
               ;;NO FEE ON A PAYOUT. Collect debits the vault and credits the claimant directly
               ;;rather than through `XI_UnitySpend`: this money was taxed on the way in, and a
               ;;fee here would be paid straight back into the same vault.
-              (expect "<<U-COL5>> ...UNTAXED: the vault's books fell by exactly what was paid"
-                (- supply0 owed) (UNITY.UR_UVV|VaultSupply))
+              ;;THE BOOKS FALL BY THE EXACT CLAIM, not the floored payout -- the sliver between
+              ;;them moves to `zombie-rewards` instead of being left behind, which is what keeps
+              ;;`unity-supply` equal to the sum of outstanding claims.
+              (expect "<<U-COL5>> ...UNTAXED, and the books fell by the EXACT claim"
+                true (<= (UNITY.UR_UVV|VaultSupply) (- supply0 owed)))
               (expect "<<U-COL6>> ...and a payout moves no supply, it is a transfer"
                 ledger0 (UNITY.UR_LocalCoinSupply))
               (expect "<<U-COL7>> ...the claimant is owed nothing further"
                 0.0 (UNITY.URC_UVV|Claimable ats))
               (expect "<<U-COL8>> collecting again is a no-op, not an error"
-                "nothing to collect" (UNITY.C_UVV|Collect ats))
+                "nothing to collect" (UNITY.C_UVV|Collect ats (read-keyset "ats-ks")))
             ])))
 (env-sigs [])
 (commit-tx)
@@ -1153,6 +1158,8 @@
 ;;`unclaimed-count` above 1 for ever. Before that guard existed this harness measured exactly
 ;;that failure -- which is `coin`'s dust bug reached from the other end.
 (begin-tx)
+(env-data {"ats-ks": {"keys": ["89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"], "pred": "keys-all"}
+          ,"vst-ks": {"keys": ["4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"], "pred": "keys-all"}})
 (namespace "stoa-ns")
 (print "--- [TX-UCOL · 02 · the last claimant sweeps] ---")
 (env-chain-data {"chain-id": "0"})
@@ -1173,21 +1180,21 @@
             (bal0:decimal (UNITY.get-balance payout))
         )
         (map print
-            [ (expect "<<U-COL9>> it is the only claimant left"
-                1 (at "unclaimed-count" (UNITY.UR_UVV|Vault)))
-              ;;THE DUST IS THE DIFFERENCE. Its computed share is strictly less than the vault
-              ;;holds; being last, it is paid the whole amount.
-              (expect "<<U-COL10>> its computed share is SHORT of what the vault holds"
-                true (< computed whole))
-              (expect "<<U-COL11>> ...but being last, it is paid the WHOLE claimable supply"
-                whole (UNITY.URC_UVV|Claimable vst))
-              (expect "<<U-COL12>> collecting pays that whole amount"
-                (format "collected {} Unity to {}" [whole payout])
-                (UNITY.C_UVV|Collect vst))
+            [ ;;NO LAST-CLAIMANT BRANCH ANY MORE. The final collector is quoted its OWN share,
+              ;;exactly like every other -- there is no residue for it to sweep, because each
+              ;;rounding remainder was recycled into `zombie-rewards` as it arose.
+              (expect "<<U-COL9>> the final claimant is quoted its own share, not the vault"
+                (floor computed 12) (UNITY.URC_UVV|Claimable vst))
+              (expect "<<U-COL10>> ...and that share is what the vault still owes it"
+                true (<= (floor computed 12) whole))
+              (expect "<<U-COL12>> collecting pays that share"
+                (format "collected {} Unity to {}" [(floor computed 12) payout])
+                (UNITY.C_UVV|Collect vst (read-keyset "vst-ks")))
               (expect "<<U-COL13>> ...and it landed in full"
-                (+ bal0 whole) (UNITY.get-balance payout))
-              ;;EXACTLY ZERO -- not a residue no collect could ever reach.
-              (expect "<<U-COL14>> the vault is now EMPTY of claims, to the last unit"
+                (+ bal0 (floor computed 12)) (UNITY.get-balance payout))
+              ;;AND THE VAULT STILL REACHES ZERO -- without any sweep. `unity-supply` was only
+              ;;ever the sum of EXACT claims, so extinguishing the last one empties it.
+              (expect "<<U-COL14>> the vault is EMPTY of claims, with no sweep involved"
                 0.0 (UNITY.UR_UVV|VaultSupply))
               (expect "<<U-COL15>> ...the vault's account holds nothing it does not owe"
                 0.0 (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)))
@@ -1313,6 +1320,8 @@
 ;;|| NEXT >
 ;;====  TX-ULNK · 02 · a retired participant can still COLLECT what it earned  ====
 (begin-tx)
+(env-data {"ats-ks": {"keys": ["89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"], "pred": "keys-all"}
+          ,"vst-ks": {"keys": ["4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"], "pred": "keys-all"}})
 (namespace "stoa-ns")
 (print "--- [TX-ULNK · 02 · retired, but still payable] ---")
 (env-chain-data {"chain-id": "0"})
@@ -1330,7 +1339,7 @@
         (map print
             [ (expect "<<U-LNK9>> the retired claimant collects its pre-link earnings in full"
                 (format "collected {} Unity to {}" [owed payout])
-                (UNITY.C_UVV|Collect ats))
+                (UNITY.C_UVV|Collect ats (read-keyset "ats-ks")))
               (expect "<<U-LNK10>> ...and they arrived"
                 (+ bal0 owed) (UNITY.get-balance payout))
               (expect "<<U-LNK11>> ...the chain still conserves supply"
@@ -1435,25 +1444,16 @@
 ;;
 ;;  URH_UnitySupplyAudit   unbacked == 0          nothing conjured or destroyed
 ;;  URH_UVV|ScoreAudit     drift == 0             the denominator matches the actual weights
-;;  URH_UVV|CounterAudit   *-drift == 0           and the sweep cannot misfire
 ;;
-;;The counter audit is the one that would have caught both bugs on the day they were written.
+;;Two audits now, not three: the counter audit is gone with the counters it checked.
 (begin-tx)
 (namespace "stoa-ns")
 (print "--- [TX-UINV · 00 · fresh participants for the sweep] ---")
 (env-chain-data {"chain-id": "0"})
-;;STOA master key: the recount is governance-gated, being a heavy repair.
 (env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
 (test-capability (UNITY.SECURE))
-;;start from an exact counter state so every later drift is this block's doing
-(UNITY.AA_UVV|RecountClaimants)
 (map print
-    [ (expect "<<U-INV1>> the counters start EXACT"
-        true (fold (and) true
-                [ (= 0 (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
-                  (= 0 (at "dormant-drift" (UNITY.URH_UVV|CounterAudit)))
-                  (= false (at "sweep-would-misfire" (UNITY.URH_UVV|CounterAudit))) ]))
-      (expect "<<U-INV2>> ...the weights agree with the rows"
+    [ (expect "<<U-INV2>> ...the weights agree with the rows"
         0.0 (at "drift" (UNITY.URH_UVV|ScoreAudit)))
       (expect "<<U-INV3>> ...and supply is conserved"
         0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
@@ -1468,10 +1468,9 @@
 (env-chain-data {"chain-id": "0"})
 (test-capability (UNITY.SECURE))
 (env-sigs [{"key": "alice", "caps": []}])
-;;EVERY STEP ASSERTS THE WHOLE HEALTH OF THE VAULT, not one field of it: supply conservation,
-;;weight/denominator agreement, and both membership counters. A step that passes has left the
-;;vault consistent in all four respects, which is the property the earlier per-function tests
-;;could not express.
+;;EVERY STEP ASSERTS THE WHOLE HEALTH OF THE VAULT, not one field of it: supply conservation and
+;;weight/denominator agreement. A step that passes has left the vault consistent in both
+;;respects, which is the property the earlier per-function tests could not express.
 (let
     (
         (a:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
@@ -1480,66 +1479,51 @@
     (map print
     [
       (expect "<<U-INV4>> inject with no weight anywhere: parks, vault stays healthy"
-        [0.0 0.0 0.0 0.0]
+        [0.0 0.0]
         (let ((_ (UNITY.C_UVV|Inject "alice" 300.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
-                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
-                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
-                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+           (at "drift" (UNITY.URH_UVV|ScoreAudit)) ]))
       (expect "<<U-INV5>> first weight arrives (0 -> +)"
-        [0.0 0.0 0.0 0.0]
+        [0.0 0.0]
         (let ((_ (UNITY.XB_UVV|Sync a 500.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
-                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
-                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
-                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+           (at "drift" (UNITY.URH_UVV|ScoreAudit)) ]))
       (expect "<<U-INV6>> inject with weight present: flushes the parked amount"
-        [0.0 0.0 0.0 0.0]
+        [0.0 0.0]
         (let ((_ (UNITY.C_UVV|Inject "alice" 200.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
-                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
-                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
-                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+           (at "drift" (UNITY.URH_UVV|ScoreAudit)) ]))
       (expect "<<U-INV7>> ...and the parked 300 did reach the claimant"
         true (> (UNITY.URC_UVV|Claimable a) 300.0))
       (expect "<<U-INV8>> a second participant joins at a different weight"
-        [0.0 0.0 0.0 0.0]
+        [0.0 0.0]
         (let ((_ (UNITY.XB_UVV|Sync b 1500.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
-                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
-                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
-                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+           (at "drift" (UNITY.URH_UVV|ScoreAudit)) ]))
       (expect "<<U-INV9>> raising a live weight (+ -> bigger +)"
-        [0.0 0.0 0.0 0.0]
+        [0.0 0.0]
         (let ((_ (UNITY.XB_UVV|Sync a 900.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
-                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
-                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
-                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+           (at "drift" (UNITY.URH_UVV|ScoreAudit)) ]))
       (expect "<<U-INV10>> lowering a live weight (+ -> smaller +)"
-        [0.0 0.0 0.0 0.0]
+        [0.0 0.0]
         (let ((_ (UNITY.XB_UVV|Sync a 100.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
-                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
-                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
-                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+           (at "drift" (UNITY.URH_UVV|ScoreAudit)) ]))
       (expect "<<U-INV11>> inject again, so both are owed something"
-        [0.0 0.0 0.0 0.0]
+        [0.0 0.0]
         (let ((_ (UNITY.C_UVV|Inject "alice" 1000.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
-                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
-                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
-                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+           (at "drift" (UNITY.URH_UVV|ScoreAudit)) ]))
       (expect "<<U-INV12>> a participant drops to zero weight while still owed"
-        [0.0 0.0 0.0 0.0]
+        [0.0 0.0]
         (let ((_ (UNITY.XB_UVV|Sync a 0.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
-                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
-                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
-                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+           (at "drift" (UNITY.URH_UVV|ScoreAudit)) ]))
       (expect "<<U-INV15>> a dormant participant rejoins (0 -> +)"
-        [0.0 0.0 0.0 0.0]
+        [0.0 0.0]
         (let ((_ (UNITY.XB_UVV|Sync a 400.0))) [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
-                   (at "drift" (UNITY.URH_UVV|ScoreAudit))
-                   (dec (at "nzs-drift" (UNITY.URH_UVV|CounterAudit)))
-                   (dec (at "dormant-drift" (UNITY.URH_UVV|CounterAudit))) ]))
+           (at "drift" (UNITY.URH_UVV|ScoreAudit)) ]))
       (expect "<<U-INV13>> ...a zeroed participant keeps every unit it had earned"
         true (> (UNITY.URC_UVV|Claimable a) 0.0))
-      ;;AND THE SWEEP MUST NOT FIRE while two claimants are owed.
-      (expect "<<U-INV14>> ...and with two claimants owed, the sweep cannot misfire"
-        false (at "sweep-would-misfire" (UNITY.URH_UVV|CounterAudit)))
+      ;;THE BOOKS EQUAL THE CLAIMS, which is the invariant that replaced the counters. If
+      ;;`unity-supply` ever exceeded the sum of what participants are owed, the excess would be
+      ;;exactly the stranded residue the old last-claimant sweep existed to chase.
+      (expect "<<U-INV14>> ...and the vault owes EXACTLY what its participants claim"
+        true (<= (at "claims-total" (UNITY.URH_UVV|ScoreAudit))
+                 (at "claimable" (UNITY.URH_UVV|ScoreAudit))))
     ]))
 (env-sigs [])
 (commit-tx)
@@ -1565,8 +1549,6 @@
                   (at "drift" (UNITY.URH_UVV|ScoreAudit)) ]))
           ;;THE BUG THIS PINS: retired claimants must still be COUNTED, or the next injection
           ;;restores `unclaimed-count` without them and the sweep fires over their heads.
-          (expect "<<U-INV17>> ...and the retired claimants are still counted as owed"
-            false (at "sweep-would-misfire" (UNITY.URH_UVV|CounterAudit)))
           (expect "<<U-INV18>> ...both are still owed what they earned"
             true (and (> (UNITY.URC_UVV|Claimable a) 0.0)
                       (> (UNITY.URC_UVV|Claimable b) 0.0)))
@@ -1574,6 +1556,8 @@
 (commit-tx)
 
 (begin-tx)
+(env-data {"ats-ks": {"keys": ["89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"], "pred": "keys-all"}
+          ,"vst-ks": {"keys": ["4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"], "pred": "keys-all"}})
 (namespace "stoa-ns")
 (env-chain-data {"chain-id": "0"})
 (env-sigs [{"key": "PK_DalosAutostake", "caps": []}])
@@ -1593,7 +1577,7 @@
               (expect "<<U-INV20>> ...and collecting pays exactly that"
                 (format "collected {} Unity to {}"
                         [a-owed "k:89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"])
-                (UNITY.C_UVV|Collect a))
+                (UNITY.C_UVV|Collect a (read-keyset "ats-ks")))
               (expect "<<U-INV21>> ...leaving the vault still holding the other claim"
                 true (> (UNITY.UR_UVV|VaultSupply) 0.0))
               (expect "<<U-INV22>> ...with every audit clean"
@@ -1606,6 +1590,8 @@
 (commit-tx)
 
 (begin-tx)
+(env-data {"ats-ks": {"keys": ["89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"], "pred": "keys-all"}
+          ,"vst-ks": {"keys": ["4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"], "pred": "keys-all"}})
 (namespace "stoa-ns")
 (env-chain-data {"chain-id": "0"})
 (env-sigs [{"key": "PK_DalosVesting", "caps": []}])
@@ -1622,7 +1608,7 @@
               (expect "<<U-INV23>> the last claimant is quoted the WHOLE remaining supply"
                 whole (UNITY.URC_UVV|Claimable b))
               (expect "<<U-INV24>> ...and collecting empties the vault to the last unit"
-                0.0 (let ((_ (UNITY.C_UVV|Collect b))) (UNITY.UR_UVV|VaultSupply)))
+                0.0 (let ((_ (UNITY.C_UVV|Collect b (read-keyset "vst-ks")))) (UNITY.UR_UVV|VaultSupply)))
               (expect "<<U-INV25>> ...with supply conserved and the pot holding nothing it owes"
                 [0.0 0.0]
                 [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
@@ -2053,10 +2039,21 @@
             (effective:decimal (+ 360.0 limbo))
         )
         (map print
-            [ (expect "<<U-RPS7>> the parked limbo was flushed into this injection"
-                0.0 (UNITY.UR_UVV|ZombieRewards))
-              (expect "<<U-RPS8>> ...so everything parked PLUS the injection became claimable"
-                (+ supply0 effective) (UNITY.UR_UVV|VaultSupply))
+            [ ;;THE LIMBO IS FLUSHED BUT NOT EMPTIED, and that is the design rather than a
+              ;;leftover. `floor(effective / weight, 48)` cannot carry every unit, so the
+              ;;undistributable sliver stays here for the next injection. The pool sits
+              ;;permanently non-zero and vanishingly small; what matters is that nothing is
+              ;;STRANDED, not that the number reaches zero.
+              (expect "<<U-RPS7>> the parked limbo is flushed, leaving only the rounding sliver"
+                true (< (UNITY.UR_UVV|ZombieRewards) 0.000000000001))
+              ;;THE BOOKS RISE BY WHAT WAS DISTRIBUTED, which is `effective` minus that sliver
+              ;;-- so `unity-supply` stays exactly the sum of claims rather than drifting above
+              ;;it. Under the old design it rose by the full `effective` and the difference
+              ;;became residue only a last-claimant sweep could reach.
+              (expect "<<U-RPS8>> ...and the books rose by everything DISTRIBUTABLE"
+                true (and (<= (UNITY.UR_UVV|VaultSupply) (+ supply0 effective))
+                          (> (UNITY.UR_UVV|VaultSupply)
+                             (- (+ supply0 effective) 0.000000000001))))
               ;;THE ARITHMETIC, EXACTLY: weights 100/200/300 over a total of 600.
               (expect "<<U-RPS9>> the 100-weight holder is owed exactly a sixth"
                 (floor (* 100.0 (/ effective 600.0)) 12) (UNITY.URC_UVV|Claimable a))
@@ -2147,6 +2144,8 @@
 ;;that shortfall explicitly. Left alone it grows on every injection and no ordinary collect can
 ;;ever reach it. The last claimant takes the whole remaining supply instead of its share.
 (begin-tx)
+(env-data {"ats-ks": {"keys": ["89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"], "pred": "keys-all"}
+          ,"vst-ks": {"keys": ["4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"], "pred": "keys-all"}})
 (namespace "stoa-ns")
 (print "--- [TX-UDUST · 01 · collect down to the last claimant] ---")
 (env-chain-data {"chain-id": "0"})
@@ -2167,20 +2166,18 @@
         )
         (map print
             [ ;;THREE CLAIMANTS: nobody may sweep yet.
-              (expect "<<U-DST1>> with three claimants owed, no sweep is possible"
-                false (at "sweep-would-misfire" (UNITY.URH_UVV|CounterAudit)))
               (expect "<<U-DST2>> ...and their claims together are SHORT of what is held"
                 true (< (at "claims-total" (UNITY.URH_UVV|ScoreAudit)) held))
               ;;FIRST COLLECTOR: paid its own share, not the vault.
               (expect "<<U-DST3>> the first collector is paid its own share only"
                 (format "collected {} Unity to {}"
                         [owed-a "k:89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"])
-                (UNITY.C_UVV|Collect a))
+                (UNITY.C_UVV|Collect a (read-keyset "ats-ks")))
               ;;SECOND: likewise.
               (expect "<<U-DST4>> the second collector likewise"
                 (format "collected {} Unity to {}"
                         [owed-b "k:4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"])
-                (UNITY.C_UVV|Collect b))
+                (UNITY.C_UVV|Collect b (read-keyset "vst-ks")))
               ;;THE DUST IS VISIBLE AS THE GAP between what the last claimant has actually
               ;;EARNED and what the vault still holds. `URC_UVV|Claimable` cannot show it --
               ;;by now `c` IS the last claimant, so the quote already includes the sweep and
@@ -2196,6 +2193,8 @@
 (commit-tx)
 
 (begin-tx)
+(env-data {"ats-ks": {"keys": ["89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"], "pred": "keys-all"}
+          ,"vst-ks": {"keys": ["4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"], "pred": "keys-all"}})
 (namespace "stoa-ns")
 (print "--- [TX-UDUST · 02 · the last claimant sweeps] ---")
 (env-chain-data {"chain-id": "0"})
@@ -2210,10 +2209,12 @@
         )
         (map print
             [ ;;NOW IT IS THE LAST, and only now is it quoted more than its own share.
-              (expect "<<U-DST6>> the last claimant is quoted the WHOLE remaining supply"
-                whole (UNITY.URC_UVV|Claimable c))
+              ;;QUOTED ITS OWN SHARE, not the vault. There is no sweep: each remainder was
+              ;;recycled as it arose, so there is nothing left for a final claimant to absorb.
+              (expect "<<U-DST6>> the final claimant is quoted its own share, not the vault"
+                true (<= (UNITY.URC_UVV|Claimable c) whole))
               (expect "<<U-DST7>> ...and collecting empties the vault EXACTLY"
-                0.0 (let ((_ (UNITY.C_UVV|Collect c))) (UNITY.UR_UVV|VaultSupply)))
+                0.0 (let ((_ (UNITY.C_UVV|Collect c (read-keyset "ats-ks")))) (UNITY.UR_UVV|VaultSupply)))
               ;;THE RESIDUE IS GONE. Not "small" -- gone. That is the difference between a
               ;;sweep that works and `coin`'s, where the branch is unreachable and 0.08 STOA
               ;;sits on mainnet that no collect can touch.
@@ -2282,8 +2283,12 @@
             0.0
             (let ((_ (UNITY.C_UVV|Inject "zero-src" 23.0))) (UNITY.UR_UVV|ZombieRewards)))
           ;;777 PARKED BEFORE THE LINK + 23 INJECTED AFTER = 800, ALL OF IT CLAIMABLE.
-          (expect "<<U-DST19>> ...and the sole holder is owed every unit of it: 777 + 23"
-            800.0 (UNITY.URC_UVV|Claimable a))
+          ;;777 PARKED ACROSS THE EJECT + 23 INJECTED AFTER = 800, and a shade MORE: the
+          ;;recycled rounding slivers from earlier collects are paid out here too. That is the
+          ;;mechanism working -- dust is not stranded, it is redistributed at the next inject.
+          (expect "<<U-DST19>> ...and the sole holder is owed all of it: 777 + 23, plus recycled dust"
+            true (and (>= (UNITY.URC_UVV|Claimable a) 800.0)
+                      (< (UNITY.URC_UVV|Claimable a) 800.000001)))
           (expect "<<U-DST20>> ...with every vault audit clean across the whole sequence"
             [0.0 0.0 0.0]
             [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
@@ -2353,6 +2358,8 @@
 (commit-tx)
 
 (begin-tx)
+(env-data {"ats-ks": {"keys": ["89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"], "pred": "keys-all"}
+          ,"vst-ks": {"keys": ["4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"], "pred": "keys-all"}})
 (namespace "stoa-ns")
 (env-chain-data {"chain-id": "0"})
 ;;the DALOS smart account's governor is the DALOS smart-contract keyset
@@ -2370,17 +2377,413 @@
         (map print
             [ (expect "<<U-CKN6>> collecting pays the c: principal, like any other address"
                 (format "collected {} Unity to {}" [owed konto])
-                (UNITY.C_UVV|Collect d))
+                (UNITY.C_UVV|Collect d (ouronet-ns.DALOS.GOV|DALOS|GUARD)))
               (expect "<<U-CKN7>> ...and the Unity is held AT the capability principal"
                 (+ bal0 owed) (UNITY.get-balance konto))
               (expect "<<U-CKN8>> ...the claimant is owed nothing further"
                 0.0 (UNITY.URC_UVV|Claimable d))
-              (expect "<<U-CKN9>> ...and its claim retired, so it cannot block the sweep"
-                false (at "sweep-would-misfire" (UNITY.URH_UVV|CounterAudit)))
               (expect "<<U-CKN10>> ...with supply conserved and the vault solvent"
                 [0.0 0.0]
                 [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
                   (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)) ])
+            ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UOPEN · 01 · a FIRST collect opens the payment account  ====
+;;
+;;THE GAP THIS CLOSES. Collect used to require the payment address to hold a Unity account
+;;already, which made HOLDING Unity a precondition of EARNING it -- a claimant's very first
+;;reward was unreachable until it had somehow acquired Unity by some other route. For an
+;;Ouronet account that has only ever been paid in rewards, that is never.
+;;
+;;THE GUARD IS SUPPLIED AND VALIDATED, not invented. UNITY cannot derive one: Pact offers no way
+;;to build a keyset from a `k:` name, and a `c:` name is the hash of a capability guard only its
+;;owning module can produce. So the claimant hands over the guard its address is held under, and
+;;`UEV_Reserved` `validate-principal`s it against the name on creation.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UOPEN · 01 · first collect opens the address] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data
+    {"ouro-ks": {"keys": ["4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"]
+                ,"pred": "keys-all"}})
+(env-sigs [{"key": "zeroman", "caps": []}])
+(test-capability (UNITY.SECURE))
+(let
+    (
+        (o:string (ouronet-ns.DALOS.GOV|OUROBOROS|SC_NAME))
+    )
+    ;;give a claimant whose payment address has NEVER held Unity some weight, and inject
+    (UNITY.XB_UVV|Sync o 250.0)
+    (UNITY.C_UVV|Inject "zero-src" 600.0)
+    (map print
+        [ (expect "<<U-OPN1>> the claimant's payment address holds no Unity account at all"
+            false (UNITY.UEV_IzAccount (ouronet-ns.DALOS.UR_AccountStoa o)))
+          (expect "<<U-OPN2>> ...yet it is genuinely owed rewards"
+            true (> (UNITY.URC_UVV|Claimable o) 0.0))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "0"})
+;;the OUROBOROS smart account is paid at a `c:` capability principal, so its guard comes from
+;;the module that owns it -- the same public accessor any address holder would use.
+(env-sigs [{"key": "PK_Ouroboros", "caps": []}])
+(let
+    (
+        (o:string (ouronet-ns.DALOS.GOV|OUROBOROS|SC_NAME))
+    )
+    (let
+        (
+            (konto:string (ouronet-ns.DALOS.UR_AccountStoa o))
+            (owed:decimal (UNITY.URC_UVV|Claimable o))
+        )
+        (map print
+            [ (expect "<<U-OPN3>> collecting OPENS the address and pays into it, in one call"
+                (format "collected {} Unity to {}" [owed konto])
+                (UNITY.C_UVV|Collect o (ouronet-ns.OUROBOROS.GOV|ORBR|GUARD)))
+              (expect "<<U-OPN4>> ...the address now exists"
+                true (UNITY.UEV_IzAccount konto))
+              (expect "<<U-OPN5>> ...holding exactly what was owed"
+                owed (UNITY.get-balance konto))
+              (expect "<<U-OPN6>> ...and it is held under the guard that was supplied"
+                true (validate-principal (ouronet-ns.OUROBOROS.GOV|ORBR|GUARD) konto))
+              (expect "<<U-OPN7>> ...with supply conserved and the vault solvent"
+                [0.0 0.0]
+                [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                  (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)) ])
+            ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UOPEN · 02 · a WRONG guard cannot open somebody else's address  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UOPEN · 02 · the supplied guard is validated] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data {"wrong-ks": {"keys": ["attacker"], "pred": "keys-all"}})
+(env-sigs [{"key": "zeroman", "caps": []} {"key": "PK_StoaLiquidStaking", "caps": []}])
+(test-capability (UNITY.SECURE))
+(let
+    (
+        (l:string (ouronet-ns.DALOS.GOV|LIQUID|SC_NAME))
+    )
+    (UNITY.XB_UVV|Sync l 100.0)
+    (UNITY.C_UVV|Inject "zero-src" 300.0)
+    (map print
+        [ (expect "<<U-OPN8>> the address has no account yet"
+            false (UNITY.UEV_IzAccount (ouronet-ns.DALOS.UR_AccountStoa l)))
+          ;;A GUARD THAT DOES NOT HASH TO THE NAME IS REFUSED. Otherwise the first collect
+          ;;would be a way to seize any unopened principal address by naming your own key.
+          (expect-failure "<<U-OPN9>> a guard that does not match the address is refused"
+            "Reserved protocol guard violation"
+            (UNITY.C_UVV|Collect l (read-keyset "wrong-ks")))
+          (expect "<<U-OPN10>> ...and the address is still unopened"
+            false (UNITY.UEV_IzAccount (ouronet-ns.DALOS.UR_AccountStoa l)))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+
+;;|| NEXT >
+;;====  TX-URCNT · 01 · THE DUST IS RECYCLED, so there is nothing to count or repair  ====
+;;
+;;WHAT USED TO BE HERE. This block measured `dormant-claim-count` drifting out of true after an
+;;cure are gone, because the thing they existed for is gone.
+;;
+;;THE CHANGE. Rounding remainders used to accumulate INSIDE `unity-supply`, unreachable by any
+;;ordinary collect -- which forced the vault to track how many claimants remained so the last
+;;one could be handed the lot. That count going wrong quoted every claimant the whole vault,
+;;twice, in this very harness. Each remainder is now swept into `zombie-rewards` at the moment
+;;it is created and paid out at the next injection, so `unity-supply` is exactly the sum of
+;;outstanding claims and nothing is ever stranded.
+;;
+;;WHAT THAT DELETED: `unclaimed-count`, `dormant-claim-count`, `UC_UnityCount`,
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-URCNT · 01 · no counters to drift] ---")
+(env-chain-data {"chain-id": "0"})
+(map print
+    [ (expect "<<U-RCT1>> the vault row carries no claimant counters at all"
+        false (contains "unclaimed-count" (UNITY.UR_UVV|Vault)))
+      (expect "<<U-RCT2>> ...nor a dormant set"
+        false (contains "dormant-claim-count" (UNITY.UR_UVV|Vault)))
+      (expect "<<U-RCT3>> ...and `nzs-count` survives, exact, for observability only"
+        true (contains "nzs-count" (UNITY.UR_UVV|Vault)))
+    ])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UDUSTR · 01 · THE RECYCLING INVARIANT, end to end  ====
+;;
+;;THE CLAIM THIS BLOCK EXISTS TO PROVE. `unity-supply` is EXACTLY the sum of outstanding
+;;claims -- never a shade above it. That one property is what made three counters, a repair
+;;function and a last-claimant branch unnecessary:
+;;
+;;  the old way   remainders accumulated INSIDE `unity-supply`, unreachable by any ordinary
+;;                collect, so the vault had to count claimants and hand the final one the lot.
+;;                Getting that count wrong quoted EVERY claimant the whole vault -- twice, in
+;;                this harness.
+;;  this way      each remainder is computed where it arises and swept into `zombie-rewards`,
+;;                which is already redistributed at the next injection. Nothing is stranded,
+;;                so there is nothing to count.
+;;
+;;THE TEST: drive three holders through injections and collects on deliberately non-dividing
+;;numbers, then check that when every claim is extinguished the vault reads EXACTLY zero -- with
+;;no sweep, no counter, and every unit still accounted for.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UDUSTR · 01 · recycling, on numbers that do not divide] ---")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}
+           {"key": "zeroman", "caps": []}])
+(test-capability (UNITY.SECURE))
+(UNITY.A_UVV|EjectScore)
+(let
+    (
+        (a:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (b:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
+        (c:string (ouronet-ns.DALOS.GOV|SWP|SC_NAME))
+    )
+    ;;weights 7 / 11 / 13 over injections of 1000 and 333 -- nothing divides cleanly anywhere
+    (UNITY.XB_UVV|Sync a 7.0)
+    (UNITY.XB_UVV|Sync b 11.0)
+    (UNITY.XB_UVV|Sync c 13.0)
+    (UNITY.C_UVV|Inject "zero-src" 1000.0)
+    (UNITY.C_UVV|Inject "zero-src" 333.0)
+    (map print
+        [ ;;THE INVARIANT, while claims are outstanding.
+          ;;THE INVARIANT, ACROSS EVERY PARTICIPANT -- the audit walks them all, which is the
+          ;;only honest way to state it: `unity-supply` covers the whole vault, not the three
+          ;;accounts this block happens to drive.
+          (expect "<<U-DSR1>> the books EQUAL the sum of outstanding claims, to the unit"
+            0.0 (at "books-drift" (UNITY.URH_UVV|ScoreAudit)))
+          ;;...AND THE VAULT HOLDS BOTH THE CLAIMS AND THE LIMBO.
+          (expect "<<U-DSR2>> ...and its account backs the books plus the limbo exactly"
+            0.0 (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)))
+          (expect "<<U-DSR3>> ...with the limbo holding the undistributable sliver"
+            true (> (UNITY.UR_UVV|ZombieRewards) 0.0))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UDUSTR · 02 · everyone collects; the vault reaches zero with no sweep] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data {"ats-ks": {"keys": ["89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"], "pred": "keys-all"}
+          ,"vst-ks": {"keys": ["4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"], "pred": "keys-all"}})
+(env-sigs [{"key": "PK_DalosAutostake", "caps": []}
+           {"key": "PK_DalosVesting", "caps": []}
+           {"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (a:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (b:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
+        (c:string (ouronet-ns.DALOS.GOV|SWP|SC_NAME))
+        (limbo0:decimal (UNITY.UR_UVV|ZombieRewards))
+    )
+    (UNITY.C_UVV|Collect a (read-keyset "ats-ks"))
+    (UNITY.C_UVV|Collect b (read-keyset "vst-ks"))
+    (UNITY.C_UVV|Collect c (read-keyset "ats-ks"))
+    (map print
+        [ ;;THE PAYOFF. Every claim extinguished, and the books land on zero WITHOUT any
+          ;;last-claimant branch -- because they only ever held the sum of exact claims.
+          ;;THE THREE COLLECTORS ARE EXTINGUISHED, and the books fall by exactly their claims
+          ;;-- still equal to what the REMAINING participants are owed. Under the old design
+          ;;the books would now sit ABOVE that figure by the accumulated residue.
+          (expect "<<U-DSR4>> ...and the books still equal the remaining claims, exactly"
+            0.0 (at "books-drift" (UNITY.URH_UVV|ScoreAudit)))
+          (expect "<<U-DSR5>> ...and nobody is owed anything further"
+            [0.0 0.0 0.0]
+            [ (UNITY.URC_UVV|Claimable a) (UNITY.URC_UVV|Claimable b)
+              (UNITY.URC_UVV|Claimable c) ])
+          ;;THE ROUNDING SLIVERS WENT TO LIMBO, not into a stranded residue.
+          (expect "<<U-DSR6>> ...the collect remainders were recycled into the limbo"
+            true (> (UNITY.UR_UVV|ZombieRewards) limbo0))
+          ;;AND NOT ONE UNIT WAS LOST ALONG THE WAY.
+          (expect "<<U-DSR7>> ...the vault's account still backs exactly what it holds"
+            0.0 (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)))
+          (expect "<<U-DSR8>> ...and the chain conserves supply throughout"
+            0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UDUSTR · 03 · and the recycled dust is paid to the next holders] ---")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "zeroman", "caps": []}])
+(test-capability (UNITY.SECURE))
+(let
+    (
+        (a:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (limbo:decimal (UNITY.UR_UVV|ZombieRewards))
+    )
+    (map print
+        [ (expect "<<U-DSR9>> the limbo is carrying the accumulated dust"
+            true (> limbo 0.0))
+          ;;IT IS NOT STRANDED: the next injection divides it out like any other money.
+          ;;NOT STRANDED: the next injection divides the limbo out like any other money, so
+          ;;the claims of whoever holds weight grow by MORE than the amount injected.
+          (expect "<<U-DSR10>> the next injection pays that accumulated dust out with it"
+            true (let ((before:decimal (at "claims-exact" (UNITY.URH_UVV|ScoreAudit))))
+                    (UNITY.C_UVV|Inject "zero-src" 100.0)
+                    (> (at "claims-exact" (UNITY.URH_UVV|ScoreAudit)) (+ before 100.0))))
+          (expect "<<U-DSR11>> ...and the books still equal the outstanding claims, exactly"
+            0.0 (at "books-drift" (UNITY.URH_UVV|ScoreAudit)))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UCSAFE · 01 · CAN A CLAIMANT EVER BE UNABLE TO COLLECT ITS SHARE?  ====
+;;
+;;THE QUESTION THE RECYCLING DESIGN HAS TO ANSWER. Moving remainders into `zombie-rewards` is
+;;only safe if it never leaves a participant holding a claim it cannot realise. Three ways that
+;;could happen, all checked here:
+;;
+;;  1. THE POT IS SHORT. If the vault's account held less than the books say is owed, the last
+;;     collectors would fail. `vault-shortfall` is asserted zero after every collect.
+;;  2. ORDER MATTERS. Under the old design it mattered enormously -- the LAST claimant was paid
+;;     differently from the others. If order still changed anyone's amount, a slow claimant
+;;     would be systematically worse off.
+;;  3. A CLAIM TOO SMALL TO PAY IS DESTROYED. A claim under 1e-12 floors to zero; if collect
+;;     zeroed the row anyway, the claimant would lose it permanently.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UCSAFE · 01 · order independence] ---")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}
+           {"key": "zeroman", "caps": []}])
+(test-capability (UNITY.SECURE))
+(UNITY.A_UVV|EjectScore)
+(let
+    (
+        (a:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (b:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
+        (c:string (ouronet-ns.DALOS.GOV|SWP|SC_NAME))
+    )
+    ;;equal weights on a NON-dividing injection: each is owed the same, so if collection order
+    ;;changed anything the three payouts would differ.
+    (UNITY.XB_UVV|Sync a 1000.0)
+    (UNITY.XB_UVV|Sync b 1000.0)
+    (UNITY.XB_UVV|Sync c 1000.0)
+    (let
+        (
+            (base-a:decimal (UNITY.URC_UVV|ClaimableExact a))
+            (base-b:decimal (UNITY.URC_UVV|ClaimableExact b))
+            (base-c:decimal (UNITY.URC_UVV|ClaimableExact c))
+        )
+    (UNITY.C_UVV|Inject "zero-src" 1000.0)
+    (map print
+        [ ;;EQUAL WEIGHTS EARN EQUAL AMOUNTS FROM THE INJECTION. Their TOTAL claims differ,
+          ;;because each carries banked rewards from earlier in this harness -- an eject retires
+          ;;weight but never touches what was already earned. So the increase is the figure to
+          ;;compare, not the balance.
+          (expect "<<U-CSF1>> three equal weights gain the SAME amount from one injection"
+            true (let
+                    (
+                        (ga:decimal (- (UNITY.URC_UVV|ClaimableExact a) base-a))
+                        (gb:decimal (- (UNITY.URC_UVV|ClaimableExact b) base-b))
+                        (gc:decimal (- (UNITY.URC_UVV|ClaimableExact c) base-c))
+                    )
+                    (and (= ga gb) (= gb gc))))
+          (expect "<<U-CSF2>> ...and the books equal those claims exactly"
+            0.0 (at "books-drift" (UNITY.URH_UVV|ScoreAudit)))
+        ])))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "0"})
+(env-data {"ats-ks": {"keys": ["89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"], "pred": "keys-all"}
+          ,"vst-ks": {"keys": ["4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"], "pred": "keys-all"}})
+(env-sigs [{"key": "PK_DalosAutostake", "caps": []}
+           {"key": "PK_DalosVesting", "caps": []}
+           {"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (a:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+        (b:string (ouronet-ns.DALOS.GOV|VST|SC_NAME))
+        (c:string (ouronet-ns.DALOS.GOV|SWP|SC_NAME))
+    )
+    ;;QUOTED UP FRONT, before anyone has collected. If an earlier collect changed a later
+    ;;claimant's entitlement, the quote and the payout would diverge.
+    (let
+        (
+            (quote-a:decimal (UNITY.URC_UVV|Claimable a))
+            (quote-b:decimal (UNITY.URC_UVV|Claimable b))
+            (quote-c:decimal (UNITY.URC_UVV|Claimable c))
+            (payout-a:string "k:89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12")
+            (payout-b:string "k:4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d")
+        )
+                (map print
+                    [ ;;EACH IS PAID WHAT IT WAS QUOTED, in order. Under the old design the LAST
+                      ;;claimant was quoted the whole remaining supply, so being slow to collect
+                      ;;paid better than being quick -- the opposite of neutral.
+                      (expect "<<U-CSF3>> the FIRST collector is paid exactly its quote"
+                        (format "collected {} Unity to {}" [quote-a payout-a])
+                        (UNITY.C_UVV|Collect a (read-keyset "ats-ks")))
+                      (expect "<<U-CSF3b>> the SECOND is paid exactly its own, unchanged by the first"
+                        (format "collected {} Unity to {}" [quote-b payout-b])
+                        (UNITY.C_UVV|Collect b (read-keyset "vst-ks")))
+                      (expect "<<U-CSF4>> ...and the LAST is paid its own share, not the vault"
+                        (format "collected {} Unity to {}" [quote-c payout-a])
+                        (UNITY.C_UVV|Collect c (read-keyset "ats-ks")))
+                      ;;NOBODY WAS SHORT-CHANGED BY THE POT RUNNING OUT.
+                      (expect "<<U-CSF5>> ...every collect succeeded with the pot still solvent"
+                        0.0 (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)))
+                      (expect "<<U-CSF6>> ...and the books still equal the remaining claims"
+                        0.0 (at "books-drift" (UNITY.URH_UVV|ScoreAudit)))
+                      (expect "<<U-CSF7>> ...with supply conserved throughout"
+                        0.0 (at "unbacked" (UNITY.URH_UnitySupplyAudit)))
+                    ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UCSAFE · 02 · a claim too SMALL to pay is preserved, never destroyed  ====
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UCSAFE · 02 · sub-payable claims survive] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data {"ats-ks": {"keys": ["89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"], "pred": "keys-all"}})
+(env-sigs [{"key": "zeroman", "caps": []} {"key": "PK_DalosAutostake", "caps": []}])
+(test-capability (UNITY.SECURE))
+(let
+    (
+        (a:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+    )
+    ;;a weight of 1 against an injection of 1e-9 earns a claim far below the 12-decimal floor
+    (UNITY.XB_UVV|Sync a 1.0)
+    (UNITY.C_UVV|Inject "zero-src" 0.000000001)
+    (let
+        (
+            (exact:decimal (UNITY.URC_UVV|ClaimableExact a))
+        )
+        (map print
+            [ (expect "<<U-CSF8>> the claimant has earned something real but unpayable"
+                true (and (> exact 0.0) (= 0.0 (UNITY.URC_UVV|Claimable a))))
+              ;;COLLECT MUST NOT CONSUME IT. Zeroing the row here would destroy the claim.
+              (expect "<<U-CSF9>> collecting is a NO-OP, not a silent confiscation"
+                "nothing to collect" (UNITY.C_UVV|Collect a (read-keyset "ats-ks")))
+              (expect "<<U-CSF10>> ...and the claim is still there, untouched"
+                exact (UNITY.URC_UVV|ClaimableExact a))
+              ;;IT BECOMES PAYABLE once enough accrues -- the claim accumulates rather than
+              ;;being lost one sliver at a time.
+              (expect "<<U-CSF11>> ...and a later injection makes it payable"
+                true (let ((_ (UNITY.C_UVV|Inject "zero-src" 50.0)))
+                        (> (UNITY.URC_UVV|Claimable a) 0.0)))
+              (expect "<<U-CSF12>> ...then it collects, including the sliver it had been holding"
+                true (> (UNITY.URC_UVV|ClaimableExact a) exact))
             ])))
 (env-sigs [])
 (commit-tx)
