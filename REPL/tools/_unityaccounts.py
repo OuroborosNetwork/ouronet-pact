@@ -47,6 +47,58 @@ def definitions(src):
         yield m.group(1), i + 1, "\n".join(lines[i:end])
 
 
+# ---------------------------------------------------------------------------------------------
+# THE SECOND RULE: only ONE module may call `XE_UVV|LinkScore`.
+#
+# WHY IT NEEDS A CHECK AT ALL. UNITY's inter-module gate is PER MODULE, not per entrypoint:
+# `P|UEV_IMC` asks `U|G::UEV_Any` whether ANY registered guard is satisfied, so one registration
+# admits a module to EVERY IMC-gated function on that chain. Two modules are registered on the
+# ordinary chain -- TS02-C3 (for the link) and AQP-SCORE (for `XB_UVV|Sync`, which it needs on
+# every weight change). AQP-SCORE is therefore ADMITTED to `XE_UVV|LinkScore` even though it has
+# no business there.
+#
+# WHAT THAT PUTS AT RISK. `XE_UVV|LinkScore` validates NOTHING about the Score -- UNITY cannot see
+# AQP's tables. Every condition that makes a link safe, including "class 1 only, because that is
+# what the Unified Mining Index is", lives in ONE place: `TS02-C3::AQP-SCR|A_MakeScoreCritical`.
+# A second caller would bypass all of them and nothing would complain.
+#
+# So the rule "only the orchestrator links" was true by code review and nothing else. This makes
+# it mechanical. Narrowing the IMC chain itself would mean a THIRD chain for one function, which
+# costs more than it buys; a check costs nothing and fails loudly.
+LINKSCORE = "XE_UVV|LinkScore"
+LINKSCORE_CALLER = "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact"
+
+
+def linkscore_callers():
+    """Every .pact that CALLS XE_UVV|LinkScore -- doc prose and the declaration do not count."""
+    hits = []
+    for base in ("1_SOVEREIGN", "2_CITIZEN", "0_Stoa"):
+        for dirpath, _, names in os.walk(os.path.join(ROOT, base)):
+            for n in names:
+                if not n.endswith(".pact"):
+                    continue
+                p = os.path.join(dirpath, n)
+                rel = os.path.relpath(p, ROOT)
+                if rel.endswith("01_UNITY.pact"):
+                    continue                      # the definition itself
+                src = io.open(p, encoding="utf8", errors="replace").read()
+                # strings hold @doc prose that legitimately names it; blank them first
+                # A CALL, not a mention. Only a modref invocation counts -- `ref-X::NAME`.
+                # Matching the bare name instead found four "callers", every one of them @doc
+                # prose or the interface declaration, because `@doc` strings in this tree
+                # routinely name the function they are describing. Blanking string literals
+                # first was not enough: the continuation syntax (`\` ending a line, `\`
+                # beginning the next) means one @doc is one string spanning fifty lines, and a
+                # regex that blanks it correctly still leaves the surrounding prose in files
+                # that mention the name OUTSIDE a string.
+                for i, line in enumerate(src.split("\n"), 1):
+                    s = line.strip()
+                    if s.startswith(";;") or "::" + LINKSCORE not in s:
+                        continue
+                    hits.append((rel, i))
+    return hits
+
+
 def main():
     src = io.open(MODULE, encoding="utf8").read()
     bad = []
@@ -71,7 +123,18 @@ def main():
                     bad.append(f"{name} (line {line}): applies the CHAINWEB validator `{v}` to "
                                f"an OURONET account. Ouronet names are 162-char glyph "
                                f"addresses and will always be rejected.")
-    print(f"unity accounts: {uvv} UVV definition(s) checked")
+    callers = linkscore_callers()
+    stray = sorted({rel for rel, _ in callers if rel != LINKSCORE_CALLER})
+    for rel in stray:
+        bad.append(f"{rel}: calls `{LINKSCORE}`. Only {LINKSCORE_CALLER} may -- it is the single "
+                   f"place the class-1/employed/empty conditions are enforced, and UNITY itself "
+                   f"validates none of them.")
+    if not any(rel == LINKSCORE_CALLER for rel, _ in callers):
+        bad.append(f"{LINKSCORE_CALLER}: no longer calls `{LINKSCORE}`. Either the orchestrator "
+                   f"was removed or it was renamed -- if the latter, update LINKSCORE_CALLER "
+                   f"here, because a registry entry with no site protects nothing.")
+    print(f"unity accounts: {uvv} UVV definition(s) checked; "
+          f"{len(callers)} call site(s) of {LINKSCORE}")
     if bad:
         print("ACCOUNT-SYSTEM CONFUSION:")
         for b in bad:

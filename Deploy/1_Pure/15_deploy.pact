@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 15 of 26
 ;; This is STEP 15 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-14 must have run first, including the init steps between deploys.
-;; 1 source file(s), 269,902 gas measured in the REPL gas model, 344,029 bytes
+;; 1 source file(s), 269,902 gas measured in the REPL gas model, 344,142 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact
@@ -5024,66 +5024,68 @@
                 ;;than a deployed interface revision and say exactly the same thing.
                 (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
             )
-            (do
-                (WW_UserScore ouronet-account pool-id score-id
-                    (UDC_SCR|UserSchema
-                        (at "new-user-base-score" d)
-                        (at "new-user-boosted-score" d)
-                        (at "new-user-deb-score" d)
-                        (at "new-user-base-deb-score" d)
-                        (at "new-user-boosted-deb-score" d)
-                        ;; vacate-v2 §5: stamp the row with the score's current vacate-generation. A later
-                        ;; fast-vacate bumps the score's generation, lazily invalidating this row until re-stake.
-                        (at "vacate-generation" scr)
-                        ouronet-account
-                        pool-id
-                        score-id
-                    )
+            ;;NO `do` WRAPPER. A Pact `let` body takes any number of forms and returns the last,
+            ;;so `(do ...)` around them buys nothing -- `XI_UVV|SetScore` in the UNITY module is
+            ;;the same shape without one. Removed 2026-11-21 (owner); the three writes and the
+            ;;mirror below run in exactly the order they are written, as they did before.
+            (WW_UserScore ouronet-account pool-id score-id
+                (UDC_SCR|UserSchema
+                    (at "new-user-base-score" d)
+                    (at "new-user-boosted-score" d)
+                    (at "new-user-deb-score" d)
+                    (at "new-user-base-deb-score" d)
+                    (at "new-user-boosted-deb-score" d)
+                    ;; vacate-v2 §5: stamp the row with the score's current vacate-generation. A later
+                    ;; fast-vacate bumps the score's generation, lazily invalidating this row until re-stake.
+                    (at "vacate-generation" scr)
+                    ouronet-account
+                    pool-id
+                    score-id
                 )
-                (WU3_Score|VaultTotals score-id scr d)
-                (WU_Score|NzsCount score-id scr d)
-                ;;UNITY MIRROR. If <score-id> is the CRITICAL score -- the one bound to the
-                ;;Unity Vesta Vault -- push this account's NEW ABSOLUTE weight into the vault.
-                ;;
-                ;;HERE AND NOWHERE ELSE, AND THAT IS THE WHOLE DESIGN. This function is the
-                ;;only caller of `WW_UserScore`, `WU3_Score|VaultTotals` and `WU_Score|NzsCount`
-                ;;-- "there is exactly one piece of code that knows how a base is written", as
-                ;;`XE_ApplyRawBaseDelta`'s own doc puts it. So one insertion covers stake,
-                ;;unstake, drain, re-rate and the lazy deb refresh, through all seven
-                ;;`XI_1|UpdateScoreDataFor*` legs and all three `XE_Apply*StakeDelta` entries.
-                ;;Hooking the stake paths individually would have been seven sites to keep in
-                ;;step and would still have missed the three that are not stakes.
-                ;;
-                ;;ABSOLUTE, NOT A DELTA. `new-user-deb-score` is the post-write total, so a
-                ;;missed call is self-correcting on the next one; a missed delta is wrong for
-                ;;ever. It also makes the invariant checkable from outside: UNITY's
-                ;;`UR_UVV|VaultScore` must equal this module's `total-deb-score` for the linked
-                ;;score, always -- and it starts equal, because a Score cannot be made critical
-                ;;unless its nzs-count and deb total are both zero.
-                ;;
-                ;;THE *DEB* SCORE, AND NOT THE BOOSTED ONE. Measured: a 100-unit stake on an
-                ;;unboosted class-1 score leaves base 100, deb 100 and BOOSTED 0.0 -- "boosted"
-                ;;is populated only where a boost-class or boost link exists, so mirroring it
-                ;;would have pushed zero for every ordinary staker, and an equality assertion
-                ;;against it would have passed as 0.0 == 0.0 while measuring nothing. Deb is
-                ;;also the RIGHT quantity on the merits: it is the share basis this subsystem
-                ;;pays its own rewards against -- RPS mirrors `total-deb-score` into the FVT --
-                ;;so a staker's share of Unity matches their share of pool rewards, including
-                ;;whatever DEB boost the score owner has configured.
-                ;;
-                ;;THE `if` IS NOT A VALIDATION. `XI_` must not enforce, and this does not: a
-                ;;non-critical score takes the empty branch and nothing is refused.
-                (if (ref-UVV::UR_UVV|IzScoreCritical score-id)
-                    ;;`P|AQP-SCORE|CALLER` IS WHAT SATISFIES UNITY'S GATE. `XB_UVV|Sync` opens
-                    ;;with `P|UEV_IMC`, which is satisfied from the CALL STACK, and
-                    ;;`P|A_DefineUnity` registered a capability guard over exactly this
-                    ;;capability. Acquiring it here rather than inheriting a Talos capability
-                    ;;from above is deliberate -- see that function's doc for the defpact step
-                    ;;that arrives with an empty scope and inherits nothing.
-                    (with-capability (P|AQP-SCORE|CALLER)
-                        (ref-UVV::XB_UVV|Sync ouronet-account (at "new-user-deb-score" d)))
-                    ""
-                )
+            )
+            (WU3_Score|VaultTotals score-id scr d)
+            (WU_Score|NzsCount score-id scr d)
+            ;;UNITY MIRROR. If <score-id> is the CRITICAL score -- the one bound to the
+            ;;Unity Vesta Vault -- push this account's NEW ABSOLUTE weight into the vault.
+            ;;
+            ;;HERE AND NOWHERE ELSE, AND THAT IS THE WHOLE DESIGN. This function is the
+            ;;only caller of `WW_UserScore`, `WU3_Score|VaultTotals` and `WU_Score|NzsCount`
+            ;;-- "there is exactly one piece of code that knows how a base is written", as
+            ;;`XE_ApplyRawBaseDelta`'s own doc puts it. So one insertion covers stake,
+            ;;unstake, drain, re-rate and the lazy deb refresh, through all seven
+            ;;`XI_1|UpdateScoreDataFor*` legs and all three `XE_Apply*StakeDelta` entries.
+            ;;Hooking the stake paths individually would have been seven sites to keep in
+            ;;step and would still have missed the three that are not stakes.
+            ;;
+            ;;ABSOLUTE, NOT A DELTA. `new-user-deb-score` is the post-write total, so a
+            ;;missed call is self-correcting on the next one; a missed delta is wrong for
+            ;;ever. It also makes the invariant checkable from outside: UNITY's
+            ;;`UR_UVV|VaultScore` must equal this module's `total-deb-score` for the linked
+            ;;score, always -- and it starts equal, because a Score cannot be made critical
+            ;;unless its nzs-count and deb total are both zero.
+            ;;
+            ;;THE *DEB* SCORE, AND NOT THE BOOSTED ONE. Measured: a 100-unit stake on an
+            ;;unboosted class-1 score leaves base 100, deb 100 and BOOSTED 0.0 -- "boosted"
+            ;;is populated only where a boost-class or boost link exists, so mirroring it
+            ;;would have pushed zero for every ordinary staker, and an equality assertion
+            ;;against it would have passed as 0.0 == 0.0 while measuring nothing. Deb is
+            ;;also the RIGHT quantity on the merits: it is the share basis this subsystem
+            ;;pays its own rewards against -- RPS mirrors `total-deb-score` into the FVT --
+            ;;so a staker's share of Unity matches their share of pool rewards, including
+            ;;whatever DEB boost the score owner has configured.
+            ;;
+            ;;THE `if` IS NOT A VALIDATION. `XI_` must not enforce, and this does not: a
+            ;;non-critical score takes the empty branch and nothing is refused.
+            (if (ref-UVV::UR_UVV|IzScoreCritical score-id)
+                ;;`P|AQP-SCORE|CALLER` IS WHAT SATISFIES UNITY'S GATE. `XB_UVV|Sync` opens
+                ;;with `P|UEV_IMC`, which is satisfied from the CALL STACK, and
+                ;;`P|A_DefineUnity` registered a capability guard over exactly this
+                ;;capability. Acquiring it here rather than inheriting a Talos capability
+                ;;from above is deliberate -- see that function's doc for the defpact step
+                ;;that arrives with an empty scope and inherits nothing.
+                (with-capability (P|AQP-SCORE|CALLER)
+                    (ref-UVV::XB_UVV|Sync ouronet-account (at "new-user-deb-score" d)))
+                ""
             )
         )
     )

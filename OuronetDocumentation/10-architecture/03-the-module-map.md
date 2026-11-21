@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-24 file(s) · 23 module(s) · 24 interface(s) · 50,551 lines
+24 file(s) · 23 module(s) · 24 interface(s) · 50,553 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -105,7 +105,7 @@ is*; that section answers *what it does and why*.
 | `DEMIPAD` | `STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact` | 1,830 | 90 | 24 | 5/4 | Demiourgos Launchpad, is a permissioned Launchpad operated by Demiourgos.Holdings allowing the Company to sell Assets (DPTFs, DPMFs, DPSFs and DPNFs)… |
 | *AcquisitionSchemasV5* | `STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact` | 1,013 | 0 | 0 | 63/0 | General Anchor Definition Each Anchor is defined via a so called Anchored-Asset This may be a DPTF, DPSF or DPNF; |
 | `AQP-ANK` | `STAGE_02/2_Core/03_AQP/01_ANK.pact` | 2,692 | 126 | 21 | 0/8 | Sovereign anchor module for AQP. |
-| `AQP-SCORE` | `STAGE_02/2_Core/03_AQP/02_SCORE.pact` | 5,963 | 261 | 41 | 1/13 | AQP-SCORE — sovereign acquisition scoring for AQP pools. |
+| `AQP-SCORE` | `STAGE_02/2_Core/03_AQP/02_SCORE.pact` | 5,965 | 261 | 41 | 1/13 | AQP-SCORE — sovereign acquisition scoring for AQP pools. |
 | `AQP-POOL` | `STAGE_02/2_Core/03_AQP/03_AQP.pact` | 4,934 | 250 | 24 | 0/13 | Sovereign acquisition-pool module. |
 | `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 5,912 | 335 | 10 | 0/16 | Reward-per-share (RPS) ledger/accountant extracted from AQP-FVT (task #75). |
 | `AQP-RPSC` | `STAGE_02/2_Core/03_AQP/04b_RPSC.pact` | 766 | 28 | 2 | 0/0 | AQP reward-engine COST and CLIENT surface. |
@@ -201,7 +201,7 @@ is*; that section answers *what it does and why*.
 | files | 109 |
 | module forms | 103 |
 | interface forms | 102 |
-| lines | 136,787 |
+| lines | 136,789 |
 | `defun` forms | 5,902 |
 | `defcap` forms | 1042 |
 | schemas / tables | 207 / 234 |
@@ -237,7 +237,7 @@ identical to a regex.)
 |---|---|---|---|
 | `defun` forms | 9,622 | **5,902** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,720** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
 | `defcap` forms | 1,042 | **1,041** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 136,787 | **136,787** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 136,353. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `136,042 + 73 = 136,026`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
+| lines | 136,789 | **136,789** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 136,353. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `136,042 + 73 = 136,026`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
 
 The line-count case is the instructive one. Counting a final unterminated line *as a line* is
 arguably more correct, and it was the wrong choice: it put a 73-line discrepancy between two

@@ -7,7 +7,7 @@
 |---|---|
 | version | **3.1** |
 | released | 2026-11-01 |
-| built from commit | `86f3603d+dirty` |
+| built from commit | `3fab6bf4+dirty` |
 | pages | 249 |
 | chapters | 28 |
 
