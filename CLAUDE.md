@@ -310,6 +310,12 @@ Three traps, each of which has already been fallen into:
   transactions are nearly free and merging them is expensive — four small files cost ~180 gas in
   size charges; merged into one 229 KB transaction, ~43,300. Minimise Σ size⁷, not file count.
 
+**An in-flight round is checkpointed in
+[`OuronetInformational/HANDOFFS/HANDOFF-unity-deploy-round.md`](OuronetInformational/HANDOFFS/HANDOFF-unity-deploy-round.md)**
+— the UNITY work: what is built, what is not, the measured interface cascade (3 bumps → 12
+modules), and the ordering constraints. It applies the procedure above to one body of work rather
+than restating it.
+
 `Deploy/MANIFEST.md` is a FROM-SCRATCH planner with no upgrade mode. Sending all 24 is always
 correct, just wasteful. And it cannot emit two classes of step on its own: **schema/table repairs**
 (a field added to a schema leaves pre-existing rows without it, and `with-default-read` does not
