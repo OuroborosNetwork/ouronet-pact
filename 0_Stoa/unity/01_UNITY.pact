@@ -37,6 +37,12 @@
     (implements stoa-ns.fungible-xchain-v1)
     (implements stoa-ns.stoic-fungible-v1)
     (implements stoa-ns.stoic-bulk-fungible-v2)
+    ;;UNITY'S OWN TWO. The four above are the carried fungible surface; these are what makes
+    ;;this module UNITY rather than another fungible. They are SEPARATE because their consumers
+    ;;are separate -- `coin` binds the Maker and must not be made to know about a vault, while
+    ;;Ouronet's Stage 2 binds the Vault and has no business minting.
+    (implements stoa-ns.UnityMakerV1)
+    (implements stoa-ns.UnityVestaVaultV1)
 
 
     ;;<=========================================================================>
@@ -503,15 +509,12 @@
     ;;<=========================================================================>
     (defconst UNITY|GENESIS-STOA-HEIGHT:integer     1000000)
     (defconst UNITY|FOUNDATION:string               "stoa-foundation")
-    (defschema UnityEmissionSchema
-        @doc "Everything a coinbase needs for one Unity block, and nothing it has to re-derive."
-        unity-block-height:integer      ;;stoa height - 1,000,000
-        block-emission:decimal          ;;EVERYTHING minted at this height
-        stake-emission:decimal          ;;the 90% part -- lands in the Vesta Vault, CHAIN 0 ONLY
-        chains:integer                  ;;chain count AT THE TIME OF COMPUTATION
-        chain-emission:decimal          ;;what ONE chain credits its producer
-        foundation-emission:decimal     ;;an Era's 500,000,000 premine, UNSPLIT, to the foundation
-    )
+    ;;`UnityEmissionSchema` USED TO BE DEFINED HERE and now lives in `stoa-ns.UnityMakerV1`.
+    ;;That is forced, not stylistic: `URC_Emissions` returns it, and a function returning a
+    ;;schema the IMPLEMENTING MODULE owns cannot be declared in an interface at all -- the
+    ;;interface loads before the module's schemas exist. Moving the schema into the interface
+    ;;is the other horn of that rule, and it is the same shape as `details` already returning
+    ;;`object{stoa-ns.fungible-v1.account-details}`.
     ;;<=========================================================================>
     ;;  THE FUNGIBLE SURFACE -- carried from `coin` (00_StoaSandbox/coin.pact).
     ;;  90 of coin's 207 definitions, closed under reference. The rest are absent
@@ -1444,7 +1447,7 @@
         (with-default-read UNITY|SealTable P|I
             {"sealed" : false} {"sealed" := s} s)
     )
-    (defun URC_Emissions:object{UnityEmissionSchema} (stoa-height:integer)
+    (defun URC_Emissions:object{stoa-ns.UnityMakerV1.UnityEmissionSchema} (stoa-height:integer)
         @doc "The emission record for the Stoa block <stoa-height>. Takes the STOA height, not a \
             \ Unity index, because that is what a coinbase has in hand. \
             \ \
@@ -2557,9 +2560,10 @@
         ;;
         ;;WITHOUT THIS, ANY STRING COULD BE GIVEN WEIGHT -- and the damage is not that it earns,
         ;;it is that it can never be PAID. `C_UVV|Collect` resolves a claimant through DALOS, so
-        ;;an account DALOS has never heard of accrues rewards it can never collect, its claim
-        ;;never retires, `unclaimed-count` can never fall to 1, and the dust sweep is dead FOR
-        ;;EVERY OTHER CLAIMANT, permanently. Measured in the harness before this existed.
+        ;;an account DALOS has never heard of accrues a share of every injection for ever and
+        ;;can never collect it. The vault stays solvent -- the books are exact either way -- but
+        ;;that share is stranded, and nothing in the module can ever release it: there is no
+        ;;surface that writes off a claim. Measured in the harness before this existed.
         ;;
         ;;IT IS AN ENFORCE, AND THE SEC4.5 RULE AGAINST THOSE STILL HOLDS. That rule is about
         ;;enforces on GLOBAL state -- one of those fails identically for every account for ever

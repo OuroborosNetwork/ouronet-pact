@@ -16,6 +16,18 @@
 ;;DALOS, it must not know AQP, and AQP must know it.
 (load "deploy-stage01.repl")
 
+(begin-tx "UNITY — its own two interfaces")
+;;UNITY'S OWN SURFACE, as interfaces, so that `coin` and Ouronet's Stage 2 can reach it by
+;;MODULE REFERENCE like everything else in this system does. Before these existed, `XE_Mint`
+;;and the whole UVV surface belonged to no interface -- so no module could call them by the
+;;house pattern at all. They deploy FIRST because UNITY `implements` both.
+(env-sigs
+  [{"key": "1a4e15d3c51e0b73e92644600487ba8eaae312e1a178b91801d54e13c1b350a5", "caps": []}])
+(load "../0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact")
+(load "../0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact")
+(env-sigs [])
+(commit-tx)
+
 (begin-tx "UNITY — deploy")
 (env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
 ;;UNITY's GOVERNANCE composes GOV|STOA_MASTERS -- the SAME seven keysets as `coin` (owner,
@@ -49,17 +61,36 @@
 ;;|| REPL/tools/_unityemission.py --write; never hand-edit the expectations.
 (load "modules/UNITY-EMISSION.repl")
 
-(begin-tx "UNITY — the four interfaces are really implemented")
+(begin-tx "UNITY — the seven interfaces are really implemented")
 (env-gasmodel "table")(env-gaslimit 150000000)
 (namespace "stoa-ns")
 (map print
     [
-        ;;FIVE now: the four fungible contracts plus Ouronet's inter-module policy, which is
-        ;;what lets `coin.coinbase` reach UNITY's mint without a signature.
-        (expect "<<U-IF1>> implements the four stoa-ns interfaces + OuronetPolicyV2"
+        ;;SEVEN: the four CARRIED fungible contracts, Ouronet's inter-module policy, and UNITY's
+        ;;OWN TWO. The last pair is what lets anything call this module at all by the house
+        ;;pattern -- every cross-module call in this system is a MODULE REFERENCE, and before
+        ;;`UnityMakerV1`/`UnityVestaVaultV1` existed, `XE_Mint` and the entire UVV surface
+        ;;belonged to no interface. The emission existed and nothing could mint it.
+        ;;
+        ;;TWO AND NOT ONE, because the consumers are different: `coin` binds the Maker and must
+        ;;not be made to know about a vault; Ouronet's Stage 2 binds the Vault and has no
+        ;;business minting. A vault-side revision then costs no `coin` redeploy.
+        (expect "<<U-IF1>> implements four carried + OuronetPolicyV2 + UNITY's own two"
             ["ouronet-ns.OuronetPolicyV2" "stoa-ns.fungible-v1" "stoa-ns.fungible-xchain-v1"
-             "stoa-ns.stoic-fungible-v1" "stoa-ns.stoic-bulk-fungible-v2"]
+             "stoa-ns.stoic-fungible-v1" "stoa-ns.stoic-bulk-fungible-v2"
+             "stoa-ns.UnityMakerV1" "stoa-ns.UnityVestaVaultV1"]
             (at "interfaces" (describe-module "stoa-ns.UNITY")))
+        ;;IT BINDS, NOT JUST DECLARES. An `implements` that conforms proves the signatures
+        ;;match; it does not prove a CALLER can hold the module in a modref-typed slot, which
+        ;;is the thing that was impossible before. These two exercise exactly that.
+        (expect "<<U-IF1b>> UNITY binds in a UnityMakerV1 slot, and the mint is reachable"
+            true
+            (let ((ref-mk:module{stoa-ns.UnityMakerV1} stoa-ns.UNITY))
+                (> (at "block-emission" (ref-mk::URC_Emissions 1000001)) 0.0)))
+        (expect "<<U-IF1c>> ...and in a UnityVestaVaultV1 slot, with no Score linked yet"
+            ""
+            (let ((ref-uvv:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY))
+                (ref-uvv::UR_UVV|ScoreId)))
         (expect "<<U-IF2>> precision is 12 — same as STOA, not 24" 12 (UNITY.precision))
         (expect "<<U-IF3>> the curve survived the assembly"
             341281.048829773462 (UNITY.UC_UnityEmission 95021127))
@@ -74,10 +105,10 @@
 (let*
     (
         (g:integer 1000000)
-        (e:object{UNITY.UnityEmissionSchema} (UNITY.URC_Emissions (+ g 95021127)))
+        (e:object{stoa-ns.UnityMakerV1.UnityEmissionSchema} (UNITY.URC_Emissions (+ g 95021127)))
         ;;THE SEED BLOCK. It is now an Era's FIRST block, not the previous Era's last
         ;;(owner, 2026-11-19), so this is Era 2 block 1 = stoa 1,000,000 + 524,596,892.
-        (eb:object{UNITY.UnityEmissionSchema} (UNITY.URC_Emissions (+ g 524596892)))
+        (eb:object{stoa-ns.UnityMakerV1.UnityEmissionSchema} (UNITY.URC_Emissions (+ g 524596892)))
         (chk:bool true)
     )
     (map print
@@ -211,8 +242,8 @@
     (
         (g:integer 1000000)
         (ERA:integer 524596891)
-        (gen:object{UNITY.UnityEmissionSchema} (UNITY.URC_Emissions g))            ;;unity block 0
-        (e2:object{UNITY.UnityEmissionSchema} (UNITY.URC_Emissions (+ (+ g ERA) 1)))   ;;era 2 block 1
+        (gen:object{stoa-ns.UnityMakerV1.UnityEmissionSchema} (UNITY.URC_Emissions g))            ;;unity block 0
+        (e2:object{stoa-ns.UnityMakerV1.UnityEmissionSchema} (UNITY.URC_Emissions (+ (+ g ERA) 1)))   ;;era 2 block 1
     )
     (map print
         [
@@ -843,9 +874,16 @@
 ;;"is this account real" is a second thing to drift.
 ;;
 ;;THE DAMAGE A MISSING GUARD DOES IS NOT THAT A STRANGER EARNS. It is that it can never be PAID:
-;;`C_UVV|Collect` resolves claimants through DALOS, so a name DALOS has never heard of accrues
-;;rewards it cannot collect, its claim never retires, `unclaimed-count` never falls to 1, and the
-;;dust sweep dies FOR EVERY OTHER CLAIMANT. This harness measured exactly that before the guard.
+;;`C_UVV|Collect` resolves claimants through DALOS, so a name DALOS has never heard of takes a
+;;share of every injection for ever and can never collect it. The vault stays SOLVENT -- the
+;;books are exact either way -- but that share is stranded, and no surface in the module writes
+;;off a claim, so it is stranded permanently.
+;;
+;;CORRECTED along with the dust redesign. This read "its claim never retires, `unclaimed-count`
+;;never falls to 1, and the dust sweep dies FOR EVERY OTHER CLAIMANT" -- true of the counter
+;;architecture, which is gone. Dust is now swept where it ARISES (at inject and at collect),
+;;so no sweep depends on a claimant count and a stranded claimant harms only itself. The guard
+;;is still right; the reason it was right is smaller than this comment used to claim.
 (begin-tx)
 (namespace "stoa-ns")
 (print "--- [TX-UVV · 02 · only activated Ouronet accounts may hold weight] ---")
@@ -1191,10 +1229,14 @@
 ;;every injection. When exactly one account is still owed anything it takes the whole claimable
 ;;supply instead of its computed share.
 ;;
-;;THIS IS ONLY REACHABLE BECAUSE EVERY PARTICIPANT CAN BE PAID. `XB_UVV|Sync` now refuses
-;;accounts DALOS does not know, so no claimant can be stuck owed-but-uncollectable and hold
-;;`unclaimed-count` above 1 for ever. Before that guard existed this harness measured exactly
-;;that failure -- which is `coin`'s dust bug reached from the other end.
+;;THIS IS ONLY REACHABLE BECAUSE EVERY PARTICIPANT CAN BE PAID. `XB_UVV|Sync` refuses accounts
+;;DALOS does not know, so no claimant can be stuck owed-but-uncollectable with its share frozen
+;;in the books for ever.
+;;
+;;CORRECTED: this used to say the stuck claimant would "hold `unclaimed-count` above 1 for
+;;ever", which was the counter architecture's failure mode. The counters are gone. What remains
+;;true is simpler and is what this block actually tests -- an unknown account cannot be given
+;;weight at all.
 (begin-tx)
 (env-data {"ats-ks": {"keys": ["89faf537ec7282d55488de28c454448a20659607adc52f875da30a4fd4ed2d12"], "pred": "keys-all"}
           ,"vst-ks": {"keys": ["4728327e1b4790cb5eb4c3b3c531ba1aed00e86cd9f6252bfb78f71c44822d6d"], "pred": "keys-all"}})
@@ -1585,8 +1627,11 @@
             (let ((_ (UNITY.A_UVV|EjectScore)))
                 [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
                   (at "drift" (UNITY.URH_UVV|ScoreAudit)) ]))
-          ;;THE BUG THIS PINS: retired claimants must still be COUNTED, or the next injection
-          ;;restores `unclaimed-count` without them and the sweep fires over their heads.
+          ;;THE BUG THIS PINS: an ejection must RETIRE a claim without ERASING it. Both
+          ;;participants stop accruing at the epoch ceiling and are still owed every unit they
+          ;;earned before it. (This used to say retired claimants "must still be COUNTED, or the
+          ;;next injection restores `unclaimed-count` without them" -- the counters are gone;
+          ;;the property being asserted on the line below never was about them.)
           (expect "<<U-INV18>> ...both are still owed what they earned"
             true (and (> (UNITY.URC_UVV|Claimable a) 0.0)
                       (> (UNITY.URC_UVV|Claimable b) 0.0)))
