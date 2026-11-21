@@ -1870,7 +1870,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1887,7 +1887,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
                     (sw:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1911,7 +1911,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1935,7 +1935,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
                     (sw:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2924,7 +2924,7 @@
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
                     (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPU:module{SwapperUsageV4} SWPU)

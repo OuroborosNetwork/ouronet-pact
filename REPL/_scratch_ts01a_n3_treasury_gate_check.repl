@@ -14,7 +14,12 @@
 (load "Stage_01/[0.0]_Starter.repl")
 (load "Stage_01/[0.1]_Interfaces.repl")
 (load "Stage_01/[1]_Utilities.repl")
+;;UNITY, at the position deploy-stage01.repl puts it: after DALOS, before the rest of Core.
+;;This file hand-rolls the Stage 1 order instead of loading deploy-stage01.repl, so it does not
+;;inherit the step automatically -- and LIQUID (12_) now binds `stoa-ns.UnityWrapV1`, so without
+;;it Core dies on "Cannot find module: stoa-ns.UnityWrapV1".
 (load "Stage_01/[2.1]_Dalos.repl")
+(load "deploy-unity.repl")
 (load "Stage_01/[2.2]_Core.repl")
 (load "Stage_01/[3]_Talos.repl")
 (load "Stage_01/[4.0]_Sovereign-Executor.repl")

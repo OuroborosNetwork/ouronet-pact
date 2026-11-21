@@ -3217,7 +3217,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
+                (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
                 (uw:string (ref-I|OURONET::OI|UC_ShortAccount unwrapper))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -3231,7 +3231,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
+                (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
                 (uw:string (ref-I|OURONET::OI|UC_ShortAccount wrapper))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -3245,7 +3245,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
+                (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
                 (uw:string (ref-I|OURONET::OI|UC_ShortAccount unwrapper))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -3259,7 +3259,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
+                (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
                 (uw:string (ref-I|OURONET::OI|UC_ShortAccount wrapper))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo

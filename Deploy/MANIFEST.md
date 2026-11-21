@@ -4,7 +4,7 @@
 
 - per-transaction gas budget: **1,700,000** (StoaChain block limit 2,000,000)
 - module-deploy transactions: **26**
-- modules deployed: **84**
+- modules deployed: **85**
 - measured module gas: **6,741,618**
 
 ## Read this before deploying
@@ -100,9 +100,9 @@ Read top to bottom. **`step`** is the position in the full sequence; **`file`** 
 | step | file | what | gas | source |
 |---:|:---:|---|---:|---|
 | 1 | **01** | DEPLOY 14 modules: 01_U_CT, 02_U_G, 03_U_ST, 04_U_RS, 05_U_LST, 06_U_INT, 07_U_DEC, 08_U_DALOS, 09_U_ATS, 10_U_DPTF, 11_U_VST, 12_U_SWP, 13_U_BFS, 01_DALOS | 276,225 | `Deploy/1_Pure/01_deploy.pact` |
-| 2 | **02** | DEPLOY 5 modules: 01_UnityMakerV1, 02_UnityVestaVaultV1, 01_UNITY, 02_IGNIS, 04_BRD | 113,575 | `Deploy/1_Pure/02_deploy.pact` |
-| 3 | **03** | DEPLOY 3 modules: 05_DPTF, 06_DPOF, 07_ELITE | 347,419 | `Deploy/1_Pure/03_deploy.pact` |
-| 4 | **04** | DEPLOY 2 modules: 08_ATS, 09_TFT | 297,450 | `Deploy/1_Pure/04_deploy.pact` |
+| 2 | **02** | DEPLOY 5 modules: 01_UnityMakerV1, 02_UnityVestaVaultV1, 03_UnityWrapV1, 01_UNITY, 02_IGNIS | 77,971 | `Deploy/1_Pure/02_deploy.pact` |
+| 3 | **03** | DEPLOY 3 modules: 04_BRD, 05_DPTF, 06_DPOF | 367,985 | `Deploy/1_Pure/03_deploy.pact` |
+| 4 | **04** | DEPLOY 3 modules: 07_ELITE, 08_ATS, 09_TFT | 312,488 | `Deploy/1_Pure/04_deploy.pact` |
 | 5 | **05** | DEPLOY 3 modules: 10_ATSU, 11_VST, 12_LIQUID | 368,952 | `Deploy/1_Pure/05_deploy.pact` |
 | 6 | **06** | DEPLOY 3 modules: 13_OUROBOROS, 14_SWPT, 15_SWP | 244,782 | `Deploy/1_Pure/06_deploy.pact` |
 | 7 | **07** | DEPLOY 2 modules: 16_SWPI, 17_SWPL | 240,130 | `Deploy/1_Pure/07_deploy.pact` |

@@ -3,7 +3,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface StoaLiquidStakingV3
+(interface StoaLiquidStakingV4
     @doc "Exposes the functions needed for Stoa Liquid Staking, Wrap and Unwrap STOA \
         \ as well as their URSTOA Counterparts"
 
@@ -86,6 +86,14 @@
     ;; closes the gap between what the module DOES and what its interface SAYS it does.
     ;;<=========================================================================>
     (defun UEV_Amount (amount:decimal))
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun C_UnwrapUnity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
+    (defun C_WrapUnity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
 )
 ;;
 (module LIQUID GOV
@@ -99,7 +107,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements StoaLiquidStakingV3)
+    (implements StoaLiquidStakingV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -353,6 +361,17 @@
     )
     (defcap LIQUID|C>UNWRAP (account:string)
         @doc "Capability needed to unwrap STOA to Ouronet Wrapped Stoa"
+        @event
+        (compose-capability (LIQUID|CONVERTER))
+        (compose-capability (LIQUID|NATIVE-AUTOMATIC))
+    )
+    (defcap LIQUID|C>UNITY-WRAP (account:string)
+        @doc "Capability needed to wrap native UNITY into its Ouronet DPTF."
+        @event
+        (compose-capability (LIQUID|C>X_WRAPPER account))
+    )
+    (defcap LIQUID|C>UNITY-UNWRAP (account:string)
+        @doc "Capability needed to unwrap the Unity DPTF back to native UNITY."
         @event
         (compose-capability (LIQUID|CONVERTER))
         (compose-capability (LIQUID|NATIVE-AUTOMATIC))
@@ -637,6 +656,109 @@
                         )
                     )
                     (ref-IGNIS::XB_MoveDalosFuel stoa-patron lq-stoa amount)
+                    output
+                )
+            )
+        )
+    )
+    (defun C_WrapUnity:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string amount:decimal)
+        @doc "Wrap <amount> of NATIVE Unity into the Unity DPTF. The same shape as \
+            \ `C_WrapStoa`, with two forced substitutions and no third. \
+            \ \
+            \ 1. THE TOKEN. `UR_WrappedStoaID` becomes `UR_UnityID`. \
+            \ 2. THE NATIVE MOVER. `IGNIS::XB_MoveDalosFuel` is hardwired to `coin` -- it binds \
+            \    `module{stoa-ns.fungible-v1} coin` and transfers THAT. Unity is a different \
+            \    fungible, so the move is made here against `stoa-ns.UNITY`, which implements \
+            \    the same interface. No IGNIS change, and therefore no `IgnisCollectorV4` bump \
+            \    rippling through every module that bills. \
+            \ \
+            \ THE DEPOSIT NEEDS NO CAPABILITY FROM ANYONE. It is an ordinary transfer OUT OF \
+            \ THE USER'S OWN native account, authorised by the user's own guard, into a known \
+            \ address. That is why only the unwrap has an entrypoint on UNITY's side."
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-unity:module{stoa-ns.fungible-v1} stoa-ns.UNITY)
+                (lq-sc:string LIQUID|SC_NAME)
+                (stoa-patron:string (ref-DALOS::UR_AccountStoa executor))
+                (unity-id:string (ref-DALOS::UR_UnityID))
+            )
+            (with-capability (LIQUID|C>UNITY-WRAP executor)
+                (let
+                    (
+                        (output:object{IgnisCollectorV4.OutputCumulator}
+                            (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                                [
+                                    (ref-DPTF::C_Mint patron lq-sc unity-id amount false)
+                                    (ref-TFT::C_Transfer patron lq-sc executor unity-id amount true)
+                                ]
+                                []
+                            )
+                        )
+                    )
+                    (ref-unity::transfer stoa-patron stoa-ns.UNITY.UNITY|WRAP-KONTO amount)
+                    output
+                )
+            )
+        )
+    )
+    (defun C_UnwrapUnity:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string amount:decimal)
+        @doc "Unwrap <amount> of the Unity DPTF back to NATIVE Unity. The same shape as \
+            \ `C_UnwrapStoa`, with one substitution that is not cosmetic. \
+            \ \
+            \ THE RELEASE IS AN ENTRYPOINT ON UNITY, not a transfer made here. `C_UnwrapStoa` \
+            \ moves native STOA out of LIQUID's own `c:` account, which LIQUID can do because \
+            \ it holds `LIQUID|NATIVE-AUTOMATIC`. The Unity backing is held by UNITY instead, \
+            \ so the release goes through `XE_UnwrapWithdraw`. \
+            \ \
+            \ WHY THE BACKING IS NOT IN LIQUID'S ACCOUNT, when the shared `c:` principal exists \
+            \ and already backs WSTOA and UrStoa: because of the FEE, not the wrap. A wrapped \
+            \ Unity transfer burns its volumetric fee and the matching native Unity must reach \
+            \ the Vesta Vault in the SAME transaction. That settlement runs in `TFT`, module \
+            \ 09, and this module is 12. TFT cannot acquire `LIQUID|NATIVE-AUTOMATIC`, cannot \
+            \ call into here, and cannot be reordered past this module's dependencies. \
+            \ \
+            \ THE BURN AND THE RELEASE ARE ONE TRANSACTION. Between them the peg reads \
+            \ over-collateralised, which is harmless in itself and indistinguishable from a \
+            \ real fault to anything auditing it."
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-wrap:module{stoa-ns.UnityWrapV1} stoa-ns.UNITY)
+                (ref-ustoa:module{stoa-ns.fungible-v1} stoa-ns.UNITY)
+                (lq-sc:string LIQUID|SC_NAME)
+                (stoa-patron:string (ref-DALOS::UR_AccountStoa executor))
+                (unity-id:string (ref-DALOS::UR_UnityID))
+            )
+            (with-capability (LIQUID|C>UNITY-UNWRAP executor)
+                (let
+                    (
+                        (output:object{IgnisCollectorV4.OutputCumulator}
+                            (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                                [
+                                    (ref-TFT::C_Transfer patron executor lq-sc unity-id amount true)
+                                    (ref-DPTF::C_Burn patron lq-sc unity-id amount)
+                                ]
+                                []
+                            )
+                        )
+                    )
+                    ;;THE GUARD COMES FROM THE LEDGER, not from the caller. `details` is on
+                    ;;`fungible-v1`, so this reads the redeemer's OWN existing guard rather
+                    ;;than letting a caller nominate one -- a supplied guard would let the
+                    ;;wrapper redirect someone else's redemption.
+                    (ref-wrap::XE_UnwrapWithdraw
+                        stoa-patron (at "guard" (ref-ustoa::details stoa-patron)) amount)
                     output
                 )
             )

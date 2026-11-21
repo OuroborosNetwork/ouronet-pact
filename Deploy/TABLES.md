@@ -318,6 +318,7 @@ It returns a row per table that exists and errors on the first that does not, so
 | `01_DALOS.pact` | `P|T`, `P|MT`, `DALOS|PropertiesTable`, `DALOS|GasManagementTable`, `DALOS|PricesTable`, `DALOS|AccountTable`, `DALOS|KadenaLedger` |
 | `01_UnityMakerV1.pact` | *none* |
 | `02_UnityVestaVaultV1.pact` | *none* |
+| `03_UnityWrapV1.pact` | *none* |
 | `01_UNITY.pact` | *none* |
 | `02_IGNIS.pact` | `P|T`, `P|MT` |
 | `04_BRD.pact` | `P|T`, `P|MT`, `BRD|BrandingTable` |

@@ -2,14 +2,19 @@
 ;; OURONET DEPLOY -- file 4 of 26
 ;; This is STEP 4 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-3 must have run first, including the init steps between deploys.
-;; 2 source file(s), 297,450 gas measured in the REPL gas model, 245,348 bytes
+;; 3 source file(s), 312,488 gas measured in the REPL gas model, 260,016 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
+;;   1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/08_ATS.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/09_TFT.pact
 ;;
-;; TOTAL: 1 interface(s), 2 module(s), 6 table(s)
+;; TOTAL: 1 interface(s), 3 module(s), 8 table(s)
 ;; What it DEPLOYS, in load order:
+;;   -- 1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact
+;;      module     ELITE
+;;      table      P|T
+;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/08_ATS.pact
 ;;      module     ATS
 ;;      table      P|T
@@ -27,6 +32,363 @@
 ;; ---------------------------------------------------------------------------
 
 (namespace "ouronet-ns")
+
+;; ===== 1_SOVEREIGN/STAGE_01/2_Core/07_ELITE.pact ===================
+;; Deploy: load THIS file — interface(s) + module ship together.
+;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
+;;
+;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
+;; EliteV2: already deployed and unchanged -- see LIVE_INTERFACES
+
+;;
+(module ELITE GOV
+    @doc "ELITE — the Elite-account helper core, implementing EliteV2. It holds no domain \
+        \ tables of its own, instead providing Elite-Aurynz supply reads (summing the \
+        \ Elite-Auryn token plus its frozen/reserved/vesting/sleeping counterparts) and \
+        \ XE_UpdateElite entrypoints that recompute an account's Elite tier when Elite-Auryn \
+        \ balances move. Other modules call it on transfers/mints to keep Elite tiers \
+        \ current."
+
+    ;;<=========================================================================>
+    ;;{0}  IMPLEMENTERS
+    ;;
+    (implements OuronetPolicyV2)
+    (implements EliteV2)
+
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    ;;
+    (defconst GOV|MD_ELITE                              (keyset-ref-guard (GOV|Demiurgoi)))
+    ;;{G2}  schemas
+    ;;{G3}  tables
+    ;;{G4}  capabilities
+    (defcap GOV ()                                      (compose-capability (GOV|ELITE_ADMIN)))
+    (defcap GOV|ELITE_ADMIN ()                          (enforce-guard GOV|MD_ELITE))
+    ;;{G5}  functions
+    ;;#56L fix: removed GOV|ELITE_ADMIN-CALLER (defcap) and GOV|CollectiblesKey (defun,
+    ;;referencing an unrelated "dpdc-keyset") - two vestigial boilerplate items copied from the
+    ;;module sample template, confirmed zero references anywhere in the repo (including from
+    ;;other modules via ref-ELITE::). No functional change.
+    (defun GOV|Demiurgoi ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|Demiurgoi)
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;{P1}  constants
+    (defconst P|I                                       (P|Info))
+    ;;{P2}  schemas
+    ;;{P3}  tables
+    ;;
+    (deftable P|T:{OuronetPolicyV2.P|S})
+    (deftable P|MT:{OuronetPolicyV2.P|MS})
+    ;;{P4}  capabilities
+    (defcap P|ELITE|CALLER ()
+        true
+    )
+    (defcap P|SECURE-CALLER ()
+        (compose-capability (P|ELITE|CALLER))
+        (compose-capability (SECURE))
+    )
+    ;;{P5}  functions
+    (defun P|Info ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::P|Info)
+        )
+    )
+    (defun P|UR:guard (policy-name:string)
+        (at "policy" (read P|T policy-name ["policy"]))
+    )
+    (defun P|UR_IMP:[guard] ()
+        ;;DEFAULT ADDED 2026-09-14 (owner ruling). This was a bare `read`, which RAISES
+        ;;`No value found in table <M>_P|MT for key: InterModulePolicies` when the row does not
+        ;;exist -- i.e. before ANY module has registered. P|UEV_IMC is built on this, so in that
+        ;;window the inter-module gate answered with a raw table error naming a row key instead of
+        ;;refusing cleanly. Surfaced by the X-01 repair, which removed the harness registration
+        ;;that had been creating the row as a side effect.
+        ;;
+        ;;The default is the module's OWN SECURE capability guard, which is exactly what
+        ;;P|A_AddIMP already seeds the row with. So reader and writer now agree on what an
+        ;;unregistered policy list contains, and the gate's answer is the same before and after
+        ;;the first registration: satisfiable only from inside this module.
+        (with-default-read P|MT P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := mp}
+            mp
+        )
+    )
+    (defun P|UEV_IMC ()
+        (let
+            (
+                (ref-U|G:module{OuronetGuardsV2} U|G)
+            )
+            (ref-U|G::UEV_Any (P|UR_IMP))
+        )
+    )
+    (defun P|A_Add (policy-name:string policy-guard:guard)
+        (with-capability (GOV|ELITE_ADMIN)
+            (write P|T policy-name
+                {"policy" : policy-guard}
+            )
+        )
+    )
+    (defun P|A_AddIMP (policy-guard:guard)
+        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
+            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
+            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
+        (with-capability (GOV|ELITE_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    ;;
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" :
+                            (if (contains policy-guard mp)
+                                mp
+                                (ref-U|LST::UC_AppL mp policy-guard)
+                            )
+                        }
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_RemoveIMP (policy-guard:guard)
+        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
+            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
+            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
+        (with-capability (GOV|ELITE_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    ;;
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_SetIMP (policy-guards:[guard])
+        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
+            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
+            \ the module can no longer reach its own P|UEV_IMC-gated functions."
+        (with-capability (GOV|ELITE_ADMIN)
+            (let
+                (
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
+                (write P|MT P|I
+                    {"m-policies" : (distinct policy-guards)}
+                )
+            )
+        )
+    )
+    (defun P|A_Define ()
+        (let
+            (
+                (ref-P|DALOS:module{OuronetPolicyV2} DALOS)
+                (ref-P|DPOF:module{OuronetPolicyV2} DPOF)
+                (mg:guard (create-capability-guard (P|ELITE|CALLER)))
+            )
+            (ref-P|DALOS::P|A_AddIMP mg)
+            (ref-P|DPOF::P|A_AddIMP mg)
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;{3.1}  constants
+    (defconst BAR                                       (CT_Bar))
+    ;;{3.2}  schemas
+    ;;{3.3}  tables
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  Trivial [bronze]
+    ;;
+    (defcap SECURE ()
+        true
+    )
+    ;;{C2}  Simple
+    ;;{C3}  Composed
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    ;;
+    ;; [Keys]
+    (defun CT_Namespace ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_NS_USE)
+        )
+    )
+    ;;
+    (defun CT_Bar ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_BAR)
+        )
+    )
+    ;;{5.2}  Compute [UC]
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    ;;
+    (defun URC_EliteAurynzSupply (account:string)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ea-id:string (ref-DALOS::UR_EliteAurynID))
+            )
+            (if (!= ea-id BAR)
+                (let
+                    (
+                        (ea-supply:decimal (ref-DPTF::UR_AccountSupply ea-id account))
+                        (fea:string (ref-DPTF::UR_Frozen ea-id))
+                        (rea:string (ref-DPTF::UR_Reservation ea-id))
+                        (vea:string (ref-DPTF::UR_Vesting ea-id))
+                        (sea:string (ref-DPTF::UR_Sleeping ea-id))
+                        (hea:string (ref-DPTF::UR_Hibernation ea-id))
+                        (fea-supply:decimal
+                            (if (!= fea BAR)
+                                (ref-DPTF::UR_AccountSupply fea account)
+                                0.0
+                            )
+                        )
+                        (rea-supply:decimal
+                            (if (!= rea BAR)
+                                (ref-DPTF::UR_AccountSupply rea account)
+                                0.0
+                            )
+                        )
+                        (vea-supply:decimal
+                            (if (!= vea BAR)
+                                (ref-DPOF::UR_AccountSupply vea account)
+                                0.0
+                            )
+                        )
+                        (sea-supply:decimal
+                            (if (!= sea BAR)
+                                (ref-DPOF::UR_AccountSupply sea account)
+                                0.0
+                            )
+                        )
+                        (hea-supply:decimal
+                            (if (!= hea BAR)
+                                (ref-DPOF::UR_AccountSupply hea account)
+                                0.0
+                            )
+                        )
+                    )
+                    (fold (+) 0.0 [ea-supply fea-supply rea-supply vea-supply sea-supply hea-supply])
+                )
+                0.0
+            )
+        )
+    )
+    (defun URC_IzIdEA:bool (id:string)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ea-id:string (ref-DALOS::UR_EliteAurynID))
+                (fea:string (ref-DPTF::UR_Frozen ea-id))
+                (rea:string (ref-DPTF::UR_Reservation ea-id))
+                (vea:string (ref-DPTF::UR_Vesting ea-id))
+                (sea:string (ref-DPTF::UR_Sleeping ea-id))
+                (hea:string (ref-DPTF::UR_Hibernation ea-id))
+            )
+            (contains id [ea-id fea rea vea sea hea])
+        )
+    )
+    ;;{5.4}  Validate [UEV/CAP]
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;;
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_UpdateEliteSingle (id:string account:string)
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (iz-elite-auryn:bool (URC_IzIdEA id))
+                (a-type:bool (ref-DALOS::UR_AccountType account))
+            )
+            (if iz-elite-auryn
+                (with-capability (P|ELITE|CALLER)
+                    (if (not a-type)
+                        (ref-DALOS::XE_UpdateElite account (URC_EliteAurynzSupply account))
+                        true
+                    )
+                )
+                true
+            )
+        )
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_UpdateElite (id:string sender:string receiver:string)
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (iz-elite-auryn:bool (URC_IzIdEA id))
+                (s-type:bool (ref-DALOS::UR_AccountType sender))
+                (r-type:bool (ref-DALOS::UR_AccountType receiver))
+            )
+            (if iz-elite-auryn
+                (with-capability (P|ELITE|CALLER)
+                    (if (not s-type)
+                        (ref-DALOS::XE_UpdateElite sender (URC_EliteAurynzSupply sender))
+                        true
+                    )
+                    (if (not r-type)
+                        (ref-DALOS::XE_UpdateElite receiver (URC_EliteAurynzSupply receiver))
+                        true
+                    )
+                )
+                true
+            )
+        )
+    )
+    ;;{5.7}  User [A/C]
+
+)
+
+;; --- tables for 07_ELITE.pact (2 defined) ---
+;; UPGRADE MODE: this module is assumed already deployed, so its
+;; tables already exist and (create-table) would ABORT the whole
+;; transaction. They are listed here, commented, for reference.
+;; If any of these is NEW since the last deploy, uncomment JUST it.
+;; (create-table P|T)
+;; (create-table P|MT)
 
 ;; ===== 1_SOVEREIGN/STAGE_01/2_Core/08_ATS.pact =====================
 ;(namespace "n_9d612bcfe2320d6ecbbaa99b47aab60138a2adea")

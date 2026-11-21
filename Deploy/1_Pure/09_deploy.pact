@@ -3738,7 +3738,7 @@
         (with-capability (P|ADMINISTRATIVE-SUMMONER)
             (let
                 (
-                    (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
                 )
                 (ref-LIQUID::A_MigrateLiquidFunds GASLESS-PATRON executor migration-target-stoa-account)
             )

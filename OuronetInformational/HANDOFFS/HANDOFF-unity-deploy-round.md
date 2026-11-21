@@ -18,6 +18,7 @@ that procedure to one body of work; it does not restate it.
 | `UNITY` | `stoa-ns` | the module |
 | `UnityMakerV1` | `stoa-ns` | `UnityEmissionSchema`, `URC_Emissions`, `XE_Mint` |
 | `UnityVestaVaultV1` | `stoa-ns` | the UVV surface |
+| `UnityWrapV1` | `stoa-ns` | the wrapped-Unity peg — `XE_UnwrapWithdraw`, `XE_SettleWrappedFee` |
 
 **Its deploy position moved** and that is part of the round. UNITY now loads BETWEEN `DALOS` and
 the rest of Core, not last. It depends on exactly two Ouronet modules — `DALOS`
@@ -41,10 +42,11 @@ whether they belong in this round is a separate decision — do not sweep them i
 
 ## 2. What is NOT built yet
 
-Both are on the owner's list and neither exists in the tree:
+4 is DONE as of 2026-11-21 — see §2b. Only 3 remains:
 
-3. **The Unity DPTF volumetric fee, burned and injected on the spot.**
-4. **`C_WrapUnity` / `C_UnwrapUnity` in LIQUID.**
+3. **The Unity DPTF volumetric fee, burned and settled on the spot**, in
+   `TFT::XI_CreditPrimaryFee`. UNITY's half exists (`XE_SettleWrappedFee`); the branch in the
+   fee router does not.
 
 What is already there, and worth knowing before building either:
 
@@ -90,6 +92,34 @@ written to find it had hidden the bug instead.
 **The burn and the inject must be in ONE transaction.** Between them the peg is wrong, and an
 audit run in that window reports a real-looking discrepancy against a system that is fine.
 
+---
+
+## 2b. The wrap pair — BUILT
+
+`C_WrapUnity` / `C_UnwrapUnity` in LIQUID, `StoaLiquidStakingV3` → **V4** (7 consumers), beside
+`UNITY|WRAP-KONTO` and the two entrypoints above. The owner's read was right: it is the same
+shape as `C_WrapStoa` / `C_UnwrapStoa`, with exactly **two forced substitutions**:
+
+1. **The token** — `UR_WrappedStoaID` becomes `UR_UnityID`.
+2. **The native mover** — `IGNIS::XB_MoveDalosFuel` is hardwired to `coin`: it binds
+   `module{stoa-ns.fungible-v1} coin` and transfers THAT. Unity is a different fungible. LIQUID
+   therefore moves it directly against `stoa-ns.UNITY`, which implements the same interface. **No
+   IGNIS change, so no `IgnisCollectorV4` bump** rippling through every module that bills.
+
+The wrap direction needs no entrypoint at all — it is an ordinary transfer out of the user's own
+account, authorised by the user's own guard. Only the unwrap does, because the backing is guarded.
+
+`URH_UnitySupplyAudit` gained `wrap-backing` — **one half of the peg, deliberately.** The DPTF
+supply lives in Ouronet where UNITY cannot read it and should not try; a figure this module
+invented for the other side would be a second opinion about a fact it has no access to. The
+subtraction belongs to an Ouronet-side check or a test where both are visible.
+
+**Two scratch suites broke and the cause is worth recording.** `_scratch_ts01a_n3_*` and
+`_scratch_dptf_m6_*` hand-roll the Stage 1 load order instead of loading `deploy-stage01.repl`,
+so they did not inherit UNITY's new position and Core died on
+`Cannot find module: stoa-ns.UnityWrapV1`. Same hand-rolled-copy-drifted shape as
+`[6.2.9]`'s Step 7 block. Both now load it at the canonical position.
+
 **The bulk paths need the same treatment** — `XI_BulkSpend` computes per-leg fees through
 `UC_UnityBulkFees`, so it is one summed burn and one summed settle, not N of each.
 
@@ -106,6 +136,7 @@ must still ship.
 | `TalosStageTwo_ClientThreeV9` → **V10** | 58 files (2 `.pact`, 56 `.repl`) |
 | `AcquisitionScoresV8` → **V9** | 47 files |
 | `AcquisitionPoolBootV2` → **V3** | 0 |
+| `StoaLiquidStakingV3` → **V4** | 7 |
 
 **Modules that must redeploy because they NAME a bumped interface** (`.pact` only):
 

@@ -913,7 +913,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
+                (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 ;;
                 (buyer-stoa:string (ref-DALOS::UR_AccountStoa buyer))
@@ -962,7 +962,7 @@
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
+                (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
                 ;;
                 (prices:object{DemiourgosLaunchpadV3.DEMIPAD|Prices} (URC_Prices asset-id amount-in-dollars type))
                 (working-id:string
@@ -1029,7 +1029,7 @@
             (
                 (ref-coin:module{stoa-ns.fungible-v1} coin)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
+                (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
                 ;;
                 (buyer-stoa:string (ref-DALOS::UR_AccountStoa buyer))
                 (lq-stoa:string (ref-LIQUID::GOV|LIQUID|SC_STOA-NAME))
@@ -1451,7 +1451,7 @@
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                    (ref-LIQUID:module{StoaLiquidStakingV3} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
                     ;;
                     (prices:object{DemiourgosLaunchpadV3.DEMIPAD|Prices}  (URC_Prices asset-id amount-in-dollars type))
                     (working-id:string

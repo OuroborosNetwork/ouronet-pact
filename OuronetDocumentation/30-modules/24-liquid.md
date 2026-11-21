@@ -40,7 +40,10 @@ A Stage-1 core near the top of the stack. It is one of the four recipients of pr
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 7 | carries no StoicSyntax prefix | `CT_Bar`, `CT_Info`, `GOV|Demiurgoi`, `GOV|LIQUID|GUARD`, `GOV|LIQUID|SC_NAME`, `GOV|LIQUID|SC_STOA-NAME` …+1 |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **capabilities** in the repository only: `LIQUID|C>UNITY-UNWRAP`, `LIQUID|C>UNITY-WRAP`
+> - **functions** in the repository only: `C_UnwrapUnity`, `C_WrapUnity`
 
 **Capabilities** -- 14
 

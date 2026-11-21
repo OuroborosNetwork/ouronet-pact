@@ -26,24 +26,25 @@
 ;;|| REPL/tools/_unityemission.py --write; never hand-edit the expectations.
 (load "modules/UNITY-EMISSION.repl")
 
-(begin-tx "UNITY — the seven interfaces are really implemented")
+(begin-tx "UNITY — the eight interfaces are really implemented")
 (env-gasmodel "table")(env-gaslimit 150000000)
 (namespace "stoa-ns")
 (map print
     [
-        ;;SEVEN: the four CARRIED fungible contracts, Ouronet's inter-module policy, and UNITY's
-        ;;OWN TWO. The last pair is what lets anything call this module at all by the house
+        ;;EIGHT: the four CARRIED fungible contracts, Ouronet's inter-module policy, and UNITY's
+        ;;OWN THREE. The last pair is what lets anything call this module at all by the house
         ;;pattern -- every cross-module call in this system is a MODULE REFERENCE, and before
         ;;`UnityMakerV1`/`UnityVestaVaultV1` existed, `XE_Mint` and the entire UVV surface
         ;;belonged to no interface. The emission existed and nothing could mint it.
         ;;
-        ;;TWO AND NOT ONE, because the consumers are different: `coin` binds the Maker and must
-        ;;not be made to know about a vault; Ouronet's Stage 2 binds the Vault and has no
-        ;;business minting. A vault-side revision then costs no `coin` redeploy.
-        (expect "<<U-IF1>> implements four carried + OuronetPolicyV2 + UNITY's own two"
+        ;;THREE AND NOT ONE, because the consumers are different: `coin` binds the Maker and
+        ;;must not be made to know about a vault; Ouronet's Stage 2 binds the Vault and has no
+        ;;business minting; LIQUID and TFT bind the Wrap peg and neither needs the other two.
+        ;;A revision to any one then costs no redeploy of the others' consumers.
+        (expect "<<U-IF1>> implements four carried + OuronetPolicyV2 + UNITY's own three"
             ["ouronet-ns.OuronetPolicyV2" "stoa-ns.fungible-v1" "stoa-ns.fungible-xchain-v1"
              "stoa-ns.stoic-fungible-v1" "stoa-ns.stoic-bulk-fungible-v2"
-             "stoa-ns.UnityMakerV1" "stoa-ns.UnityVestaVaultV1"]
+             "stoa-ns.UnityMakerV1" "stoa-ns.UnityVestaVaultV1" "stoa-ns.UnityWrapV1"]
             (at "interfaces" (describe-module "stoa-ns.UNITY")))
         ;;IT BINDS, NOT JUST DECLARES. An `implements` that conforms proves the signatures
         ;;match; it does not prove a CALLER can hold the module in a modref-typed slot, which

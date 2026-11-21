@@ -43,6 +43,7 @@
     ;;Ouronet's Stage 2 binds the Vault and has no business minting.
     (implements stoa-ns.UnityMakerV1)
     (implements stoa-ns.UnityVestaVaultV1)
+    (implements stoa-ns.UnityWrapV1)
 
 
     ;;<=========================================================================>
@@ -501,6 +502,25 @@
     ;;about where the fees went.
     (defconst UNITY|ESCROW-GUARD:guard           (create-capability-guard (UNITY|ESCROW)))
     (defconst UNITY|ESCROW-POOL:string           (create-principal UNITY|ESCROW-GUARD))
+    ;;<=========================================================================>
+    ;;THE WRAP BACKING. Every unit of WRAPPED Unity on the Ouronet side is one unit of native
+    ;;Unity held here. `Unity DPTF supply == this account's balance` is the peg, and
+    ;;`URH_UnitySupplyAudit` checks it.
+    ;;
+    ;;WHY CUSTODY IS UNITY'S AND NOT LIQUID'S, when LIQUID already owns a `c:` account backing
+    ;;WSTOA and UrStoa and the wrap logic is otherwise the same shape. Because of the FEE, not
+    ;;the wrap. A wrapped-Unity transfer burns its volumetric fee on the Ouronet side, and the
+    ;;matching native Unity has to reach the Vesta Vault IN THE SAME TRANSACTION or the peg is
+    ;;briefly wrong. That settlement happens in `TFT::XI_CreditPrimaryFee` -- module 09 --
+    ;;while LIQUID is module 12. TFT cannot acquire `LIQUID|NATIVE-AUTOMATIC`, cannot call
+    ;;LIQUID, and cannot be reordered past LIQUID's own dependencies. Whoever holds the
+    ;;backing must be reachable from 09, and UNITY is, because it now deploys before Core.
+    ;;
+    ;;LIQUID STILL DOES THE WRAPPING. Depositing needs no capability at all -- the wrapper
+    ;;transfers the user's native Unity in, authorised by the user's own guard -- so only the
+    ;;withdraw and the fee settle are entrypoints here.
+    (defconst UNITY|WRAP-GUARD:guard             (create-capability-guard (UNITY|WRAP)))
+    (defconst UNITY|WRAP-KONTO:string            (create-principal UNITY|WRAP-GUARD))
     (defschema UnitySealSchema
         @doc "A one-way latch over the inter-module guard chain."
         sealed:bool
@@ -586,6 +606,12 @@
     )
     (defcap BULK|X>SPEND:bool ()
         @doc "Write gate for bulk coin-table updates; composed only from BULK_TRANSFER_DETAIL"
+        true
+    )
+    (defcap UNITY|WRAP:bool ()
+        @doc "Owns the wrapped-Unity backing. Same reasoning as UNITY|ESCROW: `true`-bodied, \
+            \ and the protection is that only THIS module can acquire it, so no signature \
+            \ reaches the backing. Do NOT export it."
         true
     )
     (defcap UNITY|ESCROW:bool ()
@@ -1556,13 +1582,24 @@
                     (at "balance"
                         (with-default-read coin-table UVV|KONTO
                             {"balance" : 0.0} {"balance" := b} {"balance" : b})))
+                ;;HALF OF THE WRAP PEG, AND ONLY HALF -- deliberately. The invariant is
+                ;;`Unity DPTF supply == this balance`, and the DPTF side lives in Ouronet
+                ;;where this module cannot read it and should not try. Reporting the half it
+                ;;CAN see lets an Ouronet-side check, or a test where both are visible, do the
+                ;;subtraction. A number this module invented for the other side would be a
+                ;;second opinion about a fact it has no access to.
+                (backing:decimal
+                    (at "balance"
+                        (with-default-read coin-table UNITY|WRAP-KONTO
+                            {"balance" : 0.0} {"balance" := b} {"balance" : b})))
             )
             { "ledger"          : ledger
             , "balances"        : summed
             , "unbacked"        : (- ledger summed)
             , "vault-owed"      : owed
             , "vault-held"      : held
-            , "vault-shortfall" : (- owed held) }
+            , "vault-shortfall" : (- owed held)
+            , "wrap-backing"    : backing }
         )
     )
     (defun UR_UnityEscrowBalance:decimal ()
@@ -1810,6 +1847,70 @@
     )
 
     ;;{5.6}  Aux/X [XI/XE/XB]
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_UnwrapWithdraw:string (receiver:string receiver-guard:guard amount:decimal)
+        @doc "Release <amount> of native Unity from the wrap backing to <receiver>. The UNWRAP \
+            \ half of the wrapped-Unity peg. \
+            \ \
+            \ THE DEPOSIT HALF HAS NO ENTRYPOINT, and that asymmetry is the whole reason this \
+            \ one exists. Crediting the backing needs no capability -- the wrapper moves the \
+            \ USER's native Unity in, authorised by the user's own guard, with an ordinary \
+            \ transfer. Taking it back out is guarded by `UNITY|WRAP`, which only this module \
+            \ can acquire, so the wrapper has to ask. \
+            \ \
+            \ IT DOES NOT TOUCH THE DPTF SIDE. Burning the wrapped token is the caller's job \
+            \ and must happen in the SAME TRANSACTION: between the burn and this call the peg \
+            \ reads over-collateralised, and an audit run in that window reports a real-looking \
+            \ discrepancy against a system that is fine."
+        (P|UEV_IMC)
+        (with-capability (SECURE)
+            ;;THE ESCROW DRAIN'S EXACT SHAPE: acquire the account's own capability FIRST so
+            ;;that `DEBIT` finds its guard satisfied, then debit. `XI_UnitySpend` is wrong
+            ;;here -- it applies the TRANSFER FEE, and a redemption is not a transfer between
+            ;;parties. Unwrapping your own Unity must not be taxed.
+            (with-capability (UNITY|WRAP)
+                (with-capability (DEBIT UNITY|WRAP-KONTO)
+                    (XI_Debit UNITY|WRAP-KONTO amount)
+                )
+            )
+            ;;<receiver-guard> IS FOR CREATION, not authorisation -- the same shape as
+            ;;`XE_Mint`. A holder may have wrapped from an account that has since been swept
+            ;;to zero and pruned; they must still be able to redeem.
+            (with-capability (CREDIT receiver)
+                (XI_Credit receiver receiver-guard amount)
+            )
+        )
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_SettleWrappedFee:string (amount:decimal)
+        @doc "Move <amount> of native Unity from the wrap backing into the Vesta Vault. The \
+            \ settlement half of a WRAPPED Unity transfer's volumetric fee. \
+            \ \
+            \ THE SHAPE, AND WHY IT NEEDS NO UNWRAP. A wrapped-Unity transfer takes its fee in \
+            \ the wrapped token and BURNS it, so the Ouronet-side supply falls by <amount>. The \
+            \ backing is then over-collateralised by exactly that much, and this moves the \
+            \ excess to where a native Unity fee already goes -- the UVV. Supply falls, backing \
+            \ falls, the peg holds, and nothing was ever unwrapped. \
+            \ \
+            \ WHICH IS THE POINT: unwrapping would have needed the wrapper, and the wrapper \
+            \ (LIQUID, module 12) sits AFTER the fee router (TFT, module 09). Burn-and-settle \
+            \ needs only this module, which is reachable from both. \
+            \ \
+            \ SAME TRANSACTION AS THE BURN, ALWAYS. Apart they are two half-correct states. \
+            \ \
+            \ IT ROUTES THROUGH `XI_UnitySettleFee`, not straight to the vault, so a wrapped \
+            \ fee lands wherever a native fee of the same size would -- the vault on chain 0, \
+            \ the escrow anywhere else. One rule for where fees go, not two."
+        (P|UEV_IMC)
+        (with-capability (SECURE)
+            (with-capability (UNITY|WRAP)
+                (with-capability (DEBIT UNITY|WRAP-KONTO)
+                    (XI_Debit UNITY|WRAP-KONTO amount)
+                )
+            )
+            (XI_UnitySettleFee amount)
+        )
+    )
     ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_Mint:string (account:string guard:guard amount:decimal)
         @doc "MINT <amount> of Unity to <account>. The one way Unity comes into existence. \

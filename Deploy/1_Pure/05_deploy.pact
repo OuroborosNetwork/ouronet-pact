@@ -2,14 +2,14 @@
 ;; OURONET DEPLOY -- file 5 of 26
 ;; This is STEP 5 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-4 must have run first, including the init steps between deploys.
-;; 3 source file(s), 368,952 gas measured in the REPL gas model, 309,376 bytes
+;; 3 source file(s), 368,952 gas measured in the REPL gas model, 316,219 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/10_ATSU.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/11_VST.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/12_LIQUID.pact
 ;;
-;; TOTAL: 1 interface(s), 3 module(s), 6 table(s)
+;; TOTAL: 2 interface(s), 3 module(s), 6 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/10_ATSU.pact
 ;;      interface  AutostakeUsageV5
@@ -21,6 +21,7 @@
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/12_LIQUID.pact
+;;      interface  StoaLiquidStakingV4
 ;;      module     LIQUID
 ;;      table      P|T
 ;;      table      P|MT
@@ -5275,8 +5276,98 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-;; StoaLiquidStakingV3: already deployed and unchanged -- see LIVE_INTERFACES
+(interface StoaLiquidStakingV4
+    @doc "Exposes the functions needed for Stoa Liquid Staking, Wrap and Unwrap STOA \
+        \ as well as their URSTOA Counterparts"
 
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    ;;{G2}  schemas
+    ;;{G3}  tables  ⟨cannot exist in an interface⟩
+    ;;{G4}  capabilities
+    ;;{G5}  functions
+    ;;
+    (defun GOV|LIQUID|SC_STOA-NAME ())
+    (defun GOV|LIQUID|GUARD ())
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;{P1}  constants
+    ;;{P2}  schemas
+    ;;{P3}  tables  ⟨cannot exist in an interface⟩
+    ;;{P4}  capabilities
+    ;;{P5}  functions
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;{3.1}  constants
+    ;;{3.2}  schemas
+    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  Trivial [bronze]
+    ;;{C2}  Simple
+    ;;{C3}  Composed
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    ;;{5.2}  Compute [UC]
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    ;;
+    ;;  [UR]
+    ;;
+    (defun UR_IzOuronetAccountRegisteredForUrstoaHoldings:bool (ouronet-account:string))
+    (defun URCi_UnwrapStoa:object{IgnisCollectorV4.OutputCumulator} (unwrapper:string amount:decimal))
+    (defun URCi_WrapStoa:object{IgnisCollectorV4.OutputCumulator} (wrapper:string amount:decimal))
+    (defun URCi_UnwrapUrStoa:object{IgnisCollectorV4.OutputCumulator} (unwrapper:string amount:decimal))
+    (defun URCi_WrapUrStoa:object{IgnisCollectorV4.OutputCumulator} (wrapper:string amount:decimal))
+    ;;{5.4}  Validate [UEV/CAP]
+    ;;
+    ;;  [UEV]
+    ;;
+    (defun UEV_IzLiquidStakingLive ())
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;;{5.7}  User [A/C]
+    ;;
+    ;;  [A]
+    ;;
+    (defun A_MigrateLiquidFunds:decimal (patron:string executor:string migration-target-stoa-account:string))
+    ;;
+    ;;  [C]
+    ;;
+    (defun C_UnwrapStoa:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
+    (defun C_WrapStoa:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
+    ;;
+    ;;#13H fix: C_RegisterOuronetAccountForUrstoaHoldings removed (2026-08-27) - it took a
+    ;;caller-supplied <guard> for an arbitrary <ouronet-account> with no ownership check
+    ;;(account-hijacking risk). Account creation for wrapping/unwrapping UrStoa is instead
+    ;;handled by UI-constructed Pact code using the real signer's own (read-keyset "ks"), the
+    ;;same established pattern already used for native Stoa unwrap - see
+    ;;OuronetInformational/memories/2026-08-27-urstoa-account-creation-is-ui-constructed.md.
+    (defun C_UnwrapUrStoa:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
+    (defun C_WrapUrStoa:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
+
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun UEV_Amount (amount:decimal))
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun C_UnwrapUnity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
+    (defun C_WrapUnity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
+)
 ;;
 (module LIQUID GOV
     @doc "LIQUID — the Stoa liquid-staking core, implementing StoaLiquidStakingV2. It wraps \
@@ -5289,7 +5380,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements StoaLiquidStakingV3)
+    (implements StoaLiquidStakingV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -5543,6 +5634,17 @@
     )
     (defcap LIQUID|C>UNWRAP (account:string)
         @doc "Capability needed to unwrap STOA to Ouronet Wrapped Stoa"
+        @event
+        (compose-capability (LIQUID|CONVERTER))
+        (compose-capability (LIQUID|NATIVE-AUTOMATIC))
+    )
+    (defcap LIQUID|C>UNITY-WRAP (account:string)
+        @doc "Capability needed to wrap native UNITY into its Ouronet DPTF."
+        @event
+        (compose-capability (LIQUID|C>X_WRAPPER account))
+    )
+    (defcap LIQUID|C>UNITY-UNWRAP (account:string)
+        @doc "Capability needed to unwrap the Unity DPTF back to native UNITY."
         @event
         (compose-capability (LIQUID|CONVERTER))
         (compose-capability (LIQUID|NATIVE-AUTOMATIC))
@@ -5827,6 +5929,109 @@
                         )
                     )
                     (ref-IGNIS::XB_MoveDalosFuel stoa-patron lq-stoa amount)
+                    output
+                )
+            )
+        )
+    )
+    (defun C_WrapUnity:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string amount:decimal)
+        @doc "Wrap <amount> of NATIVE Unity into the Unity DPTF. The same shape as \
+            \ `C_WrapStoa`, with two forced substitutions and no third. \
+            \ \
+            \ 1. THE TOKEN. `UR_WrappedStoaID` becomes `UR_UnityID`. \
+            \ 2. THE NATIVE MOVER. `IGNIS::XB_MoveDalosFuel` is hardwired to `coin` -- it binds \
+            \    `module{stoa-ns.fungible-v1} coin` and transfers THAT. Unity is a different \
+            \    fungible, so the move is made here against `stoa-ns.UNITY`, which implements \
+            \    the same interface. No IGNIS change, and therefore no `IgnisCollectorV4` bump \
+            \    rippling through every module that bills. \
+            \ \
+            \ THE DEPOSIT NEEDS NO CAPABILITY FROM ANYONE. It is an ordinary transfer OUT OF \
+            \ THE USER'S OWN native account, authorised by the user's own guard, into a known \
+            \ address. That is why only the unwrap has an entrypoint on UNITY's side."
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-unity:module{stoa-ns.fungible-v1} stoa-ns.UNITY)
+                (lq-sc:string LIQUID|SC_NAME)
+                (stoa-patron:string (ref-DALOS::UR_AccountStoa executor))
+                (unity-id:string (ref-DALOS::UR_UnityID))
+            )
+            (with-capability (LIQUID|C>UNITY-WRAP executor)
+                (let
+                    (
+                        (output:object{IgnisCollectorV4.OutputCumulator}
+                            (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                                [
+                                    (ref-DPTF::C_Mint patron lq-sc unity-id amount false)
+                                    (ref-TFT::C_Transfer patron lq-sc executor unity-id amount true)
+                                ]
+                                []
+                            )
+                        )
+                    )
+                    (ref-unity::transfer stoa-patron stoa-ns.UNITY.UNITY|WRAP-KONTO amount)
+                    output
+                )
+            )
+        )
+    )
+    (defun C_UnwrapUnity:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string amount:decimal)
+        @doc "Unwrap <amount> of the Unity DPTF back to NATIVE Unity. The same shape as \
+            \ `C_UnwrapStoa`, with one substitution that is not cosmetic. \
+            \ \
+            \ THE RELEASE IS AN ENTRYPOINT ON UNITY, not a transfer made here. `C_UnwrapStoa` \
+            \ moves native STOA out of LIQUID's own `c:` account, which LIQUID can do because \
+            \ it holds `LIQUID|NATIVE-AUTOMATIC`. The Unity backing is held by UNITY instead, \
+            \ so the release goes through `XE_UnwrapWithdraw`. \
+            \ \
+            \ WHY THE BACKING IS NOT IN LIQUID'S ACCOUNT, when the shared `c:` principal exists \
+            \ and already backs WSTOA and UrStoa: because of the FEE, not the wrap. A wrapped \
+            \ Unity transfer burns its volumetric fee and the matching native Unity must reach \
+            \ the Vesta Vault in the SAME transaction. That settlement runs in `TFT`, module \
+            \ 09, and this module is 12. TFT cannot acquire `LIQUID|NATIVE-AUTOMATIC`, cannot \
+            \ call into here, and cannot be reordered past this module's dependencies. \
+            \ \
+            \ THE BURN AND THE RELEASE ARE ONE TRANSACTION. Between them the peg reads \
+            \ over-collateralised, which is harmless in itself and indistinguishable from a \
+            \ real fault to anything auditing it."
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-wrap:module{stoa-ns.UnityWrapV1} stoa-ns.UNITY)
+                (ref-ustoa:module{stoa-ns.fungible-v1} stoa-ns.UNITY)
+                (lq-sc:string LIQUID|SC_NAME)
+                (stoa-patron:string (ref-DALOS::UR_AccountStoa executor))
+                (unity-id:string (ref-DALOS::UR_UnityID))
+            )
+            (with-capability (LIQUID|C>UNITY-UNWRAP executor)
+                (let
+                    (
+                        (output:object{IgnisCollectorV4.OutputCumulator}
+                            (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                                [
+                                    (ref-TFT::C_Transfer patron executor lq-sc unity-id amount true)
+                                    (ref-DPTF::C_Burn patron lq-sc unity-id amount)
+                                ]
+                                []
+                            )
+                        )
+                    )
+                    ;;THE GUARD COMES FROM THE LEDGER, not from the caller. `details` is on
+                    ;;`fungible-v1`, so this reads the redeemer's OWN existing guard rather
+                    ;;than letting a caller nominate one -- a supplied guard would let the
+                    ;;wrapper redirect someone else's redemption.
+                    (ref-wrap::XE_UnwrapWithdraw
+                        stoa-patron (at "guard" (ref-ustoa::details stoa-patron)) amount)
                     output
                 )
             )

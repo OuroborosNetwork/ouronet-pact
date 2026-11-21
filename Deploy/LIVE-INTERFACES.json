@@ -725,15 +725,9 @@
    "live_bytes": 3013,
    "repo_bytes": 3013
   },
-  "StoaLiquidStakingV3": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_01/2_Core/12_LIQUID.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "eb6ba3fd023a813c",
-   "live_sig_count": 14,
-   "live_bytes": 3636,
-   "repo_bytes": 3636
+  "StoaLiquidStakingV4": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_01/2_Core/12_LIQUID.pact"
   },
   "StoicPayV5": {
    "live": true,
