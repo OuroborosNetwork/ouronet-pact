@@ -50,6 +50,7 @@
 (create-table stoa-ns.UNITY.P|MT)
 (create-table stoa-ns.UNITY.UNITY|SealTable)
 (create-table stoa-ns.UNITY.UNITY|CriticalIMP)
+(create-table stoa-ns.UNITY.UNITY|FeeTally)
 (create-table stoa-ns.UNITY.UVV|Vault)
 (create-table stoa-ns.UNITY.UVV|VaultUser)
 (create-table stoa-ns.UNITY.UVV|Epoch)

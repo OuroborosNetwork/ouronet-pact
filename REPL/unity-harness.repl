@@ -530,8 +530,12 @@
       ;;has -- the account name is identical on every chain -- shifting every later escrow
       ;;assertion by 500. Sending it to the vault is both conserving and what a real departure
       ;;does with a drained escrow.
+      ;;`true` -- THIS STANDS IN FOR A DEPARTURE CARRYING ESCROWED FEE, so it is fee and is
+      ;;tallied. The flag is not decoration: `XI_UVV|Receive` cannot tell a fee from a
+      ;;voluntary donation from the inside, and counting a donation would let anyone inflate
+      ;;the volume figure by injecting to themselves.
       (expect "<<U-ESC13>> the drained 500 goes to the vault, as a real departure sends it"
-        0.0 (let ((_ (UNITY.XI_UVV|Receive 500.0))) (UNITY.UR_UnityEscrowBalance)))
+        0.0 (let ((_ (UNITY.XI_UVV|Receive 500.0 true))) (UNITY.UR_UnityEscrowBalance)))
     ])
 (commit-tx)
 
@@ -2862,5 +2866,143 @@
               (expect "<<U-CSF12>> ...then it collects, including the sliver it had been holding"
                 true (> (UNITY.URC_UVV|ClaimableExact a) exact))
             ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UTLY · 01 · the fee tally -- a volume proxy, not an accounting figure  ====
+;;
+;;WHAT IT IS FOR. `fee-injected` answers "roughly how much Unity has moved", by summing the
+;;transfer fee that has actually REACHED the vault. The fee is volumetric, so it is a monotone
+;;function of volume; it is not volume itself and nothing prices off it.
+;;
+;;ONLY ON THE HOME CHAIN, because that is where the vault is. A fee raised on chain 7 is
+;;escrowed there and tallied only when it ARRIVES, carried across by a departing transfer. So
+;;the figure is network-wide volume that has SETTLED, and a read on any other chain is zero --
+;;correct, not missing data.
+;;
+;;A VOLUNTARY INJECTION IS NOT VOLUME, and that exclusion is the one that needs a test. If
+;;`C_UVV|Inject` counted, anyone could inflate the figure by injecting to themselves.
+(begin-tx)
+(namespace "stoa-ns")
+(print "--- [TX-UTLY · 01 · the tally counts fees and only fees] ---")
+(env-chain-data {"chain-id": "0"})
+(env-data {"t1-ks": {"keys": ["tally-one"], "pred": "keys-all"}
+          ,"t2-ks": {"keys": ["tally-two"], "pred": "keys-all"}})
+(UNITY.C_CreateAccount "tally-one" (read-keyset "t1-ks"))
+(UNITY.C_CreateAccount "tally-two" (read-keyset "t2-ks"))
+(test-capability (UNITY.SECURE))
+(UNITY.XE_Mint "tally-one" (read-keyset "t1-ks") 500000.0)
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "tally-one"
+           ,"caps": [(UNITY.TRANSFER "tally-one" "tally-two" 10000.0)]}])
+(let
+    (
+        (before:decimal (UNITY.UR_UnityFeeInjected))
+        (events:integer (at "fee-events" (UNITY.UR_UnityFeeTally)))
+        (fee:decimal (UNITY.UC_UnityTransferFee "tally-one" "tally-two" 10000.0))
+    )
+    (map print
+        [
+            (expect "<<U-TLY1>> the fee on this transfer is real and non-zero"
+                true (> fee 0.0))
+            (expect "<<U-TLY2>> a transfer adds EXACTLY its own fee to the tally, and one event"
+                [(+ before fee) (+ events 1)]
+                (let ((_ (UNITY.C_Transfer "tally-one" "tally-two" 10000.0)))
+                    [ (UNITY.UR_UnityFeeInjected)
+                      (at "fee-events" (UNITY.UR_UnityFeeTally)) ]))
+        ]))
+(env-sigs [])
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "0"})
+(env-sigs [{"key": "tally-one"
+           ,"caps": [(UNITY.UVV|INJECT 777.0) (UNITY.DEBIT "tally-one")]}])
+(let
+    (
+        (before:decimal (UNITY.UR_UnityFeeInjected))
+        (events:integer (at "fee-events" (UNITY.UR_UnityFeeTally)))
+        (v0:decimal (UNITY.UR_UVV|VaultSupply))
+    )
+    (map print
+        [
+            ;;THE EXCLUSION THAT MATTERS. A donation reaches the same vault through the same
+            ;;`XI_UVV|Receive`, and is told apart only because the caller says so. If it were
+            ;;counted, the volume figure would be trivially forgeable.
+            (expect "<<U-TLY3>> a VOLUNTARY injection moves the vault but NOT the tally"
+                [true before events]
+                (let ((_ (UNITY.C_UVV|Inject "tally-one" 777.0)))
+                    [ (> (UNITY.UR_UVV|VaultSupply) v0)
+                      (UNITY.UR_UnityFeeInjected)
+                      (at "fee-events" (UNITY.UR_UnityFeeTally)) ]))
+            ;;AND SUPPLY IS STILL CONSERVED, which is what says the tally is a side-record
+            ;;rather than something the money flows through.
+            (expect "<<U-TLY4>> ...and the chain still conserves supply across both"
+                [0.0 0.0]
+                [ (at "unbacked" (UNITY.URH_UnitySupplyAudit))
+                  (at "vault-shortfall" (UNITY.URH_UnitySupplyAudit)) ])
+        ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-UTLY · 02 · off the home chain the tally is zero, not an error  ====
+;;
+;;A FEE RAISED HERE IS ESCROWED HERE, and counted only when it reaches the vault. Asserting the
+;;escrow MOVED beside the tally staying put is the point: a zero tally next to a zero escrow
+;;would prove nothing at all.
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "7"})
+(env-data {"t3-ks": {"keys": ["tally-three"], "pred": "keys-all"}
+          ,"t4-ks": {"keys": ["tally-four"],  "pred": "keys-all"}})
+(UNITY.C_CreateAccount "tally-three" (read-keyset "t3-ks"))
+(UNITY.C_CreateAccount "tally-four"  (read-keyset "t4-ks"))
+(test-capability (UNITY.SECURE))
+(UNITY.XE_Mint "tally-three" (read-keyset "t3-ks") 500000.0)
+(commit-tx)
+
+(begin-tx)
+(namespace "stoa-ns")
+(env-chain-data {"chain-id": "7"})
+(env-sigs [{"key": "tally-three"
+           ,"caps": [(UNITY.TRANSFER "tally-three" "tally-four" 20000.0)]}])
+(let
+    (
+        (e0:decimal (UNITY.UR_UnityEscrowBalance))
+        (t0:decimal (UNITY.UR_UnityFeeInjected))
+        (n0:integer (at "fee-events" (UNITY.UR_UnityFeeTally)))
+    )
+    (map print
+        [
+            ;;THE DELTA, NOT THE ABSOLUTE VALUE -- and the reason is a REPL limitation worth
+            ;;stating rather than working around silently.
+            ;;
+            ;;ON CHAIN, each chain has its OWN database, so `UNITY|FeeTally` on chain 7 is a
+            ;;table that has never been written and `UR_UnityFeeInjected` there is 0.0 for
+            ;;ever. THE REPL CANNOT MODEL THAT: `env-chain-data` changes what `chain-data`
+            ;;reports, but there is one database behind the whole suite, so chain 0's tally is
+            ;;still visible here. The first draft asserted the absolute zero and measured
+            ;;537.288576632285 over 16 events -- chain 0's, read from chain 7.
+            ;;
+            ;;So this asserts the property that IS chain-independent and that the absolute
+            ;;claim was only a proxy for: a fee raised off the home chain goes to ESCROW and
+            ;;adds NOTHING to the tally. Both halves are checked, because a tally that did not
+            ;;move beside an escrow that also did not move would prove nothing.
+            (expect "<<U-TLY5>> off the home chain a transfer ESCROWS its fee"
+                true
+                (let ((_ (UNITY.C_Transfer "tally-three" "tally-four" 20000.0)))
+                    (> (UNITY.UR_UnityEscrowBalance) e0)))
+            (expect "<<U-TLY6>> ...and adds NOTHING to the tally -- neither value nor event"
+                [t0 n0]
+                [ (UNITY.UR_UnityFeeInjected)
+                  (at "fee-events" (UNITY.UR_UnityFeeTally)) ])
+        ]))
 (env-sigs [])
 (commit-tx)

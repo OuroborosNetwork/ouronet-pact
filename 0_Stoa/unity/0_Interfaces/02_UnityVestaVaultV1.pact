@@ -135,6 +135,22 @@
             \ swept to `zombie-rewards`, where the next injection redistributes it to everyone."
     )
 
+    ;;  [UR] -- the fee tally
+    (defun UR_UnityFeeInjected:decimal ()
+        @doc "Total transfer fee that has reached the vault, ever. The VOLUME PROXY. \
+            \ \
+            \ OBSERVABILITY, NOT ACCOUNTING -- nothing prices off it and nothing is paid from \
+            \ it. The money is accounted by the vault's own supply and audited separately. \
+            \ \
+            \ ZERO ON EVERY CHAIN BUT THE HOME ONE, and that is correct rather than missing \
+            \ data: a fee raised elsewhere is escrowed where it was raised and counted only \
+            \ when it ARRIVES, carried across by a departing transfer. So the figure is \
+            \ network-wide volume that has SETTLED. \
+            \ \
+            \ VOLUNTARY INJECTIONS ARE EXCLUDED. A donation is not volume, and counting it \
+            \ would let anyone inflate the figure by injecting to themselves."
+    )
+
     ;;  [URH] -- the heavy audit
     (defun URH_UVV|ScoreAudit:object ()
         @doc "A read-only reconciliation of the vault against its own invariants: weight drift \

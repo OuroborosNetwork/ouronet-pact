@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 2 of 26
 ;; This is STEP 2 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-1 must have run first, including the init steps between deploys.
-;; 5 source file(s), 77,971 gas measured in the REPL gas model, 310,311 bytes
+;; 5 source file(s), 77,971 gas measured in the REPL gas model, 315,204 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact
@@ -261,6 +261,22 @@
             \ THE DIFFERENCE IS DUST, and it is not lost: on collection the books fall by the \
             \ exact figure while only the floored figure moves, and the grain between them is \
             \ swept to `zombie-rewards`, where the next injection redistributes it to everyone."
+    )
+
+    ;;  [UR] -- the fee tally
+    (defun UR_UnityFeeInjected:decimal ()
+        @doc "Total transfer fee that has reached the vault, ever. The VOLUME PROXY. \
+            \ \
+            \ OBSERVABILITY, NOT ACCOUNTING -- nothing prices off it and nothing is paid from \
+            \ it. The money is accounted by the vault's own supply and audited separately. \
+            \ \
+            \ ZERO ON EVERY CHAIN BUT THE HOME ONE, and that is correct rather than missing \
+            \ data: a fee raised elsewhere is escrowed where it was raised and counted only \
+            \ when it ARRIVES, carried across by a departing transfer. So the figure is \
+            \ network-wide volume that has SETTLED. \
+            \ \
+            \ VOLUNTARY INJECTIONS ARE EXCLUDED. A donation is not volume, and counting it \
+            \ would let anyone inflate the figure by injecting to themselves."
     )
 
     ;;  [URH] -- the heavy audit
@@ -931,6 +947,30 @@
     ;;withdraw and the fee settle are entrypoints here.
     (defconst UNITY|WRAP-GUARD:guard             (create-capability-guard (UNITY|WRAP)))
     (defconst UNITY|WRAP-KONTO:string            (create-principal UNITY|WRAP-GUARD))
+    ;;<=========================================================================>
+    ;;THE FEE TALLY -- how much transfer fee has actually reached the Vesta Vault, and in how
+    ;;many events. OBSERVABILITY, NOT ACCOUNTING: nothing prices off it, nothing is paid from
+    ;;it, and a reader that under-counts misreports a statistic rather than losing money. The
+    ;;money itself is accounted by `unity-supply` and audited by `URH_UnitySupplyAudit`.
+    ;;
+    ;;IT LIVES ON CHAIN 0 AND NOWHERE ELSE, because that is where the vault is. A fee raised on
+    ;;chain 5 is escrowed there and tallied only when it finally ARRIVES -- carried across by a
+    ;;departing transfer -- so the figure is network-wide volume that has settled, not chain-0
+    ;;volume. Read it on any other chain and it is zero: correct, and not an error.
+    ;;
+    ;;A SEPARATE TABLE RATHER THAN A FIELD ON THE VAULT ROW, and that is the load-bearing
+    ;;choice. `A_UVV|EjectScore` rewrites the vault row wholesale through `UDC_UVV|VaultData`
+    ;;to retire a Score -- weights to zero, epoch bumped. A volume statistic must SURVIVE that:
+    ;;swapping which Score earns says nothing about how much has moved. On the vault row it
+    ;;would have been reset by an unrelated admin act, and the reset would have looked like a
+    ;;quiet period rather than a bug.
+    (defschema UnityFeeTallySchema
+        @doc "Cumulative fee value that has reached the vault, and the number of arrivals."
+        fee-injected:decimal        ;;total Unity of FEE that landed in the vault, ever
+        fee-events:integer          ;;how many arrivals -- `injected / events` is the mean
+    )
+    (deftable UNITY|FeeTally:{UnityFeeTallySchema})
+    ;;<=========================================================================>
     (defschema UnitySealSchema
         @doc "A one-way latch over the inter-module guard chain."
         sealed:bool
@@ -1427,7 +1467,7 @@
                     (X_UpdateLocalSupply (+ amount carried) true)
                     ;;Anything carried is vault money and this is chain 0, so inject it. On the
                     ;;0 -> n direction nothing is ever carried and this is a no-op.
-                    (if (> carried 0.0) (XI_UVV|Receive carried) "nothing carried")
+                    (if (> carried 0.0) (XI_UVV|Receive carried true) "nothing carried")
                 )
                 (format "{} Unity received, {} injected" [amount carried])
             )
@@ -1500,7 +1540,7 @@
                     ;;Everything arrives here; the carried part STAYS as vault money and the
                     ;;receiver's net moves on, so chain 0 nets the carried sum.
                     (X_UpdateLocalSupply carried true)
-                    (if (> carried 0.0) (XI_UVV|Receive carried) "nothing carried")
+                    (if (> carried 0.0) (XI_UVV|Receive carried true) "nothing carried")
                 )
                 (yield
                     (UDC_AcrossData receiver receiver-guard amount source-chain 0.0)
@@ -2012,6 +2052,18 @@
             , "wrap-backing"    : backing }
         )
     )
+    (defun UR_UnityFeeTally:object{UnityFeeTallySchema} ()
+        @doc "The fee tally. Defaults to zeroes rather than failing, so a reader on a chain \
+            \ that has never settled a fee -- every chain but 0 -- answers instead of raising."
+        (with-default-read UNITY|FeeTally P|I
+            {"fee-injected" : 0.0, "fee-events" : 0}
+            {"fee-injected" := v, "fee-events" := n}
+            {"fee-injected" : v, "fee-events" : n})
+    )
+    (defun UR_UnityFeeInjected:decimal ()
+        @doc "Total fee value that has reached the vault. The volume proxy."
+        (at "fee-injected" (UR_UnityFeeTally))
+    )
     (defun UR_UnityEscrowBalance:decimal ()
         @doc "What this chain's fee escrow is holding, 0.0 if it has never been credited."
         (with-default-read coin-table UNITY|ESCROW-POOL
@@ -2249,6 +2301,13 @@
         (require-capability (SECURE))
         (write UNITY|CriticalIMP P|I {"m-policies" : guards})
     )
+    (defun WW_FeeTally:string (injected:decimal events:integer)
+        @doc "UPSERT the fee tally. Upsert because the first settled fee writes the row every \
+            \ later one updates."
+        (require-capability (SECURE))
+        (write UNITY|FeeTally P|I
+            {"fee-injected" : injected, "fee-events" : events})
+    )
     (defun WW_SealTable:string (sealed:bool)
         @doc "UPSERT the one-way latch over the inter-module guard chain. Only ever written \
             \ `true`; there is no unseal, which is the whole point of the latch."
@@ -2383,7 +2442,7 @@
             (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
                 (let
                     (
-                        (ignore:string (if (> fee 0.0) (XI_UVV|Receive fee) "no fee"))
+                        (ignore:string (if (> fee 0.0) (XI_UVV|Receive fee true) "no fee"))
                     )
                     0.0
                 )
@@ -2427,7 +2486,7 @@
         (if (= amount 0.0)
             "no fee"
             (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
-                (XI_UVV|Receive amount)
+                (XI_UVV|Receive amount true)
                 (XI_UnityEscrowAccrue amount)
             )
         )
@@ -3442,7 +3501,7 @@
         )
     )
     ;;Protection: Class 2 — SECURE
-    (defun XI_UVV|Receive:string (amount:decimal)
+    (defun XI_UVV|Receive:string (amount:decimal fee:bool)
         @doc "Take CUSTODY of <amount> and then account for it -- the pair, in that order. \
             \ \
             \ `XI_UVV|Inject` only moves NUMBERS: it raises the rps and the claimable supply. \
@@ -3460,6 +3519,22 @@
             (XI_Credit UVV|KONTO UVV|GUARD amount)
         )
         (XI_UVV|Inject amount)
+            ;;THE TALLY, AND <fee> IS WHY IT IS A PARAMETER RATHER THAN A GUESS. Four callers
+            ;;bring FEE here -- the chain-0 settle, the two cross-chain carries, and the bulk
+            ;;path -- and one brings a VOLUNTARY injection, `C_UVV|Inject`, which is somebody
+            ;;donating and not volume that moved. The two are indistinguishable from inside
+            ;;this function, so the caller states which it is. A new call site cannot silently
+            ;;be counted as the wrong kind; it has to answer the question.
+            (if fee
+                (let
+                    (
+                        (tally:object{UnityFeeTallySchema} (UR_UnityFeeTally))
+                    )
+                    (WW_FeeTally (+ (at "fee-injected" tally) amount)
+                                 (+ (at "fee-events" tally) 1))
+                )
+                "not a fee -- not tallied"
+            )
     )
     ;;Protection: Class 2 — SECURE
     (defun XI_UVV|Inject:string (amount:decimal)
@@ -3683,7 +3758,10 @@
             (with-capability (DEBIT unity-account)
                 (XI_Debit unity-account amount)
             )
-            (XI_UVV|Receive amount)
+            ;;`false` -- A VOLUNTARY INJECTION IS NOT VOLUME. Somebody is donating Unity to
+            ;;the vault; nothing moved between two parties and no fee was raised. Counting it
+            ;;would let anyone inflate the volume figure at will by injecting to themselves.
+            (XI_UVV|Receive amount false)
         )
     )
     (defun C_UVV|Collect:string (ouronet-account:string payment-guard:guard)
