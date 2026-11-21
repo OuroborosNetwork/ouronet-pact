@@ -156,7 +156,7 @@
     (defun C_Step15_CreateVestaPoolAndScores:string (patron:string owner-konto:string vesta-id:string unity-boost-class-id:string vesta-boost-class-id:string))
     (defun C_Step16_CreateMakerVaults:string (patron:string owner-konto:string unified-mining-score-id:string vesta-power-score-id:string vesta-id:string wstoa-id:string))
     (defun C_Step17_CreateSilverStoaLpFarm:string (patron:string owner-konto:string lp-asset-id:string lp-denominator-id:string stoa-boost-class-id:string vesta-id:string))
-    (defun C_Step18_AddVestaRewardLanes:string (patron:string ouro-lp-farm-id:string stoicism-vault-id:string vesta-id:string))
+    (defun C_Step18_AddVestaRewardLanes:string (patron:string ouro-lp-farm-id:string stoicism-vault-id:string vesta-id:string unity-dptf-id:string))
     (defun C_Step7b_CreateStoicismPool:string (patron:string stoicism-dptf-id:string stoic-power-score-id:string))
     (defun C_Step8b_IssueLateFvtEntities:string (patron:string owner-konto:string))
     (defun C_Step9b_AddLateFvtScoreEntities:string (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string core-nosferatu-score-id:string core-wondercoach-score-id:string stoic-power-score-id:string))
@@ -1696,19 +1696,22 @@
         (patron:string owner-konto:string unified-mining-score-id:string vesta-power-score-id:string vesta-id:string wstoa-id:string)
         @doc "Step 16 -- the two Maker Vaults, the Ouronet-side reflection of the Vesta stake. \
             \ \
-            \ UnityMakerVault  employs the Unified Mining Index. It is the OURONET REFLECTION \
-            \                  of the Unity Vesta Vault: the UVV pays NATIVE Unity on StoaChain \
-            \                  against the same score, and this vault lets the same index earn \
-            \                  ordinary true fungibles on Ouronet. It gets BOTH a Vesta lane and \
-            \                  a WSTOA lane. \
-            \ VestaMakerVault  employs Vesta Power, boosted by VestaBooster. One Vesta lane. \
+            \ UnityMakerVault  employs the Unified Mining Index -- the CRITICAL score, the one \
+            \                  the Unity Vesta Vault is bound to. It is the OURONET REFLECTION \
+            \                  of that vault: the UVV pays NATIVE Unity on StoaChain against \
+            \                  this score, and this vault lets the same index earn WSTOA on \
+            \                  Ouronet. ONE LANE, WSTOA. \
+            \ VestaMakerVault  employs Vesta Power, boosted by VestaBooster. ONE LANE, Vesta -- \
+            \                  and it is the 10% of the emission split. \
             \ \
-            \ BOTH LANES ON THE UNITY MAKER, AND THAT DEFERS AN ECONOMIC DECISION RATHER THAN \
-            \ TAKING ONE. A reward lane is a registration, not an allocation -- `C_AddRewardLink` \
-            \ enables a token, and a lane nobody injects into pays nothing at all. So opening \
-            \ both leaves the Vesta split between the two Maker Vaults to \
-            \ `CC_Step19_SplitVestaEmission`, where it is an argument, instead of welding it \
-            \ into a deployed module. Closing the lane later is the expensive direction. \
+            \ NO VESTA LANE ON THE UNITY MAKER, and that is a decision rather than an omission \
+            \ (owner, 2026-11-21). An earlier draft opened one on the reasoning that a lane is \
+            \ a registration and an un-injected lane pays nothing, so leaving it open cost \
+            \ nothing and deferred the choice. The choice is made: the Unity Maker's yield is \
+            \ WSTOA here plus native Unity from the UVV, and the whole Vesta 10% reaches \
+            \ holders through the BOOSTED Vesta score in the Vesta Maker. Two vaults paying \
+            \ Vesta against two scores over the same stake would have split one allocation \
+            \ across two boost curves for no stated reason. \
             \ \
             \ STEP 12's RULE APPLIES AND IS NOT OPTIONAL: an employed score whose FVT has NO \
             \ enabled reward token makes every stake into it ABORT in the FVT pipeline. The \
@@ -1748,16 +1751,13 @@
                     ;;    a multiplet ladder.
                     (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
                         (AQP-FVT.UR_FVT|OwnerKonto unity-maker-id)
-                        unity-maker-id vesta-id false bar)
-                    (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
-                        (AQP-FVT.UR_FVT|OwnerKonto unity-maker-id)
                         unity-maker-id wstoa-id false bar)
                     (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
                         (AQP-FVT.UR_FVT|OwnerKonto vesta-maker-id)
                         vesta-maker-id vesta-id false bar)
-                    (format "AQP-BOOT Step 16 done. unity-maker={} (scores {}, lanes [vesta={} wstoa={}]) vesta-maker={} (score {}, lane vesta={}). NEXT=Step17:C_CreateSilverStoaLpFarm."
+                    (format "AQP-BOOT Step 16 done. unity-maker={} (score {}, lane wstoa={}) vesta-maker={} (score {}, lane vesta={} -- the 10%% share). NEXT=Step17:C_CreateSilverStoaLpFarm."
                         [
-                            unity-maker-id unified-mining-score-id vesta-id wstoa-id
+                            unity-maker-id unified-mining-score-id wstoa-id
                             vesta-maker-id vesta-power-score-id vesta-id
                         ]
                     )
@@ -1845,7 +1845,7 @@
         )
     )
     (defun C_Step18_AddVestaRewardLanes:string
-        (patron:string ouro-lp-farm-id:string stoicism-vault-id:string vesta-id:string)
+        (patron:string ouro-lp-farm-id:string stoicism-vault-id:string vesta-id:string unity-dptf-id:string)
         @doc "Step 18 -- open a Vesta reward lane on the two farms that ALREADY EXIST. \
             \ \
             \ OuroLpFarm and StoicismVault are live; Steps 11 and 12b gave them their original \
@@ -1859,9 +1859,16 @@
             \ Recomputing their ids here yields names that do not exist and the links go \
             \ nowhere, silently. Paste them from Step 8's and Step 8b's output. \
             \ \
-            \ AFTER THIS STEP all four Vesta-earning farms have a Vesta lane: SilverStoaLpFarm \
-            \ (Step 17), OuroLpFarm and StoicismVault (here), VestaMakerVault (Step 16) -- plus \
-            \ UnityMakerVault, whose Vesta lane Step 16 also opened."
+            \ THE STOICISM VAULT ALSO TAKES A UNITY LANE -- the WRAPPED Unity DPTF, not the \
+            \ native coin. It is the only one of the five that earns two different tokens, and \
+            \ the reason is that it is the general-purpose vault: it holds StoicPower rather \
+            \ than an index tied to one stake, so it is where a Unity distribution reaches \
+            \ holders who are not Vesta stakers. \
+            \ \
+            \ AFTER THIS STEP the five lanes are exactly: SilverStoaLpFarm vesta (40%), \
+            \ OuroLpFarm vesta (30%), StoicismVault vesta (20%) + unity, VestaMakerVault vesta \
+            \ (10%), UnityMakerVault wstoa. The Unity Maker has NO vesta lane on purpose -- its \
+            \ yield is WSTOA plus native Unity from the UVV."
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
@@ -1875,8 +1882,11 @@
                 (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
                     (AQP-FVT.UR_FVT|OwnerKonto stoicism-vault-id)
                     stoicism-vault-id vesta-id false bar)
-                (format "AQP-BOOT Step 18 done. vesta={} lanes opened on [ouro-lp-farm={} stoicism-vault={}]. NEXT=Step19:CC_SplitVestaEmission."
-                    [vesta-id ouro-lp-farm-id stoicism-vault-id]
+                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                    (AQP-FVT.UR_FVT|OwnerKonto stoicism-vault-id)
+                    stoicism-vault-id unity-dptf-id false bar)
+                (format "AQP-BOOT Step 18 done. vesta={} lanes opened on [ouro-lp-farm={} stoicism-vault={}], plus a unity={} lane on the stoicism vault. NEXT=Step19:CC_SplitVestaEmission."
+                    [vesta-id ouro-lp-farm-id stoicism-vault-id unity-dptf-id]
                 )
             )
         )
@@ -1891,11 +1901,12 @@
             \ for ever, with nothing to sweep it -- the same reasoning UNITY's own block split \
             \ uses, and the residue lands on the Vesta side rather than being lost. \
             \ \
-            \ <vesta-earner-fvt-id> IS AN ARGUMENT BECAUSE THE 10% IS A POLICY CHOICE, not a \
-            \ structural one. Step 16 opens a Vesta lane on BOTH Maker Vaults, so either can \
-            \ receive it; naming the recipient here keeps that decision at the call site. Pass \
-            \ VestaMakerVault for the reading where the Unity Maker's yield is Unity (from the \
-            \ UVV) plus WSTOA, and Vesta belongs to the Vesta Maker. \
+            \ <vesta-earner-fvt-id> IS THE VESTA MAKER VAULT (owner, 2026-11-21): the 10% \
+            \ reaches holders through the BOOSTED Vesta score, which is the score that vault \
+            \ employs. It stays an argument rather than a constant because this function is \
+            \ also the only place the whole split can be redirected in a test or a migration, \
+            \ and because the Unity Maker has no Vesta lane at all -- passing it would abort \
+            \ at the reward link rather than quietly mis-pay, which is the right failure. \
             \ \
             \ <executor>'s Vesta is what is debited -- `XE_FvtInjectCore` moves the reward \
             \ principal out of the executor's account, four times. It must hold the full \

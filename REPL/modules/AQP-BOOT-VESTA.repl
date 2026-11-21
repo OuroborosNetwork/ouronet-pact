@@ -161,8 +161,12 @@
                 ;;STEP 16 — the two Maker Vaults
                 (format "<(C_Step16)> => {}"
                     [(AQP-BOOT.C_Step16_CreateMakerVaults patron patron umi vp vesta wstoa)])
-                (expect "<<BOOT-V6>> UnityMaker has TWO lanes, VestaMaker one"
-                    [2 1]
+                ;;ONE LANE EACH, AND THE UNITY MAKER'S IS WSTOA. Its Vesta yield does not
+                ;;exist: the whole 10% reaches holders through the BOOSTED Vesta score in the
+                ;;Vesta Maker, and the Unity Maker earns WSTOA here plus native Unity from the
+                ;;UVV on the StoaChain side.
+                (expect "<<BOOT-V6>> each Maker Vault has exactly ONE lane"
+                    [1 1]
                     (map (ref-FVT::UR_FVT|EnabledRewardCount)
                          [ (U|DALOS.UDC_Makeid "UnityMakerVault")
                            (U|DALOS.UDC_Makeid "VestaMakerVault") ]))
@@ -199,18 +203,39 @@
                           (U|DALOS.UDC_Makeid "SilverStoaLpPool")) ])
 
                 ;;STEP 18 — the Vesta lane on the two farms that already existed
+                ;;THE UNITY DPTF DOES NOT EXIST YET -- VST-FORGE and the Unity wrap surface are
+                ;;still to be built -- so the lane is opened against a stand-in here. The step
+                ;;takes it as an argument precisely so the real id can be pasted on mainnet.
                 (format "<(C_Step18)> => {}"
                     [(AQP-BOOT.C_Step18_AddVestaRewardLanes
                          patron (U|DALOS.UDC_Makeid "OuroLpFarm")
-                         (U|DALOS.UDC_Makeid "StoicismVault") vesta)])
-                (expect "<<BOOT-V11>> every one of the five Vesta-earning entities has a Vesta lane"
-                    [true true true true true]
+                         (U|DALOS.UDC_Makeid "StoicismVault") vesta "ELITEAURYN-98c486052a51")])
+                ;;THE FOUR VESTA EARNERS, AND THE ONE THAT IS NOT. Asserting the negative in
+                ;;the same breath is the point: a lane opened by mistake on the Unity Maker
+                ;;would split the 10% across two boost curves and nothing else would complain.
+                (expect "<<BOOT-V11>> exactly the four intended farms carry a Vesta lane"
+                    [true true true true false]
                     (map (lambda (f:string) (ref-FVT::UR_FVT-RG|RewardEnabled f vesta))
                         [ (U|DALOS.UDC_Makeid "SilverStoaLpFarm")
                           (U|DALOS.UDC_Makeid "OuroLpFarm")
                           (U|DALOS.UDC_Makeid "StoicismVault")
                           (U|DALOS.UDC_Makeid "VestaMakerVault")
                           (U|DALOS.UDC_Makeid "UnityMakerVault") ]))
+                ;;LANES ARE ADDITIVE, AND THE COUNTS SHOW IT. `FVT|T|RPS|Global` is keyed
+                ;;`fvt-id | dptf-id`, so Step 18 adds ROWS rather than replacing them: the
+                ;;Stoicism vault keeps the AURYN lane Step 12b gave it and the Ouro farm keeps
+                ;;the OURO lane Step 11 gave it. The first draft of this asserted
+                ;;[2 1 1 1 1] -- "the Stoicism vault is the only one earning two tokens" -- and
+                ;;measured [3 1 1 1 2], because it had forgotten the two that were already
+                ;;there. The counts below are the real shape of the live wiring.
+                (expect "<<BOOT-V11b>> the lane counts, INCLUDING the ones earlier steps opened"
+                    [3 1 1 1 2]
+                    (map (ref-FVT::UR_FVT|EnabledRewardCount)
+                        [ (U|DALOS.UDC_Makeid "StoicismVault")
+                          (U|DALOS.UDC_Makeid "SilverStoaLpFarm")
+                          (U|DALOS.UDC_Makeid "VestaMakerVault")
+                          (U|DALOS.UDC_Makeid "UnityMakerVault")
+                          (U|DALOS.UDC_Makeid "OuroLpFarm") ]))
                 ;;AND THE THREE BOOSTERS ARE ALL LIVE -- the thing nothing in this repository
                 ;;had ever done before these steps existed.
                 (expect "<<BOOT-V12>> all three booster classes now boost exactly one score"
@@ -278,11 +303,14 @@
                 ;;Step 16 opened its Vesta lane so the choice stays available, but its yield is
                 ;;native Unity from the UVV plus WSTOA. Step 19 names the Vesta recipient as an
                 ;;argument, so moving the 10% is a call-site change, not a redeploy.
-                (expect "<<BOOT-V15>> the Unity Maker has a Vesta LANE but no Vesta in it"
-                    [true 0.0]
-                    [ (ref-FVT::UR_FVT-RG|RewardEnabled (U|DALOS.UDC_Makeid "UnityMakerVault") vesta)
-                      (+ (ref-FVT::UR_FVT-RG|AvailableRewards (U|DALOS.UDC_Makeid "UnityMakerVault") vesta)
-                         (ref-FVT::UR_FVT-RG|ZombieRewards (U|DALOS.UDC_Makeid "UnityMakerVault") vesta)) ])
+                ;;AND THE UNITY MAKER CANNOT EVEN BE PAID VESTA -- there is no lane to pay it
+                ;;into. A mis-aimed split aborts at the reward link rather than quietly landing
+                ;;somewhere plausible, which is the failure mode worth having.
+                (expect-failure "<<BOOT-V15>> injecting Vesta into the Unity Maker is REFUSED -- no lane"
+                    "Reward link row must exist"
+                    (AQP-BOOT.CC_Step19_SplitVestaEmission
+                        patron patron silver-farm ouro-farm stoicism
+                        (U|DALOS.UDC_Makeid "UnityMakerVault") vesta 100.0))
             ])))
 (env-sigs [])
 (commit-tx)
