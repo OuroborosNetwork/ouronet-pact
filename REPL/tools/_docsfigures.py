@@ -38,7 +38,7 @@ def _reg():
 
 def _tree_lines():
     """NEWLINE count -- `cat **/*.pact | wc -l`, which is the rule the published figure
-    used. Counting lines per file instead gives 123,042, because 73 files in this tree
+    used. Counting lines per file instead gives 137,152, because 73 files in this tree
     do not end with a newline and a per-file count charges each of them one extra.
 
     Both rules are defensible. Only one matches the number in print, and the first
@@ -50,6 +50,11 @@ def _tree_lines():
         with open(p, "rb") as fh:
             n += fh.read().count(b"\n")
     return n
+
+
+def _tree_files():
+    return len(glob.glob(os.path.join(ROOT, "1_SOVEREIGN", "**", "*.pact"), recursive=True) +
+               glob.glob(os.path.join(ROOT, "2_CITIZEN", "**", "*.pact"), recursive=True))
 
 
 def _tree_defuns():
@@ -81,8 +86,33 @@ def figures():
         "previews with a DIFFERENT param list": (len(eps) - same,
                                                  "registry, compared by (name,type)"),
         "contract lines": (_tree_lines(), "wc -l over 1_SOVEREIGN + 2_CITIZEN"),
+        "source files": (_tree_files(), "*.pact under 1_SOVEREIGN + 2_CITIZEN"),
         "defun count": (_tree_defuns(), "^\\s*\\(defun over the same tree"),
     }
+
+
+#;;A figure of three digits is not distinctive. "109" occurs in six of these documents as
+#;;a line number, a function count and a count of other things, so a bare presence search
+#;;on it would report `ok` forever -- the same false pass the header of run() describes,
+#;;arrived at from the other direction: there, the comparison could not fail; here, the
+#;;search could not miss. For such a figure the match must also SAY WHAT IS COUNTED. The
+#;;line-count figure needs no such help: six digits with separators is distinctive.
+#;;
+#;;The templates are ANCHORED ON THE NUMBER rather than being a keyword anywhere on the
+#;;line, and that distinction was not academic. The first version asked only for /file/i
+#;;somewhere on a matching line, and a negative test at 110 passed on
+#;;
+#;;    "28 = 110 functions across 8 files (the AQP family plus DPTF and PYTHIA)"
+#;;
+#;;-- a sentence counting functions, satisfying a check about files, 20 characters away.
+#;;Hence `[^.|\d]{0,20}?`: no intervening DIGIT, so a second count in the same clause
+#;;cannot lend its noun to the first.
+#;;
+#;;This is why `source files` was not a checked figure until 2026-11-22, and the cost of
+#;;that was measured when it was added -- the prose had said 107 since the tree held 107,
+#;;through two files being added, in five sections, under a tool reporting all figures ok.
+NEEDS_LABEL = {"source files": [r"(?<![\d,]){v}\b[^.|\d]{0,20}?\bfiles?\b",
+                                r"\bfiles?\b[^|\d]{0,10}\|\s*{v}\s*\|"]}
 
 
 def prose():
@@ -113,7 +143,14 @@ def run():
     stale, absent = [], []
     for label, (val, how) in figs.items():
         pat = re.compile(r"\b" + f"{val:,}".replace(",", "[,]?") + r"\b")
-        where = [f for f, t in docs.items() if pat.search(t)]
+        tmpl = NEEDS_LABEL.get(label)
+        if tmpl is None:
+            where = [f for f, t in docs.items() if pat.search(t)]
+        else:
+            vp = f"{val:,}".replace(",", "[,]?")
+            lab = [re.compile(x.replace("{v}", vp), re.I) for x in tmpl]
+            where = [f for f, t in docs.items()
+                     if any(any(c.search(l) for c in lab) for l in t.splitlines())]
         if not where:
             absent.append((label, val, how))
             continue

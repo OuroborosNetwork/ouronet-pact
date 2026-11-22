@@ -491,7 +491,7 @@
     ;; owner ruling). Every one of these was already live in the module body; this
     ;; closes the gap between what the module DOES and what its interface SAYS it does.
     ;;<=========================================================================>
-    (defun AQP-SCR|A_MakeScoreCritical:string (pool-id:string score-id:string))
+    (defun AQP-SCR|A_MakeScoreCritical:string (executor:string score-id:string))
 )
 ;;
 (module TS02-C3 GOV
@@ -857,6 +857,85 @@
         @doc "AQP client event: unstake DPNF collectable (son=false). Composes P|TS only."
         @event
         (compose-capability (P|TS))
+    )
+    (defcap AQP|A>MAKE-SCORE-CRITICAL (executor:string score-id:string)
+        @doc "ADMIN event: bind <score-id> to the Unity Vesta Vault, making it CRITICAL. \
+            \ EVERY condition lives here -- authorisation, the actor's identity, and all four \
+            \ business rules -- so the defun below is wiring and nothing else. \
+            \ \
+            \ AUTHORISATION FIRST, then the actor, then validation. `P|ADMINISTRATIVE-SUMMONER` \
+            \ is composed before any business rule is read, per the 2026-09-14 ruling: a \
+            \ business `enforce` that runs first SHADOWS the admin gate, and a shadowed gate is \
+            \ indistinguishable from an absent one -- deleting it would not turn a single test \
+            \ red. \
+            \ \
+            \ WHY THE ADMIN GATE IS HERE AT ALL. UNITY's `XE_UVV|LinkScore` is INTER-MODULE: it \
+            \ admits this module and asks nothing about who called this module. Without the \
+            \ keyset, every holder of a pool could point the Unity vault at a score of their \
+            \ choosing. \
+            \ \
+            \ <executor> IS THE ACTOR, RECORDED AND PROVEN. Ouronet's canon is that every \
+            \ function names who executed it, and `CAP_EnforceAccountOwnership` is what makes \
+            \ the name mean something -- without it the field is a label anyone could fill in. \
+            \ There is no patron and no executee: this is pure governance, it bills no IGNIS, \
+            \ and it acts on a Score rather than on behalf of a second party. \
+            \ \
+            \ THE POOL IS DERIVED, NOT PASSED. A score's `aqpool-link` already names the pool \
+            \ that employs it, so taking a pool-id as an argument invited a caller to supply \
+            \ one that disagrees with it -- and the earlier version did exactly that, checking \
+            \ `(contains score-id (URC_PoolActiveScoreIds pool-id))` against a pool the caller \
+            \ chose. Reading the link instead makes the two impossible to disagree, and the \
+            \ non-BAR test then carries the whole weight of EMPLOYED. \
+            \ \
+            \ THE FOUR RULES, AND WHY EACH: \
+            \   CLASS 1 ONLY -- true fungible. Class 0 is excluded even though LP tokens are \
+            \   true fungibles: an LP score weighs pool LEGS against an `lp-denominator`, a \
+            \   different quantity that happens to share a type. Classes 2-4 are excluded \
+            \   because a score-definition revision can rewrite a collectable score's whole \
+            \   weight basis underneath a live payout. \
+            \   EMPLOYED -- `aqpool-link` is not BAR. An unemployed score has nothing pushing \
+            \   weights, so the vault would pay for ever against a participant set that can \
+            \   never change. \
+            \   EMPTY -- nobody staked yet. A score with live stakers has weights ALREADY in \
+            \   AQP's tables and none in UNITY's; linking it would start the vault from a blank \
+            \   list while the world believes those stakes are earning, and no re-sync exists. \
+            \   Both halves are asserted -- `nzs-count` counts participants, the DEB total sums \
+            \   their weight -- so a bug in either one alone is caught. \
+            \ \
+            \ THE DEB TOTAL, NOT THE BOOSTED ONE, and that came from a measurement. A 100-unit \
+            \ stake on an unboosted class-1 score leaves base 100, deb 100 and BOOSTED 0.0 -- \
+            \ that field is populated only where a boost link exists. A check against the \
+            \ boosted total was satisfied by EVERY unboosted score however heavily staked. \
+            \ \
+            \ UNITY REFUSES A SECOND LINK ITSELF, so there is no check for it here. Duplicating \
+            \ that rule would be a second implementation of something UNITY already owns."
+        @event
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+            )
+            (compose-capability (P|ADMINISTRATIVE-SUMMONER))
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
+            (let
+                (
+                    (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
+                )
+                (enforce
+                    (fold (and) true
+                        [ (= 1 (ref-SCR::UR_SCR|ScoreClass score-id))
+                          (!= pool-id GV|COMMON_BAR)
+                          (= 0 (ref-SCR::UR_SCR|ScoreNzsCount score-id))
+                          (= 0.0 (ref-SCR::UR_SCR|ScoreTotalDebScore score-id)) ])
+                    (format
+                        "Score {} cannot be made critical: needs score-class 1 (TRUE FUNGIBLE, got {}), employment by a pool (aqpool-link {}), and no stakers (nzs {}, deb weight {})"
+                        [ score-id
+                          (ref-SCR::UR_SCR|ScoreClass score-id)
+                          pool-id
+                          (ref-SCR::UR_SCR|ScoreNzsCount score-id)
+                          (ref-SCR::UR_SCR|ScoreTotalDebScore score-id) ]))
+            )
+        )
     )
     (defcap AQP|C>UPDATE-SCORE-MULTIPLIERS
         (patron:string executor:string score-id:string
@@ -1784,92 +1863,48 @@
             )
         )
     )
-    ;;Protection: Class 3 — Custom: P|ADMINISTRATIVE-SUMMONER
-    (defun AQP-SCR|A_MakeScoreCritical:string (pool-id:string score-id:string)
-        @doc "OURONET ADMIN: bind <score-id> to the Unity Vesta Vault, making it a CRITICAL \
-            \ score -- one whose staking weights drive a live Unity payout. \
+    ;;Protection: Class 3 — Custom: AQP|A>MAKE-SCORE-CRITICAL
+    (defun AQP-SCR|A_MakeScoreCritical:string (executor:string score-id:string)
+        @doc "OURONET ADMIN: bind <score-id> to the Unity Vesta Vault, making it CRITICAL. \
+            \ \
+            \ WIRING ONLY. Every condition -- the admin keyset, the executor's identity, the \
+            \ class, the employment and the emptiness -- lives in \
+            \ `AQP|A>MAKE-SCORE-CRITICAL`, which is evented. This body acquires it and makes \
+            \ one call. \
+            \ \
+            \ THE POOL IS NOT AN ARGUMENT. It is read from the score's own `aqpool-link`, so a \
+            \ caller cannot name a pool that disagrees with where the score is actually \
+            \ employed. \
+            \ \
+            \ EXECUTOR AND NOTHING ELSE. No patron, because this bills no IGNIS; no executee, \
+            \ because it acts on a Score rather than on behalf of a second party. The executor \
+            \ is the actor Ouronet records for every operation, and the capability proves the \
+            \ caller owns that account. \
+            \ \
+            \ A_ AND NOT AA_, by the canon's own test: doubling marks a function that reaches a \
+            \ heavy scan (`URH_`/`URHC_`/`URD_`) ANYWHERE in its execution tree. This one reads \
+            \ four single-row values and writes one field. Doubling it would tell every client \
+            \ it is expensive when it is among the cheapest admin calls in the system. \
             \ \
             \ WHY THIS LIVES IN TALOS AND ITS OPPOSITE DOES NOT. Ejecting a Score is \
-            \ destructive and purely local to UNITY, so `A_UVV|EjectScore` sits in UNITY \
-            \ under its own admin. ADDING one is the dangerous direction: it starts paying \
-            \ real Unity against weights UNITY cannot see and cannot check. The conditions \
-            \ that make it safe live in two OTHER modules, so the function has to live where \
-            \ both are visible -- which is here, and only here. \
-            \ \
-            \ THE THREE CONDITIONS, AND WHY EACH. \
-            \   TRUE FUNGIBLE -- score-class 1, and ONLY class 1. The vault pays Unity \
-            \   against staked Vesta, so the critical score is a plain DPTF stake weight. \
-            \   Class 0 is excluded even though LP tokens are themselves true fungibles: an \
-            \   LP score weighs pool LEGS against a `lp-denominator`, which is a different \
-            \   quantity that happens to share a type. Classes 2-4 (DPOF / DPSF / DPNF) are \
-            \   excluded outright -- collectable weights are per-nonce and re-rateable by \
-            \   score-definition revisions, so a linked one could have its whole weight \
-            \   basis rewritten underneath a live Unity payout. \
-            \   EMPLOYED -- a pool must actually use the score, or the vault would pay out \
-            \   against weights nothing ever pushes, accruing to a participant set that can \
-            \   never change. \
-            \   EMPTY -- nobody may be staked in it yet. A score with live stakers has \
-            \   weights ALREADY in AQP's tables and none of them in UNITY's; linking it \
-            \   would start the vault from a blank participant list while the world believes \
-            \   those stakes are earning, and the only repair is a full re-sync nothing \
-            \   triggers. Both halves are asserted: `nzs-count` counts participants and the \
-            \   DEB total sums their weight, so a bug in either one alone is caught. \
-            \ \
-            \ THE DEB TOTAL, NOT THE BOOSTED ONE, and that correction came from a measurement. \
-            \ A 100-unit stake on an unboosted class-1 score leaves base 100, deb 100 and \
-            \ BOOSTED 0.0 -- that field is populated only where a boost link exists. So a \
-            \ check against the boosted total was satisfied by EVERY unboosted score however \
-            \ heavily staked, and would have let a full one through. Deb is also what UNITY \
-            \ mirrors, because it is the share basis this subsystem pays its own rewards \
-            \ against -- so the two ledgers start equal and stay comparable. \
-            \ \
-            \ ALL THREE IN ONE PLACE, WHICH IS THE POINT. This is the ONLY door into the \
-            \ vault's Score link -- UNITY's `XE_UVV|LinkScore` deliberately validates nothing \
-            \ about the Score, because it cannot see AQP's tables. So a restriction added \
-            \ here is a restriction that holds everywhere, and there is no second site to \
-            \ keep in step. The failure message reports every observed value rather than just \
-            \ the verdict, because one `enforce` over a folded conjunction cannot say which \
-            \ clause refused. \
-            \ \
-            \ UNITY REFUSES A SECOND LINK ITSELF, so there is no check for that here. Its \
-            \ `XE_UVV|LinkScore` aborts unless no Score is currently linked -- eject first, \
-            \ then link, so that a swap reads as the two acts it is. Duplicating that test \
-            \ here would be a second implementation of a rule UNITY already owns. \
-            \ \
-            \ ADMIN-GATED BY `P|ADMINISTRATIVE-SUMMONER` rather than by P|TS alone, for the \
-            \ reason that capability was created: every ordinary admin path in this module \
-            \ reaches a core `A_` that enforces its own GOV keyset, so P|TS suffices there. \
-            \ This one does not -- UNITY's gate is INTER-MODULE, satisfied by this module's \
-            \ registered guard, so it admits Talos and asks nothing about who called Talos. \
-            \ Without the admin keyset here, every holder of a pool would be able to point \
-            \ the Unity vault at a score of their choosing. \
-            \ \
-            \ NO IGNIS, NO PATRON. Pure governance, master-signed, no OutputCumulator -- the \
-            \ same shape as AQP-DSA|A_ToggleExternalOracle and AQP-POOL|A_FinalizeVacate."
-        (with-capability (P|ADMINISTRATIVE-SUMMONER)
+            \ destructive and purely local to UNITY, so `A_UVV|EjectScore` sits there under its \
+            \ own admin. ADDING one is the dangerous direction -- it starts paying real Unity \
+            \ against weights UNITY cannot see -- and the conditions that make it safe live in \
+            \ two OTHER modules, so the function has to live where both are visible."
+        (with-capability (AQP|A>MAKE-SCORE-CRITICAL executor score-id)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
                     (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 )
-                (enforce
-                    (fold (and) true
-                        [ (= 1 (ref-SCR::UR_SCR|ScoreClass score-id))
-                          (contains score-id (ref-AQP::URC_PoolActiveScoreIds pool-id))
-                          (= 0 (ref-SCR::UR_SCR|ScoreNzsCount score-id))
-                          (= 0.0 (ref-SCR::UR_SCR|ScoreTotalDebScore score-id)) ])
-                    (format
-                        "Score {} cannot be made critical: needs score-class 1 (TRUE FUNGIBLE, got {}), employment by pool {} (employs {}), and no stakers (nzs {}, deb weight {})"
-                        [ score-id
-                          (ref-SCR::UR_SCR|ScoreClass score-id)
-                          pool-id
-                          (ref-AQP::URC_PoolActiveScoreIds pool-id)
-                          (ref-SCR::UR_SCR|ScoreNzsCount score-id)
-                          (ref-SCR::UR_SCR|ScoreTotalDebScore score-id) ]))
                 (ref-UVV::XE_UVV|LinkScore score-id)
-                (format "Score {} is now CRITICAL -- the Unity Vesta Vault pays out against it, employed by pool {}."
-                    [score-id pool-id])
+                ;;SHORTENED, per Sec7.22: an Ouronet account is ~60 characters and runs off
+                ;;the edge of every panel that shows it. The full value stays in the EVENT,
+                ;;where a consumer that needs it can read it.
+                (format "Score {} is now CRITICAL -- the Unity Vesta Vault pays out against it, employed by pool {}. Executed by {}."
+                    [score-id (ref-SCR::UR_SCR|ScoreAqpoolLink score-id)
+                     (ref-I|OURONET::OI|UC_ShortAccount executor)])
             )
         )
     )

@@ -275,7 +275,7 @@
             [
                 (expect "<<UV-6>> the score becomes CRITICAL"
                     score-id
-                    (let ((_ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical pool-id score-id)))
+                    (let ((_ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical KST.ANHD score-id)))
                         (ref-UVV::UR_UVV|ScoreId)))
                 ;;THREE DIFFERENT AMOUNTS, so no two legs can be confused for each other and
                 ;;the total cannot be right by coincidence.

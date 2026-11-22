@@ -25,7 +25,7 @@ Layers are assigned by directory, and each file belongs to exactly **one** layer
 claims it. Twelve files are claimed by two (the citizen Talos and the per-app read modules live
 inside `2_CITIZEN/` but belong to Talos and Reads by role), so without that rule they would be
 listed twice and every total a reader tried to add up would be wrong. The tool's selftest asserts
-the layers cover the tree exactly: 107 files, no gaps, no duplicates.
+the layers cover the tree exactly: 109 files, no gaps, no duplicates.
 
 ## What this page is not
 
@@ -118,7 +118,7 @@ is*; that section answers *what it does and why*.
 
 ### Talos
 
-11 file(s) · 11 module(s) · 11 interface(s) · 15,185 lines
+11 file(s) · 11 module(s) · 11 interface(s) · 15,220 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -130,7 +130,7 @@ is*; that section answers *what it does and why*.
 | `TS01-C4` | `STAGE_01/3_Talos/06_TS01-C4.pact` | 566 | 25 | 5 | 0/2 | TALOS Client Module for Stage 1 — CODEX + PYTHIA (Apollo keys + Pyth ledger flush). |
 | `TS02-C1` | `STAGE_02/3_Talos/01_TS02-C1.pact` | 1,882 | 83 | 5 | 0/2 | TALOS Stage 2 Client Functiones Part 1 - SFT Functions |
 | `TS02-C2` | `STAGE_02/3_Talos/02_TS02-C2.pact` | 1,499 | 71 | 5 | 0/2 | TALOS Stage 2 Client Functiones Part 2 - NFT Functions |
-| `TS02-C3` | `STAGE_02/3_Talos/04_TS02-C3.pact` | 3,931 | 134 | 29 | 0/2 | TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions |
+| `TS02-C3` | `STAGE_02/3_Talos/04_TS02-C3.pact` | 3,966 | 134 | 30 | 0/2 | TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions |
 | `TS02-DPAD` | `STAGE_02/3_Talos/05_TS02-DPAD.pact` | 580 | 25 | 5 | 0/2 | TALOS Stage 2 Demiourgos Launchpad SOVEREIGN Functions |
 | `TS02-CPAD` | `7_Launchpad/99_TS02-CPAD.pact` | 375 | 18 | 5 | 0/2 | TALOS Stage 2 CITIZEN Launchpad User Functions (Spark/Snakes/Custodians/StoicPay/StoicIco) |
 
@@ -201,9 +201,9 @@ is*; that section answers *what it does and why*.
 | files | 109 |
 | module forms | 103 |
 | interface forms | 102 |
-| lines | 137,044 |
+| lines | 137,079 |
 | `defun` forms | 5,908 |
-| `defcap` forms | 1044 |
+| `defcap` forms | 1045 |
 | schemas / tables | 207 / 234 |
 <!-- @end:module-map -->
 
@@ -237,7 +237,7 @@ identical to a regex.)
 |---|---|---|---|
 | `defun` forms | 9,632 | **5,908** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,724** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
 | `defcap` forms | 1,042 | **1,041** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 137,044 | **137,044** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 136,353. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `136,042 + 73 = 136,026`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
+| lines | 137,079 | **137,079** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 137,152. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `136,042 + 73 = 136,026`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
 
 The line-count case is the instructive one. Counting a final unterminated line *as a line* is
 arguably more correct, and it was the wrong choice: it put a 73-line discrepancy between two
@@ -250,7 +250,7 @@ correctness**, and the generator carries a comment saying so, so nobody "fixes" 
 
 | source | scope | reports |
 |---|---|---|
-| this page | `1_SOVEREIGN/` + `2_CITIZEN/` | 107 files |
+| this page | `1_SOVEREIGN/` + `2_CITIZEN/` | 109 files |
 | `OuronetInformational/MODULE-INDEX.md` | the **whole tree**, sandboxes included | 152 modules, 192 files |
 | `Deploy/MANIFEST.md` | what actually deploys in the round | 80 modules, 24 transactions |
 

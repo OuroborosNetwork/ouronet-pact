@@ -86,22 +86,30 @@
                 ;;=== THE CLASS CLAUSE ===
                 (expect-failure "<<UL-4>> a DPOF score (class 2) cannot be made critical"
                     "needs score-class 1"
-                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical of-pool of-score))
+                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical KST.ANHD of-score))
                 (expect-failure "<<UL-5>> nor a DPNF score (class 4)"
                     "needs score-class 1"
-                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical nf-pool nf-score))
+                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical KST.ANHD nf-score))
 
                 ;;=== THE EMPLOYMENT CLAUSE ===
-                ;;A VALID SCORE AND A VALID POOL THAT DO NOT BELONG TOGETHER. Both halves exist
-                ;;and both are class 1, so nothing but the pairing can refuse this.
-                (expect-failure "<<UL-6>> a class-1 score paired with a pool that does not employ it"
-                    "employment by pool"
-                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical tf2-pool tf-score))
+                ;;A SCORE NO POOL EMPLOYS. Its `aqpool-link` is BAR, which is the ONLY way this
+                ;;clause can now fail.
+                ;;
+                ;;WHAT THIS TEST USED TO BE, AND WHY IT COULD NOT SURVIVE. It paired a valid
+                ;;class-1 score with a valid class-1 pool that did not employ it, because the
+                ;;function TOOK a pool-id and checked the score against it. Deriving the pool
+                ;;from the score's own link made that mismatch unrepresentable -- there is no
+                ;;longer a second value for the first to disagree with. A test that becomes
+                ;;impossible to write is the strongest evidence a whole failure mode is gone.
+                (expect-failure "<<UL-6>> a score NO pool employs is refused"
+                    "employment by a pool"
+                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical
+                        KST.ANHD (ref-U|DALOS::UDC_Makeid "Bloodshed")))
 
                 ;;=== THE EMPTINESS CLAUSE ===
                 (expect-failure "<<UL-7>> a class-1 employed score WITH a staker is refused"
                     "and no stakers"
-                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical staked-pool staked-score))
+                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical KST.ANHD staked-score))
 
                 ;;NOTHING LEAKED. Four refusals, and the vault must still be unlinked -- the
                 ;;orchestrator validates BEFORE it calls UNITY, so a refusal must leave no trace.
@@ -129,11 +137,24 @@
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
     )
     (map print
-        [ (expect-failure "<<UL-9>> UNSIGNED, with a perfectly valid pair, is refused by the ADMIN keyset"
+        [ (expect-failure "<<UL-9>> UNSIGNED, with a perfectly valid score, is refused by the ADMIN keyset"
             "Keyset failure"
             (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical
-                (ref-U|DALOS::UDC_Makeid "TfStakePool")
-                (ref-U|DALOS::UDC_Makeid "TfStakeScore")))
+                KST.ANHD (ref-U|DALOS::UDC_Makeid "TfStakeScore")))
+          ;;THE EXECUTOR IS PROVEN, NOT DECLARED. Ouronet's canon is that every operation
+          ;;records who ran it, and `CAP_EnforceAccountOwnership` is what stops that field
+          ;;being a label anyone could fill in. Signed by the ADMIN here -- so the keyset is
+          ;;satisfied and the ONLY thing left that can refuse is the ownership of the named
+          ;;executor, which the admin does not hold for EMMA.
+          ;;THE MESSAGE NAMES *EMMA'S* KEY, which is what tells this refusal apart from
+          ;;<<UL-9>>'s. The admin keyset is satisfied; what is missing is the named
+          ;;executor's own signature. Asserting the generic word "Ownership" would have
+          ;;matched either gate and proved neither.
+          (expect-failure "<<UL-9b>> ...and naming an executor the signer does not own is refused"
+            "PK_Emma"
+            (let ((_ (env-sigs [{"key": "PK_AncientHodler", "caps": []}])))
+                (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical
+                    KST.EMMA (ref-U|DALOS::UDC_Makeid "TfStakeScore"))))
         ]))
 (commit-tx)
 
@@ -163,10 +184,12 @@
                 ;;`P|A_DefineUnity` registered during the Stage 2 executor. Without that row
                 ;;this line dies with "None of the guards passed", which is a deploy-level gap
                 ;;no unit test of either module alone can see.
-                (expect "<<UL-10>> the valid pair links, and the orchestrator says so"
-                    (format "Score {} is now CRITICAL -- the Unity Vesta Vault pays out against it, employed by pool {}."
-                        [tf-score tf-pool])
-                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical tf-pool tf-score))
+                ;;THE RETURN NAMES THE ACTOR, which is the point of carrying an executor at
+                ;;all -- Ouronet's canon is that every operation records who ran it.
+                (expect "<<UL-10>> the valid score links, and the result names pool AND executor"
+                    (format "Score {} is now CRITICAL -- the Unity Vesta Vault pays out against it, employed by pool {}. Executed by {}."
+                        [tf-score tf-pool (IGNIS.OI|UC_ShortAccount KST.ANHD)])
+                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical KST.ANHD tf-score))
                 (expect "<<UL-11>> UNITY now names it as the linked Score"
                     tf-score (ref-UVV::UR_UVV|ScoreId))
                 ;;THE QUESTION THE SCORE MODULE ASKS BEFORE IT MUTATES ANYTHING.
@@ -179,7 +202,7 @@
                 ;;second implementation to keep in step.
                 (expect-failure "<<UL-13>> a SECOND link is refused -- by UNITY, naming the incumbent"
                     (format "UVV is already linked to Score {}" [tf-score])
-                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical tf2-pool tf2-score))
+                    (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical KST.ANHD tf2-score))
             ])))
 (env-sigs [])
 (commit-tx)
@@ -220,7 +243,7 @@
                               (ref-U|DALOS::UDC_Makeid "TfStakeScore")))
                 (expect "<<UL-16>> a DIFFERENT class-1 empty score links in its place"
                     tf2-score
-                    (let ((_ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical tf2-pool tf2-score)))
+                    (let ((_ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical KST.ANHD tf2-score)))
                         (ref-UVV::UR_UVV|ScoreId)))
                 (expect "<<UL-17>> ...and the vault's own invariants survived the swap"
                     [0.0 0.0]
@@ -290,7 +313,7 @@
                 (expect "<<UL-18>> the vault is re-pointed at the pool we are about to stake in"
                     score-id
                     (let ((_ (ref-UVV::A_UVV|EjectScore)))
-                        (let ((__ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical pool-id score-id)))
+                        (let ((__ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical KST.ANHD score-id)))
                             (ref-UVV::UR_UVV|ScoreId))))
                 ;;BOTH SIDES START AT ZERO. Asserted, because the equality below is only
                 ;;meaningful if it did not start out true by coincidence.
@@ -387,7 +410,7 @@
         (map print
             [ (expect "<<UL-27>> re-point the vault at the vacate-in-progress pool's score"
                 true (let ((_ (ref-UVV::A_UVV|EjectScore)))
-                         (let ((__ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical pool-id score-id)))
+                         (let ((__ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical KST.ANHD score-id)))
                              (ref-UVV::UR_UVV|IzScoreCritical score-id))))
               ;;FINALIZE IS THE NUKE'S ONLY DOOR, and it is admin-gated -- signed here, so the
               ;;refusal below is the CRITICAL check speaking and not the keyset.
@@ -465,7 +488,7 @@
                 ;;some gate below; a drift of any one makes a refusal come from the wrong place.
                 (expect "<<UL-30>> critical, empty, NOT drift-locked, deb-boost off"
                     [true 0 false false]
-                    (let ((_ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical pool-id score-id)))
+                    (let ((_ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical KST.ANHD score-id)))
                         [ (ref-UVV::UR_UVV|IzScoreCritical score-id)
                           (ref-SCR::UR_SCR|ScoreNzsCount score-id)
                           (ref-SCR::UR_SCR|ScoreDriftLocked score-id)
@@ -600,8 +623,7 @@
                 ;;eligibility clauses (class 1, employed, empty) are unchanged by any of this.
                 (expect "<<UL-47>> ...and the managed score can be made critical again"
                     score-id
-                    (let ((_ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical
-                                 (ref-U|DALOS::UDC_Makeid "TfMosaicPool") score-id)))
+                    (let ((_ (ref-TS02-C3::AQP-SCR|A_MakeScoreCritical KST.ANHD score-id)))
                         (ref-UVV::UR_UVV|ScoreId)))
             ])))
 (env-sigs [])
