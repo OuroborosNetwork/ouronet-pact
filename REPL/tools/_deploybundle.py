@@ -2056,6 +2056,116 @@ ROUNDS["2026-11-v30-evented-x-band"] = {
     "excluded": ROUNDS["2026-11-v28-blessed"]["excluded"],
 }
 
+ROUNDS["2026-11-v31-unity"] = {
+    "why": "UNITY REACHES CHAIN -- the stoa-ns coin, its Vesta Vault, and the wrapped-Unity peg. "
+           "The round has a shape no previous one has had: it deploys into TWO NAMESPACES with "
+           "TWO DIFFERENT CHAIN TARGETS, and that is why file `00` exists. "
+           "\n\n"
+           "FILE 00 IS `stoa-ns` AND GOES TO EVERY CHAIN. Native Unity is a coin: balances, "
+           "escrow and the volumetric fee exist on all 20 chains, so `UNITY` and its three "
+           "interfaces must be present on all 20. Files 01..NN are `ouronet-ns` and go to "
+           "CHAIN 0 ONLY, like every Ouronet round before them. Mixing the two in one "
+           "transaction is not a tidiness question -- it is unexecutable: sent to every chain "
+           "it would deploy the Ouronet cake 20 times, and sent to chain 0 it would leave Unity "
+           "absent on 19 chains while `coin` on those chains is expected to mint it. The "
+           "generated full chain DID mix them (`Deploy/1_Pure/02_deploy.pact` carried UNITY and "
+           "IGNIS together), which is how the requirement was noticed. "
+           "\n\n"
+           "WHAT IS NEW, never on chain: `UNITY` plus `UnityMakerV1` (the `coin` -> mint "
+           "contract), `UnityVestaVaultV1` (the UVV payout surface) and `UnityWrapV1` (the peg: "
+           "`XE_WrapDeposit`, `XE_UnwrapWithdraw`, `XE_SettleWrappedFee`). TEN TABLES ship with "
+           "the module, and until 2026-11-22 they did not: all ten `create-table` calls lived in "
+           "`REPL/deploy-unity.repl` and nowhere else, which made UNITY the one module in the "
+           "tree with `deftable` forms and no `create-table` beside them. `_deploybundle.py` "
+           "concatenates `.pact` SOURCES, so the emitted file declared ten tables and created "
+           "NONE -- a module that loads, passes every signature check, and fails on the first "
+           "read of any table it owns. They are in `01_UNITY.pact` now, where the other 61 "
+           "modules keep theirs. "
+           "\n\n"
+           "FIVE INTERFACES BUMP, MEASURED AGAINST THE CHAIN rather than taken from the handoff: "
+           "`AcquisitionScoresV8->V9`, `TalosStageTwo_ClientThreeV9->V10`, "
+           "`AcquisitionPoolBootV2->V3`, `StoaLiquidStakingV3->V4`, "
+           "`TalosStageOne_ClientTwoV5->V6`. The handoff checkpoint recorded the cascade at "
+           "TWELVE modules when three of those five had bumped; re-derived at five it is "
+           "TWENTY-TWO ouronet modules. The two extra bumps are what did it: `StoaLiquidStakingV4` "
+           "pulls in OUROBOROS, TS01-A, TS01-C3, INFO-ONE+ and Demipad, and "
+           "`TalosStageOne_ClientTwoV6` pulls in AOZ and Spark -- none of which this work touched "
+           "and all of which must ship, because a modref naming V5 cannot bind to a module that "
+           "now implements V6. THIS IS STEP 2 OF THE PROCEDURE EARNING ITS PLACE for the second "
+           "time in two rounds. "
+           "\n\n"
+           "STEP 2a RE-RUN AND CLEAN. The handoff's own instruction was to re-run the transitive "
+           "fixpoint if any further interface bumped, and two had. Checked mechanically over all "
+           "104 interface families: no CURRENT interface names a superseded version of any other, "
+           "so the cascade stops at first order. That is a property of these five, not of the "
+           "tree -- re-run it again on the next bump. "
+           "\n\n"
+           "SHAPE CHANGES, from `_livemodules.py --diff`: AQP-SCORE (`UEV_ScoreNotCritical`, the "
+           "management lock, plus `P|A_DefineUnity` and the UVV push), TS02-C3 "
+           "(`AQP|A>MAKE-SCORE-CRITICAL` and `AQP-SCR|A_MakeScoreCritical`, now executor-canon), "
+           "TFT and LIQUID (`P|A_DefineUnity`; LIQUID also `C_WrapUnity`/`C_UnwrapUnity`), "
+           "TS01-C2 (`LQD|C_WrapUnity`/`LQD|C_UnwrapUnity`) and AQP-BOOT (Steps 13a/13b/14b/15-20). "
+           "\n\n"
+           "NOT IN THIS ROUND, deliberately. `coin` is unchanged -- owner deferred, 2026-11-21 -- "
+           "so `coin.coinbase` still does not call `XE_Mint` and NO UNITY IS EMITTED by this "
+           "round. It stands the machinery up; it does not start the emission. The pre-existing "
+           "`BLOODSHED-*` / `NOSFERATU` / `AQP-FVT` shape drift that `--diff` also reports is "
+           "older than this work and is not swept in.",
+    "interfaces": [
+        # The five bumps. Named at their NEW versions, which is what consumers now carry.
+        "AcquisitionPoolBootV3", "AcquisitionScoresV9", "StoaLiquidStakingV4",
+        "TalosStageOne_ClientTwoV6", "TalosStageTwo_ClientThreeV10",
+        # UNITY's three. Listed so the round METADATA records them as shipping, but they select
+        # nothing on their own: `round_modules()` walks 1_SOVEREIGN and 2_CITIZEN only, so the
+        # `0_Stoa` files come in through `also` below. Both are needed and they are not redundant
+        # -- this key is what `_liveinterfaces.py` reads to know an interface is new on chain.
+        "UnityMakerV1", "UnityVestaVaultV1", "UnityWrapV1",
+    ],
+    "also": [
+        # `0_Stoa` IS OUTSIDE THE CASCADE SCAN. round_modules() os.walks 1_SOVEREIGN and
+        # 2_CITIZEN; UNITY lives in neither, so without these four lines the round would ship 22
+        # ouronet modules that name interfaces the chain does not have. The interfaces come
+        # first because UNITY `implements` all three.
+        "0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact",
+        "0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact",
+        "0_Stoa/unity/0_Interfaces/03_UnityWrapV1.pact",
+        "0_Stoa/unity/01_UNITY.pact",
+    ],
+    # EMPTY ON PURPOSE. UNITY is new on chain and its ten `create-table` calls must be ACTIVE,
+    # but that is declared ONCE, in the module-level `NEW_MODULES` list, because it is equally
+    # true of `Deploy/1_Pure/` -- `_livetables.py` was reporting all ten as UNVERIFIED there.
+    # Repeating the path here would be a second place for the same fact to go stale when the
+    # round lands and the entry has to come out.
+    "new": [],
+    # INJECTED, because it is in no deploy chain and still must ship. `extra` is the mechanism
+    # PureV10 and PureV13 used for exactly this -- it places a file into the plan after a named
+    # one, so the AppRead becomes a GENERATED, diffable transaction instead of a paste nobody
+    # checks. Positioned last: it only READS, so nothing waits on it, and it must come after
+    # AQP-SCORE, which it binds to.
+    "extra": [("2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact", "03_DSP+.pact")],
+    "init": [],
+    # THE NAMESPACE SPLIT. These basenames form file `00`, which is deployed to EVERY CHAIN; the
+    # rest of the round is chain 0. `_purev31.py` reads this key to do the numbering, and the
+    # planner reads it as a batch boundary, so one declaration drives both and they cannot
+    # disagree about where the seam is.
+    "chain_all": ["01_UnityMakerV1.pact", "02_UnityVestaVaultV1.pact",
+                  "03_UnityWrapV1.pact", "01_UNITY.pact"],
+    # Boundaries pinned, not left to the packer. `09_TFT.pact` is the first ouronet module after
+    # UNITY in chain order, so breaking before it is what keeps file 00 pure `stoa-ns`.
+    "break_before": ["01_UnityMakerV1.pact", "09_TFT.pact",
+                     "04_TS02-C3.pact", "01_Spark.pact", "04_AQP-BOOT.pact", "03_DSP+.pact"],
+    # INHERITED MINUS ONE, and the one matters. V28's dict excludes all eleven OuronetUI
+    # AppReads on the true grounds that they are in no deploy chain -- but `excluded` REMOVES
+    # from the keep-set, so an excluded module cannot be reported as an orphan either. This
+    # round bumps `AcquisitionScoresV8->V9` and `14_O-UI-FOURTEEN.pact` names it: inheriting
+    # the exclusion would drop, SILENTLY, a live module that must redeploy or stay bound to V8
+    # and stop answering. Dropping the entry instead routes it to the planner's
+    # "MUST redeploy but is in NO deploy chain" warning, which is the loud path that exists for
+    # exactly this case. It is carried into the round folder by hand; see the round README.
+    "excluded": {k: v for k, v in ROUNDS["2026-11-v28-blessed"]["excluded"].items()
+                 if "14_O-UI-FOURTEEN" not in k},
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -3237,6 +3347,30 @@ LIVE_INTERFACES = {
     "SparksV4":                             "d22c45eab3012516680500dbccebee07",
     "SwapperLiquidityClientV4":             "7f93b43a11f42184272954a11b4e9839",
     "SwapperMtxV6":                         "91436e8a4c7c7cf2e7dee9b345e3298a",
+
+    # ADDED 2026-11-22 for V31, and this is THE BACKLOG BECOMING FATAL for the third recorded
+    # time, in the shape this registry's own header predicts: a round drags in whole FILES, and
+    # every unrelated interface co-hosted in one comes along for the ride. V31 bumps five
+    # interfaces whose cascade reaches 22 modules; these NINE live in those modules' files, have
+    # been on chain for rounds, and changed nothing. All nine were reported by
+    # `_liveinterfaces.py --check` AGAINST THE GENERATED ROUND, before anything was sent --
+    # otherwise they are nine separate transactions that abort and deploy nothing, including
+    # `01_deploy.pact`, the one that carries TFT and LIQUID and must land before the rest.
+    #
+    # NOT ONE OF THEM IS A BUMPED INTERFACE. The five this round actually versions
+    # (AcquisitionScoresV9, TalosStageTwo_ClientThreeV10, AcquisitionPoolBootV3,
+    # StoaLiquidStakingV4, TalosStageOne_ClientTwoV6) must be SENT and are deliberately absent
+    # from this registry; pinning one of those would ship a module against a contract the chain
+    # does not have, which is the failure mode the `got != want` branch below refuses by name.
+    "AcquisitionPoolsV4":                   "9d340815be132ba7f33bc916a8e0c55e",
+    "AcquisitionRewardCostsV2":             "d58d3145ab5971be56b7113eef3134ee",
+    "AcquisitionRewardPerShareV9":          "15b552577588e69bbd95f83640431339",
+    "AcquisitionVacateV7":                  "a19649422b529c094f5be53ff699d451",
+    "DsaV4":                                "d0125ee70fd623c0da8e253099d3066f",
+    "InfoOneV5":                            "450434702812fddeeb62ecc30c5e3f6a",
+    "OuroborosV4":                          "fddbba31d2ff7f5f77e2594ffa008a1b",
+    "TalosStageOne_ClientThreeV6":          "1cf9f126d050a610e874fb034dc06fa3",
+    "TrueFungibleTransferV4":               "fd364210051ca2f94196b75537db4117",
 }
 
 
@@ -3432,7 +3566,29 @@ RND = None          # the active round, so write() can emit its IMP delta
 STRIPPED = []
 ORPHANS = []        # modules the round REQUIRES but no deploy chain carries -> must be hand-added
 CENSUS  = []        # tree files neither planned nor excluded -> a coverage report, NOT a deploy list
-NEW_KEYS = []
+# MODULES NOT YET ON CHAIN -- the counterpart of LIVE_INTERFACES, and the same discipline.
+#
+# `is_new` drives whether a module's `create-table` calls are emitted ACTIVE or commented out.
+# Upgrade mode comments them, on the correct assumption that the module is already deployed and
+# `(create-table X)` would abort the transaction. For a module that has NEVER been deployed the
+# assumption is simply false, and suppressing its tables emits a module that loads, passes every
+# signature check, and then fails on the first read of anything it owns.
+#
+# This list is global rather than per-round because `Deploy/1_Pure/` is the FROM-SCRATCH planner:
+# building a virgin chain, every create-table must be active, so "active" is right there under
+# both readings. `_livetables.py` probed UNITY's ten and returned INCONCLUSIVE on all ten -- it
+# cannot ask about a table whose module is absent -- which is the measurement that says this
+# belongs here and not in the probe registry.
+#
+# LIFECYCLE, and it is the same one LIVE_INTERFACES has: once the round lands, the module IS on
+# chain and the entry becomes WRONG IN THE DANGEROUS DIRECTION -- active create-tables would then
+# abort every transaction carrying it. Empty this when sealing the round. `Deploy/PureV31/README.md`
+# names it in the post-deploy steps so it is not a thing to remember unaided.
+NEW_MODULES = [
+    "0_Stoa/unity/01_UNITY.pact",        # PureV31. Ten tables, none of them on chain.
+]
+
+NEW_KEYS = list(NEW_MODULES)
 
 
 def emit_imp_delta(rnd):

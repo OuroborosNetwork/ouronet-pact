@@ -1,5 +1,5 @@
 {
- "probed": "2026-10-24",
+ "probed": "2026-11-22",
  "node": "https://node2.stoachain.com",
  "note": "Written ONLY by _livetables.py --probe. Editing by hand reintroduces the assumption that lost eight tables in round V1.",
  "tables": {

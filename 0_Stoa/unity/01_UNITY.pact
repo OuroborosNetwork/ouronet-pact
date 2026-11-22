@@ -3445,3 +3445,34 @@
     )
 
 )
+
+;;<=========================================================================>
+;;  TABLES
+;;
+;;  HERE, not in the REPL loader, as of 2026-11-22. They were in
+;;  `REPL/deploy-unity.repl` only -- which made UNITY the ONE module in the
+;;  tree with `deftable` forms and no `create-table` beside them (61 of 62
+;;  ouronet modules carry their own; DPMF is the other exception and is in
+;;  archive mode, where the tables already exist).
+;;
+;;  IT IS NOT A STYLE POINT. `_deploybundle.py` emits a deploy transaction by
+;;  concatenating `.pact` SOURCES, so a `create-table` living in a `.repl`
+;;  loader is invisible to it: the generated `Deploy/` file declared UNITY's
+;;  ten tables and created NONE of them. Pasting that on chain gives a module
+;;  that loads, passes every signature check, and then fails on the first read
+;;  of any table it owns.
+;;
+;;  ORDER: carried fungible surface, then the policy chain and its latch, then
+;;  the vault. No dependency between them -- `create-table` only needs its
+;;  `deftable` -- so this is the reading order, not a required one.
+;;<=========================================================================>
+(create-table coin-table)
+(create-table LocalSupply)
+(create-table P|T)
+(create-table P|MT)
+(create-table UNITY|SealTable)
+(create-table UNITY|CriticalIMP)
+(create-table UNITY|FeeTally)
+(create-table UVV|Vault)
+(create-table UVV|VaultUser)
+(create-table UVV|Epoch)

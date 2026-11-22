@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 3 of 26
 ;; This is STEP 3 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-2 must have run first, including the init steps between deploys.
-;; 3 source file(s), 367,985 gas measured in the REPL gas model, 327,294 bytes
+;; 3 source file(s), 372,547 gas measured in the REPL gas model, 327,294 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/04_BRD.pact

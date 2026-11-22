@@ -2,15 +2,14 @@
 ;; OURONET DEPLOY -- file 18 of 26
 ;; This is STEP 18 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-17 must have run first, including the init steps between deploys.
-;; 1 source file(s), 130,214 gas measured in the REPL gas model, 49,304 bytes
+;; 1 source file(s), 131,058 gas measured in the REPL gas model, 49,304 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact
 ;;
-;; TOTAL: 1 interface(s), 1 module(s), 0 table(s)
+;; TOTAL: 0 interface(s), 1 module(s), 0 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact
-;;      interface  AcquisitionRewardCostsV2
 ;;      module     AQP-RPSC
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
@@ -61,47 +60,8 @@
 ;; is reached by modref rather than by dot call.
 ;; ==============================================================================
 
-(interface AcquisitionRewardCostsV2
-    @doc "The cost-preview and client surface for the AQP reward engine: every URCi_* IGNIS \
-        \ reader, the collect ladder's cost mirrors and amount preview, and the stake-flow cost \
-        \ readers. Split out of AcquisitionRewardPerShareV4 on 2026-10-29 for deploy-size \
-        \ reasons recorded in the file header; the members are unchanged."
+;; AcquisitionRewardCostsV2: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;{1}  CAP
-    ;;{2}  FUN
-    ;;{5.1}  Compute [UC/UCv]
-    ;;{5.2}  Read [UR]
-    ;;{5.3}  Read-Compute [URC/URCv]
-    (defun UDC_LadderPreview:object ( mode:string payout:decimal token-0-id:string token-0-amount:decimal token-1-id:string token-1-amount:decimal token-2-id:string token-2-amount:decimal ))
-    (defun URCi_RotateOwnership:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string))
-    (defun URCi_Control:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string))
-    (defun URCi_SetCommonDenominator:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_SetMosaic:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_SetSplitMode:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_AddScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_ToggleScoreEntityLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_AddRewardLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_ToggleRewardLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_SetQualitySplit:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_InjectFull:decimal (op-key:string patron:string fvt-id:string reward-dptf-id:string amount:decimal))
-    (defun URCi_Collect:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_WithdrawRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string destination:string))
-    (defun URCi_BurnRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string))
-    (defun URCi_FuelRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string swpair:string))
-    (defun URC_CollectXferIgnis:decimal (id:string collector:string amount:decimal))
-    (defun URC_HeterogeneousLaneRouteIgnis:decimal (collector:string fvt-id:string reward-dptf-id:string mf-id:string amt-b:decimal amt-s:decimal amt-g:decimal prec:integer))
-    (defun URC_CollectLadderPreview:object (collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun URC_CollectTransferLegIgnis:decimal (collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun URC_CollectForcedFixIgnis:decimal (patron:string collector:string fvt-id:string reward-dptf-id:string))
-    (defun URCi_CollectFull:decimal (patron:string collector:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun URCi_TrueFungibleStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool))
-    (defun URCi_OrtoFungibleStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer] direction:bool))
-    (defun URCi_CollectableStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string collectable-id:string son:bool nonces:[integer] nonce-amounts:[integer] direction:bool))
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-)
 
 (module AQP-RPSC GOV
     @doc "AQP reward-engine COST and CLIENT surface. Reads RPS's state through its interface and \

@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 10 of 26
 ;; This is STEP 10 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-9 must have run first, including the init steps between deploys.
-;; 5 source file(s), 245,069 gas measured in the REPL gas model, 211,677 bytes
+;; 5 source file(s), 252,930 gas measured in the REPL gas model, 211,677 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact
@@ -11,7 +11,7 @@
 ;;   1_SOVEREIGN/STAGE_01/3_Talos/05_TS01-P.pact
 ;;   1_SOVEREIGN/STAGE_01/Z_Reads/01_INFO-ZERO.pact
 ;;
-;; TOTAL: 4 interface(s), 5 module(s), 8 table(s)
+;; TOTAL: 3 interface(s), 5 module(s), 8 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/3_Talos/03_TS01-C2.pact
 ;;      interface  TalosStageOne_ClientTwoV6
@@ -19,7 +19,6 @@
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/3_Talos/04_TS01-C3.pact
-;;      interface  TalosStageOne_ClientThreeV6
 ;;      module     TS01-C3
 ;;      table      P|T
 ;;      table      P|MT
@@ -2084,108 +2083,8 @@
 ;; retired the frozen-copy convention in favour of git history. The comment that claimed the
 ;; archive was 'frozen here' outlived the archive by two weeks — documentation that survives
 ;; what it describes is indistinguishable from correct, from the outside. See DEFECT-LEDGER §8.6.
-(interface TalosStageOne_ClientThreeV6
-    @doc "Exposes Ouronet Stage One Third Batch of Client Functions \
-        \ Modules: SWP are included in the Second Batch\
-        \ V2: Added Smart Swap entry points - SWP|CC_SmartSwapWithSlippage and SWP|CC_SmartSwapNoSlippage \
-        \ for multi-hop token swaps across the entire pool base using BFS path tracing. \
-        \ V3: Issue and fee-target surfaces use SwapperV4.PoolTokens / SwapperV4.FeeSplit (interface bump per versioning rule). \
-        \ #34 Phase 8: SWP|C_SmartSwap{With,No}Slippage renamed to SWP|CC_SmartSwap{With,No}Slippage \
-        \ (self-searching BFS variant); SWP|C_SmartSwap{With,No}Slippage is reserved for the \
-        \ bundle-based, dirty-read-injected variant."
+;; TalosStageOne_ClientThreeV6: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    (defun SWP|C_UpdatePendingBranding (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
-    (defun SWP|C_UpgradeBranding (patron:string executor:string entity-id:string months:integer))
-    (defun SWP|C_UpdatePendingBrandingLPs (patron:string executor:string swpair:string entity-pos:integer logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
-    (defun SWP|C_UpgradeBrandingLPs (patron:string executor:string swpair:string entity-pos:integer months:integer))
-    ;;
-    (defun SWP|C_ChangeOwnership (patron:string executor:string executee:string swpair:string))
-    (defun SWP|C_EnableFrozenLP:string (patron:string executor:string swpair:string))
-    (defun SWP|C_EnableSleepingLP:string (patron:string executor:string swpair:string))
-    ;;Issue
-    (defun SWP|C_IssueStable:list (patron:string executor:string pool-tokens:[object{SwapperV5.PoolTokens}] fee-lp:decimal amp:decimal p:bool))
-    (defun SWP|C_IssueStandard:list (patron:string executor:string pool-tokens:[object{SwapperV5.PoolTokens}] fee-lp:decimal p:bool))
-    (defun SWP|C_IssueWeighted:list (patron:string executor:string pool-tokens:[object{SwapperV5.PoolTokens}] fee-lp:decimal weights:[decimal] p:bool))
-    ;;Management
-    (defun SWP|C_ModifyCanChangeOwner (patron:string executor:string swpair:string new-boolean:bool))
-    (defun SWP|C_ModifyWeights (patron:string executor:string swpair:string new-weights:[decimal]))
-    (defun SWP|C_ToggleAddLiquidity (patron:string executor:string swpair:string toggle:bool))
-    (defun SWP|C_ToggleSwapCapability (patron:string executor:string swpair:string toggle:bool))
-    (defun SWP|C_ToggleFeeLock (patron:string executor:string swpair:string toggle:bool))
-    (defun SWP|C_UpdateAmplifier (patron:string executor:string swpair:string amp:decimal))
-    (defun SWP|C_UpdateFee (patron:string executor:string swpair:string new-fee:decimal lp-or-special:bool))
-    (defun SWP|C_UpdateSpecialFeeTargets (patron:string executor:string swpair:string targets:[object{SwapperV5.FeeSplit}]))
-    ;;Liquidity
-    (defun SWP|C_AddLiquidity:string (patron:string executor:string swpair:string input-amounts:[decimal]))
-    (defun SWP|C_AddIcedLiquidity:string (patron:string executor:string swpair:string input-amounts:[decimal]))
-    (defun SWP|C_AddGlacialLiquidity:string (patron:string executor:string swpair:string input-amounts:[decimal]))
-    (defun SWP|C_AddFrozenLiquidity:string (patron:string executor:string swpair:string frozen-dptf:string input-amount:decimal))
-    (defun SWP|C_AddSleepingLiquidity:string (patron:string executor:string swpair:string sleeping-dpof:string nonce:integer))
-    (defun SWP|C_RemoveLiquidity (patron:string executor:string swpair:string lp-amount:decimal))
-    ;;#70L fix: SWP|C_Fuel/SWP|C_Firestarter are real, public functions on the TS01-C3
-    ;;module below but were missing from this interface (interface-completeness gap,
-    ;;not a security issue — both were still reachable via the concrete module ref).
-    (defun SWP|C_Fuel (patron:string executor:string swpair:string input-amounts:[decimal]))
-    (defun SWP|C_Firestarter (executor:string))
-    ;;Smart Swap
-    (defun SWP|CC_SmartSwapWithSlippage (patron:string executor:string input-id:string input-amount:decimal output-id:string slippage-bounds:object{SwapperUsageV4.Slippage}))
-    (defun SWP|CC_SmartSwapNoSlippage (patron:string executor:string input-id:string input-amount:decimal output-id:string))
-    ;;#34 Phase 8: bundle-based, dirty-read-injected Smart Swap — built alongside, not
-    ;;replacing, SWP|CC_SmartSwap{With,No}Slippage above, for direct gas comparison.
-    (defun SWP|C_SmartSwapWithSlippage
-        (patron:string executor:string input-id:string input-amount:decimal output-id:string
-         slippage-bounds:object{SwapperUsageV4.Slippage} bundle:object{SwapperUsageV4.SmartSwapPathBundle})
-    )
-    (defun SWP|C_SmartSwapNoSlippage
-        (patron:string executor:string input-id:string input-amount:decimal output-id:string
-         bundle:object{SwapperUsageV4.SmartSwapPathBundle})
-    )
-    ;;Swap
-    (defun SWP|C_SingleSwapWithSlippage (patron:string executor:string swpair:string input-id:string input-amount:decimal output-id:string slippage-bounds:object{SwapperUsageV4.Slippage}))
-    (defun SWP|C_SingleSwapNoSlippage (patron:string executor:string swpair:string input-id:string input-amount:decimal output-id:string))
-    (defun SWP|C_MultiSwapWithSlippage (patron:string executor:string swpair:string input-ids:[string] input-amounts:[decimal] output-id:string slippage-bounds:object{SwapperUsageV4.Slippage}))
-    (defun SWP|C_MultiSwapNoSlippage (patron:string executor:string swpair:string input-ids:[string] input-amounts:[decimal] output-id:string))
-
-)
 ;;
 (module TS01-C3 GOV
     @doc "TALOS Administrator and Client Module for Stage 1"

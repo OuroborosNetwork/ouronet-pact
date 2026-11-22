@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 2 of 26
 ;; This is STEP 2 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-1 must have run first, including the init steps between deploys.
-;; 5 source file(s), 77,971 gas measured in the REPL gas model, 318,381 bytes
+;; 5 source file(s), 180,293 gas measured in the REPL gas model, 319,800 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact
@@ -11,7 +11,7 @@
 ;;   0_Stoa/unity/01_UNITY.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
 ;;
-;; TOTAL: 4 interface(s), 2 module(s), 2 table(s)
+;; TOTAL: 4 interface(s), 2 module(s), 12 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact
 ;;      interface  UnityMakerV1
@@ -21,6 +21,16 @@
 ;;      interface  UnityWrapV1
 ;;   -- 0_Stoa/unity/01_UNITY.pact
 ;;      module     UNITY
+;;      table      coin-table
+;;      table      LocalSupply
+;;      table      P|T
+;;      table      P|MT
+;;      table      UNITY|SealTable
+;;      table      UNITY|CriticalIMP
+;;      table      UNITY|FeeTally
+;;      table      UVV|Vault
+;;      table      UVV|VaultUser
+;;      table      UVV|Epoch
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
 ;;      interface  OuronetInfoV4
 ;;      module     IGNIS
@@ -3888,6 +3898,41 @@
     )
 
 )
+
+;;<=========================================================================>
+;;  TABLES
+;;
+;;  HERE, not in the REPL loader, as of 2026-11-22. They were in
+;;  `REPL/deploy-unity.repl` only -- which made UNITY the ONE module in the
+;;  tree with `deftable` forms and no `create-table` beside them (61 of 62
+;;  ouronet modules carry their own; DPMF is the other exception and is in
+;;  archive mode, where the tables already exist).
+;;
+;;  IT IS NOT A STYLE POINT. `_deploybundle.py` emits a deploy transaction by
+;;  concatenating `.pact` SOURCES, so a `create-table` living in a `.repl`
+;;  loader is invisible to it: the generated `Deploy/` file declared UNITY's
+;;  ten tables and created NONE of them. Pasting that on chain gives a module
+;;  that loads, passes every signature check, and then fails on the first read
+;;  of any table it owns.
+;;
+;;  ORDER: carried fungible surface, then the policy chain and its latch, then
+;;  the vault. No dependency between them -- `create-table` only needs its
+;;  `deftable` -- so this is the reading order, not a required one.
+;;<=========================================================================>
+
+;; --- tables for 01_UNITY.pact (10 defined) ---
+;; NEW MODULE this round -- not live on chain, so its tables do
+;; not exist yet and these create-table calls are ACTIVE.
+(create-table coin-table)
+(create-table LocalSupply)
+(create-table P|T)
+(create-table P|MT)
+(create-table UNITY|SealTable)
+(create-table UNITY|CriticalIMP)
+(create-table UNITY|FeeTally)
+(create-table UVV|Vault)
+(create-table UVV|VaultUser)
+(create-table UVV|Epoch)
 
 ;; ===== 1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact ===================
 

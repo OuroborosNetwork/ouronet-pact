@@ -42,18 +42,10 @@
   [{"key": "1a4e15d3c51e0b73e92644600487ba8eaae312e1a178b91801d54e13c1b350a5", "caps": []}
    {"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
 (load "../0_Stoa/unity/01_UNITY.pact")
-;;TABLES. `coin-table`/`LocalSupply` come with the carried fungible surface; `P|T`/`P|MT` back
-;;the inter-module policy chain; `UNITY|SealTable` is the one-way latch over it.
-(create-table stoa-ns.UNITY.coin-table)
-(create-table stoa-ns.UNITY.LocalSupply)
-(create-table stoa-ns.UNITY.P|T)
-(create-table stoa-ns.UNITY.P|MT)
-(create-table stoa-ns.UNITY.UNITY|SealTable)
-(create-table stoa-ns.UNITY.UNITY|CriticalIMP)
-(create-table stoa-ns.UNITY.UNITY|FeeTally)
-(create-table stoa-ns.UNITY.UVV|Vault)
-(create-table stoa-ns.UNITY.UVV|VaultUser)
-(create-table stoa-ns.UNITY.UVV|Epoch)
+;;THE TEN create-table CALLS MOVED INTO `01_UNITY.pact` on 2026-11-22 and are no longer here.
+;;They were only ever in this loader, which made them invisible to `_deploybundle.py` -- it
+;;concatenates `.pact` SOURCES, so the generated deploy file declared ten tables and created
+;;none. Loading the module now creates them, exactly as it does for every other module.
 (env-sigs [])
-(print (format "UNITY deployed — gas {}" [(env-gas)]))
+(print (format "<<<<<<<UNITY Costs {} GAS>>>>>>>" [(env-gas)]))
 (commit-tx)

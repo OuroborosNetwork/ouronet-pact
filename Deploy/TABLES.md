@@ -1,6 +1,6 @@
 # Tables, per module
 
-**Mode: `upgrade`.** 227 tables are defined across the modules in this plan.
+**Mode: `upgrade`.** 237 tables are defined across the modules in this plan.
 
 `(create-table X)` **fails if X already exists**, and which tables exist is a property of the chain that this repository cannot determine (see the note at the top of `REPL/tools/_deploybundle.py`). So ask the chain.
 
@@ -17,6 +17,17 @@ It returns a row per table that exists and errors on the first that does not, so
 (try "MISSING DALOS|PricesTable" (let ((x (describe-table DALOS|PricesTable))) "DALOS|PricesTable"))
 (try "MISSING DALOS|AccountTable" (let ((x (describe-table DALOS|AccountTable))) "DALOS|AccountTable"))
 (try "MISSING DALOS|KadenaLedger" (let ((x (describe-table DALOS|KadenaLedger))) "DALOS|KadenaLedger"))
+;; 0_Stoa/unity/01_UNITY.pact
+(try "MISSING coin-table" (let ((x (describe-table coin-table))) "coin-table"))
+(try "MISSING LocalSupply" (let ((x (describe-table LocalSupply))) "LocalSupply"))
+(try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
+(try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
+(try "MISSING UNITY|SealTable" (let ((x (describe-table UNITY|SealTable))) "UNITY|SealTable"))
+(try "MISSING UNITY|CriticalIMP" (let ((x (describe-table UNITY|CriticalIMP))) "UNITY|CriticalIMP"))
+(try "MISSING UNITY|FeeTally" (let ((x (describe-table UNITY|FeeTally))) "UNITY|FeeTally"))
+(try "MISSING UVV|Vault" (let ((x (describe-table UVV|Vault))) "UVV|Vault"))
+(try "MISSING UVV|VaultUser" (let ((x (describe-table UVV|VaultUser))) "UVV|VaultUser"))
+(try "MISSING UVV|Epoch" (let ((x (describe-table UVV|Epoch))) "UVV|Epoch"))
 ;; 1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
 (try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
 (try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
@@ -319,7 +330,7 @@ It returns a row per table that exists and errors on the first that does not, so
 | `01_UnityMakerV1.pact` | *none* |
 | `02_UnityVestaVaultV1.pact` | *none* |
 | `03_UnityWrapV1.pact` | *none* |
-| `01_UNITY.pact` | *none* |
+| `01_UNITY.pact` | `coin-table`, `LocalSupply`, `P|T`, `P|MT`, `UNITY|SealTable`, `UNITY|CriticalIMP`, `UNITY|FeeTally`, `UVV|Vault`, `UVV|VaultUser`, `UVV|Epoch` |
 | `02_IGNIS.pact` | `P|T`, `P|MT` |
 | `04_BRD.pact` | `P|T`, `P|MT`, `BRD|BrandingTable` |
 | `05_DPTF.pact` | `P|T`, `P|MT`, `DPTF|PropertiesTable`, `DPTF|BalanceTable`, `DPTF|RoleTable` |
