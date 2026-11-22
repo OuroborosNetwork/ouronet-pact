@@ -1,6 +1,7 @@
 ;; ---------------------------------------------------------------------------
 ;; OURONET DEPLOY -- file 5 of 14   ·   ouronet-ns   ·   CHAIN 0 ONLY
-;; This is STEP 6 of 15 in the full sequence (see Deploy/MANIFEST.md).
+;; ROUND PureV31: 16 transactions -- 00 (all chains), 01-14 (chain 0), 15_setup (chain 0).
+;; Order and per-file contents: Deploy/PureV31/README.md.
 ;; Steps 1-5 must have run first, including the init steps between deploys.
 ;; 1 source file(s), 282,447 gas measured in the REPL gas model, 344,147 bytes
 ;;

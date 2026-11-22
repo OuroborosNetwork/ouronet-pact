@@ -3461,7 +3461,11 @@ def write(steps, budget, maxbytes, mode="upgrade", existing=frozenset()):
             ";; ---------------------------------------------------------------------------",
             f";; OURONET DEPLOY -- file {dep} of {ndep}",
             f";; This is STEP {seq} of {nstep} in the full sequence (see Deploy/MANIFEST.md).",
-            f";; Steps 1-{seq-1} must have run first, including the init steps between deploys.",
+            # "Steps 1-0 must have run first" is what this said on the FIRST file, which is
+            # nonsense -- and the first file is the one most likely to be read by someone who
+            # has not sent anything yet. Say "nothing precedes it" instead.
+            (";; NOTHING precedes it." if seq <= 1 else
+             f";; Steps 1-{seq-1} must have run first, including the init steps between deploys."),
             f";; {len(s['pacts'])} source file(s), {s['gas']:,} gas measured in the REPL gas"
             f" model, {s['bytes']:,} bytes",
             ";;",

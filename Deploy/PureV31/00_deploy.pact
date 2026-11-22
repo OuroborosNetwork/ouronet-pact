@@ -1,7 +1,8 @@
 ;; ---------------------------------------------------------------------------
 ;; OURONET DEPLOY -- file 00   ·   stoa-ns   ·   DEPLOY ON EVERY CHAIN
-;; This is STEP 1 of 15 in the full sequence (see Deploy/MANIFEST.md).
-;; Steps 1-0 must have run first, including the init steps between deploys.
+;; ROUND PureV31: 16 transactions -- 00 (all chains), 01-14 (chain 0), 15_setup (chain 0).
+;; Order and per-file contents: Deploy/PureV31/README.md.
+;; NOTHING precedes it.
 ;; 6 source file(s), 104,118 gas measured in the REPL gas model, 233,921 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
@@ -51,9 +52,10 @@
 ;; ---------------------------------------------------------------------------
 
 ;;NO `(namespace "ouronet-ns")` LINE HERE, and that is deliberate. The planner emits
-;;one on every file; this transaction deploys to ALL TWENTY CHAINS, where Ouronet may
-;;not exist, and it does not need one -- each of the four sources below opens with its
-;;own `(namespace "stoa-ns")`.
+;;one on every file; this transaction deploys to ALL TEN CHAINS -- StoaChain is 0-9,
+;;per `coin.VALID_CHAIN_IDS` -- where Ouronet may not exist. It does not need one:
+;;each of the six sources below opens with its own
+;;`(namespace "stoa-ns")`.
 
 ;; ===== 0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact ==============
 ;;<=========================================================================>

@@ -100,15 +100,24 @@ def _retitle(body, target, dep=None, ndep=None):
     else:
         head = (f";; OURONET DEPLOY -- file {dep} of {ndep}   ·   ouronet-ns   ·   CHAIN 0 ONLY")
     body = re.sub(r"^;; OURONET DEPLOY -- file \d+ of \d+$", head, body, count=1, flags=re.M)
+    # THE STEP COUNTER COMES FROM THE FULL-CHAIN PLAN, NOT THIS ROUND, so it named a total that
+    # does not match the folder anyone is reading. The round is 16 transactions: 00 + 01..14 +
+    # 15_setup. Stated here because the first file is the one an operator reads before sending
+    # anything, and a wrong total there is a wrong plan.
+    body = re.sub(r"^;; This is STEP \d+ of \d+ in the full sequence \(see Deploy/MANIFEST\.md\)\.$",
+                  ";; ROUND PureV31: 16 transactions -- 00 (all chains), 01-14 (chain 0),"
+                  " 15_setup (chain 0).\n;; Order and per-file contents: Deploy/PureV31/README.md.",
+                  body, count=1, flags=re.M)
     if target != "all":
         return body
     # (1) the leading ouronet-ns namespace line -- see the module docstring
     body = body.replace(
         '\n(namespace "ouronet-ns")\n',
         '\n;;NO `(namespace "ouronet-ns")` LINE HERE, and that is deliberate. The planner emits\n'
-        ';;one on every file; this transaction deploys to ALL TWENTY CHAINS, where Ouronet may\n'
-        ';;not exist, and it does not need one -- each of the four sources below opens with its\n'
-        ';;own `(namespace "stoa-ns")`.\n', 1)
+        ';;one on every file; this transaction deploys to ALL TEN CHAINS -- StoaChain is 0-9,\n'
+        ';;per `coin.VALID_CHAIN_IDS` -- where Ouronet may not exist. It does not need one:\n'
+        ';;each of the six sources below opens with its own\n'
+        ';;`(namespace "stoa-ns")`.\n', 1)
     # (2) the signature footer
     body = body.replace(
         ";; Paste this whole file as ONE transaction. It needs the Ouronet admin signature\n"
