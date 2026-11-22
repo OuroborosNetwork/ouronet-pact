@@ -3,7 +3,7 @@
 ;; ROUND PureV31: 16 transactions -- 00 (all chains), 01-14 (chain 0), 15_setup (chain 0).
 ;; Order and per-file contents: Deploy/PureV31/README.md.
 ;; Steps 1-13 must have run first, including the init steps between deploys.
-;; 1 source file(s), 0 gas measured in the REPL gas model, 150,385 bytes
+;; 1 source file(s), 0 gas measured in the REPL gas model, 151,038 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact
@@ -1513,7 +1513,7 @@
                 (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
                     (AQP-FVT.UR_FVT|OwnerKonto stoicism-vault-id)
                     stoicism-vault-id stoicism-reward-id false bar)
-                (format "AQP-BOOT Step 12b done. reward-links=[{}<-{} {}<-{} {}<-{}]. The three late entities are now stakeable."
+                (format "AQP-BOOT Step 12b done. reward-links=[{}<-{} {}<-{} {}<-{}]. The three late entities are now stakeable. NEXT=Step13:C_Step13_CreateCustodiansVault."
                     [
                         nosferatu-treasury-id nosferatu-reward-id
                         wondercoach-treasury-id wondercoach-reward-id
@@ -1600,7 +1600,7 @@
                     BOOT|CUSTODIANS_UNIT_SCORE)
                 ;; 8. the pool the Custodians SFT stakes into — aqp-class 3 (DPSF)
                 (ref-TS02-C3::AQP-POOL|C_Issue patron custodians-dpsf-owner BOOT|POOL_CUSTODIANS custodians-dpsf-id 3)
-                (format "AQP-BOOT Step 13 done. fvt={} pool={} triplet-model={} models=[bronze={} silver={} golden={}] og-boost-class={} (+5%% on nonce 4) unit-score={} (agency gate {}). NEXT=Step14:CC_Step14_OpenCustodiansAgency."
+                (format "AQP-BOOT Step 13 done. fvt={} pool={} triplet-model={} models=[bronze={} silver={} golden={}] og-boost-class={} (+5%% on nonce 4) unit-score={} (agency gate {}). NEXT=Step13a:C_Step13a_ConfigureDsaOracleGlobals -- RUN IT WITH external-oracle-on=false BEFORE any agency opens, or every agency captures ZERO: the switch DEFAULTS TO TRUE and TRUE with no oracle write means an effective capture of 0."
                     [
                         fvt-id pool-id triplet-model-id
                         bronze-model-id silver-model-id golden-model-id
@@ -1644,7 +1644,7 @@
                 ;; 2. the window. Set second: it is meaningless while the switch is off, and
                 ;;    setting it first would leave a tx where the horizon moved for nobody.
                 (ref-TS02-C3::AQP-DSA|A_SetOracleValidity patron executor oracle-validity-seconds)
-                (format "AQP-BOOT Step 13a done. external-oracle={} oracle-validity={}s ({}h). {} NEXT=Step13b:C_Step13b_SetCustodiansOracleAuth."
+                (format "AQP-BOOT Step 13a done. external-oracle={} oracle-validity={}s ({}h). {} NEXT=Step14:CC_Step14_OpenCustodiansAgency while oracling is OFF. Step13b is for LATER: it registers the reporter guard AND arms the staleness clock in one inseparable operation, so running it before a reporter exists zeroes every agency."
                     [
                         external-oracle-on oracle-validity-seconds
                         (round (/ (dec oracle-validity-seconds) 3600.0) 2)
@@ -1764,7 +1764,7 @@
                     (ref-TS02-C3::AQP-DSA|CC_OpenAgency patron patron fvt-id pool-id
                         (ref-SCR::UC_ComputeTripletId bronze-id silver-id golden-id)
                         fee-per-mille custodians-dpsf-id stake-nonces)
-                    (format "AQP-BOOT Step 14 done. agency={} triplet={} operator={} fee={}/1000 scores=[bronze={} silver={} golden={}]. NEXT: C_SetOracleAuth then C_OracleWrite — capture stays 0 until an oracle reports nodes."
+                    (format "AQP-BOOT Step 14 done. agency={} triplet={} operator={} fee={}/1000 scores=[bronze={} silver={} golden={}]. NEXT=Step15:C_Step15_CreateVestaPoolAndScores while oracling is OFF -- Step14b (the oracle write) only matters once Step13b has armed it. Repeat THIS step per operator first. OLD HINT: C_SetOracleAuth then C_OracleWrite — capture stays 0 until an oracle reports nodes."
                         [
                             agency-name
                             (ref-SCR::UC_ComputeTripletId bronze-id silver-id golden-id)
@@ -1809,7 +1809,7 @@
                 (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
             )
             (ref-TS02-C3::AQP-DSA|C_OracleWrite patron fvt-id triplet-id nodes uptime)
-            (format "AQP-BOOT Step 14b done. Agency {} reported nodes={} uptime={}/1000 on vault {}; capture recomputed with a fresh timestamp. {}"
+            (format "AQP-BOOT Step 14b done. Agency {} reported nodes={} uptime={}/1000 on vault {}; capture recomputed with a fresh timestamp. {} NEXT=Step15:C_Step15_CreateVestaPoolAndScores."
                 [
                     triplet-id nodes uptime fvt-id
                     (if (= uptime 1000)
