@@ -10,19 +10,20 @@
 ;; - a real enforce-one[DPTF module-def keyset, patron's own account guard] check, not a rubber stamp.
 ;; This test confirms that live: an unrelated unauthenticated signer must be REJECTED.
 ;;
-(load "Stage00_Sanboxes.repl")
-(load "Stage_01/[0.0]_Starter.repl")
-(load "Stage_01/[0.1]_Interfaces.repl")
-(load "Stage_01/[1]_Utilities.repl")
-;;UNITY, at the position deploy-stage01.repl puts it: after DALOS, before the rest of Core.
-;;This file hand-rolls the Stage 1 order instead of loading deploy-stage01.repl, so it does not
-;;inherit the step automatically -- and LIQUID (12_) now binds `stoa-ns.UnityWrapV1`, so without
-;;it Core dies on "Cannot find module: stoa-ns.UnityWrapV1".
-(load "Stage_01/[2.1]_Dalos.repl")
-(load "deploy-unity.repl")
-(load "Stage_01/[2.2]_Core.repl")
-(load "Stage_01/[3]_Talos.repl")
-(load "Stage_01/[4.0]_Sovereign-Executor.repl")
+(load "deploy-stage00.repl")
+;;THE CANONICAL LOADER, NOT A HAND-ROLLED COPY OF IT -- changed 2026-11-22 after the second
+;;breakage from the same cause. This file used to list the Stage 1 steps itself, with a comment
+;;explaining that it therefore had to be updated by hand whenever the order moved. It was, twice,
+;;and broke twice anyway:
+;;   2026-11-21  UNITY arrived between Dalos and Core; LIQUID binds `stoa-ns.UnityWrapV1`, so
+;;               Core died on "Cannot find module: stoa-ns.UnityWrapV1".
+;;   2026-11-22  UNITY moved to the FRONT (it no longer depends on DALOS) and `01_DALOS.pact`
+;;               gained `(implements stoa-ns.StoaAccountReaderV1)`, so DALOS itself died.
+;;A hand-kept copy of a load order is a copy that drifts, and the symptom is a BROKEN suite in
+;;the gate rather than an error anyone can read. `deploy-stage01.repl` is a superset of what was
+;;listed here -- it carries AOZ and the dispenser too -- which costs a little time and removes
+;;the whole class.
+(load "deploy-stage01.repl")
 
 (begin-tx "N3 TEST - unrelated unauthenticated signer attempts to wipe Treasury Debt via the weak TS01-A gate")
 (namespace "ouronet-ns")

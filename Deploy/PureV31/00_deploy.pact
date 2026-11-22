@@ -1,17 +1,23 @@
 ;; ---------------------------------------------------------------------------
 ;; OURONET DEPLOY -- file 00   ·   stoa-ns   ·   DEPLOY ON EVERY CHAIN
-;; This is STEP 1 of 14 in the full sequence (see Deploy/MANIFEST.md).
+;; This is STEP 1 of 15 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-0 must have run first, including the init steps between deploys.
-;; 4 source file(s), 102,272 gas measured in the REPL gas model, 213,178 bytes
+;; 6 source file(s), 104,118 gas measured in the REPL gas model, 233,921 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
+;;   0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact
+;;   0_Stoa/unity/0_Interfaces/05_StoaAccountReaderV1.pact
 ;;   0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact
 ;;   0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact
 ;;   0_Stoa/unity/0_Interfaces/03_UnityWrapV1.pact
 ;;   0_Stoa/unity/01_UNITY.pact
 ;;
-;; TOTAL: 3 interface(s), 1 module(s), 10 table(s)
+;; TOTAL: 5 interface(s), 1 module(s), 11 table(s)
 ;; What it DEPLOYS, in load order:
+;;   -- 0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact
+;;      interface  StoaPolicyV1
+;;   -- 0_Stoa/unity/0_Interfaces/05_StoaAccountReaderV1.pact
+;;      interface  StoaAccountReaderV1
 ;;   -- 0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact
 ;;      interface  UnityMakerV1
 ;;   -- 0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact
@@ -30,6 +36,7 @@
 ;;      table      UVV|Vault
 ;;      table      UVV|VaultUser
 ;;      table      UVV|Epoch
+;;      table      UVV|Dalos
 ;;
 ;; Paste this whole file as ONE transaction, ON EVERY CHAIN. It needs TWO signatures,
 ;; and they guard different things -- the first attempt at this in the REPL supplied
@@ -47,6 +54,213 @@
 ;;one on every file; this transaction deploys to ALL TWENTY CHAINS, where Ouronet may
 ;;not exist, and it does not need one -- each of the four sources below opens with its
 ;;own `(namespace "stoa-ns")`.
+
+;; ===== 0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact ==============
+;;<=========================================================================>
+;;|| FILE  0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact
+;;||
+;;|| The INTER-MODULE POLICY contract, declared on the STOA side so a module
+;;|| that lives on every chain can implement it.
+;;<=========================================================================>
+(namespace "stoa-ns")
+
+(interface StoaPolicyV1
+    @doc "The policy / inter-module-communication contract, mirrored into `stoa-ns` from \
+        \ `ouronet-ns.OuronetPolicyV2`. Same two schemas, same eight functions, same \
+        \ semantics -- only the namespace differs. \
+        \ \
+        \ WHY A MIRROR EXISTS AT ALL, rather than UNITY implementing the Ouronet original. \
+        \ `UNITY` is deployed on ALL TEN StoaChain chains, because native Unity is a coin: \
+        \ balances, escrow and the volumetric fee exist everywhere. `OuronetPolicyV2` is \
+        \ declared INSIDE `1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact`, so it exists on chain \
+        \ 0 and nowhere else -- verified against mainnet 2026-11-22, `describe-module` \
+        \ succeeds on chain 0 and reports `absent` on chains 1, 2 and 5. An `implements` of a \
+        \ missing interface is fatal at LOAD, so UNITY could not be deployed off chain 0. \
+        \ \
+        \ COMMENTING THE `implements` OUT DOES NOT WORK, and the failure is worse than a \
+        \ refused deploy. UNITY would load, and so would its consumers -- but a consumer's \
+        \ `(ref:module{ouronet-ns.OuronetPolicyV2} stoa-ns.UNITY)` bind then dies at CALL \
+        \ time with `Runtime typecheck failure, argument is modref, but expected type \
+        \ module{...}`. Measured on a four-line probe, 2026-11-22. The only thing four \
+        \ sovereign modules call on that modref is `P|A_AddIMP`, which means every \
+        \ `P|A_DefineUnity` transaction would abort AFTER a green deploy round. A module must \
+        \ really implement an interface to be passed as one; conformance is checked on the \
+        \ VALUE, not on the function names. \
+        \ \
+        \ SO THE CONSUMERS NAME THIS ONE. `09_TFT`, `12_LIQUID`, `04_TS02-C3` and `02_SCORE` \
+        \ bind `module{stoa-ns.StoaPolicyV1} stoa-ns.UNITY`. `stoa-ns` is registered and \
+        \ carries its interfaces on every chain, so the type resolves wherever UNITY lands. \
+        \ \
+        \ THIS INTERFACE IS NOT FOR OURONET MODULES. They keep `OuronetPolicyV2`, which is \
+        \ the canonical policy contract inside `ouronet-ns`; nothing about it changes. This \
+        \ mirror exists for modules that must exist OUTSIDE chain 0, and today that is UNITY \
+        \ alone."
+
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    ;;{G2}  schemas
+    ;;{G3}  tables  ⟨cannot exist in an interface⟩
+    ;;{G4}  capabilities
+    ;;{G5}  functions
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;{P1}  constants
+    ;;{P2}  schemas
+    ;;
+    ;;TWO TABLES, AND THEY ARE NOT TWO SHAPES OF THE SAME THING -- the reasoning is
+    ;;`OuronetPolicyV2`'s and is not repeated here, because a copy of an argument is a copy
+    ;;that drifts. Read it there. In short: `P|S` backs a KEYED table answering "give me THE
+    ;;guard called X", and `P|MS` backs a SINGLE row holding a LIST, answering "is ANY of my
+    ;;registered peers in scope right now?" -- the hot path behind every `P|UEV_IMC`.
+    ;;
+    ;;THE FIELD NAMES ARE `policy` AND `m-policies`, matching the original exactly. They are
+    ;;the on-chain row shapes of tables UNITY already carries, so a rename here would be a
+    ;;silent schema change to live data rather than a cosmetic choice.
+    (defschema P|S
+        policy:guard
+    )
+    (defschema P|MS
+        m-policies:[guard]
+    )
+    ;;{P3}  tables  ⟨cannot exist in an interface⟩
+    ;;{P4}  capabilities
+    ;;{P5}  functions
+    (defun P|UR:guard (policy-name:string)
+        @doc "Reads a Policy from the local module Policy Table"
+    )
+    (defun P|UR_IMP:[guard] ()
+        @doc "Reads the whole Intermodule Policy Guard Chain"
+    )
+    (defun P|A_Add (policy-name:string policy-guard:guard)
+        @doc "Adds a Policy in the local module Policy Table"
+    )
+    (defun P|A_AddIMP (policy-guard:guard)
+        @doc "Add a Policy in the local Policy Guard Chain. IDEMPOTENT: adding a guard that is \
+            \ already present is a no-op, so `P|A_Define` is safe to replay."
+    )
+    (defun P|A_RemoveIMP (policy-guard:guard)
+        @doc "Revoke a Policy from the local Policy Guard Chain. Removes every occurrence, and \
+            \ refuses to drop the module's own SECURE seed."
+    )
+    (defun P|A_SetIMP (policy-guards:[guard])
+        @doc "Replace the whole local Policy Guard Chain. Deduplicates; enforces that the \
+            \ module's own SECURE seed is present."
+    )
+    (defun P|A_Define ()
+        @doc "Defines in each module the policies that are needed for intermodule communication"
+    )
+    (defun P|UEV_IMC ()
+        @doc "Defines the Intermodule Guards"
+    )
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;{3.1}  constants
+    ;;{3.2}  schemas
+    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  Trivial [bronze]
+    ;;{C2}  Simple
+    ;;{C3}  Composed
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    ;;{5.2}  Compute [UC]
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    ;;{5.4}  Validate [UEV/CAP]
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;;{5.7}  User [A/C]
+
+)
+
+;; ===== 0_Stoa/unity/0_Interfaces/05_StoaAccountReaderV1.pact =======
+;;<=========================================================================>
+;;|| FILE  0_Stoa/unity/0_Interfaces/05_StoaAccountReaderV1.pact
+;;||
+;;|| The THREE Ouronet account readers the Vesta Vault needs, declared on the
+;;|| STOA side so their TYPE resolves on a chain that has no DALOS.
+;;<=========================================================================>
+(namespace "stoa-ns")
+
+(interface StoaAccountReaderV1
+    @doc "The Ouronet account questions the Unity Vesta Vault has to ask, declared as a \
+        \ `stoa-ns` type. Implemented by `ouronet-ns.DALOS` and by nothing else. \
+        \ \
+        \ THE PROBLEM IT SOLVES. The UVV is keyed by OURONET account, so paying a claimant \
+        \ means resolving three things only DALOS can answer: does the account exist, who \
+        \ owns it, and which Stoa address does it get paid at. UNITY therefore named \
+        \ `ouronet-ns.DALOS` directly -- and that is fatal, because UNITY is deployed on all \
+        \ ten chains while DALOS exists on chain 0 alone. \
+        \ \
+        \ GATING THE CALL DOES NOT HELP, which is the whole reason this file exists. Pact \
+        \ resolves a module name when it COMPILES the module, so a reference reached only \
+        \ inside `(if (= chain-id \"0\") ...)` still aborts the deploy: \
+        \ `Module ouronet-ns has no such member: DALOS`. Measured 2026-11-22 on a module \
+        \ whose only use of DALOS was inside exactly that branch. There is no runtime check \
+        \ that can rescue a load-time name. \
+        \ \
+        \ THE SHAPE OF THE FIX, and it has two halves that are easy to confuse: \
+        \   1. THIS INTERFACE makes the TYPE available everywhere. `stoa-ns` is registered \
+        \      and carries its interfaces on every chain. \
+        \   2. A STORED MODREF makes the MODULE a runtime value. UNITY keeps a field typed \
+        \      `module{StoaAccountReaderV1}` and reads it when it needs DALOS, instead of \
+        \      naming it. Verified: such a module LOADS with the implementing module absent. \
+        \ Neither half is sufficient alone -- (1) without (2) still names DALOS, and (2) \
+        \ without (1) has no type to annotate. \
+        \ \
+        \ ON CHAINS 1-9 THE MODREF IS NEVER REGISTERED AND NEVER READ, because every UVV \
+        \ entrypoint that would reach it is refused by `UEV_UVV|ChainZero` first. An \
+        \ unregistered modref is not a latent hazard there; it is unreachable. \
+        \ \
+        \ WHY A STORED MODREF AND NOT A PARAMETER. Passing the module in would be simpler and \
+        \ would also remove the load-time name -- but `UR_AccountGuard` decides WHO OWNS a \
+        \ claim and `UR_AccountStoa` decides WHERE IT IS PAID. A caller-supplied module could \
+        \ answer both dishonestly and redirect somebody else's rewards. Registration is an \
+        \ admin act under `GOV|STOA_MASTERS`; a parameter is whatever the last caller felt \
+        \ like passing. \
+        \ \
+        \ WHY NOT JUST DEPLOY `OuronetDalosV3` ON EVERY CHAIN. It would work -- an interface \
+        \ is a declaration and costs nothing to run. It was declined (owner, 2026-11-22) \
+        \ because shipping Ouronet declarations to nine chains that hold no Ouronet state is \
+        \ a boundary blurred for one module's convenience. This interface declares the three \
+        \ functions actually used, which is 3 lines against 262. \
+        \ \
+        \ THE SIGNATURES ARE DALOS'S, COPIED NOT DESIGNED. They match \
+        \ `OuronetDalosV3` exactly, including `UEV_EnforceAccountExists` having no declared \
+        \ return type -- a tidier signature here would simply fail to be implemented."
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    (defun UR_AccountGuard:guard (account:string)
+        @doc "The Ouronet account's governor guard -- what proves ownership of a claim."
+    )
+    (defun UR_AccountStoa:string (account:string)
+        @doc "The Stoa address the Ouronet account is paid at. \
+            \ \
+            \ READ AT PAYOUT, NEVER CACHED. An account can rotate its payment address, and a \
+            \ stored copy would keep paying the old one. This is the reason the vault needs a \
+            \ live DALOS at collect time rather than a value written down once."
+    )
+    ;;{5.4}  Validate [UEV/CAP]
+    (defun UEV_EnforceAccountExists (dalos-account:string)
+        @doc "Aborts unless the Ouronet account is real and activated. \
+            \ \
+            \ The vault needs this before giving anything WEIGHT: an account DALOS has never \
+            \ heard of would accrue a share of every injection for ever and could never \
+            \ collect it, because collecting resolves the claimant through DALOS. The books \
+            \ stay exact either way -- but that share is stranded, and no surface in the \
+            \ module can release it."
+    )
+
+)
 
 ;; ===== 0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact ==============
 ;;<=========================================================================>
@@ -486,11 +700,26 @@
         \ none enforces. An abort there stops the chain."
 
     ;;THE INTER-MODULE CONTRACT. `coin` must be able to call UNITY's mint from `coinbase`, and
-    ;;`coinbase` HAS NO SIGNER -- so the gate cannot be a signature. OuronetPolicyV2's guard
-    ;;chain is satisfied by a CAPABILITY GUARD being in scope on the call stack, which is exactly
-    ;;what `(with-capability (UNITY|MINT) (UNITY::XE_Mint ...))` provides. IMC is direction-
-    ;;agnostic; nothing in it cares which module is "forward".
-    (implements ouronet-ns.OuronetPolicyV2)
+    ;;`coinbase` HAS NO SIGNER -- so the gate cannot be a signature. The policy guard chain is
+    ;;satisfied by a CAPABILITY GUARD being in scope on the call stack, which is exactly what
+    ;;`(with-capability (UNITY|MINT) (UNITY::XE_Mint ...))` provides. IMC is direction-agnostic;
+    ;;nothing in it cares which module is "forward".
+    ;;
+    ;;IT IS `stoa-ns.StoaPolicyV1`, NOT `ouronet-ns.OuronetPolicyV2`, AND THAT IS LOAD-TIME
+    ;;NECESSITY RATHER THAN PREFERENCE. This module is deployed on all ten StoaChain chains;
+    ;;`OuronetPolicyV2` is declared inside `01_DALOS.pact` and so exists on chain 0 alone
+    ;;(mainnet, 2026-11-22: `describe-module` succeeds on chain 0, absent on 1, 2 and 5). An
+    ;;`implements` of a missing interface is fatal at LOAD, so naming the Ouronet original made
+    ;;UNITY undeployable off chain 0. `StoaPolicyV1` is a faithful mirror -- same two schemas,
+    ;;same eight functions, same field names -- in a namespace that is on every chain.
+    ;;
+    ;;COMMENTING THE `implements` OUT WAS TRIED AND IS WORSE THAN USELESS. UNITY loads without
+    ;;it, and so do its consumers -- then a consumer's `module{...OuronetPolicyV2}` bind of this
+    ;;module dies at CALL time with `Runtime typecheck failure, argument is modref`. Conformance
+    ;;is checked on the VALUE, not on whether the function names line up. The only thing the
+    ;;four sovereign consumers call on that modref is `P|A_AddIMP`, so every `P|A_DefineUnity`
+    ;;would abort AFTER a green round.
+    (implements stoa-ns.StoaPolicyV1)
     (implements stoa-ns.fungible-v1)
     (implements stoa-ns.fungible-xchain-v1)
     (implements stoa-ns.stoic-fungible-v1)
@@ -557,8 +786,8 @@
     ;;
     (defun P|Info ()                                    (at 0 ["InterModulePolicies"]))
     (defconst P|I                                       (P|Info))
-    (deftable P|T:{ouronet-ns.OuronetPolicyV2.P|S})
-    (deftable P|MT:{ouronet-ns.OuronetPolicyV2.P|MS})
+    (deftable P|T:{stoa-ns.StoaPolicyV1.P|S})
+    (deftable P|MT:{stoa-ns.StoaPolicyV1.P|MS})
     (defun P|UR:guard (policy-name:string)
         (at "policy" (read P|T policy-name ["policy"]))
     )
@@ -603,14 +832,7 @@
             \ Succeeds if ANY guard in the critical chain is satisfied. Same mechanics as \
             \ `P|UEV_IMC`: satisfied from the CALL STACK rather than from a signature, because \
             \ a coinbase has no signer to offer."
-        (let
-            (
-                ;;FULLY QUALIFIED. UNITY lives in `stoa-ns`, so a bare `U|G` would resolve to
-                ;;`stoa-ns.U|G`, which does not exist. The guard helpers are Ouronet's.
-                (ref-U|G:module{ouronet-ns.OuronetGuardsV2} ouronet-ns.U|G)
-            )
-            (ref-U|G::UEV_Any (P|UR_CriticalIMP))
-        )
+        (UEV_Any (P|UR_CriticalIMP))
     )
     (defun P|UR_CriticalIMP:[guard] ()
         @doc "The critical chain. Defaults to this module's own SECURE guard so the surface is \
@@ -647,14 +869,7 @@
     (defun P|UEV_IMC ()
         @doc "The gate every protected UNITY entrypoint opens with. Succeeds if ANY registered \
             \ guard is satisfied."
-        (let
-            (
-                ;;FULLY QUALIFIED. UNITY lives in `stoa-ns`, so a bare `U|G` resolves to
-                ;;`stoa-ns.U|G`, which does not exist. The guard helpers are Ouronet's.
-                (ref-U|G:module{ouronet-ns.OuronetGuardsV2} ouronet-ns.U|G)
-            )
-            (ref-U|G::UEV_Any (P|UR_IMP))
-        )
+        (UEV_Any (P|UR_IMP))
     )
     (defun P|A_Add (policy-name:string policy-guard:guard)
         @doc "Writes a NAMED policy. This touches `P|T`, not the inter-module chain, so it cannot \
@@ -737,9 +952,9 @@
     ;;<=========================================================================>
     ;;THE CRITICAL CHAIN'S OWN TABLE. Deliberately a PLAIN table of this module's own, not a
     ;;second use of `P|MT`: the interface owns `P|T`/`P|MT` and their semantics, and overloading
-    ;;them would make a standard reader of `OuronetPolicyV2` report a chain that is not the one
+    ;;them would make a standard reader of `StoaPolicyV1` report a chain that is not the one
     ;;actually gating the mint.
-    (deftable UNITY|CriticalIMP:{ouronet-ns.OuronetPolicyV2.P|MS})
+    (deftable UNITY|CriticalIMP:{stoa-ns.StoaPolicyV1.P|MS})
     ;;<=========================================================================>
     ;;{GEN-EMISSION-BEGIN}
     ;;<=========================================================================>
@@ -1624,6 +1839,18 @@
     )
 
     ;;{5.2}  Compute [UC]
+    (defun UC_Try:bool (g:guard)
+        @doc "Was <g> satisfiable? A try-wrapper, so a failing guard yields `false` instead of \
+            \ aborting the transaction. Helper for `UEV_Any`. \
+            \ \
+            \ LOCALISED FROM `ouronet-ns.U|G`, 2026-11-22, and the reason is deployment reach \
+            \ rather than taste. UNITY is deployed on all ten StoaChain chains; `U|G` is an \
+            \ Ouronet utility that exists on chain 0 alone, and Pact resolves a module name at \
+            \ COMPILE time -- so naming it made UNITY undeployable off chain 0, with no \
+            \ chain-guard able to help. These eight lines are the entire dependency, which is \
+            \ why copying beat shipping `OuronetGuardsV2` to nine chains."
+        (try false (enforce-guard g))
+    )
     ;;<=========================================================================>
     ;;{U}  UNITY EMISSION -- the closed form (the FUNCTIONS; the constants above are
     ;;     GENERATED by REPL/tools/_unityemission.py).
@@ -2128,6 +2355,21 @@
     )
 
     ;;{5.4}  Validate [UEV/CAP]
+    (defun UEV_Any:bool (guards:[guard])
+        @doc "Succeeds if AT LEAST ONE guard in <guards> is satisfied; aborts if none are. \
+            \ \
+            \ THE ENGINE BEHIND `P|UEV_IMC` AND `P|UEV_IMC-Critical`, which is why the message \
+            \ matters: \"None of the guards passed\" is what a caller with no registered IMP \
+            \ row sees, and it is asserted by name in the harness. \
+            \ \
+            \ LOCALISED FROM `ouronet-ns.U|G` -- see `UC_Try` for why. Behaviour is identical, \
+            \ including that it does NOT short-circuit: `UC_Try` is mapped over the whole \
+            \ chain, so the cost is linear in its length and independent of position."
+        (enforce
+            (< 0 (length (filter (= true) (map (UC_Try) guards))))
+            "None of the guards passed"
+        )
+    )
     (defun UEV_IzAccount:bool (account:string)
         @doc "Does <account> hold a Unity row? A predicate, not an enforce -- the caller \
             \ decides what absence means."
@@ -2977,6 +3219,7 @@
     ;;<=========================================================================>
     ;;THE VAULT'S OWN POT AND LEDGER KEY.
     (defconst UVV|VAULT-KEY:string               "UVV")
+    (defconst UVV|DALOS-KEY:string               "UVV|DALOS")
     (defconst UVV|GUARD:guard                    (create-capability-guard (UVV|NATIVE-AUTOMATIC)))
     (defconst UVV|KONTO:string                   (create-principal UVV|GUARD))
     ;;48 DECIMALS, NOT 12. Unity injects a fee from every transfer into a potentially enormous
@@ -3146,6 +3389,35 @@
     ;;without the name contradicting them.
     (deftable UVV|VaultUser:{UVV|UserSchema})     ;;Key = <ouronet-account>
 
+    ;;THE DALOS HANDLE, AS A STORED VALUE RATHER THAN A NAME.
+    ;;
+    ;;The vault is keyed by OURONET account, so paying a claimant means asking DALOS three
+    ;;things: does the account exist, who owns it, and which Stoa address does it get paid at.
+    ;;UNITY used to name `ouronet-ns.DALOS` directly, and that made the module UNDEPLOYABLE on
+    ;;chains 1-9: Pact resolves a module name when it COMPILES, and DALOS exists on chain 0
+    ;;alone.
+    ;;
+    ;;GATING THE CALL CANNOT FIX THAT, which is the single most useful fact in this block. A
+    ;;reference reached only inside `(if (= chain-id "0") ...)` STILL aborts the deploy --
+    ;;`Module ouronet-ns has no such member: DALOS` -- measured 2026-11-22 on a module whose
+    ;;only use of DALOS sat inside exactly that branch. There is no runtime check that can
+    ;;rescue a load-time name.
+    ;;
+    ;;So the module is a RUNTIME VALUE, typed on `stoa-ns.StoaAccountReaderV1` (which is on
+    ;;every chain) and registered by `A_UVV|RegisterDalos` on chain 0 only. On chains 1-9 this
+    ;;row is never written and never read, because every entrypoint that would reach it is
+    ;;refused by `UEV_UVV|ChainZero` first.
+    ;;
+    ;;IT IS STORED RATHER THAN PASSED IN because `UR_AccountGuard` decides who OWNS a claim
+    ;;and `UR_AccountStoa` decides where it is PAID. A caller-supplied module could answer both
+    ;;dishonestly and redirect somebody else's rewards; registration is an admin act under
+    ;;`GOV|STOA_MASTERS`.
+    (defschema UVV|DalosSchema
+        @doc "The single stored handle on the Ouronet account registry."
+        dalos:module{stoa-ns.StoaAccountReaderV1}
+    )
+    (deftable UVV|Dalos:{UVV|DalosSchema})        ;;Key = UVV|DALOS-KEY (single row)
+
     ;;{UVV.4}  CAPABILITIES
     (defcap UVV|NATIVE-AUTOMATIC:bool ()
         @doc "Owns the vault's Unity pot. Same reasoning as UNITY|ESCROW: `true`-bodied, and \
@@ -3172,7 +3444,7 @@
         (compose-capability (SECURE))
         (let
             (
-                (ref-DALOS:module{ouronet-ns.OuronetDalosV3} ouronet-ns.DALOS)
+                (ref-DALOS:module{stoa-ns.StoaAccountReaderV1} (UR_UVV|Dalos))
             )
             (enforce-guard (ref-DALOS::UR_AccountGuard ouronet-account))
         )
@@ -3208,7 +3480,7 @@
         ;;that call and nothing else.
         (let
             (
-                (ref-DALOS:module{ouronet-ns.OuronetDalosV3} ouronet-ns.DALOS)
+                (ref-DALOS:module{stoa-ns.StoaAccountReaderV1} (UR_UVV|Dalos))
             )
             (ref-DALOS::UEV_EnforceAccountExists ouronet-account)
         )
@@ -3256,6 +3528,16 @@
     )
 
     ;;{UVV.5.3}  Read [UR/URC]
+    (defun UR_UVV|Dalos:module{stoa-ns.StoaAccountReaderV1} ()
+        @doc "The registered Ouronet account registry. \
+            \ \
+            \ ABORTS IF NOTHING IS REGISTERED, and that is the correct behaviour rather than a \
+            \ missing default: there is no safe stand-in for \"who owns this claim\". A plain \
+            \ `read` gives `row not found`, which on chain 0 means the post-deploy \
+            \ `A_UVV|RegisterDalos` step was skipped. On chains 1-9 it is unreachable, because \
+            \ every caller passes `UEV_UVV|ChainZero` first."
+        (at "dalos" (read UVV|Dalos UVV|DALOS-KEY ["dalos"]))
+    )
     (defun URH_UVV|ScoreAudit:object ()
         @doc "Does the vault's aggregate weight match the weight its participants actually \
             \ hold? \
@@ -3461,6 +3743,47 @@
         (floor (URC_UVV|ClaimableExact ouronet-account) UNITY|DECIMALS)
     )
 
+    ;;{UVV.5.4}  Validate [UEV/CAP]
+    (defun UEV_UVV|ChainZero ()
+        @doc "Aborts unless this is the home chain. THE VAULT IS A CHAIN-0 OBJECT. \
+            \ \
+            \ UNITY is deployed on all ten chains because native Unity is a coin -- balances, \
+            \ escrow and the volumetric fee exist everywhere. The Vesta Vault does not: there \
+            \ is one vault, on chain 0, and the ten copies of this module each carry their own \
+            \ empty copy of its tables. \
+            \ \
+            \ WITHOUT THIS GATE THOSE COPIES ARE WRITABLE, and that is the hazard -- not that \
+            \ an operation fails off chain 0, but that it SUCCEEDS against a parallel vault \
+            \ nobody is watching. A score linked on chain 5 looks linked; rewards injected \
+            \ there are real Unity that no claimant on chain 0 can ever see. \
+            \ \
+            \ SAME SHAPE AS `coin`'s `UEV_ChainZero` (`coin-live.pact:1034`), which guards the \
+            \ UrStoa surface for exactly this reason, and it is deliberately the FIRST form in \
+            \ each body so the refusal names the real problem. \
+            \ \
+            \ IT RUNS BEFORE THE AUTHORISATION GATE, WHICH LOOKS LIKE A RULE BREAK AND IS NOT. \
+            \ The 2026-09-14 ruling puts `compose-capability` of an admin gate ahead of \
+            \ business `enforce`s, because a state-dependent business rule can REFUSE EVERY \
+            \ CALLER and leave the authorisation gate unreached -- at which point deleting the \
+            \ gate would not change a single test result. That argument needs the first check \
+            \ to be able to fail on the chain the code runs on. This one cannot: it is \
+            \ constant per deployment, so on chain 0 it always passes and `P|UEV_IMC` / \
+            \ `GOV|STOA_MASTERS` below it is always exercised. On the other nine chains \
+            \ nothing is meant to be reachable at all. `coin` orders it the same way \
+            \ (`A_InitialiseStoaChain`: `UEV_ChainZero` then `with-capability (GOVERNANCE)`). \
+            \ \
+            \ READERS ARE NOT GATED, and that is a considered deviation from `coin`, which \
+            \ gates its UrStoa readers too. `UR_UVV|Vault` is a `with-default-read` onto a \
+            \ fresh-vault default, so every UVV reader already answers zero off chain 0 -- \
+            \ which is the truth there. And `URH_UnitySupplyAudit` reads two of them; gating \
+            \ them would make the audit ABORT on nine chains instead of correctly reporting \
+            \ `owed: 0.0`."
+        (enforce
+            (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
+            "Unity Vesta Vault operations are restricted to ChainId 0"
+        )
+    )
+
     ;;{UVV.5.5}  Write [W]
     ;;<=========================================================================>
     ;;THE WRITERS. Raw persistence, one write site each, every one gated on SECURE
@@ -3523,6 +3846,7 @@
             \ through the same broken invariant. A wrong number that is visible beats a \
             \ correct check that can brick every payout on the chain. Clamp and flag, never \
             \ enforce and abort."
+        (UEV_UVV|ChainZero)
         (P|UEV_IMC)
         (with-capability (UVV|SYNC ouronet-account new-score)
             (XI_UVV|SetScore ouronet-account (if (< new-score 0.0) 0.0 new-score))
@@ -3557,6 +3881,7 @@
             \ anyone, for ever, with no recovery: a deploy-order trap whose only mitigation \
             \ was a sentence in a runbook. The critical chain now carries the mint alone, this \
             \ one stays mutable, and the trap is gone rather than documented. See <<U-SEAL>>."
+        (UEV_UVV|ChainZero)
         (P|UEV_IMC)
         (with-capability (SECURE)
             (enforce (= "" (UR_UVV|ScoreId))
@@ -3754,6 +4079,40 @@
     )
 
     ;;{UVV.5.7}  User [A/C]
+    (defun A_UVV|RegisterDalos:string (dalos:module{stoa-ns.StoaAccountReaderV1})
+        @doc "REGISTER the Ouronet account registry the vault resolves claimants through. \
+            \ \
+            \ CHAIN 0 ONLY, AND A POST-DEPLOY STEP. UNITY ships to all ten chains before DALOS \
+            \ exists in any deploy round, so this cannot be folded into the module. \
+            \ \
+            \ EXACTLY TWO PATHS DEPEND ON IT, and they are the two that resolve an OURONET \
+            \ ACCOUNT -- `XB_UVV|Sync` (through `UVV|SYNC`, which asks DALOS whether the \
+            \ account is real) and `C_UVV|Collect` (through `UVV|COLLECT` for ownership and \
+            \ `UR_AccountStoa` for the payout address). Until this runs, both abort on \
+            \ `row not found`. \
+            \ \
+            \ `XE_UVV|LinkScore` IS NOT ONE OF THEM, and an earlier draft of this note said it \
+            \ was. Linking names a Score id and touches no account, so a vault can be linked \
+            \ before the handle exists. Everything else in UNITY is likewise unaffected: \
+            \ balances, transfers, bulk transfers, cross-chain, escrow, the volumetric fee -- \
+            \ including its settlement into the vault -- and the mint never resolve an Ouronet \
+            \ name, so none of them touch this row. \
+            \ \
+            \ ADMIN, BECAUSE THE ARGUMENT IS AN AUTHORITY AND NOT A SETTING. Whatever is \
+            \ registered here answers \"who owns this claim\" and \"where is it paid\". A wrong \
+            \ or hostile module could redirect every payout, which is why this is \
+            \ `GOV|STOA_MASTERS` and why the handle is stored rather than accepted per-call. \
+            \ \
+            \ RE-REGISTERABLE ON PURPOSE. DALOS can be redeployed, and a module reference \
+            \ binds to a module NAME rather than to a hash, so an upgrade does not invalidate \
+            \ the row -- but a migration to a differently-named registry would, and locking \
+            \ this would mean a dead vault. The admin key is the control, not immutability."
+        (UEV_UVV|ChainZero)
+        (with-capability (GOV|STOA_MASTERS)
+            (write UVV|Dalos UVV|DALOS-KEY {"dalos" : dalos})
+        )
+        (format "Unity Vesta Vault will resolve claimants through {}" [dalos])
+    )
     ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun A_UVV|EjectScore:string ()
         @doc "EJECT the vault's Score: retire every weight it set, bank nothing, lose nothing, \
@@ -3786,6 +4145,7 @@
             \ rather than to whichever modules happen to sit in the IMP chain -- an operation \
             \ that wipes every weight in the vault should not be reachable by anything that \
             \ merely holds a registered guard."
+        (UEV_UVV|ChainZero)
         (with-capability (GOV|STOA_MASTERS)
         (with-capability (SECURE)
             (let
@@ -3818,6 +4178,7 @@
             \ \
             \ Taxed like any other movement, because it IS one -- the fee lands in the same \
             \ vault a moment later."
+        (UEV_UVV|ChainZero)
         (with-capability (UVV|INJECT amount)
             ;;UNTAXED, AND DELIBERATELY SO. A fee on a gift to the vault would be injected into
             ;;that same vault a moment later -- circular, and it would be counted twice.
@@ -3850,12 +4211,13 @@
             \ That is why this vault needs no last-claimant sweep and no claimant counters. \
             \ \
             \ IT NEVER MINTS -- a transfer out of a pot already filled by injections."
+        (UEV_UVV|ChainZero)
         (with-capability (UVV|COLLECT ouronet-account)
             (let
                 (
                     (exact:decimal (URC_UVV|ClaimableExact ouronet-account))
                     (owed:decimal (URC_UVV|Claimable ouronet-account))
-                    (ref-DALOS:module{ouronet-ns.OuronetDalosV3} ouronet-ns.DALOS)
+                    (ref-DALOS:module{stoa-ns.StoaAccountReaderV1} (UR_UVV|Dalos))
                 )
                 (if (> owed 0.0)
                     (let
@@ -3925,7 +4287,7 @@
 ;;  `deftable` -- so this is the reading order, not a required one.
 ;;<=========================================================================>
 
-;; --- tables for 01_UNITY.pact (10 defined) ---
+;; --- tables for 01_UNITY.pact (11 defined) ---
 ;; NEW MODULE this round -- not live on chain, so its tables do
 ;; not exist yet and these create-table calls are ACTIVE.
 (create-table coin-table)
@@ -3938,4 +4300,5 @@
 (create-table UVV|Vault)
 (create-table UVV|VaultUser)
 (create-table UVV|Epoch)
+(create-table UVV|Dalos)
 

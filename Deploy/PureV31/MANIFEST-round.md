@@ -3,9 +3,9 @@
 **Generated** by `python3 REPL/tools/_deploybundle.py --write`. Do not hand-edit; regenerate.
 
 - per-transaction gas budget: **1,700,000** (StoaChain block limit 2,000,000)
-- module-deploy transactions: **14**
-- modules deployed: **26**
-- measured module gas: **3,206,557**
+- module-deploy transactions: **15**
+- modules deployed: **29**
+- measured module gas: **3,307,061**
 
 ## Read this before deploying
 
@@ -17,12 +17,13 @@
 
 ## Out-of-sequence transactions -- IN THIS FOLDER
 
-**None.** Every transaction in this round is a numbered module deploy.
+These are real transactions that no generator can emit (a schema backfill, a config step). They ship **inside this round folder**, so everything this round needs is in one place. Each states its own position in its header.
 
+- `15_setup.pact`
 
 **Nothing in `Deploy/2_Init/` belongs to this round.** That directory holds hand-authored steps from EARLIER rounds, and they are already applied. Do not work down it.
 
-*(Coverage: 65 tree file(s) are not in this round. That is expected -- they name no bumped interface and are byte-identical to the last shipped checkpoint. They are NOT something to deploy; `_deploybundle.py --round <name> --check` lists them if you want the names.)*
+*(Coverage: 64 tree file(s) are not in this round. That is expected -- they name no bumped interface and are byte-identical to the last shipped checkpoint. They are NOT something to deploy; `_deploybundle.py --round <name> --check` lists them if you want the names.)*
 
 ## What was verified, and what was not
 
@@ -89,21 +90,22 @@ All six `Step7` sites are in `modules/DPDC.repl` and all six are `expect-failure
 
 ## The sequence
 
-Read top to bottom. **`step`** is the position in the full sequence; **`file`** is the deploy file to paste, numbered `01`..`14` in the order you use them. Init steps have no file -- their source is given instead.
+Read top to bottom. **`step`** is the position in the full sequence; **`file`** is the deploy file to paste, numbered `01`..`15` in the order you use them. Init steps have no file -- their source is given instead.
 
 | step | file | what | gas | source |
 |---:|:---:|---|---:|---|
-| 1 | **01** | DEPLOY 4 modules: 01_UnityMakerV1, 02_UnityVestaVaultV1, 03_UnityWrapV1, 01_UNITY | 102,272 | `Deploy/1_Pure/01_deploy.pact` |
-| 2 | **02** | DEPLOY 5 modules: 09_TFT, 12_LIQUID, 13_OUROBOROS, 01_TS01-A, 03_TS01-C2 | 397,391 | `Deploy/1_Pure/02_deploy.pact` |
-| 3 | **03** | DEPLOY 2 modules: 04_TS01-C3, 02_INFO-ONE+ | 534,607 | `Deploy/1_Pure/03_deploy.pact` |
-| 4 | **04** | DEPLOY 2 modules: 01_AOZ+, 00_Demipad | 122,631 | `Deploy/1_Pure/04_deploy.pact` |
-| 5 | **05** | DEPLOY 1 modules: 02_SCORE | 281,604 | `Deploy/1_Pure/05_deploy.pact` |
-| 6 | **06** | DEPLOY 1 modules: 03_AQP | 251,799 | `Deploy/1_Pure/06_deploy.pact` |
-| 7 | **07** | DEPLOY 1 modules: 04_RPS | 339,156 | `Deploy/1_Pure/07_deploy.pact` |
-| 8 | **08** | DEPLOY 1 modules: 04b_RPSC | 131,058 | `Deploy/1_Pure/08_deploy.pact` |
-| 9 | **09** | DEPLOY 1 modules: 05_FVT | 318,086 | `Deploy/1_Pure/09_deploy.pact` |
-| 10 | **10** | DEPLOY 3 modules: 06_VCT, 07_MTX-AQP, 08_DSA | 428,494 | `Deploy/1_Pure/10_deploy.pact` |
-| 11 | **11** | DEPLOY 1 modules: 04_TS02-C3 | 234,753 | `Deploy/1_Pure/11_deploy.pact` |
-| 12 | **12** | DEPLOY 1 modules: 01_Spark | 0 | `Deploy/1_Pure/12_deploy.pact` |
-| 13 | **13** | DEPLOY 1 modules: 04_AQP-BOOT | 0 | `Deploy/1_Pure/13_deploy.pact` |
-| 14 | **14** | DEPLOY 2 modules: 03_DSP+, 14_O-UI-FOURTEEN | 64,706 | `Deploy/1_Pure/14_deploy.pact` |
+| 1 | **01** | DEPLOY 6 modules: 04_StoaPolicyV1, 05_StoaAccountReaderV1, 01_UnityMakerV1, 02_UnityVestaVaultV1, 03_UnityWrapV1, 01_UNITY | 104,118 | `Deploy/1_Pure/01_deploy.pact` |
+| 2 | **02** | DEPLOY 1 modules: 01_DALOS | 91,750 | `Deploy/1_Pure/02_deploy.pact` |
+| 3 | **03** | DEPLOY 5 modules: 09_TFT, 12_LIQUID, 13_OUROBOROS, 01_TS01-A, 03_TS01-C2 | 399,770 | `Deploy/1_Pure/03_deploy.pact` |
+| 4 | **04** | DEPLOY 2 modules: 04_TS01-C3, 02_INFO-ONE+ | 535,202 | `Deploy/1_Pure/04_deploy.pact` |
+| 5 | **05** | DEPLOY 2 modules: 01_AOZ+, 00_Demipad | 123,097 | `Deploy/1_Pure/05_deploy.pact` |
+| 6 | **06** | DEPLOY 1 modules: 02_SCORE | 282,447 | `Deploy/1_Pure/06_deploy.pact` |
+| 7 | **07** | DEPLOY 1 modules: 03_AQP | 251,954 | `Deploy/1_Pure/07_deploy.pact` |
+| 8 | **08** | DEPLOY 1 modules: 04_RPS | 339,389 | `Deploy/1_Pure/08_deploy.pact` |
+| 9 | **09** | DEPLOY 1 modules: 04b_RPSC | 131,203 | `Deploy/1_Pure/09_deploy.pact` |
+| 10 | **10** | DEPLOY 1 modules: 05_FVT | 318,800 | `Deploy/1_Pure/10_deploy.pact` |
+| 11 | **11** | DEPLOY 3 modules: 06_VCT, 07_MTX-AQP, 08_DSA | 428,963 | `Deploy/1_Pure/11_deploy.pact` |
+| 12 | **12** | DEPLOY 1 modules: 04_TS02-C3 | 235,351 | `Deploy/1_Pure/12_deploy.pact` |
+| 13 | **13** | DEPLOY 1 modules: 01_Spark | 0 | `Deploy/1_Pure/13_deploy.pact` |
+| 14 | **14** | DEPLOY 1 modules: 04_AQP-BOOT | 0 | `Deploy/1_Pure/14_deploy.pact` |
+| 15 | **15** | DEPLOY 2 modules: 03_DSP+, 14_O-UI-FOURTEEN | 65,017 | `Deploy/1_Pure/15_deploy.pact` |

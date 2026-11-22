@@ -395,6 +395,23 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements stoa-ns.gas-payer-v1)
+    ;;THE THREE ACCOUNT READERS THE UNITY VESTA VAULT NEEDS, declared on the Stoa side so their
+    ;;TYPE resolves on a chain that has no DALOS. `UR_AccountGuard`, `UR_AccountStoa` and
+    ;;`UEV_EnforceAccountExists` are already declared by `OuronetDalosV3` and already defined
+    ;;below; this adds no function and changes no signature.
+    ;;
+    ;;WHY IT IS HERE AND NOT SOLVED ON THE UNITY SIDE. `UNITY` is deployed on all ten
+    ;;StoaChain chains, because native Unity is a coin. Its vault is keyed by OURONET account,
+    ;;so paying a claimant means asking DALOS who owns the claim and where it is paid -- and
+    ;;naming `ouronet-ns.DALOS` made UNITY undeployable off chain 0, since Pact resolves a
+    ;;module name when it COMPILES and no chain-guard can defer that. UNITY therefore holds a
+    ;;STORED MODREF typed `module{stoa-ns.StoaAccountReaderV1}`, and a modref is only
+    ;;assignable from a module that really implements the interface -- conformance is checked
+    ;;on the VALUE. So this line is what makes DALOS registrable there.
+    ;;
+    ;;IT CASCADES NOTHING. `OuronetDalosV3` is untouched, so no consumer of DALOS changes; the
+    ;;only consequence is that DALOS itself redeploys.
+    (implements stoa-ns.StoaAccountReaderV1)
     (implements OuronetPolicyV2)
     (implements OuronetDalosV3)
 

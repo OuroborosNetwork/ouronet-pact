@@ -742,7 +742,7 @@
             \ steps unrecoverable -- seal first and no Score could ever be linked, by anyone."
         (let
             (
-                (ref-P|UNITY:module{OuronetPolicyV2} stoa-ns.UNITY)
+                (ref-P|UNITY:module{stoa-ns.StoaPolicyV1} stoa-ns.UNITY)
                 (mg:guard (create-capability-guard (P|TALOS-SUMMONER)))
             )
             (ref-P|UNITY::P|A_AddIMP mg)

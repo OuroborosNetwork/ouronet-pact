@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 15 of 26
 ;; This is STEP 15 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-14 must have run first, including the init steps between deploys.
-;; 1 source file(s), 281,604 gas measured in the REPL gas model, 344,142 bytes
+;; 1 source file(s), 282,447 gas measured in the REPL gas model, 344,147 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact
@@ -565,7 +565,7 @@
             \ policy definition in every deploy and every fixture."
         (let
             (
-                (ref-P|UNITY:module{OuronetPolicyV2} stoa-ns.UNITY)
+                (ref-P|UNITY:module{stoa-ns.StoaPolicyV1} stoa-ns.UNITY)
                 (mg:guard (create-capability-guard (P|AQP-SCORE|CALLER)))
             )
             (ref-P|UNITY::P|A_AddIMP mg)

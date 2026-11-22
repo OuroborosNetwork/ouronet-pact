@@ -2120,12 +2120,24 @@ ROUNDS["2026-11-v31-unity"] = {
         # `0_Stoa` files come in through `also` below. Both are needed and they are not redundant
         # -- this key is what `_liveinterfaces.py` reads to know an interface is new on chain.
         "UnityMakerV1", "UnityVestaVaultV1", "UnityWrapV1",
+        # THE TWO SHARED `stoa-ns` INTERFACES, and they are the reason UNITY can be deployed off
+        # chain 0 at all. `StoaPolicyV1` mirrors `ouronet-ns.OuronetPolicyV2`, which lives inside
+        # `01_DALOS.pact` and so exists on chain 0 alone -- an `implements` of a missing interface
+        # is fatal at LOAD. `StoaAccountReaderV1` gives the three DALOS account readers a TYPE
+        # that resolves everywhere, so UNITY can hold a stored modref instead of naming
+        # `ouronet-ns.DALOS`, which was the other load-time blocker.
+        "StoaPolicyV1", "StoaAccountReaderV1",
     ],
     "also": [
         # `0_Stoa` IS OUTSIDE THE CASCADE SCAN. round_modules() os.walks 1_SOVEREIGN and
         # 2_CITIZEN; UNITY lives in neither, so without these four lines the round would ship 22
         # ouronet modules that name interfaces the chain does not have. The interfaces come
         # first because UNITY `implements` all three.
+        # THESE TWO COME BEFORE EVERYTHING, including UNITY's own three, because `01_DALOS.pact`
+        # now carries `(implements stoa-ns.StoaAccountReaderV1)`. They are in file `00`, which is
+        # the first transaction of the round, so DALOS in a later file finds them.
+        "0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact",
+        "0_Stoa/unity/0_Interfaces/05_StoaAccountReaderV1.pact",
         "0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact",
         "0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact",
         "0_Stoa/unity/0_Interfaces/03_UnityWrapV1.pact",
@@ -2148,11 +2160,12 @@ ROUNDS["2026-11-v31-unity"] = {
     # rest of the round is chain 0. `_purev31.py` reads this key to do the numbering, and the
     # planner reads it as a batch boundary, so one declaration drives both and they cannot
     # disagree about where the seam is.
-    "chain_all": ["01_UnityMakerV1.pact", "02_UnityVestaVaultV1.pact",
+    "chain_all": ["04_StoaPolicyV1.pact", "05_StoaAccountReaderV1.pact",
+                  "01_UnityMakerV1.pact", "02_UnityVestaVaultV1.pact",
                   "03_UnityWrapV1.pact", "01_UNITY.pact"],
     # Boundaries pinned, not left to the packer. `09_TFT.pact` is the first ouronet module after
     # UNITY in chain order, so breaking before it is what keeps file 00 pure `stoa-ns`.
-    "break_before": ["01_UnityMakerV1.pact", "09_TFT.pact",
+    "break_before": ["04_StoaPolicyV1.pact", "01_DALOS.pact", "09_TFT.pact",
                      "04_TS02-C3.pact", "01_Spark.pact", "04_AQP-BOOT.pact", "03_DSP+.pact"],
     # INHERITED MINUS ONE, and the one matters. V28's dict excludes all eleven OuronetUI
     # AppReads on the true grounds that they are in no deploy chain -- but `excluded` REMOVES

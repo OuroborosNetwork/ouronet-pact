@@ -183,7 +183,13 @@ EXCLUDED = [
     # a reader should not have to know that one archive/ file is live and seventeen are not.
     ("_audit_",        "one-off audit baselines; archive/_audit_ats_baseline.repl does not run "
                        "to completion, so its 32 assertions are NOT coverage"),
-    ("_cov_draft",     "coverage tooling draft"),
+    # STALE AND NON-LOADING, confirmed 2026-11-22 -- not merely "a draft". It hand-rolls the
+    # Stage 1 load order (so it never gained UNITY, which LIQUID binds) AND names interface
+    # versions that no longer exist: `OuronetDalosV1`, `TalosStageOne_ClientOneV1`. It has been
+    # dead for long enough that nobody noticed, which is the cost of an exclusion: an excluded
+    # file that breaks is indistinguishable from an excluded file that works. Kept excluded
+    # rather than deleted because it is somebody's draft; repair or delete is an owner call.
+    ("_cov_draft",     "coverage tooling draft -- STALE, does not load (see note above)"),
     ("Stage_01/[6.2+3]_DPTF-SWP_Issuance-Only.repl",
                        "ALTERNATIVE to [6.2]+[6.3], both of which ZALL runs"),
     # NOT ("Stage00b_") as a class: that fragment also caught Stage00b_Run.repl and

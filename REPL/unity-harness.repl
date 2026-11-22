@@ -41,11 +41,24 @@
         ;;must not be made to know about a vault; Ouronet's Stage 2 binds the Vault and has no
         ;;business minting; LIQUID and TFT bind the Wrap peg and neither needs the other two.
         ;;A revision to any one then costs no redeploy of the others' consumers.
-        (expect "<<U-IF1>> implements four carried + OuronetPolicyV2 + UNITY's own three"
-            ["ouronet-ns.OuronetPolicyV2" "stoa-ns.fungible-v1" "stoa-ns.fungible-xchain-v1"
+        ;;EVERY ENTRY IS `stoa-ns`, AND THAT IS THE POINT RATHER THAN A DETAIL. UNITY is
+        ;;deployed on all ten chains; an `implements` of an interface that is not there is
+        ;;fatal at LOAD. Until 2026-11-22 the first entry was `ouronet-ns.OuronetPolicyV2`,
+        ;;which exists on chain 0 alone, so this module could not be deployed anywhere else.
+        ;;`stoa-ns.StoaPolicyV1` is a faithful mirror of it in a namespace that is everywhere.
+        ;;If an `ouronet-ns` entry ever reappears here, UNITY has become chain-0-only again.
+        (expect "<<U-IF1>> implements StoaPolicyV1 + four carried + UNITY's own three — all stoa-ns"
+            ["stoa-ns.StoaPolicyV1" "stoa-ns.fungible-v1" "stoa-ns.fungible-xchain-v1"
              "stoa-ns.stoic-fungible-v1" "stoa-ns.stoic-bulk-fungible-v2"
              "stoa-ns.UnityMakerV1" "stoa-ns.UnityVestaVaultV1" "stoa-ns.UnityWrapV1"]
             (at "interfaces" (describe-module "stoa-ns.UNITY")))
+        ;;THE MECHANICAL VERSION OF THE SAME CLAIM: not one interface UNITY implements may live
+        ;;in a namespace that is absent off chain 0. An entry-by-entry check, so a future
+        ;;addition is caught by its NAMESPACE rather than by someone noticing.
+        (expect "<<U-IF1a>> no implemented interface is outside stoa-ns"
+            []
+            (filter (lambda (i:string) (!= "stoa-ns." (take 8 i)))
+                    (at "interfaces" (describe-module "stoa-ns.UNITY"))))
         ;;IT BINDS, NOT JUST DECLARES. An `implements` that conforms proves the signatures
         ;;match; it does not prove a CALLER can hold the module in a modref-typed slot, which
         ;;is the thing that was impossible before. These two exercise exactly that.
@@ -3016,4 +3029,152 @@
                   (at "fee-events" (UNITY.UR_UnityFeeTally)) ])
         ]))
 (env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-UVV-CHAIN0 — the vault is a chain-0 object, and the DALOS handle is a value")
+;;THE NAMESPACE IS TRANSACTION-SCOPED, and forgetting it here cost a confusing half hour. A
+;;`(namespace "stoa-ns")` set in an earlier `begin-tx` does NOT survive into this one, and the
+;;symptom is not "unknown namespace" -- it is
+;;`Module UNITY has no such member: XE_UVV`, because the pipe in `XE_UVV|LinkScore` stops
+;;being read as part of the identifier once the leading name has to be resolved differently.
+;;An identical line elsewhere in this file works purely because its own transaction set the
+;;namespace.
+(namespace "stoa-ns")
+;;====  TX-UVV-CHAIN0 · 01 · every mutating UVV entrypoint refuses off chain 0  ====
+(print "--- [TX-UVV-CHAIN0 · 01 · every mutating UVV entrypoint refuses off chain 0] ---")
+;;WHY THIS BLOCK EXISTS. UNITY is deployed on all ten StoaChain chains -- native Unity is a
+;;coin, so balances, escrow and the volumetric fee exist everywhere. The Vesta Vault is NOT:
+;;there is one vault, on chain 0, and the other nine copies of this module each carry their own
+;;EMPTY copy of its tables.
+;;
+;;THE HAZARD IS NOT FAILURE, IT IS SUCCESS. Before `UEV_UVV|ChainZero` those nine copies were
+;;writable. A Score linked on chain 5 would look linked; Unity injected there would be real
+;;Unity that no claimant on chain 0 could ever see. Nothing would report it, because every
+;;reader on chain 5 would agree with every writer on chain 5.
+;;
+;;SAME SHAPE AS `coin`'s `UEV_ChainZero` (`coin-live.pact:1034`), which guards the UrStoa
+;;surface for exactly this reason.
+(env-chain-data {"chain-id": "5"})
+(env-sigs
+  [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
+(map print
+  [ (expect-failure "<<U-CH0-1>> a score cannot be linked off chain 0"
+        "restricted to ChainId 0" (UNITY.XE_UVV|LinkScore "SCORE-UNITY-01"))
+    (expect-failure "<<U-CH0-2>> a weight cannot be pushed off chain 0"
+        "restricted to ChainId 0" (UNITY.XB_UVV|Sync "alice" 100.0))
+    (expect-failure "<<U-CH0-3>> the vault cannot be injected off chain 0"
+        "restricted to ChainId 0" (UNITY.C_UVV|Inject "alice" 10.0))
+    (expect-failure "<<U-CH0-4>> nothing can be collected off chain 0"
+        "restricted to ChainId 0"
+        (UNITY.C_UVV|Collect "alice" (keyset-ref-guard "stoa-ns.stoa_master_one")))
+    (expect-failure "<<U-CH0-5>> a score cannot be ejected off chain 0"
+        "restricted to ChainId 0" (UNITY.A_UVV|EjectScore))
+    ;;THE REGISTRAR IS GATED TOO, which matters more than it looks: it is the one write that
+    ;;would make the nine parallel vaults FUNCTIONAL rather than merely writable.
+    (expect-failure "<<U-CH0-6>> the DALOS handle cannot be registered off chain 0"
+        "restricted to ChainId 0" (UNITY.A_UVV|RegisterDalos ouronet-ns.DALOS))
+  ])
+;;====  TX-UVV-CHAIN0 · 02 · readers are DELIBERATELY not gated  ====
+(print "--- [TX-UVV-CHAIN0 · 02 · readers are DELIBERATELY not gated] ---")
+;;A CONSIDERED DEVIATION FROM `coin`, which gates its UrStoa readers as well. Two reasons, and
+;;the second is the binding one:
+;;
+;;  1] `UR_UVV|Vault` is a `with-default-read` onto a fresh-vault default, so every UVV reader
+;;     already answers ZERO off chain 0 -- which is the truth there. A gate would replace a
+;;     correct answer with an abort.
+;;  2] `URH_UnitySupplyAudit` READS TWO OF THEM (`UR_UVV|VaultSupply`, `UR_UVV|ZombieRewards`).
+;;     Gating them would make the chain's own supply audit abort on nine chains out of ten.
+
+;;WHAT THIS SUITE CANNOT MEASURE, stated because the obvious assertion is WRONG here. On chain
+;;each chain has its OWN database, so on chain 5 these readers return 0.0 because the tables
+;;are genuinely empty. THE REPL HAS ONE DATABASE for the whole suite: `env-chain-data` changes
+;;what `chain-data` reports and nothing else, so a read "on chain 5" returns chain 0's rows.
+;;Asserting 0.0 here measured chain 0's vault through a chain-5 lens and failed with
+;;`1146.547...` -- the same class as the `UDC_Makeid` block-hash note in AQP-BOOT: real on
+;;chain, unobservable here.
+;;
+;;SO THE CHECKABLE CLAIM IS THE ONE THAT ACTUALLY MATTERS: a reader does not ABORT off the
+;;home chain. That is what distinguishes it from the six gated writers above, and it is what
+;;keeps `URH_UnitySupplyAudit` working on nine chains out of ten.
+(map print
+  [ (expect "<<U-CH0-7>> a UVV reader ANSWERS off chain 0 instead of refusing"
+        [true true true]
+        [ (>= (UNITY.UR_UVV|VaultSupply) 0.0)
+          (>= (UNITY.UR_UVV|VaultScore) 0.0)
+          (!= "x" (UNITY.UR_UVV|ScoreId)) ])
+    ;;THE REASON READERS ARE UNGATED, as an assertion rather than a comment: the chain's own
+    ;;supply audit reads two of them, so gating would abort it everywhere but chain 0.
+    (expect "<<U-CH0-8>> ...so the supply audit still answers there"
+        true
+        (>= (at "vault-owed" (UNITY.URH_UnitySupplyAudit)) 0.0))
+  ])
+(env-sigs [])
+(env-chain-data {"chain-id": "0"})
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-UVV-DALOS — the stored handle, not a named module")
+;;THE NAMESPACE IS TRANSACTION-SCOPED, and forgetting it here cost a confusing half hour. A
+;;`(namespace "stoa-ns")` set in an earlier `begin-tx` does NOT survive into this one, and the
+;;symptom is not "unknown namespace" -- it is
+;;`Module UNITY has no such member: XE_UVV`, because the pipe in `XE_UVV|LinkScore` stops
+;;being read as part of the identifier once the leading name has to be resolved differently.
+;;An identical line elsewhere in this file works purely because its own transaction set the
+;;namespace.
+(namespace "stoa-ns")
+;;====  TX-UVV-DALOS · 01 · the handle is a registered value  ====
+(print "--- [TX-UVV-DALOS · 01 · the handle is a registered value] ---")
+;;THE LOAD-TIME PROBLEM THIS SOLVES. UNITY used to name `ouronet-ns.DALOS` directly, and Pact
+;;resolves a module name when it COMPILES -- so the module could not be deployed on chains
+;;1-9, where DALOS does not exist. Gating the call does not help: a reference reached only
+;;inside `(if (= chain-id "0") ...)` still aborts the deploy with
+;;`Module ouronet-ns has no such member: DALOS`. Measured 2026-11-22.
+;;
+;;WHAT THE REPL CANNOT SHOW. This suite has ONE database and ONE module set, so it cannot
+;;demonstrate the module loading where DALOS is absent -- the thing the change exists for. The
+;;proof of that is a deploy-time probe, not an assertion. What IS checkable here is that the
+;;handle is a stored VALUE with the right identity, and that the three claim-resolving paths
+;;go through it.
+(let
+    (
+        ;;A REAL OURONET ACCOUNT — the ATS smart account, the same claimant the collect tests
+        ;;above use. Taken from DALOS rather than written out, because the glyph addresses are
+        ;;162 characters of Unicode and a transcribed one is a transcription bug waiting.
+        (ats:string (ouronet-ns.DALOS.GOV|ATS|SC_NAME))
+    )
+(map print
+  [ (expect "<<U-DLS1>> the registered handle IS DALOS"
+        "ouronet-ns.DALOS"
+        (format "{}" [(UNITY.UR_UVV|Dalos)]))
+    ;;IT BINDS IN THE DECLARED SLOT. The stored modref is typed on
+    ;;`stoa-ns.StoaAccountReaderV1`, and a modref is only assignable from a module that REALLY
+    ;;implements that interface -- conformance is checked on the value, not on whether the
+    ;;function names happen to line up. So this is what proves DALOS's new `implements` line
+    ;;is doing work.
+    (expect "<<U-DLS2>> ...and answers through the StoaAccountReaderV1 slot"
+        true
+        (let ((ref:module{stoa-ns.StoaAccountReaderV1} (UNITY.UR_UVV|Dalos)))
+          (!= "" (ref::UR_AccountStoa ats))))
+    ;;THE THREE READERS THE VAULT ACTUALLY NEEDS, reached through the handle rather than
+    ;;through a module name.
+    (expect "<<U-DLS3>> the payout address resolves for a real claimant"
+        (ouronet-ns.DALOS.UR_AccountStoa ats)
+        (let ((ref:module{stoa-ns.StoaAccountReaderV1} (UNITY.UR_UVV|Dalos)))
+          (ref::UR_AccountStoa ats)))
+    (expect "<<U-DLS4>> ...and so does its governor guard"
+        (ouronet-ns.DALOS.UR_AccountGuard ats)
+        (let ((ref:module{stoa-ns.StoaAccountReaderV1} (UNITY.UR_UVV|Dalos)))
+          (ref::UR_AccountGuard ats)))
+    (expect-failure "<<U-DLS5>> ...and a name DALOS never heard of is still refused"
+        "doesnt exist"
+        (let ((ref:module{stoa-ns.StoaAccountReaderV1} (UNITY.UR_UVV|Dalos)))
+          (ref::UEV_EnforceAccountExists "not-an-ouronet-account")))
+  ]))
 (commit-tx)

@@ -2,16 +2,20 @@
 ;; OURONET DEPLOY -- file 9 of 26
 ;; This is STEP 9 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-8 must have run first, including the init steps between deploys.
-;; 4 source file(s), 275,439 gas measured in the REPL gas model, 269,901 bytes
+;; 4 source file(s), 254,062 gas measured in the REPL gas model, 250,523 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
+;;   1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/21_CODEX.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/22_PYTHIA.pact
 ;;   1_SOVEREIGN/STAGE_01/3_Talos/01_TS01-A.pact
-;;   1_SOVEREIGN/STAGE_01/3_Talos/02_TS01-C1.pact
 ;;
-;; TOTAL: 2 interface(s), 4 module(s), 18 table(s)
+;; TOTAL: 1 interface(s), 4 module(s), 18 table(s)
 ;; What it DEPLOYS, in load order:
+;;   -- 1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact
+;;      module     MTX-SWP
+;;      table      P|T
+;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/21_CODEX.pact
 ;;      interface  CodexV5
 ;;      module     CODEX
@@ -35,17 +39,1224 @@
 ;;      module     TS01-A
 ;;      table      P|T
 ;;      table      P|MT
-;;   -- 1_SOVEREIGN/STAGE_01/3_Talos/02_TS01-C1.pact
-;;      interface  TalosStageOne_ClientOneV4
-;;      module     TS01-C1
-;;      table      P|T
-;;      table      P|MT
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
 ;; and the `ouronet-ns` namespace, which the first line sets.
 ;; ---------------------------------------------------------------------------
 
 (namespace "ouronet-ns")
+
+;; ===== 1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact =================
+;; Deploy: load THIS file — interface(s) + module ship together.
+;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
+;;
+;; net: v3   ·   dev: v4   ;; bumped by the StoicSyntax refactor — deploy v4 then set net: v4
+;; SwapperMtxV6: already deployed and unchanged -- see LIVE_INTERFACES
+
+;;
+;;HISTORICAL NOTE (owner, 2026-08-17, during SWP audit #C9): this module's whole reason to exist is
+;;gas-limit-driven multi-step (defpact) issuance/liquidity flows, split across steps to stay under a
+;;150k-gas-per-transaction ceiling that applied when this was written. StoaChain's actual live limit is
+;;~2,000,000 gas per transaction (see OuronetInformational/pact5/SEMANTICS.md's gas table) — comfortably
+;;enough headroom for even a 7-pool-token issuance to complete in a SINGLE transaction today. The
+;;multi-step mechanism is therefore no longer technically required for gas reasons; it's kept live for
+;;historical continuity (real pools — e.g. pool7 in the SWP audit's own REPL fixtures — were already
+;;issued through it) and as a worked defpact/multi-step example elsewhere in the codebase. Any new
+;;single-issuance flow does NOT need to be split into steps purely for gas headroom; that constraint no
+;;longer applies. (This context is exactly what let #C9 slip through undetected for as long as it did:
+;;SWPI::C_Issue, the single-tx path, remembered to call XE_AddLPTracker; this defpact path's own XE_Issue
+;;call — added later, per the owner — never got the same follow-up wired in. Fixed by folding the
+;;registration into XE_Issue itself, in 1_SOVEREIGN/STAGE_01/2_Core/15_SWP.pact, so every issuance path
+;;gets it "for free" and this class of per-caller-remembers-it gap can't recur here.)
+(module MTX-SWP GOV
+    @doc "MTX-SWP (SwapperMtxV4) provides multi-step (defpact) versions of SWP pool issuance \
+        \ and liquidity addition, originally to split work under an old per-transaction gas \
+        \ ceiling (now kept for continuity/example, no longer strictly required). Its \
+        \ defpacts stage validation, IGNIS/STOA collection, LP minting, and LP \
+        \ transfer/freeze/sleep across steps with rollback, delegating writes to SWPL and \
+        \ SWPI::XE_IssueWrite."
+
+    ;;<=========================================================================>
+    ;;{0}  IMPLEMENTERS
+    ;;
+    (implements OuronetPolicyV2)
+    (implements SwapperMtxV6)
+
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    ;;
+    (defconst GOV|MD_MTX-SWP                            (keyset-ref-guard (GOV|Demiurgoi)))
+    ;;{G2}  schemas
+    ;;{G3}  tables
+    ;;{G4}  capabilities
+    (defcap GOV ()                                      (compose-capability (GOV|MTX-SWP_ADMIN)))
+    (defcap GOV|MTX-SWP_ADMIN ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (master:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
+                (g1:guard GOV|MD_MTX-SWP)
+                (g2:guard (ref-DALOS::UR_AccountGuard master))
+            )
+            (enforce-one
+                "MTX-SWP Ownership not verified"
+                [
+                    (enforce-guard g1)
+                    (enforce-guard g2)
+                ]
+            )
+        )
+    )
+    ;;{G5}  functions
+    ;;
+    (defun GOV|SWP|SC_NAME ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|SWP|SC_NAME)
+        )
+    )
+    (defun GOV|Demiurgoi ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|Demiurgoi)
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;{P1}  constants
+    (defconst P|I                                       (P|Info))
+    ;;{P2}  schemas
+    ;;{P3}  tables
+    ;;
+    (deftable P|T:{OuronetPolicyV2.P|S})                        ;;Key = <policy-name>
+    (deftable P|MT:{OuronetPolicyV2.P|MS})                      ;;Key = P|I (module-identity singleton constant)
+    ;;{P4}  capabilities
+    (defcap P|MTX-SWP|CALLER ()
+        @doc "This module's identity as an inter-module caller: the guard registered into other \
+        \ modules' IMPs by <P|A_Define> is `(create-capability-guard (P|MTX-SWP|CALLER))`, so \
+        \ `P|UEV_IMC` over there passes exactly when THIS is in scope over here. \
+        \ \
+        \ IT IS ACQUIRED DIRECTLY AT EVERY BILLING SITE IN THIS MODULE, and that is not \
+        \ redundancy. The IGNIS collectors became `P|UEV_IMC`-protected on 2026-09-20. On the \
+        \ ordinary path nothing has to do this: Talos acquires <P|TALOS-SUMMONER> at the top, \
+        \ `P|UEV_IMC` is depth-invariant, and every nested core call inherits it. A DEFPACT \
+        \ STEP INHERITS NOTHING -- it arrives in its own transaction through <continue-pact> \
+        \ with an empty capability scope -- and this module is almost entirely defpacts that \
+        \ bill. Hence the explicit acquire, scoped to the collect call and nothing wider."
+        true
+    )
+    (defcap P|MTX-SWP|REMOTE-GOV ()
+        true
+    )
+    (defcap P|SECURE-CALLER ()
+        (compose-capability (P|MTX-SWP|CALLER))
+        (compose-capability (SECURE))
+    )
+    (defcap P|DT ()
+        (compose-capability (P|MTX-SWP|REMOTE-GOV))
+        (compose-capability (P|MTX-SWP|CALLER))
+    )
+    ;;{P5}  functions
+    (defun P|Info ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::P|Info)
+        )
+    )
+    (defun P|UR:guard (policy-name:string)
+        (at "policy" (read P|T policy-name ["policy"]))
+    )
+    (defun P|UR_IMP:[guard] ()
+        ;;DEFAULT ADDED 2026-09-14 (owner ruling). This was a bare `read`, which RAISES
+        ;;`No value found in table <M>_P|MT for key: InterModulePolicies` when the row does not
+        ;;exist -- i.e. before ANY module has registered. P|UEV_IMC is built on this, so in that
+        ;;window the inter-module gate answered with a raw table error naming a row key instead of
+        ;;refusing cleanly. Surfaced by the X-01 repair, which removed the harness registration
+        ;;that had been creating the row as a side effect.
+        ;;
+        ;;The default is the module's OWN SECURE capability guard, which is exactly what
+        ;;P|A_AddIMP already seeds the row with. So reader and writer now agree on what an
+        ;;unregistered policy list contains, and the gate's answer is the same before and after
+        ;;the first registration: satisfiable only from inside this module.
+        (with-default-read P|MT P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := mp}
+            mp
+        )
+    )
+    (defun P|UEV_IMC ()
+        (let
+            (
+                (ref-U|G:module{OuronetGuardsV2} U|G)
+            )
+            (ref-U|G::UEV_Any (P|UR_IMP))
+        )
+    )
+    (defun P|A_Add (policy-name:string policy-guard:guard)
+        (with-capability (GOV|MTX-SWP_ADMIN)
+            (write P|T policy-name
+                {"policy" : policy-guard}
+            )
+        )
+    )
+    (defun P|A_AddIMP (policy-guard:guard)
+        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
+            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
+            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
+        (with-capability (GOV|MTX-SWP_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    ;;
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" :
+                            (if (contains policy-guard mp)
+                                mp
+                                (ref-U|LST::UC_AppL mp policy-guard)
+                            )
+                        }
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_RemoveIMP (policy-guard:guard)
+        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
+            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
+            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
+        (with-capability (GOV|MTX-SWP_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    ;;
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_SetIMP (policy-guards:[guard])
+        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
+            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
+            \ the module can no longer reach its own P|UEV_IMC-gated functions."
+        (with-capability (GOV|MTX-SWP_ADMIN)
+            (let
+                (
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
+                (write P|MT P|I
+                    {"m-policies" : (distinct policy-guards)}
+                )
+            )
+        )
+    )
+    (defun P|A_Define ()
+        (let
+            (
+                (ref-P|BRD:module{OuronetPolicyV2} BRD)
+                (ref-P|DPTF:module{OuronetPolicyV2} DPTF)
+                (ref-P|DPOF:module{OuronetPolicyV2} DPOF)
+                (ref-P|TFT:module{OuronetPolicyV2} TFT)
+                (ref-P|VST:module{OuronetPolicyV2} VST)
+                (ref-P|ORBR:module{OuronetPolicyV2} OUROBOROS)
+                (ref-P|SWPT:module{OuronetPolicyV2} SWPT)
+                (ref-P|SWP:module{OuronetPolicyV2} SWP)
+                (ref-P|SWPL:module{OuronetPolicyV2} SWPL)
+                ;;#36M/M5 fix: MTX-SWP now calls SWPI::XE_IssueWrite (P|UEV_IMC-gated)
+                ;;directly from MTX|C_Issue's Step 3, so MTX-SWP must register itself
+                ;;as an approved IMC caller on SWPI too — same as every other module
+                ;;it already calls into below.
+                (ref-P|SWPI:module{OuronetPolicyV2} SWPI)
+                (ref-P|IGNIS:module{OuronetPolicyV2} IGNIS)
+                (mg:guard (create-capability-guard (P|MTX-SWP|CALLER)))
+            )
+            (ref-P|VST::P|A_Add
+                "MTX-SWP|RemoteSwpGov"
+                (create-capability-guard (P|MTX-SWP|REMOTE-GOV))
+            )
+            (ref-P|SWP::P|A_Add
+                "MTX-SWP|RemoteSwpGov"
+                (create-capability-guard (P|MTX-SWP|REMOTE-GOV))
+            )
+            (ref-P|BRD::P|A_AddIMP mg)
+            (ref-P|DPTF::P|A_AddIMP mg)
+            (ref-P|DPOF::P|A_AddIMP mg)
+            (ref-P|TFT::P|A_AddIMP mg)
+            (ref-P|ORBR::P|A_AddIMP mg)
+            (ref-P|VST::P|A_AddIMP mg)
+            (ref-P|SWPT::P|A_AddIMP mg)
+            (ref-P|SWP::P|A_AddIMP mg)
+            (ref-P|SWPL::P|A_AddIMP mg)
+            (ref-P|SWPI::P|A_AddIMP mg)
+            (ref-P|IGNIS::P|A_AddIMP mg)
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;{3.1}  constants
+    (defconst SWP|SC_NAME                               (GOV|SWP|SC_NAME))
+    (defconst BAR                                       (CT_Bar))
+    (defconst EOC                                       (CT_EmptyCumulator))
+    ;;
+    ;;The INITIATION slice of a multi-step add-liquidity. Owner design, restated 2026-09-14:
+    ;;step 0 takes this much for opening the pact, and the step that actually SUCCEEDS takes
+    ;;the remainder of the op's lp-churn deterrent. The TOTAL is unchanged and still equals
+    ;;the single-tx twin in 18_SWPLC.pact, so no door is cheaper than the other -- what
+    ;;changes is WHEN the money moves, so a pact killed by an altered pool state costs its
+    ;;owner this slice instead of the whole deterrent. See UC_AddLiquidityChurnRemainder.
+    (defconst LQ|INITIATION-FEE:decimal                  100.0)
+    ;;{3.2}  schemas
+    ;;{3.3}  tables
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  Trivial [bronze]
+    ;;
+    (defcap SECURE ()
+        true
+    )
+    (defcap MTX-SWP|C>ISSUE-S-POOL (pool-tokens:[object{SwapperV5.PoolTokens}])
+        @event
+        (compose-capability (SECURE))
+    )
+    (defcap MTX-SWP|C>ISSUE-W-POOL (pool-tokens:[object{SwapperV5.PoolTokens}])
+        @event
+        (compose-capability (SECURE))
+    )
+    (defcap MTX-SWP|C>ISSUE-P-POOL (pool-tokens:[object{SwapperV5.PoolTokens}])
+        @event
+        (compose-capability (SECURE))
+    )
+    (defcap MTX-SWP|S>ADD-LQ (stoa-pid:decimal)
+        @doc "Records the STOA-PID the MTX was initiated with"
+        @event
+        true
+    )
+    ;;{C2}  Simple
+    ;;{C3}  Composed
+    (defcap MTX-SWP|C>ISSUE (p:bool)
+        (compose-capability (P|DT))
+        (if p
+            (compose-capability (GOV|MTX-SWP_ADMIN))
+            true
+        )
+    )
+    ;;
+    (defcap MTX-SWP|C>ADD-STANDARD-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
+        @event
+        (compose-capability (MTX-SWP|C>X-ADD-LQ swpair ld))
+    )
+    (defcap MTX-SWP|C>ADD-ICED-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
+        @event
+        (compose-capability (MTX-SWP|C-ADD-CHILLED-LQ swpair ld))
+    )
+    (defcap MTX-SWP|C>ADD-GLACIAL-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
+        @event
+        (compose-capability (MTX-SWP|C-ADD-CHILLED-LQ swpair ld))
+    )
+    (defcap MTX-SWP|C>ADD-FROZEN-LQ 
+        (swpair:string frozen-dptf:string ld:object{SwapperLiquidityV4.LiquidityData})
+        @event
+        (let
+            (
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC) 
+            )
+            (ref-SWPLC::UEV_AddFrozenLiquidity swpair frozen-dptf)
+            (compose-capability (MTX-SWP|C-ADD-CHILLED-LQ swpair ld))
+        )
+    )
+    (defcap MTX-SWP|C>ADD-SLEEPING-LQ 
+        (account:string swpair:string sleeping-dpof:string nonce:integer ld:object{SwapperLiquidityV4.LiquidityData})
+        @event
+        (let
+            (
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
+            )
+            (ref-SWPLC::UEV_AddSleepingLiquidity account swpair sleeping-dpof nonce)
+            (compose-capability (MTX-SWP|C-ADD-DORMANT-LQ swpair ld))
+        )
+    )
+    (defcap MTX-SWP|C-ADD-DORMANT-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
+        (let
+            (
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC)
+            )
+            (ref-SWPLC::UEV_AddDormantLiquidity swpair)
+            (compose-capability (MTX-SWP|C>X-ADD-LQ swpair ld))
+        )
+    )
+    (defcap MTX-SWP|C-ADD-CHILLED-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
+        (let
+            (
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC) 
+            )
+            (ref-SWPLC::UEV_AddChilledLiquidity swpair ld)
+            (compose-capability (MTX-SWP|C>X-ADD-LQ swpair ld))
+        )
+    )
+    (defcap MTX-SWP|C>X-ADD-LQ (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
+        (let
+            (
+                (ref-SWPLC:module{SwapperLiquidityClientV4} SWPLC) 
+            )
+            (ref-SWPLC::UEV_AddLiquidity swpair ld)
+            (compose-capability (P|DT))
+        )
+    )
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    ;;
+    (defun CT_Bar ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_BAR)
+        )
+    )
+    (defun CT_EmptyCumulator ()
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (ref-IGNIS::UDC_EmptyOutputCumulatorV2)
+        )
+    )
+    ;;{5.2}  Compute [UC]
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    ;;
+    (defun UR_PoolState:object{SwapperLiquidityV4.PoolState} (swpair:string)
+        (let
+            (
+                (ref-SWP:module{SwapperV5} SWP)
+                (ref-SWPL:module{SwapperLiquidityV4} SWPL)
+            )
+            (ref-SWPL::UDC_PoolState
+                (ref-SWP::UR_Amplifier swpair)
+                (ref-SWPL::UDC_PoolFees swpair)
+                (ref-SWP::UR_PoolTokenSupplies swpair)
+                (ref-SWP::UR_Weigths swpair)
+                ;;
+                (ref-SWP::URC_LpCapacity swpair)
+                (ref-SWP::UR_SpecialFeeTargets swpair)
+                (ref-SWP::UR_SpecialFeeTargetsProportions swpair)
+            )
+        )
+    )
+    ;;{5.4}  Validate [UEV/CAP]
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;;{5.7}  User [A/C]
+    ;;
+    (defun C_IssueStablePool
+        (patron:string executor:string pool-tokens:[object{SwapperV5.PoolTokens}] fee-lp:decimal amp:decimal p:bool)
+        @doc "Multi-transaction door to a STABLE pool issuance -- the defpact twin of \
+            \ <SWPI|C_Issue>, for when the single-transaction form will not fit in one TX. \
+            \ EXECUTOR PROOF (indirect, via a defpact): <MTX|C_Issue> forwards <executor> into \
+            \ <SWPI::XE_IssueWrite>, whose <TFT::C_MultiTransfer> DEBITS the pool's seed tokens \
+            \ from it. The debit is the proof -- a caller naming an account it does not own \
+            \ cannot fund the pool. Invisible to the FORWARDED check because the first hop is a \
+            \ SAME-MODULE defpact, not a <ref-X::> call."
+        (P|UEV_IMC)
+        (with-capability (MTX-SWP|C>ISSUE-S-POOL pool-tokens)
+            (MTX|C_Issue
+                patron executor pool-tokens fee-lp
+                (make-list (length pool-tokens) 1.0)
+                amp p
+            )
+        )
+    )
+    (defun C_IssueWeightedPool
+        (patron:string executor:string pool-tokens:[object{SwapperV5.PoolTokens}] fee-lp:decimal weights:[decimal] p:bool)
+        @doc "Multi-transaction door to a WEIGHTED pool issuance -- the defpact twin of \
+            \ <SWPI|C_Issue>, for when the single-transaction form will not fit in one TX. \
+            \ EXECUTOR PROOF (indirect, via a defpact): <MTX|C_Issue> forwards <executor> into \
+            \ <SWPI::XE_IssueWrite>, whose <TFT::C_MultiTransfer> DEBITS the pool's seed tokens \
+            \ from it. The debit is the proof -- a caller naming an account it does not own \
+            \ cannot fund the pool. Invisible to the FORWARDED check because the first hop is a \
+            \ SAME-MODULE defpact, not a <ref-X::> call."
+        (P|UEV_IMC)
+        (with-capability (MTX-SWP|C>ISSUE-W-POOL pool-tokens)
+            (MTX|C_Issue
+                patron executor pool-tokens fee-lp
+                weights
+                -1.0 p
+            )
+        )
+    )
+    (defun C_IssueStandardPool
+        (patron:string executor:string pool-tokens:[object{SwapperV5.PoolTokens}] fee-lp:decimal p:bool)
+        @doc "Multi-transaction door to a STANDARD pool issuance -- the defpact twin of \
+            \ <SWPI|C_Issue>, for when the single-transaction form will not fit in one TX. \
+            \ EXECUTOR PROOF (indirect, via a defpact): <MTX|C_Issue> forwards <executor> into \
+            \ <SWPI::XE_IssueWrite>, whose <TFT::C_MultiTransfer> DEBITS the pool's seed tokens \
+            \ from it. The debit is the proof -- a caller naming an account it does not own \
+            \ cannot fund the pool. Invisible to the FORWARDED check because the first hop is a \
+            \ SAME-MODULE defpact, not a <ref-X::> call."
+        (P|UEV_IMC)
+        (with-capability (MTX-SWP|C>ISSUE-P-POOL pool-tokens)
+            (MTX|C_Issue
+                patron executor pool-tokens fee-lp
+                (make-list (length pool-tokens) 1.0)
+                -1.0 p
+            )
+        )
+    )
+    ;;
+    (defun C_AddStandardLiquidity
+        (patron:string executor:string swpair:string input-amounts:[decimal] stoa-pid:decimal)
+        @doc "Multi-transaction door to a STANDARD (asymmetric, gaseous) liquidity addition. \
+            \ EXECUTOR PROOF (indirect, via a defpact): <MTX|C_AddLiquidity> forwards <executor> \
+            \ into <SWPL::XE_STOA-PID|AddLiquidity>, which reaches <XI_AddLiqSendAndMint>, where \
+            \ <TFT::C_MultiTransfer> DEBITS the supplied liquidity from it. The debit is the \
+            \ proof. Invisible to the FORWARDED check because the first hop is a SAME-MODULE \
+            \ defpact, not a <ref-X::> call."
+        (P|UEV_IMC)
+        (with-capability (MTX-SWP|S>ADD-LQ stoa-pid)
+            (MTX|C_AddLiquidity patron executor swpair input-amounts true true stoa-pid)
+        )
+    )
+    (defun C_AddIcedLiquidity
+        (patron:string executor:string swpair:string input-amounts:[decimal] stoa-pid:decimal)
+        @doc "Multi-transaction door to an ICED (balanced, gaseous) liquidity addition. \
+            \ EXECUTOR PROOF (indirect, via a defpact): <MTX|C_AddLiquidity> forwards <executor> \
+            \ into <SWPL::XE_STOA-PID|AddLiquidity>, which reaches <XI_AddLiqSendAndMint>, where \
+            \ <TFT::C_MultiTransfer> DEBITS the supplied liquidity from it. The debit is the \
+            \ proof. Invisible to the FORWARDED check because the first hop is a SAME-MODULE \
+            \ defpact, not a <ref-X::> call."
+        (P|UEV_IMC)
+        (with-capability (MTX-SWP|S>ADD-LQ stoa-pid)
+            (MTX|C_AddLiquidity patron executor swpair input-amounts false true stoa-pid)
+        )
+    )
+    (defun C_AddGlacialLiquidity
+        (patron:string executor:string swpair:string input-amounts:[decimal] stoa-pid:decimal)
+        @doc "Multi-transaction door to a GLACIAL (balanced, non-gaseous) liquidity addition. \
+            \ EXECUTOR PROOF (indirect, via a defpact): <MTX|C_AddLiquidity> forwards <executor> \
+            \ into <SWPL::XE_STOA-PID|AddLiquidity>, which reaches <XI_AddLiqSendAndMint>, where \
+            \ <TFT::C_MultiTransfer> DEBITS the supplied liquidity from it. The debit is the \
+            \ proof. Invisible to the FORWARDED check because the first hop is a SAME-MODULE \
+            \ defpact, not a <ref-X::> call."
+        (P|UEV_IMC)
+        (with-capability (MTX-SWP|S>ADD-LQ stoa-pid)
+            (MTX|C_AddLiquidity patron executor swpair input-amounts false false stoa-pid)
+        )
+    )
+    (defun C_AddFrozenLiquidity
+        (patron:string executor:string swpair:string frozen-dptf:string input-amount:decimal stoa-pid:decimal)
+        @doc "Multi-transaction door to a FROZEN-DPTF liquidity addition -- the VST unwrap path. \
+            \ EXECUTOR PROOF (indirect, via a defpact): <MTX|C_AddFrozenLiquidity> moves the \
+            \ frozen token with <TFT::C_Transfer>, which DEBITS <executor> before the VST burn \
+            \ that releases the underlying. The debit is the proof. Invisible to the FORWARDED \
+            \ check because the first hop is a SAME-MODULE defpact, not a <ref-X::> call."
+        (P|UEV_IMC)
+        (with-capability (MTX-SWP|S>ADD-LQ stoa-pid)
+            (MTX|C_AddFrozenLiquidity patron executor swpair frozen-dptf input-amount stoa-pid)
+        )
+    )
+    (defun C_AddSleepingLiquidity
+        (patron:string executor:string swpair:string sleeping-dpof:string nonce:integer stoa-pid:decimal)
+        @doc "Multi-transaction door to a SLEEPING-DPOF liquidity addition -- the VST unwrap \
+            \ path. EXECUTOR PROOF (indirect, via a defpact): <MTX|C_AddSleepingLiquidity> moves \
+            \ the sleeping nonce with <DPOF::C_Transfer>, which DEBITS <executor> before the \
+            \ burn that releases the underlying. The debit is the proof. Invisible to the \
+            \ FORWARDED check because the first hop is a SAME-MODULE defpact, not a <ref-X::> \
+            \ call."
+        (P|UEV_IMC)
+        (with-capability (MTX-SWP|S>ADD-LQ stoa-pid)
+            (MTX|C_AddSleepingLiquidity patron executor swpair sleeping-dpof nonce stoa-pid)
+        )
+    )
+    (defun UC_AddLiquidityChurnKey:string (asymmetric-collection:bool gaseous-collection:bool)
+        @doc "The IGNIS price key MTX|C_AddLiquidity must bill, chosen by the SAME two collection \
+            \ flags that decide which variant it is running -- (t,t) Standard, (f,t) Iced, \
+            \ (f,f) Glacial, matching the C_Add*Liquidity wrappers above and SWPLC's twins. \
+            \ ADDED 2026-09-14 with the lp-churn repair below; see the step-0 comment."
+        (cond
+            ((and asymmetric-collection gaseous-collection) "SWP|C_AddStandardLiquidity")
+            ((and (not asymmetric-collection) gaseous-collection) "SWP|C_AddIcedLiquidity")
+            "SWP|C_AddGlacialLiquidity"
+        )
+    )
+    (defun URCi_AddLiquidityInitiation:object{IgnisCollectorV4.OutputCumulator} ()
+        @doc "The INITIATION slice every multi-step add-liquidity pays in step 0, before \
+            \ anything is validated. Deliberately small: step 0 only QUOTES, and a quote \
+            \ that a stranger's ordinary trade can invalidate must not cost the quoter the \
+            \ whole deterrent. The remainder is taken by URCi_AddLiquidityChurnRemainder in \
+            \ the step that succeeds, so the TOTAL is unchanged."
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (ref-IGNIS::UDC_ConstructOutputCumulator
+                LQ|INITIATION-FEE SWP|SC_NAME (ref-IGNIS::URC_IsVirtualGasZero) []
+            )
+        )
+    )
+    (defun URCi_AddLiquidityChurnRemainder:object{IgnisCollectorV4.OutputCumulator}
+        (op-key:string)
+        @doc "The rest of OP-KEY's lp-churn deterrent, after the step-0 initiation slice. \
+            \ Charged in the EXECUTION step, i.e. only once the pool state has been checked \
+            \ and the liquidity is actually being added. LQ|INITIATION-FEE + this = the full \
+            \ UC_IgnisPrice the single-tx twin in 18_SWPLC.pact bills in one go; the split is \
+            \ a timing change, not a discount. Pinned by modules/SWP.repl <<SWPX-LQSPLIT>>."
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (ref-IGNIS::UDC_ConstructOutputCumulator
+                (- (ref-IGNIS::UC_IgnisPrice op-key "lp-churn") LQ|INITIATION-FEE)
+                SWP|SC_NAME (ref-IGNIS::URC_IsVirtualGasZero) []
+            )
+        )
+    )
+    (defpact MTX|C_AddLiquidity 
+        (
+            patron:string account:string swpair:string input-amounts:[decimal] 
+            asymmetric-collection:bool gaseous-collection:bool stoa-pid:decimal
+        )
+        ;;Adds Standard,Iced or Glacial Liquidity, as an MTX in 3 steps
+        ;;
+        ;;Step 0 Computation and Validation
+        (step
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-SWPL:module{SwapperLiquidityV4} SWPL)
+                    ;;
+                    (pool-state:object{SwapperLiquidityV4.PoolState}
+                        (UR_PoolState swpair)
+                    )
+                    (ld:object{SwapperLiquidityV4.LiquidityData}
+                        (ref-SWPL::URC_LD swpair input-amounts)
+                    )
+                    (clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
+                        (ref-SWPL::URC_STOA-PID|CLAD 
+                            account swpair ld asymmetric-collection gaseous-collection stoa-pid
+                        )
+                    )
+                )
+                (require-capability (MTX-SWP|S>ADD-LQ stoa-pid))
+                (yield
+                    {"pool-state"   : pool-state
+                    ,"ld"           : ld
+                    ,"clad"         : clad}
+                )
+                ;;LP-CHURN REPAIR (2026-09-14). This charged a flat literal 100.0 while the
+                ;;single-tx twin for the SAME operation charged UC_IgnisPrice "..." "lp-churn"
+                ;;= 1051.0. Both are live P|UEV_IMC-gated Talos clients -- TS01-CP reaches here,
+                ;;TS01-C3 reaches SWPLC -- so a liquidity provider could DECLINE the churn
+                ;;deterrent simply by choosing the other door, at a tenth of the price, on the
+                ;;route the gas station subsidises. A deterrent that can be declined is not one.
+                ;;The earlier repair that put every add-liquidity op onto UC_IgnisPrice landed in
+                ;;18_SWPLC.pact only, and nothing compared the two modules afterwards: each route
+                ;;was measured against ITS OWN preview and both agreed with themselves.
+                ;;Measured, exploit-first, at RedTeam/[RT-A]_Economics.repl <<RT-A-001>>.
+                (with-capability (P|MTX-SWP|CALLER)
+                    (ref-IGNIS::XE_CollectIgnis patron (URCi_AddLiquidityInitiation))
+                )
+                (format "MTX LqAdd. computed succesfully and collected {} IGNIS before discounts; 1|3"
+                    [LQ|INITIATION-FEE])
+            )
+        )
+        ;;Step 1, Adding Liquidity and Minting LP
+        (step-with-rollback
+            (resume
+                {"pool-state"   := prev-pool-state
+                ,"ld"           := ld
+                ,"clad"         := clad
+                }
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-SWPL:module{SwapperLiquidityV4} SWPL)
+                        ;;
+                        (current-pool-state:object{SwapperLiquidityV4.PoolState} (UR_PoolState swpair))
+                        (primary:decimal (at "primary-lp" clad))
+                        (secondary:decimal (at "secondary-lp" clad))
+                        (sum-lp:decimal (+ primary secondary))
+                    )
+                    (enforce 
+                        (= prev-pool-state current-pool-state) 
+                        "Execution Step of Adding Liquidity cannot execute on altered pool state!"
+                    )
+                    ;;The lp-churn deterrent's REMAINDER is taken HERE, not in step 0, and only
+                    ;;after the pool-state check above has passed. Step 0 takes the small
+                    ;;LQ|INITIATION-FEE; the two sum to exactly what 18_SWPLC.pact's single-tx
+                    ;;twin bills in one transaction. Before 2026-09-14 the whole deterrent was
+                    ;;taken in step 0 -- ahead of the very check that decides whether the
+                    ;;operation may happen at all -- so any stranger's ordinary swap moved the
+                    ;;pool, failed this enforce, and destroyed the quoter's entire fee with no
+                    ;;refund. Measured, exploit-first, at RedTeam/[RT-F]_Griefing.repl <<RT-F-001>>.
+                    (with-capability (P|MTX-SWP|CALLER)
+                        (ref-IGNIS::XE_CollectIgnis patron
+                            (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                                [(URCi_AddLiquidityChurnRemainder
+                                    (UC_AddLiquidityChurnKey asymmetric-collection gaseous-collection))
+                                 (at "perfect-ignis-fee" (at "clad-op" clad))]
+                                []
+                            )
+                        )
+                    )
+                    (if (and asymmetric-collection gaseous-collection)
+                        (with-capability (MTX-SWP|C>ADD-STANDARD-LQ swpair ld)
+                            ;;<asymmetric-collection=true> <gaseous-collection=true>
+                            (ref-SWPL::XE_STOA-PID|AddLiquidity 
+                                patron account swpair asymmetric-collection gaseous-collection stoa-pid ld clad
+                            )
+                        )
+                        (if gaseous-collection
+                            (with-capability (MTX-SWP|C>ADD-ICED-LQ swpair ld)
+                                ;;<asymmetric-collection=false> <gaseous-collection=true>
+                                (ref-SWPL::XE_STOA-PID|AddLiquidity 
+                                    patron account swpair asymmetric-collection gaseous-collection stoa-pid ld clad
+                                )
+                            )
+                            (with-capability (MTX-SWP|C>ADD-GLACIAL-LQ swpair ld)
+                                ;;<asymmetric-collection=false> <gaseous-collection=false>
+                                (ref-SWPL::XE_STOA-PID|AddLiquidity 
+                                    patron account swpair asymmetric-collection gaseous-collection stoa-pid ld clad
+                                )
+                            )
+                        )
+                    )
+                    (yield
+                        {"primary-lp-amount"    : primary
+                        ,"secondary-lp-amount"  : secondary}
+                    )
+                    (format "Succesfully Added Liquidity on {} and minted {} LP; 2|3" [swpair sum-lp])
+                )
+            )
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                )
+                (with-capability (P|MTX-SWP|CALLER)
+                    (ref-IGNIS::XE_CollectIgnis patron 
+                        (ref-IGNIS::UDC_ConstructOutputCumulator
+                            LQ|INITIATION-FEE SWP|SC_NAME (ref-IGNIS::URC_IsVirtualGasZero) []
+                        )
+                    )
+                )
+                (format "Inconsistent Pool State detected: Adding Liquidity not allowed; Stepped rolled back; 2|3" [swpair])
+            )
+        )
+        ;;Step 2, transfering LP To Client
+        (step
+            (resume
+                {"primary-lp-amount"    := primary
+                ,"secondary-lp-amount"  := secondary
+                }
+                (with-capability (P|DT)
+                    (let
+                        (
+                            (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                            (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                            (ref-VST:module{VestingV5} VST)
+                            (ref-SWP:module{SwapperV5} SWP)
+                            (ref-SWPL:module{SwapperLiquidityV4} SWPL)
+                            ;;
+                            (lp-id:string (ref-SWP::UR_TokenLP swpair))
+                            (ico1:object{IgnisCollectorV4.OutputCumulator}
+                                (if (!= primary 0.0)
+                                    (ref-TFT::C_Transfer patron SWP|SC_NAME account lp-id primary true)
+                                    EOC
+                                )
+                            )
+                            (ico2:object{IgnisCollectorV4.OutputCumulator}
+                                (if (not asymmetric-collection)
+                                    (ref-VST::C_Freeze patron SWP|SC_NAME account lp-id secondary)
+                                    EOC
+                                )
+                            )
+                        )
+                        ;;Autonomous Swap Mangement
+                        (ref-SWPL::XE_AutonomousSwapManagement swpair)
+                        ;;Collect Last Gas
+                        (with-capability (P|MTX-SWP|CALLER)
+                            (ref-IGNIS::XE_CollectIgnis patron 
+                                (ref-IGNIS::UDC_ConcatenateOutputCumulators 
+                                    [ico1 ico2] 
+                                    []
+                                ) 
+                            )
+                        )
+                        (if (not asymmetric-collection)
+                            (format "Succesfully moved {} Native LP and {} Frozen LP to client; 3|3" [primary secondary])
+                            (format "Succesfully moved {} Native LP to client; 2|2" [primary])
+                        )
+                    )
+                )
+            )
+        )
+    )
+    (defpact MTX|C_AddFrozenLiquidity
+        (patron:string account:string swpair:string frozen-dptf:string input-amount:decimal stoa-pid:decimal)
+        ;;Adds Frozen Liquidity, as an MTX in 3 Steps
+        ;;
+        ;:Step 0, Computation and Validation
+        (step
+            (let
+                (
+                    (ref-U|SWP:module{UtilitySwpV3} U|SWP)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-SWP:module{SwapperV5} SWP)
+                    (ref-SWPL:module{SwapperLiquidityV4} SWPL)
+                    ;;
+                    (pool-state:object{SwapperLiquidityV4.PoolState}
+                        (UR_PoolState swpair)
+                    )
+                    ;;
+                    (dptf:string (ref-DPTF::UR_Frozen frozen-dptf))
+                    (ptp:integer (ref-SWP::URv_PoolTokenPosition swpair dptf))
+                    (lq-lst:[decimal] (ref-U|SWP::UC_MakeLiquidityList swpair ptp input-amount))
+                    (ld:object{SwapperLiquidityV4.LiquidityData}
+                        (ref-SWPL::URC_LD swpair lq-lst)
+                    )
+                    (clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
+                        (ref-SWPL::URC_STOA-PID|CLAD account swpair ld false false stoa-pid)
+                    )
+                )
+                (require-capability (MTX-SWP|S>ADD-LQ stoa-pid))
+                (yield
+                    {"pool-state"   : pool-state
+                    ,"ld"           : ld
+                    ,"clad"         : clad}
+                )
+                ;;LP-CHURN REPAIR (2026-09-14) -- same defect as MTX|C_AddLiquidity's step 0
+                ;;above, in this variant. The single-tx twin bills UC_IgnisPrice
+                ;;"SWP|C_AddFrozenLiquidity" "lp-churn"; this billed a flat literal.
+                (with-capability (P|MTX-SWP|CALLER)
+                    (ref-IGNIS::XE_CollectIgnis patron (URCi_AddLiquidityInitiation))
+                )
+                (format "MTX Frozen LqAdd. computed succesfully and collected {} IGNIS before discounts; 1|3"
+                    [LQ|INITIATION-FEE])
+            )
+        )
+        ;;Step 1, Adding Liquidity and Minting LP
+        (step-with-rollback
+            (resume
+                {"pool-state"   := prev-pool-state
+                ,"ld"           := ld
+                ,"clad"         := clad
+                }
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        ;;
+                        (current-pool-state:object{SwapperLiquidityV4.PoolState} (UR_PoolState swpair))
+                        (secondary:decimal (at "secondary-lp" clad))
+                    )
+                    (enforce 
+                        (= prev-pool-state current-pool-state) 
+                        "Execution Step of Adding Liquidity cannot execute on altered pool state!"
+                    )
+                    (with-capability (MTX-SWP|C>ADD-FROZEN-LQ swpair frozen-dptf ld)
+                        (let
+                            (
+                                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                                (ref-SWPL:module{SwapperLiquidityV4} SWPL)
+                                (vst-sc:string (ref-DALOS::GOV|VST|SC_NAME))
+                                ;;
+                                ;;Move F|DPTF to vst-sc and burn it
+                                (ico1:object{IgnisCollectorV4.OutputCumulator}
+                                    (ref-TFT::C_Transfer patron account vst-sc frozen-dptf input-amount true)
+                                )
+                                (ico2:object{IgnisCollectorV4.OutputCumulator}
+                                    (ref-DPTF::C_Burn patron vst-sc frozen-dptf input-amount)
+                                )
+                                (ico3:object{IgnisCollectorV4.OutputCumulator}
+                                    (at "perfect-ignis-fee" (at "clad-op" clad))
+                                )
+                            )
+                            ;;lp-churn REMAINDER taken here, after validation -- see the twin
+                            ;;comment in MTX|C_AddLiquidity's execution step.
+                            (with-capability (P|MTX-SWP|CALLER)
+                                (ref-IGNIS::XE_CollectIgnis patron 
+                                    (ref-IGNIS::UDC_ConcatenateOutputCumulators 
+                                        [(URCi_AddLiquidityChurnRemainder "SWP|C_AddFrozenLiquidity")
+                                         ico1 ico2 ico3] []
+                                    )
+                                )
+                            )
+                            (ref-SWPL::XE_STOA-PID|AddLiquidity patron vst-sc swpair false false stoa-pid ld clad)
+                            (yield
+                                {"secondary-lp-amount"  : secondary}
+                            )
+                            (format "Succesfully Added Frozen Liquidity on {} and minted {} LP; Stepped rolled back; 2|3" [swpair secondary])
+                        )
+                    )
+                )
+            )
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                )
+                (with-capability (P|MTX-SWP|CALLER)
+                    (ref-IGNIS::XE_CollectIgnis patron 
+                        (ref-IGNIS::UDC_ConstructOutputCumulator
+                            LQ|INITIATION-FEE SWP|SC_NAME (ref-IGNIS::URC_IsVirtualGasZero) []
+                        )
+                    )
+                )
+                (format "Inconsistent Pool State detected: Adding Liquidity not allowed; 2|3" [swpair])
+            )
+        )
+        ;;Step 2, transfering LP To Client
+        (step
+            (resume
+                {"secondary-lp-amount"  := secondary}
+                (with-capability (P|DT)
+                    (let
+                        (
+                            (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                            (ref-VST:module{VestingV5} VST)
+                            (ref-SWP:module{SwapperV5} SWP)
+                            (ref-SWPL:module{SwapperLiquidityV4} SWPL)
+                            ;;
+                            (lp-id:string (ref-SWP::UR_TokenLP swpair))
+                            (ico:object{IgnisCollectorV4.OutputCumulator}
+                                (ref-VST::C_Freeze patron SWP|SC_NAME account lp-id secondary)
+                            )
+                        )
+                        ;;Autonomous Swap Mangement
+                        (ref-SWPL::XE_AutonomousSwapManagement swpair)
+                        ;;Collect Last Gas
+                        (with-capability (P|MTX-SWP|CALLER)
+                            (ref-IGNIS::XE_CollectIgnis patron ico)
+                        )
+                        (format "Succesfuly frozen {} LP to Client; 3|3" [secondary])
+                    )
+                )
+            )
+        )
+    )
+    (defpact MTX|C_AddSleepingLiquidity
+        (patron:string account:string swpair:string sleeping-dpof:string nonce:integer stoa-pid:decimal)
+        ;;Adds Frozen Liquidity, as an MTX in 3 Steps
+        ;;
+        ;:Step 0, Computation and Validation
+        (step
+            (let
+                (
+                    (ref-U|SWP:module{UtilitySwpV3} U|SWP)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                    (ref-SWP:module{SwapperV5} SWP)
+                    (ref-SWPL:module{SwapperLiquidityV4} SWPL)
+                    ;;
+                    (pool-state:object{SwapperLiquidityV4.PoolState}
+                        (UR_PoolState swpair)
+                    )
+                    ;;
+                    (dptf:string (ref-DPOF::UR_Sleeping sleeping-dpof))
+                    (ptp:integer (ref-SWP::URv_PoolTokenPosition swpair dptf))
+                    (batch-amount:decimal (ref-DPOF::UR_NonceSupply sleeping-dpof nonce))
+                    (lq-lst:[decimal] (ref-U|SWP::UC_MakeLiquidityList swpair ptp batch-amount))
+                    (ld:object{SwapperLiquidityV4.LiquidityData}
+                        (ref-SWPL::URC_LD swpair lq-lst)
+                    )
+                    (clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
+                        (ref-SWPL::URC_STOA-PID|CLAD account swpair ld true true stoa-pid)
+                    )
+                )
+                (require-capability (MTX-SWP|S>ADD-LQ stoa-pid))
+                (yield
+                    {"pool-state"   : pool-state
+                    ,"ld"           : ld
+                    ,"clad"         : clad
+                    ,"ba"           : batch-amount}
+                )
+                ;;LP-CHURN REPAIR (2026-09-14) -- same defect as MTX|C_AddLiquidity's step 0
+                ;;above, in this variant. The single-tx twin bills UC_IgnisPrice
+                ;;"SWP|C_AddSleepingLiquidity" "lp-churn"; this billed a flat literal.
+                (with-capability (P|MTX-SWP|CALLER)
+                    (ref-IGNIS::XE_CollectIgnis patron (URCi_AddLiquidityInitiation))
+                )
+                (format "MTX Sleeping LqAdd. computed succesfully and collected {} IGNIS before discounts; 1|3"
+                    [LQ|INITIATION-FEE])
+            )
+        )
+        ;;Step 1, Adding Liquidity and Minting LP
+        (step-with-rollback
+            (resume
+                {"pool-state"   := prev-pool-state
+                ,"ld"           := ld
+                ,"clad"         := clad
+                ,"ba"           := batch-amount
+                }
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        ;;
+                        (current-pool-state:object{SwapperLiquidityV4.PoolState} (UR_PoolState swpair))
+                        (primary:decimal (at "primary-lp" clad))
+                    )
+                    (enforce 
+                        (= prev-pool-state current-pool-state) 
+                        "Execution Step of Adding Liquidity cannot execute on altered pool state!"
+                    )
+                    (with-capability (MTX-SWP|C>ADD-SLEEPING-LQ account swpair sleeping-dpof nonce ld)
+                        (let
+                            (
+                                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                                (ref-SWPL:module{SwapperLiquidityV4} SWPL)
+                                ;;
+                                (vst-sc:string (ref-DALOS::GOV|VST|SC_NAME))
+                                (ignis-id:string (ref-DALOS::UR_IgnisID))
+                                ;;
+                                (nonce-md:[object] (ref-DPOF::UR_NonceMetaData sleeping-dpof nonce))
+                                (release-date:time (at "release-date" (at 0 nonce-md)))
+                                (present-time:time (at "block-time" (chain-data)))
+                                (dt:integer (floor (diff-time release-date present-time)))
+                                ;;
+                                ;;Move Z|DPOF to vst-sc and burn it
+                                (ico1:object{IgnisCollectorV4.OutputCumulator}
+                                    (ref-DPOF::C_Transfer patron account vst-sc sleeping-dpof [nonce] true)
+                                )
+                                (ico2:object{IgnisCollectorV4.OutputCumulator}
+                                    (ref-DPOF::C_Burn patron vst-sc sleeping-dpof nonce batch-amount)
+                                )
+                                (ico3:object{IgnisCollectorV4.OutputCumulator}
+                                    (at "perfect-ignis-fee" (at "clad-op" clad))
+                                )
+                                ;;
+                                ;;MOVE IGNIS to vst-sc, paying for the ignis-tax
+                                (ico4:object{IgnisCollectorV4.OutputCumulator}
+                                    (ref-TFT::C_Transfer patron account vst-sc ignis-id (at "total-ignis-tax-needed" clad) true)
+                                )
+                            )
+                            ;;lp-churn REMAINDER taken here, after validation -- see the twin
+                            ;;comment in MTX|C_AddLiquidity's execution step.
+                            (with-capability (P|MTX-SWP|CALLER)
+                                (ref-IGNIS::XE_CollectIgnis patron 
+                                    (ref-IGNIS::UDC_ConcatenateOutputCumulators 
+                                        [(URCi_AddLiquidityChurnRemainder "SWP|C_AddSleepingLiquidity")
+                                         ico1 ico2 ico3 ico4] []
+                                    )
+                                )
+                            )
+                            (ref-SWPL::XE_STOA-PID|AddLiquidity patron vst-sc swpair true true stoa-pid ld clad)
+                            (yield
+                                {"primary-lp-amount"    : primary
+                                ,"time-diff"            : dt}
+                            )
+                            (format "Succesfully Added Sleeping Liquidity on {} and minted {} LP; 2|3" [swpair primary])
+                        )
+                    )
+                )
+            )
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                )
+                (with-capability (P|MTX-SWP|CALLER)
+                    (ref-IGNIS::XE_CollectIgnis patron 
+                        (ref-IGNIS::UDC_ConstructOutputCumulator
+                            LQ|INITIATION-FEE SWP|SC_NAME (ref-IGNIS::URC_IsVirtualGasZero) []
+                        )
+                    )
+                )
+                (format "Inconsistent Pool State detected: Adding Liquidity not allowed; Stepped rolled back; 2|3" [swpair])
+            )
+        )
+        ;;Step 2, transfering LP To Client
+        (step
+            (resume
+                {"primary-lp-amount"    := primary
+                ,"time-diff"            := dt}
+                (with-capability (P|DT)
+                    (let
+                        (
+                            (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                            (ref-VST:module{VestingV5} VST)
+                            (ref-SWP:module{SwapperV5} SWP)
+                            (ref-SWPL:module{SwapperLiquidityV4} SWPL)
+                            ;;
+                            (lp-id:string (ref-SWP::UR_TokenLP swpair))
+                            (ico:object{IgnisCollectorV4.OutputCumulator}
+                                (ref-VST::C_Sleep patron SWP|SC_NAME account lp-id primary dt)
+                            )
+                        )
+                        ;;Autonomous Swap Mangement
+                        (ref-SWPL::XE_AutonomousSwapManagement swpair)
+                        ;;Collect Last Gas
+                        (with-capability (P|MTX-SWP|CALLER)
+                            (ref-IGNIS::XE_CollectIgnis patron ico)
+                        )
+                        (format "Succesfuly put to sleep {} LP to Client; 3|3" [primary])
+                    )
+                )
+            )
+        )
+    )
+    (defpact MTX|C_Issue
+        (patron:string account:string pool-tokens:[object{SwapperV5.PoolTokens}] fee-lp:decimal weights:[decimal] amp:decimal p:bool)
+        ;;Issues an SWPair, as MultiStep Transaction, to be used in case <C_Issue> cant fit inside one TX.
+        ;;
+        ;;Step 1 Validation
+        (step
+            (let
+                (
+                    (ref-SWPI:module{SwapperIssueV5} SWPI)
+                )
+                (require-capability (SECURE))
+                ;;M11 FIX (2026-09-17) — AUTHORISATION BEFORE THE MONEY, per the 2026-09-14 ruling.
+                ;;This conditional admin gate used to live ONLY in step 3's <MTX-SWP|C>ISSUE>, which
+                ;;runs AFTER step 2 has irreversibly collected IGNIS + STOA. Measured by execution:
+                ;;a p=true issuance committed 2,919.77 IGNIS + 459.0 STOA in step 2 and was then
+                ;;refused in step 3 with "MTX-SWP Ownership not verified" -- no refund, no cancel,
+                ;;and rolling back costs a further 53.00 IGNIS. The SINGLE-TRANSACTION twin refuses
+                ;;the identical operation for ZERO, because <SWPI|C>ISSUE> hoisted this same branch
+                ;;above <UEV_Issue> during that sweep. Same operation, two live Talos doors, and
+                ;;only one charged you for a refusal -- selected by <p>, an undocumented raw bool.
+                ;;
+                ;;THE WHOLE CONDITIONAL FORM IS HOISTED, not the bare acquire: only a PERMISSIONED
+                ;;issuance needs the admin key, so unwrapping the branch would convert a conditional
+                ;;gate into an unconditional one and lock out every ordinary pool issuance. That is
+                ;;the exact mistake CLAUDE.md records a scripted reorder making during the sweep.
+                ;;<with-capability> rather than <compose-capability> because this is a defpact step,
+                ;;not a defcap body; acquiring <GOV|MTX-SWP_ADMIN> runs its enforce-one and nothing
+                ;;else, and step 3 re-acquires it unchanged.
+                (if p
+                    (with-capability (GOV|MTX-SWP_ADMIN) true)
+                    true
+                )
+                (ref-SWPI::UEV_Issue account pool-tokens fee-lp weights amp p)
+            )
+        )
+        ;;Step 2 Ignis Collection and STOA Fuel Processing
+        (step-with-rollback
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-SWPI:module{SwapperIssueV5} SWPI)
+                    ;;GS-04 REPAIR (2026-09-14). This step used to build its own cumulator inline
+                    ;;while INFO_SWP|Issue*Pool previewed it through SWPI::URCi_Issue -- a reader
+                    ;;tuned to the SINGLE-TX SWPI::C_Issue. Four preview legs totalling 6158 against
+                    ;;this step's ONE leg of 5506: an over-quote of 652, and a leg-count mismatch
+                    ;;that matters on its own because the cumulator discounts per leg. Both sides now
+                    ;;read SWPI::URCi_IssuePool, so there is one source and no second place to drift.
+                    (sum-ignis:decimal (ref-SWPI::URC_IssuePoolIgnis))
+                    ;;
+                    (stoa-costs:decimal 
+                        (+ 
+                            (ref-DALOS::UR_UsagePrice "dptf")
+                            (ref-DALOS::UR_UsagePrice "swp")
+                        )
+                    )
+                )
+                ;;Collect IGNIS and STOA for Issuance.
+                ;;
+                ;;THE <with-capability> IS LORD-BEARING, NOT DECORATION. The IGNIS collectors
+                ;;became `P|UEV_IMC`-protected on 2026-09-20, and that gate passes only when one
+                ;;of IGNIS' registered capability guards is IN SCOPE. For the ordinary path that
+                ;;is automatic -- Talos acquires <P|TALOS-SUMMONER> at the top and `P|UEV_IMC` is
+                ;;depth-invariant, so every nested core call inherits it. A DEFPACT STEP INHERITS
+                ;;NOTHING: step 2 arrives in its own transaction via <continue-pact>, with an
+                ;;empty capability scope, so the guard this module registered in IGNIS' IMP
+                ;;(<P|MTX-SWP|CALLER>) has to be acquired here or billing dies with "None of the
+                ;;guards passed". Step 3 already does the same thing for SWPI::XE_IssueWrite,
+                ;;via <MTX-SWP|C>ISSUE> -> <P|DT> -> <P|MTX-SWP|CALLER>; this is that, scoped to
+                ;;the two calls that need it rather than borrowing the governance composite.
+                (with-capability (P|MTX-SWP|CALLER)
+                    (ref-IGNIS::XE_CollectIgnis patron (ref-SWPI::URCi_IssuePool account pool-tokens))
+                    (ref-IGNIS::XE_CollectStoa patron stoa-costs)
+                )
+                (let
+                    (
+                        (ref-ORBR:module{OuroborosV4} OUROBOROS)
+                        (auto-fuel:bool (ref-DALOS::UR_AutoFuel))
+                    )
+                    (if auto-fuel
+                        (do
+                            (with-capability (P|DT)
+                                (ref-ORBR::C_Fuel patron)
+                            )
+                            (format "{} IGNIS and {} STOA collected (raising SSTOA Index) succesfully; 2|3" [sum-ignis stoa-costs])
+                        )
+                        (format "{} IGNIS collected, with {} STOA collected (in reserves) succesfully; 2|3" [sum-ignis stoa-costs])
+                    )
+                )
+            )
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                )
+                ;;Same reason as the step body above: the rollback runs in its own transaction
+                ;;with an empty capability scope, and it bills.
+                (with-capability (P|MTX-SWP|CALLER)
+                    (ref-IGNIS::XE_CollectIgnis patron 
+                        (ref-IGNIS::UDC_ConstructOutputCumulator
+                            100.0 SWP|SC_NAME (ref-IGNIS::URC_IsVirtualGasZero) []
+                        )
+                    )
+                )
+                (format "Insufficient IGNIS and STOA for Collection; Stepped rolled back{} 2|3" [";"])
+            )
+        )
+        ;;Step 3 Issuance
+        ;;#36M/M5 fix: the write sequence itself (mint/transfer/tracker) now lives in
+        ;;SWPI::XE_IssueWrite — the shared forward-module entrypoint SWPI::C_Issue also
+        ;;calls, instead of this step independently reimplementing it. Billing already
+        ;;happened in Step 2, above, so only swpair/token-lp (indices 0/1) are needed
+        ;;here — the sub-cumulators XE_IssueWrite also returns are for C_Issue's own
+        ;;aggregation, not relevant to this already-billed path.
+        (step
+            (with-capability (MTX-SWP|C>ISSUE p)
+                (let
+                    (
+                        (ref-SWPI:module{SwapperIssueV5} SWPI)
+                        (write-result:list (ref-SWPI::XE_IssueWrite patron account pool-tokens fee-lp weights amp p))
+                        (swpair:string (at 0 write-result))
+                        (token-lp:string (at 1 write-result))
+                    )
+                    (format "Swpair with ID {} and LP Token {} ID created succesfully" [swpair token-lp])
+                )
+            )
+        )
+    )
+
+)
+
+;; --- tables for 20_MTX-SWP.pact (2 defined) ---
+;; UPGRADE MODE: this module is assumed already deployed, so its
+;; tables already exist and (create-table) would ABORT the whole
+;; transaction. They are listed here, commented, for reference.
+;; If any of these is NEW since the last deploy, uncomment JUST it.
+;; (create-table P|T)
+;; (create-table P|MT)
 
 ;; ===== 1_SOVEREIGN/STAGE_01/2_Core/21_CODEX.pact ===================
 ;; CODEX — Codex Identity registry + Arweave upload tracker + StoicTags (Stage 01 core #22).
@@ -3888,1650 +5099,6 @@
 )
 
 ;; --- tables for 01_TS01-A.pact (2 defined) ---
-;; UPGRADE MODE: this module is assumed already deployed, so its
-;; tables already exist and (create-table) would ABORT the whole
-;; transaction. They are listed here, commented, for reference.
-;; If any of these is NEW since the last deploy, uncomment JUST it.
-;; (create-table P|T)
-;; (create-table P|MT)
-
-;; ===== 1_SOVEREIGN/STAGE_01/3_Talos/02_TS01-C1.pact ================
-;; Deploy: load THIS file — interface(s) + module ship together.
-;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/03_Talos.pact
-;;
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TalosStageOne_ClientOneV4
-    @doc "Exposes Ouronets Stage One First Batch of Client Functions \
-        \ Modules: DALOS, DPTF and DPOF are included in the First Batch"
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    (defun DALOS|C_ControlSmartAccount (patron:string executor:string payable-as-smart-contract:bool payable-by-smart-contract:bool payable-by-method:bool))
-    (defun DALOS|C_DeploySmartAccount (executor:string guard:guard stoa:string sovereign:string public:string))
-    (defun DALOS|C_DeployStandardAccount (executor:string guard:guard stoa:string public:string))
-    (defun DALOS|C_RotateGovernor (patron:string executor:string governor:guard))
-    (defun DALOS|C_RotateGuard (patron:string executor:string new-guard:guard safe:bool))
-    (defun DALOS|C_RotateStoa (patron:string executor:string stoa:string))
-    (defun DALOS|C_RotateSovereign (patron:string executor:string new-sovereign:string))
-    (defun DALOS|C_UpdateEliteAccount (patron:string account:string))
-    (defun DALOS|C_UpdateEliteAccountSquared (patron:string sender:string receiver:string))
-    ;;
-    ;;
-    (defun DPTF|C_UpdatePendingBranding (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
-    (defun DPTF|C_UpgradeBranding (patron:string executor:string entity-id:string months:integer))
-    ;;
-    (defun DPTF|C_Issue:list (patron:string executor:string name:[string] ticker:[string] decimals:[integer] can-change-owner:[bool] can-upgrade:[bool] can-add-special-role:[bool] can-freeze:[bool] can-wipe:[bool] can-pause:[bool]))
-    (defun DPTF|C_RotateOwnership (patron:string executor:string executee:string id:string))
-    (defun DPTF|C_Control (patron:string executor:string id:string cu:bool cco:bool casr:bool cf:bool cw:bool cp:bool))
-    (defun DPTF|C_TogglePause (patron:string executor:string id:string toggle:bool))
-    (defun DPTF|C_ToggleReservation (patron:string executor:string id:string toggle:bool))
-        ;;
-    (defun DPTF|C_ToggleFee (patron:string executor:string id:string toggle:bool))
-    (defun DPTF|C_SetMinMove (patron:string executor:string id:string min-move-value:decimal))
-    (defun DPTF|C_SetFee (patron:string executor:string id:string fee:decimal))
-    (defun DPTF|C_SetFeeTarget (patron:string executor:string id:string target:string))
-    (defun DPTF|C_DonateFees (patron:string executor:string id:string))
-    (defun DPTF|C_ResetFeeTarget (patron:string executor:string id:string))
-    (defun DPTF|C_ToggleFeeLock (patron:string executor:string id:string toggle:bool))
-        ;;
-    (defun DPTF|C_DeployAccount (patron:string executor:string id:string))
-    (defun DPTF|C_ToggleFreezeAccount (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPTF|C_ToggleBurnRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPTF|C_ToggleMintRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPTF|C_ToggleFeeExemptionRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPTF|C_ToggleTransferRole (patron:string executor:string executee:string id:string toggle:bool))
-        ;;
-    (defun DPTF|C_ClearDispo (patron:string executor:string))
-    (defun DPTF|C_ClearDispoForeign (patron:string executor:string executee:string))
-    (defun DPTF|C_Burn (patron:string executor:string id:string amount:decimal))
-    (defun DPTF|C_Mint (patron:string executor:string id:string amount:decimal origin:bool))
-    (defun DPTF|C_WipeSlim (patron:string executor:string executee:string id:string amtbw:decimal))
-    (defun DPTF|C_Wipe (patron:string executor:string executee:string id:string))
-        ;;
-    (defun DPTF|C_Transmute (patron:string executor:string id:string transmute-amount:decimal))
-    (defun DPTF|C_Transfer (patron:string executor:string executee:string id:string transfer-amount:decimal method:bool))
-    (defun DPTF|C_MultiTransfer (patron:string executor:string executee:string id-lst:[string] transfer-amount-lst:[decimal] method:bool))
-    (defun DPTF|C_BulkTransfer (patron:string executor:string executee-lst:[string] id:string transfer-amount-lst:[decimal]))
-    (defun DPTF|C_MultiBulkTransfer (patron:string executor:string executee-array:[[string]] id-lst:[string] transfer-amount-array:[[decimal]]))
-    ;;
-    ;;
-    (defun DPOF|C_UpdatePendingBranding (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
-    (defun DPOF|C_UpgradeBranding (patron:string executor:string entity-id:string months:integer))
-    ;;
-    (defun DPOF|C_Issue:list (patron:string executor:string name:[string] ticker:[string] decimals:[integer] can-upgrade:[bool] can-change-owner:[bool] can-add-special-role:[bool] can-transfer-oft-create-role:[bool] can-freeze:[bool] can-wipe:[bool] can-pause:[bool]))
-    (defun DPOF|C_RotateOwnership (patron:string executor:string executee:string id:string))
-    (defun DPOF|C_Control (patron:string executor:string id:string cu:bool cco:bool casr:bool ctocr:bool cf:bool cw:bool cp:bool sg:bool))
-    (defun DPOF|C_TogglePause (patron:string executor:string id:string toggle:bool))
-        ;;
-    (defun DPOF|C_DeployAccount (patron:string executor:string id:string))
-    (defun DPOF|C_ToggleFreezeAccount (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPOF|C_ToggleAddQuantityRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPOF|C_ToggleBurnRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPOF|C_MoveCreateRole (patron:string executor:string executee:string id:string))
-    (defun DPOF|C_ToggleTransferRole (patron:string executor:string executee:string id:string toggle:bool))
-        ;;
-    (defun DPOF|C_AddQuantity (patron:string executor:string id:string nonce:integer amount:decimal))
-    (defun DPOF|C_Burn (patron:string executor:string id:string nonce:integer amount:decimal))
-    (defun DPOF|C_Mint (patron:string executor:string id:string amount:decimal meta-data-chain:[object]))
-    (defun DPOF|C_WipeSlim (patron:string executor:string executee:string id:string nonce:integer amount:decimal))
-    (defun DPOF|CC_WipeHeavy (patron:string executor:string executee:string id:string))
-    (defun DPOF|C_WipePure (patron:string executor:string executee:string id:string removable-nonces-obj:object{DpofUdcV2.RemovableNonces}))
-    (defun DPOF|C_WipeClean (patron:string executor:string executee:string id:string nonces:[integer]))
-    (defun DPOF|Cp_WipeSlice (patron:string id:string account:string removable-nonces-obj:object{DpofUdcV2.RemovableNonces}))
-        ;;
-    (defun DPOF|C_Transmit (patron:string executor:string executee:string id:string nonces:[integer] amounts:[decimal] method:bool))
-    (defun DPOF|C_Transfer (patron:string executor:string executee:string id:string nonces:[integer] method:bool))    
-    (defun DPOF|C_BulkTransfer
-        (patron:string executor:string executee-lst:[string] id:string nonces-array:[[integer]] method:bool)
-    )
-
-)
-;;
-(module TS01-C1 GOV
-    @doc "TALOS Stage 1 Client Functiones Part 1"
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
-    (implements OuronetPolicyV2)
-    (implements TalosStageOne_ClientOneV4)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;
-    (defconst GOV|MD_TS01-C1                            (keyset-ref-guard (GOV|Demiurgoi)))
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    (defcap GOV ()                                      (compose-capability (GOV|TS01-C1_ADMIN)))
-    (defcap GOV|TS01-C1_ADMIN ()                        (enforce-guard GOV|MD_TS01-C1))
-    ;;{G5}  functions
-    (defun GOV|Demiurgoi ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::GOV|Demiurgoi)
-        )
-    )
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    (defconst P|I                                       (P|Info))
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;
-    (deftable P|T:{OuronetPolicyV2.P|S})
-    (deftable P|MT:{OuronetPolicyV2.P|MS})
-    ;;{P4}  capabilities
-    (defcap P|TS ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (gap:bool (ref-DALOS::UR_GAP))
-            )
-            (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
-            (compose-capability (P|TALOS-SUMMONER))
-        )
-    )
-    (defcap P|TALOS-SUMMONER ()
-        @doc "Talos Summoner Capability"
-        true
-    )
-    ;;{P5}  functions
-    (defun P|Info ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::P|Info)
-        )
-    )
-    (defun P|UR:guard (policy-name:string)
-        (at "policy" (read P|T policy-name ["policy"]))
-    )
-    (defun P|UR_IMP:[guard] ()
-        ;;DEFAULT ADDED 2026-09-14 (owner ruling). This was a bare `read`, which RAISES
-        ;;`No value found in table <M>_P|MT for key: InterModulePolicies` when the row does not
-        ;;exist -- i.e. before ANY module has registered. P|UEV_IMC is built on this, so in that
-        ;;window the inter-module gate answered with a raw table error naming a row key instead of
-        ;;refusing cleanly. Surfaced by the X-01 repair, which removed the harness registration
-        ;;that had been creating the row as a side effect.
-        ;;
-        ;;The default is the module's OWN SECURE capability guard, which is exactly what
-        ;;P|A_AddIMP already seeds the row with. So reader and writer now agree on what an
-        ;;unregistered policy list contains, and the gate's answer is the same before and after
-        ;;the first registration: satisfiable only from inside this module.
-        (with-default-read P|MT P|I
-            {"m-policies" : [(create-capability-guard (SECURE))]}
-            {"m-policies" := mp}
-            mp
-        )
-    )
-    (defun P|UEV_IMC ()
-        (let
-            (
-                (ref-U|G:module{OuronetGuardsV2} U|G)
-            )
-            (ref-U|G::UEV_Any (P|UR_IMP))
-        )
-    )
-    (defun P|A_Add (policy-name:string policy-guard:guard)
-        (with-capability (GOV|TS01-C1_ADMIN)
-            (write P|T policy-name
-                {"policy" : policy-guard}
-            )
-        )
-    )
-    (defun P|A_AddIMP (policy-guard:guard)
-        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
-            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
-            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
-        (with-capability (GOV|TS01-C1_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" :
-                            (if (contains policy-guard mp)
-                                mp
-                                (ref-U|LST::UC_AppL mp policy-guard)
-                            )
-                        }
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_RemoveIMP (policy-guard:guard)
-        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
-            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
-            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
-        (with-capability (GOV|TS01-C1_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_SetIMP (policy-guards:[guard])
-        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
-            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
-            \ the module can no longer reach its own P|UEV_IMC-gated functions."
-        (with-capability (GOV|TS01-C1_ADMIN)
-            (let
-                (
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
-                (write P|MT P|I
-                    {"m-policies" : (distinct policy-guards)}
-                )
-            )
-        )
-    )
-    (defun P|A_Define ()
-        (let
-            (
-                (ref-P|DALOS:module{OuronetPolicyV2} DALOS)
-                (ref-P|IGNIS:module{OuronetPolicyV2} IGNIS)
-                (ref-P|DPTF:module{OuronetPolicyV2} DPTF)
-                (ref-P|DPOF:module{OuronetPolicyV2} DPOF)
-                (ref-P|ELITE:module{OuronetPolicyV2} ELITE)
-                (ref-P|ATS:module{OuronetPolicyV2} ATS)
-                (ref-P|TFT:module{OuronetPolicyV2} TFT)
-                (ref-P|TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                (mg:guard (create-capability-guard (P|TALOS-SUMMONER)))
-            )
-            (ref-P|DALOS::P|A_AddIMP mg)
-            (ref-P|IGNIS::P|A_AddIMP mg)
-            (ref-P|DPTF::P|A_AddIMP mg)
-            (ref-P|DPOF::P|A_AddIMP mg)
-            (ref-P|ELITE::P|A_AddIMP mg)
-            (ref-P|ATS::P|A_AddIMP mg)
-            (ref-P|TFT::P|A_AddIMP mg)
-            (ref-P|TS01-A::P|A_AddIMP mg)
-        )
-    )
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;
-    ;;
-    (defcap SECURE ()
-        true
-    )
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;
-    ;;  [DALOS_Client]
-    (defun DALOS|C_ControlSmartAccount (patron:string executor:string payable-as-smart-contract:bool payable-by-smart-contract:bool payable-by-method:bool)
-        @doc "Controls Smart Ouronet Account properties via boolean triggers"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                )
-                (ref-DALOS::C_ControlSmartAccount patron executor payable-as-smart-contract payable-by-smart-contract payable-by-method)
-                (ref-IGNIS::XE_CollectIgnis patron (ref-IGNIS::DALOS|URCi_ControlSmartAccount executor))
-                (format "Smart Ouronet Account {} controlled succesfully" [(ref-I|OURONET::OI|UC_ShortAccount executor)])
-            )
-        )
-    )
-    (defun DALOS|C_DeploySmartAccount (executor:string guard:guard stoa:string sovereign:string public:string)
-        @doc "Deploys a Smart Ouronet Account, taxing for STOA. CORRECTED 2026-09-22: this @doc said \"Standard\", a copy-paste from its twin. \
-            \ \
-            \ Executor: SELF-PROVING, the base case of the attribution rule (owner ruling, \
-            \ 2026-09-21). The executor IS the account being created, so its ownership cannot be \
-            \ read from a table -- there is no row yet, and there is no earlier call in which it \
-            \ could have been recorded. It does not need to be. The <guard> the account will be \
-            \ governed by travels in this same call, and DALOS|C>DEPLOY-SMART-OURONET-ACCOUNT \
-            \ enforces it through U|G::UEV_Any -- an enforce-ONE over \
-            \ [guard, (create-capability-guard (GOV))] -- FIRST, before the glyph and format \
-            \ checks. Same proof UEV_SmartAccOwn performs on an existing account, same key. The \
-            \ second list element is the governance door genesis uses to make the very first \
-            \ account, when not even a guard-holder exists yet. \
-            \ \
-            \ That the UEV_Any runs FIRST is what makes it a proof rather than a check some other \
-            \ refusal could shadow, and <<DALOS-G4b>> pins exactly that by pairing a held guard \
-            \ (format refusal) against an unheld one (guard refusal). \
-            \ (patron/executor canon 2.2; route named at 02_TS01-C1's own turn, 2026-09-22 -- \
-            \ fifth and sixth time check 7 has caught a cascade-added executor whose \
-            \ justification was never written down.)"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                )
-                (ref-DALOS::C_DeploySmartAccount executor guard stoa sovereign public)
-                ;;Collecting IGNIS is moved from DALOS here, due to IGNIS existing after DALOS
-                (if (not (ref-IGNIS::URC_IsNativeGasZero))
-                    (ref-IGNIS::XE_CollectStoa executor (ref-IGNIS::DALOS|URCi_DeploySmartAccount))
-                    true
-                )
-                (ref-TS01-A::XB_DynamicFuelSTOA)
-                (format "Smart Ouronet Account {} deployed succesfully" [(ref-I|OURONET::OI|UC_ShortAccount executor)])
-            )
-        )
-    )
-    (defun DALOS|C_DeployStandardAccount (executor:string guard:guard stoa:string public:string)
-        @doc "Deploys a Standard Ouronet Account, taxing for STOA. \
-            \ \
-            \ Executor: SELF-PROVING, the base case of the attribution rule (owner ruling, \
-            \ 2026-09-21). The executor IS the account being created, so its ownership cannot be \
-            \ read from a table -- there is no row yet, and there is no earlier call in which it \
-            \ could have been recorded. It does not need to be. The <guard> the account will be \
-            \ governed by travels in this same call, and DALOS|C>DEPLOY-STANDARD-OURONET-ACCOUNT \
-            \ enforces it through U|G::UEV_Any -- an enforce-ONE over \
-            \ [guard, (create-capability-guard (GOV))] -- FIRST, before the glyph and format \
-            \ checks. Same proof UEV_StandardAccOwn performs on an existing account, same key. The \
-            \ second list element is the governance door genesis uses to make the very first \
-            \ account, when not even a guard-holder exists yet. \
-            \ \
-            \ That the UEV_Any runs FIRST is what makes it a proof rather than a check some other \
-            \ refusal could shadow, and <<DALOS-G4b>> pins exactly that by pairing a held guard \
-            \ (format refusal) against an unheld one (guard refusal). \
-            \ (patron/executor canon 2.2; route named at 02_TS01-C1's own turn, 2026-09-22 -- \
-            \ fifth and sixth time check 7 has caught a cascade-added executor whose \
-            \ justification was never written down.)"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                )
-                (ref-DALOS::C_DeployStandardAccount executor guard stoa public)
-                ;;Collecting IGNIS is moved from DALOS here, due to IGNIS existing after DALOS
-                (if (not (ref-IGNIS::URC_IsNativeGasZero))
-                    (ref-IGNIS::XE_CollectStoa executor (ref-IGNIS::DALOS|URCi_DeployStandardAccount))
-                    true
-                )
-                (ref-TS01-A::XB_DynamicFuelSTOA)
-                (format "Standard Ouronet Account {} deployed succesfully" [(ref-I|OURONET::OI|UC_ShortAccount executor)])
-            )
-        )
-    )
-    (defun DALOS|C_RotateGovernor (patron:string executor:string governor:guard)
-        @doc "Rotates the governor of a Smart Ouronet Account \
-        \ The Governor acts as a governing entity for the Smart Ouronet Account allowing fine control of its assets"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                )
-                (ref-DALOS::C_RotateGovernor patron executor governor)
-                (ref-IGNIS::XE_CollectIgnis patron (ref-IGNIS::DALOS|URCi_RotateGovernor executor))
-                (format "Ouronet Account {} Governor-Guard rotated succesfully!" [(ref-I|OURONET::OI|UC_ShortAccount executor)])
-            )
-        )
-    )
-    (defun DALOS|C_RotateGuard (patron:string executor:string new-guard:guard safe:bool)
-        @doc "Rotates the guard of an Ouronet Safe. Boolean <safe> also enforces the <new-guard>"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                )
-                (ref-DALOS::C_RotateGuard patron executor new-guard safe)
-                (ref-IGNIS::XE_CollectIgnis patron (ref-IGNIS::DALOS|URCi_RotateGuard executor))
-                (format "Ouronet Account {} Primary-Guard rotated succesfully!" [(ref-I|OURONET::OI|UC_ShortAccount executor)])
-            )
-        )
-    )
-    (defun DALOS|C_RotateStoa (patron:string executor:string stoa:string)
-        @doc "Rotates the STOA Account attached to an Ouronet Account. \
-        \ The attached STOA Account is the account that makes STOA Payments for specific Ouronet Actions"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                )
-                (ref-DALOS::C_RotateStoa patron executor stoa)
-                (ref-IGNIS::XE_CollectIgnis patron (ref-IGNIS::DALOS|URCi_RotateStoa executor))
-                (format "Ouronet Account {} Attached Stoa-Address rotated succesfully!" [(ref-I|OURONET::OI|UC_ShortAccount executor)])
-            )
-        )
-    )
-    (defun DALOS|C_RotateSovereign (patron:string executor:string new-sovereign:string)
-        @doc "Rotates the Sovereign of a Smart Ouronet Account \
-        \ The Sovereign of a Smart Ouronet Account acts as its owner, allowing dominion over its assets"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                )
-                (ref-DALOS::C_RotateSovereign patron executor new-sovereign)
-                (ref-IGNIS::XE_CollectIgnis patron (ref-IGNIS::DALOS|URCi_RotateSovereign executor))
-                (format "Smart Ouronet Account {} Sovereign rotated succesfully!" [(ref-I|OURONET::OI|UC_ShortAccount executor)])
-            )
-        )
-    )
-    (defun DALOS|C_UpdateEliteAccount (patron:string account:string)
-        @doc "Manualy Updates the Demiourgos Elite Account for one Ouronet Account in case of emergency. \
-        \ Can be used without account ownership by anyone. \
-        \ \
-        \ EXECUTORLESS BY DESIGN (patron/executor canon 2.2, 2026-09-22), and the line above is \
-        \ the reason. Verified rather than taken on trust: ELITE::XE_UpdateEliteSingle enforces \
-        \ NOTHING on the named account -- only P|UEV_IMC and P|ELITE|CALLER, both module-caller \
-        \ gates. The op recomputes DERIVED elite data from state already on chain, is idempotent, \
-        \ and is deliberately permissionless so anyone can repair a stale row. \
-        \ \
-        \ So the accounts here are SUBJECTS, not actors, and the only authenticated account in \
-        \ the call is <patron>, who pays. Renaming a subject to `executor` would have \
-        \ manufactured attribution out of a parameter nobody checks -- which the canon rates \
-        \ WORSE than having none, because the returned message would then name whoever the \
-        \ caller typed. Read this function's output as \"this account was refreshed\", never as \
-        \ \"this account refreshed it\"."
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-ELITE:module{EliteV2} ELITE)
-                    (ea-id:string (ref-DALOS::UR_EliteAurynID))
-                )
-                (ref-ELITE::XE_UpdateEliteSingle ea-id account)
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-IGNIS::DALOS|URCi_UpdateEliteAccount patron)
-                )
-                (format "Elite Account Data for {} updated succesfully!" [(ref-I|OURONET::OI|UC_ShortAccount account)])
-            )
-        )
-    )
-    (defun DALOS|C_UpdateEliteAccountSquared (patron:string sender:string receiver:string)
-        @doc "Manualy Updates the Demiourgos Elite Account for two Ouronet Accounts in case of emergency. \
-        \ Can be used without account ownership by anyone. \
-        \ \
-        \ EXECUTORLESS BY DESIGN (patron/executor canon 2.2, 2026-09-22), and the line above is \
-        \ the reason. Verified rather than taken on trust: ELITE::XE_UpdateEliteSingle enforces \
-        \ NOTHING on the named account -- only P|UEV_IMC and P|ELITE|CALLER, both module-caller \
-        \ gates. The op recomputes DERIVED elite data from state already on chain, is idempotent, \
-        \ and is deliberately permissionless so anyone can repair a stale row. \
-        \ \
-        \ So the accounts here are SUBJECTS, not actors, and the only authenticated account in \
-        \ the call is <patron>, who pays. Renaming a subject to `executor` would have \
-        \ manufactured attribution out of a parameter nobody checks -- which the canon rates \
-        \ WORSE than having none, because the returned message would then name whoever the \
-        \ caller typed. Read this function's output as \"this account was refreshed\", never as \
-        \ \"this account refreshed it\"."
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-ELITE:module{EliteV2} ELITE)
-                    (ea-id:string (ref-DALOS::UR_EliteAurynID))
-                )
-                (ref-ELITE::XE_UpdateElite ea-id sender receiver)
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-IGNIS::DALOS|URCi_UpdateEliteAccountSquared patron)
-                )
-                (format "Elite Account Data for {} and {} updated succesfully!" [(ref-I|OURONET::OI|UC_ShortAccount sender) (ref-I|OURONET::OI|UC_ShortAccount receiver)])
-            )
-        )
-    )
-    ;;  [DPTF_Client]
-    (defun DPTF|C_UpdatePendingBranding (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}])
-        @doc "Updates <pending-branding> for DPTF Token <entity-id> costing 100 IGNIS"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-B|DPTF:module{BrandingUsagePrimaryV4} DPTF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-B|DPTF::C_UpdatePendingBranding patron executor entity-id logo description website social)
-                )
-                (format "Pending Branding for DPTF {} updated succesfully" [entity-id])
-            )
-        )
-    )
-    (defun DPTF|C_UpgradeBranding (patron:string executor:string entity-id:string months:integer)
-        @doc "Upgrades Branding for DPTF Token, making it a premium BrandingV2. \
-            \ Also sets pending-branding to live branding if its branding is not live yet"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-B|DPTF:module{BrandingUsagePrimaryV4} DPTF)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                )
-                (ref-B|DPTF::C_UpgradeBranding patron executor entity-id months)
-                (ref-TS01-A::XB_DynamicFuelSTOA)
-                (format "DPTF {} succesfully upgraded for {} months(s)!" [entity-id months])
-            )
-        )
-    )
-    ;;
-    (defun DPTF|C_Issue:list (patron:string executor:string name:[string] ticker:[string] decimals:[integer] can-change-owner:[bool] can-upgrade:[bool] can-add-special-role:[bool] can-freeze:[bool] can-wipe:[bool] can-pause:[bool])
-        @doc "Issues a new DPTF Token in Bulk, can also be used to issue a single DPTF \
-        \ Outputs a string list with the issed DPTF IDs"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ico:object{IgnisCollectorV4.OutputCumulator}
-                        (ref-DPTF::C_Issue patron executor name ticker decimals can-change-owner can-upgrade can-add-special-role can-freeze can-wipe can-pause)
-                    )
-                )
-                (ref-IGNIS::XE_CollectIgnis patron ico)
-                (ref-TS01-A::XB_DynamicFuelSTOA)
-                (at "output" ico)
-            )
-        )
-    )
-    (defun DPTF|C_RotateOwnership (patron:string executor:string executee:string id:string)
-        @doc "Rotates DPTF ID Ownership"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_RotateOwnership patron executor executee id)
-                )
-                (format "ID {} Ownership succesfully set to {}" [id sa])
-            )
-        )
-    )
-    (defun DPTF|C_Control (patron:string executor:string id:string cu:bool cco:bool casr:bool cf:bool cw:bool cp:bool)
-        @doc "Controls the properties of a DPTF Token \
-            \ <can-change-owner> <can-upgrade> <can-add-special-role> <can-freeze> <can-wipe> <can-pause>"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_Control patron executor id cu cco casr cf cw cp)
-                )
-                (format "Succesfully controlled Properties of {}" [id])
-            )
-        )
-    )
-    (defun DPTF|C_TogglePause (patron:string executor:string id:string toggle:bool)
-        @doc "Toggles Pause for a DPTF Token"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_TogglePause patron executor id toggle)
-                )
-                (if toggle
-                    (format "ID {} succesfully pauses" [id])
-                    (format "ID {} succesfully unpauses" [id])
-                )
-            )
-        )
-    )
-    (defun DPTF|C_ToggleReservation (patron:string executor:string id:string toggle:bool)
-        @doc "Toggles Reservations for a DPTF Token"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_ToggleReservation patron executor id toggle)
-                )
-                (if toggle
-                    (format "Reservations succesfully opened for {}" [id])
-                    (format "Reservations succesfully closed for {}" [id])
-                )
-            )
-        )
-    )
-    ;;
-    (defun DPTF|C_ToggleFee (patron:string executor:string id:string toggle:bool)
-        @doc "Toggles Fee collection for a DPTF Token. When a DPTF Token is setup with a transfer fee, \
-            \ it will come in effect only when the toggle is on(true)"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_ToggleFee patron executor id toggle)
-                )
-                (if toggle
-                    (format "Fee Collection activated succesfully for {}" [id])
-                    (format "Fee Collection deactivated succesfully for {}" [id])
-                )
-            )
-        )
-    )
-    (defun DPTF|C_SetMinMove (patron:string executor:string id:string min-move-value:decimal)
-        @doc "Sets the minimum amount needed to transfer a DPTF Token"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_SetMinMove patron executor id min-move-value)
-                )
-                (format "MinMove Value succesfully set for {} to {}" [id min-move-value])
-            )
-        )
-    )
-    (defun DPTF|C_SetFee (patron:string executor:string id:string fee:decimal)
-        @doc "Sets a transfer fee for the DPTF Token"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_SetFee patron executor id fee)
-                )
-                (format "Fee Promille succesfully set to {} Promille for {}" [fee id])
-            )
-        )
-    )
-    (defun DPTF|C_SetFeeTarget (patron:string executor:string id:string target:string)
-        @doc "Sets the Fee Collection Target for a DPTF"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount target))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_SetFeeTarget patron executor id target)
-                )
-                (format "Fee Target succesfully set for {} to {}" [id sa])
-            )
-        )
-    )
-    (defun DPTF|C_DonateFees (patron:string executor:string id:string)
-        @doc "Sets the Fee Collection target to the DALOS|SC_NAME \
-        \ When DPTF Fees collect here, the will be earned by Ouronet Custodians"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount (ref-DALOS::GOV|DALOS|SC_NAME)))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_SetFeeTarget patron executor id (ref-DALOS::GOV|DALOS|SC_NAME))
-                )
-                (format "Fee Collection succesfully set to {}" [sa])
-            )
-        )
-    )
-    (defun DPTF|C_ResetFeeTarget (patron:string executor:string id:string)
-        @doc "Sets the Fee Collection target to the OUROBOROS|SC_NAME \
-        \ Fees can then be collected by <DPTF|C_WithdrawFees>"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount (ref-DALOS::GOV|OUROBOROS|SC_NAME)))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_SetFeeTarget patron executor id (ref-DALOS::GOV|OUROBOROS|SC_NAME))
-                )
-                (format "Fee Collection succesfully set to {}" [sa])
-            )
-        )
-    )
-    (defun DPTF|C_ToggleFeeLock (patron:string executor:string id:string toggle:bool)
-        @doc "Toggles DPTF Fee Settings Lock"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ico:object{IgnisCollectorV4.OutputCumulator}
-                        (ref-DPTF::C_ToggleFeeLock patron executor id toggle)
-                    )
-                    (collect:bool (at 0 (at "output" ico)))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron ico)
-                (ref-TS01-A::XE_ConditionalFuelSTOA collect)
-                (if toggle
-                    (format "Fee Settings succesfully locked for {}" [id])
-                    (format "Fee Settings succesfully unlocked  for {}" [id])
-                )
-            )
-        )
-    )
-    ;;
-    (defun DPTF|C_DeployAccount (patron:string executor:string id:string)
-        @doc "Deploys a DPTF Account. Self-service activation only - the caller must own \
-            \ <account> (DALOS|CAP_EnforceAccountOwnership). System/infrastructure account \
-            \ setup (a smart account governed by another module) must use the admin variant \
-            \ DPTF|A_DeployAccount in TS01-A instead. \
-            \ The core it wraps is now XB_DeployAccount, not C_DeployAccount: that function \
-            \ builds no cumulator and was being called from inside its own module, which is \
-            \ what a C_ may never be. The BILLING is unchanged and stays here -- a user who \
-            \ activates their own token account PAYS, even though the account is normally \
-            \ created automatically and they need not do this at all. \
-            \ \
-            \ A RENAME AND A MOVE, not an addition (patron/executor canon 2.2, 2026-09-22): \
-            \ <account> was ALREADY the executor. The line above enforces \
-            \ CAP_EnforceAccountOwnership on it directly, which is the whole difference between this \
-            \ function and its admin twin. \
-            \ \
-            \ CONTRAST WITH DPTF|A_DeployAccount IN 01_TS01-A, WHICH IS THE POINT. Same parameter \
-            \ name, same position, OPPOSITE role -- there <account> is unchecked by design and \
-            \ became the EXECUTEE; here it is checked and became the EXECUTOR. Nothing about the \
-            \ name or the shape distinguishes them. The only thing that does is whether ownership \
-            \ is enforced on it, which is the test the canon actually asks and the reason a blind \
-            \ rename across both would have got one of them exactly backwards."
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
-                )
-                (ref-DALOS::CAP_EnforceAccountOwnership executor)
-                (ref-DPTF::XBv_DeployAccount id executor)
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::URCi_DeployAccount executor)
-                )
-                (format "DPTF {} added to {} Ouronet Account succesfully!" [id sa])
-            )
-        )
-    )
-    (defun DPTF|C_ToggleFreezeAccount (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggles Freezing of a DPTF Account"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_ToggleFreezeAccount patron executor executee id toggle)
-                )
-                (if toggle
-                    (format "Account {} succesfully frozen for {}" [sa id])
-                    (format "Account {} succesfuly unfrozen for {}" [sa id])
-                )
-            )
-        )
-    )
-    (defun DPTF|C_ToggleBurnRole (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggles <burn-role> for a DPTF Token <id> on a specific <executee>"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_ToggleBurnRole patron executor executee id toggle)
-                )
-            )
-        )
-    )
-    (defun DPTF|C_ToggleMintRole (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggles <mint-role> for a DPTF Token <id> on a specific <executee>"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_ToggleMintRole patron executor executee id toggle)
-                )
-            )
-        )
-    )
-    (defun DPTF|C_ToggleFeeExemptionRole (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggles <fee-exemption-role> for a DPTF Token <id> on a specific <executee>"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_ToggleFeeExemptionRole patron executor executee id toggle)
-                )
-            )
-        )
-    )
-    (defun DPTF|C_ToggleTransferRole (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggles <transfer-role> for a DPTF Token <id> on a specific <executee>"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_ToggleTransferRole patron executor executee id toggle)
-                )
-                (if toggle
-                    (format "Transfer Role succesfuly added for {} to {}" [id sa])
-                    (format "Transfer Role succesfuly removed for {} to {}" [id sa])
-                )
-            )
-        )
-    )
-    ;;
-    (defun DPTF|C_ClearDispo (patron:string executor:string)
-        @doc "SELF clear: <executor> settles their OWN OURO dispo by leveraging their existing \
-        \ Elite-Auryn. This is the variant every real user wants, and the reason it exists as \
-        \ its own name is that the core takes three roles while the self case has only two -- \
-        \ making the caller write the same account twice would be an invitation to write two \
-        \ different ones by accident. Ownership of <executor> is enforced in TFT's \
-        \ DPTF|C>CLEAR-DISPO. See DPTF|C_ClearDispoForeign for the delegated variant."
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-TFT::C_ClearDispo patron executor executor)
-                )
-            )
-        )
-    )
-    (defun DPTF|C_ClearDispoForeign (patron:string executor:string executee:string)
-        @doc "FOREIGN clear: <executor> settles <executee>'s OURO dispo. BOTH ownerships are \
-        \ enforced in TFT's DPTF|C>CLEAR-DISPO, because clearing a dispo force-spends the \
-        \ executee's Elite-Auryn at 2.5x the debt -- so this is not a favour the executor can \
-        \ do unilaterally, it is one the executee must sign for. \
-        \ \
-        \ The use case is narrow and the owner named it: the executee is stranded without \
-        \ connectivity and has handed their key to someone who can execute for them. Anyone \
-        \ able to run this could equally run DPTF|C_ClearDispo as the executee, so it adds no \
-        \ authority -- what it adds is an AUDIT TRAIL naming who actually executed."
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-TFT::C_ClearDispo patron executor executee)
-                )
-            )
-        )
-    )
-    (defun DPTF|C_Burn (patron:string executor:string id:string amount:decimal)
-        @doc "Burns a DPTF Token from an executor"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_Burn patron executor id amount)
-                )
-                (format "Succesfully burned {} {} on Account {}" [amount id sa])
-            )
-        )
-    )
-    (defun DPTF|C_Mint (patron:string executor:string id:string amount:decimal origin:bool)
-        @doc "Mints a DPTF Token"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_Mint patron executor id amount origin)
-                )
-                (if origin
-                    (format "Succesfully premined {} {} on Account {}" [amount id sa])
-                    (format "Succesfully minted {} {} on Account {}" [amount id sa])
-                )
-            )
-        )
-    )
-    (defun DPTF|C_WipeSlim (patron:string executor:string executee:string id:string amtbw:decimal)
-        @doc "Similar to <DPTF|C_Wipe>, but doesnt wipe the whole existing amount"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-ELITE:module{EliteV2} ELITE)
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_WipeSlim patron executor executee id amtbw)
-                )
-                ;;Update Elite Account
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
-                (format "Succesfully wiped {} {} from account {}" [amtbw id sa])
-            )
-        )
-    )
-    (defun DPTF|C_Wipe (patron:string executor:string executee:string id:string)
-        @doc "Wipes a DPTF Token from a given account in its entirety \
-        \ Only works for positive existing amounts"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-ELITE:module{EliteV2} ELITE)
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPTF::C_Wipe patron executor executee id)
-                )
-                ;;Update Elite Account
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
-                (format "Succesfully wiped all {} from account {}" [id sa])
-            )
-        )
-    )
-    ;;
-    (defun DPTF|C_Transmute (patron:string executor:string id:string transmute-amount:decimal)
-        @doc "Transmutes a DPTF Token. Transmuting Uses the whole amount as it if were Primary Fee \
-        \ without adding to the Primary Fee Counter. \
-        \ Thus it can either be collected to the Fee Target Collector \
-        \ or to increase Autostake Indices, if the Id is part of any Autostake Pools \
-        \ (and these have the neccesary setting set up in the  required manner) \
-        \ Only works for DPTFs that have been setup up with transfer fees. \
-        \ One of 3 Variants is automatically chosen for transmutation \
-        \   Simple  >> For DPTFs that are not Elite Auryn Class \
-        \   Elite   >> For Elite Auryn Class DPTFs that require Elite Account Update"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-TFT::C_Transmute patron executor id transmute-amount)
-                )
-            )
-        )
-    )
-    (defun DPTF|C_Transfer (patron:string executor:string executee:string id:string transfer-amount:decimal method:bool)
-        @doc "Transfers a DPTF Token from <executor> to <executee>, using the <transfer-amount> and <method> \
-        \ It autonomously choose between the 6 Transfer Variants spread over 3 Classes. \
-        \ \
-        \   Class 1 >> 1 IGNIS Cost \
-        \           [CX_Class1Transfer]             Transfers a DPTF with no transfer Fees (also for VTT amounts < 10.0) \
-        \           [CX_Class1TransferUnity]        Transfers UNITY with no transfer Fees (amount < 10.0) \
-        \   Class 2 >> 2 IGNIS Cost \
-        \           [CX_Class2Transfer]             Transfer a DPTF with a transfer Fee \
-        \           [CX_Class2TransferUnity]        Transfers Unity with transfer Fee \
-        \           [CX_Class2TransferElite]        Transfers EA Class DPTFs with no Fees \
-        \   Class 3 >> 3 IGNIS Cost \
-        \           [CX_Class3TransferElite]        Transfers EA Class DPTFs with transfer Fees"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                    (receiver-amount:decimal (ref-TFT::URC_ReceiverAmount id executor executee transfer-amount))
-                    (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
-                    (sa-r:string (ref-I|OURONET::OI|UC_ShortAccount executee))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-TFT::C_Transfer patron executor executee id transfer-amount method)
-                )
-                (if (= receiver-amount transfer-amount)
-                    (format "Succesfully transfered {} {} from {} to {}, moving the Full Amount to the Receiver" [transfer-amount id sa-s sa-r])
-                    (format "Succesfully transfered {} {} from {} to {}, moving only {} to the Receiver due to DPTF Fee Settings" [transfer-amount id sa-s sa-r receiver-amount])
-                )
-            )
-        )
-    )
-    (defun DPTF|C_MultiTransfer (patron:string executor:string executee:string id-lst:[string] transfer-amount-lst:[decimal] method:bool)
-        @doc "Transfers Multiple DPTF Tokens from <executor> to <executee>, each token having its own amount specified \
-        \ Receiver, as it is only one, can also be a Smart Ouronet Account \
-        \ 150k Gas can support between 10 and 20 Transfers, depending on DPTF Token (Simple, Complex, Elite, Unity)"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                    (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
-                    (sa-r:string (ref-I|OURONET::OI|UC_ShortAccount executee))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-TFT::C_MultiTransfer patron executor executee id-lst transfer-amount-lst method)
-                )
-                (format "Succesfully multi-transfered {} DPTFs from {} to {}" [(length id-lst) sa-s sa-r])
-            )
-        )
-    )
-    (defun DPTF|C_BulkTransfer (patron:string executor:string executee-lst:[string] id:string transfer-amount-lst:[decimal])
-        @doc "Transfers a DPTF in Bulk, from <executor> to the multiple receivers in <executee-lst>, each with its own amount \
-        \ Because <receivers> cannot be Smart Ouronet Accounts, no <method> parameter is needed \
-        \ When the Token <id> is set up with a Transfer Fee, and its receiver is on the receiver list, \
-        \ it is not exempted from the transfer fee, as is normally the case \
-        \ \
-        \ It autonomously choose between the 6 Transfer Variants spread over 4 Classes. \
-        \ \
-        \   Class 0 >> VTT (Volumetric Transfer Tax) Class: (1xL IGNIS or Variable IGNIS Cost for UNITY)\
-        \           [CX_Class0BulkTransfer]         Bulk Transfers DPTFs with VTT \
-        \           [CX_Class0BulkTransferUnity]    Bulk Transfers UNITY, which also has VTT \
-        \   Class 1 >> 1xL IGNIS Cost \
-        \           [CX_Class1BulkTransfer]         Bulk Transfers DPTFs with no transfer Fees \
-        \   Class 2 >> 2xL IGNIS Cost \
-        \           [CX_Class2BulkTransfer]         Bulk Transfers DPTFs with transfer Fees \
-        \           [CX_Class2BulkTransferElite]    Bulk Transfers Elite Auryn Class DPTFs with no Transfer Fees \
-        \   Class 3 >> 3xL IGNIS Cost \
-        \           [CX_Class3BulkTransferElite]    Bulk Transfers Elite Auryn Class DPTFs with Transfer Fees"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                    (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-TFT::C_MultiBulkTransfer patron executor [executee-lst] [id] [transfer-amount-lst])
-                )
-                (format "Succesfully bulk-transfered {} DPTF from {} to {} Receivers" [id sa-s (length executee-lst)])
-            )
-        )
-    )
-    (defun DPTF|C_MultiBulkTransfer (patron:string executor:string executee-array:[[string]] id-lst:[string] transfer-amount-array:[[decimal]])
-        @doc "Executes Multiple Bulk Transfers in a single Function"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                    (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-TFT::C_MultiBulkTransfer patron executor executee-array id-lst transfer-amount-array)
-                )
-                (format "Succesfully multi-bulk-transfered {} DPTFs from Sender {} to {} Individual Receiver Lists" [(length id-lst) sa-s (length executee-array)])
-            )
-        )
-    )
-    ;;  [DPOF_Client]
-    (defun DPOF|C_UpdatePendingBranding (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}])
-        @doc "Updates <pending-branding> for DPOF Token <entity-id> costing 150 IGNIS"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-B|DPOF:module{BrandingUsagePrimaryV4} DPOF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-B|DPOF::C_UpdatePendingBranding patron executor entity-id logo description website social)
-                )
-                (format "Pending Branding for DPOF {} updated succesfully" [entity-id])
-            )
-        )
-    )
-    (defun DPOF|C_UpgradeBranding (patron:string executor:string entity-id:string months:integer)
-        @doc "Similar to its DPTF Variant"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-B|DPOF:module{BrandingUsagePrimaryV4} DPOF)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                )
-                (ref-B|DPOF::C_UpgradeBranding patron executor entity-id months)
-                (ref-TS01-A::XB_DynamicFuelSTOA)
-                (format "DPOF {} succesfully upgraded for {} months(s)!" [entity-id months])
-            )
-        )
-    )
-    ;;
-    (defun DPOF|C_Issue:list (patron:string executor:string name:[string] ticker:[string] decimals:[integer] can-upgrade:[bool] can-change-owner:[bool] can-add-special-role:[bool] can-transfer-oft-create-role:[bool] can-freeze:[bool] can-wipe:[bool] can-pause:[bool])
-        @doc "Similar to its DPTF Variant"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ico:object{IgnisCollectorV4.OutputCumulator}
-                        (ref-DPOF::C_Issue patron executor name ticker decimals can-upgrade can-change-owner can-add-special-role can-transfer-oft-create-role can-freeze can-wipe can-pause)
-                    )
-                )
-                (ref-IGNIS::XE_CollectIgnis patron ico)
-                (ref-TS01-A::XB_DynamicFuelSTOA)
-                (at "output" ico)
-            )
-        )
-    )
-    (defun DPOF|C_RotateOwnership (patron:string executor:string executee:string id:string)
-        @doc "Similar to its DPTF Variant"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_RotateOwnership patron executor executee id)
-                )
-            )
-        )
-    )
-    (defun DPOF|C_Control (patron:string executor:string id:string cu:bool cco:bool casr:bool ctocr:bool cf:bool cw:bool cp:bool sg:bool)
-        @doc "Similar to its DPTF Variant, has an extra boolean trigger for <can-transfer-nft-create-role>"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_Control patron executor id cu cco casr ctocr cf cw cp sg)
-                )
-                (format "Succesfully controlled DPOF {} Boolean Properties" [id])
-            )
-        )
-    )
-    (defun DPOF|C_TogglePause (patron:string executor:string id:string toggle:bool)
-        ;;#35M fix: removed a dead ref-TS01-A binding (copy-paste leftover, never used) and
-        ;;added the CLAUDE.md-mandated format result string, mirroring the correct DPTF sibling.
-        @doc "Similar to its DPTF Variant"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_TogglePause patron executor id toggle)
-                )
-                (if toggle
-                    (format "ID {} succesfully pauses" [id])
-                    (format "ID {} succesfully unpauses" [id])
-                )
-            )
-        )
-    )
-    ;;
-    (defun DPOF|C_DeployAccount (patron:string executor:string id:string)
-        @doc "Similar to its DPTF Variant. Self-service activation only - the caller must \
-            \ own <account> (DALOS|CAP_EnforceAccountOwnership). System/infrastructure \
-            \ account setup (a smart account governed by another module) must use the \
-            \ admin variant DPOF|A_DeployAccount in TS01-A instead. \
-            \ \
-            \ A RENAME AND A MOVE, not an addition (patron/executor canon 2.2, 2026-09-22): \
-            \ <account> was ALREADY the executor. The line above enforces \
-            \ CAP_EnforceAccountOwnership on it directly, which is the whole difference between this \
-            \ function and its admin twin. \
-            \ \
-            \ CONTRAST WITH DPOF|A_DeployAccount IN 01_TS01-A, WHICH IS THE POINT. Same parameter \
-            \ name, same position, OPPOSITE role -- there <account> is unchecked by design and \
-            \ became the EXECUTEE; here it is checked and became the EXECUTOR. Nothing about the \
-            \ name or the shape distinguishes them. The only thing that does is whether ownership \
-            \ is enforced on it, which is the test the canon actually asks and the reason a blind \
-            \ rename across both would have got one of them exactly backwards."
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
-                )
-                (ref-DALOS::CAP_EnforceAccountOwnership executor)
-                (ref-DPOF::XBv_DeployAccount id executor)
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::URCi_DeployAccount executor)
-                )
-                (format "Succesfully deployed a New DPOF Account for DPOF {} on Ouronet Account {}" [id sa])
-            )
-        )
-    )
-    (defun DPOF|C_ToggleFreezeAccount (patron:string executor:string executee:string id:string toggle:bool)
-        ;;#35M fix: removed a dead ref-TS01-A binding (copy-paste leftover, never used) and
-        ;;added the CLAUDE.md-mandated format result string, mirroring the correct DPTF sibling.
-        @doc "Similar to its DPTF Variant"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executee))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_ToggleFreezeAccount patron executor executee id toggle)
-                )
-                (if toggle
-                    (format "Account {} succesfully frozen for {}" [sa id])
-                    (format "Account {} succesfuly unfrozen for {}" [sa id])
-                )
-            )
-        )
-    )
-    (defun DPOF|C_ToggleAddQuantityRole (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggles <add-quantity-role> for a DPOF Token <id> on a specific <executee>"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_ToggleAddQuantityRole patron executor executee id toggle)
-                )
-            )
-        )
-    )
-    (defun DPOF|C_ToggleBurnRole (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggles <burn-role> for a DPOF Token <id> on a specific <executee>"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_ToggleBurnRole patron executor executee id toggle)
-                )
-            )
-        )
-    )
-    (defun DPOF|C_MoveCreateRole (patron:string executor:string executee:string id:string)
-        @doc "Moves <create-role> for a DPOF Token <id> to <executee> \
-        \ Only a single account may have this role"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_MoveCreateRole patron executor executee id)
-                )
-            )
-        )
-    )
-    (defun DPOF|C_ToggleTransferRole (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Similar to its DPTF Variant"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_ToggleTransferRole patron executor executee id toggle)
-                )
-            )
-        )
-    )
-    ;;
-    (defun DPOF|C_AddQuantity (patron:string executor:string id:string nonce:integer amount:decimal)
-        @doc "Similar to its DPTF Variant"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_AddQuantity patron executor id nonce amount)
-                )
-                (format "Succesfully increased DPOF {} nonce {} quantity on Account {} by {}" [id nonce sa amount])
-            )
-        )
-    )
-    (defun DPOF|C_Burn (patron:string executor:string id:string nonce:integer amount:decimal)
-        @doc "Similar to its DPTF Variant"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_Burn patron executor id nonce amount)
-                )
-                (format "Succesfully burned {} Units of DPOF {} Nonce {} on Account {}" [amount id nonce sa])
-            )
-        )
-    )
-    (defun DPOF|C_Mint (patron:string executor:string id:string amount:decimal meta-data-chain:[object])
-        @doc "Mints a DPOF Token, creating it and adding quantity to it \
-        \ Outputs the nonce of the created DPOF"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ico:object{IgnisCollectorV4.OutputCumulator}
-                        (with-capability (P|TS)
-                            (ref-DPOF::C_Mint patron executor id amount meta-data-chain)
-                        )
-                    )
-                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron ico)
-                (format "Succesfully minted {} {} on Account {}, on the new Nonce {}" [amount id sa (at 0 (at "output" ico))])
-            )
-        )
-    )
-    (defun DPOF|C_WipeSlim (patron:string executor:string executee:string id:string nonce:integer amount:decimal)
-        @doc "Wipes a specific DPOF <id> <nonce> on <executee> by <amount> \
-            \ Amount may be lower or equal to the nonce amount. \
-            \ Requires <id> has <segmentation> set to true"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_WipeSlim patron executor executee id nonce amount)
-                )
-                ;;Update Elite Account
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
-            )
-        )
-    )
-    (defun DPOF|CC_WipeHeavy (patron:string executor:string executee:string id:string)
-        @doc "Wipes all viable <id> Nonces of an DPOF <executee> \
-            \ \
-            \ |Heavy| reffers to the usage of expensive functions like <select> or <keys> \
-            \ (that arent meant to be used in transactional context) to get the Account Nonces; \
-            \ May fit in a single Transaction for Small Data Sets"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::CC_WipeHeavy patron executor executee id)
-                )
-                ;;Update Elite Account
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
-            )
-        )
-    )
-    (defun DPOF|C_WipePure (patron:string executor:string executee:string id:string removable-nonces-obj:object{DpofUdcV2.RemovableNonces})
-        @doc "Wipes all <id> Nonces of an DPOF <executee>, presented via an <removable-nonces-obj> object \
-        \ \
-        \ The object must be pre-read (dirty read) \
-        \ \
-        \ Example to retrieve the <removable-nonces-obj> \
-        \ <(URHC_WipePure executee id)> ; to get the whole object \
-        \ <(UCv_TakePureWipe (URHC_WipePure executee id) 165)> ; to get only the first 165 units \
-        \ Aproximately xx Individual Wipes fit inside one TX (for NFTs)."
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_WipePure patron executor executee id removable-nonces-obj)
-                )
-                ;;Update Elite Account
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
-            )
-        )
-    )
-    (defun DPOF|C_WipeClean (patron:string executor:string executee:string id:string nonces:[integer])
-        @doc "Wipes <id> select <nonces> of a DPOF <executee>"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_WipeClean patron executor executee id nonces)
-                )
-                ;;Update Elite Account
-                (ref-ELITE::XE_UpdateEliteSingle id executee)
-            )
-        )
-    )
-    (defun DPOF|Cp_WipeSlice (patron:string id:string account:string removable-nonces-obj:object{DpofUdcV2.RemovableNonces})
-        @doc "Hydra parallel wipe slice: wipes ONE <URHC_BuildWipeSlicePlan> slice of <account>'s \
-            \ <id> nonces. The UI dirty-reads the plan and fires one such tx per slice, all in \
-            \ parallel; slices are disjoint, order-independent and retryable (replay REVERTS). \
-            \ Elite re-rank runs per slice — it recomputes from live state, so whichever slice \
-            \ lands last leaves the correct final rank under any arrival order."
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::Cp_WipeSlice id account removable-nonces-obj)
-                )
-                ;;Update Elite Account
-                (ref-ELITE::XE_UpdateEliteSingle id account)
-            )
-        )
-    )
-    ;;
-    (defun DPOF|C_Transmit (patron:string executor:string executee:string id:string nonces:[integer] amounts:[decimal] method:bool)
-        @doc "Transfer DPOF <id> <nonces> from <executor> to <executee> by a specific <amount> \
-            \ This debits the <executor> nonces by <amount> and creates new nonces on executee of <amount> \
-            \ Requires <segmentation> set to <true> \
-            \ Using an <amount> equal to the nonce supply, will take nonce out of the circulation"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
-                    ;;
-                    (ss:string (ref-I|OURONET::OI|UC_ShortAccount executor))
-                    (sr:string (ref-I|OURONET::OI|UC_ShortAccount executee))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_Transmit patron executor executee id nonces amounts method)
-                )
-                (ref-ELITE::XE_UpdateElite id executor executee)
-                (format "Succesfuly Transmited DPOF {} Nonces {} with Amounts {} from Sender {} to Receiver {}"
-                    [id nonces amounts ss sr]
-                )
-            )
-        )
-    )
-    (defun DPOF|C_Transfer (patron:string executor:string executee:string id:string nonces:[integer] method:bool)
-        @doc "Transfer DPOF <id> <nonces> from <executor> to <executee> by changing their Ownership"
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
-                    ;;
-                    (ss:string (ref-I|OURONET::OI|UC_ShortAccount executor))
-                    (sr:string (ref-I|OURONET::OI|UC_ShortAccount executee))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_Transfer patron executor executee id nonces method)
-                )
-                (ref-ELITE::XE_UpdateElite id executor executee)
-                (format "Succesfuly Transmited DPOF {} Nonces {} from Sender {} to Receiver {}"
-                    [id nonces ss sr]
-                )
-            )
-        )
-    )
-    (defun DPOF|C_BulkTransfer
-        (patron:string executor:string executee-lst:[string] id:string nonces-array:[[integer]] method:bool)
-        @doc "Bulk whole-nonce DPOF transfer — one executor, many standard-account receivers (TalosStageOne_ClientOneV2)."
-        (with-capability (P|TS)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    (ref-ELITE:module{EliteV2} ELITE)
-                    ;;
-                    (sa-s:string (ref-I|OURONET::OI|UC_ShortAccount executor))
-                    (l:integer (length executee-lst))
-                )
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DPOF::C_BulkTransfer patron executor executee-lst id nonces-array method)
-                )
-                (map
-                    (lambda (idx:integer)
-                        (ref-ELITE::XE_UpdateElite id executor (at idx executee-lst))
-                    )
-                    (enumerate 0 (- l 1))
-                )
-                (format "Succesfully bulk-transferred DPOF {} from {} to {} receivers"
-                    [id sa-s l]
-                )
-            )
-        )
-    )
-
-)
-
-;; --- tables for 02_TS01-C1.pact (2 defined) ---
 ;; UPGRADE MODE: this module is assumed already deployed, so its
 ;; tables already exist and (create-table) would ABORT the whole
 ;; transaction. They are listed here, commented, for reference.

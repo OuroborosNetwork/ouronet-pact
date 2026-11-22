@@ -2,21 +2,25 @@
 ;; OURONET DEPLOY -- file 7 of 26
 ;; This is STEP 7 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-6 must have run first, including the init steps between deploys.
-;; 2 source file(s), 240,595 gas measured in the REPL gas model, 256,606 bytes
+;; 2 source file(s), 267,020 gas measured in the REPL gas model, 262,140 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
+;;   1_SOVEREIGN/STAGE_01/2_Core/15_SWP.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/16_SWPI.pact
-;;   1_SOVEREIGN/STAGE_01/2_Core/17_SWPL.pact
 ;;
-;; TOTAL: 1 interface(s), 2 module(s), 4 table(s)
+;; TOTAL: 0 interface(s), 2 module(s), 9 table(s)
 ;; What it DEPLOYS, in load order:
-;;   -- 1_SOVEREIGN/STAGE_01/2_Core/16_SWPI.pact
-;;      module     SWPI
+;;   -- 1_SOVEREIGN/STAGE_01/2_Core/15_SWP.pact
+;;      module     SWP
 ;;      table      P|T
 ;;      table      P|MT
-;;   -- 1_SOVEREIGN/STAGE_01/2_Core/17_SWPL.pact
-;;      interface  SwapperLiquidityV4
-;;      module     SWPL
+;;      table      SWP|Properties
+;;      table      SWP|Asymmetry
+;;      table      SWP|Pairs
+;;      table      SWP|Pools
+;;      table      SWP|LP
+;;   -- 1_SOVEREIGN/STAGE_01/2_Core/16_SWPI.pact
+;;      module     SWPI
 ;;      table      P|T
 ;;      table      P|MT
 ;;
@@ -25,6 +29,2299 @@
 ;; ---------------------------------------------------------------------------
 
 (namespace "ouronet-ns")
+
+;; ===== 1_SOVEREIGN/STAGE_01/2_Core/15_SWP.pact =====================
+;(namespace "n_9d612bcfe2320d6ecbbaa99b47aab60138a2adea")
+;; Deploy: load THIS file — interface(s) + module ship together.
+;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
+;;
+;; net: v3   ·   dev: v4   ;; bumped by the StoicSyntax refactor — deploy v4 then set net: v4
+;; SwapperV5: already deployed and unchanged -- see LIVE_INTERFACES
+
+;;
+(module SWP GOV
+    @doc "SWP (SwapperV4) is the core swapper/liquidity-pool module holding all per-pool \
+        \ state in SWP|Pairs (owner, weights, token supplies, fees, amplifier, STOA value, \
+        \ flags) plus global properties (principals, primordial pool, limits) and pool/LP \
+        \ indexes. It provides the pool read surface (UR_/URC_ for tokens, supplies, fees, \
+        \ LP capacity, swpairs) and admin/owner client ops: change ownership, modify \
+        \ weights/amplifier/fees/special-fee targets, toggle add-or-swap, enable \
+        \ frozen/sleeping LP, and manage principals and the primordial pool. Serves Stable, \
+        \ Weighted, and standard pool curves."
+
+    ;;<=========================================================================>
+    ;;{0}  IMPLEMENTERS
+    ;;
+    (implements OuronetPolicyV2)
+    (implements BrandingUsagePrimaryV4)
+    (implements SwapperV5)
+
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    (defconst GOV|MD_SWP                                (keyset-ref-guard (GOV|Demiurgoi)))
+    (defconst GOV|SC_SWP                                (keyset-ref-guard SWP|SC_KEY))
+    ;;{G2}  schemas
+    ;;{G3}  tables
+    ;;{G4}  capabilities
+    (defcap GOV ()                                      (compose-capability (GOV|SWP_ADMIN)))
+    (defcap GOV|SWP_ADMIN ()
+        (enforce-one
+            "SWP Swapper Admin not satisfed"
+            [
+                (enforce-guard GOV|MD_SWP)
+                (enforce-guard GOV|SC_SWP)
+            ]
+        )
+    )
+    ;;{G5}  functions
+    ;;
+    (defun GOV|Demiurgoi ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|Demiurgoi)
+        )
+    )
+    (defun GOV|SwapKey ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|SwapKey)
+        )
+    )
+    (defun GOV|SWP|SC_NAME ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|SWP|SC_NAME)
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;{P1}  constants
+    (defconst P|I                                       (P|Info))
+    ;;{P2}  schemas
+    ;;{P3}  tables
+    ;;
+    (deftable P|T:{OuronetPolicyV2.P|S})                        ;;Key = <policy-name>
+    (deftable P|MT:{OuronetPolicyV2.P|MS})                      ;;Key = P|I (module-identity singleton constant)
+    ;;{P4}  capabilities
+    (defcap P|SWP|CALLER ()
+        true
+    )
+    (defcap P|SECURE-CALLER ()
+        (compose-capability (P|SWP|CALLER))
+        (compose-capability (SECURE))
+    )
+    (defcap P|GOVERNING-CALLER ()
+        (compose-capability (P|SWP|CALLER))
+        (compose-capability (SWP|GOV))
+    )
+    ;;{P5}  functions
+    (defun P|Info ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::P|Info)
+        )
+    )
+    (defun P|UR:guard (policy-name:string)
+        (at "policy" (read P|T policy-name ["policy"]))
+    )
+    (defun P|UR_IMP:[guard] ()
+        ;;DEFAULT ADDED 2026-09-14 (owner ruling). This was a bare `read`, which RAISES
+        ;;`No value found in table <M>_P|MT for key: InterModulePolicies` when the row does not
+        ;;exist -- i.e. before ANY module has registered. P|UEV_IMC is built on this, so in that
+        ;;window the inter-module gate answered with a raw table error naming a row key instead of
+        ;;refusing cleanly. Surfaced by the X-01 repair, which removed the harness registration
+        ;;that had been creating the row as a side effect.
+        ;;
+        ;;The default is the module's OWN SECURE capability guard, which is exactly what
+        ;;P|A_AddIMP already seeds the row with. So reader and writer now agree on what an
+        ;;unregistered policy list contains, and the gate's answer is the same before and after
+        ;;the first registration: satisfiable only from inside this module.
+        (with-default-read P|MT P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := mp}
+            mp
+        )
+    )
+    (defun P|UEV_IMC ()
+        (let
+            (
+                (ref-U|G:module{OuronetGuardsV2} U|G)
+                (mp:[guard] (P|UR_IMP))
+                (g:guard (ref-U|G::UEV_GuardOfAny mp))
+            )
+            (enforce-guard g)
+        )
+    )
+    (defun P|A_Add (policy-name:string policy-guard:guard)
+        (with-capability (GOV|SWP_ADMIN)
+            (write P|T policy-name
+                {"policy" : policy-guard}
+            )
+        )
+    )
+    (defun P|A_AddIMP (policy-guard:guard)
+        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
+            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
+            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
+        (with-capability (GOV|SWP_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    ;;
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" :
+                            (if (contains policy-guard mp)
+                                mp
+                                (ref-U|LST::UC_AppL mp policy-guard)
+                            )
+                        }
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_RemoveIMP (policy-guard:guard)
+        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
+            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
+            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
+        (with-capability (GOV|SWP_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    ;;
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_SetIMP (policy-guards:[guard])
+        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
+            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
+            \ the module can no longer reach its own P|UEV_IMC-gated functions."
+        (with-capability (GOV|SWP_ADMIN)
+            (let
+                (
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
+                (write P|MT P|I
+                    {"m-policies" : (distinct policy-guards)}
+                )
+            )
+        )
+    )
+    (defun P|A_Define ()
+        (let
+            (
+                (ref-P|DALOS:module{OuronetPolicyV2} DALOS)
+                (ref-P|BRD:module{OuronetPolicyV2} BRD)
+                (ref-P|DPTF:module{OuronetPolicyV2} DPTF)
+                ;(ref-P|DPOF:module{OuronetPolicyV2} DPOF)
+                (ref-P|ATS:module{OuronetPolicyV2} ATS)
+                (ref-P|TFT:module{OuronetPolicyV2} TFT)
+                (ref-P|ATSU:module{OuronetPolicyV2} ATSU)
+                (ref-P|VST:module{OuronetPolicyV2} VST)
+                (ref-P|LIQUID:module{OuronetPolicyV2} LIQUID)
+                (ref-P|ORBR:module{OuronetPolicyV2} OUROBOROS)
+                (ref-P|SWPT:module{OuronetPolicyV2} SWPT)
+                (ref-P|IGNIS:module{OuronetPolicyV2} IGNIS)
+                (mg:guard (create-capability-guard (P|SWP|CALLER)))
+            )
+            (ref-P|DALOS::P|A_AddIMP mg)
+            (ref-P|BRD::P|A_AddIMP mg)
+            (ref-P|DPTF::P|A_AddIMP mg)
+            ;(ref-P|DPOF::P|A_AddIMP mg)
+            (ref-P|ATS::P|A_AddIMP mg)
+            (ref-P|TFT::P|A_AddIMP mg)
+            (ref-P|ATSU::P|A_AddIMP mg)
+            (ref-P|VST::P|A_AddIMP mg)
+            (ref-P|LIQUID::P|A_AddIMP mg)
+            (ref-P|ORBR::P|A_AddIMP mg)
+            (ref-P|SWPT::P|A_AddIMP mg)
+            (ref-P|IGNIS::P|A_AddIMP mg)
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;{3.1}  constants
+    ;;
+    (defconst SWP|SC_KEY                                (GOV|SwapKey))
+    (defconst SWP|SC_NAME                               (GOV|SWP|SC_NAME))
+    (defconst BAR                                       (CT_Bar))
+    (defconst EOC                                       (CT_EmptyCumulator))
+    (defconst SWP|INFO                                  (CT_Info))
+    (defconst P2 "P2")
+    (defconst P3 "P3")
+    (defconst P4 "P4")
+    (defconst P5 "P5")
+    (defconst P6 "P6")
+    (defconst P7 "P7")
+    (defconst S2 "S2")
+    (defconst S3 "S3")
+    (defconst S4 "S4")
+    (defconst S5 "S5")
+    (defconst S6 "S6")
+    (defconst S7 "S7")
+    (defconst SWP|EMPTY-TARGET
+        { "target": BAR
+        , "value": 1 }
+    )
+    ;;{3.2}  schemas
+    ;;
+    (defschema SWP|PropertiesSchema
+        principals:[string]
+        primordial-pool:string
+        liquid-boost:bool
+        spawn-limit:decimal
+        inactive-limit:decimal
+    )
+    (defschema SWP|PairsSchemaV3
+        @doc "Per liquidity pool. Table row key is <swpair> (see UC_PoolID in UtilitySwpV2); \
+            \ stored <id> equals that key. V3 adds stoa-value for STOA ledger attribution on \
+            \ the pool; legacy V2 rows omit the column until UR_StoaValue backfills 0.0."
+        ;;
+        ;;Management
+        owner-konto:string                              ;;[M]   Pool owner konto
+        can-change-owner:bool                           ;;[M]
+        can-add:bool                                    ;;[M]
+        can-swap:bool                                   ;;[M]
+        ;;
+        ;;Weights and token composition
+        genesis-weights:[decimal]                       ;;[.]   Weights at issue
+        weights:[decimal]                               ;;[M]   Current weights
+        genesis-ratio:[object{SwapperV5.PoolTokens}]    ;;[.]   Token supplies at issue
+        pool-tokens:[object{SwapperV5.PoolTokens}]      ;;[M]   Current per-token supplies
+        token-lp:string                                 ;;[.]   LP DPTF id for this pool
+        ;;
+        ;;Fees
+        fee-lp:decimal                                  ;;[M]   LP fee (promille semantics per module)
+        fee-special:decimal                             ;;[M]
+        fee-special-targets:[object{SwapperV5.FeeSplit}];;[M]
+        fee-lock:bool                                   ;;[M]
+        unlocks:integer                                 ;;[M]   Fee-target edit generation counter
+        ;;
+        ;;Curve / flags
+        amplifier:decimal                               ;;[M]
+        primality:bool                                  ;;[.]   Pool construction (primality) at issue
+        frozen-lp:bool                                  ;;[.]   Once true, frozen LP path enabled
+        sleeping-lp:bool                                ;;[.]   Once true, sleeping LP path enabled
+        ;;
+        ;;STOA (V3)
+        stoa-value:decimal                              ;;[M]   STOA amount attributed to this pool; 0.0 at issue
+        ;;
+        ;;Select Keys
+        id:string                                       ;;[.]   Pool id (= SWP|Pairs row key <swpair>)
+    )
+    (defschema SWP|PoolsSchema
+        pools:[string]
+    )
+    (defschema SWP|AsymmetrySchema
+        asymmetric:bool
+    )
+    (defschema SWP|LpTracker
+        swpair:string
+    )
+    ;;{3.3}  tables
+    (deftable SWP|Properties:{SWP|PropertiesSchema})    ;;Key = SWP|INFO
+    (deftable SWP|Pairs:{SWP|PairsSchemaV3})            ;;Key = <swpair>
+    (deftable SWP|Pools:{SWP|PoolsSchema})              ;;Key = <pool-category>
+    (deftable SWP|Asymmetry:{SWP|AsymmetrySchema})      ;;Key = SWP|INFO
+    (deftable SWP|LP:{SWP|LpTracker})                   ;;Key = <LP-string>
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  Trivial [bronze]
+    (defcap SWP|GOV ()
+        @doc "Governor Capability for the Swapper Smart DALOS Account"
+        true
+    )
+    ;;UNUSED -- a leftover of a pattern SWP did not adopt. DALOS, LIQUID and OUROBOROS each pair
+    ;;an X|NATIVE-AUTOMATIC cap with a GOV|X|GUARD that turns it into the smart account's guard via
+    ;;<create-capability-guard>. SWP has no such guard function: it builds its account guards from
+    ;;(create-capability-guard (SECURE)) and (create-capability-guard (P|SWP|CALLER)) instead, so
+    ;;nothing ever reaches this cap. Left in place rather than deleted -- unlike ATS's orphan
+    ;;(ATS|S>CONTROL-DIRECT-RECOVERY) it guards nothing and its removal changes no behaviour, but
+    ;;it is also not evidence of a gap. Flagged 2026-09-10.
+    (defcap SWP|NATIVE-AUTOMATIC ()
+        @doc "Autonomic management of <kadena-konto> of SWAPPER Smart Account"
+        true
+    )
+    (defcap SECURE ()
+        true
+    )
+    ;;{C2}  Simple
+    (defcap SWP|S>RT_OWN (swpair:string new-owner:string)
+        @event
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                ;;
+                (current-owner:string (UR_OwnerKonto swpair))
+                (current-special-targets:integer (length (UR_FeeSPT swpair)))
+                (major:integer (ref-DALOS::UR_Elite-Tier-Major new-owner))
+                (max-new-owner:integer
+                    (cond
+                        ((= major 2) 2)
+                        ((= major 3) 3)
+                        ((= major 4) 4)
+                        ((fold (or) true [(= major 5)(= major 6)(= major 7)]) 7)
+                        1
+                    )
+                )
+            )
+            (enforce 
+                (>= max-new-owner current-special-targets) 
+                (format "Insufficient Major Elite Tier for NewOwner to support CurrentOwner \
+                        \existing SpecialFeeTargets of {}" [current-special-targets])
+            )
+            (ref-DALOS::UEV_SenderWithReceiver (UR_OwnerKonto swpair) new-owner)
+            (ref-DALOS::UEV_EnforceAccountExists new-owner)
+            (UEV_CanChangeOwnerON swpair)
+            (CAP_Owner swpair)
+        )
+    )
+    (defcap SWP|S>RT_CAN-CHANGE (swpair:string new-boolean:bool)
+        @event
+        (let
+            (
+                (current:bool (UR_CanChangeOwner swpair))
+            )
+            (enforce (!= current new-boolean) "Similar boolean unallowed for <can-change-owner>")
+            (CAP_Owner swpair)
+        )
+    )
+    (defcap SWP|S>WEIGHTS (swpair:string new-weights:[decimal])
+        @event
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (ref-U|INT:module{OuronetIntegersV2} U|INT)
+                (pp:string (take 1 swpair))
+                (ws:decimal (fold (+) 0.0 new-weights))
+                (fee-precision:integer (ref-U|CT::CT_FEE_PRECISION))
+                (l0:integer (length (UR_PoolTokens swpair)))
+                (l1:integer (length new-weights))
+            )
+            ;;C7 fix: length-parity, mirroring the sibling SWP|S>UPDATE-SUPPLIES cap.
+            (ref-U|INT::UEV_UniformList [l0 l1])
+            ;;C7 fix: real per-weight enforce inside the map lambda (the original code computed this exact
+            ;;check via `=` and threw the result away — matching UEV_UniformList's working idiom, not the
+            ;;original dead-map one). Combines the precision check with a >= 0.1 floor per weight (also
+            ;;rules out negative weights) into a single `enforce` per element.
+            (map
+                (lambda
+                    (w:decimal)
+                    (enforce
+                        (fold (and) true [(= (floor w fee-precision) w) (>= w 0.1)])
+                        (format "Weight {} must respect fee precision and be at least 0.1" [w])
+                    )
+                )
+                new-weights
+            )
+            (enforce (= pp "W") "Changing weights available only for weighted Pools")
+            (enforce (= ws 1.0) "All weights must add to exactly 1.0")
+            (CAP_Owner swpair)
+        )
+    )
+    (defcap SWP|S>UPDATE-SUPPLIES (swpair:string new-supplies:[decimal])
+        (let
+            (
+                (ref-U|INT:module{OuronetIntegersV2} U|INT)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (pool-tokens:[string] (UR_PoolTokens swpair))
+                (l0:integer (length pool-tokens))
+                (l1:integer (length new-supplies))
+                (lengths:[integer] [l0 l1])
+            )
+            (UEV_id swpair)
+            (ref-U|INT::UEV_UniformList lengths)
+            ;;H12 fix: the old code only validated a new supply when it was already > 0.0, silently
+            ;;skipping any check at all for <= 0.0 (letting a negative supply persist unenforced). Added
+            ;;an unconditional non-negativity enforce inside the lambda, real-guard-style (matches the
+            ;;C7/UEV_UniformList idiom), on top of the pre-existing positive-value precision check.
+            (map
+                (lambda
+                    (idx:integer)
+                    (let
+                        (
+                            (val:decimal (at idx new-supplies))
+                        )
+                        (enforce
+                            (>= val 0.0)
+                            (format "New supply {} for pool token {} cannot be negative" [val (at idx pool-tokens)])
+                        )
+                        (if (> val 0.0)
+                            (ref-DPTF::UEV_Amount (at idx pool-tokens) val)
+                            true
+                        )
+                    )
+                )
+                (enumerate 0 (- l0 1))
+            )
+        )
+    )
+    (defcap SWP|S>UPDATE-SUPPLY (swpair:string id:string new-supply:decimal)
+        (let
+            (
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+            )
+            (ref-DPTF::UEV_Amount id new-supply)
+            (UEV_id swpair)
+        )
+    )
+    (defcap SWP|S>UPDATE-FEE (swpair:string new-fee:decimal )
+        @event
+        (UEV_FeeLockState swpair false)
+        (UEV_PoolFee new-fee)
+        (CAP_Owner swpair)
+    )
+    (defcap SWP|S>UPDATE-AMPLIFIER (swpair:string new-amplifier:decimal)
+        @event
+        (CAP_Owner swpair)
+        (let
+            (
+                (current-amp:decimal (UR_Amplifier swpair))
+            )
+            (enforce (> current-amp 0.0) "Amplifier can only be updated for Stable Pools")
+            ;;C8 fix: <new-amplifier> was never validated at all — no bound, and critically no exclusion
+            ;;of the module's own -1.0 "not a stable pool" sentinel. Mirrors UEV_Issue's own >= 1.0 floor
+            ;;at creation (16_SWPI.pact:1267); ceiling of 2000.0 is evidence-backed, not arbitrary — REPL-
+            ;;verified: round-trip convergence on a skewed pool stays excellent (~1e-13) through the low
+            ;;hundreds, then measurably degrades (~1e-7 by A=5000+) because the Newton solver's fixed
+            ;;11-iteration limit (H1, separately tracked, still open) stops fully converging at high A on
+            ;;skewed reserves. 2000.0 covers realistic real-world stable-pool ranges with margin to spare
+            ;;below that degradation. A single range check also excludes -1.0/0.0/negatives with no
+            ;;separate sentinel check needed.
+            (enforce
+                (and (>= new-amplifier 1.0) (<= new-amplifier 2000.0))
+                (format "Amplifier {} must be between 1.0 and 2000.0" [new-amplifier])
+            )
+        )
+    )
+    (defcap SPW|S>UPDATE_SPECIAL-FEE-TARGETS (swpair:string targets:[object{SwapperV5.FeeSplit}])
+        @event
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (target-no:integer (length targets))
+                (owner:string (UR_OwnerKonto swpair))
+                (major:integer (ref-DALOS::UR_Elite-Tier-Major owner))
+                (max:integer
+                    (cond
+                        ((= major 2) 2)
+                        ((= major 3) 3)
+                        ((= major 4) 4)
+                        ((fold (or) true [(= major 5)(= major 6)(= major 7)]) 7)
+                        1
+                    )
+                )
+            )
+            (enforce (and (>= target-no 1) (<= target-no max)) "Increase Major Elite Tier to add more Special Targets")
+            (CAP_Owner swpair)
+            (map
+                (lambda
+                    (obj:object{SwapperV5.FeeSplit})
+                    (UEV_FeeSplit obj)
+                )
+                targets
+            )
+        )
+    )
+    (defcap SWP|C>ADD-OR-SWAP (swpair:string toggle:bool add-or-swap:bool)
+        @event
+        (let
+            (
+                (add:bool (UR_CanAdd swpair))
+                (swap:bool (UR_CanSwap swpair))
+            )
+            (if add-or-swap
+                (enforce (!= add toggle) "Similar boolean unallowed for <can-add> or <can-swap>")
+                (enforce (!= swap toggle) "Similar boolean unallowed for <can-add> or <can-swap>")
+            )
+            (CAP_Owner swpair)
+        )
+    )
+    ;;{C3}  Composed
+    ;;
+    ;;
+    (defcap AHU ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ah:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership ah)
+            (compose-capability (SECURE))
+        )
+    )
+    ;{C3}
+    ;{C4}
+    (defcap SWP|C>UPDATE-BRD (swpair:string)
+        @event
+        (CAP_Owner swpair)
+        (compose-capability (P|SWP|CALLER))
+    )
+    (defcap SWP|C>UPGRADE-BRD (swpair:string)
+        @event
+        (CAP_Owner swpair)
+        (compose-capability (P|SWP|CALLER))
+    )
+    (defcap SWP|C>PRINCIPAL (principal:string add-or-remove:bool)
+        @doc "Adds are capped at 7 total and must not duplicate an existing \
+            \ principal. Removes must leave at least 2 principals defined — SWPT's \
+            \ storage is principal-agnostic (#21H), so removal itself is safe; the \
+            \ floor exists so issuance-time principal-anchoring validation \
+            \ (SWPI::UEV_Issue) always has somewhere real to anchor a new W/P pool. \
+            \ #65eL: removal also rejects a 'major' principal (currently a member \
+            \ of the primordial pool — URC_IsMajorPrincipal) outright, regardless \
+            \ of the floor — major principals are fixed, retirable only by \
+            \ redefining the primordial pool itself (SWP|C>DEFINE-PRIMORDIAL-POOL), \
+            \ never by this function. A 'minor' principal is unaffected. Gated by \
+            \ the same GOV|SWP_ADMIN admin capability as SWP|C>ROTATE-PRINCIPAL."
+        @event
+        (compose-capability (GOV|SWP_ADMIN))
+        (let
+            (
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (current:[string] (UR_Principals))
+                (current-count:integer (if (= current [BAR]) 0 (length current)))
+            )
+            (ref-DPTF::UEV_id principal)
+            (if add-or-remove
+                (and
+                    (enforce (not (contains principal current)) (format "{} is already a principal" [principal]))
+                    (enforce (< current-count 7) (format "Cannot add principal — {} of 7 maximum already defined" [current-count]))
+                )
+                (and
+                    (enforce (contains principal current) (format "{} is not currently a principal" [principal]))
+                    (and
+                        (enforce (> current-count 2) (format "Cannot remove principal — at least 2 must remain defined ({} currently)" [current-count]))
+                        (enforce (not (URC_IsMajorPrincipal principal)) (format "{} is a major (primordial-pool) principal — cannot be removed" [principal]))
+                    )
+                )
+            )
+        )
+    )
+    (defcap SWP|C>ROTATE-PRINCIPAL (old:string new:string)
+        @doc "Validates an atomic principal replacement. Each rejection reason gets \
+            \ its own distinct enforce, not a combined boolean, since they're \
+            \ separate concerns with separate causes: <old> must currently be a \
+            \ principal, <old> must not be a 'major' (primordial-pool) principal \
+            \ (#65eL — majors are fixed, retirable only by redefining the \
+            \ primordial pool itself, never by rotation), <new> must not already \
+            \ be one, and rotating a principal into itself is never allowed \
+            \ regardless of whether it's already a principal (it always would be, \
+            \ since <old> = <new>). Count-preserving — never interacts with the \
+            \ 7-principal cap. Gated by the same GOV|SWP_ADMIN admin capability as \
+            \ SWP|C>PRINCIPAL."
+        @event
+        (compose-capability (GOV|SWP_ADMIN))
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (current:[string] (UR_Principals))
+            )
+            (ref-DPTF::UEV_id new)
+            (ref-U|LST::UEV_StringPresence old current)
+            (enforce (not (URC_IsMajorPrincipal old)) (format "{} is a major (primordial-pool) principal — cannot be rotated" [old]))
+            (enforce (!= old new) "Cannot rotate a principal into itself")
+            (enforce (not (contains new current)) (format "{} is already a principal" [new]))
+        )
+    )
+    (defcap SWP|C>LQBOOST (new-boost-variable:bool)
+        @event
+        (compose-capability (GOV|SWP_ADMIN))
+        (let
+            (
+                (lqb:bool (UR_LiquidBoost))
+            )
+            (enforce (!= new-boost-variable lqb) (format "Liquid Boost already set to {}" [new-boost-variable]))
+        )
+    )
+    (defcap SWP|C>LIMIT ()
+        @event
+        (compose-capability (GOV|SWP_ADMIN))
+    )
+    (defcap SWP|C>TG_FEE-LOCK (swpair:string toggle:bool)
+        @event
+        (UEV_FeeLockState swpair (not toggle))
+        (CAP_Owner swpair)
+        (compose-capability (SECURE))
+    )
+    (defcap SWP|C>ENABLE-FROZEN (swpair:string)
+        @event
+        ;;#31M/M7 fix: was missing CAP_Owner — any caller routed through
+        ;;P|GOVERNING-CALLER could permanently enable Frozen LP on any pool,
+        ;;not just their own. Only the pool's own owner may trigger this
+        ;;(and it's irreversible by design — no XI ever writes it back to
+        ;;false).
+        (UEV_FrozenLP swpair false)
+        (CAP_Owner swpair)
+        (compose-capability (P|GOVERNING-CALLER))
+    )
+    (defcap SWP|C>ENABLE-SLEEPING (swpair:string)
+        @event
+        ;;#31M/M7 fix: same as SWP|C>ENABLE-FROZEN above — owner-only,
+        ;;irreversible.
+        (UEV_SleepingLP swpair false)
+        (CAP_Owner swpair)
+        (compose-capability (P|GOVERNING-CALLER))
+    )
+    (defcap SWP|C>DEFINE-PRIMORDIAL-POOL (primordial-pool:string)
+        (compose-capability (GOV|SWP_ADMIN))
+        (let
+            (
+                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                ;;
+                (primality:bool (UR_Primality primordial-pool))
+                (pt:[string] (UR_PoolTokens primordial-pool))
+                (ouro:string (ref-DALOS::UR_OuroborosID))
+                (wstoa:string (ref-DALOS::UR_WrappedStoaID))
+                (sstoa:string (ref-DALOS::UR_SilverStoaID))
+                (pool-type:string (ref-U|SWP::UC_PoolType primordial-pool))
+                (iz-weigthed:bool (= pool-type "W"))
+                (has-ouro:bool (contains ouro pt))
+                (has-wstoa:bool (contains wstoa pt))
+                (has-sstoa:bool (contains sstoa pt))
+                (iz-three:bool (= (length pt) 3))
+            )
+            ;;H6 fix: <primality> was bound above but never included in this fold, so the only checks
+            ;;actually enforced were the 5 composable "does it look like the right shape" conditions —
+            ;;the issuance-time eligibility flag that's supposed to gate this (owner: also means exempt
+            ;;from low-liquidity gates / never autonomously disabled) was read and silently unused.
+            (enforce (fold (and) true [iz-weigthed has-ouro has-wstoa has-sstoa iz-three primality]) "Pool is not the primordial pool")
+        )
+    )
+    (defcap SWP|C>TG-ASYMETRIC-LQ (toggle:bool)
+        (compose-capability (GOV|SWP_ADMIN))
+        (let
+            (
+                (pp:string (UR_PrimordialPool))
+            )
+            (enforce (!= pp BAR) "PrimordialPool must be set for this operation")
+            (UEV_AsymetricState (not toggle))
+            (compose-capability (P|SWP|CALLER))
+        )
+    )
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    (defun CT_Bar ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_BAR)
+        )
+    )
+    (defun CT_EmptyCumulator ()
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (ref-IGNIS::UDC_EmptyOutputCumulatorV2)
+        )
+    )
+    (defun CT_Info ()                                   (at 0 ["SwapperInformation"]))
+    ;;{5.2}  Compute [UC]
+    (defun UC_ExtractTokens:[string] (input:[object{SwapperV5.PoolTokens}])
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+            )
+            (fold
+                (lambda
+                    (acc:[string] item:object{SwapperV5.PoolTokens})
+                    (ref-U|LST::UC_AppL acc (at "token-id" item))
+                )
+                []
+                input
+            )
+        )
+    )
+    (defun UC_ExtractTokenSupplies:[decimal] (input:[object{SwapperV5.PoolTokens}])
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+            )
+            (fold
+                (lambda
+                    (acc:[decimal] item:object{SwapperV5.PoolTokens})
+                    (ref-U|LST::UC_AppL acc (at "token-supply" item))
+                )
+                []
+                input
+            )
+        )
+    )
+    (defun UC_CustomSpecialFeeTargets:[string] (io:[object{SwapperV5.FeeSplit}])
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+            )
+            (fold
+                (lambda
+                    (acc:[string] idx:integer)
+                    (ref-U|LST::UC_AppL
+                        acc
+                        (at "target" (at idx io))
+                    )
+                )
+                []
+                (enumerate 0 (- (length io) 1))
+            )
+        )
+    )
+    (defun UC_CustomSpecialFeeTargetsProportions:[decimal] (io:[object{SwapperV5.FeeSplit}])
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+            )
+            (fold
+                (lambda
+                    (acc:[decimal] idx:integer)
+                    (ref-U|LST::UC_AppL
+                        acc
+                        (dec (at "value" (at idx io)))
+                    )
+                )
+                []
+                (enumerate 0 (- (length io) 1))
+            )
+        )
+    )
+    (defun UCv_PoolTokenPosition:integer (swpair:string id:string)
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
+                ;;
+                (pool-tokens:[string] (ref-U|SWP::UC_TokensFromSwpairString swpair))
+                (iz-on-pool:bool (contains id pool-tokens))
+            )
+            (enforce iz-on-pool (format "Token {} is not part of the Pool String {}" [id swpair]))
+            (at 0 (ref-U|LST::UC_Search pool-tokens id))
+        )
+    )
+    (defun UC_PoolTokenPrecisions:[integer] (swpair:string)
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                ;;
+                (pool-tokens:[string] (ref-U|SWP::UC_TokensFromSwpairString swpair))
+                (l:integer (length pool-tokens))
+                (Xp:[integer]
+                    (fold
+                        (lambda
+                            (acc:[integer] idx:integer)
+                            (ref-U|LST::UC_AppL
+                                acc
+                                (ref-DPTF::UR_Decimals (at idx pool-tokens))
+                            )
+                        )
+                        []
+                        (enumerate 0 (- l 1))
+                    )
+                )
+            )
+            Xp
+        )
+    )
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    (defun UR_Asymetric:bool ()
+        (at "asymmetric" (read SWP|Asymmetry SWP|INFO ["asymmetric"]))
+    )
+    (defun UR_Principals:[string] ()
+        (at "principals" (read SWP|Properties SWP|INFO ["principals"]))
+    )
+    (defun UR_PrimordialPool:string ()
+        (at "primordial-pool" (read SWP|Properties SWP|INFO ["primordial-pool"]))
+    )
+    (defun UR_LiquidBoost:bool ()
+        (at "liquid-boost" (read SWP|Properties SWP|INFO ["liquid-boost"]))
+    )
+    (defun UR_SpawnLimit:decimal ()
+        (at "spawn-limit" (read SWP|Properties SWP|INFO ["spawn-limit"]))
+    )
+    (defun UR_InactiveLimit:decimal ()
+        (at "inactive-limit" (read SWP|Properties SWP|INFO ["inactive-limit"]))
+    )
+    ;;
+    (defun UR_OwnerKonto:string (swpair:string)
+        (at "owner-konto" (read SWP|Pairs swpair ["owner-konto"]))
+    )
+    (defun UR_CanChangeOwner:bool (swpair:string)
+        (at "can-change-owner" (read SWP|Pairs swpair ["can-change-owner"]))
+    )
+    (defun UR_CanAdd:bool (swpair:string)
+        (at "can-add" (read SWP|Pairs swpair ["can-add"]))
+    )
+    (defun UR_CanSwap:bool (swpair:string)
+        (at "can-swap" (read SWP|Pairs swpair ["can-swap"]))
+    )
+    (defun UR_GenesisWeigths:[decimal] (swpair:string)
+        (at "genesis-weights" (read SWP|Pairs swpair ["genesis-weights"]))
+    )
+    (defun UR_Weigths:[decimal] (swpair:string)
+        (at "weights" (read SWP|Pairs swpair ["weights"]))
+    )
+    (defun UR_GenesisRatio:[object{SwapperV5.PoolTokens}] (swpair:string)
+        (at "genesis-ratio" (read SWP|Pairs swpair ["genesis-ratio"]))
+    )
+    (defun UR_PoolTokenObject:[object{SwapperV5.PoolTokens}] (swpair:string)
+        (at "pool-tokens" (read SWP|Pairs swpair ["pool-tokens"]))
+    )
+    (defun UR_TokenLP:string (swpair:string)
+        (at "token-lp" (read SWP|Pairs swpair ["token-lp"]))
+    )
+    (defun UR_FeeLP:decimal (swpair:string)
+        (at "fee-lp" (read SWP|Pairs swpair ["fee-lp"]))
+    )
+    (defun UR_FeeSP:decimal (swpair:string)
+        (at "fee-special" (read SWP|Pairs swpair ["fee-special"]))
+    )
+    (defun UR_FeeSPT:[object{SwapperV5.FeeSplit}] (swpair:string)
+        (at "fee-special-targets" (read SWP|Pairs swpair ["fee-special-targets"]))
+    )
+    (defun UR_FeeLock:bool (swpair:string)
+        (at "fee-lock" (read SWP|Pairs swpair ["fee-lock"]))
+    )
+    (defun UR_FeeUnlocks:integer (swpair:string)
+        (at "unlocks" (read SWP|Pairs swpair ["unlocks"]))
+    )
+    (defun UR_Amplifier:decimal (swpair:string)
+        (at "amplifier" (read SWP|Pairs swpair ["amplifier"]))
+    )
+    (defun UR_Primality:bool (swpair:string)
+        (at "primality" (read SWP|Pairs swpair ["primality"]))
+    )
+    (defun UR_IzFrozenLP:bool (swpair:string)
+        (at "frozen-lp" (read SWP|Pairs swpair ["frozen-lp"]))
+    )
+    (defun UR_IzSleepingLP:bool (swpair:string)
+        (at "sleeping-lp" (read SWP|Pairs swpair ["sleeping-lp"]))
+    )
+    (defun UR_StoaValue:decimal (swpair:string)
+        @doc "STOA pool ledger scalar. Same row existence semantics as other UR_* on SWP|Pairs: \
+            \ <read SWP|Pairs swpair …> fails if <swpair> is not a pool. Legacy V2 rows without \
+            \ stoa-value (narrow read returns {}) return 0.0 directly, computed fresh on every \
+            \ read — never persisted here. \
+            \ #50L fix: this used to backfill 0.0 into storage on first read as a migration \
+            \ artifact/optimization — a real ungated write as a side effect of a nominal UR_* \
+            \ read, at the caller's own gas expense. Confirmed safe to drop: traced every read \
+            \ of \"stoa-value\" anywhere in the codebase (including cross-module, AQP's FVT) — \
+            \ this function is the only one that ever reads the field directly, so nothing \
+            \ depends on it being physically present in storage. A real price update \
+            \ (<XE_UpdateStoaValue>) still writes the genuine value whenever one actually \
+            \ occurs; genesis pools already seed the field from day one, so this only ever \
+            \ applied to pre-V3 legacy rows anyway."
+        (let
+            (
+                (temp (read SWP|Pairs swpair ["stoa-value"]))
+            )
+            (if (= temp {}) 0.0 (at "stoa-value" temp))
+        )
+    )
+    (defun UR_Pools:[string] (pool-category:string)
+        (at "pools" (read SWP|Pools pool-category ["pools"]))
+    )
+    (defun UR_PoolTokens:[string] (swpair:string)
+        (UC_ExtractTokens (UR_PoolTokenObject swpair))
+    )
+    (defun UR_PoolTokenSupplies:[decimal] (swpair:string)
+        (UC_ExtractTokenSupplies (UR_PoolTokenObject swpair))
+    )
+    (defun UR_PoolGenesisSupplies:[decimal] (swpair:string)
+        (UC_ExtractTokenSupplies (UR_GenesisRatio swpair))
+    )
+    (defun URv_PoolTokenPosition:integer (swpair:string id:string)
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                ;;
+                (pool-tokens:[string] (UR_PoolTokens swpair))
+                (iz-on-pool:bool (contains id pool-tokens))
+            )
+            (enforce iz-on-pool (format "Token {} is not part of Pool {}" [id swpair]))
+            (at 0 (ref-U|LST::UC_Search pool-tokens id))
+        )
+    )
+    (defun UR_PoolTokenSupply:decimal (swpair:string id:string)
+        (at (URv_PoolTokenPosition swpair id) (UR_PoolTokenSupplies swpair))
+    )
+    (defun UR_PoolTokenPrecisions:[integer] (swpair:string)
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                ;;
+                (pool-tokens:[string] (UR_PoolTokens swpair))
+                (l:integer (length pool-tokens))
+                (Xp:[integer]
+                    (fold
+                        (lambda
+                            (acc:[integer] idx:integer)
+                            (ref-U|LST::UC_AppL
+                                acc
+                                (ref-DPTF::UR_Decimals (at idx pool-tokens))
+                            )
+                        )
+                        []
+                        (enumerate 0 (- l 1))
+                    )
+                )
+            )
+            Xp
+        )
+    )
+    (defun UR_SpecialFeeTargets:[string] (swpair:string)
+        (UC_CustomSpecialFeeTargets (UR_FeeSPT swpair))
+    )
+    (defun UR_SpecialFeeTargetsProportions:[decimal] (swpair:string)
+        (UC_CustomSpecialFeeTargetsProportions (UR_FeeSPT swpair))
+    )
+    (defun UR_GetLpSwpair:string (lp-id:string)
+        (at "swpair" (read SWP|LP lp-id ["swpair"]))
+    )
+    (defun URC_IsMajorPrincipal:bool (token:string)
+        @doc "True if <token> is currently a member of the primordial pool's own \
+            \ token list — the 'major principal' concept: fixed, always exactly \
+            \ OURO/WSTOA/SSTOA in practice (A_DefinePrimordialPool's own capability \
+            \ gate enforces exactly these 3 tokens, always, regardless of which \
+            \ physical pool backs it), never removable or rotatable-away via \
+            \ A_UpdatePrincipal/A_RotatePrincipal — as opposed to any other \
+            \ ('minor') principal, which both freely allow. Returns false (never \
+            \ major) if no primordial pool has been defined yet, or if <token> \
+            \ isn't currently a member of the one that has been — this doesn't \
+            \ require <token> to already be a registered principal at all, callers \
+            \ combine that check separately where it matters."
+        (let
+            (
+                (pp:string (UR_PrimordialPool))
+            )
+            (if (= pp BAR)
+                false
+                (contains token (UR_PoolTokens pp))
+            )
+        )
+    )
+    (defun URC_LpCapacity:decimal (swpair:string)
+        @doc "Computes the LP Capacity of a Given Swap Pair"
+        (let
+            (
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+            )
+            (ref-DPTF::UR_Supply (UR_TokenLP swpair))
+        )
+    )
+    (defun URC_CheckID:bool (swpair:string)
+        (with-default-read SWP|Pairs swpair
+            { "unlocks" : -1 }
+            { "unlocks" := u }
+            (if (< u 0)
+                false
+                true
+            )
+        )
+    )
+    (defun URC_PoolTotalFee:decimal (swpair:string)
+        @doc "Computes Total Pool Fee in Promille"
+        (let
+            (
+                (lb:bool (UR_LiquidBoost))
+                (current-fee-lp:decimal (UR_FeeLP swpair))
+                (current-fee-special:decimal (UR_FeeSP swpair))
+                (tf1:decimal (+ current-fee-lp current-fee-special))
+                (tf2:decimal (+ (* current-fee-lp 2.0) current-fee-special))
+            )
+            (if lb
+                tf2
+                tf1
+            )
+        )
+    )
+    (defun URC_LiquidityFee:decimal (swpair:string)
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (n:decimal (dec (length (UR_PoolTokens swpair))))
+                (swap-fee:decimal (URC_PoolTotalFee swpair))
+            )
+            (floor (/ (* n swap-fee) (* 4.0 (- n 1.0))) (ref-U|CT::CT_FEE_PRECISION))
+        )
+    )
+    (defun URC_AllPoolTokens:[string] ()
+        @doc "Outputs all unique tokens existing across all Swap Pools"
+        (let
+            (
+                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
+            )
+            (ref-U|SWP::UC_UniqueTokens (URC_Swpairs))
+        )
+    )
+    (defun URC_Swpairs:[string] ()
+        @doc "Outputs all current Existing Swpairs. Cheaper than <keys SWP|Pairs>"
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (pl:[string] [P2 P3 P4 P5 P6 P7 S2 S3 S4 S5 S6 S7])
+                (fl:[[string]]
+                    (fold
+                        (lambda
+                            (acc:[[string]] idx:integer)
+                            (ref-U|LST::UC_AppL
+                                acc
+                                (UR_Pools (at idx pl))
+                            )
+                        )
+                        []
+                        (enumerate 0 (- (length pl) 1))
+                    )
+                )
+            )
+            (fold (+) [] (ref-U|LST::UC_RemoveItem fl [BAR]))
+        )
+    )
+    (defun URC_ActiveSwpairs:[string] ()
+        @doc "Outputs all current Existing Swpairs where <can-swap> = true. Used by \
+            \ routing (<SWPI::URC_Hopper>) so a disabled pool never enters the BFS \
+            \ graph as a hop candidate in the first place, instead of being picked \
+            \ by BFS and only rejected afterwards deep inside \
+            \ <SPWU|X>SMART-SWAP> with no fallback. Audit ref: #19H."
+        (filter (lambda (swpair:string) (UR_CanSwap swpair)) (URC_Swpairs))
+    )
+    (defun URC_LpComposer:[string] (pool-tokens:[object{SwapperV5.PoolTokens}] weights:[decimal] amp:decimal)
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (pool-token-ids:[string] (UC_ExtractTokens pool-tokens))
+                (l:integer (length pool-token-ids))
+                (pool-token-names:[string]
+                    (fold
+                        (lambda
+                            (acc:[string] idx:integer)
+                            (ref-U|LST::UC_AppL
+                                acc
+                                (ref-DPTF::UR_Name (at idx pool-token-ids))
+                            )
+                        )
+                        []
+                        (enumerate 0 (- l 1))
+                    )
+                )
+                (pool-token-tickers:[string]
+                    (fold
+                        (lambda
+                            (acc:[string] idx:integer)
+                            (ref-U|LST::UC_AppL
+                                acc
+                                (ref-DPTF::UR_Ticker (at idx pool-token-ids))
+                            )
+                        )
+                        []
+                        (enumerate 0 (- l 1))
+                    )
+                )
+            )
+            (ref-U|SWP::UC_LpID pool-token-names pool-token-tickers weights amp)
+        )
+    )
+    ;;
+    ;;  [URD]
+    ;;
+    ;;1]Returns a List of SWPPairs that are owned by a given Account for Management Purposes
+    (defun URH_OwnedSwapPairs:[string] (account:string)
+        @doc "Returns all SWPPairs that can be managed by the given <account>"
+        (map (at "id")
+            (select SWP|Pairs ["id"]
+                (where "owner-konto" (= account))
+            )
+        )
+    )
+    ;;
+    ;;[URCi] cost readers — single cost source per op. Enable*/ToggleAddOrSwap composers -> Phase 1.2.
+    (defun URCi_UpdatePendingBranding:object{IgnisCollectorV4.OutputCumulator} (entity-id:string)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (ref-IGNIS::UDC_BrandingCumulator (UR_OwnerKonto entity-id) 4.0)
+        )
+    )
+    (defun URCi_ChangeOwnership:object{IgnisCollectorV4.OutputCumulator} (swpair:string)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (ref-IGNIS::UDC_ConstructOutputCumulator
+                (ref-IGNIS::UC_IgnisPrice "SWP|C_ChangeOwnership" "auth")
+                (UR_OwnerKonto swpair) (ref-IGNIS::URC_IsVirtualGasZero) [])
+        )
+    )
+    (defun URCi_ModifyCanChangeOwner:object{IgnisCollectorV4.OutputCumulator} (swpair:string)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (ref-IGNIS::UDC_ConstructOutputCumulator
+                (ref-IGNIS::UC_IgnisPrice "SWP|C_ModifyCanChangeOwner" "auth")
+                (UR_OwnerKonto swpair) (ref-IGNIS::URC_IsVirtualGasZero) [])
+        )
+    )
+    (defun URCi_ModifyWeights:object{IgnisCollectorV4.OutputCumulator} (swpair:string)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (ref-IGNIS::UDC_ConstructOutputCumulator
+                (ref-IGNIS::UC_IgnisPrice "SWP|C_ModifyWeights" "fee")
+                (UR_OwnerKonto swpair) (ref-IGNIS::URC_IsVirtualGasZero) [])
+        )
+    )
+    (defun URCi_UpdateAmplifier:object{IgnisCollectorV4.OutputCumulator} (swpair:string)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (ref-IGNIS::UDC_ConstructOutputCumulator
+                (ref-IGNIS::UC_IgnisPrice "SWP|C_UpdateAmplifier" "fee")
+                (UR_OwnerKonto swpair) (ref-IGNIS::URC_IsVirtualGasZero) [])
+        )
+    )
+    (defun URCi_UpdateFee:object{IgnisCollectorV4.OutputCumulator} (swpair:string)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (ref-IGNIS::UDC_ConstructOutputCumulator
+                (ref-IGNIS::UC_IgnisPrice "SWP|C_UpdateFee" "fee")
+                (UR_OwnerKonto swpair) (ref-IGNIS::URC_IsVirtualGasZero) [])
+        )
+    )
+    (defun URCi_UpdateSpecialFeeTargets:object{IgnisCollectorV4.OutputCumulator} (swpair:string)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (ref-IGNIS::UDC_ConstructOutputCumulator
+                (ref-IGNIS::UC_IgnisPrice "SWP|C_UpdateSpecialFeeTargets" "fee")
+                (UR_OwnerKonto swpair) (ref-IGNIS::URC_IsVirtualGasZero) [])
+        )
+    )
+    (defun URCi_ToggleFeeLock:object{IgnisCollectorV4.OutputCumulator} (swpair:string toggle:bool)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (unlock-costs:[decimal] (if toggle [0.0 0.0] (ref-IGNIS::UC_FeeUnlockPrice)))
+                (gas-costs:decimal (+ (ref-IGNIS::UC_IgnisLeg "tier-small") (at 0 unlock-costs)))
+                (output:bool (> (at 1 unlock-costs) 0.0))
+            )
+            (ref-IGNIS::UDC_ConstructOutputCumulator gas-costs (UR_OwnerKonto swpair) (ref-IGNIS::URC_IsVirtualGasZero) [output])
+        )
+    )
+    (defun URCi_ToggleFeeLockStoa:decimal (swpair:string toggle:bool)
+        @doc "STOA leg of a fee-lock toggle: locking is free, unlocking costs the fee-unlock \
+            \ price. Read-only twin of the <XI_ToggleFeeLock> return that <C_ToggleFeeLock> \
+            \ hands to <XE_CollectStoa>, so the INFO_ preview and the charge move as one. \
+            \ Mirrors DPTF's <URCi_ToggleFeeLockStoa>."
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (if toggle 0.0 (at 1 (ref-IGNIS::UC_FeeUnlockPrice)))
+        )
+    )
+    (defun URCi_UpgradeBranding:decimal (months:integer)
+        (let
+            (
+                (ref-BRD:module{BrandingV3} BRD)
+            )
+            (ref-BRD::URCi_UpgradeBranding months)
+        )
+    )
+    (defun URCi_EnableFrozenLP:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string swpair:string)
+        @doc "Cost preview for C_EnableFrozenLP: if no frozen link exists yet, the VST \
+            \ create-frozen-link cost; otherwise the medium IGNIS price on the pool owner \
+            \ (output == existing link). Re-derived purely (XI_EnableFrozenLP is a free write)."
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-VST:module{VestingV5} VST)
+                (lp-id:string (UR_TokenLP swpair))
+                (current-frozen-link:string (ref-DPTF::UR_Frozen lp-id))
+            )
+            (if (= current-frozen-link BAR)
+                (ref-VST::URCi_CreateSpecialTrueFungibleLink lp-id)
+                (ref-IGNIS::UDC_ConstructOutputCumulator
+                    (ref-IGNIS::UC_IgnisLeg "tier-medium")
+                    (UR_OwnerKonto swpair)
+                    (ref-IGNIS::URC_IsVirtualGasZero)
+                    [current-frozen-link]
+                )
+            )
+        )
+    )
+    (defun URCi_EnableSleepingLP:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string swpair:string)
+        @doc "Cost preview for C_EnableSleepingLP: if no sleeping link exists yet, the VST \
+            \ create-sleeping-link (vzh-tag 2) cost; otherwise the medium IGNIS price on the \
+            \ pool owner (output == existing link). Re-derived purely."
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-VST:module{VestingV5} VST)
+                (lp-id:string (UR_TokenLP swpair))
+                (current-sleeping-link:string (ref-DPTF::UR_Sleeping lp-id))
+            )
+            (if (= current-sleeping-link BAR)
+                (ref-VST::URCi_CreateSpecialOrtoFungibleLink lp-id 2)
+                (ref-IGNIS::UDC_ConstructOutputCumulator
+                    (ref-IGNIS::UC_IgnisLeg "tier-medium")
+                    (UR_OwnerKonto swpair)
+                    (ref-IGNIS::URC_IsVirtualGasZero)
+                    [current-sleeping-link]
+                )
+            )
+        )
+    )
+    (defun URCi_ToggleAddOrSwap:object{IgnisCollectorV4.OutputCumulator}
+        (swpair:string toggle:bool add-or-swap:bool)
+        @doc "Cost preview for C_ToggleAddOrSwap: the base 5x-biggest IGNIS price (ico0) plus, \
+            \ when enabling add-liquidity (toggle), the one-time LP burn/mint + per-pool-token \
+            \ fee-exemption role bootstrap that only bills for roles not already set (ico1). \
+            \ Role costs use DPTF's own toggle-role cumulators; XE_CanAddOrSwapToggle is a free \
+            \ write. Re-derived purely from the live role states."
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (biggest:decimal (ref-IGNIS::UC_IgnisLeg "tier-biggest"))
+                (price:decimal (* 5.0 biggest))
+                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+                (ico0:object{IgnisCollectorV4.OutputCumulator}
+                    (ref-IGNIS::UDC_ConstructOutputCumulator price (UR_OwnerKonto swpair) trigger [])
+                )
+                (ico1:object{IgnisCollectorV4.OutputCumulator}
+                    (if toggle
+                        (let
+                            (
+                                (pt-ids:[string] (UR_PoolTokens swpair))
+                                (amp:decimal (UR_Amplifier swpair))
+                                (ptts:[string]
+                                    (if (= amp -1.0)
+                                        (drop 1 pt-ids)
+                                        pt-ids
+                                    )
+                                )
+                                (lp-id:string (UR_TokenLP swpair))
+                                (lp-burn-role:bool (ref-DPTF::UR_AccountRoleBurn lp-id SWP|SC_NAME))
+                                (lp-mint-role:bool (ref-DPTF::UR_AccountRoleMint lp-id SWP|SC_NAME))
+                                (ico2:object{IgnisCollectorV4.OutputCumulator}
+                                    (if (not lp-burn-role)
+                                        (ref-DPTF::URCi_ToggleBurnRole lp-id)
+                                        EOC
+                                    )
+                                )
+                                (ico3:object{IgnisCollectorV4.OutputCumulator}
+                                    (if (not lp-mint-role)
+                                        (ref-DPTF::URCi_ToggleMintRole lp-id)
+                                        EOC
+                                    )
+                                )
+                                (folded-obj:[object{IgnisCollectorV4.OutputCumulator}]
+                                    (fold
+                                        (lambda
+                                            (acc:[object{IgnisCollectorV4.OutputCumulator}] idx:integer)
+                                            (ref-U|LST::UC_AppL
+                                                acc
+                                                (if (not (ref-DPTF::UR_AccountRoleFeeExemption (at idx ptts) SWP|SC_NAME))
+                                                    (ref-DPTF::URCi_ToggleFeeExemptionRole (at idx ptts))
+                                                    EOC
+                                                )
+                                            )
+                                        )
+                                        []
+                                        (enumerate 0 (- (length ptts) 1))
+                                    )
+                                )
+                                (ico4:object{IgnisCollectorV4.OutputCumulator}
+                                    (ref-IGNIS::UDC_ConcatenateOutputCumulators folded-obj [])
+                                )
+                            )
+                            (ref-IGNIS::UDC_ConcatenateOutputCumulators [ico2 ico3 ico4] [])
+                        )
+                        EOC
+                    )
+                )
+            )
+            (ref-IGNIS::UDC_ConcatenateOutputCumulators [ico0 ico1] [])
+        )
+    )
+    ;;{5.4}  Validate [UEV/CAP]
+    (defun UEV_FeeSplit (input:object{SwapperV5.FeeSplit})
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (tg:string (at "target" input))
+                (v:integer (at "value" input))
+            )
+            (ref-DALOS::UEV_EnforceAccountExists tg)
+            (enforce (and (>= v 1)(<= v 100000)) "Invalid Splitting Value in Split Object")
+        )
+    )
+    (defun UEV_id (swpair:string)
+        (with-default-read SWP|Pairs swpair
+            { "unlocks" : -1 }
+            { "unlocks" := u }
+            (enforce
+                (>= u 0)
+                (format "SWP-Pair {} does not exist." [swpair])
+            )
+        )
+    )
+    (defun UEV_CanChangeOwnerON (swpair:string)
+        (UEV_id swpair)
+        (let
+            (
+                (x:bool (UR_CanChangeOwner swpair))
+            )
+            (enforce (= x true) (format "SWP Pair {} ownership cannot be changed" [swpair]))
+        )
+    )
+    (defun UEV_AsymetricState (state:bool)
+        (let
+            (
+                (x:bool (UR_Asymetric))
+            )
+            (enforce (= x state) (format "Asymetric Liquidity must be set to {} for this operation" [state]))
+        )
+    )
+    (defun UEV_FeeLockState (swpair:string state:bool)
+        (let
+            (
+                (x:bool (UR_FeeLock swpair))
+            )
+            (enforce (= x state) (format "Fee-lock for SWP Pair {} must be set to {} for this operation" [swpair state]))
+        )
+    )
+    (defun UEV_PoolFee (fee:decimal)
+        @doc "Enforces <fee> is a valid pool fee amount. \
+            \ #53L fix: units are per-mille (parts per 1000) — the actual swap math \
+            \ (16_SWPI.pact's <fselp>/<ofs>) treats 1000.0 as the full-fee basis, so \
+            \ e.g. fee=10.0 means 1%. The 320.0 max (32%) is deliberate, not arbitrary: \
+            \ this same bound gates all three fee components a pool can carry — LP fee, \
+            \ special-target fee, and liquid-boost fee — mirrored to the identical cap, \
+            \ so their combined worst case is 320.0*3 = 960 promille, always leaving at \
+            \ least 40 promille (4%) of every swap that fees can never fully consume."
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (fee-prec:integer (ref-U|CT::CT_FEE_PRECISION))
+            )
+            (enforce
+                (= (floor fee fee-prec) fee)
+                (format "SWP Pool Fee amount of {} is invalid decimal wise" [fee])
+            )
+            (enforce (and (>= fee 0.0001) (<= fee 320.0)) (format "SWP Pool Fee amount of {} is invalid size wise" [fee]))
+        )
+    )
+    (defun UEV_New (t-ids:[string] w:[decimal] amp:decimal)
+        (let
+            (
+                (n:integer (length t-ids))
+                (SP3:[string] (if (= amp -1.0) (UR_Pools P3) (UR_Pools S3)))
+                (SP4:[string] (if (= amp -1.0) (UR_Pools P4) (UR_Pools S4)))
+                (SP5:[string] (if (= amp -1.0) (UR_Pools P5) (UR_Pools S5)))
+                (SP6:[string] (if (= amp -1.0) (UR_Pools P6) (UR_Pools S6)))
+                (SP7:[string] (if (= amp -1.0) (UR_Pools P7) (UR_Pools S7)))
+                (msg:string "Pool already exists for given Tokens!")
+            )
+            (cond
+                ((= n 2) (UEV_CheckTwo t-ids w amp))
+                ((= n 3) (enforce (not (UEV_CheckAgainstMass t-ids SP3)) msg))
+                ((= n 4) (enforce (not (UEV_CheckAgainstMass t-ids SP4)) msg))
+                ((= n 5) (enforce (not (UEV_CheckAgainstMass t-ids SP5)) msg))
+                ((= n 6) (enforce (not (UEV_CheckAgainstMass t-ids SP6)) msg))
+                ((= n 7) (enforce (not (UEV_CheckAgainstMass t-ids SP7)) msg))
+                true
+            )
+        )
+    )
+    (defun UEV_CheckTwo (token-ids:[string] w:[decimal] amp:decimal)
+        (let
+            (
+                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
+                (e0:string (at 0 token-ids))
+                (e1:string (at 1 token-ids))
+                (swp1:string (ref-U|SWP::UC_PoolID token-ids w amp))
+                (swp2:string (ref-U|SWP::UC_PoolID [e1 e0] w amp))
+                (t1:bool (URC_CheckID swp1))
+                (t2:bool (URC_CheckID swp2))
+            )
+            (enforce (not t1) (format "Pair {} must not exist" [swp1]))
+            (enforce (not t2) (format "Pair {} must not exist" [swp2]))
+        )
+    )
+    (defun UEV_CheckAgainstMass:bool (token-ids:[string] present-pools:[string])
+        (let
+            (
+                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
+            )
+            (fold
+                (lambda
+                    (acc:bool idx:integer)
+                    (or
+                        acc
+                        (UEV_CheckAgainst token-ids (ref-U|SWP::UC_TokensFromSwpairString (at idx present-pools)))
+                    )
+                )
+                false
+                (enumerate 0 (- (length present-pools) 1))
+            )
+        )
+    )
+    (defun UEV_CheckAgainst:bool (token-ids:[string] pool-tokens:[string])
+        (fold
+            (lambda
+                (acc:bool idx:integer)
+                (and acc (contains (at idx token-ids) pool-tokens))
+            )
+            true
+            (enumerate 0 (- (length token-ids) 1))
+        )
+    )
+    (defun UEV_FrozenLP (swpair:string state:bool)
+        (let
+            (
+                (frozen-lp:bool (UR_IzFrozenLP swpair))
+            )
+            (enforce (= state frozen-lp) (format "Swpair {} must have its Frozen-LP set to {} for this operation" [swpair state]))
+        )
+    )
+    (defun UEV_SleepingLP (swpair:string state:bool)
+        (let
+            (
+                (sleeping-lp:bool (UR_IzSleepingLP swpair))
+            )
+            (enforce (= state sleeping-lp) (format "Swpair {} must have its Sleeping-LP set to {} for this operation" [swpair state]))
+        )
+    )
+    (defun CAP_Owner (swpair:string)
+        @doc "Enforces SWPair Ownership"
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership (UR_OwnerKonto swpair))
+        )
+    )
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          SWP|S>WEIGHTS
+    (defun XB_ModifyWeights (swpair:string new-weights:[decimal])
+        (P|UEV_IMC)
+        (with-capability (SWP|S>WEIGHTS swpair new-weights)
+            (update SWP|Pairs swpair
+                {"weights"  : new-weights}
+            )
+        )
+    )
+    ;;
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          SWP|S>UPDATE-SUPPLIES
+    (defun XE_UpdateSupplies (swpair:string new-supplies:[decimal])
+        (P|UEV_IMC)
+        (with-capability (SWP|S>UPDATE-SUPPLIES swpair new-supplies)
+            (let
+                (
+                    (pool-tokens:[string] (UR_PoolTokens swpair))
+                    (new-pool-tokens:[object{SwapperV5.PoolTokens}]
+                        (zip (lambda (x:string y:decimal) { "token-id": x, "token-supply": y }) pool-tokens new-supplies)
+                    )
+                )
+                (update SWP|Pairs swpair
+                    {"pool-tokens" : new-pool-tokens}
+                )
+            )
+        )
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_UpdateSupply (swpair:string id:string new-supply:decimal)
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (current-pool-tokens:[object{SwapperV5.PoolTokens}] (UR_PoolTokenObject swpair))
+                (id-pos:integer (URv_PoolTokenPosition swpair id))
+                (new:object{SwapperV5.PoolTokens} { "token-id" : id, "token-supply" : new-supply})
+                (new-pool-tokens:[object{SwapperV5.PoolTokens}] (ref-U|LST::UC_ReplaceAt current-pool-tokens id-pos new))
+            )
+            (with-capability (SWP|S>UPDATE-SUPPLY swpair id new-supply)
+                (update SWP|Pairs swpair
+                    {"pool-tokens" : new-pool-tokens}
+                )
+            )
+        )
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_UpdateStoaValue (swpair:string new-stoa-value:decimal)
+        @doc "Forward writer: sets stoa-value on SWP|Pairs. Requires P|UEV_IMC; pool row must exist (UEV_id)."
+        (P|UEV_IMC)
+        (update SWP|Pairs swpair
+            {"stoa-value" : new-stoa-value}
+        )
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_Issue:string (account:string pool-tokens:[object{SwapperV5.PoolTokens}] token-lp:string fee-lp:decimal weights:[decimal] amp:decimal p:bool)
+        @doc "Forward writer: inserts the new SWP|Pairs row, registers the LP tracker \
+            \ (C9 fix), saves the pool, and deploys token accounts. \
+            \ #52L fix (R4): returns the newly-constructed <swpair> ID — callers \
+            \ (e.g. SWPI::C_Issue, MTX-SWP::MTX|C_Issue) need it back to finish \
+            \ building their own response/continue the issuance flow."
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (n:integer (length pool-tokens))
+                (what:bool (if (= amp -1.0) true false))
+                (pool-token-ids:[string] (UC_ExtractTokens pool-tokens))
+                (swpair:string (ref-U|SWP::UC_PoolID pool-token-ids weights amp))
+                (ptte:[string]
+                    (if (= amp -1.0)
+                        (drop 1 pool-token-ids)
+                        pool-token-ids
+                    )
+                )
+            )
+            (insert SWP|Pairs swpair
+                {"id"                   : swpair
+                ,"owner-konto"          : account
+                ,"can-change-owner"     : true
+                ,"can-add"              : false
+                ,"can-swap"             : false
+
+                ,"genesis-weights"      : weights
+                ,"weights"              : weights
+                ,"genesis-ratio"        : pool-tokens
+                ,"pool-tokens"          : pool-tokens
+                ,"token-lp"             : token-lp
+
+                ,"fee-lp"               : fee-lp
+                ,"fee-special"          : 0.0
+                ,"fee-special-targets"  : [SWP|EMPTY-TARGET]
+                ,"fee-lock"             : false
+                ,"unlocks"              : 0
+
+                ,"amplifier"            : amp
+                ,"primality"            : p
+                ,"frozen-lp"            : false
+                ,"sleeping-lp"          : false
+                ,"stoa-value"           : 0.0
+                }
+            )
+            ;;C9 fix: SWP|LP must be populated by EVERY issuance path. Folded here (both <token-lp> and
+            ;;<swpair> are already in scope) instead of leaving it a standalone call each caller must
+            ;;remember — 16_SWPI.pact::C_Issue did remember; 20_MTX-SWP.pact::MTX|C_Issue (the defpact
+            ;;path, which also calls XE_Issue) never did, so every pool issued through it had an LP token
+            ;;that could never be resolved back to its swpair (UR_GetLpSwpair hard-aborts on the missing
+            ;;row), permanently blocking AQP LP-stake admission for that pool.
+            (XE_AddLPTracker token-lp swpair)
+            (with-capability (P|SECURE-CALLER)
+                (XI_SavePool n what swpair)
+                (ref-DPTF::XBv_DeployAccount token-lp account)
+                (map
+                    (lambda
+                        (id:string)
+                        (ref-DPTF::XBv_DeployAccount id SWP|SC_NAME)
+                    )
+                    ptte
+                )
+                swpair
+            )
+        )
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_CanAddOrSwapToggle (swpair:string toggle:bool add-or-swap:bool)
+        @doc "#55L fix: removed a redundant second guard check that used to sit here — \
+            \ it re-ran UEV_Any against [local-guard] + (P|UR_IMP), the exact same list \
+            \ P|UEV_IMC (above) already checked, plus one extra local guard. Since P|UEV_IMC \
+            \ is a bare statement (not wrapped in try) and aborts the whole tx on \
+            \ failure, reaching this point already proves (P|UR_IMP) alone contains a \
+            \ passing guard — adding local-guard to an already-guaranteed-passing OR-set \
+            \ can never change the outcome. Pure dead weight, safely removed."
+        (P|UEV_IMC)
+        (if add-or-swap
+            (update SWP|Pairs swpair
+                {"can-add"                      : toggle}
+            )
+            (update SWP|Pairs swpair
+                {"can-swap"                     : toggle}
+            )
+        )
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_AddLPTracker (lp-id:string swpair:string)
+        (P|UEV_IMC)
+        (insert SWP|LP lp-id
+            {"swpair"                           : swpair}
+        )
+    )
+    ;;
+    ;;Protection: Class 3 — Custom: SWP|S>RT_OWN
+    (defun XI_ChangeOwnership (swpair:string new-owner:string)
+        (require-capability (SWP|S>RT_OWN swpair new-owner))
+        (update SWP|Pairs swpair
+            {"owner-konto"                      : new-owner}
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_IncrementFeeUnlocks (swpair:string)
+        (require-capability (SECURE))
+        (with-read SWP|Pairs swpair
+            { "unlocks" := u }
+            (update SWP|Pairs swpair
+                {"unlocks" : (+ u 1)}
+            )
+        )
+    )
+    ;;Protection: Class 3 — Custom: SWP|S>RT_CAN-CHANGE
+    (defun XI_ModifyCanChangeOwner (swpair:string new-boolean:bool)
+        (require-capability (SWP|S>RT_CAN-CHANGE swpair new-boolean))
+        (update SWP|Pairs swpair
+            {"can-change-owner"                 : new-boolean}
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_SavePool (n:integer what:bool swpair:string)
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (vars
+                    (cond
+                        ((= n 2) (if what [(UR_Pools P2) P2] [(UR_Pools S2) S2]))
+                        ((= n 3) (if what [(UR_Pools P3) P3] [(UR_Pools S3) S3]))
+                        ((= n 4) (if what [(UR_Pools P4) P4] [(UR_Pools S4) S4]))
+                        ((= n 5) (if what [(UR_Pools P5) P5] [(UR_Pools S5) S5]))
+                        ((= n 6) (if what [(UR_Pools P6) P6] [(UR_Pools S6) S6]))
+                        ((= n 7) (if what [(UR_Pools P7) P7] [(UR_Pools S7) S7]))
+                        true
+                    )
+                )
+                (sp-n:[string] (at 0 vars))
+                (SPN:string (at 1 vars))
+            )
+            (if (= sp-n [BAR])
+                (update SWP|Pools SPN
+                    {"pools" : [swpair]}
+                )
+                (update SWP|Pools SPN
+                    {"pools" : (ref-U|LST::UC_AppL sp-n swpair)}
+                )
+            )
+        )
+    )
+    ;;Protection: Class 3 — Custom: SWP|C>TG_FEE-LOCK
+    (defun XI_ToggleFeeLock:[decimal] (swpair:string toggle:bool)
+        @doc "Writes the new fee-lock state. \
+            \ #52L fix (R4): returns [virtual-gas-cost(IGNIS) native-gas-cost(STOA)] — \
+            \ [0.0 0.0] when locking (toggle=true, free); the unlock price when unlocking \
+            \ (toggle=false). The caller (C_ToggleFeeLock) bills this back to the patron. \
+            \ NOT scaled by <UR_FeeUnlocks>: the escalating ladder was retired 2026-09-06 for \
+            \ a FLAT IGNIS::UC_FeeUnlockPrice, and this doc described the dead model."
+        (require-capability (SWP|C>TG_FEE-LOCK swpair toggle))
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (update SWP|Pairs swpair
+                { "fee-lock" : toggle}
+            )
+            (if (= toggle true)
+                [0.0 0.0]
+                (ref-IGNIS::UC_FeeUnlockPrice)
+            )
+        )
+    )
+    ;;Protection: Class 3 — Custom: SWP|S>UPDATE-AMPLIFIER
+    (defun XI_UpdateAmplifier (swpair:string new-amplifier:decimal)
+        (with-capability (SWP|S>UPDATE-AMPLIFIER swpair new-amplifier)
+            (update SWP|Pairs swpair
+                {"amplifier" : new-amplifier}
+            )
+        )
+    )
+    ;;Protection: Class 3 — Custom: SWP|S>UPDATE-FEE
+    (defun XI_UpdateFee (swpair:string new-fee:decimal lp-or-special:bool)
+        (require-capability (SWP|S>UPDATE-FEE swpair new-fee))
+        (if lp-or-special
+            (update SWP|Pairs swpair
+                {"fee-lp"                         : new-fee}
+            )
+            (update SWP|Pairs swpair
+                {"fee-special"                    : new-fee}
+            )
+        )
+    )
+    ;;Protection: Class 3 — Custom: SPW|S>UPDATE_SPECIAL-FEE-TARGETS
+    (defun XI_UpdateSpecialFeeTargets (swpair:string targets:[object{SwapperV5.FeeSplit}])
+        (require-capability (SPW|S>UPDATE_SPECIAL-FEE-TARGETS swpair targets))
+        (update SWP|Pairs swpair
+            {"fee-special-targets"                : targets}
+        )
+    )
+    ;;Protection: Class 3 — Custom: SWP|C>ENABLE-FROZEN
+    (defun XI_EnableFrozenLP (swpair:string)
+        (require-capability (SWP|C>ENABLE-FROZEN swpair))
+        (update SWP|Pairs swpair
+            {"frozen-lp"    : true}
+        )
+    )
+    ;;Protection: Class 3 — Custom: SWP|C>ENABLE-SLEEPING
+    (defun XI_EnableSleepingLP (swpair:string)
+        (require-capability (SWP|C>ENABLE-SLEEPING swpair))
+        (update SWP|Pairs swpair
+            {"sleeping-lp"    : true}
+        )
+    )
+    ;;{5.7}  User [A/C]
+    ;;
+    (defun A_UpdatePrincipal (patron:string executor:string principal:string add-or-remove:bool)
+        @doc "Adds <principal> (while under the 7 maximum) or removes it (while at \
+            \ least 2 would remain defined, AND <principal> isn't currently a \
+            \ 'major' principal — #65eL, URC_IsMajorPrincipal). SWPT's storage is \
+            \ principal-agnostic (#21H), so removal of a minor principal is safe \
+            \ — it only affects future SWPI::UEV_Issue principal-anchoring \
+            \ validation, never existing routing. Major principals (currently a \
+            \ member of the primordial pool — always OURO/WSTOA/SSTOA in practice) are \
+            \ never removable here regardless of the floor; retiring one requires \
+            \ redefining the primordial pool itself (SWP|A_DefinePrimordialPool). \
+            \ A_RotatePrincipal remains available as an atomic, count-preserving \
+            \ alternative for minor principals — it never touches the floor or \
+            \ cap, but is equally blocked from rotating a major principal away."
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
+        )
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+            )
+            (with-read SWP|Properties SWP|INFO
+                { "principals" := pp }
+                (with-capability (SWP|C>PRINCIPAL principal add-or-remove)
+                    (if add-or-remove
+                        (if (= pp [BAR])
+                            (update SWP|Properties SWP|INFO
+                                {"principals" : [principal]}
+                            )
+                            (update SWP|Properties SWP|INFO
+                                {"principals" : (ref-U|LST::UC_AppL pp principal)}
+                            )
+                        )
+                        (let
+                            (
+                                (pp-position:integer (at 0 (ref-U|LST::UC_Search pp principal)))
+                            )
+                            (update SWP|Properties SWP|INFO
+                                {"principals" : (ref-U|LST::UC_RemoveItem pp (at pp-position pp))}
+                            )
+                        )
+                    )
+                )
+            )
+        )
+    )
+    (defun A_RotatePrincipal (patron:string executor:string old:string new:string)
+        @doc "Atomically replaces principal <old> with <new> in one call — the \
+            \ count-preserving alternative to a separate remove-then-add via \
+            \ A_UpdatePrincipal (Fix #14/#21H second follow-up re-allowed standalone \
+            \ removal, floor-gated at 2 remaining; this doc previously claimed \
+            \ removal was disabled entirely, stale since that fix — #65dL). Never \
+            \ interacts with the 7-principal cap either way. Safe with respect to \
+            \ SWPT's routing graph (#21H fix) — SWPT's storage is principal-agnostic, \
+            \ so rotating (or removing) a MINOR principal never orphans anything \
+            \ there; the only effect is on future SWPI::UEV_Issue principal- \
+            \ anchoring validation. <old> being a 'major' principal (currently a \
+            \ member of the primordial pool — always OURO/WSTOA/SSTOA in practice) is \
+            \ rejected outright regardless of everything else (#65eL, \
+            \ URC_IsMajorPrincipal) — majors are fixed, retirable only by \
+            \ redefining the primordial pool itself (SWP|A_DefinePrimordialPool)."
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
+        )
+        (with-read SWP|Properties SWP|INFO
+            { "principals" := pp }
+            (with-capability (SWP|C>ROTATE-PRINCIPAL old new)
+                (let
+                    (
+                        (ref-U|LST:module{StringProcessorV2} U|LST)
+                        (pos:integer (at 0 (ref-U|LST::UC_Search pp old)))
+                    )
+                    (update SWP|Properties SWP|INFO
+                        {"principals" : (ref-U|LST::UC_ReplaceAt pp pos new)}
+                    )
+                )
+            )
+        )
+    )
+    (defun A_UpdateLimit (patron:string executor:string limit:decimal spawn:bool)
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
+        )
+        (with-capability (SWP|C>LIMIT)
+            (if spawn
+                (update SWP|Properties SWP|INFO
+                    {"spawn-limit" : limit}
+                )
+                (update SWP|Properties SWP|INFO
+                    {"inactive-limit" : limit}
+                )
+            )
+        )
+    )
+    (defun A_UpdateLiquidBoost (patron:string executor:string new-boost-variable:bool)
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
+        )
+        (with-capability (SWP|C>LQBOOST new-boost-variable)
+            (update SWP|Properties SWP|INFO
+                {"liquid-boost" : new-boost-variable}
+            )
+        )
+    )
+    (defun A_DefinePrimordialPool (patron:string executor:string primordial-pool:string)
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
+        )
+        (with-capability (SWP|C>DEFINE-PRIMORDIAL-POOL primordial-pool)
+            (update SWP|Properties SWP|INFO
+                {"primordial-pool" : primordial-pool}
+            )
+        )
+    )
+    (defun A_ToggleAsymetricLiquidityAddition (patron:string executor:string toggle:bool)
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
+        )
+        (with-capability (SWP|C>TG-ASYMETRIC-LQ toggle)
+            (let
+                (
+                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    ;;
+                    (ignis-id:string (ref-DALOS::UR_IgnisID))
+                    (ouro-id:string (ref-DALOS::UR_OuroborosID))
+                    (vst-sc:string (ref-DALOS::GOV|VST|SC_NAME))
+                    ;;
+                    (ignis-burn-role:bool (ref-DPTF::UR_AccountRoleBurn ignis-id SWP|SC_NAME))
+                    (ouro-mint-role:bool (ref-DPTF::UR_AccountRoleMint ouro-id SWP|SC_NAME))
+                    (ignis-fee-exemption-role:bool (ref-DPTF::UR_AccountRoleFeeExemption ignis-id SWP|SC_NAME))
+                    (ignis-fee-exemption-roleV2:bool (ref-DPTF::UR_AccountRoleFeeExemption ignis-id vst-sc))
+                )
+                (if (not ignis-burn-role)
+                    (ref-DPTF::C_ToggleBurnRole patron (ref-DPTF::UR_Konto ignis-id) SWP|SC_NAME ignis-id true)
+                    true
+                )
+                (if (not ouro-mint-role)
+                    (ref-DPTF::C_ToggleMintRole patron (ref-DPTF::UR_Konto ouro-id) SWP|SC_NAME ouro-id true)
+                    true
+                )
+                (if (not ignis-fee-exemption-role)
+                    (ref-DPTF::C_ToggleFeeExemptionRole patron (ref-DPTF::UR_Konto ignis-id) SWP|SC_NAME ignis-id true)
+                    true
+                )
+                ;;BUG FIX 2026-09-21 (found during the executor sweep, by a subagent reading
+                ;;this block for its patron/executor slots). This guard read
+                ;;<ignis-fee-exemption-role> -- the exemption of SWP|SC_NAME -- while the call it
+                ;;guards grants the exemption to <vst-sc>. The correctly-named binding for that,
+                ;;<ignis-fee-exemption-roleV2>, was declared four lines up and NEVER READ, which
+                ;;is what gave the typo away: a dead `let` binding beside a repeated one is a
+                ;;copy-paste that lost its edit.
+                ;;
+                ;;It is not cosmetic, because DPTF|C>X_TOGGLE-FEE-EXEMPTION-ROLE enforces
+                ;;<UEV_AccountFeeExemptionState id account (not toggle)> -- granting a role an
+                ;;account ALREADY holds ABORTS. So whenever the two accounts diverge:
+                ;;  * SWP exempt, VST not  -> this block is skipped and VST silently never gets
+                ;;    its exemption, paying IGNIS fees it is meant to be exempt from;
+                ;;  * SWP not exempt, VST exempt -> this block RUNS against an account that
+                ;;    already holds the role, the enforce fires, and the whole entrypoint becomes
+                ;;    UNCALLABLE -- asymmetric liquidity addition can never be toggled again.
+                ;;They do not diverge on a fresh chain (the first call finds both false and grants
+                ;;both), which is exactly why no test caught it. Pinned by <<SWP-G28>>.
+                (if (not ignis-fee-exemption-roleV2)
+                    (ref-DPTF::C_ToggleFeeExemptionRole patron (ref-DPTF::UR_Konto ignis-id) vst-sc ignis-id true)
+                    true
+                )
+                (update SWP|Asymmetry SWP|INFO
+                    {"asymmetric" : toggle}
+                )
+            )
+        )
+    )
+    (defun UEV_ExecutorIsOwnerKonto (executor:string entity-id:string)
+        @doc "BINDS <executor> to <entity-id>'s owner. Ownership is proven INDIRECTLY by the \
+            \ branding capability; this supplies the other half -- that the account the caller \
+            \ NAMED is that owner. (patron/executor canon 2.2, indirect route named.)"
+        (enforce (= executor (UR_OwnerKonto entity-id)) "Executor is not the Entity Owner")
+    )
+    (defun C_UpdatePendingBranding:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}])
+        @doc "Updates <entity-id>'s pending branding. <executor> is bound to the entity OWNER; \
+            \ ownership itself is proven by SWP|C>UPDATE-BRD. The binding is what keeps the \
+            \ parameter from being a name nobody reads."
+        (P|UEV_IMC)
+        (UEV_ExecutorIsOwnerKonto executor entity-id)
+        (let
+            (
+                (ref-BRD:module{BrandingV3} BRD)
+            )
+            (with-capability (SWP|C>UPDATE-BRD entity-id)
+                (ref-BRD::XE_UpdatePendingBranding entity-id logo description website social)
+                (URCi_UpdatePendingBranding entity-id)
+            )
+        )
+    )
+    (defun C_UpgradeBranding (patron:string executor:string entity-id:string months:integer)
+        (P|UEV_IMC)
+        (UEV_ExecutorIsOwnerKonto executor entity-id)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-BRD:module{BrandingV3} BRD)
+            )
+            ;;Perform the branding upgrade (side effect); bill the STOA via the URCi (== XE_UpgradeBranding's price)
+            (with-capability (SWP|C>UPGRADE-BRD entity-id)
+                (ref-BRD::XE_UpgradeBranding entity-id executor months)
+            )
+            (ref-IGNIS::XB_CollectStoaWithTrigger patron (URCi_UpgradeBranding months) false)
+        )
+    )
+    ;;
+    (defun C_ChangeOwnership:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string swpair:string)
+        (P|UEV_IMC)
+        (UEV_ExecutorIsOwnerKonto executor swpair)
+        (with-capability (SWP|S>RT_OWN swpair executee)
+            (XI_ChangeOwnership swpair executee)
+            (URCi_ChangeOwnership swpair)
+        )
+    )
+    (defun C_EnableFrozenLP:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string swpair:string)
+        (P|UEV_IMC)
+        (UEV_ExecutorIsOwnerKonto executor swpair)
+        (with-capability (SWP|C>ENABLE-FROZEN swpair)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-VST:module{VestingV5} VST)
+                    (lp-id:string (UR_TokenLP swpair))
+                    (current-frozen-link:string (ref-DPTF::UR_Frozen lp-id))
+                )
+                (XI_EnableFrozenLP swpair)
+                (if (= current-frozen-link BAR)
+                    ;;RESOLVED AT 15_SWP'S OWN TURN (2026-09-21) -- and the resolution is that
+                    ;;this expression STAYS. The slot was registered PROVISIONAL on the assumption
+                    ;;that SWP's own `executor` would replace it. It must not: SWP's executor is
+                    ;;the POOL owner (UR_OwnerKonto swpair), and VST's binder enforces
+                    ;;executor == (UR_Konto lp-id), the LP TOKEN's owner, which is a SMART
+                    ;;account. Threading the new parameter here would reintroduce exactly the
+                    ;;refusal the twin below records. A provisional slot can clear by being
+                    ;;CONFIRMED, not only by being re-pointed.
+                    (ref-VST::C_CreateFrozenLink patron (ref-DPTF::UR_Konto lp-id) lp-id)
+                    (ref-IGNIS::UDC_ConstructOutputCumulator
+                        (ref-IGNIS::UC_IgnisLeg "tier-medium")
+                        (UR_OwnerKonto swpair)
+                        (ref-IGNIS::URC_IsVirtualGasZero)
+                        [current-frozen-link]
+                    )
+                )
+            )
+        )
+    )
+    (defun C_EnableSleepingLP:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string swpair:string)
+        (P|UEV_IMC)
+        (UEV_ExecutorIsOwnerKonto executor swpair)
+        (with-capability (SWP|C>ENABLE-SLEEPING swpair)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-VST:module{VestingV5} VST)
+                    (lp-id:string (UR_TokenLP swpair))
+                    (current-sleeping-link:string (ref-DPTF::UR_Sleeping lp-id))
+                )
+                (XI_EnableSleepingLP swpair)
+                (if (= current-sleeping-link BAR)
+                    ;;RESOLVED AT 15_SWP'S OWN TURN (2026-09-21): this expression STAYS, and the
+                    ;;module now HAS an `executor` that must NOT be threaded here. The rule is to
+                    ;;pass the account that actually INITIATES, never a placeholder: that is the
+                    ;;LP TOKEN's owner. NOT the pool owner -- that was the first guess and the
+                    ;;suite refused it with "Executor is not the Token Owner": VST's binder
+                    ;;enforces executor == (UR_Konto lp-id), and an LP token is held by a SMART
+                    ;;account while the swpair's owner-konto is the human. Exactly the handoff's
+                    ;;"executor = patron is not a safe default" warning, one level along.
+                    ;;Re-pointed at 15_SWP's turn; listed in AUDIT-V2-DELTA.
+                    (ref-VST::C_CreateSleepingLink patron (ref-DPTF::UR_Konto lp-id) lp-id)
+                    (ref-IGNIS::UDC_ConstructOutputCumulator
+                        (ref-IGNIS::UC_IgnisLeg "tier-medium")
+                        (UR_OwnerKonto swpair)
+                        (ref-IGNIS::URC_IsVirtualGasZero)
+                        [current-sleeping-link]
+                    )
+                )
+            )
+        )
+    )
+    (defun C_ModifyCanChangeOwner:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string swpair:string new-boolean:bool)
+        (P|UEV_IMC)
+        (UEV_ExecutorIsOwnerKonto executor swpair)
+        (with-capability (SWP|S>RT_CAN-CHANGE swpair new-boolean)
+            (XI_ModifyCanChangeOwner swpair new-boolean)
+            (URCi_ModifyCanChangeOwner swpair)
+        )
+    )
+    (defun C_ModifyWeights:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string swpair:string new-weights:[decimal])
+        (P|UEV_IMC)
+        (UEV_ExecutorIsOwnerKonto executor swpair)
+        (with-capability (SECURE)
+            (XB_ModifyWeights swpair new-weights)
+            (URCi_ModifyWeights swpair)
+        )
+    )
+    (defun C_ToggleAddOrSwap:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string swpair:string toggle:bool add-or-swap:bool)
+        @doc "#71L: called directly (cross-module C_->C_) by SWPU::C_ToggleSwapCapability and \
+            \ SWPLC::C_ToggleAddLiquidity, instead of through an XE_* forward entrypoint — \
+            \ intentional, DESIGN-accepted, not an oversight. This function is not a plain \
+            \ toggle write: it bills real IGNIS (ico0), bootstraps LP burn/mint/fee-exemption \
+            \ roles the first time add-liquidity is enabled (ico1-ico4), and — critically — is \
+            \ the ONLY place in this call chain that enforces pool ownership, via \
+            \ SWP|C>ADD-OR-SWAP's composed CAP_Owner. The existing XE_CanAddOrSwapToggle does \
+            \ none of that (only P|UEV_IMC + a raw update, no ownership check) and would need to \
+            \ replicate all of the above to be a safe drop-in replacement for either caller — \
+            \ neither SWPU::SPWU|C>TOGGLE-SWAP nor SWPLC::P|SWPLC|CALLER re-derives ownership \
+            \ independently, so rerouting through the bare XE_* today would silently strip \
+            \ authorization. Left as-is; a properly-capped XE_* replacement is real design work, \
+            \ not a mechanical rename — deferred, not attempted here."
+        (P|UEV_IMC)
+        (UEV_ExecutorIsOwnerKonto executor swpair)
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (biggest:decimal (ref-IGNIS::UC_IgnisLeg "tier-biggest"))
+                (price:decimal (* 5.0 biggest))
+                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+                (ico0:object{IgnisCollectorV4.OutputCumulator}
+                    (ref-IGNIS::UDC_ConstructOutputCumulator price (UR_OwnerKonto swpair) trigger [])
+                )
+                (ico1:object{IgnisCollectorV4.OutputCumulator}
+                    (with-capability (P|GOVERNING-CALLER)
+                        (if toggle
+                            (let
+                                (
+                                    (pt-ids:[string] (UR_PoolTokens swpair))
+                                    (amp:decimal (UR_Amplifier swpair))
+                                    (ptts:[string]
+                                        (if (= amp -1.0)
+                                            (drop 1 pt-ids)
+                                            pt-ids
+                                        )
+                                    )
+                                    (lp-id:string (UR_TokenLP swpair))
+                                    (lp-burn-role:bool (ref-DPTF::UR_AccountRoleBurn lp-id SWP|SC_NAME))
+                                    (lp-mint-role:bool (ref-DPTF::UR_AccountRoleMint lp-id SWP|SC_NAME))
+                                    (ico2:object{IgnisCollectorV4.OutputCumulator}
+                                        (if (not lp-burn-role)
+                                            (ref-DPTF::C_ToggleBurnRole patron (ref-DPTF::UR_Konto lp-id) SWP|SC_NAME lp-id true)
+                                            EOC
+                                        )
+                                    )
+                                    (ico3:object{IgnisCollectorV4.OutputCumulator}
+                                        (if (not lp-mint-role)
+                                            (ref-DPTF::C_ToggleMintRole patron (ref-DPTF::UR_Konto lp-id) SWP|SC_NAME lp-id true)
+                                            EOC
+                                        )
+                                    )
+                                    (folded-obj:[object{IgnisCollectorV4.OutputCumulator}]
+                                        (fold
+                                            (lambda
+                                                (acc:[object{IgnisCollectorV4.OutputCumulator}] idx:integer)
+                                                (ref-U|LST::UC_AppL
+                                                    acc
+                                                    (if (not (ref-DPTF::UR_AccountRoleFeeExemption (at idx ptts) SWP|SC_NAME))
+                                                        (ref-DPTF::C_ToggleFeeExemptionRole patron (ref-DPTF::UR_Konto (at idx ptts)) SWP|SC_NAME (at idx ptts) true)
+                                                        EOC
+                                                    )
+                                                )
+                                            )
+                                            []
+                                            (enumerate 0 (- (length ptts) 1))
+                                        )
+                                    )
+                                    (ico4:object{IgnisCollectorV4.OutputCumulator}
+                                        (ref-IGNIS::UDC_ConcatenateOutputCumulators folded-obj [])
+                                    )
+                                )
+                                (ref-IGNIS::UDC_ConcatenateOutputCumulators [ico2 ico3 ico4] [])
+                            )
+                            EOC
+                        )
+                    )
+                )
+            )
+            (with-capability (SWP|C>ADD-OR-SWAP swpair toggle add-or-swap)
+                (XE_CanAddOrSwapToggle swpair toggle add-or-swap)
+            )
+            (ref-IGNIS::UDC_ConcatenateOutputCumulators [ico0 ico1] [])
+        )
+    )
+    (defun C_ToggleFeeLock:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string swpair:string toggle:bool)
+        (P|UEV_IMC)
+        (UEV_ExecutorIsOwnerKonto executor swpair)
+        (with-capability (SWP|C>TG_FEE-LOCK swpair toggle)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (toggle-costs:[decimal] (XI_ToggleFeeLock swpair toggle))
+                    (stoa-costs:decimal (at 1 toggle-costs))
+                    ;;URCi computed HERE — reads fee-unlocks BEFORE XI_IncrementFeeUnlocks below mutates it
+                    (cumulator:object{IgnisCollectorV4.OutputCumulator} (URCi_ToggleFeeLock swpair toggle))
+                )
+                (if (> stoa-costs 0.0)
+                    (do
+                        (XI_IncrementFeeUnlocks swpair)
+                        (ref-IGNIS::XE_CollectStoa patron stoa-costs)
+                    )
+                    true
+                )
+                cumulator
+            )
+        )
+    )
+    (defun C_UpdateAmplifier:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string swpair:string amp:decimal)
+        (P|UEV_IMC)
+        (UEV_ExecutorIsOwnerKonto executor swpair)
+        (with-capability (SWP|S>UPDATE-AMPLIFIER swpair amp)
+            (XI_UpdateAmplifier swpair amp)
+            (URCi_UpdateAmplifier swpair)
+        )
+    )
+    (defun C_UpdateFee:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string swpair:string new-fee:decimal lp-or-special:bool)
+        (P|UEV_IMC)
+        (UEV_ExecutorIsOwnerKonto executor swpair)
+        (with-capability (SWP|S>UPDATE-FEE swpair new-fee)
+            (XI_UpdateFee swpair new-fee lp-or-special)
+            (URCi_UpdateFee swpair)
+        )
+    )
+    (defun C_UpdateSpecialFeeTargets:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string swpair:string targets:[object{SwapperV5.FeeSplit}])
+        (P|UEV_IMC)
+        (UEV_ExecutorIsOwnerKonto executor swpair)
+        (with-capability (SPW|S>UPDATE_SPECIAL-FEE-TARGETS swpair targets)
+            (XI_UpdateSpecialFeeTargets swpair targets)
+            (URCi_UpdateSpecialFeeTargets swpair)
+        )
+    )
+    (defun AU_SwapPairs (ids:[string])
+        @doc "Get <ids> with <(keys SWP|Pairs)>, or update one a time"
+        (with-capability (AHU)
+            (map (AU_SwapPair) ids)
+        )
+    )
+    (defun AU_SwapPair (id:string)
+        (require-capability (SECURE))
+        (update SWP|Pairs id
+            {"id"       : id}
+        )
+    )
+
+)
+
+;; --- tables for 15_SWP.pact (7 defined) ---
+;; UPGRADE MODE: this module is assumed already deployed, so its
+;; tables already exist and (create-table) would ABORT the whole
+;; transaction. They are listed here, commented, for reference.
+;; If any of these is NEW since the last deploy, uncomment JUST it.
+;; (create-table P|T)
+;; (create-table P|MT)
+;; (create-table SWP|Properties)
+;; (create-table SWP|Asymmetry)
+;; (create-table SWP|Pairs)
+;; (create-table SWP|Pools)
+;; (create-table SWP|LP)
 
 ;; ===== 1_SOVEREIGN/STAGE_01/2_Core/16_SWPI.pact ====================
 ;; Deploy: load THIS file — interface(s) + module ship together.
@@ -2689,2112 +4986,6 @@
 )
 
 ;; --- tables for 16_SWPI.pact (2 defined) ---
-;; UPGRADE MODE: this module is assumed already deployed, so its
-;; tables already exist and (create-table) would ABORT the whole
-;; transaction. They are listed here, commented, for reference.
-;; If any of these is NEW since the last deploy, uncomment JUST it.
-;; (create-table P|T)
-;; (create-table P|MT)
-
-;; ===== 1_SOVEREIGN/STAGE_01/2_Core/17_SWPL.pact ====================
-;; Deploy: load THIS file — interface(s) + module ship together.
-;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
-;;
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface SwapperLiquidityV4
-    @doc "Exposes Liquidity Functions;"
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;
-    ;;
-    ;;  SCHEMAS
-    ;;
-    (defschema OutputLP
-        primary:decimal
-        secondary:decimal
-    )
-    (defschema LiquiditySplit
-        balanced:[decimal]
-        asymmetric:[decimal]
-    )
-    (defschema LiquiditySplitType
-        iz-balanced:bool
-        iz-asymmetric:bool
-    )
-    (defschema LiquidityData
-        sorted-lq:object{LiquiditySplit}
-        sorted-lq-type:object{LiquiditySplitType}
-        balanced:decimal
-        asymmetric:decimal
-        asymmetric-fee:decimal
-    )
-    (defschema LiquidityComputationData
-        li:integer
-        pool-type:string
-        lp-prec:integer
-        current-lp-supply:decimal
-        lp-supply:decimal
-        pool-token-supplies:[decimal]
-    )
-    (defschema AsymmetricTax
-        tad:decimal                     ;;The value of Token A Deficit
-        tad-diff:decimal                ;;Difference between <tad> and Fee Shares
-        fuel:decimal                    ;;Token A amount as Fuel
-        special:decimal                 ;;Token A amount for Special Targets
-        boost:decimal                   ;;Token A amount for Boost
-        fuel-to-lp:decimal              ;;Token A amount for Fuel converted to LP amounts
-    )
-    (defschema CompleteLiquidityAdditionData
-        total-input-liquidity:[decimal]
-        balanced-liquidity:[decimal]
-        asymmetric-liquidity:[decimal]
-        asymmetric-deviation:[decimal]
-        ;;
-        primary-lp:decimal
-        secondary-lp:decimal
-        ;;
-        total-ignis-tax-needed:decimal
-        ;;
-        gaseous-ignis-fee:decimal
-        deficit-ignis-tax:decimal
-        special-ignis-tax:decimal
-        lqboost-ignis-tax:decimal
-        relinquish-lp:decimal
-        ;;
-        gaseous-text:string
-        deficit-text:string
-        special-text:string
-        lqboost-text:string
-        fueling-text:string
-        ;;
-        clad-op:object{CladOperation}
-    )
-    (defschema CladOperation
-        perfect-ignis-fee:object{IgnisCollectorV4.OutputCumulator}   
-                                    ;;Ignis Cumulator for the Operation
-                                    ;;Can be used to Collect Fees in Advance
-        mt-ids:[string]             ;;IDs the User Moves to swp-sc
-        mt-amt:[decimal]            ;;Their Amounts
-        lp-mint:bool                ;;True Mints only Primary, false mints both
-        bk-ids:[string]             ;;IDs of the special Targets, in case none then BAR
-        bk-amt:[decimal]            ;;Amounts for the BulkT, in case none, then 0.0
-        ;;
-        ppb:[decimal]               ;;Pool Amounts plus balanced-liq
-        ppa:[decimal]               ;;Pool Amounts plus all input-lq
-
-    )
-    (defschema PoolState
-        A:decimal
-        F:object{UtilitySwpV3.SwapFeez}
-        X:[decimal]
-        W:[decimal]
-        ;;
-        LP:decimal
-        FT:[string]
-        FTP:[decimal]
-    )
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
-    ;;
-    ;;  [UDC] Functions
-    ;;
-    (defun UDC_VirtualSwapEngineSwpair:object{UtilitySwpV3.VirtualSwapEngine} (account:string account-liq:[decimal] swpair:string pool-liq:[decimal]))
-    (defun UDC_VirtualSwapEngine:object{UtilitySwpV3.VirtualSwapEngine}
-        (
-            account:string account-liq:[decimal] swpair:string starting-liq:[decimal]
-            A:decimal W:[decimal] F:object{UtilitySwpV3.SwapFeez}
-        )
-    )
-    (defun UDC_PoolFees:object{UtilitySwpV3.SwapFeez} (swpair:string))
-        ;;
-    (defun UDC_OutputLP:object{OutputLP} (a:decimal b:decimal))
-    (defun UDC_LiquiditySplit:object{LiquiditySplit} (a:[decimal] b:[decimal]))
-    (defun UDC_LiquiditySplitType:object{LiquiditySplitType} (a:bool b:bool))
-    (defun UDC_LiquidityData:object{LiquidityData} (a:object{LiquiditySplit} b:object{LiquiditySplitType} c:decimal d:decimal e:decimal))
-    (defun UDC_LiquidityComputationData:object{LiquidityComputationData} (a:integer b:string c:integer d:decimal e:decimal f:[decimal]))
-    (defun UDC_AsymmetricTax:object{AsymmetricTax} (a:decimal b:decimal c:decimal d:decimal e:decimal f:decimal))
-    (defun UDC_CompleteLiquidityAdditionData:object{CompleteLiquidityAdditionData}
-        (
-            a:[decimal] b:[decimal] c:[decimal] d:[decimal]
-            e:decimal f:decimal
-            g:decimal
-            h:decimal i:decimal j:decimal k:decimal l:decimal
-            m:string n:string o:string p:string q:string
-            r:object{CladOperation}
-        )
-    )
-    (defun UDC_CladOperation:object{CladOperation} (a:object{IgnisCollectorV4.OutputCumulator} b:[string] c:[decimal] d:bool e:[string] f:[decimal] g:[decimal] h:[decimal]))
-    (defun UDC_PoolState:object{PoolState} (a:decimal b:object{UtilitySwpV3.SwapFeez} c:[decimal] d:[decimal] e:decimal f:[string] g:[decimal]))
-    ;;{5.2}  Compute [UC]
-    ;;
-    ;;
-    ;;  [UC] Functions
-    ;;
-    (defun UC_DetermineLiquidity:object{LiquiditySplitType} (input-lqs:object{LiquiditySplit}))
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    ;;
-    ;;  [URC] Functions
-    ;;
-    (defun URC_STOA-PID|LpToIgnis:decimal (swpair:string amount:decimal stoa-pid:decimal))
-    (defun URC_STOA-PID|TokenToIgnis (id:string amount:decimal stoa-pid:decimal))
-    (defun URC_STOA-PID|CLAD:object{CompleteLiquidityAdditionData}
-        (
-            account:string swpair:string ld:object{LiquidityData} 
-            asymmetric-collection:bool gaseous-collection:bool stoa-pid:decimal
-        )
-    )
-    (defun URC_TokenPrecision (id:string))
-    (defun URC_IgnisPrecision ())
-        ;;
-    (defun URC_LD:object{LiquidityData} (swpair:string input-amounts:[decimal]))
-    (defun URC_AsymmetricTax:object{AsymmetricTax} (account:string swpair:string ld:object{LiquidityData}))
-    (defun URC_SortLiquidity:object{LiquiditySplit} (swpair:string input-amounts:[decimal]))
-        ;;
-    ;;#56L fix: renamed to URCv_AreAmountsBalanced (StoicSyntax v1.11.0 'validating'
-    ;;specialization) — see the defun's own @doc for the full rationale.
-    (defun URCv_AreAmountsBalanced:bool (swpair:string input-amounts:[decimal]))
-    (defun URC_BalancedLiquidity:[decimal] (swpair:string input-id:string input-amount:decimal with-validation:bool))
-    (defun URC_LpBreakAmounts:[decimal] (swpair:string input-lp-amount:decimal))
-    (defun URCv_CustomLpBreakAmounts:[decimal] (swpair:string swpair-pool-token-supplies:[decimal] swpair-lp-supply:decimal input-lp-amount:decimal))
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
-    ;;
-    ;;  [UEV] Functions
-    ;;
-    (defun UEV_Liquidity:[decimal] (swpair:string ld:object{LiquidityData}))
-    (defun UEV_BalancedLiquidity (swpair:string input-id:string input-amount:decimal))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    (defun XE_STOA-PID|AddLiquidity (patron:string account:string swpair:string asymmetric-collection:bool gaseous-collection:bool stoa-pid:decimal ld:object{LiquidityData} clad:object{CompleteLiquidityAdditionData}))
-    (defun XE_AutonomousSwapManagement (swpair:string))
-    ;;{5.7}  User [A/C]
-
-)
-;;
-(module SWPL GOV
-    @doc "Exposes Liquidity Functions"
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
-    (implements OuronetPolicyV2)
-    (implements SwapperLiquidityV4)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;
-    (defconst GOV|MD_SWPL                               (keyset-ref-guard (GOV|Demiurgoi)))
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    (defcap GOV ()                                      (compose-capability (GOV|SWPL_ADMIN)))
-    (defcap GOV|SWPL_ADMIN ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (master:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
-                (g1:guard GOV|MD_SWPL)
-                (g2:guard (ref-DALOS::UR_AccountGuard master))
-            )
-            (enforce-one
-                "SWPL Ownership not verified"
-                [
-                    (enforce-guard g1)
-                    (enforce-guard g2)
-                ]
-            )
-        )
-    )
-    ;;{G5}  functions
-    ;;
-    (defun GOV|SWP|SC_NAME ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::GOV|SWP|SC_NAME)
-        )
-    )
-    (defun GOV|Demiurgoi ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::GOV|Demiurgoi)
-        )
-    )
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    (defconst P|I                                       (P|Info))
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;
-    (deftable P|T:{OuronetPolicyV2.P|S})                        ;;Key = <policy-name>
-    (deftable P|MT:{OuronetPolicyV2.P|MS})                      ;;Key = P|I (module-identity singleton constant)
-    ;;{P4}  capabilities
-    (defcap P|SWPL|CALLER ()
-        true
-    )
-    (defcap P|SECURE-CALLER ()
-        (compose-capability (P|SWPL|CALLER))
-        (compose-capability (SECURE))
-    )
-    ;;{P5}  functions
-    (defun P|Info ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::P|Info)
-        )
-    )
-    (defun P|UR:guard (policy-name:string)
-        (at "policy" (read P|T policy-name ["policy"]))
-    )
-    (defun P|UR_IMP:[guard] ()
-        ;;DEFAULT ADDED 2026-09-14 (owner ruling). This was a bare `read`, which RAISES
-        ;;`No value found in table <M>_P|MT for key: InterModulePolicies` when the row does not
-        ;;exist -- i.e. before ANY module has registered. P|UEV_IMC is built on this, so in that
-        ;;window the inter-module gate answered with a raw table error naming a row key instead of
-        ;;refusing cleanly. Surfaced by the X-01 repair, which removed the harness registration
-        ;;that had been creating the row as a side effect.
-        ;;
-        ;;The default is the module's OWN SECURE capability guard, which is exactly what
-        ;;P|A_AddIMP already seeds the row with. So reader and writer now agree on what an
-        ;;unregistered policy list contains, and the gate's answer is the same before and after
-        ;;the first registration: satisfiable only from inside this module.
-        (with-default-read P|MT P|I
-            {"m-policies" : [(create-capability-guard (SECURE))]}
-            {"m-policies" := mp}
-            mp
-        )
-    )
-    (defun P|UEV_IMC ()
-        (let
-            (
-                (ref-U|G:module{OuronetGuardsV2} U|G)
-            )
-            (ref-U|G::UEV_Any (P|UR_IMP))
-        )
-    )
-    (defun P|A_Add (policy-name:string policy-guard:guard)
-        (with-capability (GOV|SWPL_ADMIN)
-            (write P|T policy-name
-                {"policy" : policy-guard}
-            )
-        )
-    )
-    (defun P|A_AddIMP (policy-guard:guard)
-        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
-            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
-            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
-        (with-capability (GOV|SWPL_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" :
-                            (if (contains policy-guard mp)
-                                mp
-                                (ref-U|LST::UC_AppL mp policy-guard)
-                            )
-                        }
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_RemoveIMP (policy-guard:guard)
-        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
-            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
-            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
-        (with-capability (GOV|SWPL_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_SetIMP (policy-guards:[guard])
-        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
-            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
-            \ the module can no longer reach its own P|UEV_IMC-gated functions."
-        (with-capability (GOV|SWPL_ADMIN)
-            (let
-                (
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
-                (write P|MT P|I
-                    {"m-policies" : (distinct policy-guards)}
-                )
-            )
-        )
-    )
-    (defun P|A_Define ()
-        (let
-            (
-                (ref-P|BRD:module{OuronetPolicyV2} BRD)
-                (ref-P|DALOS:module{OuronetPolicyV2} DALOS)
-                (ref-P|DPTF:module{OuronetPolicyV2} DPTF)
-                ;(ref-P|DPOF:module{OuronetPolicyV2} DPOF)
-                (ref-P|TFT:module{OuronetPolicyV2} TFT)
-                (ref-P|SWP:module{OuronetPolicyV2} SWP)
-                (mg:guard (create-capability-guard (P|SWPL|CALLER)))
-            )
-            (ref-P|DALOS::P|A_AddIMP mg)
-            (ref-P|BRD::P|A_AddIMP mg)
-            (ref-P|DPTF::P|A_AddIMP mg)
-            ;(ref-P|DPOF::P|A_AddIMP mg)
-            (ref-P|TFT::P|A_AddIMP mg)
-            (ref-P|SWP::P|A_AddIMP mg)
-        )
-    )
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    (defconst SWP|SC_NAME                               (GOV|SWP|SC_NAME))
-    (defconst BAR                                       (CT_Bar))
-    (defconst EOC                                       (CT_EmptyCumulator))
-    ;;{3.2}  schemas
-    ;;{3.3}  tables
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;
-    (defcap SECURE ()
-        true
-    )
-    ;;{C2}  Simple
-    (defcap SWPL|S>ASYMMETRIC-LQ-GASEOUS-TAX (text:string)
-        @doc "ASYMMETRIC-LQ-GASEOUS-TAX \
-            \   PURPOSE     Compensates for the LP token deficit arising from asymmetric liquidity additions, \
-            \               as determined by the Curve liquidity formula, which calculates excess LP tokens \
-            \               compared to a balanced addition. Unlike the Curve approach, which restricts LP minting, \
-            \               this tax permits minting but imposes a gas fee in Ignis to offset the deficit. \
-            \   CALCULATION The tax is the Ignis equivalent of the LP token deficit (e.g., X LP units), \
-            \               computed using the Curve formula based on V-POOL reserves. \
-            \               where the V-Pool reserves are: [Pool-Reserves + Balanced Liq Part] from Input Liquidty) \
-            \               The LP value is converted to Ignis \
-            \   APPLICATION Collected as gas during the liquidity addition transaction, \
-            \               subject to Elite Account Gas Discounts (e.g., reduced by Z%). \
-            \               This tax maintains pool balance by charging users for excess LP tokens minted"
-        @event
-        true
-    )
-    (defcap SWPL|S>ASYMMETRIC-LQ-DEFICIT-TAX (text:string)
-        @doc "ASYMMETRIC-LQ-DEFICIT-TAX \
-        \   PURPOSE     The Asymmetric Liquidity Deficit Tax mitigates pool imbalance and LP token dilution \
-        \               from asymmetric liquidity additions. It targets the difference between \
-        \               the deficit (Token A cost to achieve the Asymmetric Break Amounts, ABA) \
-        \               and fees (Boost, Fuel, Special), which are computed via virtual swaps. \
-        \ \
-        \   DEFICIT and ABA Derivationa \
-        \               The deficit is the Token A cost to balance an asymmetric input \
-        \               (e.g., [0 A, X B, Y C, Z D]) using the Virtual Swap Engine (VSE) \
-        \               on the Virtual Pool (V-POOL) (original reserves + balanced liquidity). \
-        \               The ABA ([A_aba, B_aba, C_aba, D_aba]) is obtained by calculating \
-        \               full LP tokens for the asymmetric addition on V-POOL and removing them, preserving pool ratios. \
-        \       VIRTUAL SWAPS \
-        \           DIRECT SWAPS \
-        \               Convert non-A tokens (e.g., X B → W A) to Token A, with fees (save Fee Values) \
-        \              (which are subject to Elite Account Discoutn). No swap if only A is input \
-        \           REVERSE|FORWARD SWAPS (For (n-1) non-A ABA tokens (n = pool tokens)) \
-        \               Compute A needed for B_aba via reverse swap with fees \
-        \               Perform forward swap (Computed A → B_aba, save Fee Values) \
-        \               Repeat for C, D, etc \
-        \           DEFICIT \
-        \               The absolute value of the negative A amount accrued in the virtual swap account \
-        \               after all the Forward Virtual Swaps is the TOTAL Deficit \
-        \               This value incorporates all the Fees generated by the forward virtual swaps. \
-        \               Difference Deficit = Total Deficit minus value of Fees. \
-        \       REASONING \
-        \               Virtual swaps measure the cost of achieving ABA, using V-POOL for stable ratios \
-        \               and incorporating fees to assess damage. \
-        \   TAX CALCULATION \
-        \       FIXED       50% of the Difference Deficit, flat fee \
-        \       VARIABLE    Imbalance cause by asymmetric liquidity (share deviation e.g., W%) \
-        \                   capped at 40% Maximum Pool Deviation (which is (n-1)/n given n number of Pool Tokens) \
-        \       TOTAL       FIXED + VARIABLE \
-        \ \
-        \   APPLICATION Collectes as IGNIS to the SWP|SC_NAME Smart Ouronet Account \
-        \   SUMMARY     The Deficit Tax, based on Virtual Swaps Computation on V-POOL Data, \
-        \               addresses residual damage. ABA is derived by removing LP tokens, \
-        \               with deficit accrued from the forward swaps. \
-        \               The tax (50% flat + deviation, capped at 40%) ensures fairness and scalability"
-        @event
-        true
-    )
-    (defcap SWPL|S>ASYMMETRIC-LQ-FUELING-TAX (text:string)
-        @doc "ASYMMETRIC-LQ-FUELING-TAX \
-        \   PURPOSE     Enhances LP token value during asymmetric liquidity additions \
-        \               by reducing the number of LP tokens minted, counteracting dilution. \
-        \               It is based on the Fuel fee computed via virtual swaps, \
-        \               as detailed in the Asymmetric Liquidity Deficit Tax documentation \
-        \   DERIVATION  Corresponds to the Fuel fee portion from the Virtual Swap Engine (VSE) swaps \
-        \               performed on the Virtual Pool (V-POOL) (original reserves + balanced liquidity) \
-        \               to achieve the Asymmetric Break Amounts (ABA), \
-        \               as detailed in the Asymmetric Liquidity Deficit Tax documentation \
-        \   TAC CALCULATION \
-        \               The Fee Value computed in pool Tokens, is converted to Token A equivalents using the Pool ratio \
-        \               which are then converted to an IGNIS amount value, then to an LP Token Value. \
-        \       REASONING \
-        \               The Fuel fee, derived from virtual swaps, represents the cost of processing asymmetric inputs. \
-        \               Reducing LP minting by this amount preserves LP value, mimicking traditional fueling mechanisms. \
-        \ \
-        \   APPLICATION Applied by reducing the amount of LP Tokens minted by the calculated amount \
-        \   SUMMARY     The Fueling Tax, based on the Fuel fee from VSE swaps on the V-POOL, \
-        \               mitigates LP dilution by reducing minted LP tokens (e.g., V LP). \
-        \               It leverages the swap process outlined in the Deficit Tax documentation, \
-        \               ensuring efficiency and fairness in asymmetric liquidity additions."
-        @event
-        true
-    )
-    (defcap SWPL|S>ASYMMETRIC-LQ-SPECIAL-TAX (text:string)
-        @doc "ASYMMETRIC-LQ-SPECIAL-TAX \
-        \   PURPOSE     Allocates funds to ecosystem targets \
-        \               (e.g., governance, incentives) during asymmetric liquidity additions, \
-        \               using the Special fee computed via virtual swaps, \
-        \               as detailed in the Asymmetric Liquidity Deficit Tax documentation \
-        \   DERIVATION  Corresponds to the Special fee portion from the Virtual Swap Engine (VSE) swaps \
-        \               performed on the Virtual Pool (V-POOL) (original reserves + balanced liquidity) \
-        \               to achieve the Asymmetric Break Amounts (ABA), \
-        \               as detailed in the Asymmetric Liquidity Deficit Tax documentation \
-        \   TAC CALCULATION \
-        \               The Fee Value computed in pool Tokens, is converted to Token A equivalents using the Pool ratio \
-        \               which are then converted to an IGNIS amount value \
-        \       REASONING \
-        \               The Special fee reflects swap processing costs, redirected to support ecosystem functions. \
-        \ \
-        \   APPLICATION Collected in Ignis and transferred to designated targets via BulkTransfer \
-        \   SUMMARY     The Special Tax, based on the Special fee from VSE swaps on the V-POOL, \
-        \               supports ecosystem targets (e.g., V Ignis). \
-        \               It leverages the Deficit Tax’s swap process, promoting fairness in asymmetric liquidity additions"
-        @event
-        true
-    )
-    (defcap SWPL|S>ASYMMETRIC-LQ-LQBOOST-TAX (text:string)
-        @doc "ASYMMETRIC-LQ-LQBOOST-TAX \
-        \   PURPOSE     Enhances the LiquidIndex of the SSTOA Token, during asymmetric liqudity Additions \
-        \               using the Boost fee computed via virtual swaps, \
-        \               as detailed in the Asymmetric Liquidity Deficit Tax documentation \
-        \   DERIVATION  Corresponds to the Boost fee portion from the Virtual Swap Engine (VSE) swaps \
-        \               performed on the Virtual Pool (V-POOL) (original reserves + balanced liquidity) \
-        \               to achieve the Asymmetric Break Amounts (ABA), \
-        \               as detailed in the Asymmetric Liquidity Deficit Tax documentation \
-        \   TAC CALCULATION \
-        \               The Fee Value computed in pool Tokens, is converted to Token A equivalents using the Pool ratio \
-        \               which are then converted to an IGNIS amount value. \
-        \       REASONING \
-        \               The Boost fee reflects swap processing costs, redirected to increase the value of SSTOA \
-        \   APPLICATION Resulted IGNIS is compressed to OURO, \
-        \               which is then further used to fuel the SSTOA-OURO-WSTOA Primal Ouronet Pool, \
-        \               while burning an equivalent amount of SSTOA, thus increasing the LiquidIndex \
-        \               which further increases SSTOA value in WSTOA \
-        \   SUMMARY     The Boost Tax, based on the Boost fee from the VSE Swaps on the V-POOL \
-        \               supports the Ouronet Ecosystem by increasing the value of SSTOA in WSTOA \
-        \               It leverages the Deficit Tax’s swap process, promoting fairness in asymmetric liquidity additions"
-        @event
-        true
-    )
-    (defcap SWPL|S>ADD_ASYMMETRIC-LQ (account:string swpair:string input-amounts:[decimal])
-        @doc "Exposes <input-amounts> when they have an asymetric part \
-            \ when Liquidity is added from <account> on <swpair>"
-        @event
-        true
-    )
-    (defcap SWPL|S>ADD_BALANCED-LQ (account:string swpair:string input-amounts:[decimal])
-        @doc "Exposes <input-amounts> when they have a balanced part \
-            \ when Liquidity is added from <account> on <swpair>"
-        @event
-        true
-    )
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
-    (defun CT_Bar ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_BAR)
-        )
-    )
-    (defun CT_EmptyCumulator ()
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_EmptyOutputCumulatorV2)
-        )
-    )
-    ;;
-    (defun UDC_VirtualSwapEngineSwpair:object{UtilitySwpV3.VirtualSwapEngine}
-        (account:string account-liq:[decimal] swpair:string pool-liq:[decimal])
-        (let
-            (
-                (ref-SWP:module{SwapperV5} SWP)
-                (A:decimal (ref-SWP::UR_Amplifier swpair))
-                (W:[decimal] (ref-SWP::UR_Weigths swpair))
-            )
-            (UDC_VirtualSwapEngine
-                account account-liq swpair pool-liq
-                A W (UDC_PoolFees swpair)
-            )
-        )
-    )
-    (defun UDC_VirtualSwapEngine:object{UtilitySwpV3.VirtualSwapEngine}
-        (
-            account:string account-liq:[decimal] swpair:string starting-liq:[decimal]
-            A:decimal W:[decimal] F:object{UtilitySwpV3.SwapFeez}
-        )
-        (let
-            (
-                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-SWP:module{SwapperV5} SWP)
-                (pool-tokens:[string] (ref-U|SWP::UC_TokensFromSwpairString swpair))
-                (zero-lst:[decimal] (make-list (length pool-tokens) 0.0))
-            )
-            (ref-U|SWP::UDC_VirtualSwapEngine
-                pool-tokens
-                (ref-SWP::UC_PoolTokenPrecisions swpair)
-                account account-liq swpair starting-liq
-                A W F
-                zero-lst zero-lst zero-lst []
-            )
-        )
-    )
-    (defun UDC_PoolFees:object{UtilitySwpV3.SwapFeez} (swpair:string)
-        (let
-            (
-                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-SWP:module{SwapperV5} SWP)
-                (lb:bool (ref-SWP::UR_LiquidBoost))
-                (lp-fee:decimal (ref-SWP::UR_FeeLP swpair))
-                (special-fee:decimal (ref-SWP::UR_FeeSP swpair))
-                (boost-fee:decimal (if lb lp-fee 0.0))
-            )
-            (ref-U|SWP::UDC_SwapFeez lp-fee special-fee boost-fee)
-        )
-    )
-    (defun UDC_OutputLP:object{SwapperLiquidityV4.OutputLP} (a:decimal b:decimal)
-        {"primary"                  : a
-        ,"secondary"                : b}
-    )
-    (defun UDC_LiquiditySplit:object{SwapperLiquidityV4.LiquiditySplit} (a:[decimal] b:[decimal])
-        {"balanced"                 : a
-        ,"asymmetric"               : b}
-    )
-    (defun UDC_LiquiditySplitType:object{SwapperLiquidityV4.LiquiditySplitType} (a:bool b:bool)
-        {"iz-balanced"              : a
-        ,"iz-asymmetric"            : b}
-    )
-    (defun UDC_LiquidityData:object{SwapperLiquidityV4.LiquidityData}
-        (a:object{SwapperLiquidityV4.LiquiditySplit} b:object{SwapperLiquidityV4.LiquiditySplitType} c:decimal d:decimal e:decimal)
-        {"sorted-lq"                : a
-        ,"sorted-lq-type"           : b
-        ,"balanced"                 : c
-        ,"asymmetric"               : d
-        ,"asymmetric-fee"           : e}
-    )
-    (defun UDC_LiquidityComputationData:object{SwapperLiquidityV4.LiquidityComputationData}
-        (a:integer b:string c:integer d:decimal e:decimal f:[decimal])
-        {"li"                       : a
-        ,"pool-type"                : b
-        ,"lp-prec"                  : c
-        ,"current-lp-supply"        : d
-        ,"lp-supply"                : e
-        ,"pool-token-supplies"      : f}
-    )
-    (defun UDC_AsymmetricTax:object{SwapperLiquidityV4.AsymmetricTax}
-        (a:decimal b:decimal c:decimal d:decimal e:decimal f:decimal)
-        {"tad"                      : a
-        ,"tad-diff"                 : b
-        ,"fuel"                     : c
-        ,"special"                  : d
-        ,"boost"                    : e
-        ,"fuel-to-lp"               : f}
-    )
-    (defun UDC_CompleteLiquidityAdditionData:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
-        (
-            a:[decimal] b:[decimal] c:[decimal] d:[decimal]
-            e:decimal f:decimal
-            g:decimal
-            h:decimal i:decimal j:decimal k:decimal l:decimal
-            m:string n:string o:string p:string q:string
-            r:object{SwapperLiquidityV4.CladOperation}
-        )
-        {"total-input-liquidity"    : a
-        ,"balanced-liquidity"       : b
-        ,"asymmetric-liquidity"     : c
-        ,"asymmetric-deviation"     : d
-        ;;
-        ,"primary-lp"               : e
-        ,"secondary-lp"             : f
-        ;;
-        ,"total-ignis-tax-needed"   : g
-        ;;
-        ,"gaseous-ignis-fee"        : h
-        ,"deficit-ignis-tax"        : i
-        ,"special-ignis-tax"        : j
-        ,"lqboost-ignis-tax"        : k
-        ,"relinquish-lp"            : l
-        ;;
-        ,"gaseous-text"             : m
-        ,"deficit-text"             : n
-        ,"special-text"             : o
-        ,"lqboost-text"             : p
-        ,"fueling-text"             : q
-        ;;
-        ,"clad-op"                  : r}
-    )
-    (defun UDC_CladOperation:object{SwapperLiquidityV4.CladOperation}
-        (a:object{IgnisCollectorV4.OutputCumulator} b:[string] c:[decimal] d:bool e:[string] f:[decimal] g:[decimal] h:[decimal])
-        {"perfect-ignis-fee"        : a
-        ;;
-        ,"mt-ids"                   : b
-        ,"mt-amt"                   : c
-        ,"lp-mint"                  : d
-        ,"bk-ids"                   : e
-        ,"bk-amt"                   : f
-        ;;
-        ,"ppb"                      : g
-        ,"ppa"                      : h}
-    )
-    (defun UDC_PoolState:object{SwapperLiquidityV4.PoolState}
-        (a:decimal b:object{UtilitySwpV3.SwapFeez} c:[decimal] d:[decimal] e:decimal f:[string] g:[decimal])
-        {"A"    : a
-        ,"F"    : b
-        ,"X"    : c
-        ,"W"    : d
-        ;;
-        ,"LP"   : e
-        ,"FT"   : f
-        ,"FTP"  : g}
-    )
-    ;;{5.2}  Compute [UC]
-    (defun UC_DetermineLiquidity:object{SwapperLiquidityV4.LiquiditySplitType}
-        (input-lqs:object{SwapperLiquidityV4.LiquiditySplit})
-        (UDC_LiquiditySplitType
-            (!= (at "balanced" input-lqs) (make-list (length (at "balanced" input-lqs)) 0.0))
-            (!= (at "asymmetric" input-lqs) (make-list (length (at "asymmetric" input-lqs)) 0.0))
-        )
-    )
-    (defun UCx_Step2AsymmetricTaxVirtualSwapper:object{UtilitySwpV3.VirtualSwapEngine}
-        (vse:object{UtilitySwpV3.VirtualSwapEngine} first-token-id:string liq-ids:[string] liq-amounts:[decimal])
-        (let
-            (
-                (l1:integer (length liq-ids))
-                (l2:integer (length liq-amounts))
-            )
-            (if (and (= l1 l2) (= l1 0))
-                vse
-                (let
-                    (
-                        (ref-U|LST:module{StringProcessorV2} U|LST)
-                        (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                        (ref-SWPI:module{SwapperIssueV5} SWPI)
-                        ;;
-                        ;;Unwrap VSE Object Data for fixed Variables
-                        (account:string (at "account" vse))
-                        (pool-type:string (ref-U|SWP::UC_PoolType (at "swpair" vse)))
-                        (fees:object{UtilitySwpV3.SwapFeez} (at "F" vse))
-                        (A:decimal (at "A" vse))
-                        (X-prec:[integer] (at "v-prec" vse))
-                        (v-tokens:[string] (at "v-tokens" vse))
-                        (W:[decimal] (at "W" vse))
-                        ;;
-                        (vse-single-chain:[object{UtilitySwpV3.VirtualSwapEngine}]
-                            (fold
-                                (lambda
-                                    (acc:[object{UtilitySwpV3.VirtualSwapEngine}] idx:integer)
-                                    (let
-                                        (
-                                            (prev-vse:object{UtilitySwpV3.VirtualSwapEngine} (at 0 acc))
-                                            (id:string (at idx liq-ids))
-                                            (amount:decimal (at idx liq-amounts))
-                                            ;;
-                                            ;;Unwrap VSE Object Data for mutable Variables
-                                            (X:[decimal] (at "X" prev-vse))
-                                            (output-position:integer (at 0 (ref-U|LST::UC_Search v-tokens id)))
-                                            ;;
-                                            (rsid:object{UtilitySwpV3.ReverseSwapInputData}
-                                                (ref-U|SWP::UDC_ReverseSwapInputData
-                                                    id amount first-token-id
-                                                )
-                                            )
-                                            (itso:object{UtilitySwpV3.InverseTaxedSwapOutput}
-                                                (ref-SWPI::UC_InverseBareboneSwapWithFeez
-                                                    account pool-type rsid fees A X X-prec output-position 0 W
-                                                )
-                                            )
-                                            (input-amount:decimal (at "i-id-brutto" itso))
-                                            ;;
-                                            (dsid:object{UtilitySwpV3.DirectSwapInputData}
-                                                (ref-U|SWP::UDC_DirectSwapInputData
-                                                    [first-token-id]
-                                                    [input-amount]
-                                                    id
-                                                )
-                                            )
-                                            (new-vse:object{UtilitySwpV3.VirtualSwapEngine}
-                                                (ref-SWPI::UC_VirtualSwap prev-vse dsid)
-                                            )
-                                        )
-                                        (ref-U|LST::UC_ReplaceAt acc 0 new-vse)
-                                    )
-                                )
-                                [vse]
-                                (enumerate 0 (- l1 1))
-                            )
-                        )
-                    )
-                    (at 0 vse-single-chain)
-                )
-            )
-        )
-    )
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    (defun URC_STOA-PID|LpToIgnis:decimal (swpair:string amount:decimal stoa-pid:decimal)
-        (let
-            (
-                (ref-SWPI:module{SwapperIssueV5} SWPI)
-                ;;
-                (ignis-prec:integer (URC_IgnisPrecision))
-                (pool-value:[decimal] (ref-SWPI::URC_PoolValue swpair))
-                (lp-value-in-dwk:decimal (at 1 pool-value))
-            )
-            (floor (fold (*) 100.0 [amount lp-value-in-dwk stoa-pid]) 2)
-        )
-    )
-    (defun URC_STOA-PID|TokenToIgnis (id:string amount:decimal stoa-pid:decimal)
-        (let
-            (
-                (ref-SWPI:module{SwapperIssueV5} SWPI)
-                ;;
-                (ignis-prec:integer (URC_IgnisPrecision))
-                (a-price:decimal (ref-SWPI::URC_TokenDollarPrice id stoa-pid))
-            )
-            (floor (fold (*) 1.0 [100.0 a-price amount]) ignis-prec)
-        )
-    )
-    (defun URC_STOA-PID|CLAD:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
-        (
-            account:string swpair:string ld:object{SwapperLiquidityV4.LiquidityData} 
-            asymmetric-collection:bool gaseous-collection:bool stoa-pid:decimal
-        )
-        (let
-            (
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (ref-SWP:module{SwapperV5} SWP)
-                (ref-SWPI:module{SwapperIssueV5} SWPI)
-                ;;
-                (iz-balanced:bool (at "iz-balanced" (at "sorted-lq-type" ld)))
-                (iz-asymmetric:bool (at "iz-asymmetric" (at "sorted-lq-type" ld)))
-                (balanced-liquidity:[decimal] (at "balanced" (at "sorted-lq" ld)))
-                (asymmetric-liquidity:[decimal] (at "asymmetric" (at "sorted-lq" ld)))
-                (total-input-liquidity:[decimal] (zip (+) balanced-liquidity asymmetric-liquidity))
-                ;;
-                (balanced-lp-amount:decimal (at "balanced" ld))
-                ;;
-                ;;Create <ico-flat>
-                (flat-ignis-lq-fee:decimal 1000.0)
-                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-                (ico-flat:object{IgnisCollectorV4.OutputCumulator}
-                    (ref-IGNIS::UDC_ConstructOutputCumulator flat-ignis-lq-fee SWP|SC_NAME trigger [])
-                )
-                ;;Initial Transfer IDs and Amounts
-                (input-ids-for-transfer:[string]
-                    (if (and (not iz-balanced) iz-asymmetric)
-                        (ref-SWPI::URC_TrimIdsWithZeroAmounts swpair total-input-liquidity)
-                        (ref-SWP::UR_PoolTokens swpair)
-                    )
-                )
-                (input-amounts-for-transfer:[decimal]
-                    (if (and (not iz-balanced) iz-asymmetric)
-                        (ref-U|LST::UC_RemoveItem total-input-liquidity 0.0)
-                        total-input-liquidity
-                    )
-                )
-                ;;General Variables
-                (pt-ids:[string] (ref-SWP::UR_PoolTokens swpair))
-                (pt-current-amounts:[decimal] (ref-SWP::UR_PoolTokenSupplies swpair))
-                (pt-amounts-with-balanced:[decimal] 
-                    (zip (+) pt-current-amounts balanced-liquidity)
-                )
-                (pt-amounts-with-asymmetric:[decimal] 
-                    (zip (+) pt-amounts-with-balanced asymmetric-liquidity)
-                )
-            )
-            (if iz-asymmetric
-                (let
-                    (
-                        (asymmetric-lp-amount:decimal (at "asymmetric" ld))
-                        (asymmetric-lp-fee-amount:decimal (at "asymmetric-fee" ld))
-                        (full-asymmetric-deviation:[decimal] (UEV_Liquidity swpair ld))
-                        (asymmetric-deviation:decimal (at 0 full-asymmetric-deviation))
-                        (computed-gaseous-fee:decimal (URC_STOA-PID|LpToIgnis swpair asymmetric-lp-fee-amount stoa-pid))
-                        (raw-gaseous-fee:decimal
-                            (if (< computed-gaseous-fee 50.0)
-                                50.0
-                                (dec (ceiling computed-gaseous-fee))
-                            )
-                        )
-                        (gaseous-ignis-fee:decimal
-                            (if gaseous-collection
-                                raw-gaseous-fee
-                                0.0
-                            )
-                        )
-                        (ico-gaseous:object{IgnisCollectorV4.OutputCumulator}
-                            (if gaseous-collection
-                                (ref-IGNIS::UDC_ConstructOutputCumulator gaseous-ignis-fee SWP|SC_NAME trigger [])
-                                EOC
-                            )
-                        )
-                        (gaseous-text:string
-                            (format "~{} LP out of a total ~{} Asym-LP, covered by {} IGNIS (discounted as GAS), as Asym-Liq.-FEE"
-                                [(floor asymmetric-lp-fee-amount 4) (floor asymmetric-lp-amount 4) gaseous-ignis-fee]
-                            )
-                        )
-                    )
-                    (if asymmetric-collection
-                        ;;Asymmetric Liquidity With Asymetric TAX Collection
-                        (let
-                            (
-                                (ref-U|LST:module{StringProcessorV2} U|LST)
-                                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                                (ignis-id:string (ref-DALOS::UR_IgnisID))
-                                (ignis-prec:integer (ref-DPTF::UR_Decimals ignis-id))
-                                (sstoa-id:string (ref-DALOS::UR_SilverStoaID))
-                                ;;Compute Asymetric Tax
-                                (asymmetric-tax:object{SwapperLiquidityV4.AsymmetricTax} (URC_AsymmetricTax account swpair ld))
-                                ;;
-                                (a-id:string (at 0 pt-ids))
-                                (a-prec:integer (ref-DPTF::UR_Decimals a-id))
-                                
-                                ;;
-                                ;;<ASYMMETRIC-LQ-DEFICIT-TAX>
-                                (tad-diff-fillup:decimal (+ asymmetric-deviation 0.5))
-                                (tad-diff:decimal (at "tad-diff" asymmetric-tax))
-                                (tad-diff-fillup-as-a:decimal (floor (* tad-diff tad-diff-fillup) a-prec))
-                                (raw-deficit-ignis-tax:decimal (URC_STOA-PID|TokenToIgnis a-id tad-diff-fillup-as-a stoa-pid))
-                                (deficit-ignis-tax:decimal
-                                    (if (< raw-deficit-ignis-tax 50.0)
-                                        50.0 (ceiling raw-deficit-ignis-tax 2)
-                                    )
-                                )
-                                ;;
-                                ;;ASYMMETRIC-LQ-FUELING-TAX
-                                (relinquish-lp:decimal (at "fuel-to-lp" asymmetric-tax))
-                                ;;
-                                ;;ASYMMETRIC-LQ-SPECIAL-TAX
-                                (special-as-a:decimal (at "special" asymmetric-tax))
-                                (raw-special-ignis-tax:decimal (URC_STOA-PID|TokenToIgnis a-id special-as-a stoa-pid))
-                                (special-ignis-tax:decimal
-                                    (if (and (> raw-special-ignis-tax 0.0) (< raw-special-ignis-tax 50.0))
-                                        50.0 (ceiling raw-special-ignis-tax 2)
-                                    )
-                                )
-                                ;;
-                                ;;ASYMMETRIC-LQ-LQBOOST-TAX
-                                (boost-as-a:decimal (at "boost" asymmetric-tax))
-                                (raw-lqboost-ignis-tax:decimal 
-                                    (if (= boost-as-a 0.0)
-                                        0.0
-                                        (URC_STOA-PID|TokenToIgnis a-id boost-as-a stoa-pid)
-                                    )
-                                )
-                                (lqboost-ignis-tax:decimal
-                                    (if (and (> raw-lqboost-ignis-tax 0.0) (< raw-lqboost-ignis-tax 100.0))
-                                        100.0 (dec (ceiling raw-lqboost-ignis-tax))
-                                    )
-                                )
-                                ;;Construc ICOz
-                                (ignis-swp:decimal (fold (+) 0.0 [deficit-ignis-tax special-ignis-tax lqboost-ignis-tax]))
-                                ;;DUPLICATE READ REMOVED 2026-09-13: <ignis-id> is already bound at
-                                ;;the top of this same let group, from the identical
-                                ;;(ref-DALOS::UR_IgnisID) call, and is consumed there by <ignis-prec>.
-                                ;;Rebinding it here shadowed that one for the rest of the group with
-                                ;;the same value, at the cost of a second table read on every
-                                ;;asymmetric-collection swap -- a transactional path, so real user gas.
-                                (ouro-id:string (ref-DALOS::UR_OuroborosID))
-                                (secondary-ids-for-transfer:[string] (ref-U|LST::UC_InsertFirst input-ids-for-transfer ignis-id))
-                                (secondary-amounts-for-transfer:[decimal] (ref-U|LST::UC_InsertFirst input-amounts-for-transfer ignis-swp))
-                                (ico1:object{IgnisCollectorV4.OutputCumulator}
-                                    ;;For initial Transfer towards the SWP|SC_NAME of input tokens and ignis (removed Ignis additions as is always zero)
-                                    (ref-TFT::URCi_MultiTransferCumulator input-ids-for-transfer account SWP|SC_NAME input-amounts-for-transfer)
-                                )
-                                (ico2:object{IgnisCollectorV4.OutputCumulator}
-                                    ;;For LP Minting (2)
-                                    (ref-IGNIS::UDC_LegCumulator "lp-mint" SWP|SC_NAME)
-                                )
-                                ;;
-                                (read-bk-ids:[string] (ref-SWP::UR_SpecialFeeTargets swpair))
-                                (bk-ids:[string] (if (= read-bk-ids [BAR]) [BAR] read-bk-ids))
-                                (bk-amt:[decimal]
-                                    (if (= read-bk-ids [BAR])
-                                        [0.0]
-                                        (ref-U|SWP::UC_SpecialFeeOutputs
-                                            (ref-SWP::UR_SpecialFeeTargetsProportions swpair)
-                                            special-ignis-tax
-                                            ignis-prec
-                                        )
-                                    )
-                                )
-                                ;;Cumulator needed if Liquid Boost is enabled and executed
-                                (ico5:object{IgnisCollectorV4.OutputCumulator}
-                                    ;;ico3 for IGNIS to special Targets is always zero: removed
-                                    ;;Ico4 for IGNIS burn is always zero;removed
-                                    ;;Used for the OURO Mint (2)
-                                    (ref-IGNIS::UDC_ConstructOutputCumulator 
-                                        (ref-IGNIS::UC_IgnisLeg "tier-small") 
-                                        SWP|SC_NAME 
-                                        (ref-IGNIS::URC_ZeroGAS ouro-id account) []
-                                    )
-                                )
-                                (ico6:object{IgnisCollectorV4.OutputCumulator}
-                                    ;;Used for SSTOA Burn (2)
-                                    (ref-IGNIS::UDC_ConstructOutputCumulator 
-                                        (ref-IGNIS::UC_IgnisLeg "tier-small") 
-                                        SWP|SC_NAME 
-                                        (ref-IGNIS::URC_ZeroGAS sstoa-id account) []
-                                    )
-                                )
-                                (ico56:object{IgnisCollectorV4.OutputCumulator}
-                                    (if (= lqboost-ignis-tax 0.0)
-                                        EOC
-                                        (ref-IGNIS::UDC_ConcatenateOutputCumulators 
-                                            [ico5 ico6] 
-                                            []
-                                        )
-                                    )
-                                )
-                                (s-ico1:object{IgnisCollectorV4.OutputCumulator}
-                                    (ref-IGNIS::UDC_ConcatenateOutputCumulators 
-                                        [ico-flat ico-gaseous ico1 ico2 ico56] 
-                                        []
-                                    )
-                                )
-                            )
-                            (UDC_CompleteLiquidityAdditionData
-                                total-input-liquidity
-                                balanced-liquidity
-                                asymmetric-liquidity
-                                full-asymmetric-deviation
-                                ;;
-                                (- (+ balanced-lp-amount asymmetric-lp-amount) relinquish-lp)
-                                0.0
-                                ;;
-                                (fold (+) 0.0 [deficit-ignis-tax special-ignis-tax lqboost-ignis-tax])
-                                ;;
-                                gaseous-ignis-fee
-                                deficit-ignis-tax
-                                special-ignis-tax
-                                lqboost-ignis-tax
-                                relinquish-lp
-                                ;;
-                                gaseous-text
-                                (format "{} IGNIS costs for a Deviation of ~{}%, as Asym-Liq.-Deficit-TAX"
-                                    [deficit-ignis-tax (floor (* 100.0 asymmetric-deviation) 4)]
-                                )
-                                (if (= special-ignis-tax 0.0)
-                                    "Without Asym-Liq.-Special-Tax, as Pool isn't setup up with a special fee"
-                                    (format "{} IGNIS credited to Special Targets, as Asym-Liq.-Special-TAX"
-                                        [special-ignis-tax]
-                                    )
-                                )
-                                (if (= lqboost-ignis-tax 0.0)
-                                    "Without Asym-Liq.LqBoost-TAX, as Global Liquid Boost is disabled"
-                                    (format "{} IGNIS fueling SSTOA LiquidIndex, as Asym-Liq.LqBoost-TAX"
-                                        [lqboost-ignis-tax]
-                                    )
-                                )
-                                (format "Relinquish ~{} LP increasing LP Value, as Asym-Liq.-Fueling-TAX"
-                                    [(floor relinquish-lp 4)]
-                                )
-                                (UDC_CladOperation
-                                    s-ico1
-                                    ;;
-                                    secondary-ids-for-transfer
-                                    secondary-amounts-for-transfer
-                                    true
-                                    bk-ids
-                                    bk-amt
-                                    ;;
-                                    pt-amounts-with-balanced
-                                    pt-amounts-with-asymmetric
-                                )
-                            )
-                        )
-                        ;;Asymmetric Liquidity Without Asymetric TAX Collection
-                        (UDC_CompleteLiquidityAdditionData
-                            total-input-liquidity
-                            balanced-liquidity
-                            asymmetric-liquidity
-                            full-asymmetric-deviation
-                            ;;
-                            (if gaseous-collection
-                                (+ balanced-lp-amount asymmetric-lp-fee-amount)
-                                balanced-lp-amount
-                            )
-                            (if gaseous-collection
-                                (- asymmetric-lp-amount asymmetric-lp-fee-amount)
-                                asymmetric-lp-amount
-                            )
-                            ;;
-                            0.0
-                            ;;
-                            gaseous-ignis-fee
-                            0.0
-                            0.0
-                            0.0
-                            0.0
-                            ;;
-                            (if gaseous-collection
-                                gaseous-text
-                                (format "Credited ~{} LP out of a total ~{} Asym-LP, with no IGNIS Asym-Liq.-Fee"
-                                    [(floor asymmetric-lp-fee-amount 4) (floor asymmetric-lp-amount 4)]
-                                )
-                            )
-                            (format "Asymmetric Deviation ~{}%: no Asym-Liq.-Deficit-Tax"
-                                [(floor (* 100.0 asymmetric-deviation) 4)]
-                            )
-                            "Without Asym-Liq.-Special-Tax"
-                            "Without Asym-Liq.-LqBoost-Tax"
-                            "Without Asym-Liq.-Fueling-Tax"
-                            (UDC_CladOperation
-                                (ref-IGNIS::UDC_ConcatenateOutputCumulators 
-                                    [
-                                        ico-flat ico-gaseous 
-                                        (ref-TFT::URCi_MultiTransferCumulator 
-                                            input-ids-for-transfer account SWP|SC_NAME input-amounts-for-transfer
-                                        )
-                                        (ref-IGNIS::UDC_LegCumulator "lp-mint" SWP|SC_NAME)
-                                    ] 
-                                    []
-                                )
-                                ;;
-                                input-ids-for-transfer
-                                input-amounts-for-transfer
-                                false
-                                [BAR]
-                                [0.0]
-                                ;;
-                                pt-amounts-with-balanced
-                                pt-amounts-with-asymmetric
-                            )
-                        )
-                    )
-                )
-                (UDC_CompleteLiquidityAdditionData
-                    total-input-liquidity
-                    balanced-liquidity
-                    asymmetric-liquidity
-                    [0.0 0.0]
-                    ;;
-                    balanced-lp-amount
-                    0.0
-                    ;;
-                    0.0
-                    ;;
-                    0.0
-                    0.0
-                    0.0
-                    0.0
-                    0.0
-                    ;;
-                    (format "Balanced-Liquidity, ({} IGNIS as Asym-Liq.-Fee)" [0.0])
-                    (format "Balanced-Liquidity, ({} IGNIS as Asym-Liq.-Deficit-Tax)" [0.0])
-                    (format "Balanced-Liquidity, ({} IGNIS as Asym-Liq.-Special-Tax)" [0.0])
-                    (format "Balanced-Liquidity, ({} IGNIS as Asym-Liq.-LqBoost-Tax)" [0.0])
-                    (format "Balanced-Liquidity, ({} LP relinquished as Asym-Liq.-Fueling-Tax)" [0.0])
-                    (UDC_CladOperation
-                        (ref-IGNIS::UDC_ConcatenateOutputCumulators 
-                            [
-                                ico-flat 
-                                (ref-TFT::URCi_MultiTransferCumulator 
-                                    input-ids-for-transfer account SWP|SC_NAME input-amounts-for-transfer
-                                )
-                                (ref-IGNIS::UDC_LegCumulator "lp-mint" SWP|SC_NAME)
-                            ] 
-                            []
-                        )
-                        ;;
-                        input-ids-for-transfer
-                        input-amounts-for-transfer
-                        true
-                        [BAR]
-                        [0.0]
-                        ;;
-                        pt-amounts-with-balanced
-                        pt-amounts-with-asymmetric
-                    )
-                )
-            )
-        )
-    )
-    (defun URC_TokenPrecision (id:string)
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-            )
-            (ref-DPTF::UR_Decimals id)
-        )
-    )
-    (defun URC_IgnisPrecision ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (URC_TokenPrecision (ref-DALOS::UR_IgnisID))
-        )
-    )
-    ;;
-    (defun URC_LD:object{SwapperLiquidityV4.LiquidityData} (swpair:string input-amounts:[decimal])
-        @doc "Computes the LP amounts, valid for all 3 pool types, outputing a TripleLP object containing: \
-        \ 1st Value: A Liquidity Split Object, containing the Liquidity Split \
-        \ 2nd Value: The Type of Liquidity existing in the input \
-        \ 3rd Value: LP for the Balanced Part \
-        \ 4th Value: Full LP for the asymmetric Part \
-        \ 5th Value: LP Amount as Liquidity Fee for the asymmetric Part"
-        (let
-            (
-                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-SWP:module{SwapperV5} SWP)
-                ;;
-                (sorted-lq:object{SwapperLiquidityV4.LiquiditySplit} (URC_SortLiquidity swpair input-amounts))
-                (sorted-lq-type:object{SwapperLiquidityV4.LiquiditySplitType} (UC_DetermineLiquidity sorted-lq))
-                (balanced-lq:[decimal] (at "balanced" sorted-lq))
-                (asymmetric-lq:[decimal] (at "asymmetric" sorted-lq))
-                (iz-balanced:bool (at "iz-balanced" sorted-lq-type))
-                (iz-asymmetric:bool (at "iz-asymmetric" sorted-lq-type))
-                ;;
-                (current-lp-supply:decimal (ref-SWP::URC_LpCapacity swpair))
-                (lp-supply:decimal
-                    (if (= current-lp-supply 0.0)
-                        10000000.0
-                        current-lp-supply
-                    )
-                )
-                (pool-token-supplies:[decimal]
-                    (if (= current-lp-supply 0.0)
-                        (ref-SWP::UR_PoolGenesisSupplies swpair)
-                        (ref-SWP::UR_PoolTokenSupplies swpair)
-                    )
-                )
-                (lcd:object{SwapperLiquidityV4.LiquidityComputationData}
-                    (UDC_LiquidityComputationData
-                        (length input-amounts)
-                        (ref-U|SWP::UC_PoolType swpair)
-                        (ref-DPTF::UR_Decimals (ref-SWP::UR_TokenLP swpair))
-                        current-lp-supply
-                        lp-supply
-                        pool-token-supplies
-                    )
-                )
-                ;;Balanced Liq Computation
-                (x:decimal 
-                    (if iz-balanced
-                        (URCx_BalancedLP lcd balanced-lq)
-                        0.0
-                    )
-                )
-                ;;asymmetric Liq Computation
-                (y-with-z:[decimal]
-                    (if iz-asymmetric
-                        (let
-                            (
-                                (asymmetric-lp:[decimal] (URCx_AsymmetricLP swpair asymmetric-lq lcd))
-                                (full-lp:decimal (at 0 asymmetric-lp))
-                                (taxd-lp:decimal (at 1 asymmetric-lp))
-                            )
-                            [full-lp (- full-lp taxd-lp)]
-                        )
-                        [0.0 0.0]
-                    )
-                )
-            )
-            (UDC_LiquidityData
-                sorted-lq
-                sorted-lq-type
-                x
-                (at 0 y-with-z)
-                (at 1 y-with-z)
-            )
-        )
-    )
-    (defun URCx_BalancedLP:decimal (lcd:object{SwapperLiquidityV4.LiquidityComputationData} balanced-lq:[decimal])
-        (let
-            (
-                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-            )
-            (ref-U|SWP::UC_LP 
-                balanced-lq 
-                (at "pool-token-supplies" lcd)
-                (at "lp-supply" lcd)
-                (at "lp-prec" lcd)
-            )
-        )
-    )
-    (defun URCx_AsymmetricLP:[decimal] (swpair:string asymmetric-lq:[decimal] lcd:object{SwapperLiquidityV4.LiquidityComputationData})
-        @doc "Computes the Full LP (at 0) and Reduced LP (at 1) from Liquidity Fee for asymmetric-liquidity"
-        (let
-            (
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-U|VST:module{UtilityVstV3} U|VST)
-                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-SWP:module{SwapperV5} SWP)
-                ;;
-                (li:integer (at "li" lcd))
-                (pool-type:string (at "pool-type" lcd))
-                (lp-prec:integer (at "lp-prec" lcd))
-                (current-lp-supply:decimal (at "current-lp-supply" lcd))
-                (lp-supply:decimal (at "lp-supply" lcd))
-                (pool-token-supplies:[decimal] (at "pool-token-supplies" lcd))
-                ;;
-                ;;Compute Full LP for asymmetric Liq
-                (percent-lst:[decimal]
-                    (if (= pool-type "W")
-                        (if (= current-lp-supply 0.0)
-                            (ref-SWP::UR_GenesisWeigths swpair)
-                            (ref-SWP::UR_Weigths swpair)
-                        )
-                        (ref-U|VST::UCv_SplitBalanceForVesting 24 1.0 li)
-                    )
-                )
-                (lp-amounts:[decimal]
-                    (fold
-                        (lambda
-                            (acc:[decimal] idx:integer)
-                            (ref-U|LST::UC_AppL 
-                                acc 
-                                (floor 
-                                    (fold (*) 1.0 [(/ (at idx asymmetric-lq) (at idx pool-token-supplies)) (at idx percent-lst) lp-supply]) 
-                                    lp-prec
-                                )
-                            )
-                        )
-                        []
-                        (enumerate 0 (- li 1))
-                    )
-                )
-                (full-asymmetric-lp:decimal (fold (+) 0.0 lp-amounts))
-                ;;Compute Taxed LP for asymmetric Liq
-                (liquidity-fee:decimal (/ (ref-SWP::URC_LiquidityFee swpair) 1000.0))
-                (amp:decimal (ref-SWP::UR_Amplifier swpair))
-                (new-balances:[decimal] (zip (+) pool-token-supplies asymmetric-lq))
-                (d0:decimal
-                    (if (= pool-type "S")
-                        (ref-U|SWP::UC_ComputeD amp pool-token-supplies)
-                        5040000.0
-                    )
-                )
-                (d1:decimal
-                    (if (= pool-type "S")
-                        (ref-U|SWP::UC_ComputeD amp new-balances)
-                        (+ 5040000.0 (URC_D1forWP swpair pool-token-supplies asymmetric-lq))
-                    )
-                )
-                (dr:decimal (floor (/ d0 d1) 24))
-                (Xp:[integer] (ref-SWP::UR_PoolTokenPrecisions swpair))
-                (adjusted-balances:[decimal]
-                    (fold
-                        (lambda
-                            (acc:[decimal] idx:integer)
-                            (ref-U|LST::UC_AppL
-                                acc
-                                (- 
-                                    (at idx new-balances) 
-                                    (floor 
-                                        (* 
-                                            (abs 
-                                                (- 
-                                                    (at idx new-balances) 
-                                                    (floor 
-                                                        (* 
-                                                            (at idx pool-token-supplies)
-                                                            dr
-                                                        ) 
-                                                        (at idx Xp)
-                                                    )
-                                                )
-                                            )
-                                            liquidity-fee
-                                        )
-                                        (at idx Xp)
-                                    )
-                                )
-                            )
-                        )
-                        []
-                        (enumerate 0 (- li 1))
-                    )
-                )
-                (taxed-asymmetric-lp:decimal
-                    (floor 
-                        (/ 
-                            (* 
-                                (-
-                                    (if (= pool-type "S")
-                                        (ref-U|SWP::UC_ComputeD amp adjusted-balances) 
-                                        (URC_D1forWP swpair pool-token-supplies adjusted-balances)
-                                    )
-                                    d0
-                                ) 
-                                lp-supply
-                            ) 
-                            d0
-                        ) 
-                        lp-prec
-                    )
-                )
-            )
-            [full-asymmetric-lp taxed-asymmetric-lp]
-        )
-    )
-    (defun URC_D1forWP:decimal (swpair:string current:[decimal] input:[decimal])
-        (let
-            (
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-SWP:module{SwapperV5} SWP)
-                (pool-type:string (ref-U|SWP::UC_PoolType swpair))
-                (how-many:decimal (dec (length current)))
-                (weigths:[decimal] (ref-SWP::UR_Weigths swpair))
-                (vpt:[decimal]
-                    (fold
-                        (lambda
-                            (acc:[decimal] idx:integer)
-                            (ref-U|LST::UC_AppL 
-                                acc 
-                                (floor 
-                                    (/ 
-                                        (if (= pool-type "P")
-                                            (/ 5040000.0 how-many)
-                                            (* 5040000.0 (at idx weigths))
-                                        )
-                                        (at idx current)
-                                    ) 
-                                    24
-                                )
-                            )
-                        )
-                        []
-                        (enumerate 0 (- (length current) 1))
-                    )
-                )
-                (input-values:[decimal] (zip (lambda (x:decimal y:decimal) (* x y)) input vpt))
-            )
-            (fold (+) 0.0 input-values)
-        )
-    )
-    (defun URC_AsymmetricTax:object{SwapperLiquidityV4.AsymmetricTax}
-        (account:string swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
-        (let
-            (
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-SWP:module{SwapperV5} SWP)
-                (ref-SWPI:module{SwapperIssueV5} SWPI)
-                ;;
-                ;;Unwrap Object Data
-                (iz-balanced:bool (at "iz-balanced" (at "sorted-lq-type" ld)))
-                (iz-asymmetric:bool (at "iz-asymmetric" (at "sorted-lq-type" ld)))
-            )
-            (if (and iz-balanced (not iz-asymmetric))
-                (UDC_AsymmetricTax 0.0 0.0 0.0 0.0 0.0 0.0)
-                (let
-                    (
-                        (balanced-liquidity:[decimal] (at "balanced" (at "sorted-lq" ld)))
-                        (asymmetric-liquidity:[decimal] (at "asymmetric" (at "sorted-lq" ld)))
-                        (total-input-liqudity:[decimal] 
-                            (zip (+) balanced-liquidity asymmetric-liquidity)
-                        )
-                        (balanced-lp-amount:decimal (at "balanced" ld))
-                        (asymmetric-lp-amount:decimal (at "asymmetric" ld))
-                        (asymmetric-lp-fee-amount:decimal (at "asymmetric-fee" ld))
-                        (lp-amount:decimal (+ balanced-lp-amount asymmetric-lp-amount))
-                        ;;
-                        ;;
-                        ;;Get Data to Construct the Virtual Swapper and the Values to compute ABA
-                        (pool-tokens:[string] (ref-SWP::UR_PoolTokens swpair))
-                        (first-pt:string (at 0 pool-tokens))
-                        (pool-token-supplies:[decimal] (ref-SWP::UR_PoolTokenSupplies swpair))
-                        (lp-supply:decimal (ref-SWP::URC_LpCapacity swpair))
-                        ;;
-                        (w:[decimal] (ref-SWP::UR_Weigths swpair))
-                        (lp-prec:integer (ref-DPTF::UR_Decimals (ref-SWP::UR_TokenLP swpair)))
-                        ;;
-                        ;;The Asymetric Break Amounts <aba>
-                        ;;<aba> is the Output Liquidity one would get by removing LP made with asymmetric Liquidity
-                        ;;These are hypothetical values one would get, if all input Liqudity were to be added into the Pool
-                        ;;While minting all the LP generated by it via raw mathematical computation.
-                        ;;Against these hypothetical Values the Token A Deficit is calculated, which is the base for the Asymetric Taxes.
-                        (pool-token-supplies-for-aba:[decimal]
-                            ;; on Pool that has a liqudity equal to <pool-liq> + <input-balanced-lq> + <input-asymmetric-lq>
-                            (zip (+) pool-token-supplies total-input-liqudity)
-                        )
-                        (lp-supply-for-aba:decimal
-                            ;; and an LP amount equal to <lp-supply> + <balanced-lp-amount> + <asymmetric-lp-amount>
-                            (+ lp-supply lp-amount)
-                            ;;<aba> is the base for computing the AsymmetricTax
-                        )
-                        (aba:[decimal]
-                            (URCv_CustomLpBreakAmounts swpair pool-token-supplies-for-aba lp-supply-for-aba asymmetric-lp-amount)
-                        )
-                        ;;
-                        ;;
-                        ;;Constructing the Pool Supplies of the Virtual Swapper, and the Virtual Account Starting Liquidity
-                        (virtual-pool-token-supplies:[decimal] 
-                            ;;<virtual-pool-token-supplies> = <pool-token-supplies> + <balanced-liquidity> when it exists
-                            (if iz-balanced
-                                (zip (+) pool-token-supplies balanced-liquidity)
-                                pool-token-supplies
-                            )
-                        )
-                        (virtual-lp-supply:decimal
-                            ;; Used to compute Fuel Shares as LP
-                            (if iz-balanced
-                                (+ lp-supply balanced-lp-amount)
-                                lp-supply
-                            )
-                        )
-                        (first-bonus-amount:decimal (at 0 aba))
-                        (fba-filled:[decimal] (ref-SWPI::URC_IndirectRefillAmounts pool-token-supplies [0] [first-bonus-amount]))
-                        (account-starting-liq:[decimal]
-                            ;;The Liquidity the Virtual Account starts with on the Virtual Swap Engine
-                            ;;Equal to the Asymetric Liqudity minus the A amount from ABA
-                            (zip (-) asymmetric-liquidity fba-filled)
-                        )
-                        (vse:object{UtilitySwpV3.VirtualSwapEngine}
-                            (UDC_VirtualSwapEngineSwpair 
-                                account account-starting-liq
-                                swpair virtual-pool-token-supplies
-                            )
-                        )
-                        (a-prec:integer 
-                            (at 0 (at "v-prec" vse))
-                            ;;Preparing Step 1 of the Virtual Swaps
-                            ;;STEP 1.
-                            ;;All no-A Tokens on the Virtual Account are swapped in the Virtual Pool to Token A.
-                            ;;      This consumes all non token-A in the Virtual Account of the Swap Engine
-                            ;;STEP 2.
-                            ;;For each non-A Token the Value of Token A is computed with Reverse Swap (with fees) Math,
-                            ;;      that would results in its coresponding value in <aba>
-                            ;;      the computed A Amount is then forward swapped in the Virtual Swap Engine
-                            ;;      this is done sequentially for each positive value of non-A Tokens present in <aba>
-                            ;;After the Virtual Swaps are done, 
-                            ;;  1)A deficit of Token A would result.
-                            ;;      This deficit represents how much more Token A you would have needed to get the <aba> values of non-A Tokens,
-                            ;;          if you were to execute natural Swaps in the pool using Token A as input for these Swaps.
-                            ;;      Naturally, the amount of Token A present in the <asymmetric-liquidity> counts against the deficit (since you already have it)
-                            ;;      And the amount of Token A in the <aba> counts towards the deficit (since you would have gotten it by breaking the <asymmetric-lp-amount>)
-                            ;;          Which is why the Token A in the <aba> needs to be subtracted from the Starting Asymmetric Liquidity 
-                            ;;          the Virtual Account starts with in the Virtual Swap Engine
-                            ;;  2)Various Fees saved by the VSE (Virtual Swap Engine) related to existing POOL Fees
-                            ;;      These are the basis for the computed Taxes.
-                        )
-                        (df-pool-tokens:[string] (drop 1 pool-tokens))
-                        (df-asymmetric-liquidity:[decimal] (drop 1 asymmetric-liquidity))
-                        (df-asymmetric-liquidity-no-zeroes:[decimal] (ref-U|LST::UC_RemoveItem df-asymmetric-liquidity 0.0))
-                        (df-pool-tokens-no-zeroes:[string]
-                            (fold
-                                (lambda
-                                    (acc:[string] idx:integer)
-                                    (if (!= (at idx df-asymmetric-liquidity) 0.0)
-                                        (ref-U|LST::UC_AppL
-                                            acc
-                                            (at idx df-pool-tokens)
-                                        )
-                                        acc
-                                    )
-                                )
-                                []
-                                (enumerate 0 (- (length df-pool-tokens) 1))
-                            )
-                        )
-                        (l1:integer (length df-asymmetric-liquidity-no-zeroes))
-                        (swap-no1-data:object{UtilitySwpV3.DirectSwapInputData}
-                            (ref-U|SWP::UDC_DirectSwapInputData
-                                df-pool-tokens-no-zeroes
-                                df-asymmetric-liquidity-no-zeroes
-                                (at 0 pool-tokens)
-                            )
-                        )
-                        ;;
-                        ;;First Virtual Swap
-                        (vse1:object{UtilitySwpV3.VirtualSwapEngine}
-                            (if (!= l1 0)
-                                (ref-SWPI::UC_VirtualSwap vse swap-no1-data)
-                                vse
-                            )
-                        )
-                        (vse2:object{UtilitySwpV3.VirtualSwapEngine}
-                            (UCx_Step2AsymmetricTaxVirtualSwapper 
-                                vse1 first-pt df-pool-tokens (drop 1 aba)
-                            )
-                        )
-                        ;;Get Needed Virtual Swap Values
-                        (token-a-deficit:decimal (abs (at 0 (at "account-supply" vse2))))
-                        
-                        (fuel:[decimal] (at "fuel" vse2))
-                        (special:[decimal] (at "special" vse2))
-                        (boost:[decimal] (at "boost" vse2))
-                        ;;
-                        ;;Get Share Values on <virtual-pool-token-supplies>
-                        (shares:[decimal] (ref-SWPI::UC_PoolShares virtual-pool-token-supplies w))
-                        (a-share:decimal (at 0 shares))
-                        (tad-shares:decimal (floor (* token-a-deficit a-share) 24))
-
-                        (fuel-shares:decimal (floor (fold (+) 0.0 (zip (*) fuel shares)) 24))
-                        (special-shares:decimal (floor (fold (+) 0.0 (zip (*) special shares)) 24))
-                        (boost-shares:decimal (floor (fold (+) 0.0 (zip (*) boost shares)) 24))
-                        (fee-shares:decimal (fold (+) 0.0 [fuel-shares special-shares boost-shares]))
-                        (diff-shares:decimal (- tad-shares fee-shares))
-                        ;;
-                        (fuel-as-a:decimal (floor (/ fuel-shares a-share) a-prec))
-                        (special-as-a:decimal (floor (/ special-shares a-share) a-prec))
-                        (boost-as-a:decimal (floor (/ boost-shares a-share) a-prec))
-                        (tad-diff:decimal (- token-a-deficit (fold (+) 0.0 [fuel-as-a special-as-a boost-as-a])))
-                        ;;
-                        ;;Get Fuel Shares as LP
-                        (fuel-to-lp:decimal (floor (/ (* virtual-lp-supply fuel-shares) 5040000.0) lp-prec))
-                    )
-                    (UDC_AsymmetricTax
-                        token-a-deficit
-                        tad-diff
-                        fuel-as-a
-                        special-as-a
-                        boost-as-a
-                        fuel-to-lp
-                    )
-                )
-            )
-        )
-    )
-    (defun URC_SortLiquidity:object{SwapperLiquidityV4.LiquiditySplit} (swpair:string input-amounts:[decimal])
-        @doc "Sorts Liquidity into a balanced part and an asymmetric part"
-        (let
-            (
-                (iz-balanced:bool (URCv_AreAmountsBalanced swpair input-amounts))
-            )
-            (if iz-balanced
-                (UDC_LiquiditySplit
-                    input-amounts
-                    (make-list (length input-amounts) 0.0)
-                )
-                (let
-                    (
-                        (has-zeroes:bool (contains 0.0 input-amounts))
-                    )
-                    (if has-zeroes
-                        (UDC_LiquiditySplit
-                            (make-list (length input-amounts) 0.0)
-                            input-amounts
-                        )
-                        (let
-                            (
-                                (ref-SWP:module{SwapperV5} SWP)
-                                (pool-tokens:[string] (ref-SWP::UR_PoolTokens swpair))
-                                (balanced-chain:[decimal]
-                                    (fold
-                                        (lambda
-                                            (acc:[decimal] idx:integer)
-                                            (let
-                                                (
-        
-                                                    (input-id:string (at idx pool-tokens))
-                                                    (input-amount:decimal (at idx input-amounts))
-                                                    (balanced-lq:[decimal] (URC_BalancedLiquidity swpair input-id input-amount false))
-                                                    (iz-it-fitting:bool
-                                                        (fold
-                                                            (lambda
-                                                                (acc:bool idxx:integer)
-                                                                (let
-                                                                    (
-                                                                        (element:decimal (at idxx balanced-lq))
-                                                                        (iz-smaller:bool (<= element (at idxx input-amounts)))
-                                                                    )
-                                                                    (and acc iz-smaller)
-                                                                )
-                                                            )
-                                                            true
-                                                            (enumerate 0 (- (length balanced-lq) 1))
-                                                        )
-                                                    )
-                                                )
-                                                (if iz-it-fitting
-                                                    balanced-lq
-                                                    acc
-                                                )
-                                            )
-                                        )
-                                        []
-                                        (enumerate 0 (- (length input-amounts) 1))
-                                    )
-                                )
-                            )
-                            (UDC_LiquiditySplit
-                                balanced-chain
-                                (zip (-) input-amounts balanced-chain)
-                            )
-                        )
-                    )
-                )
-            )
-        )
-    )
-    ;;
-    (defun URCv_AreAmountsBalanced:bool (swpair:string input-amounts:[decimal])
-        @doc "Determines if <input-amounts> are balanced according to <swpair>. \
-            \ #56L fix: renamed URC_ -> URCv_ (new StoicSyntax v1.11.0 'validating' \
-            \ specialization) — both enforces below are intrinsic shape guards on this \
-            \ computation itself, not business validation. Traced all 11 real callers \
-            \ (SWPL/SWPLC/MTX-SWP/INFO-ONE+) before keeping them here: 8 of 11 pass raw, \
-            \ caller-controlled amounts with zero upstream validation, so both checks are \
-            \ genuinely reachable, not tautological; and no single non-URC_* choke point \
-            \ exists upstream shared by all of them (3 separate modules call in \
-            \ directly), so relocating to a UEV_* would mean duplicating the identical \
-            \ checks 8 times instead of once, here. Added the missing per-element \
-            \ non-negative check — the old sum-only check let a mixed-sign list like \
-            \ [-5.0, 10.0] pass clean (sum=5.0>0) despite containing a negative amount; \
-            \ matches the equivalent check already correct in UEV_InputsForLP (used by \
-            \ the one path -- C_Fuel -- that already validates this properly)."
-        (let
-            (
-                (sum:decimal (fold (+) 0.0 input-amounts))
-                (l1:integer (length input-amounts))
-            )
-            (enforce (> sum 0.0) "At least a single input value must be greater than zero!")
-            (map
-                (lambda
-                    (idx:integer)
-                    (enforce (>= (at idx input-amounts) 0.0) "No input amount may be negative")
-                )
-                (enumerate 0 (- l1 1))
-            )
-            (let
-                (
-                    (has-zeroes:bool (contains 0.0 input-amounts))
-                )
-                (if has-zeroes
-                    false
-                    (let
-                        (
-                            (ref-U|LST:module{StringProcessorV2} U|LST)
-                            (ref-SWPI:module{SwapperIssueV5} SWPI)
-                            (positive-amounts:[decimal] (ref-U|LST::UC_RemoveItem input-amounts 0.0))
-                            (positive-ids:[string] (ref-SWPI::URC_TrimIdsWithZeroAmounts swpair input-amounts))
-                        )
-                        (fold
-                            (lambda
-                                (acc:bool idx:integer)
-                                (let
-                                    (
-                                        (amount:decimal (at idx positive-amounts))
-                                        (id:string (at idx positive-ids))
-                                        (computed-balance:[decimal] (URC_BalancedLiquidity swpair id amount false))
-                                        (checks:bool (= input-amounts computed-balance))
-                                    )
-                                    (or acc checks)
-                                )
-                            )
-                            false
-                            (enumerate 0 (- (length positive-amounts) 1))
-
-                        )
-                    )
-                )
-            )
-        )
-    )
-    (defun URC_BalancedLiquidity:[decimal] (swpair:string input-id:string input-amount:decimal with-validation:bool)
-        @doc "Computes the amounts of Balanced Liquidity from one <input-id> with an <input-amount> on a given <swpair> \
-        \ <with-validation> specifies if additional validation should also be executed to validate the inputs."
-        (let
-            (
-                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-SWP:module{SwapperV5} SWP)
-                ;;
-                (input-position:integer (ref-SWP::URv_PoolTokenPosition swpair input-id))
-                (input-precision:integer (ref-DPTF::UR_Decimals input-id))
-                (X:[decimal]
-                    (if (= (ref-SWP::URC_LpCapacity swpair) 0.0)
-                        (ref-SWP::UR_PoolGenesisSupplies swpair)
-                        (ref-SWP::UR_PoolTokenSupplies swpair)
-                    )
-                )
-                (Xp:[integer] (ref-SWP::UR_PoolTokenPrecisions swpair))
-            )
-            (if with-validation
-                (UEV_BalancedLiquidity swpair input-id input-amount)
-                true
-            )
-            (ref-U|SWP::UC_BalancedLiquidity input-amount input-position input-precision X Xp)
-        )
-    )
-    (defun URC_LpBreakAmounts:[decimal] (swpair:string input-lp-amount:decimal)
-        (let
-            (
-                (ref-SWP:module{SwapperV5} SWP)
-                (pool-token-supplies:[decimal] (ref-SWP::UR_PoolTokenSupplies swpair))
-                (lp-supply:decimal (ref-SWP::URC_LpCapacity swpair))
-            )
-            (URCv_CustomLpBreakAmounts swpair pool-token-supplies lp-supply input-lp-amount)
-        )
-    )
-    (defun URCv_CustomLpBreakAmounts:[decimal]
-        (swpair:string swpair-pool-token-supplies:[decimal] swpair-lp-supply:decimal input-lp-amount:decimal)
-        @doc "Computes the Pool Token Amounts that result from removing <input-lp-amount> of LP Token \
-        \ Using Custom values for PoolTokenSupplies and PoolLPSupply"
-        (let
-            (
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-SWP:module{SwapperV5} SWP)
-                (ratio:decimal (floor (/ input-lp-amount swpair-lp-supply) 24))
-                (pool-token-precisions:[integer] (ref-SWP::UR_PoolTokenPrecisions swpair))
-                (l1:integer (length swpair-pool-token-supplies))
-                (l2:integer (length pool-token-precisions))
-            )
-            ;;Validation of inputs
-            (enforce 
-                (and
-                    (<= input-lp-amount swpair-lp-supply)
-                    (= l1 l2)
-                )
-                "Invalid Input Data for Break LP Computation"
-            )
-            (if (= input-lp-amount swpair-lp-supply)
-                swpair-pool-token-supplies
-                (fold
-                    (lambda
-                        (acc:[decimal] idx:integer)
-                        (ref-U|LST::UC_AppL
-                            acc
-                            (floor (* ratio (at idx swpair-pool-token-supplies)) (at idx pool-token-precisions))
-                        )
-                    )
-                    []
-                    (enumerate 0 (- (length swpair-pool-token-supplies) 1))
-                )
-            )
-        )
-    )
-    ;;{5.4}  Validate [UEV/CAP]
-    (defun UEV_Liquidity:[decimal]
-        (swpair:string ld:object{SwapperLiquidityV4.LiquidityData})
-            @doc "Validates the asymmetric Liquidity amount, if it exists within the LD Object. \
-            \ Validation means that it doesent produce a Share Deviation \
-            \ greater than 40% of the Maximum Pool Deviation \
-            \ Maximum Pool Deviation is given by its token Size \
-            \ and is given by the formula (n-1)/n \
-            \ The Deviation is computed on existing <swpair> liquidity, plus \
-            \ any balanced-liq, should it exist within the <ld> \
-            \ Outputs the Share deviation <ld> would produce on the <swpair> \
-            \ If no asymmetric liq exists within the LD, then outputs zero, as no Deviation would occur"
-        (let
-            (
-                (ref-SWP:module{SwapperV5} SWP)
-                ;;
-                ;;Unwrap Object Data
-                (balanced-liquidity:[decimal] (at "balanced" (at "sorted-lq" ld)))
-                (asymmetric-liquidity:[decimal] (at "asymmetric" (at "sorted-lq" ld)))
-                (iz-balanced:bool (at "iz-balanced" (at "sorted-lq-type" ld)))
-                (iz-asymmetric:bool (at "iz-asymmetric" (at "sorted-lq-type" ld)))
-                ;;
-                ;;Get Data to Construct the Virtual Swapper
-                (pool-token-supplies:[decimal] (ref-SWP::UR_PoolTokenSupplies swpair))
-                (lp-supply:decimal (ref-SWP::URC_LpCapacity swpair))
-                (virtual-pool-token-supplies:[decimal] 
-                    (if iz-balanced
-                        (zip (+) pool-token-supplies balanced-liquidity)
-                        pool-token-supplies
-                    )
-                )
-            )
-            (if (not iz-asymmetric)
-                [0.0 0.0]
-                (let
-                    (
-                        (ref-SWPI:module{SwapperIssueV5} SWPI)
-                        ;;
-                        (w:[decimal] (ref-SWP::UR_Weigths swpair))
-                        (n:decimal (dec (length w)))
-                        (max-dev:decimal (floor (* 0.4 (/ (- n 1.0) n)) 24))
-                        (dev:decimal (ref-SWPI::UCv_DeviationInValueShares virtual-pool-token-supplies asymmetric-liquidity w))
-                    )
-                    (enforce (<= dev max-dev) (format "asymmetric Liqudity incurrs {} deviation, which is greater than the maximum allowed deviation of {}" [dev max-dev]))
-                    [dev max-dev]
-                )
-            )
-        )
-    )
-    (defun UEV_BalancedLiquidity (swpair:string input-id:string input-amount:decimal)
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-SWP:module{SwapperV5} SWP)
-                (pool-tokens:[string] (ref-SWP::UR_PoolTokens swpair))
-                (iz-on-pool:bool (contains input-id pool-tokens))
-            )
-            (enforce iz-on-pool (format "Token {} is not part of SWPair {}" [input-id swpair]))
-            (ref-DPTF::UEV_Amount input-id input-amount)
-        )
-    )
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;
-    ;;
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XE_STOA-PID|AddLiquidity
-        (patron:string 
-            account:string swpair:string asymmetric-collection:bool gaseous-collection:bool stoa-pid:decimal
-            ld:object{SwapperLiquidityV4.LiquidityData} clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
-        )
-        @doc "#59L note: every branch below calls XE_UpdateSupplies (reserve bump) BEFORE \
-            \ XI_AddLiqSendAndMint (the actual token transfer-in + LP mint). That ordering \
-            \ is only safe because this whole function always executes as one atomic \
-            \ unit — never split across a transaction/step boundary. Confirmed for both \
-            \ real call shapes: the single-tx SWPLC client paths call this directly \
-            \ inside one transaction; MTX-SWP::MTX|C_AddLiquidity's defpact calls it \
-            \ entirely within Step 1's own step-with-rollback block (never spanning \
-            \ Step 1 and a later step) — a defpact step is itself a single atomic \
-            \ transaction, so the same guarantee holds there too. If a future caller \
-            \ ever needs to split this function's bump and transfer across two separate \
-            \ steps, this ordering would need re-deriving from scratch, not assumed safe."
-        (P|UEV_IMC)
-        (let
-            (
-                (ref-SWP:module{SwapperV5} SWP)
-                ;;
-                (balanced-liquidity:[decimal] (at "balanced" (at "sorted-lq" ld)))
-                (asymmetric-liquidity:[decimal] (at "asymmetric" (at "sorted-lq" ld)))
-                (iz-balanced:bool (at "iz-balanced" (at "sorted-lq-type" ld)))
-                (iz-asymmetric:bool (at "iz-asymmetric" (at "sorted-lq-type" ld)))
-                (pt-amounts-with-asymmetric:[decimal] (at "ppa" (at "clad-op" clad)))
-                ;;
-                (lp-id:string (ref-SWP::UR_TokenLP swpair))
-                (gw:[decimal] (ref-SWP::UR_GenesisWeigths swpair))
-                (read-lp-supply:decimal (ref-SWP::URC_LpCapacity swpair))
-                (primary-lp-amount:decimal (at "primary-lp" clad))
-                (secondary-lp-amount:decimal (at "secondary-lp" clad))
-                (lp-mint:bool (at "lp-mint" (at "clad-op" clad)))
-                (lp-to-mint:decimal (if lp-mint primary-lp-amount (+ primary-lp-amount secondary-lp-amount)))
-            )
-            (if iz-asymmetric
-                (do
-                    (if iz-balanced
-                        (with-capability (SWPL|S>ADD_BALANCED-LQ account swpair balanced-liquidity)
-                            (with-capability (SWPL|S>ADD_ASYMMETRIC-LQ account swpair asymmetric-liquidity)
-                                (ref-SWP::XE_UpdateSupplies swpair pt-amounts-with-asymmetric)
-                                (if (= read-lp-supply 0.0)
-                                    (ref-SWP::XB_ModifyWeights swpair gw)
-                                    true
-                                )
-                            )
-                        )
-                        (with-capability (SWPL|S>ADD_ASYMMETRIC-LQ account swpair asymmetric-liquidity)
-                            (ref-SWP::XE_UpdateSupplies swpair pt-amounts-with-asymmetric)
-                        )
-                    )
-                    (with-capability (SWPL|S>ASYMMETRIC-LQ-GASEOUS-TAX (at "gaseous-text" clad)) true)
-                    (if asymmetric-collection
-                        (let
-                            (
-                                (ref-U|SWP:module{UtilitySwpV3} U|SWP)
-                                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                                (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                                (ref-ORBR:module{OuroborosV4} OUROBOROS)
-                                (ref-SWPI:module{SwapperIssueV5} SWPI)
-                                ;;
-                                (ignis-id:string (ref-DALOS::UR_IgnisID))
-                                (ouro-id:string (ref-DALOS::UR_OuroborosID))
-                                (sstoa-id:string (ref-DALOS::UR_SilverStoaID))
-                                (primordial-swpair:string (ref-SWP::UR_PrimordialPool))
-                                (lqboost-ignis-tax:decimal (at "lqboost-ignis-tax" clad))
-                                (primordial-supplies:[decimal] (ref-SWP::UR_PoolTokenSupplies primordial-swpair))
-                                ;;
-                                ;;Computing the LQ Boost Tax
-                                ;;
-                                (ouro-mint-amount:decimal 
-                                    (if (= lqboost-ignis-tax 0.0)
-                                        0.0
-                                        (at 0 (ref-ORBR::URCv_Compress lqboost-ignis-tax))
-                                    )
-                                )    
-                                (dsid:object{UtilitySwpV3.DirectSwapInputData}
-                                    (ref-U|SWP::UDC_DirectSwapInputData
-                                        [ouro-id]
-                                        [ouro-mint-amount]
-                                        sstoa-id
-                                    )
-                                )
-                                (sstoa-burn-amount:decimal 
-                                    (if (= lqboost-ignis-tax 0.0)
-                                        0.0
-                                        (ref-SWPI::URCv_Swap primordial-swpair dsid false)
-                                    )
-                                )
-                                (bk-ids:[string] (at "bk-ids" (at "clad-op" clad)))
-                                (bk-amt:[decimal] (at "bk-amt" (at "clad-op" clad)))
-                            )
-                            (with-capability (SECURE) (XI_AddLiqSendAndMint patron account lp-id lp-to-mint clad))
-                            ;;Handle Special Targets
-                            (if (!= bk-ids [BAR])
-                                (ref-TFT::C_MultiBulkTransfer
-                                    patron
-                                    SWP|SC_NAME
-                                    [bk-ids]
-                                    [ignis-id]
-                                    [bk-amt]
-                                )
-                                true
-                            )
-                            ;;Handle Liquid Boost
-                            (if (!= lqboost-ignis-tax 0.0)
-                                (do
-                                    (ref-DPTF::C_Burn patron SWP|SC_NAME ignis-id lqboost-ignis-tax)
-                                    (ref-DPTF::C_Mint patron SWP|SC_NAME ouro-id ouro-mint-amount false)
-                                    (ref-DPTF::C_Burn patron SWP|SC_NAME sstoa-id sstoa-burn-amount)
-                                    (ref-SWP::XE_UpdateSupplies 
-                                        primordial-swpair 
-                                        (zip (+) primordial-supplies [(- 0.0 sstoa-burn-amount) ouro-mint-amount 0.0])
-                                    )
-                                )
-                                true
-                            )
-                            (with-capability (SWPL|S>ASYMMETRIC-LQ-DEFICIT-TAX (at "deficit-text" clad)) true)
-                            (with-capability (SWPL|S>ASYMMETRIC-LQ-FUELING-TAX (at "fueling-text" clad)) true)
-                            (with-capability (SWPL|S>ASYMMETRIC-LQ-SPECIAL-TAX (at "special-text" clad)) true)
-                            (with-capability (SWPL|S>ASYMMETRIC-LQ-LQBOOST-TAX (at "lqboost-text" clad)) true)
-                        )
-                        (with-capability (SECURE) (XI_AddLiqSendAndMint patron account lp-id lp-to-mint clad))
-                    )
-                )
-                (with-capability (SWPL|S>ADD_BALANCED-LQ account swpair balanced-liquidity)
-                    (if (= read-lp-supply 0.0)
-                        (ref-SWP::XB_ModifyWeights swpair gw)
-                        true
-                    )
-                    (ref-SWP::XE_UpdateSupplies swpair (at "ppb" (at "clad-op" clad)))
-                    (with-capability (SECURE) (XI_AddLiqSendAndMint patron account lp-id lp-to-mint clad))
-                )
-            )
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_AddLiqSendAndMint 
-        (patron:string 
-            account:string lp-id:string lp-amount:decimal 
-            clad:object{SwapperLiquidityV4.CompleteLiquidityAdditionData}
-        )
-        (require-capability (SECURE))
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-TFT:module{TrueFungibleTransferV4} TFT)
-            )
-            (ref-TFT::C_MultiTransfer
-                patron
-                account
-                SWP|SC_NAME
-                (at "mt-ids" (at "clad-op" clad))
-                (at "mt-amt" (at "clad-op" clad))
-                true
-            )
-            (ref-DPTF::C_Mint patron SWP|SC_NAME lp-id lp-amount false)
-        )
-    )
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XE_AutonomousSwapManagement (swpair:string)
-        (P|UEV_IMC)
-        (let
-            (
-                (ref-SWP:module{SwapperV5} SWP)
-                (ref-SWPI:module{SwapperIssueV5} SWPI)
-                (pool-worth:decimal (at 0 (ref-SWPI::URC_PoolValue swpair)))
-                (inactive-limit:decimal (ref-SWP::UR_InactiveLimit))
-            )
-            (with-capability (P|SWPL|CALLER)
-                (if (< pool-worth inactive-limit)
-                    (ref-SWP::XE_CanAddOrSwapToggle swpair false false)
-                    (ref-SWP::XE_CanAddOrSwapToggle swpair true false)
-                )
-            )
-        )
-    )
-    ;;{5.7}  User [A/C]
-
-)
-
-;; --- tables for 17_SWPL.pact (2 defined) ---
 ;; UPGRADE MODE: this module is assumed already deployed, so its
 ;; tables already exist and (create-table) would ABORT the whole
 ;; transaction. They are listed here, commented, for reference.

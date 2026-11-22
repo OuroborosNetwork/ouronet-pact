@@ -1,0 +1,38 @@
+(print "")
+(print "================================================================")
+(print "FILE  REPL/deploy-stoa-interfaces.repl")
+(print "================================================================")
+;; deploy-stoa-interfaces.repl -- the two `stoa-ns` interfaces that UNITY and DALOS share.
+;; Deploy ONLY, no assertions.
+;;
+;; LOADED BEFORE `[0.1]_Interfaces.repl`, AND THAT POSITION IS FORCED BY DALOS. `01_DALOS.pact`
+;; now carries `(implements stoa-ns.StoaAccountReaderV1)`, so the interface must exist before
+;; Stage 1's Core is deployed -- which is EARLIER than `deploy-unity.repl`, where UNITY's own
+;; three interfaces live. Putting these two there instead gives
+;; `Cannot find module: stoa-ns.StoaAccountReaderV1` on DALOS.
+;;
+;; WHY THESE TWO ARE `stoa-ns` AND NOT `ouronet-ns`:
+;;
+;;   StoaPolicyV1         a mirror of `ouronet-ns.OuronetPolicyV2`, which UNITY implements.
+;;                        UNITY is deployed on ALL TEN chains and OuronetPolicyV2 exists on
+;;                        chain 0 alone, so naming the original made UNITY undeployable off
+;;                        chain 0 -- an `implements` of a missing interface is fatal at LOAD.
+;;
+;;   StoaAccountReaderV1  the three DALOS account readers the Vesta Vault needs, as a TYPE
+;;                        available everywhere. UNITY holds a stored modref of this type
+;;                        instead of naming `ouronet-ns.DALOS`, which was the other load-time
+;;                        blocker. DALOS implements it; nothing else does.
+;;
+;; Both ship in `Deploy/PureV31/00_deploy.pact`, the all-chain transaction, alongside UNITY.
+;;
+;; Assumes Stage 00 (the Stoa sandbox, for the `stoa-ns` namespace) is loaded.
+
+(begin-tx "stoa-ns — StoaPolicyV1 + StoaAccountReaderV1")
+;;ns-operate-keyset guards the `stoa-ns` namespace, the same signature the Stoa sandbox uses
+;;for its own interfaces in init-phase-02.
+(env-sigs
+  [{"key": "1a4e15d3c51e0b73e92644600487ba8eaae312e1a178b91801d54e13c1b350a5", "caps": []}])
+(load "../0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact")
+(load "../0_Stoa/unity/0_Interfaces/05_StoaAccountReaderV1.pact")
+(env-sigs [])
+(commit-tx)

@@ -1,11 +1,29 @@
 # HANDOFF — the UNITY deploy round
 <!-- purpose: CHECKPOINT of the in-flight UNITY work and the round that must carry it: what is built, what is not, the measured interface cascade, and the ordering constraints. -->
 
-Checkpoint, 2026-11-21. Not a finished round plan — a record of where the work stands and what
-the round will have to carry, measured rather than remembered.
+Checkpoint, 2026-11-21, **superseded in its sizing by 2026-11-22**. Not a finished round plan —
+a record of where the work stands and what the round will have to carry, measured rather than
+remembered.
 
 Read [`HOW-DEPLOY-ROUNDS-WORK.md`](../HOW-DEPLOY-ROUNDS-WORK.md) first. This document applies
 that procedure to one body of work; it does not restate it.
+
+> **THE ROUND IS BUILT: `Deploy/PureV31/`, 15 transactions, and its README is now the
+> authoritative plan.** Read that first; this document is the reasoning behind it. Two things
+> here are OUT OF DATE by design and are kept because the reasoning still matters:
+>
+> - **The cascade is 12 modules here. The round ships 24.** Two more interfaces bumped after
+>   this was written. Never size a round from a remembered number — §3's *method* is the part
+>   to reuse.
+> - **UNITY no longer depends on DALOS or `U|G`.** On 2026-11-22 all seven `ouronet-ns`
+>   references were removed so the module could be deployed on the nine non-home chains, which
+>   it could not be before: Pact resolves a module name when it COMPILES, so `implements
+>   ouronet-ns.OuronetPolicyV2` and `ouronet-ns.DALOS` were each fatal at LOAD off chain 0, and
+>   **gating the call does not help** — a reference reached only inside
+>   `(if (= chain-id "0") …)` still aborts the deploy. The fix: a `stoa-ns` mirror interface,
+>   a localised `UEV_Any`, and DALOS as a STORED MODREF typed on `stoa-ns.StoaAccountReaderV1`
+>   (which DALOS now implements). So UNITY loads FIRST in the chain, not after DALOS — the
+>   opposite of what §4 says. See `Deploy/PureV31/README.md` § *RESOLVED 2026-11-22*.
 
 ---
 

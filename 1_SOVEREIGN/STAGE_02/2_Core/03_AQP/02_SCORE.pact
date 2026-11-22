@@ -530,7 +530,7 @@
             \ policy definition in every deploy and every fixture."
         (let
             (
-                (ref-P|UNITY:module{OuronetPolicyV2} stoa-ns.UNITY)
+                (ref-P|UNITY:module{stoa-ns.StoaPolicyV1} stoa-ns.UNITY)
                 (mg:guard (create-capability-guard (P|AQP-SCORE|CALLER)))
             )
             (ref-P|UNITY::P|A_AddIMP mg)

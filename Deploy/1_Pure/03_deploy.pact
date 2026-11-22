@@ -2,15 +2,20 @@
 ;; OURONET DEPLOY -- file 3 of 26
 ;; This is STEP 3 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-2 must have run first, including the init steps between deploys.
-;; 3 source file(s), 372,547 gas measured in the REPL gas model, 327,294 bytes
+;; 3 source file(s), 284,246 gas measured in the REPL gas model, 285,488 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
+;;   1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/04_BRD.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact
-;;   1_SOVEREIGN/STAGE_01/2_Core/06_DPOF.pact
 ;;
-;; TOTAL: 3 interface(s), 3 module(s), 14 table(s)
+;; TOTAL: 4 interface(s), 3 module(s), 10 table(s)
 ;; What it DEPLOYS, in load order:
+;;   -- 1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
+;;      interface  OuronetInfoV4
+;;      module     IGNIS
+;;      table      P|T
+;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/04_BRD.pact
 ;;      interface  BrandingV3
 ;;      module     BRD
@@ -26,20 +31,2021 @@
 ;;      table      DPTF|PropertiesTable
 ;;      table      DPTF|BalanceTable
 ;;      table      DPTF|RoleTable
-;;   -- 1_SOVEREIGN/STAGE_01/2_Core/06_DPOF.pact
-;;      module     DPOF
-;;      table      P|T
-;;      table      P|MT
-;;      table      DPOF|T|Properties
-;;      table      DPOF|T|Nonces
-;;      table      DPOF|T|VerumRoles
-;;      table      DPOF|T|AccountRoles
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
 ;; and the `ouronet-ns` namespace, which the first line sets.
 ;; ---------------------------------------------------------------------------
 
 (namespace "ouronet-ns")
+
+;; ===== 1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact ===================
+
+;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
+;; IgnisCollectorV4: already deployed and unchanged -- see LIVE_INTERFACES
+
+
+;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
+(interface OuronetInfoV4
+    @doc "Holds Information Schemas"
+
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    ;;{G2}  schemas
+    ;;{G3}  tables  ⟨cannot exist in an interface⟩
+    ;;{G4}  capabilities
+    ;;{G5}  functions
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;{P1}  constants
+    ;;{P2}  schemas
+    ;;{P3}  tables  ⟨cannot exist in an interface⟩
+    ;;{P4}  capabilities
+    ;;{P5}  functions
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;{3.1}  constants
+    ;;{3.2}  schemas
+    ;;
+    ;;  SCHEMAS
+    ;;
+    (defschema ClientInfo
+        pre-text:[string]
+        post-text:[string]
+        ignis:object{ClientIgnisCosts}
+        stoa:object{ClientStoaCosts}
+        output:list
+    )
+    (defschema ClientIgnisCosts
+        ignis-discount:decimal
+        ignis-full:decimal
+        ignis-need:decimal
+        ignis-text:string
+    )
+    (defschema ClientStoaCosts
+        stoa-discount:decimal
+        stoa-full:decimal
+        stoa-need:decimal
+        stoa-split:[decimal]
+        stoa-targets:[string]
+        stoa-text:string
+    )
+    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  Trivial [bronze]
+    ;;{C2}  Simple
+    ;;{C3}  Composed
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    ;;
+    ;;
+    ;;  [UDC] Functions
+    ;;
+    (defun OI|UDC_ClientInfo:object{ClientInfo} (a:[string] b:[string] c:object{ClientIgnisCosts} d:object{ClientStoaCosts} e:list))
+    (defun OI|UDC_ClientIgnisCosts:object{ClientIgnisCosts} (a:decimal b:decimal c:decimal d:string))
+    (defun OI|UDC_ClientStoaCosts:object{ClientStoaCosts} (a:decimal b:decimal c:decimal d:[decimal] e:[string] f:string))
+        ;;
+    (defun OI|UDC_FullStoaCosts:object{ClientStoaCosts} (kfp:decimal))
+    (defun OI|UDC_StoaCosts:object{ClientStoaCosts} (patron:string kfp:decimal))
+    (defun OI|UDC_NoStoaCosts:object{ClientStoaCosts} ())
+    (defun OI|UDC_DynamicStoaCost:object{ClientStoaCosts} (patron:string kfp:decimal))
+        ;;
+    (defun OI|UDC_IgnisCosts:object{ClientIgnisCosts} (patron:string ifp:decimal))
+    (defun OI|UDC_NoIgnisCosts:object{ClientIgnisCosts} ())
+    (defun OI|UDC_DynamicIgnisCost:object{ClientIgnisCosts} (patron:string ifp:decimal))
+    ;;{5.2}  Compute [UC]
+    ;;
+    ;;
+    ;;  [UC] Functions
+    ;;
+    (defun OI|UC_IfpFromOutputCumulator:decimal (input:object{IgnisCollectorV4.OutputCumulator}))
+    (defun OI|UC_ShortAccount:string (account:string))
+    (defun OI|UC_ConvertPrice:string (input-price:decimal))
+    (defun OI|UC_FormatIndex:string (index:decimal))
+    (defun OI|UC_FormatTokenAmount:string (amount:decimal))
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    ;;
+    ;;
+    ;;  [UR] Functions
+    ;;
+    (defun OI|UR_StoaTargets:[string] ())
+    ;;{5.4}  Validate [UEV/CAP]
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;;{5.7}  User [A/C]
+
+)
+
+(module IGNIS GOV
+    @doc "IGNIS — the virtual-chain gas collector, implementing IgnisCollectorV3 and \
+        \ OuronetInfoV2. It compresses and primes OutputCumulators into per-interactor \
+        \ charges, splitting a GAS_QUARTER cut between smart-account interactors and the \
+        \ principal; XE_CollectIgnis debits the patron and credits collectors via DALOS balance \
+        \ updates, while STOA collection splits native STOA 10/20/30/40 across \
+        \ Demiourgos/Dalos/maintenance/Ouroboros. Also hosts shared cost/format helpers and \
+        \ the DALOS per-op tier cost readers."
+
+    ;;<=========================================================================>
+    ;;{0}  IMPLEMENTERS
+    ;;
+    (implements OuronetPolicyV2)
+    (implements IgnisCollectorV4)
+    (implements OuronetInfoV4)
+
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    ;;
+    (defconst GOV|MD_IGNIS                              (keyset-ref-guard (GOV|Demiurgoi)))
+    ;;{G2}  schemas
+    ;;{G3}  tables
+    ;;{G4}  capabilities
+    (defcap GOV ()                                      (compose-capability (GOV|IGNIS_ADMIN)))
+    (defcap GOV|IGNIS_ADMIN ()                          (enforce-guard GOV|MD_IGNIS))
+    ;;{G5}  functions
+    (defun GOV|Demiurgoi ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|Demiurgoi)
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;{P1}  constants
+    (defconst P|I                                       (P|Info))
+    ;;{P2}  schemas
+    ;;{P3}  tables
+    ;;
+    ;;
+    (deftable P|T:{OuronetPolicyV2.P|S})
+    (deftable P|MT:{OuronetPolicyV2.P|MS})
+    ;;{P4}  capabilities
+    (defcap P|IGNIS|CALLER ()
+        true
+    )
+    (defcap P|SECURE-CALLER ()
+        (compose-capability (P|IGNIS|CALLER))
+        (compose-capability (SECURE))
+    )
+    ;;{P5}  functions
+    (defun P|Info ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::P|Info)
+        )
+    )
+    (defun P|UR:guard (policy-name:string)
+        (at "policy" (read P|T policy-name ["policy"]))
+    )
+    (defun P|UR_IMP:[guard] ()
+        ;;DEFAULT ADDED 2026-09-14 (owner ruling). This was a bare `read`, which RAISES
+        ;;`No value found in table <M>_P|MT for key: InterModulePolicies` when the row does not
+        ;;exist -- i.e. before ANY module has registered. P|UEV_IMC is built on this, so in that
+        ;;window the inter-module gate answered with a raw table error naming a row key instead of
+        ;;refusing cleanly. Surfaced by the X-01 repair, which removed the harness registration
+        ;;that had been creating the row as a side effect.
+        ;;
+        ;;The default is the module's OWN SECURE capability guard, which is exactly what
+        ;;P|A_AddIMP already seeds the row with. So reader and writer now agree on what an
+        ;;unregistered policy list contains, and the gate's answer is the same before and after
+        ;;the first registration: satisfiable only from inside this module.
+        (with-default-read P|MT P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := mp}
+            mp
+        )
+    )
+    (defun P|UEV_IMC ()
+        (let
+            (
+                (ref-U|G:module{OuronetGuardsV2} U|G)
+            )
+            (ref-U|G::UEV_Any (P|UR_IMP))
+        )
+    )
+    (defun P|A_Add (policy-name:string policy-guard:guard)
+        (with-capability (GOV|IGNIS_ADMIN)
+            (write P|T policy-name
+                {"policy" : policy-guard}
+            )
+        )
+    )
+    (defun P|A_AddIMP (policy-guard:guard)
+        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
+            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
+            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
+        (with-capability (GOV|IGNIS_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    ;;
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" :
+                            (if (contains policy-guard mp)
+                                mp
+                                (ref-U|LST::UC_AppL mp policy-guard)
+                            )
+                        }
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_RemoveIMP (policy-guard:guard)
+        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
+            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
+            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
+        (with-capability (GOV|IGNIS_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    ;;
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_SetIMP (policy-guards:[guard])
+        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
+            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
+            \ the module can no longer reach its own P|UEV_IMC-gated functions."
+        (with-capability (GOV|IGNIS_ADMIN)
+            (let
+                (
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
+                (write P|MT P|I
+                    {"m-policies" : (distinct policy-guards)}
+                )
+            )
+        )
+    )
+    (defun P|A_Define ()
+        (let
+            (
+                (ref-P|DALOS:module{OuronetPolicyV2} DALOS)
+                (mg:guard (create-capability-guard (P|IGNIS|CALLER)))
+            )
+            (ref-P|DALOS::P|A_AddIMP mg)
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;{3.1}  constants
+    (defconst BAR                                       (CT_Bar))
+    (defconst STOAPREC                                  (CT_StoaPrec))
+    ;;
+    (defconst DALOS|SC_NAME
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|DALOS|SC_NAME)
+        )
+    )
+    (defconst OUROBOROS|SC_NAME
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|OUROBOROS|SC_NAME)
+        )
+    )
+    (defconst GAS_QUARTER 0.25)
+    ;;
+    ;;  IGNIS COST REHAUL (owner batch 2026-09-05) — THE single home of every pricing constant.
+    ;;  1 ignis = 1 USD/EUR cent (hard peg). Everyone reads these via UC_IgnisWeight /
+    ;;  UC_IgnisDeter; no module keeps local GAS|/deter constants. Adding a new op later
+    ;;  means adding its key here (IGNIS module upgrade) — accepted trade-off for one
+    ;;  manageable location. Source of values: OWNER_DECISIONS in
+    ;;  REPL/_ignis_deter_worksheet.py == OuronetInformational/IGNIS-PRICING/IGNIS-DETER-WORKSHEET.md.
+    ;;
+    (defconst IG|WEIGHTS
+        {"tx"         : 1.0
+        ,"ins"        : 3.0
+        ;;update granularity CALIBRATED (substage 6, REPL/Kursan/IGNIS-bucket-calibration.repl):
+        ;;measured 5-field vs 1-field update = 2.08x, but the original ceil(fields/2) model
+        ;;predicted 3.0x — updates have a HIGH fixed base and a small marginal per field, so the
+        ;;divisor moved 2 -> 4 (ceil(fields/4) => 1 field=1, 5 fields=2, ratio 2.0 ~= measured).
+        ,"upd-per-4f" : 1.0
+        ,"xcall"      : 2.0
+        ,"w-s"        : 1.0
+        ,"w-m"        : 2.0
+        ,"w-l"        : 3.0
+        ,"w-xl"       : 5.0
+        ;;read multipliers CALIBRATED against measured Pact gas (substage 6,
+        ;;REPL/Kursan/IGNIS-bucket-calibration.repl): measured M/L/XL vs S = 2.4 / 5.4 / 9.4.
+        ;;The original 1/1/2/3 guess was far too flat — a big row costs nearly as much to read
+        ;;as to write. Write multipliers measured 1.72/3.28/5.36 vs model 2/3/5 => kept as-is.
+        ,"r-s"        : 1.0
+        ,"r-m"        : 2.0
+        ,"r-l"        : 5.0
+        ,"r-xl"       : 9.0
+        ,"wipe-nonce" : 5.0
+        ,"frag-nonce" : 100.0}
+    )
+    ;;
+    ;;  IG|LEGS — named INTERNAL write legs charged inside XI_/XB_ writers. These are NOT client
+    ;;  ops: one user operation adds several of them (stake a token -> write a tracker slot AND
+    ;;  bump a total), so a composed op's price is its own price plus whichever legs it touches.
+    ;;  Kept separate from the other two maps ON PURPOSE — IG|DETER is deterrence, IG|COMPONENTS
+    ;;  is per-CLIENT-OP work, IG|LEGS is per-WRITE work. Values below are exactly what these
+    ;;  sites charged as hardcoded tiers before centralisation (medium 3 / biggest 5), so lifting
+    ;;  them here moved no price; from now on a leg is retuned HERE, not hunted for in AQP.
+    ;;
+    (defconst IG|LEGS
+        {"tracker-write-tf"          : 3.0
+        ,"tracker-write-of"          : 3.0
+        ,"tracker-write-collectable" : 3.0
+        ,"tracker-zero-tf"           : 3.0
+        ,"ben-total-tf"              : 5.0
+        ,"ben-nonce-total-sf"        : 3.0
+        ,"ben-nonce-total-nf"        : 3.0
+        ,"ank-sync-count-tf"         : 5.0
+        ,"ank-sync-count-collectable": 5.0
+        ,"stake-anchor-refresh"      : 3.0
+        ;;legs lifted out of Stage-1 writers/composers (2026-09-06, same parity rule: each value
+        ;;is exactly what its site charged as a hardcoded tier, so lifting moved no price)
+        ,"special-tf-link"           : 5.0
+        ,"special-of-link"           : 5.0
+        ,"vst-link-role-toggle-tf"   : 4.0
+        ,"vst-link-role-toggle-of"   : 5.0
+        ,"lp-mint"                   : 2.0
+        ;;GENERIC UNIT TIERS. Owner 2026-09-07: "we run no more table values, but constants for
+        ;;determining prices now." These six are the pre-rehaul DALOS usage-price tiers
+        ;;(ignis|smallest .. ignis|biggest, ignis|branding) lifted here VERBATIM, so the move
+        ;;changed no price -- only where the number lives. They are per-ITEM units fed to scaling
+        ;;formulas (per nonce, per amount, per fragment, per transfer-size band), NOT per-op
+        ;;prices; those are IG|DETER + IG|COMPONENTS. Retune a unit here and every site follows.
+        ,"tier-smallest"             : 1.0
+        ,"tier-small"                : 2.0
+        ,"tier-medium"               : 3.0
+        ,"tier-big"                  : 4.0
+        ,"tier-biggest"              : 5.0
+        ,"tier-branding"             : 100.0
+        ;;The old ignis|token-issue (500), kept as a LEG because its one surviving live site is
+        ;;MTX-SWP::C_AddSleepingLiquidity, where it is a leg INSIDE a defpact that already
+        ;;carries deter:issue-swp-pair 5000 -- it was never that op's own price.
+        ,"tier-token-issue"          : 500.0}
+    )
+    (defconst IG|DETER
+        {"usage"             : 1.0
+        ,"setup"             : 5.0
+        ,"auth"              : 10.0
+        ,"fee"               : 25.0
+        ,"small"             : 50.0
+        ,"token-account"     : 50.0
+        ,"issue-tf"          : 1000.0
+        ,"issue-of"          : 1000.0
+        ,"issue-sft"         : 2000.0
+        ,"issue-nft"         : 2500.0
+        ,"issue-ats-pair"    : 4000.0
+        ,"issue-swp-pair"    : 5000.0
+        ,"issue-shareholder" : 10000.0
+        ,"issue-dsa-vault"   : 5000.0
+        ,"issue-dsa-agency"  : 2000.0
+        ;;a VST link's OWN deterrence ($2.50); the DPTF/DPOF it issues is charged separately
+        ,"vst-link"          : 250.0
+        ,"lp-churn"          : 1000.0
+        ;;Anchors are a FLAT 500 regardless of what they anchor (owner 2026-09-06). This
+        ;;SUPERSEDES the 2026-09-05 rule of "half the issuance price of the anchored asset"
+        ;;(anchor-tf 500 / anchor-sf 1000 / anchor-nf 1250), which is why there is now a single
+        ;;key. The op's component cost is charged ON TOP, like every other priced op.
+        ,"anchor"            : 500.0
+        ,"revoke-anchor"     : 100.0
+        ,"revoke-boost"      : 500.0
+        ,"combine-triplet"   : 100.0
+        ,"add-score"         : 200.0
+        ,"revoke-score"      : 250.0
+        ,"pool-stake-toggle" : 50.0
+        ,"fvt-split-setup"   : 100.0
+        ,"fvt-link-toggle"   : 50.0
+        ;;100 -> 50 (owner, 2026-10-26). Unstaling is permissionless maintenance that makes
+        ;;someone ELSE's inject cheaper, so it belongs with `sync-anchors` (50) rather than at
+        ;;twice its price.
+        ,"unstale"           : 50.0
+        ,"frag-enable"       : 100.0
+        ;; legacy-honored flat values (owner batch did NOT reprice these — values preserved,
+        ;; now sourced from here instead of module-local GAS| defconsts; substage 5 rewire):
+        ,"issue-score"       : 1000.0
+        ,"issue-triplet"     : 500.0
+        ,"issue-score-model" : 500.0
+        ,"issue-pool"        : 1000.0
+        ,"issue-fvt"         : 1000.0
+        ,"issue-multiplet"   : 500.0
+        ,"add-score-entity"  : 500.0
+        ,"add-reward-link"   : 500.0
+        ;;COLLECT AND INJECT CARRY NO DETERRENCE (owner ruling, 2026-10-26). Both were 500 and
+        ;;both were sitting in the "legacy-honored" block below, never actually repriced -- so
+        ;;they inherited an ISSUANCE tier. Deterrence exists to make SPAM CREATION expensive;
+        ;;these two are the opposite of creation. Collecting is a holder claiming earnings he
+        ;;has already accrued, done daily across several aggregators; injecting is an owner
+        ;;funding his own lane, which is the entire point of having created it. Charging either
+        ;;a creation-tier flat fee taxes the system's most routine actions hardest: four daily
+        ;;collects cost ~2,230 IGNIS just to be paid.
+        ;;
+        ;;ZERO IS THE DETERRENCE, NOT THE PRICE. `UC_IgnisPrice` is (deter + components), so
+        ;;both ops still pay their REAL computed work -- 57 for CC_Collect, and the inject's own
+        ;;component cost. What is removed is the arbitrary flat charge on top of it.
+        ,"aqp-inject"        : 0.0
+        ,"aqp-collect"       : 0.0
+        ,"sync-anchors"      : 50.0
+        ;;Re-rating is permissionless maintenance, like the anchor syncs it sits beside, so it
+        ;;carries their deterrence rather than a settings-change tier. The charge is FLAT per
+        ;;transaction while the component charge is PER HOLDER, which is the combination that
+        ;;makes a one-account slice uneconomic and a forty-account slice cheap -- the sweep is
+        ;;designed to be fanned out in batches, not fired one holder at a time.
+        ,"backfill"          : 50.0
+        ,"recompute-capture" : 300.0
+        ,"set-oracle-auth"   : 300.0
+        ,"oracle-write"      : 200.0
+        ,"royalty-dispose"   : 400.0
+        ,"royalty-fuel"      : 500.0
+        ,"set-agency-fee"    : 300.0
+        ;;Ouronet ACCOUNT CREATION carries NO IGNIS charge — these two entries are the DOLLAR
+        ;;BASIS for its STOA leg only ($5 standard / $10 smart), consumed via UC_StoaPrice and
+        ;;gated by DALOS's account-creation-stoa switch.
+        ,"acct-standard"     : 500.0
+        ,"acct-smart"        : 1000.0
+        ;;Unlocking fee parameters costs a FLAT $50 in IGNIS and $50 in STOA, every time
+        ;;(owner 2026-09-06). This REPLACES the old escalating ladder (base x (unlocks+1),
+        ;;unbounded), whose intent was cheap-first/punitive-later; flat makes unlocking
+        ;;uniformly expensive and not worth doing casually.
+        ;;Blue-flag BRANDING carries no IGNIS charge either — this is the DOLLAR BASIS for its
+        ;;STOA leg only: $25 per month (owner 2026-09-07), consumed via UC_StoaPrice, so
+        ;;BRD::URCi_UpgradeBranding = months x 250 STOA at the $0.10 peg.
+        ,"branding-blue"     : 2500.0
+        ;;PYTHIA tolls carry NO IGNIS charge — dollar basis for their STOA leg only, and they
+        ;;are NON-DISCOUNTABLE (collected with XB_CollectStoaFull). $50 deploy / $10 rename
+        ;;(owner 2026-09-07) = 500 / 100 STOA at the $0.10 peg, i.e. exactly today's amounts.
+        ;;Defining a collectable SET is NOT an issuance (no STOA leg) -- it only carries its
+        ;;own IGNIS deterrence of $5 (owner 2026-09-07). The collectable itself is taxed on
+        ;;its own issue.
+        ,"define-set"        : 500.0
+        ;;Adding/removing an ATS secondary is a LINK, not an issuance: small deterrent only,
+        ;;the same deal as a VST link (owner 2026-09-07). The ortofungible being linked is
+        ;;taxed on its own issue.
+        ,"ats-secondary"     : 250.0
+        ;;Withdrawing accrued fees is a FLAT 100x deterrence and nothing else -- the one
+        ;;op that deliberately charges deter with NO component cost (owner 2026-09-07).
+        ,"fee-withdraw"      : 100.0
+        ,"pythia-deploy"     : 5000.0
+        ,"pythia-rename"     : 1000.0
+        ,"fee-unlock"        : 5000.0}
+    )
+    ;;
+    ;;  IG|COMPONENTS — the PROPER IGNIS COMPUTATION per client op: the cost of the work it
+    ;;  actually does (writes/updates/reads/scans/cross-module hops), priced with IG|WEIGHTS
+    ;;  and calibrated against measured gas. This is the half that is NOT deterrence: an op's
+    ;;  total is UC_IgnisPrice = deter + components. Keyed by the TALOS client name
+    ;;  <ENTITY>|<FN>, so this map, the price sheet and the deter worksheet are one list.
+    ;;  GENERATED — regenerate with REPL/_ignis_price_sheet.py's analyser after code changes.
+    ;;
+    (defconst IG|COMPONENTS
+        {"AQP-ANK|C_IssueNonFungibleAnchor"             : 74.0
+        ,"AQP-ANK|C_IssueNonFungibleSetAnchor"          : 74.0
+        ,"AQP-ANK|C_IssueSemiFungibleAnchor"            : 74.0
+        ,"AQP-ANK|C_IssueTrueFungibleAnchor"            : 74.0
+        ,"AQP-ANK|C_RevokeAnchor"                       : 67.0
+        ,"AQP-ANK|C_RevokeBoostClass"                   : 10.0
+        ,"AQP-DSA|C_BurnRoyalty"                        : 5.0
+        ,"AQP-DSA|C_DefineDelegationVault"              : 11.0
+        ,"AQP-DSA|C_FuelRoyalty"                        : 5.0
+        ,"AQP-DSA|CC_OpenAgency"                         : 11.0
+        ,"AQP-DSA|C_OracleWrite"                        : 22.0
+        ,"AQP-DSA|C_RecomputeCapture"                   : 21.0
+        ,"AQP-DSA|C_SetAgencyFee"                       : 8.0
+        ,"AQP-DSA|C_SetOracleAuth"                      : 10.0
+        ,"AQP-DSA|C_WithdrawRoyalty"                    : 5.0
+        ,"AQP-FVT|CC_Collect"                           : 57.0
+        ,"AQP-FVT|CC_Inject"                            : 21.0
+        ,"AQP-FVT|CC_InjectFinalize"                    : 7.0
+        ,"AQP-FVT|CC_InjectStream"                      : 5.0
+        ,"AQP-FVT|CC_LatchStreamEligible"               : 23.0
+        ,"AQP-FVT|CC_SweepBegin"                        : 19.0
+        ,"AQP-FVT|CC_SweepRevokeAnchor"                 : 29.0
+        ,"AQP-FVT|CC_UnstaleMyScores"                   : 11.0
+        ,"AQP-FVT|CCp_InjectFixChunk"                   : 13.0
+        ,"AQP-FVT|CCp_SweepRecomputeChunk"              : 17.0
+        ,"AQP-FVT|CCp_UnstaleAll"                       : 23.0
+        ,"AQP-FVT|C_AddRewardLink"                      : 11.0
+        ,"AQP-FVT|C_AddScoreEntity"                     : 39.0
+        ,"AQP-FVT|C_Control"                            : 8.0
+        ,"AQP-FVT|C_Issue"                              : 19.0
+        ,"AQP-FVT|C_IssueMultipletFamily"               : 9.0
+        ,"AQP-FVT|C_RotateOwnership"                    : 7.0
+        ,"AQP-FVT|C_SetCommonDenominator"               : 10.0
+        ,"AQP-FVT|C_SetMosaic"                          : 11.0
+        ,"AQP-FVT|C_SetQualitySplit"                    : 11.0
+        ,"AQP-FVT|C_SetSplitMode"                       : 11.0
+        ,"AQP-FVT|C_ToggleRewardLink"                   : 11.0
+        ,"AQP-FVT|C_ToggleScoreEntityLink"              : 11.0
+        ,"AQP-POOL|CC_FullVacate"                       : 97.0
+        ,"AQP-POOL|CC_StakeNonFungibleCollectable"      : 39.0
+        ,"AQP-POOL|CC_StakeOrtoFungible"                : 27.0
+        ,"AQP-POOL|CC_StakeSemiFungibleCollectable"     : 39.0
+        ,"AQP-POOL|CC_StakeTrueFungible"                : 39.0
+        ,"AQP-POOL|CC_UnstakeNonFungibleCollectable"    : 39.0
+        ,"AQP-POOL|CC_UnstakeOrtoFungible"              : 27.0
+        ,"AQP-POOL|CC_UnstakeSemiFungibleCollectable"   : 39.0
+        ,"AQP-POOL|CC_UnstakeTrueFungible"              : 39.0
+        ,"AQP-POOL|CCp_BatchDrainCollectable"           : 41.0
+        ,"AQP-POOL|CCp_BatchDrainOrtoFungible"          : 37.0
+        ,"AQP-POOL|CCp_BatchDrainTrueFungible"          : 43.0
+        ,"AQP-POOL|CCp_BatchVacateCollectables"         : 63.0
+        ,"AQP-POOL|CCp_BatchVacateOrtoFungible"         : 59.0
+        ,"AQP-POOL|CCp_BatchVacateTrueFungible"         : 65.0
+        ,"AQP-POOL|C_AbortVacate"                       : 13.0
+        ,"AQP-POOL|C_AddScore"                          : 43.0
+        ,"AQP-POOL|C_DisablePoolStake"                  : 6.0
+        ,"AQP-POOL|C_EnablePoolStake"                   : 6.0
+        ,"AQP-POOL|C_FinalizeVacate"                    : 17.0
+        ,"AQP-POOL|C_Issue"                             : 20.0
+        ,"AQP-POOL|C_RevokeScore"                       : 48.0
+        ,"AQP-POOL|C_SyncNonFungibleAnchors"            : 36.0
+        ,"AQP-POOL|C_SyncSemiFungibleAnchors"           : 36.0
+        ,"AQP-POOL|C_SyncTrueFungibleAnchors"           : 16.0
+        ,"AQP-POOL|CC_UpdateScoreMultipliers"            : 13.0
+        ,"AQP-POOL|CCp_BackfillScoreSlice"              : 9.0
+        ;;THE THREE-PHASE SCORE REVOKE, plus the freeze release. The two config writes are
+        ;;priced with the other pool settings; the DRAIN is priced like the re-rate it mirrors,
+        ;;per holder, because that is what the transaction does one of per account.
+        ,"AQP-POOL|C_BeginScoreRevoke"                 : 13.0
+        ,"AQP-POOL|Cp_DrainScoreSlice"                : 9.0
+        ,"AQP-POOL|CC_FinalizeScoreRevoke"              : 13.0
+        ,"AQP-FVT|CC_ClearPoolSweep"                   : 5.0
+        ,"AQP-SCR|C_CombineTripletScoreModel"           : 16.0
+        ,"AQP-SCR|C_ControlScore"                       : 13.0
+        ,"AQP-SCR|C_CreateScoreBoostClassLink"          : 26.0
+        ,"AQP-SCR|C_CreateScoreBoostLink"               : 13.0
+        ,"AQP-SCR|C_EnableDebBoost"                     : 13.0
+        ;;Same shape and same cost as EnableDebBoost: one owner-gated flag on the score row, one
+        ;;point write, refused unless the score is empty. Nothing scans.
+        ,"AQP-SCR|C_SetSingleShareWeight"                : 13.0
+        ,"AQP-SCR|C_IssueLiquidityScore"                : 28.0
+        ,"AQP-SCR|C_IssueNonFungibleScore"              : 28.0
+        ,"AQP-SCR|C_IssueNonFungibleScoreDefinition"    : 48.0
+        ,"AQP-SCR|C_IssueNonFungibleSetScoreDefinition" : 48.0
+        ,"AQP-SCR|C_IssueOrtoFungibleScore"             : 28.0
+        ,"AQP-SCR|C_IssueScoreFromModel"                : 69.0
+        ,"AQP-SCR|C_IssueSemiFungibleScore"             : 28.0
+        ,"AQP-SCR|C_IssueSemiFungibleScoreDefinition"   : 26.0
+        ,"AQP-SCR|C_IssueSingleScoreModel"              : 16.0
+        ,"AQP-SCR|C_IssueTriplet"                       : 39.0
+        ,"AQP-SCR|C_IssueTrueFungibleScore"             : 28.0
+        ,"AQP-SCR|C_LockScoreDrift"                     : 13.0
+        ,"AQP-SCR|C_RotateScoreOwnership"               : 13.0
+        ,"ATS|AA_RemoveSecondary"                        : 41.0
+        ,"ATS|C_AddHotRBT"                              : 26.0
+        ,"ATS|C_AddSecondary"                           : 29.0
+        ,"ATS|C_Brumate"                                : 37.0
+        ,"ATS|C_Coil"                                   : 17.0
+        ,"ATS|C_ColdRecovery"                           : 123.0
+        ,"ATS|C_Constrict"                              : 29.0
+        ,"ATS|C_Control"                                : 19.0
+        ,"ATS|C_ControlColdRecoveryFees"                : 19.0
+        ,"ATS|C_ControlHotRecoveryFee"                  : 19.0
+        ,"ATS|C_Cull"                                   : 125.0
+        ,"ATS|C_Curl"                                   : 25.0
+        ,"ATS|C_DirectRecovery"                         : 27.0
+        ,"ATS|C_Fuel"                                   : 7.0
+        ,"ATS|C_HotRecovery"                            : 25.0
+        ,"ATS|C_Issue"                                  : 52.0
+        ,"ATS|C_KickStart"                              : 3.0
+        ,"ATS|C_Redeem"                                 : 41.0
+        ,"ATS|CC_RemoveSecondary"                        : 41.0
+        ,"ATS|C_Reverse"                                : 19.0
+        ,"ATS|C_RotateOwnership"                        : 19.0
+        ,"ATS|C_SetColdRecoveryDuration"                : 24.0
+        ,"ATS|C_SetColdRecoveryFees"                    : 14.0
+        ,"ATS|C_SetDirectRecoveryFee"                   : 19.0
+        ,"ATS|C_SetHibernationFees"                     : 19.0
+        ,"ATS|C_SetHotRecoveryFee"                      : 15.0
+        ,"ATS|C_SwitchColdRecovery"                     : 19.0
+        ,"ATS|C_SwitchDirectRecovery"                   : 19.0
+        ,"ATS|C_SwitchHotRecovery"                      : 19.0
+        ,"ATS|C_Syphon"                                 : 13.0
+        ,"ATS|C_ToggleElite"                            : 19.0
+        ,"ATS|C_ToggleParameterLock"                    : 26.0
+        ,"ATS|C_ToggleUpgrade"                          : 19.0
+        ,"ATS|C_UpdatePendingBranding"                  : 16.0
+        ,"ATS|C_UpdateRoyalty"                          : 19.0
+        ,"ATS|C_UpdateSyphon"                           : 19.0
+        ,"ATS|C_UpgradeBranding"                        : 18.0
+        ,"ATS|C_VestedCoil"                             : 17.0
+        ,"ATS|C_VestedCurl"                             : 25.0
+        ,"ATS|C_WithdrawRoyalties"                      : 11.0
+        ,"CODEX|C_RecordArweaveUpload"                  : 9.0
+        ,"CODEX|C_RegisterStoicTag"                     : 17.0
+        ,"CODEX|C_ReleaseStoicTag"                      : 7.0
+        ,"CODEX|C_RotateCodexGuard"                     : 4.0
+        ,"CUSTODIANS|C_Acquire"                         : 29.0
+        ,"DALOS|C_ControlSmartAccount"                  : 4.0
+        ;;UpdateEliteAccount / …Squared were MISSING from the generated map (same class of
+        ;;omission as SWP|C_IssueStandard). Valued from the ControlSmartAccount shape they share:
+        ;;a single elite-tier recompute per account touched, so the Squared variant is 2x.
+        ,"DALOS|C_UpdateEliteAccount"                   : 4.0
+        ,"DALOS|C_UpdateEliteAccountSquared"            : 8.0
+        ,"DALOS|C_RotateGovernor"                       : 4.0
+        ,"DALOS|C_RotateGuard"                          : 14.0
+        ,"DALOS|C_RotateSovereign"                      : 4.0
+        ,"DALOS|C_RotateStoa"                           : 24.0
+        ,"DEMIPAD|C_Deposit"                            : 117.0
+        ,"DEMIPAD|C_FuelNonFungible"                    : 13.0
+        ,"DEMIPAD|C_FuelOrtoFungible"                   : 9.0
+        ,"DEMIPAD|C_FuelSemiFungible"                   : 13.0
+        ,"DEMIPAD|C_FuelTrueFungible"                   : 9.0
+        ,"DEMIPAD|C_RetrieveNonFungible"                : 13.0
+        ,"DEMIPAD|C_RetrieveOrtoFungible"               : 9.0
+        ,"DEMIPAD|C_RetrieveSemiFungible"               : 13.0
+        ,"DEMIPAD|C_RetrieveTrueFungible"               : 9.0
+        ,"DEMIPAD|C_Withdraw"                           : 29.0
+        ,"DPDC|C_BulkTransfer"                          : 25.0
+        ,"DPDC|C_MultiTransfer"                         : 25.0
+        ,"DPNF|C_Break"                                 : 19.0
+        ,"DPNF|C_Burn"                                  : 13.0
+        ,"DPNF|C_Control"                               : 15.0
+        ,"DPNF|C_Create"                                : 47.0
+        ,"DPNF|C_DefineCompositeSet"                    : 43.0
+        ,"DPNF|C_DefineHybridSet"                       : 45.0
+        ,"DPNF|C_DefinePrimordialSet"                   : 43.0
+        ,"DPNF|C_EnableNonceFragmentation"              : 17.0
+        ,"DPNF|C_EnableSetClassFragmentation"           : 11.0
+        ,"DPNF|C_Issue"                                 : 49.0
+        ,"DPNF|C_Make"                                  : 31.0
+        ,"DPNF|C_MakeFragments"                         : 17.0
+        ,"DPNF|C_MergeFragments"                        : 17.0
+        ,"DPNF|C_MoveCreateRole"                        : 19.0
+        ,"DPNF|C_MoveRecreateRole"                      : 19.0
+        ,"DPNF|C_MoveSetUriRole"                        : 19.0
+        ,"DPNF|C_RenameSet"                             : 9.0
+        ,"DPNF|C_Repurpose"                             : 37.0
+        ,"DPNF|C_RepurposeFragments"                    : 37.0
+        ,"DPNF|C_Respawn"                               : 9.0
+        ,"DPNF|C_ToggleBurnRole"                        : 13.0
+        ,"DPNF|C_ToggleExemptionRole"                   : 13.0
+        ,"DPNF|C_ToggleFreezeAccount"                   : 13.0
+        ,"DPNF|C_ToggleModifyCreatorRole"               : 13.0
+        ,"DPNF|C_ToggleModifyRoyaltiesRole"             : 13.0
+        ,"DPNF|C_TogglePause"                           : 9.0
+        ,"DPNF|C_ToggleSet"                             : 9.0
+        ,"DPNF|C_ToggleTransferRole"                    : 13.0
+        ,"DPNF|C_ToggleUpdateRole"                      : 13.0
+        ,"DPNF|C_TransferNonce"                         : 25.0
+        ,"DPNF|C_TransferNonces"                        : 25.0
+        ,"DPNF|C_UpdateNonce"                           : 17.0
+        ,"DPNF|C_UpdateNonceDescription"                : 17.0
+        ,"DPNF|C_UpdateNonceIgnisRoyalty"               : 17.0
+        ,"DPNF|C_UpdateNonceMetaData"                   : 17.0
+        ,"DPNF|C_UpdateNonceName"                       : 17.0
+        ,"DPNF|C_UpdateNonceRoyalty"                    : 17.0
+        ,"DPNF|C_UpdateNonceScore"                      : 17.0
+        ,"DPNF|C_UpdateNonceURI"                        : 17.0
+        ,"DPNF|C_UpdateNonces"                          : 17.0
+        ,"DPNF|C_UpdatePendingBranding"                 : 7.0
+        ,"DPNF|C_UpdateSetNonce"                        : 17.0
+        ,"DPNF|C_UpdateSetNonceDescription"             : 17.0
+        ,"DPNF|C_UpdateSetNonceIgnisRoyalty"            : 17.0
+        ,"DPNF|C_UpdateSetNonceMetaData"                : 17.0
+        ,"DPNF|C_UpdateSetNonceName"                    : 17.0
+        ,"DPNF|C_UpdateSetNonceRoyalty"                 : 17.0
+        ,"DPNF|C_UpdateSetNonceScore"                   : 17.0
+        ,"DPNF|C_UpdateSetNonceURI"                     : 17.0
+        ,"DPNF|C_UpdateSetNonces"                       : 17.0
+        ,"DPNF|C_UpgradeBranding"                       : 7.0
+        ,"DPNF|C_WipeClean"                             : 35.0
+        ,"DPNF|C_WipeDirty"                             : 33.0
+        ,"DPNF|CC_WipeHeavy"                             : 33.0
+        ,"DPNF|C_WipeNonce"                             : 25.0
+        ,"DPNF|C_WipePure"                              : 33.0
+        ,"DPNF|Cp_WipeSlice"                            : 23.0
+        ,"DPOF|A_DeployAccount"                         : 27.0
+        ,"DPOF|C_AddQuantity"                           : 78.0
+        ,"DPOF|C_BulkTransfer"                          : 54.0
+        ,"DPOF|C_Burn"                                  : 45.0
+        ,"DPOF|C_Control"                               : 20.0
+        ,"DPOF|C_DeployAccount"                         : 27.0
+        ,"DPOF|C_Issue"                                 : 73.0
+        ,"DPOF|C_Mint"                                  : 80.0
+        ,"DPOF|C_MoveCreateRole"                        : 47.0
+        ,"DPOF|C_RotateOwnership"                       : 19.0
+        ,"DPOF|C_ToggleAddQuantityRole"                 : 53.0
+        ,"DPOF|C_ToggleBurnRole"                        : 53.0
+        ,"DPOF|C_ToggleFreezeAccount"                   : 53.0
+        ,"DPOF|C_TogglePause"                           : 19.0
+        ,"DPOF|C_ToggleTransferRole"                    : 53.0
+        ,"DPOF|C_Transfer"                              : 54.0
+        ,"DPOF|C_Transmit"                              : 85.0
+        ,"DPOF|C_UpdatePendingBranding"                 : 16.0
+        ,"DPOF|C_UpgradeBranding"                       : 47.0
+        ,"DPOF|C_WipeClean"                             : 7.0
+        ,"DPOF|CC_WipeHeavy"                             : 49.0
+        ,"DPOF|C_WipePure"                              : 49.0
+        ,"DPOF|C_WipeSlim"                              : 45.0
+        ,"DPOF|Cp_WipeSlice"                            : 48.0
+        ,"DPSF|C_AddQuantity"                           : 13.0
+        ,"DPSF|CC_Break"                                 : 33.0
+        ,"DPSF|C_Burn"                                  : 15.0
+        ,"DPSF|C_Control"                               : 15.0
+        ,"DPSF|C_Create"                                : 47.0
+        ,"DPSF|C_DefineCompositeSet"                    : 43.0
+        ,"DPSF|C_DefineHybridSet"                       : 45.0
+        ,"DPSF|C_DefinePrimordialSet"                   : 43.0
+        ,"DPSF|C_EnableNonceFragmentation"              : 17.0
+        ,"DPSF|C_EnableSetClassFragmentation"           : 11.0
+        ,"DPSF|C_Issue"                                 : 49.0
+        ,"DPSF|C_IssueCompany"                          : 93.0
+        ,"DPSF|C_Make"                                  : 19.0
+        ,"DPSF|C_MakeFragments"                         : 17.0
+        ,"DPSF|C_MergeFragments"                        : 17.0
+        ,"DPSF|C_MorphEquity"                           : 37.0
+        ,"DPSF|C_MoveCreateRole"                        : 19.0
+        ,"DPSF|C_MoveRecreateRole"                      : 19.0
+        ,"DPSF|C_MoveSetUriRole"                        : 19.0
+        ,"DPSF|C_RenameSet"                             : 9.0
+        ,"DPSF|C_Repurpose"                             : 37.0
+        ,"DPSF|C_RepurposeFragments"                    : 37.0
+        ,"DPSF|C_ToggleAddQuantityRole"                 : 13.0
+        ,"DPSF|C_ToggleBurnRole"                        : 13.0
+        ,"DPSF|C_ToggleExemptionRole"                   : 13.0
+        ,"DPSF|C_ToggleFreezeAccount"                   : 13.0
+        ,"DPSF|C_ToggleModifyCreatorRole"               : 13.0
+        ,"DPSF|C_ToggleModifyRoyaltiesRole"             : 13.0
+        ,"DPSF|C_TogglePause"                           : 9.0
+        ,"DPSF|C_ToggleSet"                             : 9.0
+        ,"DPSF|C_ToggleTransferRole"                    : 13.0
+        ,"DPSF|C_ToggleUpdateRole"                      : 13.0
+        ,"DPSF|C_TransferNonce"                         : 25.0
+        ,"DPSF|C_TransferNonces"                        : 25.0
+        ,"DPSF|C_UpdateNonce"                           : 17.0
+        ,"DPSF|C_UpdateNonceDescription"                : 17.0
+        ,"DPSF|C_UpdateNonceIgnisRoyalty"               : 17.0
+        ,"DPSF|C_UpdateNonceMetaData"                   : 17.0
+        ,"DPSF|C_UpdateNonceName"                       : 17.0
+        ,"DPSF|C_UpdateNonceRoyalty"                    : 17.0
+        ,"DPSF|C_UpdateNonceScore"                      : 17.0
+        ,"DPSF|C_UpdateNonceURI"                        : 17.0
+        ,"DPSF|C_UpdateNonces"                          : 17.0
+        ,"DPSF|C_UpdatePendingBranding"                 : 7.0
+        ,"DPSF|C_UpdateSetNonce"                        : 17.0
+        ,"DPSF|C_UpdateSetNonceDescription"             : 17.0
+        ,"DPSF|C_UpdateSetNonceIgnisRoyalty"            : 17.0
+        ,"DPSF|C_UpdateSetNonceMetaData"                : 17.0
+        ,"DPSF|C_UpdateSetNonceName"                    : 17.0
+        ,"DPSF|C_UpdateSetNonceRoyalty"                 : 17.0
+        ,"DPSF|C_UpdateSetNonceScore"                   : 17.0
+        ,"DPSF|C_UpdateSetNonceURI"                     : 17.0
+        ,"DPSF|C_UpdateSetNonces"                       : 17.0
+        ,"DPSF|C_UpgradeBranding"                       : 7.0
+        ,"DPSF|C_WipeClean"                             : 35.0
+        ,"DPSF|C_WipeDirty"                             : 33.0
+        ,"DPSF|CC_WipeHeavy"                             : 33.0
+        ,"DPSF|C_WipeNonce"                             : 25.0
+        ,"DPSF|C_WipeNoncePartialy"                     : 15.0
+        ,"DPSF|C_WipePure"                              : 33.0
+        ,"DPSF|Cp_WipeSlice"                            : 23.0
+        ,"DPTF|A_DeployAccount"                         : 24.0
+        ,"DPTF|C_BulkTransfer"                          : 143.0
+        ,"DPTF|C_Burn"                                  : 71.0
+        ,"DPTF|C_ClearDispo"                            : 51.0
+        ,"DPTF|C_ClearDispoForeign"                     : 51.0
+        ,"DPTF|C_Control"                               : 20.0
+        ,"DPTF|C_DeployAccount"                         : 24.0
+        ,"DPTF|C_DonateFees"                            : 19.0
+        ,"DPTF|C_Issue"                                 : 70.0
+        ,"DPTF|C_Mint"                                  : 86.0
+        ,"DPTF|C_MultiBulkTransfer"                     : 143.0
+        ,"DPTF|C_MultiTransfer"                         : 139.0
+        ,"DPTF|C_ResetFeeTarget"                        : 19.0
+        ,"DPTF|C_RotateOwnership"                       : 19.0
+        ,"DPTF|C_SetFee"                                : 19.0
+        ,"DPTF|C_SetFeeTarget"                          : 19.0
+        ,"DPTF|C_SetMinMove"                            : 19.0
+        ,"DPTF|C_ToggleBurnRole"                        : 58.0
+        ,"DPTF|C_ToggleFee"                             : 19.0
+        ,"DPTF|C_ToggleFeeExemptionRole"                : 58.0
+        ,"DPTF|C_ToggleFeeLock"                         : 35.0
+        ,"DPTF|C_ToggleFreezeAccount"                   : 58.0
+        ,"DPTF|C_ToggleMintRole"                        : 58.0
+        ,"DPTF|C_TogglePause"                           : 19.0
+        ,"DPTF|C_ToggleReservation"                     : 19.0
+        ,"DPTF|C_ToggleTransferRole"                    : 58.0
+        ,"DPTF|C_Transfer"                              : 137.0
+        ,"DPTF|C_Transmute"                             : 101.0
+        ,"DPTF|C_UpdatePendingBranding"                 : 16.0
+        ,"DPTF|C_UpgradeBranding"                       : 36.0
+        ,"DPTF|C_Wipe"                                  : 80.0
+        ,"DPTF|C_WipeSlim"                              : 80.0
+        ,"KPAY|C_BuyStoicPay"                           : 17.0
+        ,"LQD|C_UnwrapStoa"                             : 17.0
+        ,"LQD|C_UnwrapUrStoa"                           : 17.0
+        ,"LQD|C_WrapStoa"                               : 15.0
+        ,"LQD|C_WrapUrStoa"                             : 15.0
+        ,"MTX-AQP|2|CC_Inject"                           : 11.0
+        ,"MTX-AQP|2|CC_SweepRevokeAnchor"                : 21.0
+        ,"ORBR|C_WithdrawFees"                          : 15.0
+        ,"PYTHIA|C_DeployApiKey"                        : 9.0
+        ,"PYTHIA|C_Link"                                : 10.0
+        ,"PYTHIA|C_RevokeLink"                          : 7.0
+        ,"PYTHIA|C_UpdateDualConsumerLane"              : 4.0
+        ,"SNAKES|C_Acquire"                             : 31.0
+        ,"SPARK|C_BuySparks"                            : 15.0
+        ,"SPARK|C_RedemAllSparks"                       : 27.0
+        ,"SPARK|C_RedemFewSparks"                       : 25.0
+        ,"SWP|CC_SmartSwapNoSlippage"                   : 117.0
+        ,"SWP|CC_SmartSwapWithSlippage"                 : 117.0
+        ,"SWP|C_AddFrozenLiquidity"                     : 57.0
+        ,"SWP|C_AddGlacialLiquidity"                    : 51.0
+        ,"SWP|C_AddIcedLiquidity"                       : 51.0
+        ,"SWP|C_AddSleepingLiquidity"                   : 65.0
+        ,"SWP|C_AddStandardLiquidity"                   : 51.0
+        ,"SWP|C_ChangeOwnership"                        : 19.0
+        ,"SWP|C_EnableFrozenLP"                         : 32.0
+        ,"SWP|C_EnableSleepingLP"                       : 32.0
+        ,"SWP|C_Firestarter"                            : 15.0
+        ,"SWP|C_Fuel"                                   : 21.0
+        ,"SWP|C_IssueStable"                            : 35.0
+        ;;C_IssueStandard was MISSING from the generated map while its two siblings were
+        ;;present; same five-leg shape as Stable/Weighted, so it carries their value.
+        ,"SWP|C_IssueStandard"                          : 35.0
+        ,"SWP|C_IssueStablePool"                        : 43.0
+        ,"SWP|C_IssueStandardPool"                      : 43.0
+        ,"SWP|C_IssueWeighted"                          : 35.0
+        ,"SWP|C_IssueWeightedPool"                      : 43.0
+        ,"SWP|C_ModifyCanChangeOwner"                   : 19.0
+        ,"SWP|C_ModifyWeights"                          : 19.0
+        ,"SWP|C_MultiSwapNoSlippage"                    : 105.0
+        ,"SWP|C_MultiSwapWithSlippage"                  : 105.0
+        ,"SWP|C_RemoveLiquidity"                        : 29.0
+        ,"SWP|C_SingleSwapNoSlippage"                   : 105.0
+        ,"SWP|C_SingleSwapWithSlippage"                 : 105.0
+        ,"SWP|C_SmartSwapNoSlippage"                    : 165.0
+        ,"SWP|C_SmartSwapWithSlippage"                  : 165.0
+        ,"SWP|C_ToggleAddLiquidity"                     : 5.0
+        ,"SWP|C_ToggleFeeLock"                          : 35.0
+        ,"SWP|C_ToggleSwapCapability"                   : 5.0
+        ,"SWP|C_UpdateAmplifier"                        : 19.0
+        ,"SWP|C_UpdateFee"                              : 20.0
+        ,"SWP|C_UpdatePendingBranding"                  : 16.0
+        ,"SWP|C_UpdatePendingBrandingLPs"               : 19.0
+        ,"SWP|C_UpdateSpecialFeeTargets"                : 19.0
+        ,"SWP|C_UpgradeBranding"                        : 18.0
+        ,"SWP|C_UpgradeBrandingLPs"                     : 17.0
+        ,"VST|C_Awake"                                  : 23.0
+        ,"VST|C_CreateFrozenLink"                       : 29.0
+        ,"VST|C_CreateHibernatingLink"                  : 29.0
+        ,"VST|C_CreateReservationLink"                  : 29.0
+        ,"VST|C_CreateSleepingLink"                     : 29.0
+        ,"VST|C_CreateVestingLink"                      : 29.0
+        ,"VST|C_Freeze"                                 : 13.0
+        ,"VST|C_Hibernate"                              : 17.0
+        ,"VST|C_Merge"                                  : 39.0
+        ,"VST|C_RepurposeFrozen"                        : 17.0
+        ,"VST|C_RepurposeHibernating"                   : 21.0
+        ,"VST|C_RepurposeMerge"                         : 39.0
+        ,"VST|C_RepurposeReserved"                      : 17.0
+        ,"VST|C_RepurposeSleeping"                      : 21.0
+        ,"VST|C_RepurposeSlumber"                       : 39.0
+        ,"VST|C_RepurposeVested"                        : 21.0
+        ,"VST|C_Reserve"                                : 13.0
+        ,"VST|C_Sleep"                                  : 23.0
+        ,"VST|C_Slumber"                                : 39.0
+        ,"VST|C_ToggleTransferRoleFrozenDPTF"           : 5.0
+        ,"VST|C_ToggleTransferRoleHibernatingDPOF"      : 5.0
+        ,"VST|C_ToggleTransferRoleReservedDPTF"         : 5.0
+        ,"VST|C_ToggleTransferRoleSleepingDPOF"         : 5.0
+        ,"VST|C_Unreserve"                              : 13.0
+        ,"VST|C_Unsleep"                                : 19.0
+        ,"VST|C_Unvest"                                 : 37.0
+        ,"VST|C_Vest"                                   : 23.0}
+    )
+    (defconst GAS_EXCEPTION
+        [
+            DALOS|SC_NAME
+            OUROBOROS|SC_NAME
+        ]
+    )
+    (defconst EMPTY_CC
+        [
+            {
+                "ignis-prices" : [],
+                "interactors" : []
+            }
+        ]
+    )
+    ;;{3.2}  schemas
+    ;;{3.3}  tables
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  Trivial [bronze]
+    ;;
+    (defcap SECURE ()
+        true
+    )
+    (defcap IGNIS|S>DISCOUNT (patron:string idp:string)
+        @event
+        true
+    )
+    (defcap IGNIS|S>FREE ()
+        @event
+        true
+    )
+    ;;{C2}  Simple
+    ;;{C3}  Composed
+    (defcap IGNIS|C>DEBIT (sender:string ta:decimal)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (read-gas:decimal (ref-DALOS::UR_TF_AccountSupply sender false))
+            )
+            (enforce (<= ta read-gas) "Insufficient GAS for GAS-Debiting")
+            (ref-DALOS::UEV_EnforceAccountExists sender)
+            (ref-DALOS::UEV_EnforceAccountType sender false)
+            (compose-capability (SECURE))
+        )
+    )
+    (defcap IGNIS|C>CREDIT (receiver:string)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::UEV_EnforceAccountExists receiver)
+            (compose-capability (SECURE))
+        )
+    )
+    (defcap IGNIS|C>DC (patron:string)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (compose-capability (IGNIS|S>DISCOUNT patron (UDC_MakeIDP (ref-DALOS::URC_IgnisGasDiscount patron))))
+            (compose-capability (P|IGNIS|CALLER))
+        )
+    )
+    (defcap IGNIS|C>COLLECT (patron:string interactor:string amount:decimal)
+        @event
+        (UEV_Patron patron)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (first:string (take 1 interactor))
+                (sigma:string "Σ")
+                (tanker:string (ref-DALOS::UR_Tanker))
+            )
+            ;;UNREACHABLE -- `interactor` is not a client argument, and the only thing that builds
+            ;;one normalises it first. `UDC_MakeModularCumulator` sets
+            ;;    (interactor (if (DALOS::UR_AccountType active-account) active-account BAR))
+            ;;so a SMART account passes through as itself and everything else becomes BAR -- exactly
+            ;;the two branches this enforce-one accepts. A triggered (free) leg is BAR regardless.
+            ;;Measured: handing XE_CollectIgnis a hand-built cumulator naming a STANDARD account succeeds,
+            ;;because the constructor sanitised it on the way in.
+            ;;Kept as a fail-closed backstop for a future builder that does not normalise.
+            ;;Pinned by REPL/modules/CUMULATOR.repl <<CUM-G1>>, which drives the normalisation itself
+            ;;-- pure compute, no fixture -- so this annotation cannot rot if it is ever weakened.
+            (enforce-one
+                "Invalid Interactor"
+                [
+                    (enforce (= interactor BAR) "Interactor is invalid")
+                    (enforce (= first sigma) "Invalid Smart Account as interactor")
+                ]
+            )
+            (if (= interactor BAR)
+                (compose-capability (IGNIS|C>TRANSFER patron tanker amount))
+                (compose-capability (IGNIS|C>TRANSFER patron interactor amount))
+            )
+            (compose-capability (P|IGNIS|CALLER))
+        )
+    )
+    (defcap IGNIS|C>TRANSFER (sender:string receiver:string ta:decimal)
+        (enforce (!= sender receiver) "Sender and Receiver must be different")
+        (UEV_TwentyFourPrecision ta)
+        (enforce (> ta 0.0) "Cannot debit|credit 0.0 or negative GAS amounts")
+        (compose-capability (IGNIS|C>DEBIT sender ta))
+        (compose-capability (IGNIS|C>CREDIT receiver))
+    )
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    ;;
+    (defun CT_Bar ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_BAR)
+        )
+    )
+    (defun CT_StoaPrec ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_STOA_PRECISION)
+        )
+    )
+    (defun UDC_EmptyOutputCumulatorV2:object{IgnisCollectorV4.OutputCumulator} ()
+        {"cumulator-chain"      :
+            [
+                {"ignis"        : 0.0
+                ,"interactor"   : BAR}
+            ]
+        ,"output"               : []}
+    )
+    ;;
+    (defun UDC_MakeIDP:string (ignis-discount:decimal)
+        (format "{}{}" [(* (- 1.0 ignis-discount) 100.0) "%"])
+    )
+    (defun UDC_ConstructOutputCumulator:object{IgnisCollectorV4.OutputCumulator}
+        (price:decimal active-account:string trigger:bool output-lst:list)
+        (UDC_MakeOutputCumulator
+            [
+                (UDC_MakeModularCumulator
+                    price
+                    active-account
+                    trigger
+                )
+            ]
+            output-lst
+        )
+    )
+    (defun UDC_BrandingCumulator:object{IgnisCollectorV4.OutputCumulator}
+        (active-account:string multiplier:decimal)
+        (UDC_ConstructOutputCumulator
+            (* multiplier (UC_IgnisLeg "tier-branding"))
+            active-account
+            (URC_IsVirtualGasZero)
+            []
+        )
+    )
+    (defun UDC_LegCumulator:object{IgnisCollectorV4.OutputCumulator}
+        (leg-key:string active-account:string)
+        @doc "Cumulator for ONE named internal write leg (IG|LEGS). Replaces the hardcoded \
+            \ UDC_<tier>Cumulator calls inside XI_/XB_ writers so every internal charge has a \
+            \ name and a single place to be retuned."
+        (UDC_ConstructOutputCumulator
+            (UC_IgnisLeg leg-key)
+            active-account
+            (URC_IsVirtualGasZero)
+            []
+        )
+    )
+    (defun UDC_CustomCodeCumulator:object{IgnisCollectorV4.OutputCumulator} ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (UDC_ConstructOutputCumulator
+                (* 5.0 (UC_IgnisLeg "tier-biggest"))
+                (at 1 (ref-DALOS::UR_DemiurgoiID))
+                (URC_IsVirtualGasZero)
+                []
+            )
+        )
+    )
+    ;;
+    (defun UDC_MakeModularCumulator:object{IgnisCollectorV4.ModularCumulator}
+        (price:decimal active-account:string trigger:bool)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (interactor:string
+                    (if (ref-DALOS::UR_AccountType active-account)
+                        active-account
+                        BAR
+                    )
+                )
+            )
+            (if trigger
+                {"ignis"        : 0.0
+                ,"interactor"   : BAR}
+                {"ignis"        : price
+                ,"interactor"   : interactor}
+            )
+        )
+    )
+    (defun UDC_MakeOutputCumulator:object{IgnisCollectorV4.OutputCumulator}
+        (input-modular-cumulator-chain:[object{IgnisCollectorV4.ModularCumulator}] output-lst:list)
+        {"cumulator-chain"  : input-modular-cumulator-chain
+        ,"output"           : output-lst}
+    )
+    (defun UDC_ConcatenateOutputCumulators:object{IgnisCollectorV4.OutputCumulator}
+        (input-output-cumulator-chain:[object{IgnisCollectorV4.OutputCumulator}] new-output-lst:list)
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (folded-obj:[[object{IgnisCollectorV4.ModularCumulator}]]
+                    (fold
+                        (lambda
+                            (acc:[[object{IgnisCollectorV4.ModularCumulator}]] idx:integer)
+                            (ref-U|LST::UC_AppL
+                                acc
+                                (at "cumulator-chain" (at idx input-output-cumulator-chain))
+                            )
+                        )
+                        []
+                        (enumerate 0 (- (length input-output-cumulator-chain) 1))
+                    )
+                )
+            )
+            {"cumulator-chain"  : (fold (+) [] folded-obj)
+            ,"output"           : new-output-lst}
+        )
+    )
+    (defun UDC_CompressOutputCumulator:object{IgnisCollectorV4.CompressedCumulator}
+        (input-output-cumulator:object{IgnisCollectorV4.OutputCumulator})
+        @doc "Merges same-interactor legs of a cumulator-chain into one (interactor, summed-ignis) \
+            \ entry each. Optimized (DALOS audit, post-#8H): uses the local single-pass \
+            \ UC_FindKeyIndex instead of U|LST::UC_Search (which does ~4x the traversals for a \
+            \ question this caller only ever needs one index for), and folds the accumulator as a \
+            \ bare object instead of a throwaway 1-element list, dropping a UC_ReplaceAt/UC_Chain \
+            \ call every iteration. Output is provably identical to the prior implementation — see \
+            \ REPL/_scratch_ignis_compress_prime_optimization.repl."
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (cumulator-chain-input:[object{IgnisCollectorV4.ModularCumulator}]
+                    (at "cumulator-chain" input-output-cumulator)
+                )
+                (folded-obj:object{IgnisCollectorV4.CompressedCumulator}
+                    (fold
+                        (lambda
+                            (acc:object{IgnisCollectorV4.CompressedCumulator} idx:integer)
+                            (let
+                                (
+                                    (read-ignis-price:decimal (at "ignis" (at idx cumulator-chain-input)))
+                                    (read-interactor:string (at "interactor" (at idx cumulator-chain-input)))
+                                    (interactor-position:integer (UC_FindKeyIndex (at "interactors" acc) read-interactor))
+                                )
+                                (if (= interactor-position -1)
+                                    {
+                                        "ignis-prices"  : (ref-U|LST::UC_AppL (at "ignis-prices" acc) read-ignis-price),
+                                        "interactors"   : (ref-U|LST::UC_AppL (at "interactors" acc) read-interactor)
+                                    }
+                                    (let
+                                        (
+                                            (ignis-amount-in-acc:decimal (at interactor-position (at "ignis-prices" acc)))
+                                            (updated-ignis-amount:decimal (+ read-ignis-price ignis-amount-in-acc))
+                                        )
+                                        {
+                                            "ignis-prices"  : (ref-U|LST::UC_ReplaceAt (at "ignis-prices" acc) interactor-position updated-ignis-amount),
+                                            "interactors"   : (at "interactors" acc)
+                                        }
+                                    )
+                                )
+                            )
+                        )
+                        (at 0 EMPTY_CC)
+                        (enumerate 0 (- (length cumulator-chain-input) 1))
+                    )
+                )
+            )
+            folded-obj
+        )
+    )
+    (defun UDC_PrimeIgnisCumulator:object{IgnisCollectorV4.PrimedCumulator}
+        (patron:string input:object{IgnisCollectorV4.CompressedCumulator})
+        @doc "Splits each compressed leg into a smart-account cut and a principal/BAR cut per the \
+            \ GAS_QUARTER fee-share. Optimized (DALOS audit, post-#8H) the same way as \
+            \ UDC_CompressOutputCumulator above — see that function's @doc."
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (fll:integer (length (at "ignis-prices" input)))
+                (ignis-discount:decimal (ref-DALOS::URC_IgnisGasDiscount patron))
+                (folded-obj:object{IgnisCollectorV4.CompressedCumulator}
+                    (fold
+                        (lambda
+                            (acc:object{IgnisCollectorV4.CompressedCumulator} idx:integer)
+                            (let
+                                (
+                                    (input-ignis-price:decimal (at idx (at "ignis-prices" input)))
+                                    (input-ignis-price-discounted:decimal (* input-ignis-price ignis-discount))
+                                    (input-interactor:string (at idx (at "interactors" input)))
+                                    (iz-interactor-principal:bool
+                                        (if (= input-interactor BAR)
+                                            true
+                                            false
+                                        )
+                                    )
+                                    (smart-ignis-amount:decimal
+                                        (if iz-interactor-principal
+                                            0.0
+                                            (* GAS_QUARTER input-ignis-price-discounted)
+                                        )
+                                    )
+                                    (prime-ignis-amount:decimal (- input-ignis-price-discounted smart-ignis-amount))
+                                    ;;
+                                    (principal-interactor-position:integer (UC_FindKeyIndex (at "interactors" acc) BAR))
+                                    (principal-interactor-exists:bool (!= principal-interactor-position -1))
+                                )
+                                (if principal-interactor-exists
+                                    ;;Wen principal interactor already exists
+                                    (let
+                                        (
+                                            (principal-interactor-current-ignis-amount:decimal (at principal-interactor-position (at "ignis-prices" acc)))
+                                            (updated-interactor-ignis-amount:decimal (+ principal-interactor-current-ignis-amount prime-ignis-amount))
+                                        )
+                                        (if iz-interactor-principal
+                                            ;;Wen interactor is principal
+                                            {
+                                                "ignis-prices"  : (ref-U|LST::UC_ReplaceAt (at "ignis-prices" acc) principal-interactor-position updated-interactor-ignis-amount),
+                                                "interactors"   : (ref-U|LST::UC_AppL (at "interactors" acc) input-interactor)
+                                            }
+                                            ;;Wen interactor is not principal
+                                            {
+                                                "ignis-prices"  : (ref-U|LST::UC_AppL (ref-U|LST::UC_ReplaceAt (at "ignis-prices" acc) principal-interactor-position updated-interactor-ignis-amount) smart-ignis-amount),
+                                                "interactors"   : (ref-U|LST::UC_AppL (at "interactors" acc) input-interactor)
+                                            }
+                                        )
+                                    )
+                                    ;;Wen principal interactor doesnt exit yet
+                                    (if iz-interactor-principal
+                                        ;;Wen interactor is principal
+                                        {
+                                            "ignis-prices"  : (ref-U|LST::UC_AppL (at "ignis-prices" acc) prime-ignis-amount),
+                                            "interactors"   : (ref-U|LST::UC_AppL (at "interactors" acc) input-interactor)
+                                        }
+                                        ;;Wen interactor is not principal
+                                        {
+                                            "ignis-prices"  : (ref-U|LST::UC_AppL (ref-U|LST::UC_AppL (at "ignis-prices" acc) prime-ignis-amount) smart-ignis-amount),
+                                            "interactors"   : (ref-U|LST::UC_AppL (ref-U|LST::UC_AppL (at "interactors" acc) BAR) input-interactor)
+                                        }
+                                    )
+                                )
+                            )
+                        )
+                        (at 0 EMPTY_CC)
+                        (enumerate 0 (- fll 1))
+                    )
+                )
+            )
+            {"primed-cumulator" : folded-obj}
+        )
+    )
+    (defun OI|UDC_ClientInfo:object{OuronetInfoV4.ClientInfo}
+        (a:[string] b:[string] c:object{OuronetInfoV4.ClientIgnisCosts} d:object{OuronetInfoV4.ClientStoaCosts} e:list)
+        {"pre-text"         : a
+        ,"post-text"        : b
+        ,"ignis"            : c
+        ,"stoa"           : d
+        ,"output"           : e}
+    )
+    (defun OI|UDC_ClientIgnisCosts:object{OuronetInfoV4.ClientIgnisCosts}
+        (a:decimal b:decimal c:decimal d:string)
+        {"ignis-discount"   : a
+        ,"ignis-full"       : b
+        ,"ignis-need"       : c
+        ,"ignis-text"       : d}
+    )
+    (defun OI|UDC_ClientStoaCosts:object{OuronetInfoV4.ClientStoaCosts}
+        (a:decimal b:decimal c:decimal d:[decimal] e:[string] f:string)
+        {"stoa-discount"  : a
+        ,"stoa-full"      : b
+        ,"stoa-need"      : c
+        ,"stoa-split"     : d
+        ,"stoa-targets"   : e
+        ,"stoa-text"      : f}
+    )
+    (defun OI|UDC_FullStoaCosts:object{OuronetInfoV4.ClientStoaCosts} (kfp:decimal)
+        (let
+            (
+                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
+                (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                ;;
+                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
+                (stoa-split:[decimal] (ref-U|DALOS::UC_TenTwentyThirtyFourtySplit kfp STOAPREC))
+                (stoa-targets:[string] (OI|UR_StoaTargets))
+                (stoa-price:string (OI|UC_ConvertPrice (* kfp stoa-pid)))
+                (stoa-text:string
+                    (format "Operation costs {} STOA valued at {} with no further discounts applied." [kfp stoa-price])
+                )
+            )
+            (OI|UDC_ClientStoaCosts
+                1.0
+                kfp
+                kfp
+                stoa-split
+                stoa-targets
+                stoa-text
+            )
+        )
+    )
+    (defun OI|UDC_StoaCosts:object{OuronetInfoV4.ClientStoaCosts} (patron:string kfp:decimal)
+        (let
+            (
+                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
+                (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                ;;
+                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
+                (stoa-discount:decimal (ref-DALOS::URC_StoaGasDiscount patron))
+                (discount-percent:string (format "{}%" [(* 100.0 (- 1.0 stoa-discount))]))
+                (stoa-need:decimal (floor (* stoa-discount kfp) STOAPREC))
+                (stoa-split:[decimal] (ref-U|DALOS::UC_TenTwentyThirtyFourtySplit stoa-need STOAPREC))
+                (stoa-targets:[string] (OI|UR_StoaTargets))
+                (stoa-need-price:string (OI|UC_ConvertPrice (* stoa-need stoa-pid)))
+                (stoa-text:string
+                    (if (= stoa-discount 1.0)
+                        (format "Operation costs {} STOA valued at {} with no further discounts applied." [stoa-need stoa-need-price])
+                        (format "Operation costs {} STOA discounted by {} to {} STOA valued at {}"
+                            [kfp discount-percent stoa-need stoa-need-price]
+                        )
+                    )
+                )
+            )
+            (OI|UDC_ClientStoaCosts
+                stoa-discount
+                kfp
+                stoa-need
+                stoa-split
+                stoa-targets
+                stoa-text
+            )
+        )
+    )
+    (defun OI|UDC_NoStoaCosts:object{OuronetInfoV4.ClientStoaCosts} ()
+        (OI|UDC_ClientStoaCosts
+            1.0
+            0.0
+            0.0
+            [0.0]
+            [BAR]
+            "Operation is free of native Stoa (STOA)"
+        )
+    )
+    (defun OI|UDC_DynamicStoaCost:object{OuronetInfoV4.ClientStoaCosts} (patron:string kfp:decimal)
+        (if (= kfp 0.0)
+            (OI|UDC_NoStoaCosts)
+            (OI|UDC_StoaCosts patron kfp)
+        )
+    )
+    ;;
+    (defun OI|UDC_IgnisCosts:object{OuronetInfoV4.ClientIgnisCosts} (patron:string ifp:decimal)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                ;;
+                (ignis-discount:decimal (ref-DALOS::URC_IgnisGasDiscount patron))
+                (discount-percent:string (format "{}%" [(* 100.0 (- 1.0 ignis-discount))]))
+                (ignis-need:decimal (* ignis-discount ifp))
+                (ignis-need-price (OI|UC_ConvertPrice (/ ignis-need 100.0)))
+                (ignis-text:string
+                    (if (= ignis-discount 1.0)
+                        (format "Operation costs {} IGNIS valued at {} with no further discounts applied." [ignis-need ignis-need-price])
+                        (format "Operation costs {} IGNIS discounted by {} to {} IGNIS valued at {}"
+                            [(floor ifp) discount-percent ignis-need ignis-need-price]
+                        )
+                    )
+                )
+            )
+            (OI|UDC_ClientIgnisCosts
+                ignis-discount
+                ifp
+                ignis-need
+                ignis-text
+            )
+        )
+    )
+    (defun OI|UDC_NoIgnisCosts:object{OuronetInfoV4.ClientIgnisCosts} ()
+        (OI|UDC_ClientIgnisCosts
+            1.0
+            0.0
+            0.0
+            "Operation is free of Ouronet GAS (IGNIS)"
+        )
+    )
+    (defun OI|UDC_DynamicIgnisCost:object{OuronetInfoV4.ClientIgnisCosts} (patron:string ifp:decimal)
+        (if (= ifp 0.0)
+            (OI|UDC_NoIgnisCosts)
+            (OI|UDC_IgnisCosts patron ifp)
+        )
+    )
+    ;;{5.2}  Compute [UC]
+    (defun UC_IgnisWeight:decimal (key:string)
+        @doc "Reads one mechanical pricing weight from the central IG|WEIGHTS map (tx, ins, \
+            \ upd-per-4f, xcall, w-s..w-xl, r-s..r-xl, wipe-nonce, frag-nonce). The SINGLE \
+            \ source of truth for component pricing — an unknown key fails fast via <at>."
+        (at key IG|WEIGHTS)
+    )
+    (defun UC_IgnisDeter:decimal (key:string)
+        @doc "Reads one deterrence multiplier (on the IG|TX base unit) from the central \
+            \ IG|DETER map — usage/setup/auth/fee tiers + the owner-priced issuance and \
+            \ AQP-family tiers (2026-09-05 batch). 1 ignis = 1 USD/EUR cent. An unknown \
+            \ key fails fast via <at>."
+        (at key IG|DETER)
+    )
+    (defun UC_IgnisLeg:decimal (leg-key:string)
+        @doc "Price of ONE named internal write leg, from IG|LEGS. Charged by XI_/XB_ writers \
+            \ for the persistence work a single write does — not a client-op price. Fails fast \
+            \ on an unknown key."
+        (at leg-key IG|LEGS)
+    )
+    (defun UC_IgnisComponents:decimal (op-key:string)
+        @doc "The op's own computed IGNIS consumption (its real work), from IG|COMPONENTS. \
+            \ Keyed by the Talos client name <ENTITY>|<FN>. Fails fast on an unknown op."
+        (at op-key IG|COMPONENTS)
+    )
+    (defun UC_IgnisPrice:decimal (op-key:string deter-key:string)
+        @doc "THE price of a client op: deterrence + its proper ignis computation. Every \
+            \ URCi_* reader should bill through this, so a price lives in exactly one place. \
+            \ 1 IGNIS = 1 US/EUR cent."
+        (+ (UC_IgnisDeter deter-key) (UC_IgnisComponents op-key))
+    )
+    (defun UC_IgnisPriceScaled:decimal (op-key:string deter-key:string weight-key:string n:integer)
+        @doc "Per-item variant: deter + components + n x the per-item surcharge (wipe-nonce, \
+            \ frag-nonce, ...). For ops whose work scales with a nonce/receiver/hop count."
+        (+ (UC_IgnisPrice op-key deter-key) (* (dec n) (UC_IgnisWeight weight-key)))
+    )
+    (defun UC_StoaPrice:decimal (deter-key:string)
+        @doc "STOA leg for ISSUE functions: the SAME DOLLAR VALUE as the deter, converted at \
+            \ the live STOA price. 1 IGNIS = 1 cent, so deter/100 = dollars; dividing by the \
+            \ STOA price gives the STOA amount. STOA is hard-pegged at $0.10 today, so $40 of \
+            \ deter = 400 STOA; when a real price lands the AMOUNT moves but the VALUE holds. \
+            \ \
+            \ CORRECTED 2026-10-02 (owner). This read a USAGE-PRICES table key for the STOA \
+            \ peg, and that table is for prices of USAGE -- not for the price of STOA \
+            \ itself. The canonical STOA/USD reader is U|CT::UR_STOA-PID|Price, the \
+            \ DIA oracle stub, used in ~40 places across the tree INCLUDING TWICE IN THIS \
+            \ MODULE a hundred lines above (OI|UDC_FullStoaCosts). This function was the \
+            \ only reader of that table key anywhere, and the lone outlier in its own file. \
+            \ \
+            \ Both answer 0.1 today, so nothing moves. The cost was twofold and elsewhere: \
+            \ the key was NEVER WRITTEN on mainnet, so every STOA-charging op died on an \
+            \ uncatchable read, while [4.0] seeds it in the REPL so the divergence could \
+            \ not surface in test. And writing the row would have papered over it until the \
+            \ day a real oracle landed -- wiring it changes UR_STOA-PID|Price and leaves \
+            \ the table untouched, so the two would then silently disagree."
+        (let
+            (
+                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
+            )
+            (/ (/ (UC_IgnisDeter deter-key) 100.0) (ref-U|CT|DIA::UR_STOA-PID|Price))
+        )
+    )
+    (defun UC_FeeUnlockPrice:[decimal] ()
+        @doc "Cost of unlocking fee parameters: [IGNIS STOA] = a FLAT $50 + $50, every unlock \
+            \ (owner 2026-09-06). Returns the same 2-element shape the retired escalating \
+            \ ladder returned, so call sites kept their structure; the <unlocks> count no longer \
+            \ changes the price. That ladder (U|DEC/U|ATS/U|DPTF UC_UnlockPrice) had been dead \
+            \ code since the flattening and was DELETED 2026-09-10. Used by DPTF|C_ToggleFeeLock, \
+            \ ATS|C_ToggleParameterLock and SWP|C_ToggleFeeLock."
+        [(UC_IgnisDeter "fee-unlock") (UC_StoaPrice "fee-unlock")]
+    )
+    (defun UC_FindKeyIndex:integer (key-lst:[string] key:string)
+        @doc "First index of key in key-lst, or -1 if absent. Single linear scan, local to the \
+            \ compress/prime pipeline below (UDC_CompressOutputCumulator/UDC_PrimeIgnisCumulator) \
+            \ only — NOT a general-purpose replacement for U|LST::UC_Search, whose documented \
+            \ contract (return every matching index) is different and untouched by this helper."
+        (if (= (length key-lst) 0)
+            -1
+            (fold
+                (lambda
+                    (found:integer idx:integer)
+                    (if (and (= found -1) (= (at idx key-lst) key)) idx found)
+                )
+                -1
+                (enumerate 0 (- (length key-lst) 1))
+            )
+        )
+    )
+    ;;
+    ;;[OURONET-INFO] Functions — shared cost/format vocabulary (relocated from INFO-ZERO;
+    ;;  must live pre-Talos so Talos + all cost modules + Z_Reads presentation can reach it)
+    (defun OI|UC_IfpFromOutputCumulator:decimal (input:object{IgnisCollectorV4.OutputCumulator})
+        (let
+            (
+                (cc:[object{IgnisCollectorV4.ModularCumulator}] (at "cumulator-chain" input))
+            )
+            (fold
+                (lambda
+                    (acc:decimal idx:integer)
+                    (+ acc (at "ignis" (at idx cc)))
+                )
+                0.0
+                (enumerate 0 (- (length cc) 1))
+            )
+        )
+    )
+    (defun OI|UC_ShortAccount:string (account:string)
+        (concat
+            [
+                (take 5 account)
+                "..."
+                (take -3 account)
+            ]
+        )
+    )
+    (defun OI|UC_ConvertPrice:string (input-price:decimal)
+        (let
+            (
+                (number-of-decimals:integer (if (<= input-price 1.00) 3 2))
+                (converted:decimal
+                    (if (< input-price 1.00)
+                        (floor (* input-price 100.0) 3)
+                        (floor input-price 2)
+                    )
+                )
+                (s:string
+                    (if (< input-price 1.00)
+                        "¢"
+                        "$"
+                    )
+                )
+                (ss:string "<0.001¢")
+            )
+            (if (< input-price 0.00001)
+                (format "{}" [ss])
+                (format "{}{}" [converted s])
+            )
+        )
+    )
+    (defun OI|UC_FormatIndex:string (index:decimal)
+        (let
+            (
+                (fi:decimal (floor index 12))
+                (fis:string (format "{}" [fi]))
+                (l1:string (take -3 fis))
+                (l2:string (take -3 (drop -3 fis)))
+                (l3:string (take -3 (drop -6 fis)))
+                (l4:string (take -3 (drop -9 fis)))
+                (whole:string (drop -13 fis))
+            )
+            (concat
+                [whole ",[" l4 "." l3 "." l2 "." l1 "]"]
+            )
+        )
+    )
+    (defun OI|UC_FormatTokenAmount:string (amount:decimal)
+        (format "{}" [(floor amount 4)])
+    )
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    (defun URC_Exception (account:string)
+        (contains account GAS_EXCEPTION)
+    )
+    (defun URC_ZeroEliteGAZ (sender:string receiver:string)
+        (let
+            (
+                (t1:bool (URC_Exception sender))
+                (t2:bool (URC_Exception receiver))
+            )
+            (or t1 t2)
+        )
+    )
+    (defun URC_ZeroGAZ:bool (id:string sender:string receiver:string)
+        (let
+            (
+                (t1:bool (URC_ZeroGAS id sender))
+                (t2:bool (URC_Exception receiver))
+            )
+            (or t1 t2)
+        )
+    )
+    (defun URC_ZeroGAS:bool (id:string sender:string)
+        (let
+            (
+                (t1:bool (URC_IsVirtualGasZeroAbsolutely id))
+                (t2:bool (URC_Exception sender))
+            )
+            (or t1 t2)
+        )
+    )
+    (defun URC_IsVirtualGasZeroAbsolutely:bool (id:string)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (t1:bool (URC_IsVirtualGasZero))
+                (gas-id:string (ref-DALOS::UR_IgnisID))
+                (t2:bool (if (or (= gas-id BAR)(= id gas-id)) true false))
+            )
+            (or t1 t2)
+        )
+    )
+    (defun URC_IsVirtualGasZero:bool ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (if (ref-DALOS::UR_VirtualToggle)
+                false
+                true
+            )
+        ) 
+    )
+    (defun URC_IsNativeGasZero:bool ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (if (ref-DALOS::UR_NativeToggle)
+                false
+                true
+            )
+        )
+    )
+    ;;
+    ;;[DALOS-URCi] cost readers — the single source for each DALOS client op's tier choice.
+    ;;  DALOS deploys below IGNIS (cannot host these); Talos bills through them and the Z_Reads
+    ;;  presentation derives its preview from the same call, so billing and preview never drift.
+    (defun DALOS|URCi_ControlSmartAccount:object{IgnisCollectorV4.OutputCumulator} (account:string)
+        (UDC_ConstructOutputCumulator
+            (UC_IgnisPrice "DALOS|C_ControlSmartAccount" "setup")
+            account (URC_IsVirtualGasZero) [])
+    )
+    (defun DALOS|URCi_RotateGovernor:object{IgnisCollectorV4.OutputCumulator} (account:string)
+        (UDC_ConstructOutputCumulator
+            (UC_IgnisPrice "DALOS|C_RotateGovernor" "auth")
+            account (URC_IsVirtualGasZero) [])
+    )
+    (defun DALOS|URCi_RotateGuard:object{IgnisCollectorV4.OutputCumulator} (account:string)
+        (UDC_ConstructOutputCumulator
+            (UC_IgnisPrice "DALOS|C_RotateGuard" "auth")
+            account (URC_IsVirtualGasZero) [])
+    )
+    (defun DALOS|URCi_RotateStoa:object{IgnisCollectorV4.OutputCumulator} (account:string)
+        (UDC_ConstructOutputCumulator
+            (UC_IgnisPrice "DALOS|C_RotateStoa" "auth")
+            account (URC_IsVirtualGasZero) [])
+    )
+    (defun DALOS|URCi_RotateSovereign:object{IgnisCollectorV4.OutputCumulator} (account:string)
+        (UDC_ConstructOutputCumulator
+            (UC_IgnisPrice "DALOS|C_RotateSovereign" "auth")
+            account (URC_IsVirtualGasZero) [])
+    )
+    (defun DALOS|URCi_UpdateEliteAccount:object{IgnisCollectorV4.OutputCumulator} (patron:string)
+        (UDC_ConstructOutputCumulator
+            (UC_IgnisPrice "DALOS|C_UpdateEliteAccount" "usage")
+            patron (URC_IsVirtualGasZero) [])
+    )
+    (defun DALOS|URCi_UpdateEliteAccountSquared:object{IgnisCollectorV4.OutputCumulator} (patron:string)
+        (UDC_ConstructOutputCumulator
+            (UC_IgnisPrice "DALOS|C_UpdateEliteAccountSquared" "usage")
+            patron (URC_IsVirtualGasZero) [])
+    )
+    ;;  STOA-billed DALOS ops: the URCi returns the native fair price (the tier "key" single-sourced)
+    (defun DALOS|URCi_DeploySmartAccount:decimal ()
+        @doc "STOA price of deploying a smart Ouronet account: $10 of value, converted at the live \
+            \ STOA price (UC_StoaPrice). Returns 0.0 while DALOS's account-creation-stoa switch \
+            \ is OFF, so onboarding is free even when global STOA collection is ON — that switch \
+            \ is the single gate, and both the exec path and the INFO preview read it here."
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (if (ref-DALOS::UR_AccountCreationStoa) (UC_StoaPrice "acct-smart") 0.0)
+        )
+    )
+    (defun DALOS|URCi_DeployStandardAccount:decimal ()
+        @doc "STOA price of deploying a standard Ouronet account: $5 of value, converted at the live \
+            \ STOA price (UC_StoaPrice). Returns 0.0 while DALOS's account-creation-stoa switch \
+            \ is OFF, so onboarding is free even when global STOA collection is ON — that switch \
+            \ is the single gate, and both the exec path and the INFO preview read it here."
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (if (ref-DALOS::UR_AccountCreationStoa) (UC_StoaPrice "acct-standard") 0.0)
+        )
+    )
+    (defun OI|UR_StoaTargets:[string] ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            [
+                (at 2 (ref-DALOS::UR_DemiurgoiID))
+                DALOS|SC_NAME
+                (at 1 (ref-DALOS::UR_DemiurgoiID))
+                OUROBOROS|SC_NAME
+            ]
+        )
+    )
+    ;;{5.4}  Validate [UEV/CAP]
+    (defun UEV_TwentyFourPrecision (amount:decimal)
+        @doc "Enforces a 24 Precision, for use with IGNIS Token."
+        (enforce
+            (= (floor amount 24) amount)
+            (format "The GAS Amount of {} is not a valid GAS Amount decimal wise" [amount])
+        )
+    )
+    (defun UEV_Patron (patron:string)
+        @doc "Capability that ensures a DALOS account can act as gas payer, enforcing all necesarry restrictions"
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (if (ref-DALOS::UR_AccountType patron)
+                (do
+                    (enforce (= patron DALOS|SC_NAME) "Only the DALOS Account can be a Smart Patron")
+                    (ref-DALOS::CAP_EnforceAccountOwnership DALOS|SC_NAME)
+                )
+                (ref-DALOS::CAP_EnforceAccountOwnership patron)
+            )
+        )
+    )
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;;Protection: Class 3 — Custom: IGNIS|C>COLLECT
+    (defun XI_IgnisCollector (patron:string interactor:string amount:decimal)
+        (require-capability (IGNIS|C>COLLECT patron interactor amount))
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (collector:string
+                    (if (= interactor BAR)
+                        (ref-DALOS::UR_Tanker)
+                        interactor
+                    )
+                )
+            )
+            (ref-DALOS::XE_IgnisIncrement false amount)
+            (XI_IgnisTransfer patron collector amount)
+        )
+    )
+    ;;Protection: Class 3 — Custom: IGNIS|C>TRANSFER
+    (defun XI_IgnisTransfer (sender:string receiver:string ta:decimal)
+        (require-capability (IGNIS|C>TRANSFER sender receiver ta))
+        (XI_IgnisDebit sender ta)
+        (XI_IgnisCredit receiver ta)
+    )
+    ;;Protection: Class 3 — Custom: IGNIS|C>DEBIT
+    (defun XI_IgnisDebit (sender:string ta:decimal)
+        (require-capability (IGNIS|C>DEBIT sender ta))
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::XB_UpdateBalance sender false 
+                (- (ref-DALOS::UR_TF_AccountSupply sender false) ta)
+            )
+        )
+    )
+    ;;Protection: Class 3 — Custom: IGNIS|C>CREDIT
+    (defun XI_IgnisCredit (receiver:string ta:decimal)
+        (require-capability (IGNIS|C>CREDIT receiver))
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::XB_UpdateBalance receiver false 
+                (+ (ref-DALOS::UR_TF_AccountSupply receiver false) ta)
+            )
+        )
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XB_MoveDalosFuel (executor:string executee:string amount:decimal)
+        @doc "Move native STOA fuel in a SINGLE PASS, from one account to another. A ZERO amount is a NO-OP, not a transfer: Stoa's coin \
+            \ enforces (> amount 0.0), so passing 0.0 aborts the whole transaction. Zero legs are \
+            \ NORMAL -- the account-creation STOA switch prices onboarding at 0.0 while it is OFF, \
+            \ and a small dollar-pegged amount can round one of the four legs to zero. This guard \
+            \ is why neither the fee path nor LIQUID can call coin.transfer directly. \
+            \ \
+            \ MOVE vs COLLECT: this moves fuel BETWEEN two accounts (LIQUID's migrate / wrap / \
+            \ unwrap). XB_CollectDalosFuel takes a SPLIT and fans one payment out to the four \
+            \ protocol accounts. Same zero-guard underneath, two different jobs, two names. \
+            \ \
+            \ THIS IS THE PROTECTION POINT FOR THE WHOLE STOA PATH. Every collector -- full, \
+            \ discounted, triggered -- funnels its four legs through here, so gating HERE gates \
+            \ all of them. P|UEV_IMC checks the transaction's signatures against the registered \
+            \ inter-module guards, which is depth-invariant: it gives the same answer at any \
+            \ call depth, so repeating it at every level above would be identical work for an \
+            \ identical answer."
+        (P|UEV_IMC)
+        (if (> amount 0.0)
+            (let
+                (
+                    (ref-coin:module{stoa-ns.fungible-v1} coin)
+                )
+                (ref-coin::transfer executor executee amount)
+            )
+            "Zero STOA leg -- nothing transferred"
+        )
+    )
+    ;;Protection: Class 1 — Innate protection offered by XB_MoveDalosFuel
+    (defun XB_CollectDalosFuel (patron:string amount:decimal)
+        @doc "COLLECT native STOA fuel from <patron>'s Stoa account and fan it out over the \
+            \ protocol's INNATE 10/20/30/40 split -- 10% Demiourgos.Holdings, 30% Ouronet \
+            \ Maintenance, 40% STOA-Ouroboros, 20% STOA-Dalos (the gas station). \
+            \ \
+            \ THE SPLIT IS NOT A PARAMETER, deliberately. It used to be, and that let a caller \
+            \ hand this function any four numbers -- including four that do not sum to the \
+            \ amount, or that pay the wrong accounts. There is no legitimate second split, so \
+            \ taking one as input could only ever be a way to get it wrong. \
+            \ \
+            \ MOVE vs COLLECT: XB_MoveDalosFuel moves fuel BETWEEN two accounts (LIQUID's \
+            \ migrate / wrap / unwrap). This one collects it TO the protocol."
+            (let
+                (
+                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (demiurgoi:[string] (ref-DALOS::UR_DemiurgoiID))
+                    (stoa-sender:string (ref-DALOS::UR_AccountStoa patron))
+                    (split:[decimal] (ref-DALOS::URC_SplitSTOAPricesFull amount))
+                )
+                (do
+                    (XB_MoveDalosFuel stoa-sender (ref-DALOS::UR_AccountStoa (at 2 demiurgoi)) (at 0 split))
+                    (XB_MoveDalosFuel stoa-sender (ref-DALOS::UR_AccountStoa (at 1 demiurgoi)) (at 2 split))
+                    (XB_MoveDalosFuel stoa-sender (ref-DALOS::UR_AccountStoa OUROBOROS|SC_NAME) (at 3 split))
+                    (XB_MoveDalosFuel stoa-sender (ref-DALOS::UR_AccountStoa DALOS|SC_NAME) (at 1 split))
+                )
+            )
+    )
+    ;;Protection: Class 1 — Innate protection offered by XB_CollectStoaFull
+    (defun XB_CollectStoaDiscountedFrom (patron:string discount-account:string amount:decimal trigger:bool)
+        @doc "Discounted STOA collection: the FULL collector applied to an amount that has first \
+            \ been clamped by <discount-account>'s Elite discount. \
+            \ \
+            \ That is the whole difference, and it is worth stating because it used to be a \
+            \ SECOND 25-line copy of the collector that differed from the full one in a single \
+            \ expression. The discount applies to the TOTAL before the split -- \
+            \ URC_SplitSTOAPrices is literally UC_TenTwentyThirtyFourtySplit of (discount x \
+            \ price) -- so discounting the amount and collecting in full is not an approximation \
+            \ of the old behaviour, it IS the old behaviour. \
+            \ \
+            \ <discount-account> is usually the patron; it differs only where the spec says the \
+            \ discount follows the asset rather than the payer."
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (XB_CollectStoaFull patron
+                (* (ref-DALOS::URC_StoaGasDiscount discount-account) amount) trigger)
+        )
+    )
+    ;;Protection: Class 1 — Innate protection offered by XB_CollectDalosFuel
+    (defun XB_CollectStoaFull (patron:string amount:decimal trigger:bool)
+        @doc "THE STOA COLLECTOR -- charges <amount> in full, no Elite discount. Every other STOA \
+            \ entrypoint in this module is a wrapper on it. <trigger> true means collection is \
+            \ switched OFF and the call is a documented no-op."
+        (if (not trigger)
+            (XB_CollectDalosFuel patron amount)
+            (format "While Stoa Collection is {}, the {} STOA could not be collected" [trigger amount])
+        )
+    )
+    ;;Protection: Class 1 — Innate protection offered by XB_CollectStoaDiscountedFrom
+    (defun XB_CollectStoaWithTrigger (patron:string amount:decimal trigger:bool)
+        @doc "Discounted STOA collection with an EXPLICIT trigger. Discount is read from the \
+            \ patron's own account."
+        (XB_CollectStoaDiscountedFrom patron patron amount trigger)
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_CollectStoa (patron:string amount:decimal)
+        @doc "Discounted STOA collection, trigger read from the live native-gas switch. The \
+            \ ordinary entrypoint: 28 call sites across 17 modules use this one."
+        (P|UEV_IMC)
+        (XB_CollectStoaWithTrigger patron amount (URC_IsNativeGasZero))
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_CollectIgnis
+        (patron:string input-output-cumulator:object{IgnisCollectorV4.OutputCumulator})
+        (P|UEV_IMC)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (compressed-cumulator:object{IgnisCollectorV4.CompressedCumulator}
+                    (UDC_CompressOutputCumulator input-output-cumulator)
+                )
+                (primed-cumulator:object{IgnisCollectorV4.PrimedCumulator}
+                    (UDC_PrimeIgnisCumulator patron compressed-cumulator)
+                )
+                (ignis-prices:[decimal] (at "ignis-prices" (at "primed-cumulator" primed-cumulator)))
+                (ignis-sum:decimal (fold (+) 0.0 ignis-prices))
+                ;;RT-I-001 FIX (2026-09-15, owner design confirmed). This read
+                ;;`(ref-DALOS::UR_AccountType patron)` -- the `smart-contract` flag, which
+                ;;XI_DeploySmartAccount sets to `true` UNCONDITIONALLY for EVERY smart account,
+                ;;including the seven system ones and every user account created through the
+                ;;PERMISSIONLESS client wrapper DALOS|C_DeploySmartAccount (TS01-C1:311).
+                ;;
+                ;;OWNER: "an IGNIS gas payer account can only be a STANDARD account. A smart account
+                ;;can never be a gassless payer, EXCEPT one single account hardcoded into the code,
+                ;;to allow admin-based gassless IGNIS transactions -- the Ouroboros daily minter uses
+                ;;such a gassless patron. No other smart account should have this property."
+                ;;
+                ;;That account is `GOV|DALOS|SC_NAME`: 03_DSP+.pact binds
+                ;;`(defconst GASLESS-PATRON (URC_Gassless))` and `URC_Gassless` returns it. But that
+                ;;was a CALLER-SIDE CONVENTION, not an enforcement -- DSP chose to pass one account
+                ;;while this line exempted any smart one. RT-C-001's lesson in a new place: a
+                ;;convention that is honoured is indistinguishable from a rule that is enforced,
+                ;;until someone does not honour it. The GAS_PAYER Case 3 custom-code door let an
+                ;;attacker write the patron into their OWN transaction text, where DSP's discipline
+                ;;has no reach at all -- see RedTeam/[RT-I]_GasStation.repl.
+                ;;
+                ;;SAFE TO NARROW, MEASURED: resolving every call site that passes a smart-account
+                ;;constant as a FIRST argument, against the callee's actual first PARAMETER NAME,
+                ;;gives 37 genuine `patron` slots and ALL 37 are in 03_DSP+.pact. The sovereign hits
+                ;;that looked like patrons are not -- VST::C_Freeze takes `freezer`, C_Sleep takes
+                ;;`sleeper`, C_Hibernate takes `hibernator`, SWPLC::C_Fuel takes `account`. Nothing
+                ;;outside DSP relies on this exemption.
+                (iz-gassles-patron:bool (= patron (ref-DALOS::GOV|DALOS|SC_NAME)))
+                (virtual-gas-toggle:bool (ref-DALOS::UR_VirtualToggle))
+            )
+            (if (and (!= ignis-sum 0.0) (not iz-gassles-patron))
+                (if virtual-gas-toggle
+                    (with-capability (IGNIS|C>DC patron)
+                        (let
+                            (
+                                (icl:integer (length ignis-prices))
+                                (primed-collector:object{IgnisCollectorV4.CompressedCumulator} 
+                                    (at "primed-cumulator" primed-cumulator)
+                                )
+                            )
+                            (map
+                                (lambda
+                                    (idx:integer)
+                                    (let
+                                        (
+                                            (interactor:string (at idx (at "interactors" primed-collector)))
+                                            (amount:decimal (at idx (at "ignis-prices" primed-collector)))
+                                        )
+                                        ;;A leg priced at 0.0 (or, if ever misconfigured, negative) is a
+                                        ;;legitimately free leg for THIS interactor within an otherwise-
+                                        ;;billable bundle — skip collecting it instead of hitting
+                                        ;;IGNIS|C>TRANSFER's unconditional (> ta 0.0) enforce, which would
+                                        ;;otherwise abort the whole batch over one free leg (DALOS audit
+                                        ;;#8H). Ties into the same IGNIS|S>FREE event already used for the
+                                        ;;all-free case, so a free leg is still observable on-chain.
+                                        (if (> amount 0.0)
+                                            (with-capability (IGNIS|C>COLLECT patron interactor amount)
+                                                (XI_IgnisCollector patron interactor amount)
+                                            )
+                                            (with-capability (IGNIS|S>FREE) true)
+                                        )
+                                    )
+                                )
+                                (enumerate 0 (- icl 1))
+                            )
+                            (ref-DALOS::XE_IncrementOuronetAccountNonce patron)
+                        )
+                    )
+                    (with-capability (IGNIS|S>FREE)
+                        true
+                    )
+                )
+                (with-capability (IGNIS|S>FREE)
+                    true
+                )
+            )
+        )
+    )
+    ;;{5.7}  User [A/C]
+    (defun C_DonateStoa (executor:string amount:decimal)
+        @doc "DONATE native STOA to the protocol -- the ONE legitimate standalone use of the \
+            \ collection machinery, and the reason that machinery is otherwise protected. \
+            \ \
+            \ Every other collector here runs as part of an operation that is CHARGING a fee; none \
+            \ may be called on its own, which is why they are X_ and IMC-gated. A donation is the \
+            \ inverse: nobody is being charged, someone is giving. That makes it a true client \
+            \ function. \
+            \ \
+            \ PATRONLESS by design: you cannot ask an account donating STOA to also pay IGNIS for \
+            \ the privilege of donating. The donor is the EXECUTOR -- their own STOA, their own \
+            \ initiative. \
+            \ \
+            \ Collected in FULL, no Elite discount: a discount on a voluntary gift is meaningless. \
+            \ The same four-way split (10/30/40/20) applies as to any fee."
+        (XB_CollectStoaFull executor amount false)
+    )
+    ;;
+    ;;
+
+)
+
+;; --- tables for 02_IGNIS.pact (2 defined) ---
+;; UPGRADE MODE: this module is assumed already deployed, so its
+;; tables already exist and (create-table) would ABORT the whole
+;; transaction. They are listed here, commented, for reference.
+;; If any of these is NEW since the last deploy, uncomment JUST it.
+;; (create-table P|T)
+;; (create-table P|MT)
 
 ;; ===== 1_SOVEREIGN/STAGE_01/2_Core/04_BRD.pact =====================
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
@@ -4251,3100 +6257,4 @@
 ;; (create-table DPTF|PropertiesTable)
 ;; (create-table DPTF|BalanceTable)
 ;; (create-table DPTF|RoleTable)
-
-;; ===== 1_SOVEREIGN/STAGE_01/2_Core/06_DPOF.pact ====================
-;; Deploy: load THIS file — interface(s) + module ship together.
-;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
-;;
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-;; DpofUdcV2: already deployed and unchanged -- see LIVE_INTERFACES
-
-
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-;; DemiourgosPactOrtoFungibleV3: already deployed and unchanged -- see LIVE_INTERFACES
-
-;;
-(module DPOF GOV
-    @doc "DPOF — the OrtoFungible token core, the modern successor to DPMF for \
-        \ metadata-rich, NFT-like fungibles; implements DemiourgosPactOrtoFungibleV2 and \
-        \ DpofUdcV2. Tables hold token properties, per-nonce elements \
-        \ (holder/value/supply/metadata, each nonce single-held), verum roles and \
-        \ per-account roles. Client ops cover issue, mint, add-quantity, burn, \
-        \ transfer/transmit/bulk-transfer, move-create-role, role and pause/freeze toggles, \
-        \ several wipe variants and ownership rotation."
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
-    (implements OuronetPolicyV2)
-    (implements BrandingUsagePrimaryV4)
-    (implements DemiourgosPactOrtoFungibleV3)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;
-    (defconst GOV|MD_DPOF                               (keyset-ref-guard (GOV|Demiurgoi)))
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    (defcap GOV ()                                      (compose-capability (GOV|DPOF_ADMIN)))
-    (defcap GOV|DPOF_ADMIN ()                           (enforce-guard GOV|MD_DPOF))
-    ;;{G5}  functions
-    (defun GOV|Demiurgoi ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::GOV|Demiurgoi)
-        )
-    )
-    (defun GOV|CollectiblesKey ()                       (+ (CT_Namespace) ".dh_sc_dpdc-keyset"))
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    (defconst P|I                                       (P|Info))
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;
-    (deftable P|T:{OuronetPolicyV2.P|S})
-    (deftable P|MT:{OuronetPolicyV2.P|MS})
-    ;;{P4}  capabilities
-    (defcap P|DPOF|CALLER ()
-        true
-    )
-    (defcap P|SECURE-CALLER ()
-        (compose-capability (P|DPOF|CALLER))
-        (compose-capability (SECURE))
-    )
-    ;;{P5}  functions
-    (defun P|Info ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::P|Info)
-        )
-    )
-    (defun P|UR:guard (policy-name:string)
-        (at "policy" (read P|T policy-name ["policy"]))
-    )
-    (defun P|UR_IMP:[guard] ()
-        ;;DEFAULT ADDED 2026-09-14 (owner ruling). This was a bare `read`, which RAISES
-        ;;`No value found in table <M>_P|MT for key: InterModulePolicies` when the row does not
-        ;;exist -- i.e. before ANY module has registered. P|UEV_IMC is built on this, so in that
-        ;;window the inter-module gate answered with a raw table error naming a row key instead of
-        ;;refusing cleanly. Surfaced by the X-01 repair, which removed the harness registration
-        ;;that had been creating the row as a side effect.
-        ;;
-        ;;The default is the module's OWN SECURE capability guard, which is exactly what
-        ;;P|A_AddIMP already seeds the row with. So reader and writer now agree on what an
-        ;;unregistered policy list contains, and the gate's answer is the same before and after
-        ;;the first registration: satisfiable only from inside this module.
-        (with-default-read P|MT P|I
-            {"m-policies" : [(create-capability-guard (SECURE))]}
-            {"m-policies" := mp}
-            mp
-        )
-    )
-    (defun P|UEV_IMC ()
-        (let
-            (
-                (ref-U|G:module{OuronetGuardsV2} U|G)
-            )
-            (ref-U|G::UEV_Any (P|UR_IMP))
-        )
-    )
-    (defun P|A_Add (policy-name:string policy-guard:guard)
-        (with-capability (GOV|DPOF_ADMIN)
-            (write P|T policy-name
-                {"policy" : policy-guard}
-            )
-        )
-    )
-    (defun P|A_AddIMP (policy-guard:guard)
-        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
-            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
-            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
-        (with-capability (GOV|DPOF_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" :
-                            (if (contains policy-guard mp)
-                                mp
-                                (ref-U|LST::UC_AppL mp policy-guard)
-                            )
-                        }
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_RemoveIMP (policy-guard:guard)
-        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
-            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
-            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
-        (with-capability (GOV|DPOF_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_SetIMP (policy-guards:[guard])
-        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
-            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
-            \ the module can no longer reach its own P|UEV_IMC-gated functions."
-        (with-capability (GOV|DPOF_ADMIN)
-            (let
-                (
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
-                (write P|MT P|I
-                    {"m-policies" : (distinct policy-guards)}
-                )
-            )
-        )
-    )
-    (defun P|A_Define ()
-        (let
-            (
-                (ref-P|DALOS:module{OuronetPolicyV2} DALOS)
-                (ref-P|BRD:module{OuronetPolicyV2} BRD)
-                (ref-P|DPTF:module{OuronetPolicyV2} DPTF)
-                (ref-P|IGNIS:module{OuronetPolicyV2} IGNIS)
-                (mg:guard (create-capability-guard (P|DPOF|CALLER)))
-            )
-            (ref-P|DALOS::P|A_AddIMP mg)
-            (ref-P|BRD::P|A_AddIMP mg)
-            (ref-P|DPTF::P|A_AddIMP mg)
-            (ref-P|IGNIS::P|A_AddIMP mg)
-        )
-    )
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    (defconst BAR                                       (CT_Bar))
-    (defconst OF                                        (at 0 ["Orto-Fungible"]))
-    (defconst WIPE-SLICE-MAX-NONCES                     1000
-        "Hydra wipe: max nonces per <Cp_WipeSlice> tx. UI SEED + generous backstop, NOT the \
-        \ optimizer — the UI /local-simulates each slice and adds slices when one does not fit; \
-        \ the node gas meter is the real enforcement (an oversized slice aborts atomically). \
-        \ CALIBRATED REPL/Kursan/DPOF-scale-wipe.repl: measured 405.6 gas per nonce wiped => ~4907 nonces fit a \
-        \ 2,000,000-gas tx. Set well under that because the probe used the LIGHTEST possible \
-        \ nonces (zero URI data, no metadata); real nonces carry more payload per row.")
-    (defconst ATS|SC_NAME
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::GOV|ATS|SC_NAME)
-        )
-    )
-    ;;{3.2}  schemas
-    ;;
-    (defschema TransmitData
-        input-nonces:[integer]
-        input-amounts:[decimal]
-        output-nonces:[integer]
-        meta-data-array:[[object]]
-    )
-    ;;{3.3}  tables
-    (deftable DPOF|T|Properties:{DpofUdcV2.DPOF|Properties})        ;;Key = <DPOF-id>      
-    (deftable DPOF|T|Nonces:{DpofUdcV2.DPOF|NonceElement})          ;;Key = <DSOF-id> + BAR + <nonce>
-    (deftable DPOF|T|VerumRoles:{DpofUdcV2.DPOF|VerumRoles})        ;;Key = <DPOF-id>
-    (deftable DPOF|T|AccountRoles:{DpofUdcV2.DPOF|AccountRoles})    ;;Key = <DPOF-id> + BAR + <account> 
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;
-    (defcap SECURE ()
-        true
-    )
-    ;;{C2}  Simple
-    (defcap DPOF|S>ROTATE-OWNERSHIP (id:string new-owner:string)
-        @event
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::UEV_SenderWithReceiver (UR_Konto id) new-owner)
-            (ref-DALOS::UEV_EnforceAccountExists new-owner)
-            (CAP_Owner id)
-            (UEV_CanChangeOwnerON id)
-        )
-    )
-    (defcap DPOF|S>CONTROL (id:string)
-        @event
-        (CAP_Owner id )
-        (UEV_CanUpgradeON id)
-    )
-    (defcap DPOF|S>CREDIT-SINGULAR (account:string id:string nonce:integer amount:decimal)
-        ;;Nonce must be held by Account (also indirectly validates that account exists)
-        (UEV_NoncesToAccount id account [nonce])
-        ;;Amount must be validated
-        (UEV_Amount id amount)
-        ;;Nonce must be in circulation
-        (UEV_NoncesCirculating id [nonce])
-    )
-    (defcap DPOF|S>CREDIT-CONSECUTIVE (account:string id:string nonces:[integer] amounts:[decimal])
-        (map
-            (lambda
-                (idx:integer)
-                (let
-                    (
-                        (amount:decimal (at idx amounts))
-                    )
-                    (UEV_Amount id amount)
-                )
-            )
-            (enumerate 0 (- (length nonces) 1))
-        )
-    )
-    ;;
-    (defcap DPOF|S>PAUSE (id:string pause:bool)
-        @doc "Pause and Unpause a DPOF <id>"
-        @event
-        (CAP_Owner id)
-        (UEV_PauseState id (not pause))
-        (if pause
-            (UEV_CanPauseON id)
-            true
-        )
-    )
-    (defcap DPOF|S>X_FREEZE (id:string account:string frozen:bool)
-        @doc "Toggle Verum 1"
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::UEV_NotSmartOuronetAccount account)
-            (CAP_Owner id)
-            (UEV_AccountFreezeState id account (not frozen))
-            (if frozen
-                (UEV_CanFreezeON id)
-                true
-            )
-        )
-    )
-    (defcap DPOF|S>X_TOGGLE-ADD-QUANTITY-ROLE (id:string account:string toggle:bool)
-        @doc "Toggle Verum 2"
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::UEV_NotSmartOuronetAccount account)
-            (CAP_Owner id)
-            (UEV_AccountAddQuantityState id account (not toggle))
-            (if toggle
-                (UEV_CanAddSpecialRoleON id)
-                true
-            )
-        )
-    )
-    (defcap DPOF|S>X_TOGGLE-BURN-ROLE (id:string account:string toggle:bool)
-        @doc "Toggle Verum 4"
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::UEV_NotSmartOuronetAccount account)
-            (CAP_Owner id)
-            (UEV_AccountBurnState id account (not toggle))
-            (if toggle
-                (UEV_CanAddSpecialRoleON id)
-                true
-            )
-        )
-    )
-    (defcap DPOF|S>X_SWITCH-CREATE-ROLE (id:string receiver:string)
-        @doc "Switch Verum 4"
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (current:string (UR_Verum4 id))
-            )
-            (ref-DALOS::UEV_NotSmartOuronetAccount receiver)
-            (ref-DALOS::UEV_SenderWithReceiver current receiver)
-            (CAP_Owner id)
-            (UEV_CanTransferOftCreateRoleON id)
-        )
-    )
-    (defcap DPOF|S>X_TOGGLE-TRANSFER-ROLE (id:string account:string toggle:bool)
-        @doc "Toggle Verum 5"
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (special:[string] ["V|" "Z|"])
-                (ft:string (take 2 id))
-                (iz-special:bool (contains ft special))
-            )
-            ;;Vested and Sleeping Special Tokens can use Core Smart Ouronet Accounts for Transfer Roles Setup.
-            (if (not iz-special)
-                (do
-                    (ref-DALOS::UEV_NotSmartOuronetAccount account)
-                    (UEV_AccountTransferState id account (not toggle))
-                )
-                true
-            )
-            (CAP_Owner id)
-            (if toggle
-                (UEV_CanAddSpecialRoleON id)
-                true
-            )
-        )
-    )
-    (defcap DPOF|S>MOVE (id:string sender:string receiver:string method:bool)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            ;;1]Ownership
-            (if (and method (ref-DALOS::UR_AccountType receiver))
-                (ref-DALOS::CAP_EnforceAccountOwnership receiver)
-                true
-            )
-            ;;2]Transferability
-            (ref-DALOS::UEV_EnforceTransferability sender receiver method)
-            ;;3]<id> Pause State and <sender> <receiver> Frozen State
-            (UEV_PauseState id false)
-            (UEV_AccountFreezeState id sender false)
-            (UEV_AccountFreezeState id receiver false)
-            ;;4]Transfer Roles Check
-            (UEV_MoveRoleCheck id sender receiver)
-        )
-    )
-    (defcap DPOF|S>BULK-MOVE
-        (id:string sender:string receiver-lst:[string] method:bool)
-        @doc "Bulk move guards — same family as DPOF|S>MOVE over receiver-lst. \
-            \ Standard Ouronet accounts only (no smart accounts in receiver-lst)."
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-                ;;
-                (l:integer (length receiver-lst))
-            )
-            (ref-U|LST::UEV_IzUnique receiver-lst)
-            (UEV_PauseState id false)
-            (UEV_AccountFreezeState id sender false)
-            (map
-                (lambda (idx:integer)
-                    (let
-                        (
-                            (receiver:string (at idx receiver-lst))
-                        )
-                        (ref-DALOS::UEV_EnforceAccountType receiver false)
-                        (ref-DALOS::UEV_EnforceTransferability sender receiver method)
-                        (UEV_AccountFreezeState id receiver false)
-                        (UEV_MoveRoleCheck id sender receiver)
-                    )
-                )
-                (enumerate 0 (- l 1))
-            )
-        )
-    )
-    ;;{C3}  Composed
-    ;;
-    ;;#33M (audit note, 2026-08-28): AHU/AU_OrtoFungible(s)/AU_OrtoFungibleAccount(s) are a
-    ;;orto-fungible) migration, to batch-repair "id"/"account" key fields on rows carried over
-    ;;from that migration. Not a general-purpose admin backdoor: the hardcoded account (AH,
-    ;;"AncientHodler"/patron) was intentionally scoped to that one-time historical operation,
-    ;;which is now complete - not a substitute for GOV|DPOF_ADMIN and not meant to be a
-    ;;permanent alternate admin path. Owner (2026-08-28): "It's that way by design, and I think
-    ;;everything is migrated anyway... this was used when migrating from meta to orto fungible."
-    ;;Kept for historical reference, same retention rationale as DPMF itself (see #1C). No
-    ;;functional change made - documentation only.
-    ;;
-    (defcap AHU ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ah:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership ah)
-            (compose-capability (SECURE))
-        )
-    )
-    ;;UNUSED here. DALOS defines the same cap and DOES use it (with-capability (SECURE-ADMIN));
-    ;;DPOF's admin paths acquire GOV|DPOF_ADMIN directly instead, so this composite is never
-    ;;reached. It sits beside AHU, the migration-era admin cap the owner explicitly retained for
-    ;;historical reference (#33M), which is why it is documented rather than deleted: the same
-    ;;retention rationale may apply. Flagged 2026-09-10.
-    (defcap SECURE-ADMIN ()
-        (compose-capability (SECURE))
-        (compose-capability (GOV|DPOF_ADMIN))
-    )
-    (defcap DPOF|C>UPDATE-BRD (dpof:string)
-        @event
-        (UEV_ParentOwnership dpof)
-        (compose-capability (P|DPOF|CALLER))
-    )
-    (defcap DPOF|C>UPGRADE-BRD (dpof:string)
-        @event
-        (UEV_ParentOwnership dpof)
-        (compose-capability (P|DPOF|CALLER))
-    )
-    ;;
-    (defcap DPOF|C>ISSUE 
-        (
-            account:string name:[string] ticker:[string] decimals:[integer]
-            can-upgrade:[bool] can-change-owner:[bool] can-add-special-role:[bool] can-transfer-oft-create-role:[bool]
-            can-freeze:[bool] can-wipe:[bool] can-pause:[bool]
-        )
-        @event
-        (let
-            (
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-                (ref-U|INT:module{OuronetIntegersV2} U|INT)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-U|INT::UEV_UniformList 
-                [
-                    (length name)
-                    (length ticker)
-                    (length decimals)
-                    (length can-upgrade)
-                    (length can-change-owner)
-                    (length can-add-special-role)
-                    (length can-transfer-oft-create-role)
-                    (length can-freeze)
-                    (length can-wipe)
-                    (length can-pause)
-                ]
-            )
-            (ref-U|LST::UEV_IzUnique name)
-            (ref-U|LST::UEV_IzUnique ticker)
-            (ref-DALOS::CAP_EnforceAccountOwnership account)
-            (compose-capability (P|SECURE-CALLER))
-        )
-    )
-    ;;
-    (defcap DPOF|C>ADD-QTY (client:string id:string nonce:integer amount:decimal)
-        @event
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership client)
-            (UEV_AccountAddQuantityState id client true)
-            (compose-capability (DPOF|C>CREDIT client id [nonce] [amount] [[{}]]))
-        )
-    )
-    (defcap DPOF|C>BURN (client:string id:string nonce:integer amount:decimal)
-        @event
-        (let
-            (
-                (nonce-supply:decimal (UR_NonceSupply id nonce))
-            )
-            (UEV_AccountBurnState id client true)
-            (if (< amount nonce-supply)
-                (UEV_SegmentationState id true)
-                true
-            )
-            (compose-capability (DPOF|C>DEBIT client id [nonce] [amount] false))
-        )
-    )
-    (defcap DPOF|C>MINT (client:string id:string amount:decimal meta-data-chain:[object])
-        @event
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (nonces-used:integer (UR_NoncesUsed id))
-                (owner:string (UR_Konto id))
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership client)
-            (UEV_AccountAddQuantityState id client true)
-            (if (and (= owner ATS|SC_NAME) (!= client owner))
-                (enforce false "Only the ATS owner can mint when the owner is ATS")
-                (UEV_AccountCreateState id client true)
-            )
-            (compose-capability (DPOF|C>CREDIT client id [(+ nonces-used 1)] [amount] [meta-data-chain]))
-        )
-    )
-    (defcap DPOF|C>WIPE-SLIM (account:string id:string nonce:integer amount:decimal)
-        @event
-        (UEV_SegmentationState id true)
-        (compose-capability (DPOF|C>X_WIPE account id [nonce] [amount]))
-    )
-    (defcap DPOF|C>WIPE (account:string id:string nonces:[integer])
-        @event
-        (compose-capability (DPOF|C>X_WIPE account id nonces (UR_NoncesSupplies id nonces)))
-    )
-    (defcap DPOF|C>X_WIPE (account:string id:string nonces:[integer] amounts:[decimal])
-        ;;Nonces must be held by <account>
-        (UEV_NoncesToAccount id account nonces)
-        ;;Orto-Fungible is frozen on target account
-        (UEV_AccountFreezeState id account true)
-        ;;Orto-Fungible has <can-wipe> on
-        (UEV_CanWipeON id)
-        ;;Neeeded Capabilities
-        (compose-capability (DPOF|C>DEBIT account id nonces amounts true))
-    )
-    ;;
-    (defcap DPOF|C>DEBIT (account:string id:string nonces:[integer] amounts:[decimal] wipe-mode:bool)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-                (l1:integer (length nonces))
-                (l2:integer (length amounts))
-            )
-            (enforce (= l1 l2) "Invalid Inputs for Debitation")
-            ;;A repeated nonce would let each index's pre-write <= nonce-supply check pass against the
-            ;;same stale supply value, then debit it more than once at write time — supply-negative
-            ;;corruption (DALOS audit #3C). Single shared gate for C_Transmit/C_WipePure/C_WipeClean/etc.
-            ;;UEV_IzUnique is [string]-typed; nonces are integers, so stringify first.
-            (ref-U|LST::UEV_IzUnique (map (lambda (n:integer) (int-to-str 10 n)) nonces))
-            (map
-                (lambda
-                    (idx:integer)
-                    (let
-                        (
-                            (nonce:integer (at idx nonces))
-                            (amount:decimal (at idx amounts))
-                            (nonce-supply:decimal (UR_NonceSupply id nonce))
-                        )
-                        (enforce
-                            ;;Cannot Debit into the negatives
-                            (<= amount nonce-supply)
-                            (format "Cannot Debit into the Negatives for {} {} Nonce {} on Account {}" [OF id nonce account])
-                        )
-                        (UEV_Amount id amount)
-                        ;;<UEV_CirculatingNonce> is indirectly verified via the <enforce> above and <UEV_Amount> 
-                        ;;(since non circulating nonce have supply -1.0 and amount must be greater than 0 and smaller than <nonce-supply>)
-                    )
-                    
-                )
-                (enumerate 0 (- l1 1))
-            )
-            ;;Enforces <account> ownership needed for Debitation
-            (if wipe-mode
-                (CAP_Owner id)
-                (ref-DALOS::CAP_EnforceAccountOwnership account)
-            )
-            ;;Checks all <nonces> are owned by Account
-            (UEV_NoncesToAccount id account nonces)
-            ;:For XI Functions
-            (compose-capability (SECURE))
-        )
-    )
-    (defcap DPOF|C>CREDIT (account:string id:string nonces:[integer] amounts:[decimal] meta-data-array:[[object]])
-        (let
-            (
-                (ref-U|INT:module{OuronetIntegersV2} U|INT)
-                (iz-singular:bool (UC_IzSingular id nonces))
-                (iz-consecutive:bool (UC_IzConsecutive id nonces))
-                (l1:integer (length nonces))
-                (l2:integer (length amounts))
-                (l3:integer (length meta-data-array))
-            )
-            (ref-U|INT::UEV_UniformList [l1 l2 l3])
-            (enforce-one
-                "Invalid Nonce Chain for Creditation"
-                [
-                    (enforce iz-singular "Nonce Chain is not Singular")
-                    (enforce iz-consecutive "Nonce Chain is not Consecutive")
-                ]
-            )
-            ;;UNREACHABLE (both this enforce and its mirror in the iz-consecutive branch below):
-            ;;each fires only if BOTH predicates hold at once, and they are mutually exclusive.
-            ;;UC_IzSingular = length 1 AND the nonce EXISTS; UC_IzConsecutive = the run starts at
-            ;;nonces-used + 1, i.e. the nonces DO NOT exist yet. At length 1 "consecutive" means
-            ;;exactly nonces-used + 1, which is by definition unused, so UR_IzNonce is false and
-            ;;singular is false; at length > 1 singular is false anyway. Fail-closed backstops.
-            ;;Demonstrated in REPL/modules/DPOF.repl <<DPOF-G3b>>.
-            (if iz-singular
-                (do
-                    (enforce (not iz-consecutive) "Nonce Chain must compute false for Consecutive")
-                    (compose-capability (DPOF|S>CREDIT-SINGULAR account id (at 0 nonces) (at 0 amounts)))
-                )
-                true
-            )
-            (if iz-consecutive
-                (do
-                    ;;UNREACHABLE: the mirror of the backstop above -- iz-singular and
-                    ;;iz-consecutive are mutually exclusive for every input, so this enforce can
-                    ;;never see both true. See the note on the iz-singular branch for the proof,
-                    ;;and REPL/modules/DPOF.repl <<DPOF-G3b>> for the demonstration.
-                    (enforce (not iz-singular) "Nonce Chain must compute false for Singular")
-                    (compose-capability (DPOF|S>CREDIT-CONSECUTIVE account id nonces amounts))
-                )
-                true
-            )
-            (compose-capability (SECURE))
-        )
-    )
-    ;;
-    (defcap DPOF|C>FREEZE (id:string account:string frozen:bool)
-        @doc "Toggle Verum 1"
-        @event
-        (compose-capability (DPOF|S>X_FREEZE id account frozen))
-        (compose-capability (SECURE))
-    )
-    (defcap DPOF|C>TOGGLE-ADD-QUANTITY-ROLE (id:string account:string toggle:bool)
-        @doc "Toggle Verum 2"
-        @event
-        (compose-capability (DPOF|S>X_TOGGLE-ADD-QUANTITY-ROLE id account toggle))
-        (compose-capability (SECURE))
-    )
-    (defcap DPOF|C>TOGGLE-BURN-ROLE (id:string account:string toggle:bool)
-        @doc "Toggle Verum 3"
-        @event
-        (compose-capability (DPOF|S>X_TOGGLE-BURN-ROLE id account toggle))
-        (compose-capability (SECURE))
-    )
-    (defcap DPOF|C>SWITCH-CREATE-ROLE (id:string receiver:string)
-        @doc "Switch Verum 4"
-        @event
-        (compose-capability (DPOF|S>X_SWITCH-CREATE-ROLE id receiver))
-        (compose-capability (SECURE))
-    )
-    (defcap DPOF|C>TOGGLE-TRANSFER-ROLE (id:string account:string toggle:bool)
-        @doc "Toggle Verum 5"
-        @event
-        (compose-capability (DPOF|S>X_TOGGLE-TRANSFER-ROLE id account toggle))
-        (compose-capability (SECURE))
-    )
-    ;;
-    (defcap DPOF|C>TRANSMIT (id:string td:object{TransmitData} sender:string receiver:string method:bool)
-        @event
-        (let
-            (   
-                (input-nonces:[integer] (at "input-nonces" td))
-                (input-amounts:[decimal] (at "input-amounts" td))
-                (output-nonces:[integer] (at "output-nonces" td))
-                (meta-data-array:[[object]] (at "meta-data-array" td))
-            )
-            (UEV_SegmentationState id true)
-            (compose-capability (DPOF|C>DEBIT sender id input-nonces input-amounts false))
-            (compose-capability (DPOF|C>CREDIT receiver id output-nonces input-amounts meta-data-array))
-            (compose-capability (DPOF|S>MOVE id sender receiver method))
-        )
-    )
-    (defcap DPOF|C>TRANSFER (id:string nonces:[integer] sender:string receiver:string method:bool)
-        @event
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership sender)
-            ;;A repeated nonce would let XI_TransferWholeNonces sum its supply more than once into
-            ;;sender/receiver total-account-supply while only moving the nonce itself once — fabricated
-            ;;supply inflation/deflation (DALOS audit #3C). UEV_IzUnique is [string]-typed; stringify first.
-            (ref-U|LST::UEV_IzUnique (map (lambda (n:integer) (int-to-str 10 n)) nonces))
-            (UEV_NoncesToAccount id sender nonces)
-            (UEV_NoncesCirculating id nonces)
-            (compose-capability (DPOF|S>MOVE id sender receiver method))
-            (compose-capability (SECURE))
-        )
-    )
-    (defcap DPOF|C>BULK-TRANSFER
-        (id:string nonces-array:[[integer]] sender:string receiver-lst:[string] method:bool)
-        @doc "Whole-nonce bulk transfer (multiple receivers). Composes DPOF|S>BULK-MOVE like C>TRANSFER composes S>MOVE."
-        @event
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-                ;;
-                (l:integer (length receiver-lst))
-                (all-nonces:[integer] (UC_FlattenNoncesArray nonces-array))
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership sender)
-            (enforce
-                (fold (and) true
-                    [
-                        (> l 0)
-                        (= l (length nonces-array))
-                        (> (length all-nonces) 0)
-                    ]
-                )
-                "Invalid DPOF bulk transfer: receiver/nonces legs or nonce list"
-            )
-            ;;Uniqueness across the FULL flattened set — blocks both a duplicate within one receiver's
-            ;;own leg and the same nonce appearing in two different receivers' legs (each leg calls
-            ;;XI_TransferWholeNonces independently; either case fabricates supply — DALOS audit #3C).
-            ;;UEV_IzUnique is [string]-typed; stringify first.
-            (ref-U|LST::UEV_IzUnique (map (lambda (n:integer) (int-to-str 10 n)) all-nonces))
-            (UEV_NoncesToAccount id sender all-nonces)
-            (UEV_NoncesCirculating id all-nonces)
-            (compose-capability (DPOF|S>BULK-MOVE id sender receiver-lst method))
-            (compose-capability (SECURE))
-        )
-    )
-    (defcap DPOF|C>UPDATE-SPECIAL (main-dptf:string secondary-dpof:string vzh-tag:integer)
-        (enforce (contains vzh-tag [1 2 3]) "Invalid Vesting|Sleeping|Hibernation Tag")
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (main-special-id:string
-                    (cond
-                        ((= vzh-tag 1) (ref-DPTF::UR_Vesting main-dptf))
-                        ((= vzh-tag 2) (ref-DPTF::UR_Sleeping main-dptf))
-                        ((= vzh-tag 3) (ref-DPTF::UR_Hibernation main-dptf))
-                        BAR
-                    )
-                )
-                (secondary-special-id:string
-                    (cond
-                        ((= vzh-tag 1) (UR_Vesting secondary-dpof))
-                        ((= vzh-tag 2) (UR_Sleeping secondary-dpof))
-                        ((= vzh-tag 3) (UR_Hibernation secondary-dpof))
-                        BAR
-                    )
-                )
-                (iz-secondary-rbt:bool (URC_IzRBT secondary-dpof))
-                (main-dptf-ftc:string (take 2 main-dptf))
-            )
-            (ref-DPTF::CAP_Owner main-dptf)
-            (CAP_Owner secondary-dpof)
-            (enforce
-                (and (= main-special-id BAR) (= secondary-special-id BAR) )
-                "Special Orto Fungible Links (Vesting, Sleeping or Hibernation) are immutable !"
-            )
-            ;;UNREACHABLE -- `secondary-dpof` is ALWAYS a DPOF issued moments earlier, and a
-            ;;just-issued ortofungible cannot be a Hot-RBT (that requires registration on an ATS
-            ;;pair, which cannot have happened yet). The single caller,
-            ;;VST::XI_CreateSpecialOrtoFungibleLink, takes the id straight out of its own
-            ;;XB_IssueFree cumulator and passes it into XE_UpdateSpecialOrtoFungible in the same
-            ;;expression -- no client ever names the secondary.
-            ;;EXACT TWIN of 05_DPTF.pact:1004 ("Special True Fungible cannot be RTs or Cold-RBTs"),
-            ;;same caller shape, same proof. Fail-closed backstop for a future caller that does
-            ;;supply its own secondary.
-            (enforce
-                (not iz-secondary-rbt)
-                "Special Orto Fungible cannot be a Hot-RBT"
-            )
-            (cond
-                ((= vzh-tag 1)
-                    (enforce
-                        (not (contains main-dptf-ftc ["R|" "F|" "S|" "W|" "P|"]))
-                        (format "When setting a Vesting Link, the main DPTF {} cannot be a Special or LP Token" [main-dptf])
-                    )
-                )
-                ((= vzh-tag 2)
-                    (enforce
-                        (not (contains main-dptf-ftc ["R|" "F|"]))
-                        (format "When setting a Sleeping Link, the main DPTF {} cannot be a Special Token" [main-dptf])
-                        ;;But can be an LP Token
-                    )
-                )
-                ((= vzh-tag 3)
-                    (enforce
-                        (not (contains main-dptf-ftc ["R|" "F|" "S|" "W|" "P|"]))
-                        (format "When setting a Hibernation Link, the main DPTF {} cannot be a Special or LP Token" [main-dptf])
-                    )
-                )
-                true
-            )
-            (compose-capability (P|SECURE-CALLER))
-        )
-    )
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
-    ;; [Keys]
-    (defun CT_Namespace ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_NS_USE)
-        )
-    )
-    (defun CT_Bar ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_BAR)
-        )
-    )
-    ;;
-    (defun UDC_NonceElement:object{DpofUdcV2.DPOF|NonceElement}
-        (a:string b:string c:integer d:decimal e:[object])
-        {"holder"           : a
-        ,"id"               : b
-        ,"value"            : c
-        ,"supply"           : d
-        ,"meta-data-chain"  : e}
-    )
-    (defun UDC_VerumRoles:object{DpofUdcV2.DPOF|VerumRoles}
-        (a:[string] b:[string] c:[string] d:string e:[string])
-        {"a-frozen"             : a
-        ,"r-oft-add-quantity"   : b
-        ,"r-oft-burn"           : c
-        ,"r-oft-create"         : d
-        ,"r-transfer"           : e}
-    )
-    (defun UDC_AccountRoles:object{DpofUdcV2.DPOF|AccountRoles}
-        (a:decimal b:bool c:bool d:bool e:bool f:bool g:string h:string)
-        {"total-account-supply"     : a
-        ,"frozen"                   : b
-        ,"role-oft-add-quantity"    : c
-        ,"role-oft-burn"            : d
-        ,"role-oft-create"          : e
-        ,"role-transfer"            : f
-        ,"id"                       : g
-        ,"account"                  : h}
-    )
-    (defun UDC_RemovableNonces:object{DpofUdcV2.RemovableNonces}
-        (a:[integer] b:[decimal])
-        {"r-nonces"     : a
-        ,"r-amounts"    : b}
-    )
-    (defun UDC_WipeSlicePlan:object{DpofUdcV2.DPOF|WipeSlicePlan}
-        (a:string b:string c:integer d:[object{DpofUdcV2.RemovableNonces}])
-        {"account"      : a
-        ,"id"           : b
-        ,"slice-count"  : c
-        ,"slices"       : d}
-    )
-    (defun UDCx_TransmitData:object{TransmitData}
-        (a:[integer] b:[decimal] c:[integer] d:[[object]])
-        {"input-nonces"     : a
-        ,"input-amounts"    : b
-        ,"output-nonces"    : c
-        ,"meta-data-array"  : d}
-    )
-    ;;{5.2}  Compute [UC]
-    (defun UC_IdNonce:string (id:string nonce:integer)
-        (format "{}{}{}" [id BAR nonce])
-    )
-    (defun UC_IdAccount:string (id:string account:string)
-        (format "{}{}{}" [id BAR account])
-    )
-    (defun UC_IzSingular:bool (id:string nonces:[integer])
-        @doc "Checks if the <[nonces]> is singular; \
-        \ Singular <[nonces]> means length is 1, and the nonce exists"
-        (let
-            (
-                (l:integer (length nonces))
-                (first-nonce:integer (at 0 nonces))
-                (iz-nonce:bool (UR_IzNonce id first-nonce))
-            )
-            (if (and (= l 1) iz-nonce)
-                true
-                false
-            )
-        )
-    )
-    (defun UC_IzConsecutive:bool (id:string nonces:[integer])
-        @doc "Checks if <[nonces]> are consecutive; \
-        \ Consecutive means they need to be consecutive, dont exist yet, \
-        \ and start imediatly after tha last used nonce"
-        (let
-            (
-                (l:integer (length nonces))
-                (nonces-used:integer (UR_NoncesUsed id))
-                (last-nonce:integer (at 0 (take -1 nonces)))
-                (enumerated:[integer] (enumerate (+ nonces-used 1) last-nonce))
-            )
-            (if 
-                (fold (and) true
-                    [
-                        (= (+ nonces-used l) last-nonce)
-                        (= enumerated nonces)
-                        (>= l 1)
-                    ]
-                )
-                true
-                false
-            )
-        )
-    )
-    (defun UCv_TakePureWipe:object{DpofUdcV2.RemovableNonces} 
-        (input:object{DpofUdcV2.RemovableNonces} size:integer)
-        @doc "Takes <size> and returns a smaller |object{DpofUdcV2.RemovableNonces}|"
-        (let
-            (
-                (nonces:[integer] (at "r-nonces" input))
-                (amounts:[decimal] (at "r-amounts" input))
-                (l:integer (length nonces))
-            )
-            (enforce (< size l) (format "Size of {} is larger than the Data set of the Removable Nonces Object" [size]))
-            (UDC_RemovableNonces
-                (take size nonces)
-                (take size amounts)
-            )
-        )
-    )
-    (defun UC_CeilDiv:integer (numerator:integer denominator:integer)
-        @doc "Integer ceiling division: smallest integer >= numerator/denominator."
-        (if (= (mod numerator denominator) 0)
-            (/ numerator denominator)
-            (+ 1 (/ numerator denominator))
-        )
-    )
-    (defun UC_ComputeMinWipeSliceCount:integer (nonce-count:integer)
-        @doc "Hydra wipe UI SEED: the minimum <Cp_WipeSlice> count for <nonce-count> nonces \
-            \ under the <WIPE-SLICE-MAX-NONCES> per-tx backstop; minimum 1. NOT the optimizer — \
-            \ the UI /local-simulates each candidate slice and adds slices when one does not fit."
-        (let
-            (
-                (raw:integer (UC_CeilDiv nonce-count WIPE-SLICE-MAX-NONCES))
-            )
-            (if (> raw 1) raw 1)
-        )
-    )
-    (defun UC_BuildWipeSlicePlan:object{DpofUdcV2.DPOF|WipeSlicePlan}
-        (account:string id:string removable-nonces-obj:object{DpofUdcV2.RemovableNonces} slice-count:integer)
-        @doc "Hydra wipe partitioner (pure compute, no table reads): splits a |RemovableNonces| \
-            \ object into disjoint CONTIGUOUS slices via take/drop index ranges. The requested \
-            \ <slice-count> is clamped to [1, nonce-count] and then recomputed from the per-slice \
-            \ width, so the returned plan NEVER contains an empty slice (an empty nonce list \
-            \ aborts the executor); the plan's own <slice-count> field is the authoritative count."
-        (let*
-            (
-                (nonces:[integer] (at "r-nonces" removable-nonces-obj))
-                (amounts:[decimal] (at "r-amounts" removable-nonces-obj))
-                (l:integer (length nonces))
-                (n-clamped:integer (if (< slice-count 1) 1 (if (> slice-count l) (if (> l 0) l 1) slice-count)))
-                (per-slice:integer (UC_CeilDiv (if (> l 0) l 1) n-clamped))
-                (n-final:integer (UC_CeilDiv (if (> l 0) l 1) per-slice))
-            )
-            (UDC_WipeSlicePlan account id n-final
-                (map
-                    (lambda
-                        (slice-idx:integer)
-                        (let*
-                            (
-                                (start:integer (* slice-idx per-slice))
-                                (rest:integer (- l start))
-                                (count:integer (if (< per-slice rest) per-slice rest))
-                            )
-                            (UDC_RemovableNonces
-                                (take count (drop start nonces))
-                                (take count (drop start amounts))
-                            )
-                        )
-                    )
-                    (enumerate 0 (- n-final 1))
-                )
-            )
-        )
-    )
-    (defun UC_FlattenNoncesArray:[integer] (nonces-array:[[integer]])
-        @doc "Concatenate per-receiver nonce slices into one list for bulk custody + IGNIS cumulator."
-        (fold
-            (lambda (acc:[integer] ns:[integer])
-                (+ acc ns)
-            )
-            []
-            nonces-array
-        )
-    )
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    (defun URCix_NoncesCumulator:object{IgnisCollectorV4.OutputCumulator}
-        (id:string number-of-nonces:integer price-per-nonce:decimal output-obj:object)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (*
-                    (dec number-of-nonces)
-                    price-per-nonce
-                )
-                (UR_Konto id)
-                (ref-IGNIS::URC_IsVirtualGasZero)
-                [output-obj]
-            )
-        )
-    )
-    (defun URCi_MoveCumulator:object{IgnisCollectorV4.OutputCumulator}
-        (id:string nonces:[integer] transmit-or-transfer:bool)
-        @doc "PER-NONCE unit for an ortofungible move: transmit costs the small unit, transfer \
-            \ the smallest, multiplied by the nonce count in URCix_NoncesCumulator. Units come \
-            \ from the IG|LEGS constants, not a DALOS table (owner 2026-09-07)."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (URCix_NoncesCumulator 
-                id 
-                (length nonces)
-                (if transmit-or-transfer
-                    (ref-IGNIS::UC_IgnisLeg "tier-small")
-                    (ref-IGNIS::UC_IgnisLeg "tier-smallest")
-                )
-                {}
-            )
-        )
-    )
-    (defun URCi_WipeCumulator:object{IgnisCollectorV4.OutputCumulator}
-        (id:string removable-nonces-obj:object{DpofUdcV2.RemovableNonces})
-        @doc "Wipe IGNIS = 5 ignis PER NONCE WIPED (owner 2026-09-05: ortofungible wiping scales \
-            \ with nonce count), sourced from the central IG|WEIGHTS map in the IGNIS module. \
-            \ Linear in N, so a Hydra wipe slice bills exactly its own slice. Shared by the exec \
-            \ path (C_WipeClean/Heavy/Pure + Cp_WipeSlice) and their INFO_* previews."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (URCix_NoncesCumulator 
-                id 
-                (length (at "r-nonces" removable-nonces-obj))
-                (ref-IGNIS::UC_IgnisWeight "wipe-nonce")
-                removable-nonces-obj
-            )
-        )
-    )
-    (defun UR_P-KEYS:[string] ()
-        (keys DPOF|T|Properties)
-    )
-    (defun UR_N-KEYS:[string] ()
-        (keys DPOF|T|Nonces)
-    )
-    (defun UR_V-KEYS:[string] ()
-        (keys DPOF|T|VerumRoles)
-    )
-    (defun UR_KEYS:[string] ()
-        (keys DPOF|T|AccountRoles)
-    )
-    ;;
-    ;;
-    (defun UR_Konto:string (id:string)
-        (at "owner-konto" (read DPOF|T|Properties id ["owner-konto"]))
-    )
-    (defun UR_Name:string (id:string)
-        (at "name" (read DPOF|T|Properties id ["name"]))
-    )
-    (defun UR_Ticker:string (id:string)
-        (at "ticker" (read DPOF|T|Properties id ["ticker"]))
-    )
-    (defun UR_Decimals:integer (id:string)
-        (at "decimals" (read DPOF|T|Properties id ["decimals"]))
-    )
-    ;;
-    (defun UR_CanUpgrade:bool (id:string)
-        (at "can-upgrade" (read DPOF|T|Properties id ["can-upgrade"]))
-    )
-    (defun UR_CanChangeOwner:bool (id:string)
-        (at "can-change-owner" (read DPOF|T|Properties id ["can-change-owner"]))
-    )
-    (defun UR_CanAddSpecialRole:bool (id:string)
-        (at "can-add-special-role" (read DPOF|T|Properties id ["can-add-special-role"]))
-    )
-    (defun UR_CanTransferOftCreateRole:bool (id:string)
-        (at "can-transfer-oft-create-role" (read DPOF|T|Properties id ["can-transfer-oft-create-role"]))
-    )
-    (defun UR_CanFreeze:bool (id:string)
-        (at "can-freeze" (read DPOF|T|Properties id ["can-freeze"]))
-    )
-    (defun UR_CanWipe:bool (id:string)
-        (at "can-wipe" (read DPOF|T|Properties id ["can-wipe"]))
-    )
-    (defun UR_CanPause:bool (id:string)
-        (at "can-pause" (read DPOF|T|Properties id ["can-pause"]))
-    )
-    (defun UR_Segmentation:bool (id:string)
-        (at "segmentation" (read DPOF|T|Properties id ["segmentation"]))
-    )
-    ;;
-    (defun UR_IsPaused:bool (id:string)
-        (at "is-paused" (read DPOF|T|Properties id ["is-paused"]))
-    )
-    (defun UR_NoncesUsed:integer (id:string)
-        (at "nonces-used" (read DPOF|T|Properties id ["nonces-used"]))
-    )
-    (defun UR_NoncesExcluded:integer (id:string)
-        (at "nonces-excluded" (read DPOF|T|Properties id ["nonces-excluded"]))
-    )
-    ;;
-    (defun UR_Supply:decimal (id:string)
-        (at "supply" (read DPOF|T|Properties id ["supply"]))
-    )
-    ;;
-    (defun UR_RewardBearingToken:string (id:string)
-        (at "reward-bearing-token" (read DPOF|T|Properties id ["reward-bearing-token"]))
-    )
-    (defun UR_Vesting:string (id:string)
-        (at "vesting-link" (read DPOF|T|Properties id ["vesting-link"]))
-    )
-    (defun UR_Sleeping:string (id:string)
-        (at "sleeping-link" (read DPOF|T|Properties id ["sleeping-link"]))
-    )
-    (defun UR_Hibernation:string (id:string)
-        (at "hibernation-link" (read DPOF|T|Properties id ["hibernation-link"]))
-    )
-    ;;
-    (defun UR_IzId:bool (id:string)
-        (let
-            (
-                (trial (try false (read DPOF|T|Properties id))) 
-            )
-            (if (= (typeof trial) "bool") false true)
-        )
-    )
-    ;;
-    ;;
-    (defun UR_NonceHolder:string (id:string nonce:integer)
-        (at "holder" (read DPOF|T|Nonces (UC_IdNonce id nonce) ["holder"]))
-    )
-    (defun UR_NonceID:string (id:string nonce:integer)
-        (at "id" (read DPOF|T|Nonces (UC_IdNonce id nonce) ["id"]))
-    )
-    (defun UR_NonceValue:integer (id:string nonce:integer)
-        (at "value" (read DPOF|T|Nonces (UC_IdNonce id nonce) ["value"]))
-    )
-    (defun UR_NonceSupply:decimal (id:string nonce:integer)
-        (at "supply" (read DPOF|T|Nonces (UC_IdNonce id nonce) ["supply"]))
-    )
-    (defun UR_NonceMetaData:[object] (id:string nonce:integer)
-        (at "meta-data-chain" (read DPOF|T|Nonces (UC_IdNonce id nonce) ["meta-data-chain"]))
-    )
-    (defun UR_NoncesSupplies:[decimal] (id:string nonces:[integer])
-        (let
-            (
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-            )
-            (fold
-                (lambda
-                    (acc:[decimal] element:integer)
-                    (ref-U|LST::UC_AppL acc (UR_NonceSupply id element))
-                )
-                []
-                nonces
-            )
-        )
-    )
-    (defun UR_NoncesMetaDatas:[[object]] (id:string nonces:[integer])
-        (let
-            (
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-            )
-            (fold
-                (lambda
-                    (acc:[[object]] element:integer)
-                    (ref-U|LST::UC_AppL acc (UR_NonceMetaData id element))
-                )
-                []
-                nonces
-            )
-        )
-    )
-    (defun UR_IzNonce:bool (id:string nonce:integer)
-        (let
-            (
-                (trial (try false (read DPOF|T|Nonces (UC_IdNonce id nonce))))
-            )
-            (if (= (typeof trial) "bool") false true)
-        )
-    )
-    ;;
-    ;;
-    (defun UR_Verum1:[string] (id:string)
-        (at "a-frozen" (read DPOF|T|VerumRoles id ["a-frozen"]))
-    )
-    (defun UR_Verum2:[string] (id:string)
-        (at "r-oft-add-quantity" (read DPOF|T|VerumRoles id ["r-oft-add-quantity"]))
-    )
-    (defun UR_Verum3:[string] (id:string)
-        (at "r-oft-burn" (read DPOF|T|VerumRoles id ["r-oft-burn"]))
-    )
-    (defun UR_Verum4:string (id:string)
-        (at "r-oft-create" (read DPOF|T|VerumRoles id ["r-oft-create"]))
-    )
-    (defun UR_Verum5:[string] (id:string)
-        (at "r-transfer" (read DPOF|T|VerumRoles id ["r-transfer"]))
-    )
-    ;;
-    ;;
-    (defun UR_R-Frozen:bool (id:string account:string)
-        ;;(at "frozen" (read DPOF|T|AccountRoles (UC_IdAccount id account) ["frozen"]))
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (and
-                (with-default-read DPOF|T|AccountRoles (UC_IdAccount id account)
-                    { "frozen" : false}
-                    { "frozen" := fr }
-                    fr
-                )
-                (not (ref-DALOS::UR_AutonomicRoles account))
-            )
-        )
-    )
-    (defun UR_R-AddQuantity:bool (id:string account:string)
-        ;;(at "role-oft-add-quantity" (read DPOF|T|AccountRoles (UC_IdAccount id account) ["role-oft-add-quantity"]))
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (or
-                (with-default-read DPOF|T|AccountRoles (UC_IdAccount id account)
-                    { "role-oft-add-quantity" : false}
-                    { "role-oft-add-quantity" := roaq }
-                    roaq
-                )
-                (ref-DALOS::UR_AutonomicRoles account)
-            )
-        )
-    )
-    (defun UR_R-Burn:bool (id:string account:string)
-        ;;(at "role-oft-burn" (read DPOF|T|AccountRoles (UC_IdAccount id account) ["role-oft-burn"]))
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (or
-                (with-default-read DPOF|T|AccountRoles (UC_IdAccount id account)
-                    { "role-oft-burn" : false}
-                    { "role-oft-burn" := rob }
-                    rob
-                )
-                (ref-DALOS::UR_AutonomicRoles account)
-            )
-        )
-    )
-    (defun UR_R-Create:bool (id:string account:string)
-        ;;(at "role-oft-create" (read DPOF|T|AccountRoles (UC_IdAccount id account) ["role-oft-create"]))
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (owner:string (UR_Konto id))
-            )
-            (fold (or) false
-                [
-                    (with-default-read DPOF|T|AccountRoles (UC_IdAccount id account)
-                        { "role-oft-create" : false}
-                        { "role-oft-create" := roc }
-                        roc
-                    )
-                    (= account owner)
-                    (ref-DALOS::UR_AutonomicRoles account)
-                ]
-            )
-        )
-    )
-    (defun UR_R-Transfer:bool (id:string account:string)
-        ;;(at "role-transfer" (read DPOF|T|AccountRoles (UC_IdAccount id account) ["role-transfer"]))
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (or
-                (with-default-read DPOF|T|AccountRoles (UC_IdAccount id account)
-                    { "role-transfer" : false}
-                    { "role-transfer" := rt }
-                    rt
-                )
-                (ref-DALOS::UR_AutonomicRoles account)
-            )
-        )
-    )
-    ;;
-    (defun UR_AccountSupply:decimal (id:string account:string)
-        (with-default-read DPOF|T|AccountRoles (UC_IdAccount id account)
-            { "total-account-supply" : 0.0 }
-            { "total-account-supply" := tas}
-            tas
-        )
-    )
-    (defun UR_IzAccount:bool (id:string account:string)
-        (let
-            (
-                (trial (try false (read DPOF|T|AccountRoles (UC_IdAccount id account))))
-            )
-            (if (= (typeof trial) "bool") false true)
-        )
-    )
-    ;;
-    ;;
-    (defun URHC_WipePure:object{DpofUdcV2.RemovableNonces} (account:string id:string)
-        @doc "Uses Expensive Read Functions to obtain a |object{DpofUdcV2.RemovableNonces}| that can be used \
-            \ to execute a <C_WipePure>, bypassing the expensive gas costs of using (keys...) or (select...) functions"
-        (let
-            (
-                (nonces:[integer] (URH_AccountNonces account id))
-                (amounts:[decimal] (UR_NoncesSupplies id nonces))
-            )
-            (UDC_RemovableNonces nonces amounts)
-        )
-    )
-    (defun URHC_BuildWipeSlicePlan:object{DpofUdcV2.DPOF|WipeSlicePlan}
-        (account:string id:string slice-count:integer)
-        @doc "Hydra wipe PREFLIGHT (UI /local ONLY — the one heavy read of the flow): dirty-reads \
-            \ the full wipeable set via <URHC_WipePure> and partitions it into the slice plan. \
-            \ The UI fires one <Cp_WipeSlice> tx per slice, all in parallel; a re-read after a \
-            \ partial campaign naturally returns the outstanding remains (re-plan is implicit). \
-            \ Seed <slice-count> with <UC_ComputeMinWipeSliceCount>."
-        (UC_BuildWipeSlicePlan account id (URHC_WipePure account id) slice-count)
-    )
-    (defun URC_IzRBT:bool (reward-bearing-token:string)
-        @doc "Returns a boolean, if token id is RBT in any atspair"
-        (UEV_id reward-bearing-token)
-        (if (= (UR_RewardBearingToken reward-bearing-token) BAR)
-            false
-            true
-        )
-    )
-    (defun URC_IzRBTg:bool (atspair:string reward-bearing-token:string)
-        @doc "Returns a boolean, if token id is RBT in a specific atspair"
-        (UEV_id reward-bearing-token)
-        (if (= (UR_RewardBearingToken reward-bearing-token) BAR)
-            false
-            (if (= (UR_RewardBearingToken reward-bearing-token) atspair)
-                true
-                false
-            )
-        )
-    )
-    ;;
-    (defun URC_HasVesting:bool (id:string)
-        @doc "Returns a boolean if DPOF has a vesting counterpart"
-        (if (= (UR_Vesting id) BAR)
-            false
-            true
-        )
-    )
-    (defun URC_HasSleeping:bool (id:string)
-        @doc "Returns a boolean if DPOF has a sleeping counterpart"
-        (if (= (UR_Sleeping id) BAR)
-            false
-            true
-        )
-    )
-    (defun URC_HasHibernation:bool (id:string)
-        @doc "Returns a boolean if DPOF has a hibernation counterpart"
-        (if (= (UR_Hibernation id) BAR)
-            false
-            true
-        )
-    )
-    (defun URCv_Parent:string (dpof:string)
-        ;;#31M fix: dropped the "Sleeping LP Tokens not allowed" enforce (moved to
-        ;;UEV_ParentOwnership, the only caller that actually needs it - see its own @doc). A
-        ;;URC_* must never enforce; the read-context caller (DPL-UR's wallet-listing helper)
-        ;;needs a pure derivation and the existing "Z|" branch below already handles a
-        ;;Sleeping-LP-shaped id correctly, same as any other Sleeping token.
-        @doc "Computes <dpof> parent"
-        (let
-            (
-                (first-two:string (take 2 dpof))
-            )
-            (cond
-                ((= first-two "V|") (UR_Vesting dpof))
-                ((= first-two "Z|") (UR_Sleeping dpof))
-                ((= first-two "H|") (UR_Hibernation dpof))
-                dpof
-            )
-        )
-    )
-    (defun URC_BrandingKonto:string (entity-id:string)
-        @doc "The account with BRANDING AUTHORITY over <entity-id>: the PARENT token's owner, \
-            \ or the entity's own owner when it IS its own parent. \
-            \ \
-            \ Exists because that rule was being retyped at call sites, and got retyped WRONG: \
-            \ the patron/executor migration inserted `(UR_Konto (URCv_Parent x))` as the \
-            \ executor for the branding entrypoints, which is right only for a PURE entity. \
-            \ For a derived one -- `Z|VST-...` -- the parent is a DPTF id, so the read hit \
-            \ DPOF's own properties table and died with \
-            \ `No value found in table ... for key: VST-...`. \
-            \ UEV_ExecutorIsParentKonto already computed this correctly; this is that \
-            \ computation, named once and callable, so a call site never has to branch."
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (parent:string (URCv_Parent entity-id))
-            )
-            (if (= parent entity-id) (UR_Konto entity-id) (ref-DPTF::UR_Konto parent))
-        )
-    )
-
-    ;;
-    ;;  [URD]
-    ;;
-    ;;1] Returns True Fungibles held by Account
-    (defun URH_HeldOrtoFungibles:[string] (account:string)
-        @doc "Returns all Orto Fungibles that are registered for a given <account>"
-        (map (at "id")
-            (select DPOF|T|AccountRoles ["id"]
-                (where "account" (= account))
-            )
-        )
-    )
-    ;;2]Returns Accounts that are registered for a given DPTF
-    (defun URH_ExistingOrtoFungibles:[string] (dotf:string)
-        @doc "Returns all Ouronet Accounts that are registered for a given <dotf>"
-        (map (at "account")
-            (select DPOF|T|AccountRoles ["account"]
-                (where "id" (= dotf))
-            )
-        )
-    )
-    ;;3]Returns a List of DPOFs that are owned by a given Account for Management Purposes
-    (defun URH_OwnedOrtoFungibles:[string] (account:string)
-        @doc "Returns all Orto Fungibles that can be managed by the given <account>"
-        (map (at "id")
-            (select DPOF|T|Properties ["id"]
-                (where "owner-konto" (= account))
-            )
-        )
-    )
-    ;;4]
-    (defun URH_AccountNonces:[integer] (account:string dpof-id:string)
-        (map (at "value")
-            (select DPOF|T|Nonces ["value"]
-                (and?
-                    (where "id" (= dpof-id))
-                    (where "holder" (= account))
-                )
-            )
-        )
-    )
-    ;;
-    ;;
-    ;;[URCi] cost readers — single cost source per op. The C_/XE_ returns/bills its URCi; Phase 1.2 INFO
-    ;;  previews from the same reader. (Per-nonce wipe/move costs are URCi_WipeCumulator/URCi_MoveCumulator.)
-    (defun URCi_UpdatePendingBranding:object{IgnisCollectorV4.OutputCumulator} (entity-id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_BrandingCumulator (UR_Konto entity-id) 1.5)
-        )
-    )
-    (defun URCi_RotateOwnership:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPOF|C_RotateOwnership" "auth")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_Control:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPOF|C_Control" "setup")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_TogglePause:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPOF|C_TogglePause" "setup")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_ToggleFreezeAccount:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPOF|C_ToggleFreezeAccount" "setup")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_ToggleAddQuantityRole:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPOF|C_ToggleAddQuantityRole" "auth")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_ToggleBurnRole:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPOF|C_ToggleBurnRole" "auth")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_MoveCreateRole:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPOF|C_MoveCreateRole" "auth")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_ToggleTransferRole:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPOF|C_ToggleTransferRole" "usage")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_AddQuantity:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPOF|C_AddQuantity" "setup")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_Burn:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPOF|C_Burn" "setup")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_WipeSlim:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPOF|C_WipeSlim" "setup")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    (defun URCi_UpdateSpecialOrtoFungible:object{IgnisCollectorV4.OutputCumulator} (main-dptf:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-            )
-            (ref-IGNIS::UDC_LegCumulator "special-of-link" (ref-DPTF::UR_Konto main-dptf))
-        )
-    )
-    ;;  Mint: URCi is the Medium price part; C_Mint concatenates the created-nonce output onto it.
-    (defun URCi_Mint:object{IgnisCollectorV4.OutputCumulator} (id:string)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPOF|C_Mint" "setup")
-                (UR_Konto id) (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    ;;  Issue/UpgradeBranding: :decimal price rails (the cumulator output/side-effect stays in the write).
-    (defun URCi_IssueGas:decimal (token-count:integer)
-        @doc "IGNIS issuance price per token. Sourced from the CENTRAL IG|DETER map in the \
-            \ IGNIS module (rehaul substage 5, 1 ignis = 1 cent): ortofungible issuance = $10 = 1000 ignis/token (owner 2026-09-05); VST links inherit this. \
-            \ Shared by the exec path and its INFO_* preview, so both move as one."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            ;;deterrence scales PER TOKEN; the op's own compute is charged ONCE
-            (+ (* (dec token-count) (ref-IGNIS::UC_IgnisDeter "issue-of"))
-               (ref-IGNIS::UC_IgnisComponents "DPOF|C_Issue"))
-        )
-    )
-    (defun URCi_IssueStoa:decimal (token-count:integer)
-        @doc "STOA leg of issuance, per token. Carries the SAME DOLLAR VALUE as the IGNIS deter \
-            \ (ortofungible = $10 => 100 STOA), converted at the live STOA price by UC_StoaPrice — so \
-            \ when a real STOA price replaces the $0.10 peg the AMOUNT moves but the value the \
-            \ user pays does not. Shared by the exec path and its INFO_* preview."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (* (dec token-count) (ref-IGNIS::UC_StoaPrice "issue-of"))
-        )
-    )
-    (defun URCi_UpgradeBranding:decimal (months:integer)
-        (let
-            (
-                (ref-BRD:module{BrandingV3} BRD)
-            )
-            (ref-BRD::URCi_UpgradeBranding months)
-        )
-    )
-    ;;  DeployAccount: CORE C_DeployAccount returns no cumulator; the ignis|small toll is billed
-    ;;  by Talos keyed on the deployed account. This reader single-sources that toll for exec + INFO.
-    (defun URCi_DeployAccount:object{IgnisCollectorV4.OutputCumulator} (account:string)
-        @doc "IGNIS cost of DELIBERATE token-account creation (the explicit C_DeployAccount \
-            \ entrypoint, billed at its Talos wrapper): the central IG|DETER token-account tier \
-            \ (50) — an anti-spam deterrent per owner 2026-09-05. Auto-creation inside a transfer \
-            \ never reaches this reader and stays FREE (S1 constraint). Shared by exec + INFO_*."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                (ref-IGNIS::UC_IgnisPrice "DPOF|C_DeployAccount" "token-account")
-                account (ref-IGNIS::URC_IsVirtualGasZero) [])
-        )
-    )
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;3]Returns a 
-    (defun UEV_id (id:string)
-        (with-default-read DPOF|T|Properties id
-            { "supply" : -1.0 }
-            { "supply" := s }
-            (enforce
-                (>= s 0.0)
-                (format "DPOF ID {} does not exist" [id])
-            )
-        )
-    )
-    (defun UEV_NoncesCirculating (id:string nonces:[integer])
-        @doc "Validates that <nonces> are in circulation"
-        (map
-            (lambda
-                (element:integer)
-                (let
-                    (
-                        (nonce-supply:decimal (UR_NonceSupply id element))
-                    )
-                    (enforce 
-                        (!= nonce-supply -1.0) 
-                        (format "{} {} Nonce {} must be in Circulation for exec"[OF id element])
-                    )
-                )
-            )
-            nonces
-        )
-    )
-    (defun UEV_ExecutorIsParentKonto (executor:string entity-id:string)
-        @doc "BINDS <executor> to the branding authority for <entity-id>: the PARENT token's \
-            \ owner, or the entity's own owner when it IS its own parent. Ownership is proven \
-            \ by UEV_ParentOwnership inside the branding capability; this supplies the other \
-            \ half -- that the account the caller NAMED is that owner."
-        (enforce (= executor (URC_BrandingKonto entity-id)) "Executor is not the Parent Token Owner")
-    )
-    (defun UEV_ExecutorIsKonto (executor:string id:string)
-        @doc "BINDS the named <executor> to DPOF <id>'s owner. Ownership of <executor> is proven \
-            \ INDIRECTLY -- every entrypoint calling this reaches <CAP_Owner id>, which enforces \
-            \ ownership of <(UR_Konto id)>. This supplies the other half: that the account the \
-            \ caller NAMED is that same owner. Without it the executor parameter would be \
-            \ decorative, which is worse than absent because it reads as verified. \
-            \ (patron/executor canon 2.2 -- an indirect route is permitted and MUST be named.) \
-            \ \
-            \ NOT used by C_Mint / C_AddQuantity / C_Burn: their capabilities enforce \
-            \ CAP_EnforceAccountOwnership on the executor DIRECTLY, so it is already proven."
-        (enforce (= executor (UR_Konto id)) "Executor is not the Token Owner")
-    )
-    (defun UEV_ParentOwnership (id:string)
-        @doc "Enforces: \
-            \ <id> Ownership, if <id> is pure \
-            \ <(UR_Vesting id)>, if its a Vested ID \
-            \ <(UR_Sleeping id)>, if its a Sleeping ID \
-            \ <(UR_Hibernation id)>, if its a Hibernation ID \
-            \ While ensuring a Sleeping LP cant be used for this operation."
-        (let
-            (
-                (fourth:string (drop 3 (take 4 id)))
-            )
-            ;;#31M fix: moved here from URCv_Parent, which must never enforce - this is the only
-            ;;caller that actually needs this rejection (per this function's own @doc).
-            ;;
-            ;;HOISTED 2026-09-17, ABOVE the <parent> binding, and the note that used to sit here was
-            ;;half wrong in a way worth recording. It said flatly that this enforce was UNPINNED and
-            ;;UNREACHABLE -- that <parent>, bound eagerly by URCv_Parent, READS the properties table,
-            ;;so any sleeping-LP id aborts in that read first, and that reaching it "needs a REAL
-            ;;issued sleeping-LP token, which no suite creates".
-            ;;
-            ;;Measured, both halves: `URCv_Parent` only reads for ids prefixed `V|`, `Z|` or `H|`;
-            ;;every other shape falls through to its `dpof` default with NO read at all. So
-            ;;`Z|X|NOSUCH-…` did abort on the raw table key exactly as described, while
-            ;;`ABC|NOSUCH-…` reached this enforce and produced its written message. A PARTIAL shadow,
-            ;;not a total one -- the same shape as DEFECT-LEDGER G-10.
-            ;;
-            ;;<fourth> is a pure string slice of <id> and needs no table access, so the guard is
-            ;;simply hoisted above the binding. Both shapes now refuse in the written words, which is
-            ;;also what the DPTF twin does (it enforces before its read) -- the twin is pinned by
-            ;;REPL/modules/DPTF.repl <<DPTF-G5>>, and this one by <<DPOF-G16>>.
-            (enforce (!= fourth BAR) "Sleeping LP Tokens not allowed for this operation")
-            (let
-                (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (parent:string (URCv_Parent id))
-                )
-                (if (= parent id)
-                    (CAP_Owner id)
-                    (ref-DPTF::CAP_Owner parent)
-                )
-            )
-        )
-    )
-    (defun UEV_NoncesToAccount (id:string account:string nonces:[integer])
-        @doc "Enforces <nonces> of <id> are held by <account>"
-        (map
-            (lambda
-                (idx:integer)
-                (let
-                    (
-                        (nonce:integer (at idx nonces))
-                        (nonce-holder:string (UR_NonceHolder id nonce))
-                    )
-                    (enforce (= account nonce-holder) (format "Nonce {} of DPOF {} is not owned by account" [nonce id account]))
-                )
-            )
-            (enumerate 0 (- (length nonces)1))
-        )
-    )
-    (defun UEV_Amount (id:string amount:decimal)
-        (let
-            (
-                (decimals:integer (UR_Decimals id))
-            )
-            (enforce
-                (= (floor amount decimals) amount)
-                (format "{} is not conform with the {} prec" [amount id])
-            )
-            (enforce
-                (> amount 0.0)
-                (format "{} is not a Valid Transaction amount" [amount])
-            )
-        )
-    )
-    ;;
-    (defun UEV_UpdateRewardBearingToken (id:string)
-        (let
-            (
-                (rbt:string (UR_RewardBearingToken id))
-            )
-            (enforce (= rbt BAR) (format "{} as an RBT is immutable tied to an ATS-Pair" [OF]))
-        )
-    )
-    ;;
-    (defun UEV_CanUpgradeON (id:string)
-        (let
-            (
-                (x:bool (UR_CanUpgrade id))
-            )
-            (enforce (= x true) (format "{} {} properties cannot be upgraded" [OF id]))
-        )
-    )
-    (defun UEV_CanChangeOwnerON (id:string)
-        (let
-            (
-                (x:bool (UR_CanChangeOwner id))
-            )
-            (enforce (= x true) (format "{} {} ownership cannot be changed" [OF id]))
-        )
-    )
-    (defun UEV_CanAddSpecialRoleON (id:string)
-        (let
-            (
-                (x:bool (UR_CanAddSpecialRole id))
-            )
-            (enforce (= x true) (format "For {} {} no special roles can be added" [OF id]))
-        )
-    )
-    (defun UEV_CanTransferOftCreateRoleON (id:string)
-        (let
-            (
-                (x:bool (UR_CanTransferOftCreateRole id))
-            )
-            (enforce (= x true) (format "{} Token {} cannot have its create role transfered" [OF id]))
-        )
-    )
-    (defun UEV_CanFreezeON (id:string)
-        (let
-            (
-                (x:bool (UR_CanFreeze id))
-            )
-            (enforce (= x true) (format "{} {} cannot be freezed" [OF id]))
-        )
-    )
-    (defun UEV_CanWipeON (id:string)
-        (let
-            (
-                (x:bool (UR_CanWipe id))
-            )
-            (enforce (= x true) (format "{} {} cannot be wiped" [OF id]))
-        )
-    )
-    (defun UEV_CanPauseON (id:string)
-        (let
-            (
-                (x:bool (UR_CanPause id))
-            )
-            (enforce (= x true) (format "{} {} cannot be paused" [OF id])
-            )
-        )
-    )
-    (defun UEV_PauseState (id:string state:bool)
-        (let
-            (
-                (x:bool (UR_IsPaused id))
-            )
-            (if state
-                (enforce x (format "{} {} is already unpaused" [OF id]))
-                (enforce (= x false) (format "{} {} is already paused" [OF id]))
-            )
-        )
-    )
-    ;;
-    (defun UEV_SegmentationState (id:string state:bool)
-        (let
-            (
-                (x:bool (UR_Segmentation id))
-            )
-            (enforce (= x state) (format "Segmentation state for {} {} must be set to {} for exec" [OF id state]))
-        )
-    )
-    (defun UEV_EnforceSegmentationForTransmit (id:string)
-        @doc "C_Transmit and AQP OrtoFungible Transmit stake/unstake: issued DPOF id with segmentation enabled."
-        (UEV_id id)
-        (UEV_SegmentationState id true)
-    )
-    (defun UEV_AccountFreezeState (id:string account:string state:bool)
-        (let
-            (
-                (x:bool (UR_R-Frozen id account))
-            )
-            (enforce (= x state) (format "Frozen for {} {} on Account {} must be set to {} for exec" [OF id account state]))
-        )
-    )
-    (defun UEV_AccountAddQuantityState (id:string account:string state:bool)
-        (let
-            (
-                (x:bool (UR_R-AddQuantity id account))
-            )
-            (enforce (= x state) (format "Add Quantity Role for {} {} on Account {} must be set to {} for exec" [OF id account state]))
-        )
-    )
-    (defun UEV_AccountBurnState (id:string account:string state:bool)
-        (let
-            (
-                (x:bool (UR_R-Burn id account))
-            )
-            (enforce (= x state) (format "Burn Role for {} {} on Account {} must be set to {} for exec" [OF id account state]))
-        )
-    )
-    (defun UEV_AccountCreateState (id:string account:string state:bool)
-        (let
-            (
-                (x:bool (UR_R-Create id account))
-            )
-            (enforce (= x state) (format "Create Role for {} {} on Account {} must be set to {} for exec" [OF id account state]))
-        )
-    )
-    (defun UEV_AccountTransferState (id:string account:string state:bool)
-        (let
-            (
-                (x:bool (UR_R-Transfer id account))
-            )
-            (enforce (= x state) (format "Transfer Role for {} {} on Account {} must be set to {} for exec" [OF id account state]))
-        )
-    )
-    ;;
-    (defun UEV_Vesting (id:string existance:bool)
-        (let
-            (
-                (has-vesting:bool (URC_HasVesting id))
-            )
-            (enforce (= has-vesting existance) (format "Vesting for the Token {} {} is not satisfied with existance {}" [OF id existance]))
-        )
-    )
-    (defun UEV_Sleeping (id:string existance:bool)
-        (let
-            (
-                (has-sleeping:bool (URC_HasSleeping id))
-            )
-            (enforce (= has-sleeping existance) (format "Sleeping for the Token {} {} is not satisfied with existance {}" [OF id existance]))
-        )
-    )
-    (defun UEV_Hibernation (id:string existance:bool)
-        (let
-            (
-                (has-hibernation:bool (URC_HasHibernation id))
-            )
-            (enforce (= has-hibernation existance) (format "Hibernation for the Token {} {} is not satisfied with existance {}" [OF id existance]))
-        )
-    )
-    (defun UEV_MoveRoleCheck (id:string sender:string receiver:string)
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (verum-five:[string] (UR_Verum5 id))
-                (lvf:integer (length verum-five))
-                (transfer-roles:integer
-                    (if (and (= lvf 1) (= verum-five [BAR]))
-                        0 lvf
-                    )
-                )
-                (are-transfer-roles-active:bool (if (> transfer-roles 0) true false))
-                (ss:string (ref-I|OURONET::OI|UC_ShortAccount sender))
-                (sr:string (ref-I|OURONET::OI|UC_ShortAccount receiver))
-                (allow:string (format "{} Transfer from {} to {} is allowed" [OF ss sr]))
-            )
-            (if are-transfer-roles-active
-                (let
-                    (
-                        (ref-DALOS:module{OuronetDalosV3} DALOS)
-                        (ouroboros:string (ref-DALOS::GOV|OUROBOROS|SC_NAME))
-                        (dalos:string (ref-DALOS::GOV|DALOS|SC_NAME))
-                        ;;
-                        (sender-transfer-role:bool (UR_R-Transfer id sender))
-                        (receiver-transfer-role:bool (UR_R-Transfer id receiver))
-                    )
-                    (enforce-one
-                        (format "Incompatible Transfer Roles from {} to {}" [ss sr])
-                        [
-                            (enforce sender-transfer-role (format "Incompatible Transfer Role for Sender {}" [ss]))
-                            (enforce receiver-transfer-role (format "Incompatible Transfer Role for Receiver {}" [sr]))
-                        ]
-                    )
-                )
-                allow
-            )
-        )
-    )
-    (defun CAP_Owner (id:string)
-        @doc "Enforces DPOF Token ID Ownership"
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership (UR_Konto id))
-        )
-    )
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;Protection: Class 2 — SECURE
-    (defun XI_TransferWholeNonces
-        (id:string sender:string receiver:string nonces:[integer])
-        @doc "Move whole <nonces> from <sender> to <receiver> — shared by C_Transfer and C_BulkTransfer."
-        (require-capability (SECURE))
-        (let
-            (
-                (sender-supply:decimal (UR_AccountSupply id sender))
-                (receiver-supply:decimal (UR_AccountSupply id receiver))
-                (nonces-supplies:[decimal] (UR_NoncesSupplies id nonces))
-                (sum:decimal (fold (+) 0.0 nonces-supplies))
-            )
-            (XB_DeployAccountWNE receiver id)
-            (XI_UpdateAccountSupply id sender (- sender-supply sum))
-            (XI_UpdateAccountSupply id receiver (+ receiver-supply sum))
-            (map
-                (lambda
-                    (element:integer)
-                    (XI_UpdateNonceHolder id element receiver)
-                )
-                nonces
-            )
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          DPOF|C>ISSUE
-    (defun XB_IssueFree:object{IgnisCollectorV4.OutputCumulator}
-        (
-            account:string
-            ;;
-            name:[string]
-            ticker:[string]
-            decimals:[integer]
-            ;;
-            can-upgrade:[bool]
-            can-change-owner:[bool]
-            can-add-special-role:[bool]
-            can-transfer-oft-create-role:[bool]
-            ;;
-            can-freeze:[bool]
-            can-wipe:[bool]
-            can-pause:[bool]
-            ;;
-            iz-special:[bool]
-        )
-        (P|UEV_IMC)
-        (with-capability 
-            (DPOF|C>ISSUE 
-                account name ticker decimals    
-                can-upgrade can-change-owner can-add-special-role can-transfer-oft-create-role
-                can-freeze can-wipe can-pause
-            )
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-BRD:module{BrandingV3} BRD)
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    (l1:integer (length name))
-                    (gas-costs:decimal (URCi_IssueGas l1))
-                    (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-                    (folded-lst:[string]
-                        (fold
-                            (lambda
-                                (acc:[string] index:integer)
-                                (let
-                                    (
-                                        (id:string
-                                            (XIv_Issue
-                                                account
-                                                (at index name)
-                                                (at index ticker)
-                                                (at index decimals)
-                                                ;;
-                                                (at index can-upgrade)
-                                                (at index can-change-owner)
-                                                (at index can-add-special-role)
-                                                (at index can-transfer-oft-create-role)
-                                                ;;
-                                                (at index can-freeze)
-                                                (at index can-wipe)
-                                                (at index can-pause)
-                                                ;;
-                                                (at index iz-special)
-                                            )
-                                        )
-                                    )
-                                    (ref-BRD::XE_Issue id)
-                                    (ref-U|LST::UC_AppL acc id)
-                                )
-                            )
-                            []
-                            (enumerate 0 (- l1 1))
-                        )
-                    )
-                )
-                (ref-IGNIS::UDC_ConstructOutputCumulator gas-costs account trigger folded-lst)
-            )
-        )
-    )
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XB_DeployAccountWNE (account:string id:string)
-        (P|UEV_IMC)
-        (let
-            (
-                (iz-account:bool (UR_IzAccount account id))
-            )
-            (if (not iz-account)
-                (XBv_DeployAccount id account)
-                true
-            )
-        )
-    )
-    ;;
-    ;;Enforce: per-element-in-map -- XB_IssueFree maps this over LISTS, so UEV_Decimals validates one
-    ;;          element. DPOF|C>ISSUE validates only UniformList/IzUnique/account-ownership and has no
-    ;;          per-element loop; adding one purely for decimals is more code.
-    ;;Protection: Class 2 — SECURE
-    (defun XIv_Issue:string
-        (
-            account:string
-            name:string
-            ticker:string
-            decimals:integer
-            ;;
-            can-upgrade:bool
-            can-change-owner:bool
-            can-add-special-role:bool
-            can-transfer-oft-create-role:bool
-            ;;
-            can-freeze:bool
-            can-wipe:bool
-            can-pause:bool
-            ;;
-            iz-special:bool
-        )
-        (require-capability (SECURE))
-        (let
-            (
-                (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (id:string (ref-U|DALOS::UDC_Makeid ticker))
-            )
-            (ref-U|DALOS::UEV_Decimals decimals)
-            (ref-U|DALOS::UEV_NameOrTicker name true iz-special)
-            (ref-U|DALOS::UEV_NameOrTicker ticker false iz-special)
-            ;;
-            (XI_InsertNewId id
-                {"id"                           : id
-                ,"owner-konto"                  : account
-                ,"name"                         : name
-                ,"ticker"                       : ticker
-                ,"decimals"                     : decimals
-                ;;
-                ,"can-upgrade"                  : can-upgrade                           ;;false
-                ,"can-change-owner"             : can-change-owner                      ;;false
-                ,"can-add-special-role"         : can-add-special-role                  ;;true
-                ,"can-transfer-oft-create-role" : can-transfer-oft-create-role          ;;false
-                ;;
-                ,"can-freeze"                   : can-freeze                            ;;true
-                ,"can-wipe"                     : can-wipe                              ;;true
-                ,"can-pause"                    : can-pause                             ;;false
-                ,"segmentation"                 : false
-                ;;
-                ,"is-paused"                    : false
-                ,"nonces-used"                  : 0
-                ,"nonces-excluded"              : 0
-                ;;
-                ,"supply"                       : 0.0
-                ;;
-                ,"reward-bearing-token"         : BAR
-                ,"vesting-link"                 : BAR
-                ,"sleeping-link"                : BAR
-                ,"hibernation-link"             : BAR}
-            )
-            (XI_WriteRoles id
-                (UDC_VerumRoles
-                    [BAR]
-                    [BAR]
-                    [BAR]
-                    account
-                    [BAR]
-                )
-            )
-            (XBv_DeployAccount id account)
-            id
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPOF|S>CONTROL
-    (defun XI_Control
-        (
-            id:string
-            can-upgrade:bool
-            can-change-owner:bool
-            can-add-special-role:bool
-            can-transfer-oft-create-role:bool
-            can-freeze:bool
-            can-wipe:bool
-            can-pause:bool
-            segmentation:bool
-        )
-        (require-capability (DPOF|S>CONTROL id))
-        (update DPOF|T|Properties id
-            {"can-upgrade"                  : can-upgrade
-            ,"can-change-owner"             : can-change-owner
-            ,"can-add-special-role"         : can-add-special-role
-            ,"can-transfer-oft-create-role" : can-transfer-oft-create-role
-            ,"can-freeze"                   : can-freeze
-            ,"can-wipe"                     : can-wipe
-            ,"can-pause"                    : can-pause
-            ,"segmentation"                 : segmentation}
-        )
-    )
-    ;;
-    ;;Protection: Class 3 — Custom: DPOF|C>DEBIT
-    (defun XI_DebitNonces (account:string id:string nonces:[integer] amounts:[decimal] wipe-mode:bool)
-        @doc "Debit DPOF <id> <nonces> on <account> with <amounts> \
-            \ Will Take Nonce out of circulation if all <nonce> supply is debited. \
-            \ Only Performs debitation, does not update supply. \
-            \ All <nonces> must be held by <account>"
-        (require-capability (DPOF|C>DEBIT account id nonces amounts wipe-mode))
-        (let
-            (
-                (tas:decimal (UR_AccountSupply id account))
-                (sum:decimal (fold (+) 0.0 amounts))
-            )
-            (XI_UpdateAccountSupply id account (- tas sum))
-            ;;Per-nonce debit; each full debit yields 1 so the exclusion counter is
-            ;;bumped ONCE per batch (single hot-row write) instead of once per nonce
-            (XI_IncrementNoncesExcludedBy id
-                (fold (+) 0
-                    (map
-                        (lambda
-                            (idx:integer)
-                            (let
-                                (
-                                    (nonce:integer (at idx nonces))
-                                    (amount:decimal (at idx amounts))
-                                    (nonce-supply:decimal (UR_NonceSupply id nonce))
-                                )
-                                (if (= amount nonce-supply)
-                                    ;;Take Nonce out of Circulation;
-                                    (do
-                                        (XI_UpdateNonceSupply id nonce -1.0)
-                                        (XI_UpdateNonceHolder id nonce BAR)
-                                        1
-                                    )
-                                    ;;Only Debit Nonce without taking it out of circulation
-                                    (do
-                                        (XI_UpdateNonceSupply id nonce (- nonce-supply amount))
-                                        0
-                                    )
-                                )
-                            )
-                        )
-                        (enumerate 0 (- (length nonces) 1))
-                    )
-                )
-            )
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPOF|C>CREDIT
-    (defun XI_CreditNonces (account:string id:string nonces:[integer] amounts:[decimal] meta-data-array:[[object]])
-        @doc "Credit a DPOF <id> <nonces> on <account> with <amounts> and <meta-datas> \
-            \ Only Performs creditation, does not update supply\
-            \ Designed to Process <nonces> in two variants \
-            \ Either the nonce exists already, in which case length must be 1; <iz-singular> true\
-            \ Or ALL the nonce dont exist, in which case the length must be greater than 1; <iz-singular> false"
-        (require-capability (DPOF|C>CREDIT account id nonces amounts meta-data-array))
-        ;;Deploy Account WNE
-        (XB_DeployAccountWNE account id)
-        (let
-            (
-                (iz-singular:bool (UC_IzSingular id nonces))
-                (iz-consecutive:bool (UC_IzConsecutive id nonces))
-                (tas:decimal (UR_AccountSupply id account))
-                (sum:decimal (fold (+) 0.0 amounts))
-            )
-            ;;Update Total Individual Account Supply
-            (XI_UpdateAccountSupply id account (+ tas sum))
-            (if iz-singular
-                (XI_UpdateNonceSupply id (at 0 nonces) (+ (UR_NonceSupply id (at 0 nonces)) (at 0 amounts)))
-                true
-            )
-            (if iz-consecutive
-                (do
-                    ;;Update <nonces-used> in properties of <id>
-                    (XI_UpdateNoncesUsed id (at 0 (take -1 nonces)))
-                    ;;Insert New Nonces
-                    (XI_InsertNewNonces account id nonces amounts meta-data-array)
-                )
-                true
-            )
-        )
-    )
-    ;;
-    ;;Pure Write/Update Functions
-    ;;1]DPOF|T|Properties
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XI_InsertNewId (id:string id-data:object{DpofUdcV2.DPOF|Properties})
-        (P|UEV_IMC)
-        (insert DPOF|T|Properties id id-data)
-    )
-    ;;Protection: Class 3 — Custom: DPOF|S>ROTATE-OWNERSHIP
-    (defun XI_ChangeOwnership (id:string new-owner:string)
-        (require-capability (DPOF|S>ROTATE-OWNERSHIP id new-owner))
-        (update DPOF|T|Properties id
-            {"owner-konto" : new-owner}
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPOF|S>PAUSE
-    (defun XI_TogglePause (id:string toggle:bool)
-        (require-capability (DPOF|S>PAUSE id toggle))
-        (update DPOF|T|Properties id
-            { "is-paused" : toggle}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateSupply (id:string new-supply:decimal)
-        (require-capability (SECURE))
-        (update DPOF|T|Properties id
-            {"supply" : new-supply}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateNoncesUsed (id:string new-value:integer)
-        (require-capability (SECURE))
-        (update DPOF|T|Properties id
-            {"nonces-used" : new-value}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_IncrementNoncesExcludedBy (id:string count:integer)
-        @doc "Bumps the <id> excluded-nonce counter by <count> in ONE write (batched per debit \
-            \ call instead of once per fully-wiped nonce); no-op when <count> is zero."
-        (require-capability (SECURE))
-        (if (> count 0)
-            (let
-                (
-                    (excluded:integer (UR_NoncesExcluded id))
-                )
-                (update DPOF|T|Properties id
-                    {"nonces-excluded" : (+ excluded count)}
-                )
-            )
-            "no-excluded-nonces"
-        )
-    )
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XE_UpdateRewardBearingToken (atspair:string hot-rbt:string)
-        (P|UEV_IMC)
-        (with-read DPOF|T|Properties hot-rbt
-            {"reward-bearing-token" := rbt}
-            ;;SHADOWED BY A ONE-WAY LATCH IN THE ONLY CALLER. This function has exactly one caller in
-            ;;the whole codebase: ATS::C_AddHotRBT (08_ATS.pact:3196). That caller's `let` binds
-            ;;<ico2> to (DPOF::C_Control hot-rbt false false false false true true false false) --
-            ;;whose FIRST argument is <can-upgrade>, set to false. Pact evaluates let bindings
-            ;;eagerly, so on the first successful registration can-upgrade is latched off BEFORE this
-            ;;line runs, and it can never be turned back on: C_Control itself requires can-upgrade to
-            ;;be true (06_DPOF.pact:2076, "{} {} properties cannot be upgraded").
-            ;;
-            ;;So a second registration of the same DPOF is refused -- but by C_Control, one binding
-            ;;earlier, with the can-upgrade message rather than this one. The state this enforce
-            ;;tests for (rbt != BAR) is therefore unreachable here: the only way a DPOF's
-            ;;reward-bearing-token becomes non-BAR is through this very function, and the same
-            ;;transaction latches the door behind it.
-            ;;
-            ;;NOT REMOVED, and deliberately so: it is the invariant the latch happens to enforce, and
-            ;;it would become live again the moment C_AddHotRBT's ico2 stopped clearing can-upgrade.
-            ;;Demonstrated, not assumed, by REPL/modules/ATS.repl <<ATS-G23>>, which drives the full
-            ;;re-registration route to the wall and reads the message that actually comes back.
-            ;;UNREACHABLE
-            (enforce (= rbt BAR) (format "RBT-Data for DPOF {} is already set as ATS-Pair {}" [hot-rbt rbt]))
-            (update DPOF|T|Properties hot-rbt
-                {"reward-bearing-token" : atspair}
-            )
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateVesting (dptf:string dpof:string)
-        (require-capability (SECURE))
-        (update DPOF|T|Properties dpof
-            {"vesting-link" : dptf}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateSleeping (dptf:string dpof:string)
-        (require-capability (SECURE))
-        (update DPOF|T|Properties dpof
-            {"sleeping-link" : dptf}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateHibernation (dptf:string dpof:string)
-        (require-capability (SECURE))
-        (update DPOF|T|Properties dpof
-            {"hibernation-link" : dptf}
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          DPOF|C>UPDATE-SPECIAL
-    (defun XE_UpdateSpecialOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
-        (main-dptf:string secondary-dpof:string vzh-tag:integer)
-        (P|UEV_IMC)
-        (with-capability (DPOF|C>UPDATE-SPECIAL main-dptf secondary-dpof vzh-tag)
-            (let
-                (
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                )
-                (cond
-                    ((= vzh-tag 1)
-                        (do
-                            (ref-DPTF::XE_UpdateVesting main-dptf secondary-dpof)
-                            (XI_UpdateVesting main-dptf secondary-dpof)
-                        )
-                    )
-                    ((= vzh-tag 2)
-                        (do
-                            (ref-DPTF::XE_UpdateSleeping main-dptf secondary-dpof)
-                            (XI_UpdateSleeping main-dptf secondary-dpof)
-                        )
-                    )
-                    ((= vzh-tag 3)
-                        (do
-                            (ref-DPTF::XE_UpdateHibernation main-dptf secondary-dpof)
-                            (XI_UpdateHibernation main-dptf secondary-dpof)
-                        )
-                    )
-                    true
-                )
-                (URCi_UpdateSpecialOrtoFungible main-dptf)
-            )
-        )
-    )
-    ;;2]DPOF|T|Nonces
-    ;;Protection: Class 2 — SECURE
-    (defun XI_InsertNewNonces (nonce-owner:string id:string nonces:[integer] amounts:[decimal] meta-data-array:[[object]])
-        (require-capability (SECURE))
-        (with-capability (SECURE)
-            (map
-                (lambda
-                    (idx:integer)
-                    (let
-                        (
-                            (nonce:integer (at idx nonces))
-                            (amount:decimal (at idx amounts))
-                            (meta-data-chain:[object] (at idx meta-data-array))
-                        )
-                        (XB_InsertNewNonce nonce-owner id nonce amount meta-data-chain)
-                    )
-                )
-                (enumerate 0 (- (length nonces) 1))
-            )
-        )
-    )
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XB_InsertNewNonce (nonce-owner:string id:string nonce:integer amount:decimal meta-data-chain:[object])
-        (P|UEV_IMC)
-        (insert DPOF|T|Nonces (UC_IdNonce id nonce)
-            (UDC_NonceElement nonce-owner id nonce amount meta-data-chain)
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateNonceSupply (id:string nonce:integer new-nonce-supply:decimal)
-        (require-capability (SECURE))
-        (update DPOF|T|Nonces (UC_IdNonce id nonce)
-            {"supply" : new-nonce-supply}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateNonceHolder (id:string nonce:integer new-nonce-holder:string)
-        (require-capability (SECURE))
-        (update DPOF|T|Nonces (UC_IdNonce id nonce)
-            {"holder" : new-nonce-holder}
-        )
-    )
-    ;;3]DPOF|T|VerumRoles
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XI_WriteRoles (id:string verum-roles:object{DpofUdcV2.DPOF|VerumRoles})
-        (P|UEV_IMC)
-        (write DPOF|T|VerumRoles id verum-roles)
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateVerum1 (id:string new-verum1:[string])
-        (require-capability (SECURE))  
-        (update DPOF|T|VerumRoles id
-            {"a-frozen" : new-verum1}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateVerum2 (id:string new-verum2:[string])
-        (require-capability (SECURE))  
-        (update DPOF|T|VerumRoles id
-            {"r-oft-add-quantity" : new-verum2}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateVerum3 (id:string new-verum3:[string])
-        (require-capability (SECURE))  
-        (update DPOF|T|VerumRoles id
-            {"r-oft-burn" : new-verum3}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateVerum4 (id:string new-r-oft-create-account:string)
-        (require-capability (SECURE))  
-        (update DPOF|T|VerumRoles id
-            {"r-oft-create" : new-r-oft-create-account}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateVerum5 (id:string new-verum5:[string])
-        (require-capability (SECURE))  
-        (update DPOF|T|VerumRoles id
-            {"r-transfer" : new-verum5}
-        )
-    )
-    ;;4]DPOF|T|AccountRoles
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XB_W|AccountRoles (id:string account:string account-data:object{DpofUdcV2.DPOF|AccountRoles})
-        (P|UEV_IMC)
-        (write DPOF|T|AccountRoles (UC_IdAccount id account)
-            account-data
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPOF|S>X_FREEZE
-    (defun XI_ToggleFreezeAccount (id:string account:string toggle:bool)
-        (require-capability (DPOF|S>X_FREEZE id account toggle))
-        (update DPOF|T|AccountRoles (UC_IdAccount id account)
-            { "frozen" : toggle}
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPOF|S>X_TOGGLE-ADD-QUANTITY-ROLE
-    (defun XI_ToggleAddQuantityRole (id:string account:string toggle:bool)
-        (require-capability (DPOF|S>X_TOGGLE-ADD-QUANTITY-ROLE id account toggle))
-        (update DPOF|T|AccountRoles (UC_IdAccount id account)
-            { "role-oft-add-quantity" : toggle}
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPOF|S>X_TOGGLE-BURN-ROLE
-    (defun XI_ToggleBurnRole (id:string account:string toggle:bool)
-        (require-capability (DPOF|S>X_TOGGLE-BURN-ROLE id account toggle))
-        (update DPOF|T|AccountRoles (UC_IdAccount id account)
-            { "role-oft-burn" : toggle}
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPOF|S>X_SWITCH-CREATE-ROLE
-    (defun XI_SwitchCreateRole (id:string receiver:string)
-        (require-capability (DPOF|S>X_SWITCH-CREATE-ROLE id receiver))
-        (update DPOF|T|AccountRoles (UC_IdAccount id (UR_Verum4 id))
-            { "role-oft-create" : false}
-        )
-        (update DPOF|T|AccountRoles (UC_IdAccount id receiver)
-            { "role-oft-create" : true}
-        )
-    )
-    ;;Protection: Class 3 — Custom: DPOF|S>X_TOGGLE-TRANSFER-ROLE
-    (defun XI_ToggleTransferRole (id:string account:string toggle:bool)
-        (require-capability (DPOF|S>X_TOGGLE-TRANSFER-ROLE id account toggle))
-        (update DPOF|T|AccountRoles (UC_IdAccount id account)
-            { "role-transfer" : toggle}
-        )
-    )
-    ;;Protection: Class 2 — SECURE
-    (defun XI_UpdateAccountSupply (id:string account:string new-tas:decimal)
-        (require-capability (SECURE))
-        (update  DPOF|T|AccountRoles (UC_IdAccount id account)
-            {"total-account-supply" : new-tas}
-        )
-    )
-    ;;{5.7}  User [A/C]
-    (defun AU_OrtoFungibleAccounts (keyz:[string])
-        @doc "Get <keyz> with <(UR_KEYS)>, or update one a time"
-        (with-capability (AHU)
-            (map (AU_OrtoFungibleAccount) keyz)
-        )
-    )
-    (defun AU_OrtoFungibleAccount (ky:string)
-        (require-capability (SECURE))
-        (update DPOF|T|AccountRoles ky
-            {"id"       : (drop -163 ky)
-            ,"account"  : (take -162 ky)}
-        )
-    )
-    (defun AU_OrtoFungibles (ids:[string])
-        @doc "Get <ids> with <(UR_P-KEYS)>, or update one a time"
-        (with-capability (AHU)
-            (map (AU_OrtoFungible) ids)
-        )
-    )
-    (defun AU_OrtoFungible (id:string)
-        (require-capability (SECURE))
-        (update DPOF|T|Properties id
-            {"id"       : id}
-        )
-    )
-    (defun C_UpdatePendingBranding:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}])
-        @doc "Updates <entity-id>'s pending branding. <executor> is bound to the PARENT token's \
-            \ owner -- branding a derived entity is the parent owner's right. Ownership itself \
-            \ is proven by DPOF|C>UPDATE-BRD via UEV_ParentOwnership; the binding is what keeps \
-            \ the named executor from being a name nobody reads."
-        (P|UEV_IMC)
-        (UEV_ExecutorIsParentKonto executor entity-id)
-        (let
-            (
-                (ref-BRD:module{BrandingV3} BRD)
-            )
-            (with-capability (DPOF|C>UPDATE-BRD entity-id)
-                (ref-BRD::XE_UpdatePendingBranding entity-id logo description website social)
-                (URCi_UpdatePendingBranding entity-id)
-            )
-        )
-    )
-    (defun C_UpgradeBranding (patron:string executor:string entity-id:string months:integer)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsParentKonto executor entity-id)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-BRD:module{BrandingV3} BRD)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (parent:string (URCv_Parent entity-id))
-                (parent-owner:string
-                    (if (= parent entity-id)
-                        (UR_Konto entity-id)
-                        (ref-DPTF::UR_Konto parent)
-                    )
-                )
-            )
-            ;;Perform the branding upgrade (side effect); bill the STOA via the URCi (== XE_UpgradeBranding's price)
-            (with-capability (DPOF|C>UPGRADE-BRD entity-id)
-                (ref-BRD::XE_UpgradeBranding entity-id executor months)
-            )
-            (ref-IGNIS::XB_CollectStoaWithTrigger patron (URCi_UpgradeBranding months) false)
-        )
-    )
-    ;;
-    (defun C_Issue:object{IgnisCollectorV4.OutputCumulator}
-        (
-            patron:string executor:string 
-            name:[string] ticker:[string] decimals:[integer]
-            can-upgrade:[bool] can-change-owner:[bool] can-add-special-role:[bool] can-transfer-oft-create-role:[bool]
-            can-freeze:[bool] can-wipe:[bool] can-pause:[bool]
-        )
-        @doc "Issues one or more DPOF tokens owned by <executor>, charging STOA to <patron>. \
-            \ \
-            \ Executor: ENFORCED INDIRECTLY -- XB_IssueFree -> DPOF|C>ISSUE -> \
-            \ CAP_EnforceAccountOwnership <executor>. Note that the (SECURE) capability wrapping \
-            \ the call provides NO protection (SECURE is `true`); the real gate is the one named \
-            \ above, inside XB_IssueFree. Without it anyone could issue a token into someone \
-            \ else's ownership. (patron/executor canon 2.2, indirect route named.)"
-        (P|UEV_IMC)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (l1:integer (length name))
-                (stoa-costs:decimal (URCi_IssueStoa l1))
-                (iz-special:[bool] (make-list l1 false))
-                (ico:object{IgnisCollectorV4.OutputCumulator}
-                    (with-capability (SECURE)
-                        (XB_IssueFree 
-                            executor name ticker decimals 
-                            can-upgrade can-change-owner can-add-special-role can-transfer-oft-create-role
-                            can-freeze can-wipe can-pause iz-special
-                        )
-                    )
-                )
-            )
-            (ref-IGNIS::XE_CollectStoa patron stoa-costs)
-            ico
-        )
-    )
-    (defun C_RotateOwnership:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPOF|S>ROTATE-OWNERSHIP id executee)
-            (XI_ChangeOwnership id executee)
-            (URCi_RotateOwnership id)
-        )
-    )
-    (defun C_Control:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string id:string cu:bool cco:bool casr:bool ctocr:bool cf:bool cw:bool cp:bool sg:bool)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPOF|S>CONTROL id)
-            (XI_Control id cu cco casr ctocr cf cw cp sg)
-            (URCi_Control id)
-        )
-    )
-    (defun C_TogglePause:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string id:string toggle:bool)
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPOF|S>PAUSE id toggle)
-            ;;Pause|Unpause <id>
-            (XI_TogglePause id toggle)
-            ;;Output
-            (URCi_TogglePause id)
-        )
-    )
-    ;;
-    ;;Enforce: <account> existence cannot be relocated -- there is no defcap on this path to
-    ;;          host it, and the ADMIN Talos door deliberately has NO ownership check on the
-    ;;          target, which is its reason to exist. See the DPTF twin for the full argument.
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
-    (defun XBv_DeployAccount (id:string account:string)
-        @doc "Activates DPOF <id> on <account>. RECLASSIFIED from `C_DeployAccount` 2026-09-21, \
-            \ the twin of the DPTF change: it builds no OutputCumulator and was called from \
-            \ INSIDE its own module, which a C_ may never be -- a C_ and an A_ are a module's \
-            \ FINAL functions, the ones Talos wraps. Both Talos doors wrap this X_ now, and \
-            \ they are where the policies differ: DPOF|C_DeployAccount is self-service and \
-            \ PAYS; DPOF|A_DeployAccount is admin-only and deploys for SOMEONE ELSE."
-        (P|UEV_IMC)
-        ;;<id> IS CHECKED BEFORE THE BINDING GROUP, and that ordering is load-bearing. This call
-        ;;used to sit three lines below, inside the `let` body -- and the binding
-        ;;`(create-role-account (UR_Verum4 id))` reads DPOF|T|VerumRoles, so for an id that does not
-        ;;exist the function died with `No value found in table ouronet-ns.DPOF_DPOF|T|VerumRoles
-        ;;for key: <id>` and this check, written for exactly that input, was never reached.
-        ;;Third occurrence of the same eager-`let` shape: C_Recover (2026-09-12), C_HotRecovery
-        ;;(RT-H-003), and here. Pact evaluates every binding in a group before the body, so a
-        ;;validation placed in the body cannot protect a read placed in the bindings.
-        ;;Pinned by RedTeam/[RT-K]_PreviewParity.repl <<RT-K-003b>>.
-        (UEV_id id)
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (create-role-account:string (UR_Verum4 id))
-                (f:bool false)
-                (role-oft-create-boolean:bool (if (= create-role-account account) true f))
-            )
-            (ref-DALOS::UEV_EnforceAccountExists account)
-            (with-default-read DPOF|T|AccountRoles (UC_IdAccount id account)
-                (UDC_AccountRoles 0.0 f f f role-oft-create-boolean f id account)
-                {"total-account-supply"     := tas
-                ,"frozen"                   := fz
-                ,"role-oft-add-quantity"    := roaq
-                ,"role-oft-burn"            := rob
-                ,"role-oft-create"          := roc
-                ,"role-transfer"            := rt
-                ,"id"                       := i
-                ,"account"                  := a}
-                (with-capability (SECURE)
-                    (XB_W|AccountRoles id account
-                        (UDC_AccountRoles tas fz roaq rob roc rt i a)
-                    )
-                )
-            )
-        )
-    )
-    (defun C_ToggleFreezeAccount:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggle Verum 1"
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPOF|C>FREEZE id executee toggle)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (verum-one:[string] (UR_Verum1 id))
-                    (updated-verum-one:[string] (ref-U|DALOS::UCv_NewRoleList verum-one executee toggle))
-                )
-                ;;Deploy WNE
-                (XB_DeployAccountWNE executee id)
-                ;;Update Verum Roles
-                (XI_UpdateVerum1 id updated-verum-one)
-                ;;Update Account Roles
-                (XI_ToggleFreezeAccount id executee toggle)
-                ;;Output
-                (URCi_ToggleFreezeAccount id)
-            )
-        )
-    )
-    (defun C_ToggleAddQuantityRole:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggle Verum 2"
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPOF|C>TOGGLE-ADD-QUANTITY-ROLE id executee toggle)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (verum-two:[string] (UR_Verum2 id))
-                    (updated-verum-two:[string] (ref-U|DALOS::UCv_NewRoleList verum-two executee toggle))
-                )
-                ;;Deploy WNE
-                (XB_DeployAccountWNE executee id)
-                ;;Update Verum Roles
-                (XI_UpdateVerum2 id updated-verum-two)
-                ;;Update Account Roles
-                (XI_ToggleAddQuantityRole id executee toggle)
-                ;;Output
-                (URCi_ToggleAddQuantityRole id)
-            )
-        )
-    )
-    (defun C_ToggleBurnRole:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggle Verum 3"
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPOF|C>TOGGLE-BURN-ROLE id executee toggle)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (verum-three:[string] (UR_Verum3 id))
-                    (updated-verum-three:[string] (ref-U|DALOS::UCv_NewRoleList verum-three executee toggle))
-                )
-                ;;Deploy WNE
-                (XB_DeployAccountWNE executee id)
-                ;;Update Verum Roles
-                (XI_UpdateVerum3 id updated-verum-three)
-                ;;Update Account Roles
-                (XI_ToggleBurnRole id executee toggle)
-                ;;Output
-                (URCi_ToggleBurnRole id)
-            )
-        )
-    )
-    (defun C_MoveCreateRole:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string)
-        @doc "Switch Verum 4"
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPOF|C>SWITCH-CREATE-ROLE id executee)
-            ;;Deploy WNE
-            (XB_DeployAccountWNE executee id)
-            ;;Update Account Roles — MUST run before Verum Roles below: XI_SwitchCreateRole
-            ;;reads the CURRENT (pre-write) Verum4 internally to find the account to revoke.
-            ;;Running XI_UpdateVerum4 first would overwrite that value to <executee> before
-            ;;XI_SwitchCreateRole ever reads it, so the real previous holder would never be
-            ;;revoked (DALOS audit #2C).
-            (XI_SwitchCreateRole id executee)
-            ;;Update Verum Roles
-            (XI_UpdateVerum4 id executee)
-            ;;Output
-            (URCi_MoveCreateRole id)
-        )
-    )
-    (defun C_ToggleTransferRole:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string toggle:bool)
-        @doc "Toggle Verum 5"
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (with-capability (DPOF|C>TOGGLE-TRANSFER-ROLE id executee toggle)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (verum-five:[string] (UR_Verum5 id))
-                    (updated-verum-five:[string] (ref-U|DALOS::UCv_NewRoleList verum-five executee toggle))
-                )
-                ;;Deploy WNE
-                (XB_DeployAccountWNE executee id)
-                ;;Update Verum Roles
-                (XI_UpdateVerum5 id updated-verum-five)
-                ;;Update Account Roles
-                (XI_ToggleTransferRole id executee toggle)
-                ;;Output
-                (URCi_ToggleTransferRole id)
-            )
-        )
-        
-    )
-    ;;
-    (defun C_AddQuantity:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string id:string nonce:integer amount:decimal)
-        (P|UEV_IMC)
-        (let
-            (
-                (supply:decimal (UR_Supply id))
-            )
-            (with-capability (DPOF|C>ADD-QTY executor id nonce amount)
-                ;;Credit <nonce> held on <executor> by <amount> 
-                (XI_CreditNonces executor id [nonce] [amount] [[{}]])
-                ;;Update <id> Supply
-                (XI_UpdateSupply id (+ supply amount))
-                ;;Output
-                (URCi_AddQuantity id)
-            )
-        )
-    )
-    (defun C_Burn:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string id:string nonce:integer amount:decimal)
-        (P|UEV_IMC)
-        (let
-            (
-                (supply:decimal (UR_Supply id))
-            )
-            (with-capability (DPOF|C>BURN executor id nonce amount)
-                ;;Debit <nonce> held on <executor> by <amount>
-                (XI_DebitNonces executor id [nonce] [amount] false)
-                ;;Update <id> Supply
-                (XI_UpdateSupply id (- supply amount))
-                ;;Output
-                (URCi_Burn id)
-            )
-        )
-    )
-    (defun C_Mint:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string id:string amount:decimal meta-data-chain:[object])
-        (P|UEV_IMC)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (supply:decimal (UR_Supply id))
-                (nonces-used:integer (UR_NoncesUsed id))
-            )
-            (with-capability (DPOF|C>MINT executor id amount meta-data-chain)
-                ;;Credit <nonce> held on <executor> by <amount>
-                (XI_CreditNonces executor id [(+ nonces-used 1)] [amount] [meta-data-chain])
-                ;;Update <id> Supply
-                (XI_UpdateSupply id (+ supply amount))
-                ;;Output
-                (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                    [(URCi_Mint id)]
-                    [(UR_NoncesUsed id)]
-                )
-            )
-        )
-    )
-    ;;Wipes
-    (defun C_WipeSlim:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string nonce:integer amount:decimal)
-        @doc "Wipes a specific DPOF <id> <nonce> on <executee> by <amount> \
-        \ Amount may be lower or equal to the nonce amount. \
-        \ Requires <id> has <segmentation> set to true"
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (let
-            (
-                (supply:decimal (UR_Supply id))
-            )
-            (with-capability (DPOF|C>WIPE-SLIM executee id nonce amount)
-                ;;Debit <nonce> held on <executee> by <amount>
-                (XI_DebitNonces executee id [nonce] [amount] true)
-                ;;Update <id> Supply
-                (XI_UpdateSupply id (- supply amount))
-                ;;Output 2 IGNIS
-                (URCi_WipeSlim id)
-            )
-        )
-    )
-    (defun CC_WipeHeavy:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string id:string)
-        @doc "Wipes all viable <id> Nonces of an DPOF <executee> \
-            \ \
-            \ |Heavy| reffers to the usage of expensive functions like <select> or <keys> \
-            \ (that arent meant to be used in transactional context) to get the Account Nonces; \
-            \ May fit in a single Transaction for Small Data Sets"
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (C_WipePure patron executor executee id (URHC_WipePure executee id))
-    )
-    (defun C_WipePure:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string removable-nonces-obj:object{DpofUdcV2.RemovableNonces})
-        @doc "Wipes all <id> Nonces of an DPOF <executee>, presented via an <removable-nonces-obj> object \
-            \ \
-            \ The object must be pre-read (dirty read) \
-            \ \
-            \ Example to retrieve the <removable-nonces-obj> \
-            \ <(URHC_WipePure executee id)> ; to get the whole object \
-            \ <(UCv_TakePureWipe (URHC_WipePure executee id) 165)> ; to get only the first 165 units \
-            \ Aproximately xx Individual Wipes fit inside one TX (for NFTs)."
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (let
-            (
-                (supply:decimal (UR_Supply id))
-                (nonces:[integer] (at "r-nonces" removable-nonces-obj))
-                (amounts:[decimal] (at "r-amounts" removable-nonces-obj))
-                (sum:decimal (fold (+) 0.0 amounts))
-            )
-            (with-capability (DPOF|C>WIPE executee id nonces)
-                ;;Debit <nonces> by <amounts> on <executee> for <id>
-                (XI_DebitNonces executee id nonces amounts true)
-                ;;Update <id> Supply
-                (XI_UpdateSupply id (- supply sum))
-                ;;Output (2 IGNIS per Nonce Wiped)
-                (URCi_WipeCumulator id removable-nonces-obj)
-            )
-        )
-    )
-    (defun C_WipeClean:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string nonces:[integer])
-        @doc "Wipes <id> select <nonces> of a DPOF <executee>"
-        (P|UEV_IMC)
-        (UEV_ExecutorIsKonto executor id)
-        (C_WipePure patron executor executee id
-            (UDC_RemovableNonces
-                nonces
-                (UR_NoncesSupplies id nonces)
-            )
-        )
-    )
-    (defun Cp_WipeSlice:object{IgnisCollectorV4.OutputCumulator}
-        (id:string account:string removable-nonces-obj:object{DpofUdcV2.RemovableNonces})
-        @doc "Hydra parallel wipe slice: wipes exactly ONE <URHC_BuildWipeSlicePlan> slice of \
-            \ <account>'s <id> nonces. Order-independent and retryable: slices are disjoint by \
-            \ construction, the frozen target account cannot move nonces mid-campaign, and a \
-            \ replayed/duplicate slice REVERTS (a wiped nonce is decommissioned to supply -1.0, \
-            \ failing debit validation) — no job state, the live table is the completion ledger. \
-            \ Same authority chain as <C_WipePure>: token owner via wipe-mode, can-wipe ON, \
-            \ target frozen. True Cp_ — no heavy read anywhere in its tree."
-        (P|UEV_IMC)
-        (let
-            (
-                (supply:decimal (UR_Supply id))
-                (nonces:[integer] (at "r-nonces" removable-nonces-obj))
-                (amounts:[decimal] (at "r-amounts" removable-nonces-obj))
-                (sum:decimal (fold (+) 0.0 amounts))
-            )
-            (with-capability (DPOF|C>WIPE account id nonces)
-                ;;Debit slice <nonces> by <amounts> on <account> for <id>
-                (XI_DebitNonces account id nonces amounts true)
-                ;;Update <id> Supply (read fresh per slice; decrements compose in any order)
-                (XI_UpdateSupply id (- supply sum))
-                ;;Output (2 IGNIS per Nonce Wiped)
-                (URCi_WipeCumulator id removable-nonces-obj)
-            )
-        )
-    )
-    ;;Transfers
-    (defun C_Transmit:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string nonces:[integer] amounts:[decimal] method:bool)
-        @doc "Transfer DPOF <id> <nonces> from <executor> to <executee> by a specific <amount> \
-            \ This debits the <executor> nonces by <amount> and creates new nonces on executee of <amount> \
-            \ Requires <segmentation> set to <true> \
-            \ Using an <amount> equal to the nonce supply, will take nonce out of the circulation"
-        (P|UEV_IMC)
-        (let
-            (
-                (nonces-used:integer (UR_NoncesUsed id))
-                (how-many:integer (length nonces))
-                (output-nonces:[integer] (enumerate (+ nonces-used 1) (+ nonces-used how-many)))
-                (meta-data-array:[[object]] (UR_NoncesMetaDatas id nonces))
-                (td:object{TransmitData}
-                    (UDCx_TransmitData nonces amounts output-nonces meta-data-array)
-                )
-            )
-            (with-capability (DPOF|C>TRANSMIT id td executor executee method)
-                ;;1]Debit executor
-                (XI_DebitNonces executor id nonces amounts false)
-                ;;2]Credit executee
-                (XI_CreditNonces executee id output-nonces amounts meta-data-array)
-                ;;3]Output Costs 2 IGNIS per Nonce Transmitted
-                (URCi_MoveCumulator id nonces true)
-            )
-        )
-    )
-    (defun C_Transfer:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee:string id:string nonces:[integer] method:bool)
-        @doc "Transfer DPOF <id> <nonces> from <executor> to <executee> by changing their Ownership"
-        (P|UEV_IMC)
-        (with-capability (DPOF|C>TRANSFER id nonces executor executee method)
-            (do
-                (XI_TransferWholeNonces id executor executee nonces)
-                (URCi_MoveCumulator id nonces false)
-            )
-        )
-    )
-    (defun C_BulkTransfer:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string executee-lst:[string] id:string nonces-array:[[integer]] method:bool)
-        @doc "Bulk whole-nonce transfer: one executor, many receivers (DemiourgosPactOrtoFungibleV2). \
-            \ One IGNIS cumulator for total nonce count — not N× C_Transfer collection overhead."
-        (P|UEV_IMC)
-        (with-capability (DPOF|C>BULK-TRANSFER id nonces-array executor executee-lst method)
-            (let
-                (
-                    (all-nonces:[integer] (UC_FlattenNoncesArray nonces-array))
-                )
-                (do
-                    (map
-                        (lambda (idx:integer)
-                            (XI_TransferWholeNonces
-                                id
-                                executor
-                                (at idx executee-lst)
-                                (at idx nonces-array)
-                            )
-                        )
-                        (enumerate 0 (- (length executee-lst) 1))
-                    )
-                    (URCi_MoveCumulator id all-nonces false)
-                )
-            )
-        )
-    )
-
-)
-
-
-
-;;
-
-;; --- tables for 06_DPOF.pact (6 defined) ---
-;; UPGRADE MODE: this module is assumed already deployed, so its
-;; tables already exist and (create-table) would ABORT the whole
-;; transaction. They are listed here, commented, for reference.
-;; If any of these is NEW since the last deploy, uncomment JUST it.
-;; (create-table P|T)
-;; (create-table P|MT)
-;; (create-table DPOF|T|Properties)
-;; (create-table DPOF|T|Nonces)
-;; (create-table DPOF|T|VerumRoles)
-;; (create-table DPOF|T|AccountRoles)
 

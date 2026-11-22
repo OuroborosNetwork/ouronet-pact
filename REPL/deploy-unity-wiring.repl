@@ -1,0 +1,40 @@
+(print "")
+(print "================================================================")
+(print "FILE  REPL/deploy-unity-wiring.repl")
+(print "================================================================")
+;; deploy-unity-wiring.repl -- the ONE post-deploy step UNITY needs. Deploy ONLY, no assertions.
+;;
+;; IT IS A SEPARATE FILE BECAUSE OF A DIRECTION CHANGE. Until 2026-11-22 UNITY depended on
+;; DALOS -- it named `ouronet-ns.DALOS` and `ouronet-ns.U|G` -- so `deploy-unity.repl` had to
+;; load AFTER Stage 1's DALOS. UNITY now names neither, so it loads FIRST, before any Ouronet
+;; module. The only thing still pointing the other way is this registration, which hands UNITY
+;; a modref of DALOS and therefore has to run once DALOS exists.
+;;
+;; THE SAME SPLIT EXISTS ON CHAIN, and for the same reason: UNITY is file `00` of the deploy
+;; round, sent to every chain; DALOS is a later, chain-0-only file; and this is a hand-signed
+;; transaction after both.
+
+(begin-tx "UNITY — register the DALOS handle for the Vesta Vault")
+;;THE ONE POST-DEPLOY WIRING STEP UNITY NEEDS, and it cannot be folded into the module.
+;;
+;;The Vesta Vault is keyed by OURONET account, so paying a claimant means asking DALOS who owns
+;;the claim and where it is paid. UNITY used to name `ouronet-ns.DALOS` directly -- which made
+;;it UNDEPLOYABLE on chains 1-9, because Pact resolves a module name when it COMPILES and
+;;DALOS exists on chain 0 alone. Gating the call does not help: a reference reached only inside
+;;`(if (= chain-id "0") ...)` still aborts the deploy. So UNITY holds a STORED MODREF, typed on
+;;`stoa-ns.StoaAccountReaderV1` (an interface that is on every chain), and this is where the
+;;value goes in.
+;;
+;;ON MAINNET THIS IS A CHAIN-0 TRANSACTION, sent after both UNITY and DALOS are live. Until it
+;;runs, `UR_UVV|Dalos` aborts and the TWO account-resolving paths -- `XB_UVV|Sync` and
+;;`C_UVV|Collect` -- are
+;;closed. Nothing else in UNITY is affected: balances, transfers, escrow, the fee and the mint
+;;never touch it.
+;;
+;;SIGNED BY A STOA MASTER, not the Ouronet admin: the argument is an AUTHORITY over every
+;;payout, so `A_UVV|RegisterDalos` gates on `GOV|STOA_MASTERS`.
+(env-sigs
+  [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}])
+(print (stoa-ns.UNITY.A_UVV|RegisterDalos ouronet-ns.DALOS))
+(env-sigs [])
+(commit-tx)

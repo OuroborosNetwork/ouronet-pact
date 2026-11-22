@@ -1,6 +1,6 @@
 # Tables, per module
 
-**Mode: `upgrade`.** 237 tables are defined across the modules in this plan.
+**Mode: `upgrade`.** 238 tables are defined across the modules in this plan.
 
 `(create-table X)` **fails if X already exists**, and which tables exist is a property of the chain that this repository cannot determine (see the note at the top of `REPL/tools/_deploybundle.py`). So ask the chain.
 
@@ -9,14 +9,6 @@
 It returns a row per table that exists and errors on the first that does not, so run it in chunks, or wrap each in `(try "MISSING" (describe-table ...))` if your pipeline allows.
 
 ```pact
-;; 1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact
-(try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
-(try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
-(try "MISSING DALOS|PropertiesTable" (let ((x (describe-table DALOS|PropertiesTable))) "DALOS|PropertiesTable"))
-(try "MISSING DALOS|GasManagementTable" (let ((x (describe-table DALOS|GasManagementTable))) "DALOS|GasManagementTable"))
-(try "MISSING DALOS|PricesTable" (let ((x (describe-table DALOS|PricesTable))) "DALOS|PricesTable"))
-(try "MISSING DALOS|AccountTable" (let ((x (describe-table DALOS|AccountTable))) "DALOS|AccountTable"))
-(try "MISSING DALOS|KadenaLedger" (let ((x (describe-table DALOS|KadenaLedger))) "DALOS|KadenaLedger"))
 ;; 0_Stoa/unity/01_UNITY.pact
 (try "MISSING coin-table" (let ((x (describe-table coin-table))) "coin-table"))
 (try "MISSING LocalSupply" (let ((x (describe-table LocalSupply))) "LocalSupply"))
@@ -28,6 +20,15 @@ It returns a row per table that exists and errors on the first that does not, so
 (try "MISSING UVV|Vault" (let ((x (describe-table UVV|Vault))) "UVV|Vault"))
 (try "MISSING UVV|VaultUser" (let ((x (describe-table UVV|VaultUser))) "UVV|VaultUser"))
 (try "MISSING UVV|Epoch" (let ((x (describe-table UVV|Epoch))) "UVV|Epoch"))
+(try "MISSING UVV|Dalos" (let ((x (describe-table UVV|Dalos))) "UVV|Dalos"))
+;; 1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact
+(try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
+(try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
+(try "MISSING DALOS|PropertiesTable" (let ((x (describe-table DALOS|PropertiesTable))) "DALOS|PropertiesTable"))
+(try "MISSING DALOS|GasManagementTable" (let ((x (describe-table DALOS|GasManagementTable))) "DALOS|GasManagementTable"))
+(try "MISSING DALOS|PricesTable" (let ((x (describe-table DALOS|PricesTable))) "DALOS|PricesTable"))
+(try "MISSING DALOS|AccountTable" (let ((x (describe-table DALOS|AccountTable))) "DALOS|AccountTable"))
+(try "MISSING DALOS|KadenaLedger" (let ((x (describe-table DALOS|KadenaLedger))) "DALOS|KadenaLedger"))
 ;; 1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
 (try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
 (try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
@@ -313,6 +314,12 @@ It returns a row per table that exists and errors on the first that does not, so
 
 | module | tables |
 |---|---|
+| `04_StoaPolicyV1.pact` | *none* |
+| `05_StoaAccountReaderV1.pact` | *none* |
+| `01_UnityMakerV1.pact` | *none* |
+| `02_UnityVestaVaultV1.pact` | *none* |
+| `03_UnityWrapV1.pact` | *none* |
+| `01_UNITY.pact` | `coin-table`, `LocalSupply`, `P|T`, `P|MT`, `UNITY|SealTable`, `UNITY|CriticalIMP`, `UNITY|FeeTally`, `UVV|Vault`, `UVV|VaultUser`, `UVV|Epoch`, `UVV|Dalos` |
 | `01_U_CT.pact` | *none* |
 | `02_U_G.pact` | *none* |
 | `03_U_ST.pact` | *none* |
@@ -327,10 +334,6 @@ It returns a row per table that exists and errors on the first that does not, so
 | `12_U_SWP.pact` | *none* |
 | `13_U_BFS.pact` | *none* |
 | `01_DALOS.pact` | `P|T`, `P|MT`, `DALOS|PropertiesTable`, `DALOS|GasManagementTable`, `DALOS|PricesTable`, `DALOS|AccountTable`, `DALOS|KadenaLedger` |
-| `01_UnityMakerV1.pact` | *none* |
-| `02_UnityVestaVaultV1.pact` | *none* |
-| `03_UnityWrapV1.pact` | *none* |
-| `01_UNITY.pact` | `coin-table`, `LocalSupply`, `P|T`, `P|MT`, `UNITY|SealTable`, `UNITY|CriticalIMP`, `UNITY|FeeTally`, `UVV|Vault`, `UVV|VaultUser`, `UVV|Epoch` |
 | `02_IGNIS.pact` | `P|T`, `P|MT` |
 | `04_BRD.pact` | `P|T`, `P|MT`, `BRD|BrandingTable` |
 | `05_DPTF.pact` | `P|T`, `P|MT`, `DPTF|PropertiesTable`, `DPTF|BalanceTable`, `DPTF|RoleTable` |
