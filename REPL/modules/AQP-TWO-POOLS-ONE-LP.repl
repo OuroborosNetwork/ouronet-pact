@@ -1,0 +1,309 @@
+;;<=========================================================================>
+;;|| FILE  REPL/modules/AQP-TWO-POOLS-ONE-LP.repl
+;;||
+;;|| Legend:  <<2P-n>>  two pools over ONE LP token: does the custody tangle?
+;;||
+;;|| Source:  1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact   pool tables, custody defcap
+;;||          1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact   URHC_BuildStakeSettleBundle
+;;||          2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact        C_Step18 (the SSTOA line)
+;;||
+;;|| THE QUESTION THIS SUITE EXISTS TO SETTLE. The SilverStoaLpFarm takes the SAME LP token the
+;;|| OuroLpFarm takes -- the SSTOA-OURO-WSTOA triple pair LP -- in its OWN pool, so that staking
+;;|| it is a CHOICE of farm rather than a double claim. Every pool's LP is held by ONE account,
+;;|| `AQP|SC_NAME`, so the worry is reasonable: can two pools over one asset get tangled in a
+;;|| shared custody account?
+;;||
+;;|| AND ONE TABLE IS NOT POOL-KEYED, which is the specific reason to test rather than reason.
+;;|| `AQP|T|BenDptfTotal` is keyed `beneficiary | dptf` with NO pool-id, and the custody defcap
+;;|| reads it as `rollup-ok`. If that were the binding check, a holder staked in pool A could
+;;|| unstake from pool B and drain someone else's position. <<2P-7>> is that attack.
+;;||
+;;|| WHAT IS NOT TESTED HERE, and is the real hazard: a SECOND SCORE ON ONE POOL. That is
+;;|| permitted by AQP -- `UEV_AddScorePoolAndScore` admits slots 0..6 with no class-0 exception
+;;|| -- and it WOULD pay one stake in two farms, because `URHC_BuildStakeSettleBundle` settles
+;;|| every active score of the pool across DISTINCT FVTs. The segregation is a configuration
+;;|| decision; see <<2P-9>>, which pins the configuration rather than a prohibition.
+;;||
+;;|| REPL tests: <<2P-1>> .. <<2P-11>>
+;;<=========================================================================>
+
+(load "AQP-BOOT-VESTA.repl")
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-2P-SETUP — a SECOND pool, score and farm over the SAME LP")
+;;====  TX-2P-SETUP · 01 · build pool B beside the SSTOA pool  ====
+(print "--- [TX-2P-SETUP · 01 · build pool B beside the SSTOA pool] ---")
+(namespace "ouronet-ns")
+;;POOL B STANDS IN FOR THE OURO LP POOL, which cannot be used directly: the real one is a
+;;PRE-EXISTING chain entity that AQP-BOOT never creates, so no fixture has a row for it. Pool B
+;;is the same shape -- class 0, same LP asset, its own score, its own farm, its own Vesta lane
+;;-- which is what the claim under test needs.
+;;
+;;ITS DENOMINATOR IS DIFFERENT ON PURPOSE. Pool A's score denominates in OURO (`lp-denom` from
+;;the boot suite); B's in DLK. Both are members of the triple pair, so both are legal, and that
+;;mirrors mainnet exactly: one LP, two farms, two denominators (SSTOA and OURO).
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps":
+        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+              "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+        (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
+        (vesta:string (U|DALOS.UDC_Makeid "VESTA"))
+    )
+    (let
+        (
+            (pool-owner:string (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 0 lp))
+        )
+        ;;1] a second class-0 score over the same pair, denominated in DLK
+        (ref-TS::AQP-SCR|C_IssueLiquidityScore patron patron
+            "PoolBLpPower" 12 "DLK-98c486052a51" 1.0 1.0)
+        ;;2] its own pool over the SAME LP asset
+        (ref-TS::AQP-POOL|C_Issue patron pool-owner "PoolBLpPool" lp 0)
+        (ref-TS::AQP-POOL|C_AddScore patron pool-owner
+            (U|DALOS.UDC_Makeid "PoolBLpPool") (U|DALOS.UDC_Makeid "PoolBLpPower"))
+        ;;3] its own farm, denominated in DLK to match the score, with a Vesta lane
+        (ref-TS::AQP-FVT|C_Issue patron patron "PoolBLpFarm" 0 "DLK-98c486052a51")
+        (ref-TS::AQP-FVT|C_AddScoreEntity patron
+            (AQP-FVT.UR_FVT|OwnerKonto (U|DALOS.UDC_Makeid "PoolBLpFarm"))
+            (U|DALOS.UDC_Makeid "PoolBLpFarm") 1 (U|DALOS.UDC_Makeid "PoolBLpPower"))
+        (ref-TS::AQP-FVT|C_AddRewardLink patron
+            (AQP-FVT.UR_FVT|OwnerKonto (U|DALOS.UDC_Makeid "PoolBLpFarm"))
+            (U|DALOS.UDC_Makeid "PoolBLpFarm") vesta false (U|CT.CT_BAR))
+        (map print
+          [ ;;THE PREMISE: two DISTINCT pools, ONE asset. If AQP refused this, the owner's
+            ;;design would be impossible and everything below is moot.
+            (expect "<<2P-1>> two distinct pools hold the SAME LP as their asset"
+                [true lp lp]
+                (let
+                    (
+                        (a:string (U|DALOS.UDC_Makeid "SStoaLpPool"))
+                        (b:string (U|DALOS.UDC_Makeid "PoolBLpPool"))
+                    )
+                    [ (!= a b)
+                      (ref-AQP::UR_AQP|PoolAssetId a)
+                      (ref-AQP::UR_AQP|PoolAssetId b) ]))
+            ;;ONE SCORE EACH. This is the configuration the segregation rests on -- not a
+            ;;prohibition, a choice. Two scores on ONE of these pools would pay one stake twice.
+            (expect "<<2P-2>> each pool employs exactly ONE score"
+                [1 1]
+                [ (length (ref-AQP::URC_PoolActiveScoreIds (U|DALOS.UDC_Makeid "SStoaLpPool")))
+                  (length (ref-AQP::URC_PoolActiveScoreIds (U|DALOS.UDC_Makeid "PoolBLpPool"))) ])
+          ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-2P-STAKE — staking into one pool leaves the other untouched")
+;;====  TX-2P-STAKE · 01 · stake 1000 into pool A only  ====
+(print "--- [TX-2P-STAKE · 01 · stake 1000 into pool A only] ---")
+(namespace "ouronet-ns")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps": [] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
+        (a:string (U|DALOS.UDC_Makeid "SStoaLpPool"))
+        (b:string (U|DALOS.UDC_Makeid "PoolBLpPool"))
+        (sa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
+        (sb:string (U|DALOS.UDC_Makeid "PoolBLpPower"))
+    )
+    (let
+        (
+            (wallet0:decimal (DPTF.UR_AccountSupply lp KST.ANHD))
+            (vault0:decimal (DPTF.UR_AccountSupply lp AQP-POOL.AQP|SC_NAME))
+        )
+        (ref-TS::AQP-POOL|CC_StakeTrueFungible patron KST.ANHD KST.ANHD a lp 1000.0)
+        (map print
+          [ ;;THE PER-POOL TRACKER IS THE POSITION, and it is keyed `pool | dptf | owner |
+            ;;beneficiary`. Pool B must not have acquired a position from pool A's stake.
+            (expect "<<2P-3>> pool A holds the position; pool B holds nothing"
+                [1000.0 0.0]
+                [ (ref-AQP::UR_AQP|DPTFTrackerBalance a lp KST.ANHD KST.ANHD)
+                  (ref-AQP::UR_AQP|DPTFTrackerBalance b lp KST.ANHD KST.ANHD) ])
+            ;;AND THE SCORE WEIGHT IS PER (account, pool, score), so B's score stays at zero.
+            ;;This is what decides rewards, so it is the claim that matters most.
+            (expect "<<2P-4>> score A carries weight; score B is still zero"
+                [true 0.0]
+                [ (> (ref-SCR::UR_U-SCR|UserScoreBaseScore KST.ANHD a sa) 0.0)
+                  (ref-SCR::UR_U-SCR|UserScoreBaseScore KST.ANHD b sb) ])
+            ;;CUSTODY MOVED, which is the whole reason a double claim is unreachable: the LP is
+            ;;no longer the holder's to stake anywhere else.
+            (expect "<<2P-5>> the LP left the wallet and is held by AQP|SC_NAME"
+                [(- wallet0 1000.0) (+ vault0 1000.0)]
+                [ (DPTF.UR_AccountSupply lp KST.ANHD)
+                  (DPTF.UR_AccountSupply lp AQP-POOL.AQP|SC_NAME) ])
+          ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-2P-BOTH — a second stake into pool B, and the cross-pool rollup")
+;;====  TX-2P-BOTH · 01 · stake 500 into pool B  ====
+(print "--- [TX-2P-BOTH · 01 · stake 500 into pool B] ---")
+(namespace "ouronet-ns")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps": [] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+        (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
+        (a:string (U|DALOS.UDC_Makeid "SStoaLpPool"))
+        (b:string (U|DALOS.UDC_Makeid "PoolBLpPool"))
+    )
+    (ref-TS::AQP-POOL|CC_StakeTrueFungible patron KST.ANHD KST.ANHD b lp 500.0)
+    (map print
+      [ (expect "<<2P-6>> the two positions stand side by side, unmixed"
+            [1000.0 500.0]
+            [ (ref-AQP::UR_AQP|DPTFTrackerBalance a lp KST.ANHD KST.ANHD)
+              (ref-AQP::UR_AQP|DPTFTrackerBalance b lp KST.ANHD KST.ANHD) ])
+        ;;THE ONE TABLE THAT IS NOT POOL-KEYED, read for what it is: a CROSS-POOL total.
+        ;;`AQP|T|BenDptfTotal` is keyed `beneficiary | dptf`, so it sums both positions. That is
+        ;;correct and intended -- `AQP|C>SYNC-TF-ANCHORS` is deliberately pool-agnostic ANK
+        ;;repair and needs exactly this number.
+        (expect "<<2P-7>> the cross-pool rollup is the SUM of both, by design"
+            1500.0
+            (ref-AQP::UR_AQP|BenDptfTotalBalance KST.ANHD lp))
+      ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-2P-ATTACK — the rollup must NOT authorise an over-unstake")
+;;====  TX-2P-ATTACK · 01 · unstake more from B than B holds  ====
+(print "--- [TX-2P-ATTACK · 01 · unstake more from B than B holds] ---")
+(namespace "ouronet-ns")
+;;THE ATTACK THE NON-POOL-KEYED TABLE INVITES, and the reason this suite exists. The custody
+;;defcap computes BOTH
+;;    tracker-ok : (>= staked-bal amount)   per-pool, from AQP|T|DPTFTracker
+;;    rollup-ok  : (>= rollup-bal amount)   CROSS-pool, from AQP|T|BenDptfTotal
+;;and ANDs them. Pool B holds 500 while the rollup says 1500, so if `rollup-ok` were the binding
+;;check -- or if `tracker-ok` were ever dropped as redundant -- 1000 of pool A's position would
+;;walk out through pool B. It must be refused, and refused by the PER-POOL check.
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps": [] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+        (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
+        (a:string (U|DALOS.UDC_Makeid "SStoaLpPool"))
+        (b:string (U|DALOS.UDC_Makeid "PoolBLpPool"))
+    )
+    (map print
+      [ ;;PINNED BY MESSAGE, because a generic failure here would be worthless: the same call
+        ;;would also fail if the pool were disabled, or the dptf mismatched, and the point is
+        ;;that it fails on INSUFFICIENT STAKED BALANCE.
+        (expect-failure "<<2P-8>> pool B cannot unstake pool A's position, though the rollup covers it"
+            "insufficient staked/rollup balance"
+            (ref-TS::AQP-POOL|CC_UnstakeTrueFungible patron KST.ANHD KST.ANHD b lp 1000.0))
+        ;;AND NOTHING MOVED. An aborted transaction leaves no trace on chain, but asserting it
+        ;;is what distinguishes "refused" from "refused after a partial write".
+        (expect "<<2P-9>> both positions are exactly as they were"
+            [1000.0 500.0 1500.0]
+            [ (ref-AQP::UR_AQP|DPTFTrackerBalance a lp KST.ANHD KST.ANHD)
+              (ref-AQP::UR_AQP|DPTFTrackerBalance b lp KST.ANHD KST.ANHD)
+              (ref-AQP::UR_AQP|BenDptfTotalBalance KST.ANHD lp) ])
+        ;;EXACTLY WHAT B HOLDS COMES OUT, which proves the refusal above was about the AMOUNT
+        ;;and not about the pool being unusable.
+        (expect "<<2P-10>> B unstakes its own 500 cleanly, leaving A at 1000"
+            [0.0 1000.0 1000.0]
+            (let ((_ (ref-TS::AQP-POOL|CC_UnstakeTrueFungible patron KST.ANHD KST.ANHD b lp 500.0)))
+                [ (ref-AQP::UR_AQP|DPTFTrackerBalance b lp KST.ANHD KST.ANHD)
+                  (ref-AQP::UR_AQP|DPTFTrackerBalance a lp KST.ANHD KST.ANHD)
+                  (ref-AQP::UR_AQP|BenDptfTotalBalance KST.ANHD lp) ]))
+      ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-2P-REWARD — a reward injected into ONE farm reaches only its own stakers")
+;;====  TX-2P-REWARD · 01 · re-stake into B, then inject Vesta into A only  ====
+(print "--- [TX-2P-REWARD · 01 · re-stake into B, then inject Vesta into A only] ---")
+(namespace "ouronet-ns")
+;;THE CLAIM THAT ACTUALLY PAYS OUT, and the one the custody worry is really about. The positions
+;;being separate is necessary but not sufficient: rewards flow score -> FVT, and the question is
+;;whether a reward injected into the SilverStoa farm can reach a staker whose LP went into the
+;;other pool. Both pools hold the SAME token in the SAME custody account, so "the money is in
+;;one place" is true and must not matter.
+;;
+;;BOTH POOLS ARE STAKED HERE, deliberately: the previous transaction left B empty, and an empty
+;;pool would prove nothing -- zero rewards to a zero position is not isolation.
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps": [] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
+        (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
+        (vesta:string (U|DALOS.UDC_Makeid "VESTA"))
+        (fa:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+        (fb:string (U|DALOS.UDC_Makeid "PoolBLpFarm"))
+        (sa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
+        (sb:string (U|DALOS.UDC_Makeid "PoolBLpPower"))
+        (a:string (U|DALOS.UDC_Makeid "SStoaLpPool"))
+        (b:string (U|DALOS.UDC_Makeid "PoolBLpPool"))
+    )
+    ;;restake 500 into B so BOTH farms have a live staker
+    (ref-TS::AQP-POOL|CC_StakeTrueFungible patron KST.ANHD KST.ANHD b lp 500.0)
+    ;;inject into farm A ONLY
+    (ref-TS::AQP-FVT|CC_Inject patron KST.ANHD fa vesta 10000.0)
+    (map print
+      [ ;;THE ISOLATION, ASSERTED ON THE PENDING LEDGER. `UR_FVT-RU|PendingRewards` is keyed
+        ;;`user | fvt | score-entity | dptf`, so farm B's row for the same user and the same
+        ;;reward token must stay at zero.
+        ;;READ LIVE, NOT BANKED. `UR_FVT-RU|PendingRewards` is the BANKED figure, materialised
+        ;;only when a position settles (stake / unstake / collect), so it reads 0.0 on BOTH
+        ;;farms immediately after an injection and would have "passed" this test for the wrong
+        ;;reason. `URC_LiveClaimable` projects the lane in memory, which is what a holder would
+        ;;actually be paid.
+        (expect "<<2P-11>> the injected reward is live-claimable in farm A and ZERO in farm B"
+            [true 0.0]
+            [ (> (ref-RPS::URC_LiveClaimable KST.ANHD fa a 1 sa vesta) 0.0)
+              (ref-RPS::URC_LiveClaimable KST.ANHD fb b 1 sb vesta) ])
+        ;;AND THE FARM-LEVEL POT IS SEPARATE TOO -- `FVT|T|RPS|Global` is keyed
+        ;;`fvt-id | dptf-id`, so an injection cannot leak sideways into a farm that shares the
+        ;;staking asset.
+        (expect "<<2P-12>> farm B's Vesta lane holds nothing, though it shares the LP"
+            0.0
+            (ref-RPS::UR_FVT-RG|AvailableRewards fb vesta))
+      ]))
+(env-sigs [])
+(commit-tx)
