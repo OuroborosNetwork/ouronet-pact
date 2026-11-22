@@ -154,7 +154,33 @@ DEFPACT_DECL = re.compile(r'\(defpact\s+([A-Za-z0-9|_-]+)')
 # the one entry this table ever held (`DPTF|C_ClearDispoForeign`, awaiting PureV2/20) was removed
 # on 2026-09-26 when the deploy landed and the check itself reported the exemption stale. That is
 # the design -- an exemption that outlives its cause fails the gate rather than lingering.
-PREVIEW_EXEMPT = {}
+PREVIEW_EXEMPT = {
+    # EMPTY WAS THE GOAL AND IS NO LONGER TRUE, 2026-11-22, because PureV31 put two priced
+    # entrypoints on chain ahead of their previews. Recorded here rather than worked around:
+    #
+    #   `LQD|C_WrapUnity` and `LQD|C_UnwrapUnity` are the Unity half of a family whose other
+    #   four members (`WrapStoa`, `UnwrapStoa`, `WrapUrStoa`, `UnwrapUrStoa`) all pair with an
+    #   `INFO_LIQUID|*` reader. The Unity pair does not, so OuronetUI SKIPS them -- no execution
+    #   spec, no price shown before signing. The entrypoints work; what is missing is the quote.
+    #
+    # WHY THIS IS NOT A FIFTEEN-LINE FIX. An `INFO_` reader for a wrap is
+    # `OI|UDC_DynamicIgnisCost` over `LIQUID::URCi_<op>`, and `URCi_WrapUnity` /
+    # `URCi_UnwrapUnity` DO NOT EXIST. Adding them changes `StoaLiquidStakingV4` -> V5, which
+    # cascades to its seven consumers, and `INFO-ONE` must redeploy to carry the readers. That
+    # is a V32, and squeezing it in beside a deploy is how a cascade gets half-applied.
+    #
+    # WHAT V32 MUST CARRY, so this is a plan and not an excuse:
+    #   1. `LIQUID::URCi_WrapUnity` / `URCi_UnwrapUnity`  (+ the V5 interface bump + 7 consumers)
+    #   2. `INFO-ONE::INFO_LIQUID|WrapUnity` / `INFO_LIQUID|UnwrapUnity`, copying `WrapStoa`
+    #   3. DELETE THE TWO ENTRIES BELOW -- and the check does not rely on anyone remembering:
+    #      `stale_ex` fails the gate the moment an exempted entrypoint pairs.
+    "TS01-C2.LQD|C_WrapUnity":
+        "PureV31 shipped it ahead of its preview; INFO_LIQUID|WrapUnity needs "
+        "LIQUID::URCi_WrapUnity, which needs StoaLiquidStakingV4->V5. Scheduled for V32.",
+    "TS01-C2.LQD|C_UnwrapUnity":
+        "PureV31 shipped it ahead of its preview; INFO_LIQUID|UnwrapUnity needs "
+        "LIQUID::URCi_UnwrapUnity, which needs StoaLiquidStakingV4->V5. Scheduled for V32.",
+}
 
 PREVIEW_ALIAS = {
     # 1. citizen sales

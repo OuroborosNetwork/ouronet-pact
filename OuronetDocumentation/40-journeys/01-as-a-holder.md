@@ -75,9 +75,12 @@ on success, and exactly what it will cost — before anything is signed.
 This is not an estimate. The preview and the charge call **the same cost function**, so they cannot
 disagree.
 
-One thing to know if you are reading previews directly rather than through an interface: **414 of
-the 424 previews take a different parameter list from the operation they describe** — different
-names, order, arity. Only 13 match. Bind arguments by name.
+One thing to know if you are reading previews directly rather than through an interface: **435 of
+the 451 previews take a different parameter list from the operation they describe** — different
+names, order, arity. Only 16 match. Bind arguments by name.
+
+Two of the 453 entrypoints — `LQD|C_WrapUnity` and `LQD|C_UnwrapUnity` — have **no preview at
+all**, so they are outside both counts. They cannot be priced ahead of time until one is written.
 
 ---
 

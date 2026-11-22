@@ -84,19 +84,31 @@ def figures():
     from the documentation it is about to check."""
     r = _reg()
     eps, pv = r["entrypoints"], r["previews"]
-    same = 0
-    for v in eps.values():
-        p = v.get("preview")
-        if p in pv and [(x["name"], x["type"]) for x in v["params"]] == \
-                       [(x["name"], x["type"]) for x in pv[p]["params"]]:
-            same += 1
+    # COUNTED OVER ENTRYPOINTS THAT HAVE A PREVIEW, not over all of them. This used to be
+    # `len(eps) - same`, which quietly classed an entrypoint with NO PREVIEW AT ALL as one whose
+    # preview "differs" -- a different defect wearing this figure's name, and one the reader of
+    # "bind by NAME, not position" cannot act on.
+    #
+    # IT AGREED WITH `_docsref.py` FOR AS LONG AS EVERY ENTRYPOINT HAD A PREVIEW, which was true
+    # until the V31 deploy put `LQD|C_WrapUnity` and `LQD|C_UnwrapUnity` on chain without one.
+    # Then the generator wrote 435 and the checker demanded 437, and the gate could not go green
+    # on any value, because the two tools publish and verify THE SAME SENTENCE. Measured
+    # 2026-11-22; the gap was exactly those two.
+    #
+    # The predicate below is now character-for-character `_docsref.py`'s. If one is edited the
+    # other must be -- the real fix is one source, and that is a larger change than this.
+    divergent = sum(1 for v in eps.values()
+                    if v.get("preview") in pv
+                    and [(x["name"], x["type"]) for x in v["params"]]
+                        != [(x["name"], x["type"]) for x in pv[v["preview"]]["params"]])
     return {
         "client entrypoints": (len(eps), "registry entrypoints"),
         "fully sponsored": (sum(1 for v in eps.values()
                                 if v.get("sponsorship", {}).get("sponsored") is True),
                             "registry sponsorship.sponsored is true"),
-        "previews with a DIFFERENT param list": (len(eps) - same,
-                                                 "registry, compared by (name,type)"),
+        "previews with a DIFFERENT param list": (divergent,
+                                                 "registry, compared by (name,type); "
+                                                 "entrypoints with NO preview are excluded"),
         "contract lines": (_tree_lines(), "wc -l over 1_SOVEREIGN + 2_CITIZEN"),
         "source files": (_tree_files(), "*.pact under 1_SOVEREIGN + 2_CITIZEN"),
         "defun count": (_tree_defuns(), "^\\s*\\(defun over the same tree"),

@@ -17,7 +17,7 @@ At the top of the Stage-1 stack, above everything it prices against.
 
 | | |
 |---|---|
-| module hash | `wNc_Lwt0uGiAAgv15W0dzHc9Uv1p33zhkRiT3aLgz5I` |
+| module hash | `_0l2ld2bOTKmezwwoCu6ZNPKX9Ayj_6EbOZTn1-bxLE` |
 | deployed size | 40,196 characters |
 | implements | `OuronetPolicyV2`, `OuroborosV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/13_OUROBOROS.pact` |

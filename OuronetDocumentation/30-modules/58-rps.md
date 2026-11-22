@@ -24,7 +24,7 @@ A leaf module extracted from the distributor when that grew undeployable. The di
 
 | | |
 |---|---|
-| module hash | `PPnO1IxnrDr1qM_ujkCK1HaZ5keSiE72eWpFb7Kk5M0` |
+| module hash | `uUpJq30IoY2OhJaEbxbRl3bbOBjFaPGuct-mqhKP3F4` |
 | deployed size | 319,453 characters |
 | implements | `OuronetPolicyV2`, `AcquisitionRewardPerShareV9` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact` |

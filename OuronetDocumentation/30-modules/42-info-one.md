@@ -25,7 +25,7 @@ before you send it.
 
 | | |
 |---|---|
-| module hash | `yJg0IG_uL-64O8yg8k8lXWdWTj5KDLQlHSPjvMUYaDQ` |
+| module hash | `KyJpAomyQTgTkPKmspquvntpS4x5P6jr_rQWOirjLtw` |
 | deployed size | 225,401 characters |
 | implements | `InfoOneV5` |
 | repository source | `1_SOVEREIGN/STAGE_01/Z_Reads/02_INFO-ONE+.pact` |

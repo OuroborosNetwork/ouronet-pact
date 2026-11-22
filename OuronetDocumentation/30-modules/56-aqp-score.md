@@ -19,9 +19,9 @@ Between the pools and the reward distributor.
 
 | | |
 |---|---|
-| module hash | `OUrUeCG2gCgbmruI2ySABCrMNUUs6TyUThRbm40t_XI` |
-| deployed size | 309,442 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionScoresV8` |
+| module hash | `uy8M05M033MUqN7oH6XC3hCPx0XVCZ1WOI64v26OBZI` |
+| deployed size | 323,564 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionScoresV9` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact` |
 
 **Tables it owns** — 13
@@ -36,13 +36,13 @@ Between the pools and the reward distributor.
 
 `GOV`, `GOV|AQP-SCORE_ADMIN`, `P|AQP-SCORE|CALLER`, `P|SECURE-CALLER`, `SCR|C>COMBINE-TRIPLET-SCORE-MODEL`, `SCR|C>CONTROL-SCORE`, `SCR|C>CREATE-BOOST-CLASS-LINK-SCORE`, `SCR|C>CREATE-BOOST-LINK-SCORE`, `SCR|C>ENABLE-DEB-BOOST-SCORE`, `SCR|C>ISSUE-LIQUIDITY-SCORE`, `SCR|C>ISSUE-NF-SCORE-DEFINITION`, `SCR|C>ISSUE-NF-SET-SCORE-DEFINITION`, `SCR|C>ISSUE-NON-FUNGIBLE-SCORE`, `SCR|C>ISSUE-ORTO-FUNGIBLE-SCORE`, `SCR|C>ISSUE-SCORE-FROM-MODEL`, `SCR|C>ISSUE-SEMI-FUNGIBLE-SCORE`, `SCR|C>ISSUE-SF-SCORE-DEFINITION`, `SCR|C>ISSUE-SINGLE-SCORE-MODEL`, `SCR|C>ISSUE-TRIPLET`, `SCR|C>ISSUE-TRUE-FUNGIBLE-SCORE`, `SCR|C>LOCK-SCORE-DRIFT`, `SCR|C>ROTATE-OWNERSHIP-SCORE`, `SCR|C>SET-SINGLE-SHARE-WEIGHT`, `SCR|C>UPDATE-MULTIPLIERS`, `SCR|XE>APPLY-RAW-BASE-DELTA`, `SCR|XE>CREATE-AQPOOL-LINK`, `SCR|XE>CREATE-FVT-LINK`, `SCR|XE>DRAIN-BASE`, `SCR|XE>NUKE-SCORE-FOR-VACATE`, `SCR|XE>REFRESH-USER-SCORE-DEB`, `SCR|XE>REVOKE-AQPOOL-LINK`, `SCR|XE>UPDATE-LP-STAKE-DPTF-LP`, `SCR|XE>UPDATE-LP-STAKE-ORTO-LP`, `SCR|XE>UPDATE-STAKE-DPNF`, `SCR|XE>UPDATE-STAKE-DPOF`, `SCR|XE>UPDATE-STAKE-DPOF-SPECIAL`, `SCR|XE>UPDATE-STAKE-DPSF`, `SCR|XE>UPDATE-STAKE-DPTF`, `SCR|XI>ISSUE-SCORE`, `SCR|XI>X_ISSUE-NF-SCORE-DEFINITION`, `SECURE`
 
-**Functions** — 259, grouped by what their prefix promises
+**Functions** — 261, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
 | `URCi_` cost readers | 15 | returns what an operation will charge | `URCi_CombineTripletModel`, `URCi_Control`, `URCi_CreateBoostClassLink`, `URCi_CreateBoostLink`, `URCi_EnableDebBoost`, `URCi_IssueNonFungibleScoreDefinition` …+9 |
 | `URC_` derived reads | 21 | read and derive; no enforce | `URC_HubsFirstScoreIds`, `URC_IsTrueTriplet`, `URC_LpAmountToLpDenominatorEquivalent`, `URC_NFTraitKeysList`, `URC_OrtoDpofIsSpecialLeg`, `URC_OrtoDpofUsesSleepingMultiplier` …+15 |
-| `UEV_` validators | 12 | read and enforce; may abort the transaction | `UEV_DpnfStakeScoreContext`, `UEV_DpofSpecialStakeScoreContext`, `UEV_DpofStakeScoreContext`, `UEV_DpsfStakeScoreContext`, `UEV_DptfStakeScoreContext`, `UEV_ExecutorIzScoreOwner` …+6 |
+| `UEV_` validators | 13 | read and enforce; may abort the transaction | `UEV_DpnfStakeScoreContext`, `UEV_DpofSpecialStakeScoreContext`, `UEV_DpofStakeScoreContext`, `UEV_DpsfStakeScoreContext`, `UEV_DptfStakeScoreContext`, `UEV_ExecutorIzScoreOwner` …+7 |
 | `UCx_` pure compute (auxiliary) | 1 | a private helper of the function above it | `UCx_StakeEqualNativeUnitRawWeight` |
 | `UCk_` pure compute (key) | 10 | builds a composite table key | `UCk_NFClassScore`, `UCk_NFDefRevision`, `UCk_NFScore`, `UCk_NFTraitKeys`, `UCk_NFTraitScore`, `UCk_SFDefRevision` …+4 |
 | `UC_` pure compute | 9 | arguments only -- no reads, no enforce | `UC_ComputeTripletId`, `UC_DecayMonthsRemaining`, `UC_MxAtMonths`, `UC_MxForRemaining`, `UC_MxFrozenFloor`, `UC_MxOrderingOk` …+3 |
@@ -52,18 +52,16 @@ Between the pools and the reward distributor.
 | `XE_` protected (external) | 11 | for other modules; opens with the IMC gate | `XE_ApplyCollectableStakeDelta`, `XE_ApplyOrtoFungibleStakeDelta`, `XE_ApplyRawBaseDelta`, `XE_ApplyTrueFungibleStakeDelta`, `XE_CreateAqpoolLink`, `XE_CreateFvtLink` …+5 |
 | `AA_` admin (heavy) | 1 | admin key; reaches a scan somewhere in its tree | `AA_MigrateDriftLocked` |
 | `C_` client | 19 | reached via Talos, never called directly | `C_CombineTripletScoreModel`, `C_Control`, `C_CreateBoostClassLink`, `C_CreateBoostLink`, `C_EnableDebBoost`, `C_IssueLiquidityScore` …+13 |
-| `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
+| `P|` policy | 10 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_DefineUnity`, `P|A_RemoveIMP`, `P|A_SetIMP` …+4 |
 | *(unclassified)* | 128 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `CT_EmptyCumulator`, `GOV|Demiurgoi`, `UDC_SCR|NF|ClassSchema`, `UDC_SCR|NF|DefRevision` …+122 |
 
-> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
->
-> - **functions** in the repository only: `P|A_DefineUnity`, `UEV_ScoreNotCritical`
+> Repository and chain agree on every declared shape.
 
 **Capabilities** -- 41
 
 `GOV`, `GOV|AQP-SCORE_ADMIN`, `P|AQP-SCORE|CALLER`, `P|SECURE-CALLER`, `SCR|C>COMBINE-TRIPLET-SCORE-MODEL`, `SCR|C>CONTROL-SCORE`, `SCR|C>CREATE-BOOST-CLASS-LINK-SCORE`, `SCR|C>CREATE-BOOST-LINK-SCORE`, `SCR|C>ENABLE-DEB-BOOST-SCORE`, `SCR|C>ISSUE-LIQUIDITY-SCORE`, `SCR|C>ISSUE-NF-SCORE-DEFINITION`, `SCR|C>ISSUE-NF-SET-SCORE-DEFINITION`, `SCR|C>ISSUE-NON-FUNGIBLE-SCORE`, `SCR|C>ISSUE-ORTO-FUNGIBLE-SCORE`, `SCR|C>ISSUE-SCORE-FROM-MODEL`, `SCR|C>ISSUE-SEMI-FUNGIBLE-SCORE`, `SCR|C>ISSUE-SF-SCORE-DEFINITION`, `SCR|C>ISSUE-SINGLE-SCORE-MODEL`, `SCR|C>ISSUE-TRIPLET`, `SCR|C>ISSUE-TRUE-FUNGIBLE-SCORE`, `SCR|C>LOCK-SCORE-DRIFT`, `SCR|C>ROTATE-OWNERSHIP-SCORE`, `SCR|C>SET-SINGLE-SHARE-WEIGHT`, `SCR|C>UPDATE-MULTIPLIERS`, `SCR|XE>APPLY-RAW-BASE-DELTA`, `SCR|XE>CREATE-AQPOOL-LINK`, `SCR|XE>CREATE-FVT-LINK`, `SCR|XE>DRAIN-BASE`, `SCR|XE>NUKE-SCORE-FOR-VACATE`, `SCR|XE>REFRESH-USER-SCORE-DEB`, `SCR|XE>REVOKE-AQPOOL-LINK`, `SCR|XE>UPDATE-LP-STAKE-DPTF-LP`, `SCR|XE>UPDATE-LP-STAKE-ORTO-LP`, `SCR|XE>UPDATE-STAKE-DPNF`, `SCR|XE>UPDATE-STAKE-DPOF`, `SCR|XE>UPDATE-STAKE-DPOF-SPECIAL`, `SCR|XE>UPDATE-STAKE-DPSF`, `SCR|XE>UPDATE-STAKE-DPTF`, `SCR|XI>ISSUE-SCORE`, `SCR|XI>X_ISSUE-NF-SCORE-DEFINITION`, `SECURE`
 
-**Functions** -- 259, grouped by what the prefix promises
+**Functions** -- 261, grouped by what the prefix promises
 
 *Cost readers* (15) — price an operation; the exec path and the preview both call these
 
@@ -81,9 +79,9 @@ Between the pools and the reward distributor.
 
 `P|UR_IMP`, `UR_N-DEF-REV|NFDefRevision`, `UR_N-DEF-REV|NFDefRevisionClassRevisionNonce`, `UR_N-DEF-REV|NFDefRevisionDpnfId`, `UR_N-DEF-REV|NFDefRevisionGlobalRevisionNonce`, `UR_N-DEF-REV|NFDefRevisionScoreId`, `UR_N-DEF-REV|NFDefRevisionTraitRevisionNonce`, `UR_N-DEF|NFClassScore`, `UR_N-DEF|NFClassScoreDpnfId`, `UR_N-DEF|NFClassScoreNonceClass`, `UR_N-DEF|NFClassScoreScoreId`, `UR_N-DEF|NFClassScoreTraitScoreValue`, `UR_N-DEF|NFTraitScore`, `UR_N-DEF|NFTraitScoreDpnfId`, `UR_N-DEF|NFTraitScoreScoreId`, `UR_N-DEF|NFTraitScoreTraitKey`, `UR_N-DEF|NFTraitScoreTraitScoreValue`, `UR_N-DEF|NFTraitScoreTraitValue`, `UR_S-DEF-REV|SFDefRevision`, `UR_S-DEF-REV|SFDefRevisionDpsfId`, `UR_S-DEF-REV|SFDefRevisionRevisionNonce`, `UR_S-DEF-REV|SFDefRevisionScoreId`, `UR_S-DEF|SFScore`, `UR_S-DEF|SFScoreDpsfId`, `UR_S-DEF|SFScoreNonce`, `UR_S-DEF|SFScoreNonceScoreValue`, `UR_S-DEF|SFScoreScoreId`, `UR_SCR|ModelEntityType`, `UR_SCR|Score`, `UR_SCR|ScoreAqpoolLink`, `UR_SCR|ScoreBoostClassLink`, `UR_SCR|ScoreBoostLink`, `UR_SCR|ScoreCanChangeOwner`, `UR_SCR|ScoreCanUpgrade`, `UR_SCR|ScoreClass`, `UR_SCR|ScoreDebBoost`, `UR_SCR|ScoreDriftLocked`, `UR_SCR|ScoreEntityModel`, `UR_SCR|ScoreFvtLink`, `UR_SCR|ScoreLpDenominator`, `UR_SCR|ScoreMxFrozen`, `UR_SCR|ScoreMxHibernated`, `UR_SCR|ScoreMxSleeping`, `UR_SCR|ScoreNftScoreModel`, `UR_SCR|ScoreNzsCount`, `UR_SCR|ScoreOwnerKonto`, `UR_SCR|ScorePrecision`, `UR_SCR|ScoreScoreId`, `UR_SCR|ScoreSftEquality`, `UR_SCR|ScoreTotalBaseDebScore`, `UR_SCR|ScoreTotalBaseScore`, `UR_SCR|ScoreTotalBoostedDebScore`, `UR_SCR|ScoreTotalBoostedScore`, `UR_SCR|ScoreTotalDebScore`, `UR_SCR|ScoreTriplet`, `UR_SCR|ScoreTripletId`, `UR_SCR|ScoreVacateGeneration`, `UR_SCR|SingleShareWeight`, `UR_SCR|SleepRemainingAtStake`, `UR_SCR|Triplet`, `UR_SCR|TripletBronzeScoreId`, `UR_SCR|TripletCategory`, `UR_SCR|TripletGoldenScoreId`, `UR_SCR|TripletId`, `UR_SCR|TripletSilverScoreId`, `UR_SCR|TripletTrueTriplet`, `UR_U-SCR|UserScore`, `UR_U-SCR|UserScoreBaseDebScore`, `UR_U-SCR|UserScoreBaseScore`, `UR_U-SCR|UserScoreBoostedDebScore`, `UR_U-SCR|UserScoreBoostedScore`, `UR_U-SCR|UserScoreDebScore`, `UR_U-SCR|UserScoreOuronetAccount`, `UR_U-SCR|UserScorePoolId`, `UR_U-SCR|UserScoreScoreId`
 
-*Validators* (13) — read and enforce; failure aborts
+*Validators* (14) — read and enforce; failure aborts
 
-`P|UEV_IMC`, `UEV_DpnfStakeScoreContext`, `UEV_DpofSpecialStakeScoreContext`, `UEV_DpofStakeScoreContext`, `UEV_DpsfStakeScoreContext`, `UEV_DptfStakeScoreContext`, `UEV_ExecutorIzScoreOwner`, `UEV_IzNonFungibleScoreDefinitionTraitBranch`, `UEV_LpStakeScoreContext`, `UEV_NonFungibleScoreDefinition`, `UEV_NonFungibleScoreDefinitionSet`, `UEV_NonFungibleScoreDefinitionTrait`, `UEV_SemiFungibleScoreDefinition`
+`P|UEV_IMC`, `UEV_DpnfStakeScoreContext`, `UEV_DpofSpecialStakeScoreContext`, `UEV_DpofStakeScoreContext`, `UEV_DpsfStakeScoreContext`, `UEV_DptfStakeScoreContext`, `UEV_ExecutorIzScoreOwner`, `UEV_IzNonFungibleScoreDefinitionTraitBranch`, `UEV_LpStakeScoreContext`, `UEV_NonFungibleScoreDefinition`, `UEV_NonFungibleScoreDefinitionSet`, `UEV_NonFungibleScoreDefinitionTrait`, `UEV_ScoreNotCritical`, `UEV_SemiFungibleScoreDefinition`
 
 *Constructors* (10) — build objects
 
@@ -101,9 +99,9 @@ Between the pools and the reward distributor.
 
 `AA_MigrateDriftLocked`
 
-*Admin* (5) — admin-key mutations
+*Admin* (6) — admin-key mutations
 
-`P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`
+`P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_DefineUnity`, `P|A_RemoveIMP`, `P|A_SetIMP`
 
 *External entry* (11) — callable by other modules only
 

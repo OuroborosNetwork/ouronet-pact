@@ -21,9 +21,9 @@ That position has a consequence worth knowing: DALOS deploys *before* the gas mo
 
 | | |
 |---|---|
-| module hash | `-pnX5AeOe6w7S7jpN0W7Q3Mn2vZBlHzxum7hq19RLuI` |
-| deployed size | 88,912 characters |
-| implements | `gas-payer-v1`, `OuronetPolicyV2`, `OuronetDalosV3` |
+| module hash | `K2rFfSm1tI5s038OtrEXUfGcfXi-sAABWv3Z7wgcu1s` |
+| deployed size | 90,173 characters |
+| implements | `gas-payer-v1`, `StoaAccountReaderV1`, `OuronetPolicyV2`, `OuronetDalosV3` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact` |
 
 **Tables it owns** — 7

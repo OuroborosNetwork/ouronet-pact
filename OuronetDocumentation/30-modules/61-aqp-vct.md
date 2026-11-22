@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `vRlyoh8PU0J6hrW624XQcGoX1SEoFqHREWqdT_ypiXQ` |
+| module hash | `dvVRw2_H6QYO_D57gXssxLk8sO0eEcCmVWomQAgUoiA` |
 | deployed size | 190,605 characters |
 | implements | `OuronetPolicyV2`, `AcquisitionVacateV7` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact` |

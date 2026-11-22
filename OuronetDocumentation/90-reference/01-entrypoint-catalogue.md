@@ -3,7 +3,7 @@
 > **This page is GENERATED.** Edit `REPL/tools/_docsref.py`, never this file — the
 > gate regenerates it and diffs the result. It carries no prose for that reason.
 
-Every client entrypoint Ouronet exposes — **451** of them — with the preview
+Every client entrypoint Ouronet exposes — **453** of them — with the preview
 that prices it and whether the gas station pays for it.
 
 **Bind preview arguments by NAME, never by position.** A preview's parameter list
@@ -13,7 +13,7 @@ mapping type-checks and returns a confident price for a different question.
 
 | sponsorship | entrypoints |
 |---|---:|
-| fully sponsored | 433 |
+| fully sponsored | 435 |
 | step-0-only | 10 |
 | not sponsored | 8 |
 
@@ -150,8 +150,10 @@ mapping type-checks and returns a confident price for a different question.
 | `ATS|HOT-RBT|C_UpdatePendingBranding` | `INFO-ONE.INFO_ATS|HOT-RBT|UpdatePendingBranding` | yes |
 | `ATS|HOT-RBT|C_UpgradeBranding` | `INFO-ONE.INFO_ATS|HOT-RBT|UpgradeBranding` | yes |
 | `LQD|C_UnwrapStoa` | `INFO-ONE.INFO_LIQUID|UnwrapStoa` | yes |
+| `LQD|C_UnwrapUnity` | `—` | yes |
 | `LQD|C_UnwrapUrStoa` | `INFO-ONE.INFO_LIQUID|UnwrapUrStoa` | yes |
 | `LQD|C_WrapStoa` | `INFO-ONE.INFO_LIQUID|WrapStoa` | yes |
+| `LQD|C_WrapUnity` | `—` | yes |
 | `LQD|C_WrapUrStoa` | `INFO-ONE.INFO_LIQUID|WrapUrStoa` | yes |
 | `ORBR|C_Compress` | `INFO-ONE.INFO_ORBR|Compress` | yes |
 | `ORBR|C_Sublimate` | `INFO-ONE.INFO_ORBR|Sublimate` | yes |
