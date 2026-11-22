@@ -9,7 +9,7 @@ with TWO DIFFERENT CHAIN TARGETS.
 
 Native Unity is a COIN: balances, escrow and the volumetric fee exist on every chain, so
 `UNITY` belongs on every chain. The Ouronet cake is chain 0. A transaction that mixes them is
-not untidy, it is UNEXECUTABLE -- sent everywhere it deploys Ouronet 20 times, sent to chain 0
+not untidy, it is UNEXECUTABLE -- sent everywhere it deploys Ouronet 10 times, sent to chain 0
 it leaves Unity absent on 19 chains while `coin` there is expected to mint it.
 
 THE GENERATED FULL CHAIN DID MIX THEM, which is how this was noticed:
@@ -26,7 +26,7 @@ entry is the single declaration of where the seam is: the planner reads it as a 
 TWO EDITS ARE MADE TO FILE 00's GENERATED TEXT, and both are corrections rather than polish:
 
   1. THE LEADING `(namespace "ouronet-ns")` IS REMOVED. The planner emits it on every file.
-     On chains 1-19 that line is at best pointless and at worst the first thing that fails,
+     On chains 1-9 that line is at best pointless and at worst the first thing that fails,
      and it is not needed at all: all four `0_Stoa` sources open with their own
      `(namespace "stoa-ns")`.
   2. THE SIGNATURE NOTE IS REWRITTEN. The generated footer says a file needs "the Ouronet admin

@@ -17,7 +17,7 @@ which is which:
 Native Unity is a **coin**: balances, escrow and the volumetric fee exist on every chain, so
 `UNITY` belongs on every chain. The Ouronet cake is chain 0. A transaction that mixed them would
 be unexecutable in both directions — sent everywhere it deploys Ouronet twenty times; sent to
-chain 0 it leaves Unity absent on nineteen chains while `coin` there is expected to mint it.
+chain 0 it leaves Unity absent on nine chains while `coin` there is expected to mint it.
 
 **The generated full chain DID mix them**, which is how this was noticed:
 `Deploy/1_Pure/02_deploy.pact` carries UNITY's three interfaces, the `UNITY` module *and*
@@ -52,10 +52,15 @@ of "make file 00 loadable on all twenty chains" as the code stands today:
 01_DALOS.pact           107,728 B
 UNITY + 3 interfaces    213,178 B
                       -----------
-                        536,715 B   x 20 chains
+                        536,715 B   x 9 non-home chains
 ```
 
-That is twenty independent DALOS account registries, which is certainly not the intent.
+That is nine independent DALOS account registries, which is certainly not the intent.
+
+MEASURED 2026-11-22, because this block first said "x 20 chains": StoaChain has **TEN** chains,
+`0`-`9`, per `node2.stoachain.com/info` -- and `coin.VALID_CHAIN_IDS` agrees
+(`(map (int-to-str 10) (enumerate 0 9))`, "10 Chains for STOA"). UNITY reads that constant
+rather than copying it, so the module is right and only the prose was wrong.
 
 **Three of the seven dependencies are shallow and two are not.** `UEV_Any` is a
 "is any guard in this list satisfied" helper and the two policy schemas are shapes — all three
@@ -64,7 +69,7 @@ does not dissolve is **DALOS**: the UVV resolves Ouronet accounts, and the UVV i
 UNITY module. So the choice is an owner's, not a packer's:
 
 - **(a)** accept that `UNITY` is chain-0-only for now — file 00 deploys to chain 0 with the rest,
-  and native Unity on chains 1–19 waits; or
+  and native Unity on chains 1-9 waits; or
 - **(b)** split the module: the coin half (balances, transfer, escrow, fee, `XE_Mint`) standalone
   and all-chain, the UVV half chain 0. This is the shape the dependency list already has.
 
