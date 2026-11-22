@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 13 of 14   ·   ouronet-ns   ·   CHAIN 0 ONLY
 ;; This is STEP 14 of 15 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-13 must have run first, including the init steps between deploys.
-;; 1 source file(s), 0 gas measured in the REPL gas model, 147,711 bytes
+;; 1 source file(s), 0 gas measured in the REPL gas model, 150,385 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact
@@ -219,7 +219,7 @@
         (patron:string owner-konto:string unity-dptf-id:string unity-boost-class-id:string vesta-id:string)
     )
     (defun C_Step18_CreateSilverStoaLpFarm:string
-        (patron:string owner-konto:string sstoa-vesta-lp-id:string sstoa-unity-lp-id:string lp-denominator-id:string stoa-boost-class-id:string vesta-id:string)
+        (patron:string owner-konto:string sstoa-lp-id:string lp-denominator-id:string stoa-boost-class-id:string vesta-id:string)
     )
     (defun C_Step19_AddLegacyVestaLanes:string
         (patron:string ouro-lp-farm-id:string stoicism-vault-id:string vesta-id:string unity-dptf-id:string)
@@ -344,10 +344,18 @@
     ;;THE SILVERSTOA FARM TAKES TWO LP LINES, one per 50/50 pair: SSTOA-Vesta and SSTOA-Unity.
     ;;Two pairs, two LP tokens, two class-0 pools, two scores -- and ONE farm employing both,
     ;;which works because a BoostClass's score-link set is a SET: StoaBooster boosts both.
-    (defconst BOOT|POOL_SSTOA_VESTA_LP:string           "SStoaVestaLpPool")
-    (defconst BOOT|POOL_SSTOA_UNITY_LP:string           "SStoaUnityLpPool")
-    (defconst BOOT|SCORE_SSTOA_VESTA_LP:string          "SStoaVestaLpPower")
-    (defconst BOOT|SCORE_SSTOA_UNITY_LP:string          "SStoaUnityLpPower")
+    ;;ONE POOL AND ONE SCORE, collapsed from two 2026-11-22 (owner). The pair is a SINGLE
+    ;;TRIPLE-TOKEN pool, SSTOA-OURO-WSTOA, so there is one LP token -- the same one the
+    ;;OuroLpFarm already employs. The earlier `*_VESTA_LP` / `*_UNITY_LP` split assumed two
+    ;;separate SSTOA pairs, which do not exist.
+    ;;
+    ;;THE POOL IS SEPARATE AND THAT IS THE WHOLE POINT. It accepts the SAME LP as the Ouro
+    ;;pool, so a holder CHOOSES which farm to stake into; staking is custodial, so the LP
+    ;;leaves their account and cannot be in both. The alternative -- a second score on the
+    ;;EXISTING pool -- is available in AQP and is exactly what this design exists to avoid;
+    ;;see `C_Step18_CreateSilverStoaLpFarm`'s doc.
+    (defconst BOOT|POOL_SSTOA_LP:string                 "SStoaLpPool")
+    (defconst BOOT|SCORE_SSTOA_LP:string                "SStoaLpPower")
     (defconst BOOT|FVT_SILVER_STOA_LP_FARM:string       "SilverStoaLpFarm")
     (defconst BOOT|FVT_CLASS_FARM:integer               0)
     ;;THE VESTA EMISSION SPLIT -- 6/13/20/27/34 (owner, 2026-11-21). FOUR fractions and a
@@ -1987,29 +1995,68 @@
         )
     )
     (defun C_Step18_CreateSilverStoaLpFarm:string
-        (patron:string owner-konto:string sstoa-vesta-lp-id:string sstoa-unity-lp-id:string lp-denominator-id:string stoa-boost-class-id:string vesta-id:string)
-        @doc "Step 18 -- the SilverStoa LP farm over TWO 50/50 pairs, and the first score links \
-            \ StoaBooster has ever had. \
+        (patron:string owner-konto:string sstoa-lp-id:string lp-denominator-id:string stoa-boost-class-id:string vesta-id:string)
+        @doc "Step 18 -- the SilverStoa LP farm, and the first score link StoaBooster has had. \
             \ \
-            \ TWO LP LINES, ONE FARM. SSTOA-Vesta and SSTOA-Unity are separate swap pairs with \
-            \ separate LP tokens, so each needs its OWN class-0 pool and its OWN class-0 score \
-            \ -- a score's `aqpool-link` is single. Both scores are then admitted to the ONE \
-            \ farm and both linked to StoaBooster, which works because a BoostClass's \
-            \ score-link set is a SET rather than a single field: one class boosts many scores, \
-            \ and from the first link its anchors are locked against revocation. \
+            \ ONE LP, ONE POOL, ONE SCORE, ONE FARM. <sstoa-lp-id> is the LP of the TRIPLE \
+            \ pair SSTOA-OURO-WSTOA -- a single token, and the SAME token the OuroLpFarm \
+            \ already employs. \
             \ \
-            \ THE DENOMINATOR IS SSTOA FOR BOTH, which is what makes this ONE farm rather than \
-            \ two. A class-0 score's `lp-denominator` is a VALIDATION KEY against the pair's \
-            \ token list (`UEV_LpStakeScoreContext` asks `(contains lp-denom pool-tokens)`), not \
-            \ a valuation multiplier -- the function that used it as one is dead code by its own \
-            \ comment. SSTOA is a member of both pairs, so both lines denominate in it. \
+            \ COLLAPSED FROM TWO LINES, 2026-11-22. The previous shape took an SSTOA-Vesta LP \
+            \ and an SSTOA-Unity LP and built a pool and a score for each. There are no such \
+            \ pairs: there is one triple pair. The old shape could only be satisfied by \
+            \ passing the same id twice, which is what the REPL fixture did -- and that built \
+            \ two pools and two scores over one asset while every assertion passed, because \
+            \ every one of them was satisfied by the alias. \
+            \ \
+            \ ---------------------------------------------------------------------------- \
+            \ WHY A SEPARATE POOL, WHEN A SECOND SCORE ON THE EXISTING POOL WOULD BE LESS \
+            \ WORK. Because that second score is the thing this design exists to prevent, and \
+            \ NOTHING IN AQP PREVENTS IT -- the segregation is a configuration decision, not \
+            \ a structural guarantee. Stated plainly because an earlier version of this note \
+            \ claimed the opposite. \
+            \ \
+            \ THE DOUBLE-DIP THAT IS AVAILABLE. `UEV_AddScorePoolAndScore` admits slots 0..6, \
+            \ i.e. SEVEN scores per pool, with no class-0 exception -- the schema's remark \
+            \ that a class-0 pool employs \"one score\" is intent, not an enforce. A second \
+            \ class-0 score denominated in SSTOA is LEGAL on the Ouro pool, because the \
+            \ class-0 rule is `(contains lp-denom pool-tokens)` and SSTOA is a member of the \
+            \ triple pair. Add it to slot 1 and link it to this farm and ONE STAKE EARNS IN \
+            \ BOTH: `URHC_BuildStakeSettleBundle` takes `URC_PoolActiveScoreIds pool-id` -- \
+            \ ALL of them -- and `URC_SettleDistinctFvtLinks` resolves the set to DISTINCT \
+            \ FVTs, plural. That is a supported capability of AQP and may be wanted \
+            \ elsewhere; it is not wanted here. \
+            \ \
+            \ WHAT A SEPARATE POOL BUYS, AND IT IS ARITHMETIC RATHER THAN A RULE. Staking is \
+            \ CUSTODIAL: `AQP::XE_TrueFungibleTransfer` phase 1.1 is a real \
+            \ `TFT::C_Transfer owner -> AQP|SC_NAME`, so staked LP LEAVES the holder's \
+            \ account. A holder of 100 LP who stakes it into the Ouro pool has 0 left for \
+            \ this one. Two pools over one asset are a CHOICE OF DESTINATION. \
+            \ \
+            \ AND THE BOOKS STAY APART. `AQP|T|DPTFTracker` is keyed \
+            \ `pool | dptf | owner | beneficiary`; `SCR|T|UserScore` is keyed \
+            \ `account | pool | score`. The one table that is NOT pool-keyed is \
+            \ `AQP|T|BenDptfTotal` (`beneficiary | dptf`), and it is not a hole: the custody \
+            \ defcap ANDs its cross-pool `rollup-ok` with a per-pool \
+            \ `tracker-ok (>= staked-bal amount)`, so the per-pool check binds and the rollup \
+            \ is a redundant floor. Its only other reader is `AQP|C>SYNC-TF-ANCHORS`, \
+            \ deliberately pool-agnostic ANK repair. \
+            \ ---------------------------------------------------------------------------- \
             \ \
             \ <lp-denominator-id> IS `DALOS::UR_SilverStoaID` ON MAINNET. It is a parameter \
-            \ rather than a derived constant because the mechanism is denominator-agnostic and \
-            \ the REPL fixture has no SSTOA pair -- the suite exercises the identical code path \
-            \ with a member of the pairs it does have. \
+            \ rather than a derived constant because the mechanism is denominator-agnostic \
+            \ and the REPL fixture has no SSTOA pair -- the suite exercises the identical \
+            \ code path with a member of the pair it does have. A class-0 score's \
+            \ `lp-denominator` is a VALIDATION KEY against the pair's token list, not a \
+            \ valuation multiplier. \
             \ \
-            \ !! MAINNET: the two swap pairs must EXIST, with liquidity, before this runs."
+            \ !! MAINNET: the pair must have a NON-ZERO STOA VALUE, which is stronger than \
+            \ having liquidity and is the admission test a reader will get wrong. \
+            \ `AQP-FVT::C_AddScoreEntity` enforces `(> ghost-weight 0.0)` and \
+            \ `URC_ResolveScoreEntityGhostWeight` IS `SWP::UR_StoaValue(swpair)`. Measured in \
+            \ the fixture: one pair carries 7,920 of STOA value, while a seven-token euro \
+            \ basket with MORE LP supply (10,000,000 against 9,900,000) carries 0.0 and is \
+            \ refused. So \"it has liquidity\" is not the test."
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
@@ -2017,48 +2064,37 @@
                     (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_SILVER_STOA_LP_FARM))
-                    (v-pool:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_SSTOA_VESTA_LP))
-                    (u-pool:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_SSTOA_UNITY_LP))
-                    (v-score:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_SSTOA_VESTA_LP))
-                    (u-score:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_SSTOA_UNITY_LP))
+                    (pool:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_SSTOA_LP))
+                    (score:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_SSTOA_LP))
                 )
                 (let
                     (
                         (bar:string (ref-U|CT::CT_BAR))
-                        (v-owner:string (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset
-                                            BOOT|FVT_CLASS_FARM sstoa-vesta-lp-id))
-                        (u-owner:string (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset
-                                            BOOT|FVT_CLASS_FARM sstoa-unity-lp-id))
+                        ;;THE POOL GOVERNOR IS DERIVED FROM (class, asset), so it is the SAME
+                        ;;konto the Ouro pool has -- both pools sit over one LP whose owner is
+                        ;;one swap pair. That is correct: the governor says who may administer
+                        ;;a pool, not which pool a stake belongs to.
+                        (pool-owner:string (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset
+                                                BOOT|FVT_CLASS_FARM sstoa-lp-id))
                     )
                     (ref-TS02-C3::AQP-SCR|C_IssueLiquidityScore
-                        patron owner-konto BOOT|SCORE_SSTOA_VESTA_LP BOOT|PRECISION
-                        lp-denominator-id BOOT|MX_FROZEN BOOT|MX_SLEEPING)
-                    (ref-TS02-C3::AQP-SCR|C_IssueLiquidityScore
-                        patron owner-konto BOOT|SCORE_SSTOA_UNITY_LP BOOT|PRECISION
+                        patron owner-konto BOOT|SCORE_SSTOA_LP BOOT|PRECISION
                         lp-denominator-id BOOT|MX_FROZEN BOOT|MX_SLEEPING)
                     (ref-TS02-C3::AQP-SCR|C_CreateScoreBoostClassLink
-                        patron owner-konto v-score stoa-boost-class-id)
-                    (ref-TS02-C3::AQP-SCR|C_CreateScoreBoostClassLink
-                        patron owner-konto u-score stoa-boost-class-id)
+                        patron owner-konto score stoa-boost-class-id)
                     (ref-TS02-C3::AQP-POOL|C_Issue
-                        patron v-owner BOOT|POOL_SSTOA_VESTA_LP sstoa-vesta-lp-id BOOT|FVT_CLASS_FARM)
-                    (ref-TS02-C3::AQP-POOL|C_AddScore patron v-owner v-pool v-score)
-                    (ref-TS02-C3::AQP-POOL|C_Issue
-                        patron u-owner BOOT|POOL_SSTOA_UNITY_LP sstoa-unity-lp-id BOOT|FVT_CLASS_FARM)
-                    (ref-TS02-C3::AQP-POOL|C_AddScore patron u-owner u-pool u-score)
+                        patron pool-owner BOOT|POOL_SSTOA_LP sstoa-lp-id BOOT|FVT_CLASS_FARM)
+                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-owner pool score)
                     (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
                         BOOT|FVT_SILVER_STOA_LP_FARM BOOT|FVT_CLASS_FARM lp-denominator-id)
                     (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
                         (AQP-FVT.UR_FVT|OwnerKonto fvt-id)
-                        fvt-id BOOT|SCORE_ENTITY_SCORE v-score)
-                    (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
-                        (AQP-FVT.UR_FVT|OwnerKonto fvt-id)
-                        fvt-id BOOT|SCORE_ENTITY_SCORE u-score)
+                        fvt-id BOOT|SCORE_ENTITY_SCORE score)
                     (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
                         (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id vesta-id false bar)
-                    (format "AQP-BOOT Step 18 done. farm={} (lane vesta={} -- the 34%% share) lines=[sstoa-vesta pool={} score={} lp={}] [sstoa-unity pool={} score={} lp={}] both denominated in {}, both boosted by StoaBooster {}. NEXT=Step19:C_AddLegacyVestaLanes."
-                        [fvt-id vesta-id v-pool v-score sstoa-vesta-lp-id
-                         u-pool u-score sstoa-unity-lp-id lp-denominator-id stoa-boost-class-id]
+                    (format "AQP-BOOT Step 18 done. farm={} (lane vesta={} -- the 34%% share) pool={} score={} lp={} denominated in {}, boosted by StoaBooster {}. The LP is the SSTOA-OURO-WSTOA triple pair LP -- the SAME token the OuroLpFarm takes, in a SEPARATE pool, so staking it is a CHOICE of farm. NEXT=Step19:C_AddLegacyVestaLanes."
+                        [fvt-id vesta-id pool score sstoa-lp-id lp-denominator-id
+                         stoa-boost-class-id]
                     )
                 )
             )

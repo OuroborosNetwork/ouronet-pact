@@ -124,8 +124,7 @@
             (umi:string (U|DALOS.UDC_Makeid "UnifiedMiningIndex"))
             (vp:string  (U|DALOS.UDC_Makeid "VestaPower"))
             (up:string  (U|DALOS.UDC_Makeid "UnityPower"))
-            (v-lp-score:string (U|DALOS.UDC_Makeid "SStoaVestaLpPower"))
-            (u-lp-score:string (U|DALOS.UDC_Makeid "SStoaUnityLpPower"))
+            (lp-score:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
             ;;BOTH LINES RUN OVER THE SAME LP TOKEN HERE, and that is a FIXTURE limit, not the
             ;;design. Mainnet has two distinct 50/50 pairs, SSTOA-Vesta and SSTOA-Unity.
             ;;
@@ -146,14 +145,30 @@
             ;;MAINNET PRECONDITION, therefore: BOTH SSTOA pairs must hold liquidity before
             ;;Step 18 runs, or the second `C_AddScoreEntity` aborts and the farm ships with one
             ;;line instead of two.
-            (v-swpair:string "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
-            (u-swpair:string "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
+            ;;ONE PAIR, ONE LP, ONE POOL -- which is what Step 18 now takes. Until
+            ;;2026-11-22 this suite bound the SAME pair twice as `v-swpair`/`u-swpair`, so one
+            ;;LP went into two pools with two scores and every assertion below still passed,
+            ;;because every one of them was satisfied by the alias. The step took two LP ids
+            ;;and there is only one triple pair, so the alias was the only way to call it.
+            ;;
+            ;;WORTH KEEPING FOR THE ADMISSION RULE IT TAUGHT: a class-0 farm admits a score
+            ;;only if its pair has non-zero GHOST WEIGHT, and
+            ;;`URC_ResolveScoreEntityGhostWeight` is `SWP::UR_StoaValue(swpair)` -- STOA value,
+            ;;strictly stronger than having liquidity. Measured across every pair this fixture
+            ;;builds:
+            ;;
+            ;;   stoa-value=7920.16  lp-supply= 9,900,000  W|DLK|OURO|DWK          <- admissible
+            ;;   stoa-value=0.0      lp-supply=10,000,000  W|OURO|TEUR|...|CEUR    <- refused
+            ;;   stoa-value=-1.0     (no LP token)         W|OURO|TUSD|...|CUSD
+            ;;
+            ;;The euro basket has MORE LP supply than the pair that works and is still refused.
+            ;;"It has liquidity" is not the test, and that applies to the mainnet SSTOA pair too.
+            (swpair:string "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
             (lp-denom:string "OURO-98c486052a51")
         )
         (let
             (
-                (v-lp:string (ref-SWP::UR_TokenLP v-swpair))
-                (u-lp:string (ref-SWP::UR_TokenLP u-swpair))
+                (lp:string (ref-SWP::UR_TokenLP swpair))
             )
         (map print
             [
@@ -216,27 +231,55 @@
                     [ (ref-AQP::UR_AQP|PoolAssetId (U|DALOS.UDC_Makeid "UnityPool"))
                       (RPS.URC_PoolEmployedScoresFvtStakeReady (U|DALOS.UDC_Makeid "UnityPool")) ])
 
-                ;;STEP 18 — ONE farm, TWO LP lines, both on StoaBooster
-                (expect "<<BOOT-V9>> the shared denominator is a member of BOTH pairs"
-                    [true true]
-                    [ (contains lp-denom (ref-SWP::UR_PoolTokens v-swpair))
-                      (contains lp-denom (ref-SWP::UR_PoolTokens u-swpair)) ])
+                ;;STEP 18 — ONE farm, ONE LP line, on StoaBooster
+                ;;THE DENOMINATOR MUST BE A MEMBER OF THE PAIR -- that is the class-0 rule
+                ;;(`(contains lp-denom pool-tokens)`), and it is also exactly what makes a
+                ;;SECOND score on the OURO pool legal. The rule admits the double-dip; the
+                ;;separate pool is what declines it.
+                (expect "<<BOOT-V9>> the denominator is a member of the pair"
+                    true
+                    (contains lp-denom (ref-SWP::UR_PoolTokens swpair)))
                 (format "<(C_Step18)> => {}"
                     [(AQP-BOOT.C_Step18_CreateSilverStoaLpFarm
-                         patron patron v-lp u-lp lp-denom stoa-bc vesta)])
-                ;;ONE BOOST CLASS, TWO SCORES. A BoostClass's score-link set is a SET, which is
-                ;;exactly what lets one farm cover two LP lines under one booster.
-                (expect "<<BOOT-V10>> StoaBooster now boosts BOTH LP scores"
-                    [2 true true]
+                         patron patron lp lp-denom stoa-bc vesta)])
+                ;;STOABOOSTER'S FIRST SCORE LINK EVER. The count is the assertion rather than
+                ;;mere membership: a BoostClass's score-link set is a SET, so a second link
+                ;;appearing here would mean a second LP line came back.
+                (expect "<<BOOT-V10>> StoaBooster boosts the SSTOA LP score, and only it"
+                    [1 true]
                     [ (ref-ANK::UR_BC|ScoreLinkCount stoa-bc)
-                      (contains v-lp-score (ref-ANK::UR_BC|ScoreLinks stoa-bc))
-                      (contains u-lp-score (ref-ANK::UR_BC|ScoreLinks stoa-bc)) ])
-                (expect "<<BOOT-V11>> two class-0 pools, two scores, ONE farm employing both"
-                    [0 0 true true]
-                    [ (ref-SCR::UR_SCR|ScoreClass v-lp-score)
-                      (ref-SCR::UR_SCR|ScoreClass u-lp-score)
-                      (ref-FVT::UR_FVT-SEL|Enabled (U|DALOS.UDC_Makeid "SilverStoaLpFarm") v-lp-score)
-                      (ref-FVT::UR_FVT-SEL|Enabled (U|DALOS.UDC_Makeid "SilverStoaLpFarm") u-lp-score) ])
+                      (contains lp-score (ref-ANK::UR_BC|ScoreLinks stoa-bc)) ])
+                (expect "<<BOOT-V11>> a class-0 score, employed by the farm"
+                    [0 true]
+                    [ (ref-SCR::UR_SCR|ScoreClass lp-score)
+                      (ref-FVT::UR_FVT-SEL|Enabled (U|DALOS.UDC_Makeid "SilverStoaLpFarm") lp-score) ])
+                ;;THE SEGREGATION ITSELF, ASSERTED. This is the claim the design rests on and
+                ;;the one an alias could hide: the SSTOA line is its OWN pool over the SAME LP
+                ;;the Ouro pool takes, and the Ouro pool still employs exactly ONE score.
+                ;;
+                ;;WHY THE SECOND HALF MATTERS MORE THAN THE FIRST. `UEV_AddScorePoolAndScore`
+                ;;admits slots 0..6 with no class-0 exception, so a second class-0 score on the
+                ;;Ouro pool is LEGAL -- and `URHC_BuildStakeSettleBundle` settles ALL of a
+                ;;pool's active scores across DISTINCT FVTs, so that second score would make
+                ;;one stake earn in both farms. Nothing in AQP forbids it. A score-count of 1
+                ;;on the Ouro pool is therefore the only thing standing between this
+                ;;configuration and the double-dip, which makes it worth an assertion.
+                (expect "<<BOOT-V11b>> its OWN pool over that LP, employing exactly ONE score"
+                    [lp 1 true]
+                    (let
+                        (
+                            (sstoa-pool:string (U|DALOS.UDC_Makeid "SStoaLpPool"))
+                        )
+                        [ (ref-AQP::UR_AQP|PoolAssetId sstoa-pool)
+                          (length (ref-AQP::URC_PoolActiveScoreIds sstoa-pool))
+                          (contains lp-score (ref-AQP::URC_PoolActiveScoreIds sstoa-pool)) ]))
+                ;;THE OURO POOL IS NOT ASSERTED HERE AND CANNOT BE: it is a PRE-EXISTING chain
+                ;;entity, created before AQP-BOOT -- Step 11 only adds a triplet to the farm
+                ;;that already owns it -- so this fixture has no row for it. The mainnet
+                ;;invariant that completes this pair of claims is therefore a RUNBOOK check,
+                ;;not a REPL one: `(length (URC_PoolActiveScoreIds <ouro-lp-pool>))` must stay
+                ;;at 1. If a second class-0 score is ever added there, one stake earns in both
+                ;;farms and nothing in AQP will object.
 
                 ;;STEP 19 — the two entities that already existed
                 (format "<(C_Step19)> => {}"
@@ -258,8 +301,11 @@
                 (expect "<<BOOT-V13>> the Stoicism vault is the one earning Unity on this side"
                     true (ref-FVT::UR_FVT-RG|RewardEnabled
                              (U|DALOS.UDC_Makeid "StoicismVault") "ELITEAURYN-98c486052a51"))
-                (expect "<<BOOT-V14>> all three booster classes are now live and locked"
-                    [2 1 1]
+                ;;ONE SCORE EACH, since Step 18 collapsed to a single LP line (it was [2 1 1]
+                ;;while two pools were built over one aliased LP). A count of 2 on StoaBooster
+                ;;would mean a second SSTOA line had returned.
+                (expect "<<BOOT-V14>> all three booster classes are live, one score apiece"
+                    [1 1 1]
                     (map (ref-ANK::UR_BC|ScoreLinkCount) [stoa-bc unity-bc vesta-bc]))
             ]))))
 (env-sigs [])
