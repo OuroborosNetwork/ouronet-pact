@@ -755,8 +755,19 @@
             (concat ["F" "|" ouro-id "|" (ref-DALOS::UR_AurynID) "|" (ref-DALOS::UR_EliteAurynID)]))]))
     ;;==== TX-BOOT-1314 · 02 · Step 14 — open the first agency ====
     (print "--- [TX-BOOT-1314 · 02 · Step 14 open the first agency] ---")
+    ;;THE THREE IDS ARE PARAMETERS AS OF 2026-11-22, not recomputed inside the step.
+    ;;On mainnet they are pasted from Step 13's output string. HERE they are derived, and
+    ;;that is sound only because Step 13 ran in the same tx and therefore the same block --
+    ;;which is exactly the condition that does NOT hold on mainnet and exactly why this
+    ;;suite could never have failed on the old shape. <<TX-BOOT-14NEG>> below is what
+    ;;actually pins the fix: it proves the step READS these arguments rather than ignoring
+    ;;them, which is the one thing a same-block fixture can still demonstrate.
     (print (format "<(AQP-BOOT.CC_Step14_OpenCustodiansAgency)> => \"{}\""
-        [(AQP-BOOT.CC_Step14_OpenCustodiansAgency patron "OuronetPrime" dhoc-id [3] 100)]))
+        [(AQP-BOOT.CC_Step14_OpenCustodiansAgency patron "OuronetPrime"
+            (ref-U|DALOS::UDC_Makeid "CustodiansVault")
+            (ref-U|DALOS::UDC_Makeid "CustodiansPool")
+            (ref-U|DALOS::UDC_Makeid "CustodiansQuintessenceTriplet")
+            dhoc-id [3] 100)]))
     ;;==== TX-BOOT-1314 · 03 · assertions ====
     (print "--- [TX-BOOT-1314 · 03 · assertions] ---")
     (let
@@ -798,6 +809,29 @@
             (expect "<<TX-BOOT-14>> the OG boost class exists and the golden score links to it"
                 (AQP-SCORE.UR_SCR|ScoreBoostClassLink (U|DALOS.UDC_Makeid "OuronetPrimeGolden"))
                 (U|DALOS.UDC_Makeid "CustodiansOgBoost"))
+            ;;<<TX-BOOT-14NEG>> IS THE ASSERTION THAT PINS THE 2026-11-22 FIX, and it is the only
+            ;;shape that can. Step 14 used to RECOMPUTE fvt-id/pool-id/triplet-model-id from the
+            ;;BOOT| name constants, which is correct only inside the block that created them --
+            ;;true in this suite, false on mainnet, so no positive assertion here could tell the
+            ;;two apart. What a same-block fixture CAN prove is that the step now reads its
+            ;;arguments: feed a pool id that does not exist and the call must die. If anyone
+            ;;reverts the step to recomputing, the bogus argument is ignored, the call SUCCEEDS,
+            ;;and this line fails -- which is the alarm we actually want.
+            ;;
+            ;;pool-id is chosen over fvt-id deliberately: it is read in the step's `let`, before
+            ;;any write, so this negative leaves no half-minted scores behind in the transaction.
+            ;;The MESSAGE is checked, not just the fact of failure: the step mints three scores
+            ;;and touches four modules, so "it threw" is satisfiable a dozen ways that have
+            ;;nothing to do with the argument under test. "No value found in table" is the raw
+            ;;read on AQP|T|Pool -- the pool lookup, which is the first thing the step does with
+            ;;the id and the only thing that should refuse here.
+            (expect-failure "<<TX-BOOT-14NEG>> a WRONG pool id is not ignored -- Step 14 reads its arguments"
+                "No value found in table"
+                (AQP-BOOT.CC_Step14_OpenCustodiansAgency patron "OuronetGhost"
+                    (ref-U|DALOS::UDC_Makeid "CustodiansVault")
+                    "CustodiansPool-000000000000"
+                    (ref-U|DALOS::UDC_Makeid "CustodiansQuintessenceTriplet")
+                    dhoc-id [3] 100))
             ]
         )
     )

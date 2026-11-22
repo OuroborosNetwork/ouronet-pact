@@ -1,0 +1,471 @@
+;;<=========================================================================>
+;;|| FILE  REPL/modules/AQP-BOOT-DSA-ORACLE.repl
+;;||
+;;|| Legend:  <<BOOT-O-n>>  AQP-BOOT Steps 13a / 13b / 14b — the DSA oracle chain
+;;||
+;;|| Source:  2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact
+;;||            C_Step13a_ConfigureDsaOracleGlobals
+;;||            C_Step13b_SetCustodiansOracleAuth
+;;||            C_Step14b_WriteCustodiansOracle
+;;||
+;;|| WHAT THESE THREE STEPS ARE FOR, in one sentence: Step 14 opens an agency that captures
+;;|| NOTHING. external-oracle defaults ON, and an agency whose last oracle write is missing or
+;;|| stale captures zero no matter how much quintessence it holds -- so a vault commissioned with
+;;|| Steps 13 + 14 alone is live, staked, and earning nothing. These steps are the difference,
+;;|| and until 2026-11-22 AQP-BOOT reached only 2 of DSA's 11 entrypoints and none of the oracle
+;;|| ones. `[6.2.9]` drove them BY HAND through Talos, which proves DSA works and proves nothing
+;;|| about the boot chain an operator actually runs.
+;;||
+;;|| IT HAS ITS OWN ENTRYPOINT for the reason `modules/AQP-BOOT-VESTA.repl` documents at length:
+;;|| `[6.2.9]` is loaded MID-CHAIN, so anything appended to it joins the shared fixture of every
+;;|| suite loaded after. This suite TOGGLES A GLOBAL SWITCH and ROTATES A VAULT'S ORACLE GUARD --
+;;|| the two pieces of state most able to break a later suite quietly. Running after the chain
+;;|| ends perturbs nothing.
+;;||
+;;|| REPL tests: 25
+;;<=========================================================================>
+(load "../Stage00_Sanboxes.repl")
+(load "../Stage01_Tester.repl")
+(load "../deploy-stage02.repl")
+(load "../Stage_02/[5.4]_PopulateBunnies.repl")
+(load "../Stage_02/[6.2.1]_AQP-ANK.repl")
+(load "../Stage_02/[6.2.2]_AQP-SCORE.repl")
+(load "../Stage_02/[6.2.3]_AQP-POOL.repl")
+(load "../Stage_02/[6.2.9]_AQP-BOOT-FULL.repl")
+
+(print "")
+(print "================================================================")
+(print "FILE  REPL/modules/AQP-BOOT-DSA-ORACLE.repl  —  Steps 13a/13b/14b")
+(print "================================================================")
+;;
+;;THE STARTING STATE, established rather than assumed. `[6.2.9]` commits TX-BOOT-1314 (Steps 13
+;;and 14: the vault, and ANHD's "OuronetPrime" agency) and then DELIBERATELY ROLLS BACK
+;;TX-BOOT-15-DSA, which is where it drives the oracle by hand -- so Emma's agency, the oracle
+;;auth row and both oracle writes exist only inside that transaction and are gone by the time
+;;this file loads. An early draft of this suite asserted against them and failed four ways;
+;;the prints in [6.2.9]'s log show the values, which is exactly how a rolled-back fixture looks
+;;like a committed one.
+;;
+;;So what is actually here is the honest commissioning starting point, and it is worth stating
+;;because it is the whole reason these three steps exist:
+;;
+;;    ANHD's agency is OPEN, holds 10,000,000 quintessence -- 500 units of capacity against
+;;    unit-score 20,000 -- and captures NOTHING, because capture-units is
+;;    min(floor(Q / unit-score), NODES) and nodes starts at 0. No oracle authority is
+;;    registered, so no write can fix that yet.
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+;;
+(begin-tx "TX-DSAO-01 - Step 13a: the two global oracle knobs")
+(print "")
+(print "=== TX-DSAO-01 — Step 13a: the global switch and the freshness window ============")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+;;Only block-time is set, so `prev-block-hash` -- and therefore every UDC_Makeid id derived
+;;below -- is untouched. <<BOOT-O-01>> is the canary: if the hash had moved, the unit-score read
+;;would die on a missing row rather than return 20000.
+(env-chain-data { "block-time": (time "2027-12-01T00:00:00Z") })
+(env-sigs
+    [
+        { "key": "PK_AncientHodler", "caps": [] }
+        { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+          "caps":
+            [
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0)
+            ]
+        }
+    ]
+)
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+    )
+    (let
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
+            (anhd-triplet:string
+                (AQP-SCORE.UC_ComputeTripletId
+                    (ref-U|DALOS::UDC_Makeid "OuronetPrimeBronze")
+                    (ref-U|DALOS::UDC_Makeid "OuronetPrimeSilver")
+                    (ref-U|DALOS::UDC_Makeid "OuronetPrimeGolden")))
+        )
+        ;;==== TX-DSAO-01 · 01 · the starting point, stated as assertions ====
+        (print "--- [TX-DSAO-01 · 01 · the starting point] ---")
+        (map print
+            [
+            (expect "<<BOOT-O-01>> the Custodians vault is the one [6.2.9] committed (unit-score 20000)"
+                20000 (AQP-DSA.UR_DSA-TMP|UnitScore fvt-id))
+            (expect "<<BOOT-O-02>> ANHD's agency is open and holds 10,000,000 quintessence"
+                10000000.0 (AQP-DSA.URC_AgencyQuintessence anhd-triplet))
+            ;;500 units of CAPACITY, zero units of capture. This is the trap the three steps
+            ;;below exist to close: an agency can be open, staked and worth millions, and earn
+            ;;nothing, because nobody has said how many nodes it runs.
+            (expect "<<BOOT-O-03>> ...and captures NOTHING, because nodes is still 0"
+                0.0 (AQP-DSA.URC_CaptureUnits fvt-id anhd-triplet))
+            (expect "<<BOOT-O-04>> no oracle authority is registered yet"
+                false (AQP-FVT.UR_FVT|OracleOn fvt-id))
+            ]
+        )
+        ;;==== TX-DSAO-01 · 02 · the switch and the window, both directions ====
+        (print "--- [TX-DSAO-01 · 02 · Step 13a] ---")
+        (print (format "<(AQP-BOOT.C_Step13a OFF 90000)> => \"{}\""
+            [(AQP-BOOT.C_Step13a_ConfigureDsaOracleGlobals patron patron false 90000)]))
+        (map print
+            [
+            (expect "<<BOOT-O-05>> Step 13a set the global switch OFF"
+                false (AQP-FVT.UR_ExternalOracle))
+            (expect "<<BOOT-O-06>> ...and the validity window to 90000s (25h)"
+                90000 (AQP-FVT.UR_OracleValidity))
+            ;;OFF does not INVENT capture. It bypasses the freshness gate and trusts the stored
+            ;;weight -- and the stored weight is still zero, because no oracle has reported.
+            ;;Worth pinning: "turn oracling off" is the obvious wrong fix for an agency that
+            ;;earns nothing, and it does not work.
+            (expect "<<BOOT-O-07>> OFF bypasses the gate but invents nothing -- still 0"
+                0.0 (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet))
+            ]
+        )
+        (print (format "<(AQP-BOOT.C_Step13a ON 90000)> => \"{}\""
+            [(AQP-BOOT.C_Step13a_ConfigureDsaOracleGlobals patron patron true 90000)]))
+        (map print
+            [
+            (expect "<<BOOT-O-08>> ...and back ON, which is the designed setting"
+                true (AQP-FVT.UR_ExternalOracle))
+            (expect "<<BOOT-O-09>> the window survived the switch flip (XE_ writes preserve the sibling)"
+                90000 (AQP-FVT.UR_OracleValidity))
+            ]
+        )
+        ;;==== TX-DSAO-01 · 03 · negatives ====
+        (print "--- [TX-DSAO-01 · 03 · negatives] ---")
+        (map print
+            [
+            (expect-failure "<<BOOT-O-10>> a zero validity window is refused"
+                "oracle-validity must be positive"
+                (AQP-BOOT.C_Step13a_ConfigureDsaOracleGlobals patron patron true 0))
+            (expect-failure "<<BOOT-O-11>> a negative validity window is refused"
+                "oracle-validity must be positive"
+                (AQP-BOOT.C_Step13a_ConfigureDsaOracleGlobals patron patron true -1))
+            ;;The executor is an ACCOUNT and its ownership is enforced, so a caller cannot sign
+            ;;as himself and write somebody else's name into the audit trail. The refusal is
+            ;;Emma's keyset failing, which is the ownership check firing and not a generic abort.
+            (expect-failure "<<BOOT-O-12>> an executor the signer does not own is refused"
+                "Keyset failure"
+                (AQP-BOOT.C_Step13a_ConfigureDsaOracleGlobals patron KST.EMMA true 90000))
+            ]
+        )
+        ""
+    )
+)
+(commit-tx)
+(env-sigs [])
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+;;
+(begin-tx "TX-DSAO-02 - Step 13b: registering the vault's oracle authority")
+(print "")
+(print "=== TX-DSAO-02 — Step 13b: the oracle guard IS the authority ======================")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-chain-data { "block-time": (time "2027-12-01T01:00:00Z") })
+(env-data { "dsa-oracle": { "keys": ["dsa-oracle-key"], "pred": "keys-all" } })
+(env-sigs
+    [
+        { "key": "PK_AncientHodler", "caps": [] }
+        { "key": "dsa-oracle-key", "caps": [] }
+        { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+          "caps":
+            [
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0)
+            ]
+        }
+    ]
+)
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+    )
+    (let
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
+            (anhd-triplet:string
+                (AQP-SCORE.UC_ComputeTripletId
+                    (ref-U|DALOS::UDC_Makeid "OuronetPrimeBronze")
+                    (ref-U|DALOS::UDC_Makeid "OuronetPrimeSilver")
+                    (ref-U|DALOS::UDC_Makeid "OuronetPrimeGolden")))
+        )
+        ;;==== TX-DSAO-02 · 01 · no authority means no write, first ====
+        (print "--- [TX-DSAO-02 · 01 · before any authority exists] ---")
+        ;;Run BEFORE Step 13b so the ordering is proven rather than assumed: Step 14b is not
+        ;;merely pointless without 13b, it is impossible. The refusal is the missing OracleAuth
+        ;;row, which is the authority the write is checked against.
+        (print
+            (expect-failure "<<BOOT-O-13>> Step 14b cannot write before Step 13b registers a guard"
+                "No value found in table"
+                (AQP-BOOT.C_Step14b_WriteCustodiansOracle patron fvt-id anhd-triplet 3 1000)))
+        ;;==== TX-DSAO-02 · 02 · Step 13b ====
+        (print "--- [TX-DSAO-02 · 02 · Step 13b] ---")
+        (print (format "<(AQP-BOOT.C_Step13b_SetCustodiansOracleAuth)> => \"{}\""
+            [(AQP-BOOT.C_Step13b_SetCustodiansOracleAuth patron patron fvt-id (read-keyset "dsa-oracle"))]))
+        (map print
+            [
+            (expect "<<BOOT-O-14>> Step 13b registered the oracle keyset as the vault's authority"
+                (read-keyset "dsa-oracle") (AQP-DSA.UR_DSA-ORA|Guard fvt-id))
+            ;;Step 13b also ARMS the expiry. It is one operation in DSA and cannot be split,
+            ;;which is why the step's @doc says so: arming the clock while no reporter exists is
+            ;;how a vault ends up gated on data nobody is producing.
+            (expect "<<BOOT-O-15>> ...and armed the vault's oracle-on flag, which was false before"
+                true (AQP-FVT.UR_FVT|OracleOn fvt-id))
+            ]
+        )
+        ;;==== TX-DSAO-02 · 03 · negatives ====
+        (print "--- [TX-DSAO-02 · 03 · negatives] ---")
+        (map print
+            [
+            ;;AQP-BOOT's own admin key is NOT the authority here: DSA binds the executor to the
+            ;;FVT owner. A boot helper able to re-point any vault's oracle on the module admin
+            ;;key alone would be a second, quieter authority over every agency's payout.
+            (expect-failure "<<BOOT-O-16>> a non-owner executor cannot set the oracle guard"
+                "Only the FVT owner may set the oracle authority"
+                (AQP-BOOT.C_Step13b_SetCustodiansOracleAuth patron KST.EMMA fvt-id (read-keyset "dsa-oracle")))
+            ;;An fvt-id for a vault that does not exist -- the shape a RECOMPUTED UDC_Makeid id
+            ;;takes on mainnet, where every step is its own block. It must die rather than write
+            ;;an authority row for nothing.
+            (expect-failure "<<BOOT-O-17>> a vault id that does not exist is refused"
+                "No value found in table"
+                (AQP-BOOT.C_Step13b_SetCustodiansOracleAuth patron patron "CustodiansVault-000000000000" (read-keyset "dsa-oracle")))
+            ]
+        )
+        ""
+    )
+)
+(commit-tx)
+(env-sigs [])
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+;;
+(begin-tx "TX-DSAO-03 - Step 14b: the commissioning write that turns the agency on")
+(print "")
+(print "=== TX-DSAO-03 — Step 14b: nodes become capture ====================================")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-chain-data { "block-time": (time "2027-12-01T02:00:00Z") })
+(env-data { "dsa-oracle": { "keys": ["dsa-oracle-key"], "pred": "keys-all" } })
+(env-sigs
+    [
+        { "key": "PK_AncientHodler", "caps": [] }
+        { "key": "dsa-oracle-key", "caps": [] }
+        { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+          "caps":
+            [
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0)
+            ]
+        }
+    ]
+)
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+    )
+    (let
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
+            (anhd-triplet:string
+                (AQP-SCORE.UC_ComputeTripletId
+                    (ref-U|DALOS::UDC_Makeid "OuronetPrimeBronze")
+                    (ref-U|DALOS::UDC_Makeid "OuronetPrimeSilver")
+                    (ref-U|DALOS::UDC_Makeid "OuronetPrimeGolden")))
+        )
+        ;;==== TX-DSAO-03 · 01 · Step 14b, with a deliberate uptime shortfall ====
+        (print "--- [TX-DSAO-03 · 01 · Step 14b] ---")
+        ;;UPTIME 800, NOT 1000. Full uptime is the easy case; 800 exercises the scaling and the
+        ;;royalty branch of the step's own return string. NODES 3, against 500 units of capacity,
+        ;;so min() is bound by NODES -- the side an operator actually hits, since capacity comes
+        ;;from stake and nodes come from hardware.
+        (print (format "<(AQP-BOOT.C_Step14b_WriteCustodiansOracle)> => \"{}\""
+            [(AQP-BOOT.C_Step14b_WriteCustodiansOracle patron fvt-id anhd-triplet 3 800)]))
+        (map print
+            [
+            (expect "<<BOOT-O-18>> the step stored the reported node count"
+                3 (AQP-DSA.UR_DSA-AGN|Nodes fvt-id anhd-triplet))
+            (expect "<<BOOT-O-19>> ...and the reported uptime"
+                800 (AQP-DSA.UR_DSA-AGN|Uptime fvt-id anhd-triplet))
+            (expect "<<BOOT-O-20>> capture-units = min(floor(10,000,000/20,000), 3 nodes) = 3"
+                3.0 (AQP-FVT.UR_FVT-SEL|CaptureUnits fvt-id anhd-triplet))
+            (expect "<<BOOT-O-21>> capture-weight scales by uptime: 3 x 800/1000"
+                2.4 (AQP-FVT.UR_FVT-SEL|CaptureWeight fvt-id anhd-triplet))
+            ;;THE PAYOFF, against the designed global setting (ON at 25h) left by TX-DSAO-01:
+            ;;<<BOOT-O-03>> read 0.0 from this same agency. One call is the whole difference
+            ;;between an agency that earns and one that does not.
+            (expect "<<BOOT-O-22>> ...and the fresh write makes it EFFECTIVE: 2.4, not 0.0"
+                2.4 (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet))
+            ]
+        )
+        ;;==== TX-DSAO-03 · 02 · negatives ====
+        (print "--- [TX-DSAO-03 · 02 · negatives] ---")
+        (map print
+            [
+            ;;The triplet id is a PARAMETER carried from Step 14's output, for the same reason
+            ;;Step 14's three ids are. A recomputed one names an agency that does not exist, and
+            ;;DSA refuses it on delegation membership -- the message to pin, because it names the
+            ;;real cause rather than a missing row.
+            (expect-failure "<<BOOT-O-23>> an agency id that is not a delegation member is refused"
+                "Score entity is not a delegation member"
+                (AQP-BOOT.C_Step14b_WriteCustodiansOracle patron fvt-id "T|ghost|ghost|ghost" 3 800))
+            (expect-failure "<<BOOT-O-24>> uptime above 1000 per-mille is refused"
+                "Oracle values out of range"
+                (AQP-BOOT.C_Step14b_WriteCustodiansOracle patron fvt-id anhd-triplet 3 1001))
+            (expect-failure "<<BOOT-O-25>> a negative node count is refused"
+                "Oracle values out of range"
+                (AQP-BOOT.C_Step14b_WriteCustodiansOracle patron fvt-id anhd-triplet -1 800))
+            ]
+        )
+        ""
+    )
+)
+(commit-tx)
+(env-sigs [])
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+;;
+(begin-tx "TX-DSAO-04 - the freshness gate, and rotating the guard out from under the old key")
+(print "")
+(print "=== TX-DSAO-04 — staleness, the window as a VALUE, and guard rotation =============")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+;;TWO DAYS LATER. TX-DSAO-03's write is now 48h old against a 25h window, so nothing about the
+;;stored weight changes and everything about its EFFECT does. This is the only way to exercise
+;;the gate -- the alternative is a test that waits.
+(env-chain-data { "block-time": (time "2027-12-03T02:00:00Z") })
+(env-data
+    {
+        "dsa-oracle":   { "keys": ["dsa-oracle-key"],   "pred": "keys-all" },
+        "dsa-oracle-2": { "keys": ["dsa-oracle-key-2"], "pred": "keys-all" }
+    }
+)
+;;THE OLD ORACLE KEY IS STILL SIGNED HERE, on purpose: after the rotation below it must stop
+;;working anyway. A refusal in a transaction that never signed the key would prove nothing.
+(env-sigs
+    [
+        { "key": "PK_AncientHodler", "caps": [] }
+        { "key": "dsa-oracle-key", "caps": [] }
+        { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+          "caps":
+            [
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0)
+            ]
+        }
+    ]
+)
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+    )
+    (let
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
+            (anhd-triplet:string
+                (AQP-SCORE.UC_ComputeTripletId
+                    (ref-U|DALOS::UDC_Makeid "OuronetPrimeBronze")
+                    (ref-U|DALOS::UDC_Makeid "OuronetPrimeSilver")
+                    (ref-U|DALOS::UDC_Makeid "OuronetPrimeGolden")))
+        )
+        ;;==== TX-DSAO-04 · 01 · a 48h-old write against a 25h window ====
+        (print "--- [TX-DSAO-04 · 01 · the gate bites] ---")
+        (map print
+            [
+            (expect "<<BOOT-O-26>> the STORED weight is untouched by the passage of time"
+                2.4 (AQP-FVT.UR_FVT-SEL|CaptureWeight fvt-id anhd-triplet))
+            ;;Same row as <<BOOT-O-22>>, same 2.4, and now worth nothing -- because 48h > 25h.
+            ;;An operator who stops reporting stops earning, which is the point of the gate.
+            (expect "<<BOOT-O-27>> ...and the EFFECTIVE capture is 0: the write went stale"
+                0.0 (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet))
+            ]
+        )
+        ;;==== TX-DSAO-04 · 02 · the window is a stored VALUE, not a constant ====
+        (print "--- [TX-DSAO-04 · 02 · the window is a value] ---")
+        ;;Without this the suite could not distinguish "the gate reads the stored window" from
+        ;;"the gate is hardcoded to 25h" -- both satisfy every assertion above. A 10-year window
+        ;;makes the same 48h-old write fresh again WITH THE SWITCH STILL ON.
+        (print (format "<(AQP-BOOT.C_Step13a ON 315360000)> => \"{}\""
+            [(AQP-BOOT.C_Step13a_ConfigureDsaOracleGlobals patron patron true 315360000)]))
+        (map print
+            [
+            (expect "<<BOOT-O-28>> the window is now 10 years, the switch still ON"
+                315360000 (AQP-FVT.UR_OracleValidity))
+            (expect "<<BOOT-O-29>> ON + a wide enough window ⇒ the SAME stale write counts again"
+                2.4 (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet))
+            ]
+        )
+        ;;And OFF reaches the same place by ignoring the timestamp entirely -- a different
+        ;;mechanism with the same observable, so both branches of URC_MemberEffectiveCapture
+        ;;are exercised against a NON-ZERO weight rather than against zero.
+        (print (format "<(AQP-BOOT.C_Step13a OFF 90000)> => \"{}\""
+            [(AQP-BOOT.C_Step13a_ConfigureDsaOracleGlobals patron patron false 90000)]))
+        (map print
+            [
+            (expect "<<BOOT-O-30>> OFF at the ORIGINAL 25h window ⇒ still counts, gate bypassed"
+                2.4 (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet))
+            ]
+        )
+        ;;==== TX-DSAO-04 · 03 · rotating the guard, and the old key losing its power ====
+        (print "--- [TX-DSAO-04 · 03 · rotation] ---")
+        (print (format "<(AQP-BOOT.C_Step13b rotate to dsa-oracle-2)> => \"{}\""
+            [(AQP-BOOT.C_Step13b_SetCustodiansOracleAuth patron patron fvt-id (read-keyset "dsa-oracle-2"))]))
+        (map print
+            [
+            (expect "<<BOOT-O-31>> Step 13b replaced the registered guard"
+                (read-keyset "dsa-oracle-2") (AQP-DSA.UR_DSA-ORA|Guard fvt-id))
+            ;;THE ONE THAT MATTERS, and the one a stored-row read cannot give: a guard that is
+            ;;stored but not consulted reads identically to one that is. The OLD key is signed in
+            ;;this very transaction and is refused, so the rotation took effect on the WRITE PATH.
+            (expect-failure "<<BOOT-O-32>> the OLD oracle key -- still signed here -- can no longer write"
+                "Keyset failure"
+                (AQP-BOOT.C_Step14b_WriteCustodiansOracle patron fvt-id anhd-triplet 4 1000))
+            ]
+        )
+        ;;==== TX-DSAO-04 · 04 · leave the globals where the vault needs them ====
+        (print "--- [TX-DSAO-04 · 04 · restore the designed setting] ---")
+        (print (format "<(AQP-BOOT.C_Step13a ON 90000)> => \"{}\""
+            [(AQP-BOOT.C_Step13a_ConfigureDsaOracleGlobals patron patron true 90000)]))
+        (map print
+            [
+            (expect "<<BOOT-O-33>> restored: switch ON"
+                true (AQP-FVT.UR_ExternalOracle))
+            (expect "<<BOOT-O-34>> restored: 25h window"
+                90000 (AQP-FVT.UR_OracleValidity))
+            ]
+        )
+        ""
+    )
+)
+(commit-tx)
+(env-sigs [])
+(print "")
+(print "=== AQP-BOOT-DSA-ORACLE: done ======================================================")

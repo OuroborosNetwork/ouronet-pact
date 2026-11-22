@@ -39,7 +39,7 @@ _To be written._
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
-> - **functions** in the repository only: `CC_Step20_SplitVestaEmission`, `C_Step15_CreateVestaPoolAndScores`, `C_Step16_CreateVestaVaults`, `C_Step17_CreateUnityVault`, `C_Step18_CreateSilverStoaLpFarm`, `C_Step19_AddLegacyVestaLanes`
+> - **functions** in the repository only: `CC_Step20_SplitVestaEmission`, `C_Step13a_ConfigureDsaOracleGlobals`, `C_Step13b_SetCustodiansOracleAuth`, `C_Step14b_WriteCustodiansOracle`, `C_Step15_CreateVestaPoolAndScores`, `C_Step16_CreateVestaVaults`, `C_Step17_CreateUnityVault`, `C_Step18_CreateSilverStoaLpFarm`
 
 **Capabilities** -- 2
 

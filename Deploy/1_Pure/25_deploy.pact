@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 25 of 26
 ;; This is STEP 25 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-24 must have run first, including the init steps between deploys.
-;; 1 source file(s), 0 gas measured in the REPL gas model, 137,517 bytes
+;; 1 source file(s), 0 gas measured in the REPL gas model, 147,711 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact
@@ -47,8 +47,35 @@
 ;;   • Full step chain table: 2_CITIZEN/Stage_02/README_AQP_BOOT.md
 ;;   • OURO LP user flow: 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/README.md § OURO LP onboarding
 ;;
-;; STEP ORDER: 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12
+;; STEP ORDER — and as of 2026-11-22 THE DEFINITIONS BELOW ARE IN THIS ORDER, so reading the
+;; module top to bottom IS the runbook. They were not: the four late steps sat after 14 and the
+;; interface declared them in the order they were appended (20, 12b, 15–19, 7b, 8b, 9b), which is
+;; the order nothing should ever be run in.
+;;
+;;   0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 7b → 8 → 8b → 9 → 9b → 10 → 11 → 12 → 12b
+;;     → 13 → 13a → 13b → 14 → 14b → 15 → 16 → 17 → 18 → 19 → 20
+;;
 ;;   Step 0 — after sovereign AQP modules (ANK, SCR, AQP-POOL, FVT) are deployed: IMC + vault governor.
+;;
+;; THE SUFFIXED STEPS ARE NOT SUB-STEPS; they are ADDITIVE SIBLINGS of an already-run step, and
+;; the suffix is what lets them be inserted without renumbering anything downstream.
+;;   7b, 8b, 9b, 12b (2026-10-08) — Steps 7 and 8 HAD ALREADY RUN ON MAINNET. Step 8 minted six
+;;     FVT entities and `C_Issue` aborts on a duplicate name, so widening Step 8 would have made
+;;     it permanently unrunnable rather than usefully extended; Step 7 likewise already created
+;;     its seven pools. An additive step can run NOW, against the chain as it actually is; an
+;;     edited one could only run against a chain that no longer exists. Steps 9 and 12 had NOT
+;;     run and COULD have been widened -- but 9 already takes 11 arguments and 12 takes nine, and
+;;     both are hand-fed from earlier transactions' output strings, so widening them to 17 and 15
+;;     would put the new work and the old work in one irreversible paste.
+;;     Dependencies: 7b and 8b are independent of each other and of everything else; 9b needs 8b
+;;     (and, for StoicPower, 7b); 12b needs 8b. Nothing in that group needs 9 or 12 to have run.
+;;   13a, 13b, 14b (2026-11-22) — the DSA ORACLE chain, without which a Custodians agency opens
+;;     and then captures NOTHING. external-oracle defaults ON and an agency with no fresh oracle
+;;     write captures zero, so Step 14 alone produces a live agency that cannot earn. 13a sets
+;;     the two global knobs, 13b registers the vault's oracle guard, 14b is the commissioning
+;;     write. Numbered against 13 and 14 rather than 21/22/23 because they belong beside the
+;;     steps they complete, and renumbering 15-20 would invalidate every note already written
+;;     against those numbers.
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
 (interface AcquisitionPoolBootV3
@@ -96,13 +123,28 @@
     ;;{5.6}  Aux/X
     ;;{5.7}  User [A/C]
     ;;
+    ;;{5.4}  Validate [UEV/CAP]
+    ;;
+    ;;DECLARED AS OF V3. For V1 and V2 it was not, and the comment that stood here said it never
+    ;;should be -- "an internal guard, not public API ... declaring it would force a bump and a
+    ;;cascade for a helper nobody calls from outside." The 2026-10-12 owner ruling on interface
+    ;;membership (StoicSyntax-Prefixes.md Sec5) decided the other way: the interface is where a
+    ;;reader sees a module's WHOLE callable surface, and "nobody outside calls it" is an argument
+    ;;about today's callers rather than about the surface. V3 is the bump that paid for it.
+    (defun UEV_BootStepState (step-name:string what:string actual:integer expected:integer))
+
+    ;;{5.7}  User [A/C]
+    ;;
+    ;;IN RUN ORDER, and that is load-bearing rather than tidy. Until 2026-11-22 this list read
+    ;;0-14, then C_IssueGenericEarningVault, then 20, 12b, 15, 16, 17, 18, 19, 7b, 8b, 9b -- the
+    ;;order the declarations were APPENDED in, across two sweeps. An interface is the first thing
+    ;;a reader opens to find out what to run, and that one answered in an order that would have
+    ;;split the Vesta emission before the vaults it splits into existed.
+    ;;
+    ;;The module body below is in the SAME order. Keep them in step.
     (defun C_Step0_WireImcAndGovernor:string
         (patron:string)
     )
-    ;;UEV_BootStepState is deliberately NOT declared here. It is an internal guard, not public
-    ;;API, and AcquisitionPoolBootV2 is ALREADY DEPLOYED -- a deployed interface cannot be
-    ;;changed, so declaring it would force a V1->V2 bump and a cascade for a helper nobody calls
-    ;;from outside. The module carries it; the interface does not need to.
     (defun C_Step1_CreateBunnySet:string
         (patron:string kbn-id:string)
     )
@@ -124,11 +166,20 @@
     (defun C_Step7_CreatePoolsAndScores:string
         (patron:string dh-asset-ids:[string] ouro-lp-asset-id:string dh-score-ids:[string] ouro-triplet-score-ids:[string])
     )
+    (defun C_Step7b_CreateStoicismPool:string
+        (patron:string stoicism-dptf-id:string stoic-power-score-id:string)
+    )
     (defun C_Step8_IssueFvtEntities:string
         (patron:string owner-konto:string lp-denominator:string)
     )
+    (defun C_Step8b_IssueLateFvtEntities:string
+        (patron:string owner-konto:string)
+    )
     (defun C_Step9_AddFvtScoreEntities:string
         (patron:string sub-treasury-id:string coding-treasury-id:string snakes-treasury-id:string shares-treasury-id:string bloodshed-treasury-id:string subsidiary-score-ids:[string] coding-score-id:string snakes-score-id:string shares-score-id:string bloodshed-score-id:string)
+    )
+    (defun C_Step9b_AddLateFvtScoreEntities:string
+        (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string core-nosferatu-score-id:string core-wondercoach-score-id:string stoic-power-score-id:string)
     )
     (defun C_Step10_IssueMultipletFamily:string
         (patron:string ouro-id:string auryn-id:string elite-auryn-id:string ats-0-1-id:string ats-1-2-id:string)
@@ -139,51 +190,48 @@
     (defun C_Step12_AddFvtRewardLinks:string
         (patron:string sub-treasury-id:string coding-treasury-id:string snakes-treasury-id:string shares-treasury-id:string bloodshed-treasury-id:string reward-auryn-id:string reward-ouroboros-id:string reward-wstoa-id:string)
     )
+    (defun C_Step12b_AddLateFvtRewardLinks:string
+        (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string nosferatu-reward-id:string wondercoach-reward-id:string stoicism-reward-id:string)
+    )
     (defun C_Step13_CreateCustodiansVault:string
         (patron:string owner-konto:string custodians-dpsf-id:string ouro-id:string multiplet-family-id:string)
     )
-    (defun CC_Step14_OpenCustodiansAgency:string
-        (patron:string agency-name:string custodians-dpsf-id:string stake-nonces:[integer] fee-per-mille:integer)
+    (defun C_Step13a_ConfigureDsaOracleGlobals:string
+        (patron:string executor:string external-oracle-on:bool oracle-validity-seconds:integer)
     )
+    (defun C_Step13b_SetCustodiansOracleAuth:string
+        (patron:string executor:string fvt-id:string oracle-guard:guard)
+    )
+    (defun CC_Step14_OpenCustodiansAgency:string
+        (patron:string agency-name:string fvt-id:string pool-id:string triplet-model-id:string
+         custodians-dpsf-id:string stake-nonces:[integer] fee-per-mille:integer)
+    )
+    (defun C_Step14b_WriteCustodiansOracle:string
+        (patron:string fvt-id:string triplet-id:string nodes:integer uptime:integer)
+    )
+    (defun C_Step15_CreateVestaPoolAndScores:string
+        (patron:string owner-konto:string vesta-id:string vesta-boost-class-id:string)
+    )
+    (defun C_Step16_CreateVestaVaults:string
+        (patron:string owner-konto:string unified-mining-score-id:string vesta-power-score-id:string vesta-id:string wstoa-id:string)
+    )
+    (defun C_Step17_CreateUnityVault:string
+        (patron:string owner-konto:string unity-dptf-id:string unity-boost-class-id:string vesta-id:string)
+    )
+    (defun C_Step18_CreateSilverStoaLpFarm:string
+        (patron:string owner-konto:string sstoa-vesta-lp-id:string sstoa-unity-lp-id:string lp-denominator-id:string stoa-boost-class-id:string vesta-id:string)
+    )
+    (defun C_Step19_AddLegacyVestaLanes:string
+        (patron:string ouro-lp-farm-id:string stoicism-vault-id:string vesta-id:string unity-dptf-id:string)
+    )
+    (defun CC_Step20_SplitVestaEmission:string
+        (patron:string executor:string unity-vault-id:string vesta-maker-id:string stoicism-vault-id:string ouro-lp-farm-id:string silver-lp-farm-id:string vesta-id:string amount:decimal)
+    )
+    ;;NOT A STEP -- a thin delegate to Talos, kept for existing callers. Declared last because it
+    ;;is not part of the chain above and must not read as step 21.
     (defun C_IssueGenericEarningVault:string
         (patron:string owner-konto:string vault-name:string stake-dptf-id:string reward-dptf-id:string)
     )
-    ;;THE FOUR LATE STEPS ARE DELIBERATELY NOT DECLARED HERE. Added to this interface first, on
-    ;;2026-10-08, and removed the same day once the chain was asked:
-    ;;
-    ;;    (describe-module "ouronet-ns.AcquisitionPoolBootV2")
-    ;;      hash BB3RVLU5ocTAc7PTAMZJC5lq4kUlVoGCkEm9xal1psY
-    ;;
-    ;;AcquisitionPoolBootV2 IS LIVE, and a deployed interface cannot be changed in Pact. Shipping
-    ;;it with four extra declarations would have failed the upgrade outright -- at signing time,
-    ;;on the owner's gas, with nothing before it to object.
-    ;;
-    ;;The alternatives were a V2 bump or module-only. Module-only, because NOTHING MODREFS THIS
-    ;;INTERFACE: its single use anywhere in the tree is AQP-BOOT's own `implements`, so it carries
-    ;;no coupling and a bump would buy nothing but a second live interface. The module still
-    ;;satisfies V1 -- every function V1 declares is still defined -- and a module may define more
-    ;;than its interface declares. `Deploy/PureV2/24_deploy.pact` records AQP-BOOT being upgraded
-    ;;module-only before, for this same reason.
-    ;;
-    ;;DO NOT ADD THEM BACK unless this interface is being versioned on purpose.
-
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun CC_Step20_SplitVestaEmission:string (patron:string executor:string unity-vault-id:string vesta-maker-id:string stoicism-vault-id:string ouro-lp-farm-id:string silver-lp-farm-id:string vesta-id:string amount:decimal))
-    (defun C_Step12b_AddLateFvtRewardLinks:string (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string nosferatu-reward-id:string wondercoach-reward-id:string stoicism-reward-id:string))
-    (defun C_Step15_CreateVestaPoolAndScores:string (patron:string owner-konto:string vesta-id:string vesta-boost-class-id:string))
-    (defun C_Step16_CreateVestaVaults:string (patron:string owner-konto:string unified-mining-score-id:string vesta-power-score-id:string vesta-id:string wstoa-id:string))
-    (defun C_Step17_CreateUnityVault:string (patron:string owner-konto:string unity-dptf-id:string unity-boost-class-id:string vesta-id:string))
-    (defun C_Step18_CreateSilverStoaLpFarm:string (patron:string owner-konto:string sstoa-vesta-lp-id:string sstoa-unity-lp-id:string lp-denominator-id:string stoa-boost-class-id:string vesta-id:string))
-    (defun C_Step19_AddLegacyVestaLanes:string (patron:string ouro-lp-farm-id:string stoicism-vault-id:string vesta-id:string unity-dptf-id:string))
-    (defun C_Step7b_CreateStoicismPool:string (patron:string stoicism-dptf-id:string stoic-power-score-id:string))
-    (defun C_Step8b_IssueLateFvtEntities:string (patron:string owner-konto:string))
-    (defun C_Step9b_AddLateFvtScoreEntities:string (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string core-nosferatu-score-id:string core-wondercoach-score-id:string stoic-power-score-id:string))
-    (defun UEV_BootStepState (step-name:string what:string actual:integer expected:integer))
 )
 
 (module AQP-BOOT GOV
@@ -1096,6 +1144,54 @@
             )
         )
     )
+    (defun C_Step7b_CreateStoicismPool:string
+        (patron:string stoicism-dptf-id:string stoic-power-score-id:string)
+        @doc "Step 7b — The one pool Step 7 never made. Issues <StoicismPool> at aqp-class 1 \
+            \ (non-LP true fungible) over the STOICISM DPTF and employs the existing StoicPower \
+            \ score in it. Step 7 builds pools for the six DH collections and the OURO LP; \
+            \ StoicPower is a true-fungible score over a plain token and belongs to neither \
+            \ group, so it was left with no pool at all -- the only score on chain in that state. \
+            \ NEXT=Step8b (the vault), then Step9b (admit), then Step12b (reward link)."
+        ;;
+        ;; INPUT
+        ;;   stoicism-dptf-id    — the STOICISM DPTF id (the token users stake)
+        ;;   stoic-power-score-id — the EXISTING StoicPower score, carried from its issue tx
+        ;;
+        ;; WHY NOT `C_IssueGenericEarningVault`, WHICH DOES ALL OF THIS IN ONE CALL:
+        ;;   because it MINTS ITS OWN SCORE (`<name>Score`). StoicPower already exists, with its
+        ;;   own weighting, and the request is to build a pool FOR IT. Calling the generic vault
+        ;;   would stand up a second, empty `StoicismScore` beside it and leave StoicPower exactly
+        ;;   as orphaned as it is now. The generic function remains the right tool for a vault
+        ;;   that has no score yet; this is the variant for one that does.
+        (with-capability (GOV|AQP_BOOT_ADMIN)
+            (let
+                (
+                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_STOICISM))
+                    ;;THE STAKED ASSET'S OWNER, DERIVED -- not read from the pool row, which this
+                    ;;transaction has not created yet. Step 7 aborted for exactly that reason on
+                    ;;every chain until 2026-10-06: a Pact `let` is EAGER, so a read of
+                    ;;`AQP|T|Pool` for a pool created later in the same body runs first and fails.
+                    ;;`URC_AqpOwnerKontoFromClassAndAsset` is documented for the pre-pool-row case
+                    ;;and resolves the same value the row would have held.
+                    (stake-asset-owner:string
+                        (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset
+                            BOOT|POOL_CLASS_TF stoicism-dptf-id))
+                )
+                (ref-TS02-C3::AQP-POOL|C_Issue
+                    patron stake-asset-owner BOOT|POOL_STOICISM stoicism-dptf-id BOOT|POOL_CLASS_TF)
+                ;;The executor on C_AddScore is the ASSET's owner, matching the issue above and
+                ;;`AQP-FVT|C_IssueGenericEarningVault`'s own sequence -- a vault operator may
+                ;;stake a token somebody else issued, so this is not necessarily `patron`.
+                (ref-TS02-C3::AQP-POOL|C_AddScore
+                    patron stake-asset-owner pool-id stoic-power-score-id)
+                (format "AQP-BOOT Step 7b done. pool={} asset={} score={}. NEXT=Step8b:C_IssueLateFvtEntities."
+                    [pool-id stoicism-dptf-id stoic-power-score-id]
+                )
+            )
+        )
+    )
     (defun C_Step8_IssueFvtEntities:string
         (patron:string owner-konto:string lp-denominator:string)
         @doc "Step 8 — Issue five production FVT entities (C_Issue only). \
@@ -1150,6 +1246,42 @@
             )
         )
     )
+    (defun C_Step8b_IssueLateFvtEntities:string
+        (patron:string owner-konto:string)
+        @doc "Step 8b — The three FVT entities Step 8 never issued. NosferatuTreasury and \
+            \ WonderCoachTreasury at fvt-class 2 (treasury), matching the four Step 8 issued for \
+            \ the other collection cores; StoicismVault at fvt-class 1 (vault), because \
+            \ StoicPower is a true fungible and treasury admits only SF/NF. All three take the \
+            \ BAR common denominator -- only a farm carries a real one. \
+            \ SAFE TO RUN AFTER STEP 8: these are three NEW names, so nothing collides. \
+            \ NEXT=Step9b with the three ids below."
+        ;;
+        ;; INPUT — patron, owner-konto (the FVT owner; the same account Step 8 used)
+        ;; OUTPUT — three fvt-ids, to be pasted into Step 9b AND Step 12b
+        (with-capability (GOV|AQP_BOOT_ADMIN)
+            (let
+                (
+                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (nosferatu-treasury-id:string
+                        (ref-U|DALOS::UDC_Makeid BOOT|FVT_NOSFERATU_TREASURY))
+                    (wondercoach-treasury-id:string
+                        (ref-U|DALOS::UDC_Makeid BOOT|FVT_WONDERCOACH_TREASURY))
+                    (stoicism-vault-id:string
+                        (ref-U|DALOS::UDC_Makeid BOOT|FVT_STOICISM_VAULT))
+                )
+                (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
+                    BOOT|FVT_NOSFERATU_TREASURY BOOT|FVT_CLASS_TREASURY BOOT|TREASURY_COMMON)
+                (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
+                    BOOT|FVT_WONDERCOACH_TREASURY BOOT|FVT_CLASS_TREASURY BOOT|TREASURY_COMMON)
+                (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
+                    BOOT|FVT_STOICISM_VAULT BOOT|FVT_CLASS_VAULT BOOT|TREASURY_COMMON)
+                (format "AQP-BOOT Step 8b done. fvt-ids=[nosferatu-treasury={} wondercoach-treasury={} stoicism-vault={}]. NEXT=Step9b:C_AddLateFvtScoreEntities."
+                    [nosferatu-treasury-id wondercoach-treasury-id stoicism-vault-id]
+                )
+            )
+        )
+    )
     (defun C_Step9_AddFvtScoreEntities:string
         (patron:string sub-treasury-id:string coding-treasury-id:string snakes-treasury-id:string shares-treasury-id:string bloodshed-treasury-id:string subsidiary-score-ids:[string] coding-score-id:string snakes-score-id:string shares-score-id:string bloodshed-score-id:string)
         @doc "Step 9 — Admit score entities (type 1) on vault/treasury FVT entities only. \
@@ -1180,6 +1312,56 @@
                 (format "AQP-BOOT Step 9 done. score-entities=[sub=5 coding=1 snakes=1 shares=1]. fvt-ids=[sub-treasury={} coding-treasury={} snakes-treasury={} shares-treasury={}]. NEXT=Step10:C_IssueMultipletFamily."
                     [
                         sub-treasury-id coding-treasury-id snakes-treasury-id shares-treasury-id
+                    ]
+                )
+            )
+        )
+    )
+    (defun C_Step9b_AddLateFvtScoreEntities:string
+        (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string core-nosferatu-score-id:string core-wondercoach-score-id:string stoic-power-score-id:string)
+        @doc "Step 9b — Admit the three late scores (score-entity type 1) on the three Step 8b \
+            \ entities: NosferatuDracula -> NosferatuTreasury, WonderCoach -> WonderCoachTreasury, \
+            \ StoicPower -> StoicismVault. Independent of Step 9, which admits the nine scores \
+            \ the boot ladder itself created. \
+            \ A SCORE MAY BE ADMITTED ONCE: fvt-link is written once and never re-pointed, so \
+            \ running this twice aborts rather than moving anything."
+        ;;
+        ;; INPUT — fvt-ids from Step 8b's output; the three score ids from their issue txs
+        ;;
+        ;; HARD PRECONDITION — EVERY SCORE HERE MUST ALREADY BE EMPLOYED IN A POOL.
+        ;;   CORRECTED 2026-10-08. This note used to say Step 7b "must have run, or it has no
+        ;;   pool and the aggregate still refuses its stakes" -- i.e. that admitting a pool-less
+        ;;   score merely under-earns. It does not. It ABORTS:
+        ;;
+        ;;     No value found in table ouronet-ns.AQP-POOL_AQP|T|Pool for key: |
+        ;;
+        ;;   `URC_ResolveScoreEntitySwpair` (05_FVT.pact:1334) binds
+        ;;   `(asset-id (UR_AQP|PoolAssetId pool-id))` in an EAGER `let`, so the pool row is read
+        ;;   even at fvt-class 1/2 where the value is never used. A BAR pool-link is therefore
+        ;;   fatal at admission, not at earning time.
+        ;;
+        ;;   On chain the two core scores are already pooled by Step 7; StoicPower is not, so
+        ;;   STEP 7b MUST LAND BEFORE THIS STEP. Found by the REPL fixture, which minted the three
+        ;;   scores and went straight here -- the error above is verbatim from that run.
+        (with-capability (GOV|AQP_BOOT_ADMIN)
+            (let
+                (
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                )
+                (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
+                    (AQP-FVT.UR_FVT|OwnerKonto nosferatu-treasury-id)
+                    nosferatu-treasury-id BOOT|SCORE_ENTITY_SCORE core-nosferatu-score-id)
+                (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
+                    (AQP-FVT.UR_FVT|OwnerKonto wondercoach-treasury-id)
+                    wondercoach-treasury-id BOOT|SCORE_ENTITY_SCORE core-wondercoach-score-id)
+                (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
+                    (AQP-FVT.UR_FVT|OwnerKonto stoicism-vault-id)
+                    stoicism-vault-id BOOT|SCORE_ENTITY_SCORE stoic-power-score-id)
+                (format "AQP-BOOT Step 9b done. admitted=[{}->{} {}->{} {}->{}]. NEXT=Step12b:C_AddLateFvtRewardLinks."
+                    [
+                        core-nosferatu-score-id nosferatu-treasury-id
+                        core-wondercoach-score-id wondercoach-treasury-id
+                        stoic-power-score-id stoicism-vault-id
                     ]
                 )
             )
@@ -1292,6 +1474,46 @@
         )
     )
 
+    (defun C_Step12b_AddLateFvtRewardLinks:string
+        (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string nosferatu-reward-id:string wondercoach-reward-id:string stoicism-reward-id:string)
+        @doc "Step 12b — Register one reward token on each Step 8b entity. \
+            \ NOT OPTIONAL: an employed score whose FVT has no enabled reward token makes every \
+            \ stake abort in the FVT pipeline (05_FVT.pact:1210), so Steps 7b/8b/9b without this \
+            \ one build three aggregators nobody can stake into. \
+            \ THE REWARD TOKENS ARE PARAMETERS, NOT BAKED IN. Step 12 hardcodes its mapping \
+            \ (sub/snakes->Auryn, coding->Wstoa, shares->Ouroboros, bloodshed->both) because \
+            \ those were ruled on. Only the Stoicism one has been: owner, 2026-10-08 -- stake \
+            \ Stoicism, earn WSTOA. What NosferatuTreasury and WonderCoachTreasury should pay \
+            \ has not, so this step asks rather than guessing."
+        ;;
+        ;; INPUT — fvt-ids from Step 8b; three reward DPTF ids chosen by the operator
+        ;;   stoicism-reward-id — WSTOA, per the owner ruling above
+        (with-capability (GOV|AQP_BOOT_ADMIN)
+            (let
+                (
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                    (bar:string (ref-U|CT::CT_BAR))
+                )
+                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                    (AQP-FVT.UR_FVT|OwnerKonto nosferatu-treasury-id)
+                    nosferatu-treasury-id nosferatu-reward-id false bar)
+                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                    (AQP-FVT.UR_FVT|OwnerKonto wondercoach-treasury-id)
+                    wondercoach-treasury-id wondercoach-reward-id false bar)
+                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
+                    (AQP-FVT.UR_FVT|OwnerKonto stoicism-vault-id)
+                    stoicism-vault-id stoicism-reward-id false bar)
+                (format "AQP-BOOT Step 12b done. reward-links=[{}<-{} {}<-{} {}<-{}]. The three late entities are now stakeable."
+                    [
+                        nosferatu-treasury-id nosferatu-reward-id
+                        wondercoach-treasury-id wondercoach-reward-id
+                        stoicism-vault-id stoicism-reward-id
+                    ]
+                )
+            )
+        )
+    )
     (defun C_Step13_CreateCustodiansVault:string
         (patron:string owner-konto:string custodians-dpsf-id:string ouro-id:string multiplet-family-id:string)
         @doc "Step 13 — stand up the Custodians DELEGATED-STAKING vault: three quintessence score \
@@ -1380,8 +1602,88 @@
             )
         )
     )
+    (defun C_Step13a_ConfigureDsaOracleGlobals:string
+        (patron:string executor:string external-oracle-on:bool oracle-validity-seconds:integer)
+        @doc "Step 13a — set the two GLOBAL DSA oracle knobs: the external-oracle switch and the \
+            \ freshness window. SINGULAR AND PROTOCOL-WIDE -- not per vault, not per agency -- so \
+            \ it runs once for the whole system, and it runs BEFORE the first agency opens."
+        ;;
+        ;; INPUT
+        ;;   external-oracle-on      — true  => an agency captures only while its last oracle write
+        ;;                              is fresher than the window below; with no write, or a stale
+        ;;                              one, it captures ZERO.
+        ;;                              false => oracling is bypassed system-wide and every agency
+        ;;                              captures its STORED weight.
+        ;;   oracle-validity-seconds — the freshness horizon. 90000 (25h) is the designed value: a
+        ;;                              daily reporter that runs an hour late still counts.
+        ;;
+        ;; WHY THIS STEP EXISTS WHEN THE DEFAULTS ARE ALREADY CORRECT. RPS reads both knobs with
+        ;; `with-default-read`, defaulting to {external-oracle: true, oracle-validity: 25h}, so a
+        ;; system where this has never run already behaves correctly and NOTHING HERE IS REQUIRED
+        ;; for correctness. What a default cannot do is be turned OFF -- and OFF is the setting a
+        ;; vault needs on the day it opens, because ON plus no oracle write means the first agency
+        ;; captures nothing. Run it with `false` to commission the vault, then Step 13b + 14b, then
+        ;; run it again with `true` once a reporter is actually writing. Idempotent in both
+        ;; directions; it writes one single-row config and reads nothing per-agency.
+        (with-capability (GOV|AQP_BOOT_ADMIN)
+            (let
+                (
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                )
+                ;; 1. the switch. OFF ⇒ stored weight captures; ON ⇒ the freshness gate applies.
+                (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle patron executor external-oracle-on)
+                ;; 2. the window. Set second: it is meaningless while the switch is off, and
+                ;;    setting it first would leave a tx where the horizon moved for nobody.
+                (ref-TS02-C3::AQP-DSA|A_SetOracleValidity patron executor oracle-validity-seconds)
+                (format "AQP-BOOT Step 13a done. external-oracle={} oracle-validity={}s ({}h). {} NEXT=Step13b:C_Step13b_SetCustodiansOracleAuth."
+                    [
+                        external-oracle-on oracle-validity-seconds
+                        (round (/ (dec oracle-validity-seconds) 3600.0) 2)
+                        (if external-oracle-on
+                            "Agencies now capture ONLY on a fresh oracle write -- capture is 0 until one lands."
+                            "Oracling BYPASSED -- every agency captures its stored weight, no oracle needed.")
+                    ]
+                )
+            )
+        )
+    )
+    (defun C_Step13b_SetCustodiansOracleAuth:string
+        (patron:string executor:string fvt-id:string oracle-guard:guard)
+        @doc "Step 13b — register the delegated ORACLE GUARD on the Custodians vault and arm the \
+            \ oracle-on expiry. Once per VAULT. The guard registered here is the only authority \
+            \ under which Step 14b's writes are accepted, for every agency of this vault."
+        ;;
+        ;; INPUT
+        ;;   fvt-id       — CARRIED FROM STEP 13's OUTPUT STRING. Never recomputed here; see the
+        ;;                  file header, and Step 14's INPUT block for what recomputing costs.
+        ;;   executor     — MUST BE THE FVT OWNER. DSA|C>SET-ORACLE-AUTH binds (= executor
+        ;;                  fvt-owner) and then enforces ownership of that same derived account,
+        ;;                  so a wrong executor is refused rather than quietly accepted.
+        ;;   oracle-guard — the reporter's guard: a keyset guard for a keypair the operator holds,
+        ;;                  or a capability guard for a module reporting on their behalf. This is
+        ;;                  the single value that decides who may move an agency's capture, which
+        ;;                  is why it is an argument and is derived from nothing.
+        ;;
+        ;; WHAT IT ALSO DOES, which the name does not say: it sets the FVT's oracle-on flag, which
+        ;; ARMS the expiry. From this call onward an agency's capture goes stale once its last
+        ;; write is older than the Step-13a window. Registering the guard and arming the clock is
+        ;; one operation in DSA and cannot be split -- so do not run this until a reporter exists,
+        ;; or run Step 13a with `false` first.
+        (with-capability (GOV|AQP_BOOT_ADMIN)
+            (let
+                (
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                )
+                (ref-TS02-C3::AQP-DSA|C_SetOracleAuth patron executor fvt-id oracle-guard)
+                (format "AQP-BOOT Step 13b done. Oracle authority registered on vault {} and the oracle-on expiry is ARMED. Capture now requires a write fresher than the global validity window. NEXT=Step14:CC_Step14_OpenCustodiansAgency (per operator), then Step14b per agency."
+                    [fvt-id]
+                )
+            )
+        )
+    )
     (defun CC_Step14_OpenCustodiansAgency:string
-        (patron:string agency-name:string custodians-dpsf-id:string stake-nonces:[integer] fee-per-mille:integer)
+        (patron:string agency-name:string fvt-id:string pool-id:string triplet-model-id:string
+         custodians-dpsf-id:string stake-nonces:[integer] fee-per-mille:integer)
         @doc "Step 14 — open ONE Custodians agency: instantiate the triplet model for this operator, \
             \ HEAVY (CC_): reaches RPS::URH_FvtEnabledScoreEntityIdsForFvt through CC_OpenAgency's \
             \ stake leg, so its cost scales with the vault's score-entity count, not with a constant. \
@@ -1402,6 +1704,18 @@
         ;;                    The operator need NOT be the vault owner -- only the caller.
         ;;   agency-name    — names the three scores <agency-name>Bronze/Silver/Golden, so it must be
         ;;                    unique per agency or the second one collides on the branding table.
+        ;;   fvt-id         — CARRIED FROM STEP 13's OUTPUT STRING. All three of these were
+        ;;   pool-id          RECOMPUTED here with UDC_Makeid until 2026-11-22, which is the
+        ;;   triplet-model-id exact mis-wiring the file header warns about: UDC_Makeid returns
+        ;;                    `<ticker>-<12 chars of prev-block-hash>`, so an id recomputed in a
+        ;;                    LATER BLOCK than the one that created the entity does not match it.
+        ;;                    Step 13 creates all three and echoes all three precisely so this step
+        ;;                    can be fed them; it derived them instead and ignored the echo.
+        ;;                    THE REPL CANNOT FAIL ON THIS -- the whole suite shares one
+        ;;                    prev-block-hash, so [6.2.9] passed while mainnet could not have.
+        ;;                    On mainnet Step 14 would have looked up a CustodiansVault-<other hash>
+        ;;                    that does not exist and aborted inside AQP-FVT, naming an id the
+        ;;                    operator never typed.
         ;;   stake-nonces   — the operator's OWN opening stake, e.g. [-1 -2 -3] for fragments of all
         ;;                    three tiers. This is not optional: UEV_OpenGate is TERMINAL inside
         ;;                    CC_OpenAgency, so a stake too small to reach unit-score/2 reverts the
@@ -1417,11 +1731,7 @@
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
                     (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
-                    (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_CUSTODIANS_VAULT))
-                    (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_CUSTODIANS))
                     (pool-owner:string (AQP-POOL.URC_AqpOwnerKonto pool-id))
-                    (triplet-model-id:string (ref-U|DALOS::UDC_Makeid BOOT|MODEL_CUSTODIANS_TRIPLET))
-                    (og-boost-class-id:string (ref-U|DALOS::UDC_Makeid BOOT|CUSTODIANS_OG_BOOST_CLASS))
                 )
                 ;; 1. the factory: 3 scores + their SF definitions + the triplet, in one call
                 (ref-TS02-C3::AQP-SCR|C_IssueScoreFromModel patron patron triplet-model-id agency-name)
@@ -1456,195 +1766,47 @@
             )
         )
     )
-    ;;<=========================================================================>
-    ;;  THE LATE STEPS — 7b, 8b, 9b, 12b   (added 2026-10-08)
-    ;;
-    ;;  WHY SEPARATE STEPS AND NOT EDITS TO 7/8/9/12.
-    ;;    Steps 7 and 8 HAVE ALREADY RUN ON MAINNET. Step 8 minted six FVT entities, and
-    ;;    `C_Issue` aborts on a duplicate name, so adding three entities to Step 8 would make
-    ;;    that step permanently unrunnable rather than usefully extended. Step 7 likewise
-    ;;    already created its seven pools. An additive step can run NOW, against the chain as
-    ;;    it actually is; an edited one could only run on a chain that no longer exists.
-    ;;
-    ;;    Steps 9 and 12 have NOT run, so they COULD have been widened -- but Step 9 already
-    ;;    takes 11 arguments and Step 12 nine, and both are hand-fed on mainnet from earlier
-    ;;    transactions' output strings. Widening them to 17 and 15 would put the new work and
-    ;;    the old work in one irreversible paste. These stay small and are run beside them.
-    ;;
-    ;;  ORDER: 7b and 8b are independent of each other and of everything else. 9b needs 8b
-    ;;  (and, for StoicPower, 7b). 12b needs 8b. Nothing here needs 9 or 12 to have run.
-    ;;<=========================================================================>
-    (defun C_Step7b_CreateStoicismPool:string
-        (patron:string stoicism-dptf-id:string stoic-power-score-id:string)
-        @doc "Step 7b — The one pool Step 7 never made. Issues <StoicismPool> at aqp-class 1 \
-            \ (non-LP true fungible) over the STOICISM DPTF and employs the existing StoicPower \
-            \ score in it. Step 7 builds pools for the six DH collections and the OURO LP; \
-            \ StoicPower is a true-fungible score over a plain token and belongs to neither \
-            \ group, so it was left with no pool at all -- the only score on chain in that state. \
-            \ NEXT=Step8b (the vault), then Step9b (admit), then Step12b (reward link)."
+    (defun C_Step14b_WriteCustodiansOracle:string
+        (patron:string fvt-id:string triplet-id:string nodes:integer uptime:integer)
+        @doc "Step 14b — the COMMISSIONING oracle write for one agency: report its {nodes, uptime} \
+            \ and recompute its capture against a fresh timestamp. Once per agency to bring it \
+            \ online; after that the reporter writes DAILY through Talos, not through this module."
         ;;
         ;; INPUT
-        ;;   stoicism-dptf-id    — the STOICISM DPTF id (the token users stake)
-        ;;   stoic-power-score-id — the EXISTING StoicPower score, carried from its issue tx
+        ;;   fvt-id      — from Step 13's output.
+        ;;   triplet-id  — from STEP 14's output, which prints it as `triplet=`. This is the
+        ;;                 agency's score-entity id, and it is a PARAMETER for the same reason
+        ;;                 Step 14's three ids are: it is built from three UDC_Makeid score ids
+        ;;                 minted in Step 14's block, so recomputing it in a later block yields an
+        ;;                 id for an agency that does not exist. DSA refuses it with "Score entity
+        ;;                 is not a delegation member", which names neither the step nor the block.
+        ;;   nodes       — nodes the operator is actually running, >= 0.
+        ;;   uptime      — per-mille, 0..1000. 1000 is full; a shortfall is not lost, it is routed
+        ;;                 to the vault's royalty pool, which the owner later disposes of.
         ;;
-        ;; WHY NOT `C_IssueGenericEarningVault`, WHICH DOES ALL OF THIS IN ONE CALL:
-        ;;   because it MINTS ITS OWN SCORE (`<name>Score`). StoicPower already exists, with its
-        ;;   own weighting, and the request is to build a pool FOR IT. Calling the generic vault
-        ;;   would stand up a second, empty `StoicismScore` beside it and leave StoicPower exactly
-        ;;   as orphaned as it is now. The generic function remains the right tool for a vault
-        ;;   that has no score yet; this is the variant for one that does.
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
-                    (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_STOICISM))
-                    ;;THE STAKED ASSET'S OWNER, DERIVED -- not read from the pool row, which this
-                    ;;transaction has not created yet. Step 7 aborted for exactly that reason on
-                    ;;every chain until 2026-10-06: a Pact `let` is EAGER, so a read of
-                    ;;`AQP|T|Pool` for a pool created later in the same body runs first and fails.
-                    ;;`URC_AqpOwnerKontoFromClassAndAsset` is documented for the pre-pool-row case
-                    ;;and resolves the same value the row would have held.
-                    (stake-asset-owner:string
-                        (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset
-                            BOOT|POOL_CLASS_TF stoicism-dptf-id))
-                )
-                (ref-TS02-C3::AQP-POOL|C_Issue
-                    patron stake-asset-owner BOOT|POOL_STOICISM stoicism-dptf-id BOOT|POOL_CLASS_TF)
-                ;;The executor on C_AddScore is the ASSET's owner, matching the issue above and
-                ;;`AQP-FVT|C_IssueGenericEarningVault`'s own sequence -- a vault operator may
-                ;;stake a token somebody else issued, so this is not necessarily `patron`.
-                (ref-TS02-C3::AQP-POOL|C_AddScore
-                    patron stake-asset-owner pool-id stoic-power-score-id)
-                (format "AQP-BOOT Step 7b done. pool={} asset={} score={}. NEXT=Step8b:C_IssueLateFvtEntities."
-                    [pool-id stoicism-dptf-id stoic-power-score-id]
-                )
+        ;; AUTHORISED BY A GUARD, NOT BY THIS MODULE'S ADMIN KEY. DSA|A>ORACLE-WRITE enforces the
+        ;; guard registered in Step 13b, so GOV|AQP_BOOT_ADMIN is NOT sufficient on its own and is
+        ;; not claimed here -- this step holds no with-capability of its own. The oracle's guard
+        ;; must be satisfied by the transaction's signatures, exactly as for a routine daily write.
+        ;; That is deliberate: a boot helper that could move capture on its admin key alone would
+        ;; be a second, quieter authority over every agency's payout.
+        ;;
+        ;; WHY IT IS HERE AT ALL, given that it is a recurring operation rather than a boot one:
+        ;; while external-oracle is ON an agency captures ZERO until its first write lands, so the
+        ;; first write is part of commissioning the vault and belongs in the step chain. The
+        ;; SECOND onwards do not, and are not modelled here.
+        (let
+            (
+                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
             )
-        )
-    )
-    (defun C_Step8b_IssueLateFvtEntities:string
-        (patron:string owner-konto:string)
-        @doc "Step 8b — The three FVT entities Step 8 never issued. NosferatuTreasury and \
-            \ WonderCoachTreasury at fvt-class 2 (treasury), matching the four Step 8 issued for \
-            \ the other collection cores; StoicismVault at fvt-class 1 (vault), because \
-            \ StoicPower is a true fungible and treasury admits only SF/NF. All three take the \
-            \ BAR common denominator -- only a farm carries a real one. \
-            \ SAFE TO RUN AFTER STEP 8: these are three NEW names, so nothing collides. \
-            \ NEXT=Step9b with the three ids below."
-        ;;
-        ;; INPUT — patron, owner-konto (the FVT owner; the same account Step 8 used)
-        ;; OUTPUT — three fvt-ids, to be pasted into Step 9b AND Step 12b
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
-                    (nosferatu-treasury-id:string
-                        (ref-U|DALOS::UDC_Makeid BOOT|FVT_NOSFERATU_TREASURY))
-                    (wondercoach-treasury-id:string
-                        (ref-U|DALOS::UDC_Makeid BOOT|FVT_WONDERCOACH_TREASURY))
-                    (stoicism-vault-id:string
-                        (ref-U|DALOS::UDC_Makeid BOOT|FVT_STOICISM_VAULT))
-                )
-                (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
-                    BOOT|FVT_NOSFERATU_TREASURY BOOT|FVT_CLASS_TREASURY BOOT|TREASURY_COMMON)
-                (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
-                    BOOT|FVT_WONDERCOACH_TREASURY BOOT|FVT_CLASS_TREASURY BOOT|TREASURY_COMMON)
-                (ref-TS02-C3::AQP-FVT|C_Issue patron owner-konto
-                    BOOT|FVT_STOICISM_VAULT BOOT|FVT_CLASS_VAULT BOOT|TREASURY_COMMON)
-                (format "AQP-BOOT Step 8b done. fvt-ids=[nosferatu-treasury={} wondercoach-treasury={} stoicism-vault={}]. NEXT=Step9b:C_AddLateFvtScoreEntities."
-                    [nosferatu-treasury-id wondercoach-treasury-id stoicism-vault-id]
-                )
-            )
-        )
-    )
-    (defun C_Step9b_AddLateFvtScoreEntities:string
-        (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string core-nosferatu-score-id:string core-wondercoach-score-id:string stoic-power-score-id:string)
-        @doc "Step 9b — Admit the three late scores (score-entity type 1) on the three Step 8b \
-            \ entities: NosferatuDracula -> NosferatuTreasury, WonderCoach -> WonderCoachTreasury, \
-            \ StoicPower -> StoicismVault. Independent of Step 9, which admits the nine scores \
-            \ the boot ladder itself created. \
-            \ A SCORE MAY BE ADMITTED ONCE: fvt-link is written once and never re-pointed, so \
-            \ running this twice aborts rather than moving anything."
-        ;;
-        ;; INPUT — fvt-ids from Step 8b's output; the three score ids from their issue txs
-        ;;
-        ;; HARD PRECONDITION — EVERY SCORE HERE MUST ALREADY BE EMPLOYED IN A POOL.
-        ;;   CORRECTED 2026-10-08. This note used to say Step 7b "must have run, or it has no
-        ;;   pool and the aggregate still refuses its stakes" -- i.e. that admitting a pool-less
-        ;;   score merely under-earns. It does not. It ABORTS:
-        ;;
-        ;;     No value found in table ouronet-ns.AQP-POOL_AQP|T|Pool for key: |
-        ;;
-        ;;   `URC_ResolveScoreEntitySwpair` (05_FVT.pact:1334) binds
-        ;;   `(asset-id (UR_AQP|PoolAssetId pool-id))` in an EAGER `let`, so the pool row is read
-        ;;   even at fvt-class 1/2 where the value is never used. A BAR pool-link is therefore
-        ;;   fatal at admission, not at earning time.
-        ;;
-        ;;   On chain the two core scores are already pooled by Step 7; StoicPower is not, so
-        ;;   STEP 7b MUST LAND BEFORE THIS STEP. Found by the REPL fixture, which minted the three
-        ;;   scores and went straight here -- the error above is verbatim from that run.
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
-                )
-                (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
-                    (AQP-FVT.UR_FVT|OwnerKonto nosferatu-treasury-id)
-                    nosferatu-treasury-id BOOT|SCORE_ENTITY_SCORE core-nosferatu-score-id)
-                (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
-                    (AQP-FVT.UR_FVT|OwnerKonto wondercoach-treasury-id)
-                    wondercoach-treasury-id BOOT|SCORE_ENTITY_SCORE core-wondercoach-score-id)
-                (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
-                    (AQP-FVT.UR_FVT|OwnerKonto stoicism-vault-id)
-                    stoicism-vault-id BOOT|SCORE_ENTITY_SCORE stoic-power-score-id)
-                (format "AQP-BOOT Step 9b done. admitted=[{}->{} {}->{} {}->{}]. NEXT=Step12b:C_AddLateFvtRewardLinks."
-                    [
-                        core-nosferatu-score-id nosferatu-treasury-id
-                        core-wondercoach-score-id wondercoach-treasury-id
-                        stoic-power-score-id stoicism-vault-id
-                    ]
-                )
-            )
-        )
-    )
-    (defun C_Step12b_AddLateFvtRewardLinks:string
-        (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string nosferatu-reward-id:string wondercoach-reward-id:string stoicism-reward-id:string)
-        @doc "Step 12b — Register one reward token on each Step 8b entity. \
-            \ NOT OPTIONAL: an employed score whose FVT has no enabled reward token makes every \
-            \ stake abort in the FVT pipeline (05_FVT.pact:1210), so Steps 7b/8b/9b without this \
-            \ one build three aggregators nobody can stake into. \
-            \ THE REWARD TOKENS ARE PARAMETERS, NOT BAKED IN. Step 12 hardcodes its mapping \
-            \ (sub/snakes->Auryn, coding->Wstoa, shares->Ouroboros, bloodshed->both) because \
-            \ those were ruled on. Only the Stoicism one has been: owner, 2026-10-08 -- stake \
-            \ Stoicism, earn WSTOA. What NosferatuTreasury and WonderCoachTreasury should pay \
-            \ has not, so this step asks rather than guessing."
-        ;;
-        ;; INPUT — fvt-ids from Step 8b; three reward DPTF ids chosen by the operator
-        ;;   stoicism-reward-id — WSTOA, per the owner ruling above
-        (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
-                (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
-                    (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                    (bar:string (ref-U|CT::CT_BAR))
-                )
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
-                    (AQP-FVT.UR_FVT|OwnerKonto nosferatu-treasury-id)
-                    nosferatu-treasury-id nosferatu-reward-id false bar)
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
-                    (AQP-FVT.UR_FVT|OwnerKonto wondercoach-treasury-id)
-                    wondercoach-treasury-id wondercoach-reward-id false bar)
-                (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron
-                    (AQP-FVT.UR_FVT|OwnerKonto stoicism-vault-id)
-                    stoicism-vault-id stoicism-reward-id false bar)
-                (format "AQP-BOOT Step 12b done. reward-links=[{}<-{} {}<-{} {}<-{}]. The three late entities are now stakeable."
-                    [
-                        nosferatu-treasury-id nosferatu-reward-id
-                        wondercoach-treasury-id wondercoach-reward-id
-                        stoicism-vault-id stoicism-reward-id
-                    ]
-                )
+            (ref-TS02-C3::AQP-DSA|C_OracleWrite patron fvt-id triplet-id nodes uptime)
+            (format "AQP-BOOT Step 14b done. Agency {} reported nodes={} uptime={}/1000 on vault {}; capture recomputed with a fresh timestamp. {}"
+                [
+                    triplet-id nodes uptime fvt-id
+                    (if (= uptime 1000)
+                        "Full uptime -- nothing routed to royalty."
+                        (format "Shortfall of {}/1000 routed to the vault royalty pool." [(- 1000 uptime)]))
+                ]
             )
         )
     )

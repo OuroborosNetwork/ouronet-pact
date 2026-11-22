@@ -57,14 +57,26 @@ def _tree_files():
                glob.glob(os.path.join(ROOT, "2_CITIZEN", "**", "*.pact"), recursive=True))
 
 
-def _tree_defuns():
+def _tree_forms(kind):
+    """Count top-of-line `(kind ` forms over the same two trees. ONE implementation for
+    every definition kind on purpose: `defun` and `defcap` are quoted side by side in the
+    prose, so counting them two different ways is how "the same tree" quietly comes to
+    mean two different things in two figures that look comparable."""
     n = 0
-    pat = re.compile(r"^\s*\(defun ")
+    pat = re.compile(r"^\s*\(" + kind + " ")
     for p in glob.glob(os.path.join(ROOT, "1_SOVEREIGN", "**", "*.pact"), recursive=True) + \
              glob.glob(os.path.join(ROOT, "2_CITIZEN", "**", "*.pact"), recursive=True):
         with open(p, encoding="utf-8", errors="replace") as fh:
             n += sum(1 for l in fh if pat.match(l))
     return n
+
+
+def _tree_defuns():
+    return _tree_forms("defun")
+
+
+def _tree_defcaps():
+    return _tree_forms("defcap")
 
 
 def figures():
@@ -88,6 +100,7 @@ def figures():
         "contract lines": (_tree_lines(), "wc -l over 1_SOVEREIGN + 2_CITIZEN"),
         "source files": (_tree_files(), "*.pact under 1_SOVEREIGN + 2_CITIZEN"),
         "defun count": (_tree_defuns(), "^\\s*\\(defun over the same tree"),
+        "defcap count": (_tree_defcaps(), "^\\s*\\(defcap over the same tree"),
     }
 
 
@@ -111,7 +124,9 @@ def figures():
 #;;This is why `source files` was not a checked figure until 2026-11-22, and the cost of
 #;;that was measured when it was added -- the prose had said 107 since the tree held 107,
 #;;through two files being added, in five sections, under a tool reporting all figures ok.
-NEEDS_LABEL = {"source files": [r"(?<![\d,]){v}\b[^.|\d]{0,20}?\bfiles?\b",
+NEEDS_LABEL = {"defcap count": [r"(?<![\d,]){v}\b[^.|\d]{0,20}?\bdefcaps?\b",
+                                r"\bdefcaps?\b[^\d]{0,12}?{v}\b"],
+               "source files": [r"(?<![\d,]){v}\b[^.|\d]{0,20}?\bfiles?\b",
                                 r"\bfiles?\b[^|\d]{0,10}\|\s*{v}\s*\|"]}
 
 
