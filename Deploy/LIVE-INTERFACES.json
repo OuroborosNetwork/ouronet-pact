@@ -398,8 +398,14 @@
    "repo_bytes": 3869
   },
   "DsaV5": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "3afeb24ef7acb082",
+   "live_sig_count": 34,
+   "live_bytes": 5263,
+   "repo_bytes": 5263
   },
   "EliteV2": {
    "live": true,
@@ -460,6 +466,10 @@
    "live_sig_count": 11,
    "live_bytes": 1030,
    "repo_bytes": 1030
+  },
+  "OUiFifteenV1": {
+   "live": false,
+   "source": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact"
   },
   "OUiFourV1": {
    "live": true,

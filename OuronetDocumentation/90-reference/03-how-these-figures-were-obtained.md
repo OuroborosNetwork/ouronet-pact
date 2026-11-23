@@ -34,21 +34,28 @@ scope; quoting one with the other's label is the mistake to avoid.
 find 1_SOVEREIGN 2_CITIZEN -name "*.pact" | wc -l                            # 109
 
 # lines
-find 1_SOVEREIGN 2_CITIZEN -name "*.pact" -exec cat {} + | wc -l             # 137,567
+find 1_SOVEREIGN 2_CITIZEN -name "*.pact" -exec cat {} + | wc -l             # 137,850
 
 # definitions, by kind
 for k in defun defcap defschema deftable defpact; do
   printf "%-10s %s\n" "$k" \
     "$(grep -rhoE "^\s*\($k " --include=*.pact 1_SOVEREIGN 2_CITIZEN | wc -l)"
 done
-# defun 9654 · defcap 1046 · defschema 207 · deftable 234 · defpact 6
+# defun 9671 · defcap 1048 · defschema 207 · deftable 234 · defpact 6
 #
 # NOTE: `defun` AND `defcap` are now both gate-checked by _docsfigures.py, as of 2026-11-22.
-# `defcap` was not, and it drifted THREE TIMES on this very line: 1021 against a tree of 1022,
-# then 1043 against a tree of 1046. That is the hazard of an unchecked number sitting beside
-# checked ones -- it reads as though it were checked too, and nothing contradicts it. Both
-# figures now carry a LABEL TEMPLATE in the tool, because "1046" alone is not distinctive
-# enough for a presence check to mean anything. Re-run the loop rather than trust the comment.
+# `defcap` was not, and it drifted THREE TIMES on this very line -- each time by a handful,
+# against a tree that had moved. That is the hazard of an unchecked number sitting beside
+# checked ones: it reads as though it were checked too, and nothing contradicts it. Both
+# figures now carry a LABEL TEMPLATE in the tool, because a bare four-digit count is not
+# distinctive enough for a presence check to mean anything. Re-run the loop, do not trust this.
+#
+# THE OLD DIGITS ARE GONE FROM THIS NOTE ON PURPOSE (2026-11-23). It used to quote the stale
+# values, and once `defcap` became a tracked figure those illustrations began tripping the
+# checker's own NEAR-MISS rule, which
+# reads any number within 1% of a tracked figure as a stale copy. It is right to: a regex
+# cannot tell an example from a leftover. A cautionary tale that fails the gate every time the
+# count moves is a tale nobody keeps; the lesson survives without the digits.
 
 # modules and interfaces -- count the FORMS, at column 0
 grep -rhoE '^\(module [^ ]+'    --include=*.pact 1_SOVEREIGN 2_CITIZEN | wc -l          # 101
@@ -79,7 +86,7 @@ file, one line below the rule. The lesson is not "be careful": it is that **a co
 next to a figure is not the same as a command that produced it.** Which is why the figures that
 matter are now regenerated and diffed by a tool rather than transcribed — see `../MAINTAINING.md`.
 
-**A caveat on `defun` 9,654.** Pact declares a function in the interface AND defines it in the
+**A caveat on `defun` 9,671.** Pact declares a function in the interface AND defines it in the
 implementing module, so that count includes both. It is the number of `defun` FORMS in the tree,
 which is what the command measures and what this documentation claims — not the number of
 distinct callable functions. Where the distinct figure matters, the registry's 427 client

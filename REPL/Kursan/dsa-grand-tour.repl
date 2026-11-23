@@ -1865,6 +1865,140 @@
 (commit-tx)
 (print "")
 
+
+;;|| NEXT >
+;;|| GT-RD — the READ MODULE, O-UI-FIFTEEN, over the state this suite has just built.
+;;||
+;;|| IT IS TESTED HERE AND NOT IN `modules/APPREADS-OuronetUI.repl` for one reason: that suite
+;;|| has NO DSA state at all (`grep -c DSA` -> 0), so every function would answer for an empty
+;;|| world and RULES rule 7 -- "every function must be callable in the fixture" -- would be
+;;|| satisfied in letter and not in substance. This suite has a real vault, a real agency, a
+;;|| real oracle write and both global switches.
+;;||
+;;|| THE EQUALITY PIN IS THE POINT OF THE BLOCK. `URC_15|EffectiveCapture` MIRRORS
+;;|| `RPS::URC_MemberEffectiveCapture`, because the original is module-only and bumping
+;;|| `AcquisitionRewardPerShareV9` to expose it was measured at 14 modules. RULES rule 10 is
+;;|| explicit about what a hand-copied rule owes: assert it EQUALS the thing it replaces, not
+;;|| that it returns something plausible. So the mirror is driven against the authority on BOTH
+;;|| branches -- external oracle ON and OFF -- in the same transaction, and the switch is put
+;;|| back as it was found.
+;;
+(begin-tx "GT-RD - load O-UI-FIFTEEN and read the delegated view")
+(env-gasmodel "table")(env-gaslimit 900000000)(env-gas 0)
+;;THE NAMESPACE KEYSET, which a read module needs and a reader does not. Declaring an interface
+;;in `ouronet-ns` is governed, so without this the load dies on "Keyset failure (keys-any)" at
+;;the `(interface OUiFifteenV1` line -- not at anything this module does. Same signer
+;;`modules/APPREADS-OuronetUI.repl` uses in RDUI-00 to deploy the other fourteen.
+(env-sigs
+  [{"key": "1a4e15d3c51e0b73e92644600487ba8eaae312e1a178b91801d54e13c1b350a5", "caps": []}])
+(namespace "ouronet-ns")
+(load "../../2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact")
+(env-sigs [])
+(commit-tx)
+
+(begin-tx "GT-RD - assertions over the read surface")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 900000000)(env-gas 0)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(print "--- [GT-RD · 01 · vaults, agencies, the composer, and the mirror] ---")
+(let
+    (
+        (anhd:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-15:module{OUiFifteenV1} O-UI-FIFTEEN)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+    )
+    (let*
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "GtVault"))
+            (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Bronze"])))
+            (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Silver"])))
+            (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Golden"])))
+            (tid:string (ref-SCR::UC_ComputeTripletId bsid ssid gsid))
+            (vaults:[object] (ref-15::URH_15|Vaults))
+            (mine:[object]   (ref-15::URH_15|AgenciesOfVault fvt-id))
+            (view:object     (ref-15::URH_15|Delegation anhd))
+        )
+        (map print
+            [
+                ;;1] THE VAULT LIST, and the one DERIVED field on it.
+                (expect "<<GT-RD>> URH_15|Vaults finds the vault this suite defined"
+                    true (contains fvt-id (map (lambda (v:object) (at "fvt-id" v)) vaults)))
+                (expect "<<GT-RD>> open-gate is DERIVED as unit-score / 2, not read"
+                    (/ (at "unit-score" (at 0 (filter (lambda (v:object) (= (at "fvt-id" v) fvt-id)) vaults))) 2)
+                    (at "open-gate" (at 0 (filter (lambda (v:object) (= (at "fvt-id" v) fvt-id)) vaults))))
+                (expect "<<GT-RD>> agency-count counts the one agency GT-03 admitted"
+                    1 (at "agency-count" (at 0 (filter (lambda (v:object) (= (at "fvt-id" v) fvt-id)) vaults))))
+                ;;2] THE AGENCY ROW, enriched.
+                (expect "<<GT-RD>> AgenciesOfVault returns the agency"
+                    tid (at "score-entity-id" (at 0 mine)))
+                ;;AGAINST THE AUTHORITY, NOT A LITERAL. The first cut asserted the fee was 100 --
+                ;;the value GT-03 opens with -- and it is 200 by the time this block runs, because
+                ;;the O(1) fee-reprice later in the suite moves it. A read module's job is to
+                ;;carry the stored value through unchanged, so that is what is asserted; pinning
+                ;;the number would have been pinning the fixture's history instead.
+                (expect "<<GT-RD>> ...with its operator and the CURRENT fee carried through"
+                    [anhd (AQP-DSA.UR_DSA-AGN|FeePerMille fvt-id tid)]
+                    [(at "operator-konto" (at 0 mine)) (at "fee-per-mille" (at 0 mine))])
+                (expect "<<GT-RD>> ...and capture-units read from the link row, not recomputed"
+                    (RPS.UR_FVT-SEL|CaptureUnits fvt-id tid) (at "capture-units-ideal" (at 0 mine)))
+                ;;3] THE MIRROR, AGAINST THE AUTHORITY -- RULES rule 10. Oracle is ON here.
+                (expect "<<GT-RD>> EffectiveCapture EQUALS RPS::URC_MemberEffectiveCapture (oracle ON)"
+                    (RPS.URC_MemberEffectiveCapture fvt-id tid)
+                    (ref-15::URC_15|EffectiveCapture fvt-id tid))
+                ;;4] THE COMPOSER's shape, and that its oracle block agrees with the standalone.
+                (expect "<<GT-RD>> the composer carries all four sections"
+                    true (fold (and) true (map (lambda (k:string) (contains k view))
+                        ["vaults" "agencies-by-vault" "my-delegated-pools" "oracle"])))
+                (expect "<<GT-RD>> ...and its oracle block is URC_15|OracleConfig, not a second copy"
+                    (ref-15::URC_15|OracleConfig) (at "oracle" view))
+                ;;5] THE OPERATOR CUT carries what the per-vault panel cannot.
+                (expect "<<GT-RD>> MineToRun finds the agency and names its vault"
+                    true (contains fvt-id (map (lambda (a:object) (at "fvt-id" a))
+                                               (ref-15::URH_15|MineToRun anhd))))
+                ;;6] ABSENT SUBJECTS ANSWER, rather than abort -- the AppReads posture.
+                (expect "<<GT-RD>> a vault that does not exist yields no agencies"
+                    0 (length (ref-15::URH_15|AgenciesOfVault "NOSUCHVAULT-98c486052a51")))
+                ;;THE RECONSTRUCTION, POSITIVE. LUMY really does delegate here (GT-04 stakes her
+                ;;2000), so this is the walk working end to end: her SF stake carries a pool-id,
+                ;;and the pool answers with the score slots the UI intersects against the agency
+                ;;triplets. The first cut used LUMY as the EMPTY case and failed -- an assumption
+                ;;about the fixture, caught by the fixture.
+                (expect "<<GT-RD>> MyDelegatedPools finds the pool LUMY actually delegated into"
+                    true (> (length (ref-15::URH_15|MyDelegatedPools KST.LUMY)) 0))
+                (expect "<<GT-RD>> ...and every row carries that pool's score slots"
+                    true (fold (and) true (map (lambda (r:object) (contains "score-ids" r))
+                                               (ref-15::URH_15|MyDelegatedPools KST.LUMY))))
+                ;;AND THE EMPTY CASE, on a subject that genuinely has nothing -- an account that
+                ;;does not exist. A reader for an absent subject must ANSWER, not abort.
+                (expect "<<GT-RD>> an account that delegates nothing yields no pools"
+                    0 (length (ref-15::URH_15|MyDelegatedPools "Ѻ.nobody-at-all")))
+            ]
+        )
+        ;;7] THE OTHER BRANCH OF THE MIRROR. With the global switch OFF the authority returns the
+        ;;   raw weight however stale the entry is, and the mirror must agree there too -- that
+        ;;   is the branch mainnet is actually in today (UR_ExternalOracle -> false).
+        (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle KST.ANHD KST.ANHD false)
+        (map print
+            [
+                (expect "<<GT-RD>> ...and EQUALS it with the global oracle OFF too"
+                    (RPS.URC_MemberEffectiveCapture fvt-id tid)
+                    (ref-15::URC_15|EffectiveCapture fvt-id tid))
+                (expect "<<GT-RD>> OracleConfig reports the switch it was just given"
+                    false (at "enabled-globally" (ref-15::URC_15|OracleConfig)))
+            ]
+        )
+        ;;LEFT AS FOUND. GT-08 set this true; nothing after this block should inherit a different
+        ;;world because the read module wanted to see both branches.
+        (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle KST.ANHD KST.ANHD true)
+    )
+    ""
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+
 (print "DSA GRAND TOUR — full lifecycle GREEN: vault + triplet + MULTIPLET reward")
 (print "+ open + delegator stake + oracle + HETEROGENEOUS split + fee two-track")
 (print "+ inject + independent collect + matrix reprice + O(1) fee reprice + GOV switches")

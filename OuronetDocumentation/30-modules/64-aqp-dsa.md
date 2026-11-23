@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `14trbxpdK7R98tRlcUi2jOq83kZX7KO-SM8dIUdGBTY` |
-| deployed size | 57,095 characters |
-| implements | `OuronetPolicyV2`, `DsaV4` |
+| module hash | `ugKUWoH9RZmmOcLk49H7pJ-Ffwajcjc-zXXpU1Zp9T0` |
+| deployed size | 60,992 characters |
+| implements | `OuronetPolicyV2`, `DsaV5` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact` |
 
 **Tables it owns** — 5
@@ -32,7 +32,7 @@ _To be written._
 
 `DSA|A>ORACLE-WRITE`, `DSA|C>BURN-ROYALTY`, `DSA|C>DEFINE-VAULT`, `DSA|C>FUEL-ROYALTY`, `DSA|C>OPEN-AGENCY`, `DSA|C>RECOMPUTE-CAPTURE`, `DSA|C>SET-AGENCY-FEE`, `DSA|C>SET-ORACLE-AUTH`, `DSA|C>WITHDRAW-ROYALTY`, `GOV`, `GOV|DSA_ADMIN`, `P|DSA|CALLER`, `P|DSA|REMOTE-GOV`, `P|DT`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** — 61, grouped by what their prefix promises
+**Functions** — 64, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
@@ -47,7 +47,7 @@ _To be written._
 | `A_` admin | 2 | admin-key mutations | `A_SetOracleValidity`, `A_ToggleExternalOracle` |
 | `C_` client | 9 | reached via Talos, never called directly | `C_AdmitAgency`, `C_BurnRoyalty`, `C_DefineDelegationVault`, `C_FuelRoyalty`, `C_OracleWrite`, `C_RecomputeCapture` …+3 |
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
-| *(unclassified)* | 16 | carries no StoicSyntax prefix | `CT_Bar`, `CT_EmptyCumulator`, `GOV|Demiurgoi`, `UDC_DSA|Agency`, `UDC_DSA|OracleAuth`, `UDC_DSA|Template` …+10 |
+| *(unclassified)* | 19 | carries no StoicSyntax prefix | `CT_Bar`, `CT_EmptyCumulator`, `GOV|Demiurgoi`, `UDC_DSA|Agency`, `UDC_DSA|OracleAuth`, `UDC_DSA|Template` …+13 |
 
 > Repository and chain agree on every declared shape.
 
@@ -55,11 +55,15 @@ _To be written._
 
 `DSA|A>ORACLE-WRITE`, `DSA|C>BURN-ROYALTY`, `DSA|C>DEFINE-VAULT`, `DSA|C>FUEL-ROYALTY`, `DSA|C>OPEN-AGENCY`, `DSA|C>RECOMPUTE-CAPTURE`, `DSA|C>SET-AGENCY-FEE`, `DSA|C>SET-ORACLE-AUTH`, `DSA|C>WITHDRAW-ROYALTY`, `GOV`, `GOV|DSA_ADMIN`, `P|DSA|CALLER`, `P|DSA|REMOTE-GOV`, `P|DT`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** -- 61, grouped by what the prefix promises
+**Functions** -- 64, grouped by what the prefix promises
 
 *Cost readers* (12) — price an operation; the exec path and the preview both call these
 
 `URCi_BurnRoyalty`, `URCi_BurnRoyaltyFull`, `URCi_DefineDelegationVault`, `URCi_FuelRoyalty`, `URCi_FuelRoyaltyFull`, `URCi_OpenAgency`, `URCi_OracleWrite`, `URCi_RecomputeCapture`, `URCi_SetAgencyFee`, `URCi_SetOracleAuth`, `URCi_WithdrawRoyalty`, `URCi_WithdrawRoyaltyFull`
+
+*Heavy reads* (3) — scan a table -- OFF the execution path, cost grows with data
+
+`URH_DSA|AgenciesOfOperator`, `URH_DSA|AgenciesOfVault`, `URH_DSA|AllVaultIds`
 
 *Derived reads* (4) — read and compute; no enforce
 

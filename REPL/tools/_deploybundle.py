@@ -2396,6 +2396,61 @@ ROUNDS["2026-11-v35-dsa-enumerators"] = {
     "excluded": dict(ROUNDS["2026-11-v34-poolsforasset"]["excluded"]),
 }
 
+ROUNDS["2026-11-v36-delegation-reads"] = {
+    "why": "THE READ MODULE THAT MAKES THE DELEGATED SCREENS ANSWER. "
+           "\n\n"
+           "PureV35 gave `AQP-DSA` the three enumerators its keyed tables never had. This is "
+           "the consumer: `O-UI-FIFTEEN`, the AppReads slice behind OuronetUI's "
+           "`Delegated Score Aggregators` area, which until now rendered "
+           "*\"No reader answers this yet\"* -- `NOT_YET_READABLE` in `src/lib/aqp/source.ts`. "
+           "\n\n"
+           "NO SOVEREIGN CHANGE, AND THAT WAS A DECISION WITH A PRICE TAG. `AgencyRow` wants a "
+           "delegator's stake per agency, and `DSA|Agency` stores no pool-id while a triplet has "
+           "no `ScoreAqpoolLink` -- the link is per RUNG. Storing one was costed first: "
+           "`DSA|Agency`'s schema lives in `AcquisitionSchemasV5`, which "
+           "`AcquisitionVacateV7`, `AcquisitionRewardPerShareV9` and `AcquisitionScoresV9` all "
+           "name AT INTERFACE LEVEL, so adding one field is 4 interface bumps over 2 waves and "
+           "14 modules redeploying. Measured, not estimated. "
+           "\n\n"
+           "O-UI-FOURTEEN already answers the same shape of question for 'my scores' and "
+           "documents the method in its own header: `SCR|T|UserScore` is keyed by a TRIPLE with "
+           "no enumerator, so it walks account -> stakes-by-beneficiary -> distinct pools -> "
+           "that pool's score slots. A delegation IS a stake into the pool whose score entity is "
+           "the agency triplet, so the same walk answers it with no contract change at all. "
+           "\n\n"
+           "ONE MIRROR, PINNED EQUAL TO ITS ORIGINAL. `RPS::URC_MemberEffectiveCapture` is "
+           "MODULE-ONLY -- not on `AcquisitionRewardPerShareV9` -- so no modref reaches it, and "
+           "bumping that interface for one reader is the 14-module cascade again. "
+           "`URC_15|EffectiveCapture` recomputes it from four DECLARED readers "
+           "(`UR_FVT-SEL|CaptureWeight` / `OracleTs`, `UR_ExternalOracle`, `UR_OracleValidity`). "
+           "RULES rule 10 says what a hand-copied rule owes, so `<<GT-RD>>` asserts the mirror "
+           "EQUALS the authority on BOTH branches -- global oracle ON and OFF -- rather than "
+           "asserting it returns something plausible. "
+           "\n\n"
+           "THE OFF BRANCH IS THE LIVE ONE. Mainnet reads `UR_ExternalOracle -> false` while the "
+           "Custodians vault has `oracle-on` TRUE: the V33 path, where an agency earns from its "
+           "stake. The UI fixture only ever showed the ON branch (`devDelegation` sets "
+           "`oracleEnabledGlobally: true`), so the live screen exercises the one the mockup "
+           "never did -- which is why the mirror is driven through both. "
+           "\n\n"
+           "NO TABLES (RULES rule 1), so nothing to create and nothing to migrate; the module is "
+           "freely redeployable. NO CROSS-MODULE `keys` (rule 3) -- every scan is somebody "
+           "else's, reached by `::`, which is exactly what PureV35 bought. The composer is NOT "
+           "`try`-wrapped (rule 5): it reaches three scans, and a `try` body runs in read-only "
+           "mode where `keys` and `select` are disallowed. "
+           "\n\n"
+           "IN NO DEPLOY CHAIN. AppReads load from `modules/APPREADS-OuronetUI.repl`, which the "
+           "planner never globs, so it arrives through `extra` with `after = None` -- the same "
+           "mechanism PureV34 used for O-UI-FOURTEEN.",
+    "interfaces": ["OUiFifteenV1"],
+    "also": [],
+    "new": [],
+    "extra": [("2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact", None)],
+    "init": [],
+    "break_before": [],
+    "excluded": dict(ROUNDS["2026-11-v35-dsa-enumerators"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 

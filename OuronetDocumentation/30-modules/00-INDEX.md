@@ -1,6 +1,6 @@
 # The modules
 
-One page per deployed module — **98 of them** — in **deploy order**, which
+One page per deployed module — **101 of them** — in **deploy order**, which
 is also dependency order: a module may only call what is already deployed, so reading
 downward is reading foundations first.
 
@@ -87,64 +87,67 @@ is not touched by that.
 | 53 | [`DPDC-N`](53-dpdc-n.md) |  |
 | 54 | [`EQUITY`](54-equity.md) |  |
 | 55 | [`DEMIPAD`](55-demipad.md) |  |
-| 56 | [`AQP-SCORE`](56-aqp-score.md) | scoring |
-| 57 | [`AQP-POOL`](57-aqp-pool.md) | the pools |
-| 58 | [`RPS`](58-rps.md) | the reward engine |
-| 59 | [`AQP-RPSC`](59-aqp-rpsc.md) |  |
-| 60 | [`AQP-FVT`](60-aqp-fvt.md) |  |
-| 61 | [`AQP-VCT`](61-aqp-vct.md) |  |
-| 62 | [`MTX-AQP`](62-mtx-aqp.md) |  |
-| 63 | [`AQP-DSA`](63-aqp-dsa.md) |  |
-| 64 | [`AQP-EVCT`](64-aqp-evct.md) |  |
-| 65 | [`AQP-INFO`](65-aqp-info.md) |  |
+| 56 | [`AQP-ANK`](56-aqp-ank.md) |  |
+| 57 | [`AQP-SCORE`](57-aqp-score.md) |  |
+| 58 | [`AQP-POOL`](58-aqp-pool.md) |  |
+| 59 | [`RPS`](59-rps.md) |  |
+| 60 | [`AQP-RPSC`](60-aqp-rpsc.md) |  |
+| 61 | [`AQP-FVT`](61-aqp-fvt.md) |  |
+| 62 | [`AQP-VCT`](62-aqp-vct.md) |  |
+| 63 | [`MTX-AQP`](63-mtx-aqp.md) |  |
+| 64 | [`AQP-DSA`](64-aqp-dsa.md) |  |
+| 65 | [`AQP-EVCT`](65-aqp-evct.md) |  |
+| 66 | [`AQP-INFO`](66-aqp-info.md) |  |
 
 ## Talos — Stage 2
 
 | | module | role |
 |---:|---|---|
-| 66 | [`TS02-C1`](66-ts02-c1.md) |  |
-| 67 | [`TS02-C2`](67-ts02-c2.md) |  |
-| 68 | [`TS02-C3`](68-ts02-c3.md) |  |
-| 69 | [`TS02-DPAD`](69-ts02-dpad.md) |  |
+| 67 | [`TS02-C1`](67-ts02-c1.md) |  |
+| 68 | [`TS02-C2`](68-ts02-c2.md) |  |
+| 69 | [`TS02-C3`](69-ts02-c3.md) |  |
+| 70 | [`TS02-DPAD`](70-ts02-dpad.md) |  |
 
 ## Reads — Stage 2
 
 | | module | role |
 |---:|---|---|
-| 70 | [`INFO-TWO`](70-info-two.md) |  |
+| 71 | [`INFO-TWO`](71-info-two.md) |  |
 
 ## Citizen
 
 | | module | role |
 |---:|---|---|
-| 71 | [`BLOODSHED-L`](71-bloodshed-l.md) |  |
-| 72 | [`BLOODSHED-E`](72-bloodshed-e.md) |  |
-| 73 | [`BLOODSHED-R`](73-bloodshed-r.md) |  |
-| 74 | [`BLOODSHED-C`](74-bloodshed-c.md) |  |
-| 75 | [`BLOODSHED-SETS`](75-bloodshed-sets.md) |  |
-| 76 | [`NOSFERATU`](76-nosferatu.md) |  |
-| 77 | [`KBN`](77-kbn.md) |  |
-| 78 | [`DEMIPAD-SPARK`](78-demipad-spark.md) | the Spark sale |
-| 79 | [`DEMIPAD-SNAKES`](79-demipad-snakes.md) | the Snakes sale |
-| 80 | [`DEMIPAD-CUSTODIANS`](80-demipad-custodians.md) | the Custodians sale |
-| 81 | [`DEMIPAD-STOICPAY`](81-demipad-stoicpay.md) | the StoicPay sale |
-| 82 | [`STOAICO`](82-stoaico.md) | the distribution vault |
-| 83 | [`TS02-CPAD`](83-ts02-cpad.md) | the citizen launchpad orchestration |
-| 84 | [`DPL-UR`](84-dpl-ur.md) | an emptied read module |
-| 85 | [`EXPLORER`](85-explorer.md) | block-explorer reads |
-| 86 | [`DSP`](86-dsp.md) | the dispenser automaton |
-| 87 | [`O-UI-ONE`](87-o-ui-one.md) | the dashboard header |
-| 88 | [`O-UI-TWO`](88-o-ui-two.md) | dashboard reads |
-| 89 | [`O-UI-THREE`](89-o-ui-three.md) | account standing and recovery |
-| 90 | [`O-UI-FOUR`](90-o-ui-four.md) | distribution-vault reads |
-| 91 | [`O-UI-SEVEN`](91-o-ui-seven.md) | account reads |
-| 92 | [`O-UI-EIGHT`](92-o-ui-eight.md) | true-fungible reads |
-| 93 | [`O-UI-NINE`](93-o-ui-nine.md) | orto-fungible reads |
-| 94 | [`O-UI-TEN`](94-o-ui-ten.md) | collectable reads |
-| 95 | [`O-UI-TWELVE`](95-o-ui-twelve.md) | pool reads |
-| 96 | [`O-UI-THIRTEEN`](96-o-ui-thirteen.md) |  |
-| 97 | [`O-UI-FOURTEEN`](97-o-ui-fourteen.md) |  |
-| 98 | [`P-UI-ONE`](98-p-ui-one.md) |  |
+| 72 | [`AOZ`](72-aoz.md) |  |
+| 73 | [`BLOODSHED-L`](73-bloodshed-l.md) |  |
+| 74 | [`BLOODSHED-E`](74-bloodshed-e.md) |  |
+| 75 | [`BLOODSHED-R`](75-bloodshed-r.md) |  |
+| 76 | [`BLOODSHED-C`](76-bloodshed-c.md) |  |
+| 77 | [`BLOODSHED-SETS`](77-bloodshed-sets.md) |  |
+| 78 | [`NOSFERATU`](78-nosferatu.md) |  |
+| 79 | [`KBN`](79-kbn.md) |  |
+| 80 | [`AQP-BOOT`](80-aqp-boot.md) |  |
+| 81 | [`DEMIPAD-SPARK`](81-demipad-spark.md) |  |
+| 82 | [`DEMIPAD-SNAKES`](82-demipad-snakes.md) |  |
+| 83 | [`DEMIPAD-CUSTODIANS`](83-demipad-custodians.md) |  |
+| 84 | [`DEMIPAD-STOICPAY`](84-demipad-stoicpay.md) |  |
+| 85 | [`STOAICO`](85-stoaico.md) |  |
+| 86 | [`TS02-CPAD`](86-ts02-cpad.md) |  |
+| 87 | [`DPL-UR`](87-dpl-ur.md) |  |
+| 88 | [`EXPLORER`](88-explorer.md) |  |
+| 89 | [`DSP`](89-dsp.md) |  |
+| 90 | [`O-UI-ONE`](90-o-ui-one.md) |  |
+| 91 | [`O-UI-TWO`](91-o-ui-two.md) |  |
+| 92 | [`O-UI-THREE`](92-o-ui-three.md) |  |
+| 93 | [`O-UI-FOUR`](93-o-ui-four.md) |  |
+| 94 | [`O-UI-SEVEN`](94-o-ui-seven.md) |  |
+| 95 | [`O-UI-EIGHT`](95-o-ui-eight.md) |  |
+| 96 | [`O-UI-NINE`](96-o-ui-nine.md) |  |
+| 97 | [`O-UI-TEN`](97-o-ui-ten.md) |  |
+| 98 | [`O-UI-TWELVE`](98-o-ui-twelve.md) |  |
+| 99 | [`O-UI-THIRTEEN`](99-o-ui-thirteen.md) |  |
+| 100 | [`O-UI-FOURTEEN`](100-o-ui-fourteen.md) |  |
+| 101 | [`P-UI-ONE`](101-p-ui-one.md) |  |
 
 ## Other
 

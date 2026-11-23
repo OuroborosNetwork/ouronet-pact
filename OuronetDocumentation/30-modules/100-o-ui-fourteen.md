@@ -19,34 +19,32 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `B0rZk6khKti8MSgRz_FXJgOozX-9YE8UDYkX664IITw` |
-| deployed size | 22,115 characters |
-| implements | `OUiFourteenV1` |
+| module hash | `bIPEw5BEsXMrbgLTRf4uXBCpO_N29wXEy03xDvE--K0` |
+| deployed size | 24,660 characters |
+| implements | `OUiFourteenV2` |
 | repository source | `2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact` |
 
 **Capabilities** — 2
 
 `GOV`, `GOV|O_UI_FOURTEEN_ADMIN`
 
-**Functions** — 11, grouped by what their prefix promises
+**Functions** — 12, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
-| *(unclassified)* | 11 | carries no StoicSyntax prefix | `GOV|Demiurgoi`, `URC_14|MyScoreInPool`, `URC_14|PoolLabel`, `URC_14|ScoreDefinition`, `URC_14|ScoreEntityFull`, `URC_14|ScoreKind` …+5 |
+| *(unclassified)* | 12 | carries no StoicSyntax prefix | `GOV|Demiurgoi`, `URC_14|MyScoreInPool`, `URC_14|PoolLabel`, `URC_14|ScoreDefinition`, `URC_14|ScoreEntityFull`, `URC_14|ScoreKind` …+6 |
 
-> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
->
-> - **functions** in the repository only: `URH_14|PoolsForAsset`
+> Repository and chain agree on every declared shape.
 
 **Capabilities** -- 2
 
 `GOV`, `GOV|O_UI_FOURTEEN_ADMIN`
 
-**Functions** -- 11, grouped by what the prefix promises
+**Functions** -- 12, grouped by what the prefix promises
 
-*Heavy reads* (4) — scan a table -- OFF the execution path, cost grows with data
+*Heavy reads* (5) — scan a table -- OFF the execution path, cost grows with data
 
-`URH_14|AllScoreEntities`, `URH_14|MyPoolIds`, `URH_14|MyScoreEntities`, `URH_14|PoolForAsset`
+`URH_14|AllScoreEntities`, `URH_14|MyPoolIds`, `URH_14|MyScoreEntities`, `URH_14|PoolForAsset`, `URH_14|PoolsForAsset`
 
 *Derived reads* (6) — read and compute; no enforce
 
