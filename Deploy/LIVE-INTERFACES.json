@@ -1,5 +1,5 @@
 {
- "probed": "2026-11-22",
+ "probed": "2026-11-23",
  "node": "https://node2.stoachain.com",
  "note": "Written ONLY by _liveinterfaces.py --probe. Hand-editing reintroduces the assumption that aborted the V26 round at transaction 01.",
  "interfaces": {
@@ -397,15 +397,9 @@
    "live_bytes": 3869,
    "repo_bytes": 3869
   },
-  "DsaV4": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "041ea17ec59e43ef",
-   "live_sig_count": 31,
-   "live_bytes": 5048,
-   "repo_bytes": 5048
+  "DsaV5": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact"
   },
   "EliteV2": {
    "live": true,
@@ -478,8 +472,14 @@
    "repo_bytes": 344
   },
   "OUiFourteenV2": {
-   "live": false,
-   "source": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact"
+   "live": true,
+   "source": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "29d4711d0445ade0",
+   "live_sig_count": 10,
+   "live_bytes": 1760,
+   "repo_bytes": 1760
   },
   "OUiNineV2": {
    "live": true,

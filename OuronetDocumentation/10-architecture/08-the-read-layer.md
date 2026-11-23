@@ -79,7 +79,7 @@ which were added after this roster was written and are live on chain as `OUiThir
 It surfaced as a FALSE POSITIVE of a different check, which is worth recording. `_docsfigures.py`
 flags any number within 1% of a tracked figure that sits on a line not carrying that figure — a
 stale copy and a coincidence look identical to a regex. The tree-wide `defun` count passed through
-9,648, the stale roster figure here was a LINE count a hundred away from it, and the two collided.
+9,654, the stale roster figure here was a LINE count a hundred away from it, and the two collided.
 (The old number is written as ~9.7k above for the same reason: spelling it out re-triggers the
 check, and a correction that trips the thing that found it is not a correction.) The heuristic was wrong about what it had
 found and right that something here needed looking at.

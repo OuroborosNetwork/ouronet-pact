@@ -2,14 +2,14 @@
 ;; OURONET DEPLOY -- file 20 of 26
 ;; This is STEP 20 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-19 must have run first, including the init steps between deploys.
-;; 3 source file(s), 429,396 gas measured in the REPL gas model, 296,095 bytes
+;; 3 source file(s), 429,396 gas measured in the REPL gas model, 300,209 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact
 ;;
-;; TOTAL: 0 interface(s), 3 module(s), 9 table(s)
+;; TOTAL: 1 interface(s), 3 module(s), 9 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact
 ;;      module     AQP-VCT
@@ -20,6 +20,7 @@
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact
+;;      interface  DsaV5
 ;;      module     AQP-DSA
 ;;      table      P|T
 ;;      table      P|MT
@@ -4296,8 +4297,105 @@
 ;;   agency open (Phase 2); capture recompute + delegated oracle (Phase 3); royalty disposal + collect (later).
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-;; DsaV4: already deployed and unchanged -- see LIVE_INTERFACES
+(interface DsaV5
+    @doc "Delegated Staking Agencies — client/reader surface (v1; grows as the module is built)."
 
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    ;;{G2}  schemas
+    ;;{G3}  tables  ⟨cannot exist in an interface⟩
+    ;;{G4}  capabilities
+    ;;{G5}  functions
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;{P1}  constants
+    ;;{P2}  schemas
+    ;;{P3}  tables  ⟨cannot exist in an interface⟩
+    ;;{P4}  capabilities
+    ;;{P5}  functions
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;{3.1}  constants
+    ;;{3.2}  schemas
+    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  Trivial [bronze]
+    ;;{C2}  Simple
+    ;;{C3}  Composed
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    ;;{5.2}  Compute [UC]
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    ;;
+    (defun UR_DSA-TMP|UnitScore:integer (fvt-id:string))
+    (defun UR_DSA-TMP|Active:bool (fvt-id:string))
+    (defun UR_DSA-AGN|Operator:string (fvt-id:string score-entity-id:string))
+    (defun UR_DSA-AGN|Nodes:integer (fvt-id:string score-entity-id:string))
+    (defun UR_DSA-AGN|Uptime:integer (fvt-id:string score-entity-id:string))
+    ;;
+    ;; [URH] heavy-read
+    ;;
+    (defun URH_DSA|AllVaultIds:[string] ())
+    (defun URH_DSA|AgenciesOfVault:[object] (fvt-id:string))
+    (defun URH_DSA|AgenciesOfOperator:[object] (operator-konto:string))
+    ;;
+    ;; [URCi]   cost readers — single source for exec billing + INFO preview
+    (defun URCi_DefineDelegationVault:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_OpenAgency:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_RecomputeCapture:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_SetOracleAuth:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_OracleWrite:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_WithdrawRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_BurnRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_FuelRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_SetAgencyFee:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    ;;{5.4}  Validate [UEV/CAP]
+    (defun UEV_OpenGate:bool (fvt-id:string score-entity-id:string))
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;;{5.7}  User [A/C]
+    ;;
+    (defun C_DefineDelegationVault:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string model-id:string unit-score:integer))
+    (defun C_AdmitAgency:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer))
+    (defun C_RecomputeCapture:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string fvt-id:string score-entity-id:string))
+    (defun C_SetOracleAuth:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string oracle-guard:guard))
+    (defun C_OracleWrite:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string fvt-id:string score-entity-id:string nodes:integer uptime:integer))
+    (defun C_WithdrawRoyalty:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string))
+    (defun C_BurnRoyalty:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string))
+    (defun C_FuelRoyalty:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string swpair:string))
+    (defun C_SetAgencyFee:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer))
+    (defun A_ToggleExternalOracle:string (patron:string executor:string on:bool))
+    (defun A_SetOracleValidity:string (patron:string executor:string seconds:integer))
+
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun UC_CaptureWeight:decimal (capture-units:decimal uptime:integer))
+    (defun UCk_Agency:string (fvt-id:string score-entity-id:string))
+    (defun UR_DSA-AGN|FeePerMille:integer (fvt-id:string score-entity-id:string))
+    (defun UR_DSA-ORA|Guard:guard (fvt-id:string))
+    (defun UR_DSA-TMP|ModelId:string (fvt-id:string))
+)
 ;;
 (module AQP-DSA GOV
     @doc "Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm \
@@ -4312,7 +4410,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements DsaV4)
+    (implements DsaV5)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -4844,6 +4942,71 @@
                 )
                 (dec raw)
             )
+        )
+    )
+    ;; [URH] heavy-read
+    ;;
+    ;;THE ENUMERATORS THE THREE DSA TABLES NEVER HAD, and their absence is why the delegated
+    ;;screens render "No reader answers this yet". All three tables are KEYED -- Template and
+    ;;OracleAuth by <FVT-ID>, Agency by <FVT-ID>|<Score-Entity-ID> -- so nothing outside this
+    ;;module could ask what exists. Every per-field reader below them already works; there was
+    ;;simply no way to obtain the ids to call them WITH.
+    ;;
+    ;;THEY LIVE HERE RATHER THAN IN THE READ MODULE, and that is the whole design decision.
+    ;;`O-UI-THIRTEEN` states the rule it follows: a CROSS-MODULE `keys` has to be quarantined in
+    ;;a `URH_` nothing calls -- it needs `--allowReadsInLocal`, it cannot sit inside a `try`
+    ;;(which runs read-only, where `keys` is disallowed), and `_conformance.py` tolerates one
+    ;;only while the containing function has ZERO Pact callers. A module's OWN scan carries none
+    ;;of that: it is this module's to admin-gate and is freely composable through a modref,
+    ;;exactly as `URH_ANK|AllAnchorIds` and `URH_SCR|AllScoreIds` already are.
+    ;;
+    ;;TWO SHAPES, BOTH COPIED RATHER THAN INVENTED. A flat-keyed table enumerates with bare
+    ;;`(keys …)` (`URH_ANK|AllAnchorIds`); a COMPOSITE-keyed one cannot, because filtering by one
+    ;;component would mean parsing the key string. For those the house form is
+    ;;`(select T [cols] (where "field" (= v)))` over the duplicated Select Keys --
+    ;;`URH_AQP|DptfStakesByBeneficiary` is the same problem solved the same way.
+    (defun URH_DSA|AllVaultIds:[string] ()
+        @doc "Returns all row keys from DSA|T|Template -- every delegation vault."
+        (keys DSA|T|Template)
+    )
+    (defun URH_DSA|AgenciesOfVault:[object] (fvt-id:string)
+        @doc "UI: every agency admitted to <fvt-id>. Row: {score-entity-id, operator-konto, \
+            \ fee-per-mille, nodes, uptime}. Drives the agency list inside one delegated \
+            \ aggregator; `fvt-id` is not echoed because the caller already holds it."
+        (map
+            (lambda (row:object)
+                {"score-entity-id" : (at "score-entity-id" row)
+                ,"operator-konto"  : (at "operator-konto" row)
+                ,"fee-per-mille"   : (at "fee-per-mille" row)
+                ,"nodes"           : (at "nodes" row)
+                ,"uptime"          : (at "uptime" row)}
+            )
+            (select DSA|T|Agency
+                ["score-entity-id" "operator-konto" "fee-per-mille" "nodes" "uptime"]
+                (where "fvt-id" (= fvt-id)))
+        )
+    )
+    (defun URH_DSA|AgenciesOfOperator:[object] (operator-konto:string)
+        @doc "UI: every agency <operator-konto> runs, across ALL vaults. Row: {fvt-id, \
+            \ score-entity-id, fee-per-mille, nodes, uptime}. \
+            \ \
+            \ THE OPERATOR SIDE IS A DIFFERENT QUESTION, not a filter of the one above. The \
+            \ 'Mine to run' tab is cross-vault, so deriving it from AgenciesOfVault would mean \
+            \ enumerating every vault and every agency in it to keep the few that match -- the \
+            \ reconstruct-from-the-other-side cost O-UI-FOURTEEN pays for user scores because \
+            \ it has no choice. Here there is a choice: `operator-konto` is a stored column, so \
+            \ one `where` answers it directly."
+        (map
+            (lambda (row:object)
+                {"fvt-id"          : (at "fvt-id" row)
+                ,"score-entity-id" : (at "score-entity-id" row)
+                ,"fee-per-mille"   : (at "fee-per-mille" row)
+                ,"nodes"           : (at "nodes" row)
+                ,"uptime"          : (at "uptime" row)}
+            )
+            (select DSA|T|Agency
+                ["fvt-id" "score-entity-id" "fee-per-mille" "nodes" "uptime"]
+                (where "operator-konto" (= operator-konto)))
         )
     )
     ;; [URCi]   cost readers — single source for exec billing + INFO preview

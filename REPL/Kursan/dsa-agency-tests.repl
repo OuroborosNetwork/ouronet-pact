@@ -100,7 +100,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DSA:module{DsaV4} AQP-DSA)
+        (ref-DSA:module{DsaV5} AQP-DSA)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
     )
     (let

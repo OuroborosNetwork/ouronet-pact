@@ -25,7 +25,7 @@ Counts are of definitions in the tree, interface declarations included.
 | `XE_` | 358 | entry point for other modules only |
 | `UDC_` | 348 | data construction — a named constructor for an object |
 | `CT_` | 281 | a constant, exposed as a function |
-| `URH_` | 175 | **scan** — walks a table. Off the execution path; cost grows with data |
+| `URH_` | 181 | **scan** — walks a table. Off the execution path; cost grows with data |
 | `GOV|` | 162 | governance — keysets and protocol constants |
 | `CC_` | 136 | client entry that reaches a **scan** |
 | `P|` | 123 | policy — inter-module authorisation |

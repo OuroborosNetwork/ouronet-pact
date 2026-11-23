@@ -7,7 +7,7 @@
 ;;   agency open (Phase 2); capture recompute + delegated oracle (Phase 3); royalty disposal + collect (later).
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DsaV4
+(interface DsaV5
     @doc "Delegated Staking Agencies — client/reader surface (v1; grows as the module is built)."
 
     ;;<=========================================================================>
@@ -50,6 +50,12 @@
     (defun UR_DSA-AGN|Operator:string (fvt-id:string score-entity-id:string))
     (defun UR_DSA-AGN|Nodes:integer (fvt-id:string score-entity-id:string))
     (defun UR_DSA-AGN|Uptime:integer (fvt-id:string score-entity-id:string))
+    ;;
+    ;; [URH] heavy-read
+    ;;
+    (defun URH_DSA|AllVaultIds:[string] ())
+    (defun URH_DSA|AgenciesOfVault:[object] (fvt-id:string))
+    (defun URH_DSA|AgenciesOfOperator:[object] (operator-konto:string))
     ;;
     ;; [URCi]   cost readers — single source for exec billing + INFO preview
     (defun URCi_DefineDelegationVault:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
@@ -114,7 +120,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements DsaV4)
+    (implements DsaV5)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -646,6 +652,71 @@
                 )
                 (dec raw)
             )
+        )
+    )
+    ;; [URH] heavy-read
+    ;;
+    ;;THE ENUMERATORS THE THREE DSA TABLES NEVER HAD, and their absence is why the delegated
+    ;;screens render "No reader answers this yet". All three tables are KEYED -- Template and
+    ;;OracleAuth by <FVT-ID>, Agency by <FVT-ID>|<Score-Entity-ID> -- so nothing outside this
+    ;;module could ask what exists. Every per-field reader below them already works; there was
+    ;;simply no way to obtain the ids to call them WITH.
+    ;;
+    ;;THEY LIVE HERE RATHER THAN IN THE READ MODULE, and that is the whole design decision.
+    ;;`O-UI-THIRTEEN` states the rule it follows: a CROSS-MODULE `keys` has to be quarantined in
+    ;;a `URH_` nothing calls -- it needs `--allowReadsInLocal`, it cannot sit inside a `try`
+    ;;(which runs read-only, where `keys` is disallowed), and `_conformance.py` tolerates one
+    ;;only while the containing function has ZERO Pact callers. A module's OWN scan carries none
+    ;;of that: it is this module's to admin-gate and is freely composable through a modref,
+    ;;exactly as `URH_ANK|AllAnchorIds` and `URH_SCR|AllScoreIds` already are.
+    ;;
+    ;;TWO SHAPES, BOTH COPIED RATHER THAN INVENTED. A flat-keyed table enumerates with bare
+    ;;`(keys …)` (`URH_ANK|AllAnchorIds`); a COMPOSITE-keyed one cannot, because filtering by one
+    ;;component would mean parsing the key string. For those the house form is
+    ;;`(select T [cols] (where "field" (= v)))` over the duplicated Select Keys --
+    ;;`URH_AQP|DptfStakesByBeneficiary` is the same problem solved the same way.
+    (defun URH_DSA|AllVaultIds:[string] ()
+        @doc "Returns all row keys from DSA|T|Template -- every delegation vault."
+        (keys DSA|T|Template)
+    )
+    (defun URH_DSA|AgenciesOfVault:[object] (fvt-id:string)
+        @doc "UI: every agency admitted to <fvt-id>. Row: {score-entity-id, operator-konto, \
+            \ fee-per-mille, nodes, uptime}. Drives the agency list inside one delegated \
+            \ aggregator; `fvt-id` is not echoed because the caller already holds it."
+        (map
+            (lambda (row:object)
+                {"score-entity-id" : (at "score-entity-id" row)
+                ,"operator-konto"  : (at "operator-konto" row)
+                ,"fee-per-mille"   : (at "fee-per-mille" row)
+                ,"nodes"           : (at "nodes" row)
+                ,"uptime"          : (at "uptime" row)}
+            )
+            (select DSA|T|Agency
+                ["score-entity-id" "operator-konto" "fee-per-mille" "nodes" "uptime"]
+                (where "fvt-id" (= fvt-id)))
+        )
+    )
+    (defun URH_DSA|AgenciesOfOperator:[object] (operator-konto:string)
+        @doc "UI: every agency <operator-konto> runs, across ALL vaults. Row: {fvt-id, \
+            \ score-entity-id, fee-per-mille, nodes, uptime}. \
+            \ \
+            \ THE OPERATOR SIDE IS A DIFFERENT QUESTION, not a filter of the one above. The \
+            \ 'Mine to run' tab is cross-vault, so deriving it from AgenciesOfVault would mean \
+            \ enumerating every vault and every agency in it to keep the few that match -- the \
+            \ reconstruct-from-the-other-side cost O-UI-FOURTEEN pays for user scores because \
+            \ it has no choice. Here there is a choice: `operator-konto` is a stored column, so \
+            \ one `where` answers it directly."
+        (map
+            (lambda (row:object)
+                {"fvt-id"          : (at "fvt-id" row)
+                ,"score-entity-id" : (at "score-entity-id" row)
+                ,"fee-per-mille"   : (at "fee-per-mille" row)
+                ,"nodes"           : (at "nodes" row)
+                ,"uptime"          : (at "uptime" row)}
+            )
+            (select DSA|T|Agency
+                ["fvt-id" "score-entity-id" "fee-per-mille" "nodes" "uptime"]
+                (where "operator-konto" (= operator-konto)))
         )
     )
     ;; [URCi]   cost readers — single source for exec billing + INFO preview

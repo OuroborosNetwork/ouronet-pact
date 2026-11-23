@@ -2335,6 +2335,67 @@ ROUNDS["2026-11-v34-poolsforasset"] = {
     "excluded": dict(ROUNDS["2026-11-v33-dsa-capture"]["excluded"]),
 }
 
+ROUNDS["2026-11-v35-dsa-enumerators"] = {
+    "why": "THREE ENUMERATORS, BECAUSE THE DELEGATED SCREENS HAVE NOTHING TO ASK. "
+           "\n\n"
+           "OuronetUI's `Delegated Score Aggregators` area is built -- four levels of "
+           "navigation, the components, and `AgencyRow`/`DelegationView` written to BE a "
+           "reader's return contract -- and it renders *\"No reader answers this yet\"*. That "
+           "string is `NOT_YET_READABLE` in `src/lib/aqp/source.ts`, and it is honest: there is "
+           "no reader to call. "
+           "\n\n"
+           "THE GAP IS NARROWER THAN IT LOOKS, and measuring it is what kept this round to one "
+           "module. Every FIELD the screens need is already readable: `UR_DSA-TMP|UnitScore` / "
+           "`Active` / `ModelId`, `UR_DSA-AGN|Operator` / `FeePerMille` / `Nodes` / `Uptime`, "
+           "`URC_CaptureUnits`, `URC_MemberEffectiveCapture`, and on the oracle side "
+           "`UR_FVT-SEL|OracleTs`, `UR_OracleValidity`, `UR_ExternalOracle`, `UR_FVT|OracleOn` "
+           "-- all live. `openGate` is not stored at all; it is `unit-score / 2` and the UI "
+           "computes it. (`types.ts` carries a stale comment claiming there is no oracle-age "
+           "reader. There is: `UR_FVT-SEL|OracleTs`, plus block-time.) "
+           "\n\n"
+           "WHAT IS MISSING IS ENUMERATION, AND ONLY THAT. All three DSA tables are KEYED -- "
+           "Template and OracleAuth by <FVT-ID>, Agency by <FVT-ID>|<Score-Entity-ID> -- and "
+           "`AQP-DSA` declares ZERO `URH_`. Nothing outside the module can discover a vault or "
+           "an agency, so every working per-field reader is unreachable for want of an id. "
+           "\n\n"
+           "THEY BELONG IN THE MODULE, NOT IN THE READ MODULE. `O-UI-THIRTEEN` states the rule: "
+           "a CROSS-MODULE `keys` must be quarantined in a `URH_` nothing calls -- it needs "
+           "`--allowReadsInLocal`, it cannot sit inside a `try` (read-only mode forbids `keys`), "
+           "and `_conformance.py` tolerates one only while it has zero Pact callers. A module's "
+           "own scan has none of those costs and is freely composable by modref, exactly as "
+           "`URH_ANK|AllAnchorIds` and `URH_SCR|AllScoreIds` already are. Both house shapes are "
+           "reused rather than invented: bare `(keys …)` for the flat table, "
+           "`(select T [cols] (where …))` over the duplicated Select Keys for the composite one "
+           "-- `URH_AQP|DptfStakesByBeneficiary` is the same problem solved the same way. "
+           "\n\n"
+           "THE OPERATOR CUT IS A THIRD READER AND NOT A FILTER OF THE SECOND. `Mine to run` is "
+           "cross-vault, so deriving it would mean enumerating every vault and every agency to "
+           "keep the few that match. `operator-konto` is a stored column; one `where` answers "
+           "it. Adding it now costs nothing extra -- the interface has to bump either way. "
+           "\n\n"
+           "CASCADE: `DsaV4 -> DsaV5`, FIRST-ORDER ONLY. Two files name it, `08_DSA.pact` and "
+           "`04_TS02-C3.pact`, and all eleven references in TS02-C3 sit INSIDE the module (it "
+           "opens at line 497) -- `TalosStageTwo_ClientThreeV10`'s own body never names DsaV4, "
+           "so no interface drifted and nothing bumps transitively. Verified by "
+           "`_ifacecascade.py`, whose seed is derived rather than hardcoded: 0 live interfaces "
+           "drifted. "
+           "\n\n"
+           "PINNED BY `Kursan/dsa-grand-tour.repl` <<GT-03b>>, 9 assertions against the agency "
+           "GT-03 really admits -- and two of them are the ones that matter. A `select` whose "
+           "`where` is wrong returns EVERY row and every positive assertion still passes, so "
+           "the block also drives a vault that was never defined and EMMA, who is a delegator "
+           "and never an operator. Negative-tested: replacing one `where` with "
+           "`(constantly true)` fails 6 assertions, including `received: 2` on a table that "
+           "holds a second vault's agency.",
+    "interfaces": ["DsaV5"],
+    "also": [],
+    "new": [],
+    "extra": [],
+    "init": [],
+    "break_before": [],
+    "excluded": dict(ROUNDS["2026-11-v34-poolsforasset"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -3501,6 +3562,16 @@ LIVE_INTERFACES = {
     # the chain does not have -- silently, which is worse than the abort a pin prevents. It was
     # bumped to `SwapperMtxV6` instead, and `_ifacecascade.py`'s hardcoded seed (which could not
     # propose it) was replaced with a derived one in the same change.
+    # ADDED 2026-11-23 for the V35 DSA-enumerator round. `08_DSA.pact` bumps DsaV4 -> V5, which
+    # drags `04_TS02-C3.pact` in for its eleven modrefs -- and that file CO-HOSTS
+    # TalosStageTwo_ClientThreeV10, live since V31 and untouched by this round.
+    #
+    # `identical: true` in Deploy/LIVE-INTERFACES.json -- a BYTE comparison against
+    # `(at "code" (describe-module …))`, 23,772 B on both sides, not merely a signature match.
+    # That distinction is the whole safety argument for a pin, and it is the one that failed on
+    # `SwapperMtxV5` in V28: live, signatures APPARENTLY fine, bytes different, and it needed a
+    # bump instead. Checked here before pinning rather than after.
+    "TalosStageTwo_ClientThreeV10":        "d4361dde23900fa4022cc8b04f38efca",   # 23,772 B
     "AutostakeComputerV3":                 "87a3d0fd9b0945add689a398652c3682",   #  2,884 B
     "AutostakeV4":                         "247cd50636b52c04a631ac8c205a7f9f",   # 14,725
     "DemiourgosPactOrtoFungibleV3":        "59f2250615fd4aabdd240bd173c0be91",   # 14,966

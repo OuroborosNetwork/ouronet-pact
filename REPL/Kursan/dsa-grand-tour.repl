@@ -418,6 +418,78 @@
 (print "")
 ;;
 ;;|| NEXT >
+;;|| GT-03b — the THREE ENUMERATORS, against the agency GT-03 just admitted.
+;;||
+;;|| WHY THEY EXIST AT ALL: all three DSA tables are keyed (Template by <FVT-ID>, Agency by
+;;|| <FVT-ID>|<Score-Entity-ID>), so until now nothing outside the module could ask WHAT EXISTS.
+;;|| Every per-field reader worked; there was no way to obtain the ids to call them with, which
+;;|| is why the delegated screens render "No reader answers this yet".
+;;||
+;;|| THE NEGATIVES ARE THE POINT. A `select` whose `where` is wrong returns EVERY row, and every
+;;|| positive assertion below would still pass -- the vault's agency would be in the list, the
+;;|| operator's agency would be in the list, both correct by accident. So each filter is also
+;;|| driven with a subject it must EXCLUDE: a vault id that was never defined, and EMMA, who is
+;;|| a delegator in GT-04 and never an operator. Those two are what distinguish a filter from a
+;;|| full-table scan wearing a filter's name.
+;;
+(begin-tx "GT-03b - the DSA enumerators list what the keyed tables could not")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+(print "--- [GT-03b · 01 · enumerate vaults, agencies-of-vault, agencies-of-operator] ---")
+(let
+    (
+        (anhd:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-DSA:module{DsaV5} AQP-DSA)
+    )
+    (let*
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "GtVault"))
+            (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Bronze"])))
+            (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Silver"])))
+            (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Golden"])))
+            (triplet-id:string (ref-SCR::UC_ComputeTripletId bsid ssid gsid))
+            (vaults:[string] (ref-DSA::URH_DSA|AllVaultIds))
+            (mine:[object]   (ref-DSA::URH_DSA|AgenciesOfVault fvt-id))
+            (byop:[object]   (ref-DSA::URH_DSA|AgenciesOfOperator anhd))
+        )
+        (map print
+            [
+                ;;1] THE VAULT LIST -- the read the screens had no way to make.
+                (expect "<<GT-03b>> URH_DSA|AllVaultIds lists the vault GT-02 defined"
+                    true (contains fvt-id vaults))
+                ;;2] AGENCIES OF THAT VAULT -- exactly the one GT-03 admitted, with its columns.
+                (expect "<<GT-03b>> AgenciesOfVault returns exactly one agency for GtVault"
+                    1 (length mine))
+                (expect "<<GT-03b>> ...and it is the triplet GT-03 admitted"
+                    triplet-id (at "score-entity-id" (at 0 mine)))
+                (expect "<<GT-03b>> ...carrying the operator"
+                    anhd (at "operator-konto" (at 0 mine)))
+                (expect "<<GT-03b>> ...and the 100 per-mille fee it was opened with"
+                    100 (at "fee-per-mille" (at 0 mine)))
+                ;;3] THE OPERATOR CUT, which is a DIFFERENT question and not a filter of (2):
+                ;;   it is cross-vault, and it carries fvt-id precisely because the caller does
+                ;;   not already know which vault each row came from.
+                (expect "<<GT-03b>> AgenciesOfOperator finds the same agency from the other side"
+                    true (contains triplet-id (map (lambda (r:object) (at "score-entity-id" r)) byop)))
+                (expect "<<GT-03b>> ...and tells the caller WHICH vault it is in"
+                    true (contains fvt-id (map (lambda (r:object) (at "fvt-id" r)) byop)))
+                ;;4] THE TWO NEGATIVES. Delete the `where` from either select and these are the
+                ;;   only assertions in this block that notice.
+                (expect "<<GT-03b>> a vault that was never defined has NO agencies (the where filters)"
+                    0 (length (ref-DSA::URH_DSA|AgenciesOfVault "NOSUCHVAULT-98c486052a51")))
+                (expect "<<GT-03b>> EMMA is a delegator, never an operator -- she runs nothing"
+                    0 (length (ref-DSA::URH_DSA|AgenciesOfOperator KST.EMMA)))
+            ]
+        )
+    )
+    ""
+)
+(commit-tx)
+(print "")
+;;
+;;|| NEXT >
 ;;|| GT-04 — delegators EMMA + LUMY each stake 2000 (Q -> 5000); owner authorizes oracle; oracle writes 10 nodes @ full uptime.
 ;;
 (begin-tx "GT-04 - delegators stake + oracle authorize + write")
@@ -1589,7 +1661,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
-        (ref-DSA:module{DsaV4} AQP-DSA)
+        (ref-DSA:module{DsaV5} AQP-DSA)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
     )
