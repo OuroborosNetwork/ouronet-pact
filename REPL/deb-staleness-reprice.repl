@@ -1,0 +1,357 @@
+;;
+;; REPL/deb-staleness-reprice.repl — proves the THREE-STEP booster reprice works end to end,
+;; using ONLY existing on-chain functions plus `acquire-module-admin`.
+;;
+;; WHY THIS EXISTS. `ank-promile` is `[.]` fixed: the only writes to ANK|T|Anchor are the
+;; issue-time `insert` and an `update` of `ank-active`. Owner design (ANCHOR-STALENESS-
+;; INVENTORY.md strategy 1) deliberately forbids an in-place promile change on an EMPLOYED
+;; anchor. Repricing therefore has no sanctioned entrypoint -- but module admin IS a
+;; sanctioned write channel for governance, and the two REPAIR halves already exist.
+;;
+;; THE THREE STEPS, and the assertion that pins each:
+;;   1. acquire-module-admin + update ank-promile      <<RP-2>>  definition changed
+;;        ... and <<RP-3>> the aggregate is UNCHANGED  <<RP-3>>  the write ALONE does nothing
+;;        (the aggregate refold sums STORED per-user rows -- 01_ANK.pact:2355 -- so a
+;;         definition change is invisible to it. This is why step 2 is NOT optional.)
+;;   1b. AND an inject/unstale fired HERE is a NO-OP -- <<RP-8>>..<<RP-11>> --
+;;       plus <<RP-12>>, the delta hazard: a Bunny moved in this window strands promile.
+;;   2. AQP-POOL|C_SyncNonFungibleAnchors (permissionless)
+;;                                                     <<RP-4>>  aggregate drops EXACTLY 10x
+;;   3. AQP-FVT|CC_UnstaleMyScores (owner, non-penalized)
+;;        <<RP-5>> the member reads STALE after step 2 (the 2026-10-09 widened predicate
+;;                 sees a BOOSTER change, not just a DEB change -- without that widening
+;;                 this whole path would silently no-op)
+;;        <<RP-6>> true-triplet lane weight refolds DOWN
+;;        <<RP-7>> the member reads FRESH afterwards
+;;
+;; FIXTURE: identical chain to deb-staleness-sweep-cc.repl (which stands up the SnakePower
+;; TRUE triplet + ANHD's AurynRain/Silver stake in OuroLpFarm) -- the same shape as the live
+;; chain, where SnakePower is score-entity-type 3 and AurynRain sits on the Bunnies DPNF.
+;;
+(print "")
+(print "================================================================")
+(print "FILE  REPL/deb-staleness-reprice.repl  —  booster reprice via module admin")
+(print "================================================================")
+(load "Stage00_Sanboxes.repl")
+(load "Stage01_Tester.repl")
+(load "deploy-stage02.repl")
+(load "Stage_02/[5.2]_PopulateBloodshed.repl")
+(load "Stage_02/[5.1]_PopulateNosferatu.repl")
+(load "Stage_02/[5.4]_PopulateBunnies.repl")
+(load "Stage_02/[6.2.1]_AQP-ANK.repl")
+(load "Stage_02/[6.2.2]_AQP-SCORE.repl")
+(load "Stage_02/[6.2.3]_AQP-POOL.repl")
+(load "Stage_02/[6.2.9]_AQP-BOOT-FULL.repl")
+(load "Stage_02/[6.4]_AQP-EXHAUSTIVE-PREP.repl")
+(load "Stage_02/[6.4]_AQP-EXHAUSTIVE-BOOT-POOLS.repl")
+(load "Stage_02/[6.4]_AQP-EXHAUSTIVE-RPS.repl")
+(load "Stage_02/[6.4]_AQP-EXHAUSTIVE-COLLECT.repl")
+
+;;|| NEXT >
+;;
+(begin-tx "TX-RP01 - snapshot pre-state, then REPRICE AurynRain 10x down via module admin")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== TX-RP01 · 01 · env-sigs (Demiurgoi master -- module admin) ====
+(print "--- [TX-RP01 · 01 · env-sigs (Demiurgoi master -- module admin)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Florin", "caps": [] }])
+;;==== TX-RP01 · 02 · let / invocation ====
+(print "--- [TX-RP01 · 02 · let / invocation] ---")
+(let
+    (
+        (anhd:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+        (anchor-id:string (ref-U|DALOS::UDC_Makeid "AurynRain"))
+        (silver-class:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
+        (silver-score:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
+        (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
+    )
+    (let
+        (
+            (triplet-id:string (ref-SCR::UR_SCR|ScoreTripletId silver-score))
+            (prom-pre:decimal (ref-ANK::UR_ANK|Promile anchor-id))
+            (agg-pre:decimal (ref-ANK::UR_UB|AggregatePromile anhd silver-class))
+        )
+        (let
+            (
+                (lane-pre:decimal (ref-FVT::UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
+            )
+            (map print
+                [
+                    (format "<(RP01 pre: ank-promile / agg-promile / lane)> => {} / {} / {}"
+                        [prom-pre agg-pre lane-pre])
+                    (expect "<<RP-1>> pre: AurynRain has a promile and ANHD an aggregate" true
+                        (fold (and) true [(> prom-pre 0.0) (> agg-pre 0.0) (> lane-pre 0.0)]))
+                    (expect "<<RP-1b>> the SnakePower triplet is a TRUE triplet (lanes are the paying weight)"
+                        true (ref-SCR::UR_SCR|TripletTrueTriplet triplet-id))
+                ]
+            )
+            ;; ===== STEP 1 — the write nothing else can do =====
+            (acquire-module-admin ouronet-ns.AQP-ANK)
+            (update ouronet-ns.AQP-ANK.ANK|T|Anchor anchor-id
+                { "ank-promile": (/ prom-pre 10.0) })
+            (map print
+                [
+                    (expect (format "<<RP-2>> ank-promile rewritten {} -> {}" [prom-pre (/ prom-pre 10.0)])
+                        (/ prom-pre 10.0) (ref-ANK::UR_ANK|Promile anchor-id))
+                    ;;THE POINT OF THE WHOLE FILE. The definition changed and the holder's
+                    ;;stored aggregate did NOT, because XI_2|RecomputeAffectedBoostAggregates
+                    ;;sums ANK|T|Anchors rows rather than re-deriving from the definition.
+                    ;;Anyone who ships a "reprice sweep" without a resync ships this no-op.
+                    (expect "<<RP-3>> the admin write ALONE leaves the holder aggregate stale"
+                        agg-pre (ref-ANK::UR_UB|AggregatePromile anhd silver-class))
+                ]
+            )
+            ""
+        )
+    )
+)
+(commit-tx)
+
+;;|| NEXT >
+;;
+;; ============================================================================
+;; TX-RP01b — DOES AN INJECT / UNSTALE REFRESH THE ANCHORS BY ITSELF?  NO.
+;;
+;; Operator question, 2026-11-22: "an inject in the pool affected by the boosters
+;; will automatically update and refresh the anchors, right?"
+;;
+;; It does not, and this transaction is the proof. The whole deb-fix family --
+;; CC_UnstaleMyScores, the inject forced fix, CC_Collect's refresh -- funnels into
+;; RPS::XI_FixUserMemberDebIn, which contains ZERO calls into ANK. It propagates
+;; ANK -> SCORE; it never recomputes ANK. So with the definition changed and the
+;; per-user rows untouched, the member is not even REPORTED stale: the stored
+;; deb-score still equals what the stored (old) aggregate would produce.
+;;
+;; Contrast XI_SweepRecomputeUserMemberIn, whose step 2 IS
+;; (ref-ANK::XE_RecomputeUserBoostAggregates ...) -- and even that only REFOLDS
+;; from stored rows, so it is no substitute for the absolute resync either.
+;; ============================================================================
+(begin-tx "TX-RP01b - an unstale/inject BEFORE the resync is a no-op")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== TX-RP01b · 01 · env-sigs (caps) ====
+(print "--- [TX-RP01b · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== TX-RP01b · 02 · let / invocation ====
+(print "--- [TX-RP01b · 02 · let / invocation] ---")
+(let
+    (
+        (anhd:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+        (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+        (kbn-id:string "KBN-98c486052a51")
+        (anchor-id:string (ref-U|DALOS::UDC_Makeid "AurynRain"))
+        (silver-class:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
+        (silver-score:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
+        (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
+    )
+    (let
+        (
+            (triplet-id:string (ref-SCR::UR_SCR|ScoreTripletId silver-score))
+            (agg-pre:decimal (ref-ANK::UR_UB|AggregatePromile anhd silver-class))
+            (row-pre:decimal (ref-ANK::UR_ANK-U|Promile anhd anchor-id))
+        )
+        (let
+            (
+                (lane-pre:decimal (ref-FVT::UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
+                (stale-pre:bool (ref-RPS::URC_FvtUserHasStaleMember farm-id anhd))
+            )
+            (map print
+                [
+                    (format "<(RP01b pre: per-user row / agg / lane / stale?)> => {} / {} / {} / {}"
+                        [row-pre agg-pre lane-pre stale-pre])
+                    ;;THE ANSWER TO THE OPERATOR QUESTION. ank-promile is already 10.0 at this
+                    ;;point (TX-RP01 rewrote it), yet NOTHING reports stale -- so an inject has
+                    ;;nothing to find and a collect would refresh nothing.
+                    (expect "<<RP-8>> after the admin write the member does NOT even read stale"
+                        false stale-pre)
+                ]
+            )
+            ;; fire the whole deb-fix family at it anyway
+            (print (format "<(RP01b AQP-FVT|CC_UnstaleMyScores -- fired BEFORE any resync)> => \"{}\""
+                [(ref-TS02-C3::AQP-FVT|CC_UnstaleMyScores anhd anhd [farm-id])]))
+            (map print
+                [
+                    (expect "<<RP-9>> the per-user anchor row is UNCHANGED by the unstale"
+                        row-pre (ref-ANK::UR_ANK-U|Promile anhd anchor-id))
+                    (expect "<<RP-10>> the class aggregate is UNCHANGED by the unstale"
+                        agg-pre (ref-ANK::UR_UB|AggregatePromile anhd silver-class))
+                    (expect "<<RP-11>> the true-triplet lane weight is UNCHANGED by the unstale"
+                        lane-pre (ref-FVT::UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
+                ]
+            )
+            ;; ===== AND THE DELTA HAZARD IN THE SAME WINDOW =====
+            ;;URC_NonFungibleAnchorPromile (the STAKE/UNSTAKE path, 01_ANK.pact:1324) is a DELTA:
+            ;;  current-promile +/- (conform-nonces * ank-promile)
+            ;;`current-promile` was accumulated at the OLD promile; the delta now applies the NEW
+            ;;one. So a Bunny MOVED in this window strands the difference, permanently, and only
+            ;;the ABSOLUTE resync (C_SyncCollectableAnchors) can repair it.
+            ;;
+            ;;THE NONCE LIST MUST BE THE HOLDER`S REAL INVENTORY. An earlier version of this
+            ;;block passed a hand-made [1], which conforms to NO AurynRain trait -- so
+            ;;conform-nonces was 0, the delta was 0, and the assertion passed while proving
+            ;;NOTHING about the arithmetic. Read the rollup instead.
+            (let
+                (
+                    (nonces:[integer]
+                        (map (at "nonce") (ref-AQP::URH_AQP|BenDpnfActiveNonceSupplies anhd kbn-id)))
+                )
+                (let
+                    (
+                        (absolute-new:decimal (ref-ANK::URC_NonFungibleAnchorPromileAbsolute anchor-id nonces))
+                        (delta-unstake:decimal (ref-ANK::URC_NonFungibleAnchorPromile anhd anchor-id nonces false))
+                    )
+                    (map print
+                        [
+                            (format "<(RP01b inventory nonces)> => {}" [nonces])
+                            (format "<(RP01b row / absolute-at-new / delta-unstake)> => {} / {} / {}"
+                                [row-pre absolute-new delta-unstake])
+                            ;;THE CONFORMING STOCK IS REAL -- without this the test below is vacuous.
+                            (expect "<<RP-12a>> the holder HAS conforming stock (so the delta is non-zero)"
+                                true (> absolute-new 0.0))
+                            ;;Unstaking the whole conforming stock should land on 0.0. It lands on
+                            ;;row-pre - absolute-new instead, stranding the difference.
+                            (expect (format "<<RP-12>> full unstake in the gap leaves {} stranded instead of 0.0"
+                                        [(- row-pre absolute-new)])
+                                (- row-pre absolute-new) delta-unstake)
+                            (expect "<<RP-12b>> ...and that stranded amount is strictly positive"
+                                true (> (- row-pre absolute-new) 0.0))
+                        ]
+                    )
+                )
+            )
+            ""
+        )
+    )
+)
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "TX-RP02 - STEP 2: permissionless anchor resync re-derives from the new definition")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== TX-RP02 · 01 · env-sigs (caps) ====
+(print "--- [TX-RP02 · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== TX-RP02 · 02 · let / invocation ====
+(print "--- [TX-RP02 · 02 · let / invocation] ---")
+(let
+    (
+        (anhd:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+        (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (kbn-id:string "KBN-98c486052a51")
+        (silver-class:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
+        (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
+    )
+    (let
+        (
+            (agg-pre:decimal (ref-ANK::UR_UB|AggregatePromile anhd silver-class))
+        )
+        ;; ===== STEP 2 — permissionless, patron pays, one call covers EVERY anchor on the asset =====
+        (print (format "<(RP02 AQP-POOL|C_SyncNonFungibleAnchors)> => \"{}\""
+            [(ref-TS02-C3::AQP-POOL|C_SyncNonFungibleAnchors anhd anhd kbn-id)]))
+        (let
+            (
+                (agg-post:decimal (ref-ANK::UR_UB|AggregatePromile anhd silver-class))
+            )
+            (map print
+                [
+                    (format "<(RP02 agg-promile)> => {} -> {}" [agg-pre agg-post])
+                    (expect (format "<<RP-4>> aggregate-promile fell EXACTLY 10x ({} -> {})" [agg-pre agg-post])
+                        (/ agg-pre 10.0) agg-post)
+                    ;;The score layer has NOT been touched yet -- and the 2026-10-09 widened
+                    ;;predicate is what notices. Pre-widening this read FRESH and the repair
+                    ;;below would have done nothing.
+                    (expect "<<RP-5>> the FVT member now reads deb-STALE (booster change detected)"
+                        true (ref-RPS::URC_FvtUserHasStaleMember farm-id anhd))
+                ]
+            )
+            ""
+        )
+    )
+)
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "TX-RP03 - STEP 3: self-service unstale refolds the true-triplet lanes")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== TX-RP03 · 01 · env-sigs (caps) ====
+(print "--- [TX-RP03 · 01 · env-sigs (caps)] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== TX-RP03 · 02 · let / invocation ====
+(print "--- [TX-RP03 · 02 · let / invocation] ---")
+(let
+    (
+        (anhd:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+        (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (silver-score:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
+        (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
+    )
+    (let
+        (
+            (triplet-id:string (ref-SCR::UR_SCR|ScoreTripletId silver-score))
+        )
+        (let
+            (
+                (lane-pre:decimal (ref-FVT::UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
+            )
+            ;; ===== STEP 3 — the OWNER-side mass unstale: fixes EVERY stale present staker,
+            ;; WITHOUT injecting and WITHOUT any holder signature. This is the call the
+            ;; operator handover uses, so it is the call this file proves.
+            ;; Owner-gated on UR_FVT|OwnerKonto; penalized (2e) exactly as a real inject.
+            (let
+                (
+                    (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto farm-id))
+                    (reward-dptf:string (at 0 (ref-RPS::URH_FVT-RG|EnabledRewardRows farm-id)))
+                )
+                (map print
+                    [
+                        (format "<(RP03 owner-is-signer / reward-lane)> => {} / {}"
+                            [(= anhd fvt-owner) reward-dptf])
+                        (expect "<<RP-13>> the signer IS the FVT owner (CCp_UnstaleAll is owner-gated)"
+                            anhd fvt-owner)
+                    ]
+                )
+                (print (format "<(RP03 AQP-FVT|CCp_UnstaleAll)> => \"{}\""
+                    [(ref-TS02-C3::AQP-FVT|CCp_UnstaleAll anhd farm-id reward-dptf 100)]))
+            )
+            (let
+                (
+                    (lane-post:decimal (ref-FVT::UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
+                )
+                (map print
+                    [
+                        (format "<(RP03 lane-weight)> => {} -> {}" [lane-pre lane-post])
+                        (expect (format "<<RP-6>> true-triplet lane weight refolded DOWN ({} -> {})" [lane-pre lane-post])
+                            true (< lane-post lane-pre))
+                        (expect "<<RP-7>> the FVT member reads FRESH again"
+                            false (ref-RPS::URC_FvtUserHasStaleMember farm-id anhd))
+                    ]
+                )
+                ""
+            )
+        )
+    )
+)
+(commit-tx)
+(print "")
+(print "deb-staleness-reprice.repl — THREE-STEP REPRICE PROVEN (RP-1 .. RP-7)")

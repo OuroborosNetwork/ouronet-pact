@@ -17,8 +17,8 @@ Deployed last among the citizen modules.
 
 | | |
 |---|---|
-| module hash | `kHyLxxtskv9C2EqFKl0uLIGQYmNkPhqLbFsOjv0j_dI` |
-| deployed size | 61,738 characters |
+| module hash | `5Bw6aHBTtQfIGIcyNIUJyJ3csdzpOPcSl16PbzqPh7I` |
+| deployed size | 61,741 characters |
 | implements | `OuronetPolicyV2`, `DispenserV3` |
 | repository source | `2_CITIZEN/Stage_Z/03_DSP+.pact` |
 

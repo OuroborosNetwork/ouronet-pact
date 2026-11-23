@@ -17,9 +17,9 @@ A citizen module above the launchpad venue.
 
 | | |
 |---|---|
-| module hash | `yeBxzmY8whQUtCL0kQY9pEsCQzmMRgE_s8R47WFyouQ` |
+| module hash | `mSgvPbj2beFzdX3SM9P61eF3J1es7c3Wu6Zl7uIgg3U` |
 | deployed size | 32,823 characters |
-| implements | `OuronetPolicyV2`, `SparksV3` |
+| implements | `OuronetPolicyV2`, `SparksV4` |
 | repository source | `2_CITIZEN/7_Launchpad/1_Spark/01_Spark.pact` |
 
 **Tables it owns** — 3

@@ -154,32 +154,27 @@ DEFPACT_DECL = re.compile(r'\(defpact\s+([A-Za-z0-9|_-]+)')
 # the one entry this table ever held (`DPTF|C_ClearDispoForeign`, awaiting PureV2/20) was removed
 # on 2026-09-26 when the deploy landed and the check itself reported the exemption stale. That is
 # the design -- an exemption that outlives its cause fails the gate rather than lingering.
+# TWO ENTRIES, AND THEY STAY UNTIL V32 IS SENT -- not until V32 is WRITTEN.
+#
+# `LQD|C_WrapUnity` / `LQD|C_UnwrapUnity` shipped priced-but-unquotable in PureV31. V32 now
+# carries the fix in the REPO: `LIQUID::URCi_WrapUnity` / `URCi_UnwrapUnity`, the interface bump
+# that declares them, and `INFO-ONE::INFO_LIQUID|WrapUnity` / `INFO_LIQUID|UnwrapUnity`, with
+# `modules/UNITY-WRAP.repl` <<UW-4b/4c/14b/14c>> asserting each preview quotes exactly what its
+# op charges.
+#
+# REMOVING THE ENTRIES NOW WAS TRIED AND IS WRONG. This registry is generated from the CHAIN --
+# `generatedFrom: "chain+repo"`, deployed code wins -- so until V32 is deployed the chain still
+# has no `INFO_LIQUID|WrapUnity` to pair with, and the check correctly reports both entrypoints
+# as unpreviewable. An exemption here tracks WHAT IS LIVE, never what is merged. Delete them in
+# the post-V32 sweep, alongside emptying `NEW_MODULES` and sealing the interfaces; `stale_ex`
+# fails the gate the moment they pair, so the deletion cannot be forgotten.
 PREVIEW_EXEMPT = {
-    # EMPTY WAS THE GOAL AND IS NO LONGER TRUE, 2026-11-22, because PureV31 put two priced
-    # entrypoints on chain ahead of their previews. Recorded here rather than worked around:
-    #
-    #   `LQD|C_WrapUnity` and `LQD|C_UnwrapUnity` are the Unity half of a family whose other
-    #   four members (`WrapStoa`, `UnwrapStoa`, `WrapUrStoa`, `UnwrapUrStoa`) all pair with an
-    #   `INFO_LIQUID|*` reader. The Unity pair does not, so OuronetUI SKIPS them -- no execution
-    #   spec, no price shown before signing. The entrypoints work; what is missing is the quote.
-    #
-    # WHY THIS IS NOT A FIFTEEN-LINE FIX. An `INFO_` reader for a wrap is
-    # `OI|UDC_DynamicIgnisCost` over `LIQUID::URCi_<op>`, and `URCi_WrapUnity` /
-    # `URCi_UnwrapUnity` DO NOT EXIST. Adding them changes `StoaLiquidStakingV4` -> V5, which
-    # cascades to its seven consumers, and `INFO-ONE` must redeploy to carry the readers. That
-    # is a V32, and squeezing it in beside a deploy is how a cascade gets half-applied.
-    #
-    # WHAT V32 MUST CARRY, so this is a plan and not an excuse:
-    #   1. `LIQUID::URCi_WrapUnity` / `URCi_UnwrapUnity`  (+ the V5 interface bump + 7 consumers)
-    #   2. `INFO-ONE::INFO_LIQUID|WrapUnity` / `INFO_LIQUID|UnwrapUnity`, copying `WrapStoa`
-    #   3. DELETE THE TWO ENTRIES BELOW -- and the check does not rely on anyone remembering:
-    #      `stale_ex` fails the gate the moment an exempted entrypoint pairs.
     "TS01-C2.LQD|C_WrapUnity":
-        "PureV31 shipped it ahead of its preview; INFO_LIQUID|WrapUnity needs "
-        "LIQUID::URCi_WrapUnity, which needs StoaLiquidStakingV4->V5. Scheduled for V32.",
+        "PureV31 shipped it ahead of its preview. FIXED IN THE REPO by V32 "
+        "(LIQUID::URCi_WrapUnity + INFO_LIQUID|WrapUnity); remove this entry once V32 is SENT.",
     "TS01-C2.LQD|C_UnwrapUnity":
-        "PureV31 shipped it ahead of its preview; INFO_LIQUID|UnwrapUnity needs "
-        "LIQUID::URCi_UnwrapUnity, which needs StoaLiquidStakingV4->V5. Scheduled for V32.",
+        "PureV31 shipped it ahead of its preview. FIXED IN THE REPO by V32 "
+        "(LIQUID::URCi_UnwrapUnity + INFO_LIQUID|UnwrapUnity); remove this entry once V32 is SENT.",
 }
 
 PREVIEW_ALIAS = {

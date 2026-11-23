@@ -125,8 +125,45 @@ def signatures(code):
                   for x in re.findall(r'\(def(?:un|cap|pact|schema|const)\s+[^\n]*', code))
 
 
+# WHICH NAMESPACE AN INTERFACE LIVES IN, resolved from the TREE rather than assumed.
+#
+# This was `ouronet-ns.` hardcoded, and it was right for every round up to V31 -- which is the
+# first to ship into TWO namespaces. The symptom was not a crash: `describe-module` on
+# `ouronet-ns.UnityWrapV1` simply fails, so `live_code` returned None and every `stoa-ns`
+# interface read as NOT ON CHAIN. `--seal` then refused the round with "module UNITY: NOT
+# DEPLOYED at all" while UNITY was live on all ten chains -- a tool reporting a successful
+# deploy as a failed one, which is the direction that gets a real failure ignored later.
+#
+# Derived by grepping the tree for the declaration, because the alternative -- a hand-kept list
+# of which interfaces are `stoa-ns` -- is the thing this file exists to stop being necessary.
+_NS_CACHE = {}
+
+
+def namespace_of(name):
+    """`stoa-ns` or `ouronet-ns`, from where the interface is DECLARED in the tree."""
+    if name in _NS_CACHE:
+        return _NS_CACHE[name]
+    ns = "ouronet-ns"
+    for base in ("0_Stoa", "1_SOVEREIGN", "2_CITIZEN"):
+        root = os.path.join(ROOT, base)
+        if not os.path.isdir(root):
+            continue
+        for dirpath, _, fnames in os.walk(root):
+            for fn in fnames:
+                if not fn.endswith(".pact"):
+                    continue
+                src = io.open(os.path.join(dirpath, fn), encoding="utf8").read()
+                if re.search(r'^\(interface %s\b' % re.escape(name), src, re.M):
+                    m = re.search(r'^\(namespace "([^"]+)"\)', src, re.M)
+                    ns = m.group(1) if m else "ouronet-ns"
+                    _NS_CACHE[name] = ns
+                    return ns
+    _NS_CACHE[name] = ns
+    return ns
+
+
 def live_code(name):
-    code = f'(at "code" (describe-module "ouronet-ns.{name}"))'
+    code = f'(at "code" (describe-module "{namespace_of(name)}.{name}"))'
     cmd = json.dumps({
         "networkId": "stoa", "payload": {"exec": {"data": {}, "code": code}}, "signers": [],
         "meta": {"gasLimit": 1000000, "chainId": "0", "gasPrice": 1e-8, "sender": "",

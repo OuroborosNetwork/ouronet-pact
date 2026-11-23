@@ -15,7 +15,7 @@ arrange.
   interface and no module.
 - **fn / cap** — counts of `defun` and `defcap` **forms** in the module body. A function declared in
   an interface and defined in the module is counted once here (the interface half is excluded),
-  which is why these sum lower than the tree-wide 9,638 on the front page. Different question,
+  which is why these sum lower than the tree-wide 9,648 on the front page. Different question,
   different number, both stated.
 - **sch/tbl** — `defschema` and `deftable` forms in the file.
 - **`@doc`** — the module author's own first clause, truncated. It is orientation, not a
@@ -58,7 +58,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 1
 
-22 file(s) · 22 module(s) · 29 interface(s) · 43,504 lines
+22 file(s) · 22 module(s) · 29 interface(s) · 43,576 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -73,7 +73,7 @@ is*; that section answers *what it does and why*.
 | `TFT` | `STAGE_01/2_Core/09_TFT.pact` | 2,149 | 74 | 26 | 1/2 | TFT — the True-Fungible transfer core, the movement layer over DPTF, implementing TrueFungibleTransferV2. |
 | `ATSU` | `STAGE_01/2_Core/10_ATSU.pact` | 2,494 | 55 | 27 | 0/2 | ATSU — the Autostake usage core, performing the token-moving operations on ATS pools; |
 | `VST` | `STAGE_01/2_Core/11_VST.pact` | 2,874 | 88 | 46 | 2/2 | VST — the vesting/lockup core that mints special DPTF/DPOF derivative tokens; |
-| `LIQUID` | `STAGE_01/2_Core/12_LIQUID.pact` | 882 | 31 | 16 | 0/2 | LIQUID — the Stoa liquid-staking core, implementing StoaLiquidStakingV2. |
+| `LIQUID` | `STAGE_01/2_Core/12_LIQUID.pact` | 954 | 33 | 16 | 0/2 | LIQUID — the Stoa liquid-staking core, implementing StoaLiquidStakingV2. |
 | `OUROBOROS` | `STAGE_01/2_Core/13_OUROBOROS.pact` | 927 | 31 | 14 | 0/2 | OUROBOROS — the OURO token / exchange core at the top of the Stage 1 stack, implementing OuroborosV2. |
 | `SWPT` | `STAGE_01/2_Core/14_SWPT.pact` | 1,376 | 45 | 4 | 5/5 | SWPT (SwapTracerV3) is the swap-graph tracer for the SWP liquidity-pool family. |
 | `SWP` | `STAGE_01/2_Core/15_SWP.pact` | 2,463 | 130 | 29 | 7/7 | SWP (SwapperV4) is the core swapper/liquidity-pool module holding all per-pool state in SWP\|Pairs (owner, weights, token supplies, fees, amplifier, ST… |
@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-24 file(s) · 23 module(s) · 24 interface(s) · 50,553 lines
+24 file(s) · 23 module(s) · 24 interface(s) · 50,602 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -112,7 +112,7 @@ is*; that section answers *what it does and why*.
 | `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 5,622 | 186 | 40 | 0/5 | Large sovereign reward-accounting module for AQP farms (class 0), vaults (1) and treasuries (2). |
 | `AQP-VCT` | `STAGE_02/2_Core/03_AQP/06_VCT.pact` | 3,800 | 144 | 15 | 0/2 | Sovereign vacate module that unwinds an AQP pool by returning every staked position to owners. |
 | `MTX-AQP` | `STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact` | 596 | 16 | 9 | 0/2 | Holds all AQP multi-transaction (defpact) flows. |
-| `AQP-DSA` | `STAGE_02/2_Core/03_AQP/08_DSA.pact` | 1,092 | 61 | 16 | 0/5 | Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm settle. |
+| `AQP-DSA` | `STAGE_02/2_Core/03_AQP/08_DSA.pact` | 1,141 | 61 | 16 | 0/5 | Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm settle. |
 | `AQP-EVCT` | `STAGE_02/2_Core/03_AQP/08b_EVCT.pact` | 1,015 | 30 | 8 | 0/2 | Reward eviction for an AQP FVT: the owner collects on behalf of every staker carrying a positive claimable. |
 | `AQP-INFO` | `STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` | 2,169 | 112 | 2 | 0/0 | Read-only pre-execution cost-preview module for the AQP family. |
 
@@ -136,12 +136,12 @@ is*; that section answers *what it does and why*.
 
 ### Reads
 
-16 file(s) · 15 module(s) · 15 interface(s) · 10,953 lines
+16 file(s) · 15 module(s) · 15 interface(s) · 11,031 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
 | `INFO-ZERO` | `STAGE_01/Z_Reads/01_INFO-ZERO.pact` | 84 | 1 | 1 | 0/0 | OBSOLETE TOMBSTONE. Empty by design — OI\|* moved to IGNIS (Phase 1.1); |
-| `INFO-ONE` | `STAGE_01/Z_Reads/02_INFO-ONE+.pact` | 4,320 | 192 | 2 | 1/0 | INFO-ONE (InfoOneV2) is a read-only Stage-1 UI info module exposing INFO_ preview functions that return ClientInfo objects (operation description, res… |
+| `INFO-ONE` | `STAGE_01/Z_Reads/02_INFO-ONE+.pact` | 4,356 | 194 | 2 | 1/0 | INFO-ONE (InfoOneV2) is a read-only Stage-1 UI info module exposing INFO_ preview functions that return ClientInfo objects (operation description, res… |
 | `INFO-TWO` | `STAGE_02/Z_Reads/01_INFO-TWO.pact` | 1,271 | 160 | 2 | 0/0 | INFO-TWO (InfoTwoV2) is the read-only Stage-2 UI info module exposing INFO_ preview functions returning ClientInfo objects (description, result, IGNIS… |
 | *OuronetIdsV1* | `Stage_Z/AppReads/00_Ids.pact` | 92 | 0 | 0 | 0/0 | Mainnet entity ids that cannot be computed: primordial tokens and the four primordial ATS pairs. |
 | `O-UI-ONE` | `Stage_Z/AppReads/OuronetUI/01_O-UI-ONE.pact` | 431 | 13 | 2 | 0/0 | The fallback a failing zone returns from URC_01\|Header. |
@@ -154,12 +154,12 @@ is*; that section answers *what it does and why*.
 | `O-UI-TEN` | `Stage_Z/AppReads/OuronetUI/10_O-UI-TEN.pact` | 388 | 12 | 2 | 0/0 | Does this non-fungible nonce exist? `existance` flips the sense, so one function answers both `burn` (must exist) and `respawn` (must not). |
 | `O-UI-TWELVE` | `Stage_Z/AppReads/OuronetUI/12_O-UI-TWELVE.pact` | 491 | 20 | 2 | 0/0 | What a failing panel yields from URC_Pool. |
 | `O-UI-THIRTEEN` | `Stage_Z/AppReads/OuronetUI/13_O-UI-THIRTEEN.pact` | 597 | 14 | 2 | 0/0 | The anchored asset's kind, as one word, from the [bool] discriminator AQP-ANK stores. |
-| `O-UI-FOURTEEN` | `Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact` | 438 | 11 | 2 | 0/0 | The score's asset kind, named. |
+| `O-UI-FOURTEEN` | `Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact` | 480 | 12 | 2 | 0/0 | The score's asset kind, named. |
 | `P-UI-ONE` | `Stage_Z/AppReads/Pythia/01_P-UI-ONE.pact` | 129 | 4 | 2 | 0/0 | The API-key row for each Apollo account (₱. |
 
 ### Citizen
 
-18 file(s) · 19 module(s) · 8 interface(s) · 11,858 lines
+18 file(s) · 19 module(s) · 8 interface(s) · 11,861 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -171,7 +171,7 @@ is*; that section answers *what it does and why*.
 | `BLOODSHED-SETS` | `2_BloodshedMinter/05_BSD-SETS.pact` | 1,214 | 18 | 3 | 0/0 | The Ouronet account that owns NFT collection <dhb> -- the EXECUTOR of every set definition below. |
 | `NOSFERATU` | `3_NosferatuMinter/01_NOSFERATU.pact` | 488 | 56 | 3 | 1/0 | Maps a <rarity, position, count> rung to the ABSOLUTE collectable nonces it addresses, using fixed per-rarity bases: Legendary 0, Epic 100, Rare 300,… |
 | `KBN` | `4_BunniesMinter/02_KBunnies.pact` | 326 | 23 | 3 | 1/0 | — |
-| `AQP-BOOT` | `5_VaultsMinter/04_AQP-BOOT.pact` | 2,195 | 31 | 2 | 0/0 | Refuses a bootstrap step whose CHAIN STATE says it has already completed. |
+| `AQP-BOOT` | `5_VaultsMinter/04_AQP-BOOT.pact` | 2,198 | 31 | 2 | 0/0 | Refuses a bootstrap step whose CHAIN STATE says it has already completed. |
 | `CADUCEUS`, `CADUCEUS` | `6_OuronetBridge/03_CADUCEUS.pact` | 397 | 22 | 7 | 2/2 | Barebones Stage 2 Citizen module scaffold for Caduceus bridge. |
 | `DEMIPAD-SPARK` | `7_Launchpad/1_Spark/01_Spark.pact` | 791 | 37 | 10 | 1/3 | Registers <policy-guard> as a trusted inter-module caller of this module. |
 | `DEMIPAD-SNAKES` | `7_Launchpad/2_Snakes/02_Snakes.pact` | 571 | 27 | 8 | 1/3 | Module defining the Sale Mechanics for Demiourgos Share Holder Collection |
@@ -201,8 +201,8 @@ is*; that section answers *what it does and why*.
 | files | 109 |
 | module forms | 103 |
 | interface forms | 102 |
-| lines | 137,294 |
-| `defun` forms | 5,911 |
+| lines | 137,496 |
+| `defun` forms | 5,916 |
 | `defcap` forms | 1045 |
 | schemas / tables | 207 / 234 |
 <!-- @end:module-map -->
@@ -235,9 +235,9 @@ identical to a regex.)
 
 | figure | front page | this page | why |
 |---|---|---|---|
-| `defun` forms | 9,638 | **5,911** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,727** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
+| `defun` forms | 9,648 | **5,911** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,727** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
 | `defcap` forms | 1,046 | **1,045** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 137,294 | **137,294** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 137,152. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `136,042 + 73 = 136,026`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
+| lines | 137,496 | **137,496** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 137,152. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `136,042 + 73 = 136,026`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
 
 The line-count case is the instructive one. Counting a final unterminated line *as a line* is
 arguably more correct, and it was the wrong choice: it put a 73-line discrepancy between two

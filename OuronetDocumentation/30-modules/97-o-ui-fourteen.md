@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `Rn6InI2qEYgZH5wDCBrQDEbiUkTkXDsLDvlz2kAlx-8` |
+| module hash | `B0rZk6khKti8MSgRz_FXJgOozX-9YE8UDYkX664IITw` |
 | deployed size | 22,115 characters |
 | implements | `OUiFourteenV1` |
 | repository source | `2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact` |
@@ -34,7 +34,9 @@ _To be written._
 |---|---:|---|---|
 | *(unclassified)* | 11 | carries no StoicSyntax prefix | `GOV|Demiurgoi`, `URC_14|MyScoreInPool`, `URC_14|PoolLabel`, `URC_14|ScoreDefinition`, `URC_14|ScoreEntityFull`, `URC_14|ScoreKind` …+5 |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **functions** in the repository only: `URH_14|PoolsForAsset`
 
 **Capabilities** -- 2
 

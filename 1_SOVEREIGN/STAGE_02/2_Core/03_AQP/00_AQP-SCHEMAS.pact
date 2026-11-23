@@ -995,7 +995,7 @@
             \ ownership role independent of stake; fee is skimmed from delegators only. nodes + uptime are the \
             \ oracle inputs to the capture transform (the derived capture-units/weight live on the FVT member)."
         operator-konto:string                                   ;;[..]  the agency operator (runs nodes, takes the fee)
-        fee-per-mille:integer                                   ;;[M]   flat fee 10..500 (= 1%..50%) on delegators
+        fee-per-mille:integer                                   ;;[M]   flat fee 1..500 (= 0.1%..50%) on delegators
         nodes:integer                                           ;;[M]   oracle: nodes the operator runs (capture cap)
         uptime:integer                                          ;;[M]   oracle: promile 1..1000 (1000 = full)
         ;;Select Keys

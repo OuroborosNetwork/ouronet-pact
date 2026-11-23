@@ -177,13 +177,25 @@
             ;; rejection are proven end-to-end in the Phase-3 capture suite (which builds the pool + stake fixture).
             ;; Placeholder stake args (dummy pool, empty nonces) never execute — the guard/admit fails first.
             (map print
-                [ ;; fee below the floor (10 = 1%) — rejected in the cap, before the body
-                  (expect-failure "<<DSA-VAULT-02>> open rejected — fee below floor"
-                "Operator fee out of range (1%..50%)"
-                      (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id "dummy-pool" triplet-id 5 "DHOC-98c486052a51" []))
+                [ ;; FEE BELOW THE FLOOR. The floor moved from 10 (1%) to 1 (0.1%) on 2026-11-22,
+                  ;; and this probe USED TO PASS 5 -- which is now a LEGAL fee and would have made
+                  ;; the assertion pass for the wrong reason only if the message still matched; it
+                  ;; would in fact have gone green on a successful open being refused elsewhere.
+                  ;; 0 is the only integer below the new floor, which is why the floor is 1 and
+                  ;; not 0: it keeps "below the floor" testable at all.
+                  (expect-failure "<<DSA-VAULT-02>> open rejected — fee below floor (0, under the new 1)"
+                "Operator fee out of range (0.1%..50%)"
+                      (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id "dummy-pool" triplet-id 0 "DHOC-98c486052a51" []))
+                  ;; AND THE NEW FLOOR IS REACHABLE. Without this, lowering the constant could not
+                  ;; be told apart from lowering it to something still unusable: a fee of 1 must
+                  ;; get PAST the fee check and fail on the next thing (the dummy pool), not on
+                  ;; the range.
+                  (expect-failure "<<DSA-VAULT-02b>> a fee of 1 (0.1%) clears the range check"
+                "Invalid delegation admission: operator ownership, existing link,"
+                      (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id "dummy-pool" triplet-id 1 "DHOC-98c486052a51" []))
                   ;; fee above the ceiling (500 = 50%) — rejected in the cap
                   (expect-failure "<<DSA-VAULT-02>> open rejected — fee above ceiling"
-                "Operator fee out of range (1%..50%)"
+                "Operator fee out of range (0.1%..50%)"
                       (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id "dummy-pool" triplet-id 600 "DHOC-98c486052a51" []))
                   ;; opening on a non-vault FVT (no template) — rejected in the cap (vault-active)
                   (expect-failure "<<DSA-VAULT-02>> open rejected — FVT is not a DSA vault"

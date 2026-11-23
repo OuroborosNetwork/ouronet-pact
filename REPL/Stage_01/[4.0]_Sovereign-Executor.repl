@@ -260,7 +260,7 @@
     (
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+        (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
         ;;
@@ -417,7 +417,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-ATS:module{AutostakeV4} ATS)
         (ref-VST:module{VestingV5} VST)
-        (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+        (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
         (ref-ORBR:module{OuroborosV4} OUROBOROS)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)

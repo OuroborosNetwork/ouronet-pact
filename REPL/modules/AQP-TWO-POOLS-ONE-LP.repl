@@ -307,3 +307,69 @@
       ]))
 (env-sigs [])
 (commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-2P-READER — the AppRead that sent a real stake to the wrong farm")
+;;====  TX-2P-READER · 01 · singular vs plural over one asset  ====
+(print "--- [TX-2P-READER · 01 · singular vs plural over one asset] ---")
+(namespace "ouronet-ns")
+;;THE DEFECT THIS FIXTURE WAS ALREADY SHAPED FOR, found on mainnet 2026-11-22 rather than here.
+;;`URH_14|PoolForAsset` ends on `(at 0 hit)` -- the FIRST pool carrying the asset, with the rest
+;;discarded and nothing said. OuronetUI filled its stake form's `pool-id` from it, so a staker
+;;standing on the SStoaLpPool page staked 1,000,000 frozen LP into `DHOuroLp` instead.
+;;
+;;NOTHING FAILED, which is why no check caught it: the transaction succeeded, the wrong id was
+;;displayed as a pre-filled SYSTEM value, and the pool's own positions tab correctly showed
+;;nothing -- because there genuinely was nothing in THAT pool. Every surface told the truth
+;;about the wrong pool.
+;;
+;;THIS SUITE ALREADY BUILT THE EXACT SHAPE -- two pools, one LP -- and asserted nothing about
+;;what a reader keyed on the ASSET would answer. The gap was not the fixture, it was the
+;;question nobody asked of it.
+(let
+    (
+        (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
+        (a:string (U|DALOS.UDC_Makeid "SStoaLpPool"))
+        (b:string (U|DALOS.UDC_Makeid "PoolBLpPool"))
+    )
+    (map print
+      [ ;;THREE POOLS, NOT TWO. `DHOuroLp` was already there -- built by `[6.2.9]` long before
+        ;;this suite added its own pair -- so the ambiguity has been sitting in the fixture the
+        ;;whole time with nothing asking about it.
+        (expect "<<2P-R1>> PoolsForAsset returns ALL THREE pools over the one LP"
+            3 (length (O-UI-FOURTEEN.URH_14|PoolsForAsset lp)))
+        (expect "<<2P-R2>> ...including both this suite built, and the pre-existing Ouro pool"
+            [true true true]
+            [ (contains a (O-UI-FOURTEEN.URH_14|PoolsForAsset lp))
+              (contains b (O-UI-FOURTEEN.URH_14|PoolsForAsset lp))
+              (contains (U|DALOS.UDC_Makeid "DHOuroLp")
+                        (O-UI-FOURTEEN.URH_14|PoolsForAsset lp)) ])
+        ;;THE SINGULAR STILL ANSWERS ONE, AND THAT IS ASSERTED RATHER THAN DEPRECATED AWAY.
+        ;;It is kept for callers that already know which pool they mean; pinning its behaviour
+        ;;is what stops someone "fixing" it into a plural and breaking them. What must never
+        ;;again be true is a stake form reading it -- see its own doc.
+        ;;THE MAINNET INCIDENT, REPRODUCED. The singular picks `DHOuroLp` here for the same
+        ;;reason it picked it on chain -- it is first in `URH_AQP|AllPoolIds` -- which is
+        ;;NEITHER of the pools this suite is about. A stake form reading it while the user
+        ;;stands on SStoaLpPool sends their asset to the Ouro farm, exactly as happened.
+        ;;
+        ;;ASSERTED AS THE SPECIFIC WRONG ANSWER, not as "returns something". "It answers one of
+        ;;them" would have passed on chain too, because one-of-them is all it ever does.
+        (expect "<<2P-R3>> PoolForAsset picks DHOuroLp -- NOT the pool a user on SStoaLpPool means"
+            (U|DALOS.UDC_Makeid "DHOuroLp")
+            (O-UI-FOURTEEN.URH_14|PoolForAsset lp))
+        (expect "<<2P-R3b>> ...which is neither pool this suite built"
+            [false false]
+            [ (= (O-UI-FOURTEEN.URH_14|PoolForAsset lp) a)
+              (= (O-UI-FOURTEEN.URH_14|PoolForAsset lp) b) ])
+        ;;AND THE ANSWER SHAPES DIFFER. The singular says BAR for "none"; the plural says [].
+        ;;A caller that tests the plural against BAR gets a list that is never equal to it.
+        (expect "<<2P-R4>> on an asset with no pool: BAR from the singular, EMPTY from the plural"
+            [true 0]
+            [ (= (O-UI-FOURTEEN.URH_14|PoolForAsset "NOT-A-POOLED-ASSET") (U|CT.CT_BAR))
+              (length (O-UI-FOURTEEN.URH_14|PoolsForAsset "NOT-A-POOLED-ASSET")) ])
+      ]))
+(commit-tx)

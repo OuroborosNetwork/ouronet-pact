@@ -16,7 +16,7 @@ over live state — tier discounts, fee toggles, per-pool settings, route length
 concatenation that exists nowhere outside its reader.
 
 So the only honest way to show a cost is to **ask the chain**, through the `INFO_` reader paired
-with the operation. The registry carries **464** of them, and **all 451** client entrypoints
+with the operation. The registry carries **466** of them, and **all 451** client entrypoints
 are paired — none is left without a cost preview.
 
 That was briefly untrue, and the exception is worth recording because of how it arose. Four

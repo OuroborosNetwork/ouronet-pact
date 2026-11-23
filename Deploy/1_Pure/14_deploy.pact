@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 14 of 26
 ;; This is STEP 14 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-13 must have run first, including the init steps between deploys.
-;; 3 source file(s), 272,093 gas measured in the REPL gas model, 290,918 bytes
+;; 3 source file(s), 272,129 gas measured in the REPL gas model, 290,919 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact
@@ -913,7 +913,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 ;;
                 (buyer-stoa:string (ref-DALOS::UR_AccountStoa buyer))
@@ -962,7 +962,7 @@
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                 ;;
                 (prices:object{DemiourgosLaunchpadV3.DEMIPAD|Prices} (URC_Prices asset-id amount-in-dollars type))
                 (working-id:string
@@ -1029,7 +1029,7 @@
             (
                 (ref-coin:module{stoa-ns.fungible-v1} coin)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                 ;;
                 (buyer-stoa:string (ref-DALOS::UR_AccountStoa buyer))
                 (lq-stoa:string (ref-LIQUID::GOV|LIQUID|SC_STOA-NAME))
@@ -1451,7 +1451,7 @@
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                     ;;
                     (prices:object{DemiourgosLaunchpadV3.DEMIPAD|Prices}  (URC_Prices asset-id amount-in-dollars type))
                     (working-id:string
@@ -2663,7 +2663,7 @@
             \ ownership role independent of stake; fee is skimmed from delegators only. nodes + uptime are the \
             \ oracle inputs to the capture transform (the derived capture-units/weight live on the FVT member)."
         operator-konto:string                                   ;;[..]  the agency operator (runs nodes, takes the fee)
-        fee-per-mille:integer                                   ;;[M]   flat fee 10..500 (= 1%..50%) on delegators
+        fee-per-mille:integer                                   ;;[M]   flat fee 1..500 (= 0.1%..50%) on delegators
         nodes:integer                                           ;;[M]   oracle: nodes the operator runs (capture cap)
         uptime:integer                                          ;;[M]   oracle: promile 1..1000 (1000 = full)
         ;;Select Keys

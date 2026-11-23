@@ -1397,4 +1397,112 @@
 (env-sigs [])
 (commit-tx)
 (print "")
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-P3-NOORACLE — external-oracle OFF: the STAKE alone decides capture")
+;;====  TX-P3-NOORACLE · 01 · a vault with no reporter at all  ====
+(print "--- [TX-P3-NOORACLE · 01 · a vault with no reporter at all] ---")
+(namespace "ouronet-ns")
+;;THE CONFIGURATION THE SWITCH EXISTS TO SERVE, and the one nothing tested. Every other block
+;;in this suite opens an agency and then WRITES AN ORACLE, so `nodes` was never 0 at the moment
+;;capture was read -- and `<<TX-P3-03>>` above asserts `capture-units 0 before oracle`, which is
+;;CORRECT while the switch is ON and was the only case exercised.
+;;
+;;WHAT THAT HID. `URC_CaptureUnits` capped by `nodes` UNCONDITIONALLY, so a vault running with
+;;no reporter -- oracling deliberately off -- gave every agency `min(whatever, 0)` = 0. The
+;;agencies staked correctly, reported correct quintessence, and earned nothing. Found on
+;;MAINNET, not here: `AncientHoldings` opened with Q=369,920 -- 18 units of capacity -- and 0.
+;;
+;;`DSA-DELEGATED-STAKING-DESIGN.md` Sec3 had specified the other branch from the start --
+;;`if OFF, the node/uptime check is disabled: capture-units = floor(Q/unit-score)` -- and
+;;globalisation of the per-FVT `oracle-on` flag into `external-oracle` carried the EXPIRY half
+;;and dropped the NODE-CAP half.
+(env-sigs
+  [ {"key": "PK_AncientHodler", "caps": []}
+    ;;THE ORACLE KEY, not the admin key -- `C_OracleWrite` is EXECUTORLESS and its only
+    ;;authority is `(enforce-guard (UR_DSA-ORA|Guard fvt-id))`, the guard TX-P3-04 registered.
+    {"key": "dsa-oracle-key", "caps": []} ])
+(let
+    (
+        (anhd:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+    )
+    (let
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "P3DelegationVault"))
+            ;;THE SUITE BUILDS ITS TRIPLET FROM THREE SCORE IDS, not from a name of its own --
+            ;;`UC_ComputeTripletId` over the P3capAgency bronze/silver/golden ids. Deriving it
+            ;;any other way yields a key no row answers to.
+            (triplet-id:string
+                (AQP-SCORE.UC_ComputeTripletId
+                    (ref-U|DALOS::UDC_Makeid "P3capAgencyBronze")
+                    (ref-U|DALOS::UDC_Makeid "P3capAgencySilver")
+                    (ref-U|DALOS::UDC_Makeid "P3capAgencyGolden")))
+        )
+        ;;MAKE THE CAP ACTUALLY BITE FIRST. At this point the suite has left nodes >= the
+        ;;stake capacity, so ON and OFF would agree and the test would prove nothing about the
+        ;;switch. Reporting ONE node forces min(3, 1) = 1, so the two branches differ and the
+        ;;toggle below has something to change.
+        (ref-TS02-C3::AQP-DSA|C_OracleWrite anhd fvt-id triplet-id 1 1000)
+        (map print
+          [ (expect "<<TX-P3-NO1>> oracle ON with 1 node: capture is CAPPED at 1, under the stake capacity"
+                1.0 (AQP-DSA.URC_CaptureUnits fvt-id triplet-id))
+            (expect "<<TX-P3-NO1b>> ...and the stake alone would have supported 3"
+                3 (floor (/ (AQP-DSA.URC_AgencyQuintessence triplet-id)
+                            (dec (AQP-DSA.UR_DSA-TMP|UnitScore fvt-id)))))
+          ]))
+)
+;;NOW TURN ORACLING OFF -- the thing a vault with no reporter does on day one.
+(env-sigs
+  [{"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (anhd:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+    )
+    (let
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "P3DelegationVault"))
+            ;;THE SUITE BUILDS ITS TRIPLET FROM THREE SCORE IDS, not from a name of its own --
+            ;;`UC_ComputeTripletId` over the P3capAgency bronze/silver/golden ids. Deriving it
+            ;;any other way yields a key no row answers to.
+            (triplet-id:string
+                (AQP-SCORE.UC_ComputeTripletId
+                    (ref-U|DALOS::UDC_Makeid "P3capAgencyBronze")
+                    (ref-U|DALOS::UDC_Makeid "P3capAgencySilver")
+                    (ref-U|DALOS::UDC_Makeid "P3capAgencyGolden")))
+        )
+        (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle anhd anhd false)
+        (map print
+          [ ;;THE CLAIM. With the switch off the node count is not consulted at all, so capture
+            ;;is exactly what the stake supports -- the spec figure floor(Q / unit-score).
+            (expect "<<TX-P3-NO2>> oracle OFF: capture-units = floor(Q / unit-score), nodes ignored"
+                (dec (floor (/ (AQP-DSA.URC_AgencyQuintessence triplet-id)
+                               (dec (AQP-DSA.UR_DSA-TMP|UnitScore fvt-id)))))
+                (AQP-DSA.URC_CaptureUnits fvt-id triplet-id))
+            ;;AND IT IS NOT ZERO, which is the whole point -- a zero would match the old
+            ;;behaviour and the assertion above would pass against the defect.
+            ;;THE SWITCH CHANGED THE ANSWER. 1 while capped, 3 once the cap is lifted -- which
+            ;;is the whole claim, and is what a before/after proves that an absolute value
+            ;;cannot: a reader that ignored the switch would return 1 in both blocks.
+            (expect "<<TX-P3-NO3>> ...which is MORE than the node-capped 1 of the previous block"
+                true (> (AQP-DSA.URC_CaptureUnits fvt-id triplet-id) 1.0))
+          ]))
+)
+;;RESTORE THE DEFAULT so nothing downstream inherits a flipped global switch.
+(let
+    (
+        (anhd:string KST.ANHD)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+    )
+    (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle anhd anhd true))
+(env-sigs [])
+(commit-tx)
+(print "")
 (print "=== dsa-capture-tests END — DSA lifecycle: open/capture/oracle/inject/royalty + 4-mode disposal (Phase 3-6) ===")

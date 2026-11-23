@@ -62,7 +62,7 @@
 
 (namespace "ouronet-ns")
 
-(interface OUiFourteenV1
+(interface OUiFourteenV2
     @doc "Read surface for the EarningPools SCORE views, client side."
 
     ;;THE WHOLE SURFACE IS DECLARED HERE, DELIBERATELY, AND THIS IS THE ONE CHANCE TO DO IT.
@@ -72,7 +72,7 @@
     ;;would force a V2 bump for a function only the UI calls, by name, at /local. Its own
     ;;source carries the note.
     ;;
-    ;;`OUiFourteenV1` has NOT been deployed, so every function the client actually calls is
+    ;;`OUiFourteenV2` has NOT been deployed, so every function the client actually calls is
     ;;declared now while that is still possible. A bare `object` return is fine in an interface
     ;;(13 declares two); the rule that keeps a function module-only is `object{Schema}` for a
     ;;schema defined in the MODULE, and this module defines no schemas at all.
@@ -85,12 +85,16 @@
     (defun URC_14|ScoreEntityFull:object (account:string pool-id:string score-id:string))
     (defun URH_14|MyPoolIds:[string] (account:string))
     (defun URH_14|MyScoreEntities:[object] (account:string))
+    ;;ADDED IN V2. `URH_14|PoolForAsset` returns ONE pool and is lossy the moment an asset has
+    ;;two -- see its doc. This returns them all; the singular stays for consumers that have a
+    ;;pool context already and only want the common case.
+    (defun URH_14|PoolsForAsset:[string] (asset-id:string))
 )
 
 (module O-UI-FOURTEEN GOV
 
     ;;{0}  IMPLEMENTERS
-    (implements OUiFourteenV1)
+    (implements OUiFourteenV2)
 
     ;;{1}  GOVERNANCE
     (defconst GOV|MD_O-UI-FOURTEEN          (keyset-ref-guard (GOV|Demiurgoi)))
@@ -378,7 +382,13 @@
             \ \
             \ BAR means no AQP pool wraps this asset -- a real answer, not a missing one: most \
             \ swapped assets have no AQP pool at all. Scans every pool once; there is no cheaper \
-            \ answer without an index this module does not own."
+            \ answer without an index this module does not own. \
+            \ \
+            \ !! IT RETURNS THE FIRST MATCH AND SAYS NOTHING ABOUT THE REST. Two pools may \
+            \ carry one asset -- that is how a holder chooses between farms -- and this picks \
+            \ whichever `URH_AQP|AllPoolIds` lists first. USE `URH_14|PoolsForAsset` unless \
+            \ you already know which pool you mean; filling a stake form from this one sent a \
+            \ real staker's LP to the wrong farm on 2026-11-22."
         (let*
             (
                 (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
@@ -388,6 +398,38 @@
                             (ref-AQP::URH_AQP|AllPoolIds)))
             )
             (if (= (length hit) 0) (ref-U|CT::CT_BAR) (at 0 hit))
+        )
+    )
+    (defun URH_14|PoolsForAsset:[string] (asset-id:string)
+        @doc "EVERY AQP pool carrying <asset-id> as its canonical asset. The plural of \
+            \ `URH_14|PoolForAsset`, and the one a caller with no pool context should use. \
+            \ \
+            \ WHY THE SINGULAR WAS NOT ENOUGH. It ends on `(at 0 hit)` -- the FIRST match, with \
+            \ the rest discarded and nothing said about it. That was right while one asset \
+            \ meant one pool, and wrong from the day a second pool was issued over the same \
+            \ LP: `AQP-POOL` has no uniqueness check on the asset, deliberately, because two \
+            \ pools over one token is how a holder CHOOSES which farm to stake into. \
+            \ \
+            \ WHAT IT COST BEFORE THIS EXISTED, 2026-11-22. `SStoaLpPool` and `DHOuroLp` both \
+            \ carry `W|SSTOA-OURO-WSTOA|LP`. OuronetUI's stake form filled its `pool-id` from \
+            \ the singular, so a staker standing on the SStoaLpPool page staked 1,000,000 \
+            \ frozen LP into `DHOuroLp` instead. NOTHING FAILED: the transaction succeeded, \
+            \ the pre-filled id was displayed as a SYSTEM value, and the pool's own positions \
+            \ tab correctly showed nothing -- because there genuinely was nothing in THAT \
+            \ pool. Every surface told the truth about the wrong pool. \
+            \ \
+            \ AN EMPTY LIST IS A REAL ANSWER, not a missing one -- most swapped assets have no \
+            \ AQP pool at all. Note the difference from the singular, which answers BAR: a \
+            \ caller must not test this for equality with BAR. \
+            \ \
+            \ Scans every pool once, same cost as the singular. There is no cheaper answer \
+            \ without an asset index, which `AQP-POOL` does not own."
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+            )
+            (filter (lambda (p:string) (= (ref-AQP::UR_AQP|PoolAssetId p) asset-id))
+                    (ref-AQP::URH_AQP|AllPoolIds))
         )
     )
 

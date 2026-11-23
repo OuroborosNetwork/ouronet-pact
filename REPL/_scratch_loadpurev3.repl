@@ -31,9 +31,10 @@
 (load "deploy-stage02.repl")
 ;;O-UI-FOURTEEN IS NOT IN THE DEPLOY CHAIN. The AppReads modules are deployed one at a time by
 ;;hand, so `deploy-stage02` never loads them -- and 08_deploy ships O-UI-FOURTEEN module-only,
-;;which is correct for mainnet (OUiFourteenV1 went live with PureV2/34) but leaves the interface
+;;which is correct for mainnet (OUiFourteenV1 went live with PureV2/34; V2 ships in PureV34)
+;;but leaves the interface
 ;;absent here. Loading the source registers it, exactly as the chain already has it.
-(begin-tx "setup - register OUiFourteenV1 as mainnet already has it")
+(begin-tx "setup - register the O-UI-FOURTEEN interface as mainnet already has it")
 (env-sigs [{ "key": "1a4e15d3c51e0b73e92644600487ba8eaae312e1a178b91801d54e13c1b350a5", "caps": [] }])
 (namespace "ouronet-ns")
 (load "../2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact")

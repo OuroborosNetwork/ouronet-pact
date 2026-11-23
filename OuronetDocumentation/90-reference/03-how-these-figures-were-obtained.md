@@ -34,14 +34,14 @@ scope; quoting one with the other's label is the mistake to avoid.
 find 1_SOVEREIGN 2_CITIZEN -name "*.pact" | wc -l                            # 109
 
 # lines
-find 1_SOVEREIGN 2_CITIZEN -name "*.pact" -exec cat {} + | wc -l             # 137,294
+find 1_SOVEREIGN 2_CITIZEN -name "*.pact" -exec cat {} + | wc -l             # 137,496
 
 # definitions, by kind
 for k in defun defcap defschema deftable defpact; do
   printf "%-10s %s\n" "$k" \
     "$(grep -rhoE "^\s*\($k " --include=*.pact 1_SOVEREIGN 2_CITIZEN | wc -l)"
 done
-# defun 9638 · defcap 1046 · defschema 207 · deftable 234 · defpact 6
+# defun 9648 · defcap 1046 · defschema 207 · deftable 234 · defpact 6
 #
 # NOTE: `defun` AND `defcap` are now both gate-checked by _docsfigures.py, as of 2026-11-22.
 # `defcap` was not, and it drifted THREE TIMES on this very line: 1021 against a tree of 1022,
@@ -79,7 +79,7 @@ file, one line below the rule. The lesson is not "be careful": it is that **a co
 next to a figure is not the same as a command that produced it.** Which is why the figures that
 matter are now regenerated and diffed by a tool rather than transcribed — see `../MAINTAINING.md`.
 
-**A caveat on `defun` 9,638.** Pact declares a function in the interface AND defines it in the
+**A caveat on `defun` 9,648.** Pact declares a function in the interface AND defines it in the
 implementing module, so that count includes both. It is the number of `defun` FORMS in the tree,
 which is what the command measures and what this documentation claims — not the number of
 distinct callable functions. Where the distinct figure matters, the registry's 427 client

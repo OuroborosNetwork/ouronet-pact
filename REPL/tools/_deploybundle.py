@@ -2179,6 +2179,162 @@ ROUNDS["2026-11-v31-unity"] = {
                  if "14_O-UI-FOURTEEN" not in k},
 }
 
+ROUNDS["2026-11-v32-previews-and-fee"] = {
+    "why": "THE TWO THINGS V31 LEFT UNDONE, and one of them is the only priced-but-unquotable "
+           "surface the registry has ever carried. "
+           "\n\n"
+           "1] THE UNITY WRAP PREVIEWS. PureV31 put `LQD|C_WrapUnity` / `LQD|C_UnwrapUnity` on "
+           "chain with NO `INFO_` reader, so OuronetUI skipped both and no cost could be shown "
+           "before signing. The fix is two steps deep and that is why it did not ride V31: an "
+           "`INFO_` for a wrap is `OI|UDC_DynamicIgnisCost` over `LIQUID::URCi_<op>`, and the "
+           "`URCi_` did not exist either. So LIQUID gains `URCi_WrapUnity` / `URCi_UnwrapUnity` "
+           "(StoaLiquidStakingV4 -> V5, SEVEN consumers) and INFO-ONE gains the two readers "
+           "(InfoOneV5 -> V6, which NOTHING else names, so it cascades no further). "
+           "`modules/UNITY-WRAP.repl` <<UW-4b/4c/14b/14c>> assert each quote equals what the op "
+           "actually charged, and that it is non-zero -- a quote of 0 matches a charge of 0 and "
+           "is exactly how an unwired preview passes a cost test. "
+           "\n\n"
+           "2] THE DSA OPERATOR FEE FLOOR, 10 per-mille (1%) -> 1 (0.1%), owner ruling "
+           "2026-11-22. The CEILING protects a delegator -- nobody may be charged more than "
+           "half. The floor protected nobody: an operator willing to run nodes for a tenth of a "
+           "percent is competing on price, which is the behaviour a delegated-staking market "
+           "wants, and 10 simply forbade the most competitive offers. ZERO stays refused "
+           "because the agency row's own default IS `DSA_FEE_MIN`, so a floor of 0 would make "
+           "'never configured' and 'deliberately free' the same value. "
+           "\n\n"
+           "`--diff` LISTS NEITHER AQP-DSA NOR THE CASCADE, and both omissions are the "
+           "documented trap. A `defconst` is not interface surface, so lowering the fee floor "
+           "changes no function and AQP-DSA reads as identical -- while a module whose constant "
+           "is wrong enforces the wrong rule. And the five cascade-only modules re-point their "
+           "StoaLiquidStaking modref from V4 to V5 without gaining or losing a function. Eight "
+           "modules ship; `--diff` sees two. "
+           "\n\n"
+           "THE SENTENCE ABOVE AVOIDS THE LITERAL `module{...}` FORM ON PURPOSE. "
+           "`_ifacecascade.py` scans generator SOURCE for a modref naming a superseded interface, "
+           "because a generator that emits one regenerates its artefact back to the old name -- "
+           "and the symptom is BROKEN suites with a failure count of zero. It cannot tell a "
+           "string that is EMITTED from a string that merely DESCRIBES, since both are Python "
+           "strings, and it is right not to guess: the cost of its conservatism is a reworded "
+           "comment, the cost of a false negative is a silently reverted interface bump. "
+           "\n\n"
+           "ONE ORDERING CONSTRAINT THAT IS NOT INTERNAL TO THE ROUND: AQP-BOOT Step 14 must be "
+           "sent AFTER this, or an agency opened at the intended 5 per-mille (0.5%) is refused "
+           "by the live floor of 10 -- in the capability, before the body.",
+    "interfaces": ["StoaLiquidStakingV5", "InfoOneV6"],
+    "also": [],
+    # EMPTY. Every module here is already on chain, so upgrade mode is correct and the
+    # `create-table` forms must stay suppressed. V31's entry listed UNITY because UNITY was new.
+    "new": [],
+    # INJECTED, AND THE TOOL PROVED WHY IT HAD TO BE. `round_modules()` selects by interface
+    # cascade and by shape diff; `08_DSA.pact` changes NEITHER -- `DSA_FEE_MIN` is a `defconst`,
+    # so no signature moves and no interface is named. Planned without this line the round
+    # reported "modules needing redeploy: 7" and silently omitted the module the round's SECOND
+    # HALF is about. The fee floor would still have been 10 on chain, Step 14 at 5 per-mille
+    # would still have aborted, and every check in the repo would have been green.
+    #
+    # `extra` is the same mechanism PureV10/V13/V31 used for a module in no deploy chain. Here
+    # it is a module in the chain whose change is invisible to selection, which is a different
+    # cause and the same remedy: name it, so it ships.
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact", "02_INFO-ONE+.pact")],
+    "init": [],
+    # NO `chain_all` KEY. Unlike V31 this round is entirely `ouronet-ns`, so there is no
+    # namespace seam to assert and no all-chain file: every module here lives on chain 0.
+    "break_before": ["12_LIQUID.pact", "02_INFO-ONE+.pact", "08_DSA.pact"],
+    "excluded": dict(ROUNDS["2026-11-v31-unity"]["excluded"]),
+}
+
+ROUNDS["2026-11-v33-dsa-capture"] = {
+    "why": "ONE FUNCTION BODY, AND IT IS THE DIFFERENCE BETWEEN A DELEGATION VAULT THAT WORKS "
+           "AND ONE THAT SILENTLY PAYS NOTHING. "
+           "\n\n"
+           "`URC_CaptureUnits` capped an agency's capture by `nodes` UNCONDITIONALLY. "
+           "`DSA-DELEGATED-STAKING-DESIGN.md` Sec3 had specified the other branch from the "
+           "start -- `if OFF, the node/uptime check is disabled: capture-units = "
+           "floor(Q/unit-score)` -- and when the per-FVT `oracle-on` flag was globalised into "
+           "`FVT|DsaOracleConfig.external-oracle`, that move carried the EXPIRY half into "
+           "`URC_MemberEffectiveCapture` and left the NODE-CAP half behind. The switch "
+           "therefore turned off freshness, not oracling. The per-FVT flag the spec names is "
+           "still WRITTEN by `XE_SetFvtOracleOn` and never READ. "
+           "\n\n"
+           "WHY NO TEST SAW IT. Every DSA fixture opens an agency and then WRITES AN ORACLE, so "
+           "`nodes` was never 0 at the moment capture was read -- and `<<TX-P3-03>>` asserts "
+           "`capture-units 0 before oracle`, which is CORRECT while the switch is ON and was "
+           "the only case exercised. The defect appears only in the configuration the switch "
+           "exists to serve: a vault running with no reporter. It took MAINNET to surface it. "
+           "`AncientHoldings` opened with Q=369,920 -- 18 units of capacity -- and captured 0. "
+           "\n\n"
+           "AFTER THIS: oracle OFF => capture is what the stake supports, nodes ignored, no "
+           "reporter and no attestation step of any kind. Oracle ON is unchanged: "
+           "min(floor(Q/unit-score), nodes). Owner ruling 2026-11-22: an agency DECLARES "
+           "nothing in either mode -- off, the stake decides; on, the oracle reports and the "
+           "lower of the two binds. "
+           "\n\n"
+           "`--diff` DOES NOT LIST AQP-DSA, for the THIRD distinct reason in three rounds. V32 "
+           "was a `defconst`; this is a FUNCTION BODY. Shape comparison sees names and "
+           "signatures, and neither moved -- so the module reads as identical to the chain "
+           "while computing a different answer. Injected through `extra` and pinned in the "
+           "round tool's EXPECTED set. "
+           "\n\n"
+           "AFTER THE SEND: `capture-units` is STORED, refreshed on a stake, an unstake or an "
+           "oracle write. Every agency opened before this keeps its stale value until one of "
+           "those happens -- or until anyone calls the permissionless "
+           "`AQP-DSA|C_RecomputeCapture`, which exists for exactly this. One call per agency.",
+    "interfaces": [],
+    # THE WHOLE ROUND, and it has to come in through `also` rather than `extra`.
+    # `round_modules()` finds NOTHING here: no interface changed and no signature moved, so the
+    # cascade scan and the shape diff both return empty. `extra` places a file AFTER a named
+    # one and therefore needs an anchor already in the round -- there is none, and the planner
+    # says so: "cannot place 08_DSA.pact -- anchor None is not in this round". `also` is the
+    # mechanism for a file the scan cannot reach at all, which is exactly this case.
+    "also": ["1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact"],
+    "new": [],
+    "extra": [],
+    "init": [],
+    "break_before": ["08_DSA.pact"],
+    "excluded": dict(ROUNDS["2026-11-v32-previews-and-fee"]["excluded"]),
+}
+
+ROUNDS["2026-11-v34-poolsforasset"] = {
+    "why": "ONE NEW READER, BECAUSE THE OLD ONE SENT A REAL STAKE TO THE WRONG FARM. "
+           "\n\n"
+           "`URH_14|PoolForAsset` filters every pool by asset and ends on `(at 0 hit)` -- the "
+           "FIRST match, the rest discarded, nothing said. Correct while one asset meant one "
+           "pool; wrong from the day `SStoaLpPool` was issued over the LP `DHOuroLp` already "
+           "took. `AQP-POOL` has NO uniqueness check on the asset, deliberately: two pools over "
+           "one token is how a holder CHOOSES which farm to stake into. "
+           "\n\n"
+           "WHAT IT COST, 2026-11-22. OuronetUI filled its stake form's `pool-id` from that "
+           "reader, so a staker standing on the SStoaLpPool page staked 1,000,000 frozen LP "
+           "into `DHOuroLp`. NOTHING FAILED -- the transaction succeeded, the wrong id showed "
+           "as a pre-filled SYSTEM value, and the pool's own positions tab correctly reported "
+           "nothing, because there genuinely was nothing in THAT pool. Every surface told the "
+           "truth about the wrong pool. "
+           "\n\n"
+           "`URH_14|PoolsForAsset:[string]` returns them all. The singular STAYS, for callers "
+           "that already know which pool they mean, and now carries a `!!` pointing at the "
+           "plural. Note the two answer differently on 'none': BAR from the singular, an EMPTY "
+           "LIST from the plural. "
+           "\n\n"
+           "ADDITIVE, SO `OUiFourteenV1 -> V2` AND NOTHING CASCADES: no other module names that "
+           "interface -- O-UI-FOURTEEN is an AppRead and its only consumer is the UI, over "
+           "/local. "
+           "\n\n"
+           "O-UI-FOURTEEN IS IN NO DEPLOY CHAIN. AppReads load from `modules/APPREADS-OuronetUI "
+           ".repl`, which the planner never globs, so this comes in through `also` -- the same "
+           "mechanism PureV31 used to carry it.",
+    "interfaces": ["OUiFourteenV2"],
+    "also": [],
+    "new": [],
+    # `after = None` -- APPEND. There is no anchor: this round has exactly one module and it is
+    # in no deploy chain. `also` was tried first and does not work here: it widens the keep-set,
+    # but a file still has to appear in SOME loader block to be placed, and AppReads appear in
+    # none. See the `after is None` branch in `_run_scoped_round`.
+    "extra": [("2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact", None)],
+    "init": [],
+    "break_before": [],
+    "excluded": dict(ROUNDS["2026-11-v33-dsa-capture"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -2788,11 +2944,25 @@ def main():
             ap = os.path.join(ROOT, relpath)
             if not os.path.exists(ap):
                 sys.exit(f"round {rname}: extra module missing from the tree: {relpath}")
-            idx = next((i for i, b in enumerate(scoped)
-                        if any(os.path.basename(x) == after for x in b["pacts"])), None)
-            if idx is None:
-                sys.exit(f"round {rname}: cannot place {os.path.basename(relpath)} -- "
-                         f"anchor {after} is not in this round")
+            # `after = None` MEANS APPEND, added 2026-11-22. An `extra` entry previously REQUIRED
+            # an anchor already in the round, which is unsatisfiable for a round whose only
+            # module is in no deploy chain -- PureV34 ships `14_O-UI-FOURTEEN.pact` alone, and
+            # AppReads load from `modules/APPREADS-OuronetUI.repl`, which this tool never globs.
+            # The planner reported "modules needing redeploy: 1 / modules deployed: 0" and then
+            # died in `max()` on an empty batch list, which is a true statement delivered as a
+            # crash.
+            #
+            # `also` is NOT the answer for that case even though it looks like it: `also` widens
+            # the keep-SET, and a file still has to appear in some loader block to be placed.
+            # AppReads appear in none.
+            if after is None:
+                idx = len(scoped) - 1
+            else:
+                idx = next((i for i, b in enumerate(scoped)
+                            if any(os.path.basename(x) == after for x in b["pacts"])), None)
+                if idx is None:
+                    sys.exit(f"round {rname}: cannot place {os.path.basename(relpath)} -- "
+                             f"anchor {after} is not in this round")
             scoped.insert(idx + 1, {"label": f"INJECTED {os.path.basename(relpath)}",
                                     "file": "(not in any deploy chain)", "line": 0,
                                     "pacts": [os.path.normpath(ap)],
@@ -3060,6 +3230,13 @@ DEPLOYABLE_RE = re.compile(r'^\((interface|module)\s+([A-Za-z0-9|_\-\.]+)', re.M
 # instruction to version-bump instead. An unversioned interface that changes has exactly one
 # correct answer, and it is not "skip it".
 LIVE_INTERFACES = {
+    # LANDED IN PureV31, 2026-11-22, and pinned here because V32 ships the FILE that hosts it.
+    # `03_TS01-C2.pact` declares `TalosStageOne_ClientTwoV6` beside the TS01-C2 module; the
+    # interface did not change this round and is already on chain, so emitting it again would
+    # abort the transaction and deploy nothing. This is the "co-hosted interface comes along for
+    # the ride" case the rest of this registry was written for, arriving for the fourth time.
+    "TalosStageOne_ClientTwoV6": "dec9d4ed2122143995ae7ac8d41e567d",
+
     "AgeOfZalmoxis": "a7345a4600ed8d83367a54714bab362d",   # unchanged since 21fa54f
 
     # ADDED 2026-11-10, after the V26 round DIED LIVE at transaction 01 with

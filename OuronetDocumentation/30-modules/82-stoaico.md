@@ -15,8 +15,8 @@ A citizen module above the launchpad venue.
 
 | | |
 |---|---|
-| module hash | `LZAEoYS_jv-A8SWs55JZLFjvbpfcH75EBEYK4nafSuU` |
-| deployed size | 55,655 characters |
+| module hash | `93mn8JLG4v-LmxBZ3xEyNRa-IuvWI-pKMA7XoAgwF-4` |
+| deployed size | 55,755 characters |
 | implements | `OuronetPolicyV2` |
 | repository source | `2_CITIZEN/7_Launchpad/5_StoicIco/05_STOAICO.pact` |
 

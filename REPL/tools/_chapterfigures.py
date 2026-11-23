@@ -91,7 +91,7 @@ def figures():
 CLAIMS = [
     ("03-cost-preview.md", "**435 of the 451 entrypoints have a preview", "preview_params_diff", 435),
     ("03-cost-preview.md", "Only 16 match",                          "preview_params_same", 16),
-    ("03-cost-preview.md", "carries **464** of them",                "previews",            464),
+    ("03-cost-preview.md", "carries **466** of them",                "previews",            466),
     # PAIRED IS NOT THE ENTRYPOINT COUNT, and conflating them is how this line went stale once
     # already. CORRECTED 2026-10-10: the gap it described is CLOSED -- all 437 entrypoints now
     # have an `INFO_` preview, because PureV6 gave the four `CC_Vacate*` the previews they had

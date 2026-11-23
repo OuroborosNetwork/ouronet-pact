@@ -146,8 +146,31 @@
                     [0.0 "no konto"]
                     [ (ref-DPTF::UR_Supply unity-dptf)
                       (try "no konto" (format "{}" [(stoa-ns.UNITY.get-balance konto)])) ])
-                (format "<(LQD|C_WrapUnity 100000)> => {}"
-                    [(ref-TS01-C2::LQD|C_WrapUnity patron patron 100000.0)])
+                ;;THE PREVIEW, QUOTED BEFORE THE CALL AND CHECKED AFTER IT. Added with
+                ;;`INFO_LIQUID|WrapUnity` itself: PureV31 shipped `LQD|C_WrapUnity` with NO
+                ;;preview at all, which made it the first priced-but-unquotable entrypoint in
+                ;;the registry -- OuronetUI skipped it, so no cost could be shown before
+                ;;signing. Template: `modules/LIQUID.repl <<LQD-01>>`.
+                ;;
+                ;;AN INFO_ MUST REPORT WHAT THE OP ACTUALLY CHARGES, which is why this is
+                ;;asserted against the real IGNIS delta rather than against a figure typed
+                ;;here. A preview that merely RETURNS something is the failure mode: it looks
+                ;;wired and quotes the wrong price.
+                (let
+                    (
+                        (predicted:object{OuronetInfoV4.ClientInfo}
+                            (INFO-ONE.INFO_LIQUID|WrapUnity patron patron 100000.0))
+                        (ignis0:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
+                    )
+                    (ref-TS01-C2::LQD|C_WrapUnity patron patron 100000.0)
+                    (map print
+                        [ (expect "<<UW-4b>> the preview's IGNIS quote equals what the wrap charged"
+                              (- ignis0 (ref-DALOS::UR_TF_AccountSupply patron false))
+                              (at "ignis-need" (at "ignis" predicted)))
+                          ;;AND IT IS NOT ZERO. A quote of 0 would match a charge of 0 and prove
+                          ;;nothing -- exactly how an unwired preview passes a cost test.
+                          (expect "<<UW-4c>> ...and wrapping is NOT free"
+                              true (> (at "ignis-need" (at "ignis" predicted)) 0.0)) ]))
                 ;;THE PEG. Wrapped supply equals native backing, exactly.
                 (expect "<<UW-5>> wrapped supply EQUALS the native backing"
                     (ref-DPTF::UR_Supply unity-dptf) (stoa-ns.UNITY.get-balance konto))
@@ -264,8 +287,19 @@
             )
             (map print
                 [
-                    (format "<(LQD|C_UnwrapUnity 1000)> => {}"
-                        [(ref-TS01-C2::LQD|C_UnwrapUnity patron patron 1000.0)])
+                    (let
+                        (
+                            (predicted:object{OuronetInfoV4.ClientInfo}
+                                (INFO-ONE.INFO_LIQUID|UnwrapUnity patron patron 1000.0))
+                            (ignis0:decimal (ref-DALOS::UR_TF_AccountSupply patron false))
+                        )
+                        (ref-TS01-C2::LQD|C_UnwrapUnity patron patron 1000.0)
+                        (map print
+                            [ (expect "<<UW-14b>> the preview's IGNIS quote equals what the unwrap charged"
+                                  (- ignis0 (ref-DALOS::UR_TF_AccountSupply patron false))
+                                  (at "ignis-need" (at "ignis" predicted)))
+                              (expect "<<UW-14c>> ...and unwrapping is NOT free"
+                                  true (> (at "ignis-need" (at "ignis" predicted)) 0.0)) ]))
                     ;;UNTAXED: the redeemer gets back EXACTLY what they burned. A transfer
                     ;;between parties is taxed; swapping your own Unity between two
                     ;;representations of itself is not.

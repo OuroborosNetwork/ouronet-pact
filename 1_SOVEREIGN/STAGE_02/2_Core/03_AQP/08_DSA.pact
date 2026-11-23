@@ -306,8 +306,16 @@
     ;;{3.1}  constants
     (defconst BAR                                       (CT_Bar))
     (defconst EOC                                       (CT_EmptyCumulator))
-    ;; Operator fee bounds (flat, per-mille): 1%..50%.
-    (defconst DSA_FEE_MIN:integer 10)
+    ;; Operator fee bounds (flat, per-mille): 0.1%..50%.
+    ;;
+    ;; THE FLOOR WAS 10 (1%) UNTIL 2026-11-22 AND IS NOW 1 (0.1%), owner ruling. The ceiling is
+    ;; a protection -- a delegator cannot be charged more than half -- but the floor protected
+    ;; nobody. An operator willing to run nodes for a tenth of a percent is competing on price,
+    ;; which is the behaviour a delegated-staking market wants, and 10 simply forbade the most
+    ;; competitive offers. ZERO is still refused: a free agency is indistinguishable from a
+    ;; misconfigured one, and the row default below is DSA_FEE_MIN, so zero as a floor would
+    ;; make "never set" and "set to free" the same value.
+    (defconst DSA_FEE_MIN:integer 1)
     (defconst DSA_FEE_MAX:integer 500)
     ;; Full-uptime promile (the oracle scale; capture-weight = capture-units × uptime / DSA_UPTIME_FULL).
     (defconst DSA_UPTIME_FULL:integer 1000)
@@ -365,7 +373,7 @@
             \ Operator account-ownership is enforced downstream in FVT|XE>ADMIT-DELEGATION."
         @event
         (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
-        (enforce (and (>= fee-per-mille DSA_FEE_MIN) (<= fee-per-mille DSA_FEE_MAX)) "Operator fee out of range (1%..50%)")
+        (enforce (and (>= fee-per-mille DSA_FEE_MIN) (<= fee-per-mille DSA_FEE_MAX)) "Operator fee out of range (0.1%..50%)")
         (compose-capability (P|SECURE-CALLER))
     )
     (defcap DSA|C>RECOMPUTE-CAPTURE (patron:string fvt-id:string score-entity-id:string)
@@ -453,7 +461,7 @@
             )
             (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
             (enforce (= executor fvt-owner) "Only the FVT owner may change the agency fee")
-            (enforce (and (>= fee-per-mille DSA_FEE_MIN) (<= fee-per-mille DSA_FEE_MAX)) "Operator fee out of range (1%..50%)")
+            (enforce (and (>= fee-per-mille DSA_FEE_MIN) (<= fee-per-mille DSA_FEE_MAX)) "Operator fee out of range (0.1%..50%)")
             (ref-DALOS::CAP_EnforceAccountOwnership fvt-owner)
         )
         (compose-capability (P|SECURE-CALLER))
@@ -597,14 +605,47 @@
         )
     )
     (defun URC_CaptureUnits:decimal (fvt-id:string score-entity-id:string)
-        @doc "How many whole capture units this agency currently commands = min(⌊Q / unit-score⌋, nodes): the \
-            \ stake supports ⌊Q/unit-score⌋ units, capped by the oracle-reported node count."
+        @doc "How many whole capture units this agency currently commands. \
+            \ \
+            \   external-oracle ON   min(⌊Q / unit-score⌋, nodes) -- the stake supports \
+            \                        ⌊Q/unit-score⌋ units, CAPPED by the attested node count. \
+            \   external-oracle OFF  ⌊Q / unit-score⌋ -- the stake alone decides. \
+            \ \
+            \ THE `OFF` BRANCH WAS SPECIFIED AND NEVER IMPLEMENTED, fixed 2026-11-22. \
+            \ `DSA-DELEGATED-STAKING-DESIGN.md` Sec3 is explicit: \"if OFF, the node/uptime \
+            \ check is disabled: capture-units = ⌊Q/unit-score⌋, uptime = 1000, no expiry\". \
+            \ This function capped by `nodes` UNCONDITIONALLY, and the per-FVT `oracle-on` flag \
+            \ the spec names is WRITTEN (`XE_SetFvtOracleOn`) and never READ. \
+            \ \
+            \ HOW THE HALF WENT MISSING. The per-FVT flag was later globalised into \
+            \ `FVT|DsaOracleConfig.external-oracle`, and that move carried the EXPIRY half \
+            \ (`URC_MemberEffectiveCapture` zeroes a stale member) while leaving the NODE-CAP \
+            \ half behind. The switch therefore turned off freshness and not oracling. \
+            \ \
+            \ WHY IT WAS INVISIBLE. Every test opens an agency and then WRITES AN ORACLE, so \
+            \ `nodes` was never 0 at the moment capture was read. The defect only appears in \
+            \ the configuration the switch exists to serve -- a vault running with no reporter \
+            \ at all -- where every agency stakes correctly and captures ZERO. Found on \
+            \ mainnet: `AncientHoldings` opened with Q=369,920 (18 units' worth) and \
+            \ capture-units 0. \
+            \ \
+            \ RECOMPUTE IS NOT AUTOMATIC. `capture-units` is STORED, refreshed on a stake, an \
+            \ unstake or an oracle write. An agency that opened before this fix keeps its \
+            \ stale 0 until one of those happens -- or until anyone calls the permissionless \
+            \ `C_RecomputeCapture`, which exists for exactly this."
         (let
             (
                 (raw:integer (floor (/ (URC_AgencyQuintessence score-entity-id) (dec (UR_DSA-TMP|UnitScore fvt-id)))))
-                (nodes:integer (UR_DSA-AGN|Nodes fvt-id score-entity-id))
             )
-            (dec (if (< raw nodes) raw nodes))
+            (if (RPS.UR_ExternalOracle)
+                (let
+                    (
+                        (nodes:integer (UR_DSA-AGN|Nodes fvt-id score-entity-id))
+                    )
+                    (dec (if (< raw nodes) raw nodes))
+                )
+                (dec raw)
+            )
         )
     )
     ;; [URCi]   cost readers — single source for exec billing + INFO preview
@@ -784,8 +825,16 @@
             (
                 (units:decimal (URC_CaptureUnits fvt-id score-entity-id))
             )
+            ;;UPTIME IS 1000 WHEN THE ORACLE IS OFF, per the same spec clause. Reading the
+            ;;STORED uptime there would let a figure written while the oracle was on go on
+            ;;derating an agency after oracling was switched off -- the stored value having
+            ;;become an unmaintained number nobody can refresh, since no reporter is running.
             (RPS.XE_SetMemberCapture fvt-id score-entity-id
-                units (UC_CaptureWeight units (UR_DSA-AGN|Uptime fvt-id score-entity-id)) oracle-ts)
+                units (UC_CaptureWeight units
+                          (if (RPS.UR_ExternalOracle)
+                              (UR_DSA-AGN|Uptime fvt-id score-entity-id)
+                              DSA_UPTIME_FULL))
+                oracle-ts)
         )
     )
     ;;{5.7}  User [A/C]

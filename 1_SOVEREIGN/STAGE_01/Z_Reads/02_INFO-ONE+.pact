@@ -1,5 +1,5 @@
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface InfoOneV5
+(interface InfoOneV6
     @doc "Exposes Functions from Information One Module"
 
     ;;<=========================================================================>
@@ -222,6 +222,11 @@
     (defun INFO_SWP|SmartSwapNoSlippageBundle:object{OuronetInfoV4.ClientInfo} (patron:string account:string input-id:string input-amount:decimal output-id:string bundle:object{SwapperUsageV4.SmartSwapPathBundle}))
     (defun INFO_SWP|SmartSwapWithSlippageBundle:object{OuronetInfoV4.ClientInfo} (patron:string account:string input-id:string input-amount:decimal output-id:string slippage-bounds:object{SwapperUsageV4.Slippage} bundle:object{SwapperUsageV4.SmartSwapPathBundle}))
     (defun INFO_LIQUID|WrapStoa:object{OuronetInfoV4.ClientInfo} (patron:string wrapper:string amount:decimal))
+    ;;THE UNITY PAIR, ADDED IN V6 -- the previews PureV31 shipped without. Until these
+    ;;existed, `LQD|C_WrapUnity` and `LQD|C_UnwrapUnity` were the only entrypoints in the
+    ;;registry with no cost preview, so OuronetUI could not quote them before signing.
+    (defun INFO_LIQUID|WrapUnity:object{OuronetInfoV4.ClientInfo} (patron:string wrapper:string amount:decimal))
+    (defun INFO_LIQUID|UnwrapUnity:object{OuronetInfoV4.ClientInfo} (patron:string unwrapper:string amount:decimal))
     (defun INFO_LIQUID|UnwrapStoa:object{OuronetInfoV4.ClientInfo} (patron:string unwrapper:string amount:decimal))
     (defun INFO_LIQUID|WrapUrStoa:object{OuronetInfoV4.ClientInfo} (patron:string wrapper:string amount:decimal))
     (defun INFO_LIQUID|UnwrapUrStoa:object{OuronetInfoV4.ClientInfo} (patron:string unwrapper:string amount:decimal))
@@ -269,7 +274,7 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     ;;
-    (implements InfoOneV5)
+    (implements InfoOneV6)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -3179,7 +3184,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                 (uw:string (ref-I|OURONET::OI|UC_ShortAccount unwrapper))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -3193,7 +3198,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                 (uw:string (ref-I|OURONET::OI|UC_ShortAccount wrapper))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -3207,7 +3212,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                 (uw:string (ref-I|OURONET::OI|UC_ShortAccount unwrapper))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -3221,13 +3226,44 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                 (uw:string (ref-I|OURONET::OI|UC_ShortAccount wrapper))
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
                 [(format "Operation: Wraps {} Stoa to the Payment Key of the Wrapper {}" [amount uw])]
                 [(format "Succesfully wrapped {} Stoa to the Payment Key of the Wrapper {}" [amount uw])]
                 (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-LIQUID::URCi_WrapStoa wrapper amount)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
+        ))
+    (defun INFO_LIQUID|WrapUnity:object{OuronetInfoV4.ClientInfo}
+        (patron:string wrapper:string amount:decimal)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
+                (uw:string (ref-I|OURONET::OI|UC_ShortAccount wrapper))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Wraps {} native Unity into the Unity DPTF for the Wrapper {}" [amount uw])
+                 "Wrapping is UNTAXED on both halves -- the native deposit bypasses the volumetric fee, so the DPTF you receive matches the Unity you gave exactly"]
+                [(format "Succesfully wrapped {} native Unity for the Wrapper {}" [amount uw])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-LIQUID::URCi_WrapUnity wrapper amount)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
+        ))
+    (defun INFO_LIQUID|UnwrapUnity:object{OuronetInfoV4.ClientInfo}
+        (patron:string unwrapper:string amount:decimal)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
+                (uw:string (ref-I|OURONET::OI|UC_ShortAccount unwrapper))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Unwraps {} Unity DPTF back to native Unity for the Unwrapper {}" [amount uw])
+                 "The REDEMPTION is untaxed -- it debits the backing directly rather than through a transfer, so no volumetric fee applies to the unwrap itself"
+                 "The IGNIS figure below prices the DPTF transfer and burn. It does NOT include the token's volumetric fee, which is paid in Unity and not in IGNIS"]
+                [(format "Succesfully unwrapped {} Unity DPTF for the Unwrapper {}" [amount uw])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-LIQUID::URCi_UnwrapUnity unwrapper amount)))
                 (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
         ))
     ;;

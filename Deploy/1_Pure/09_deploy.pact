@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 9 of 26
 ;; This is STEP 9 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-8 must have run first, including the init steps between deploys.
-;; 4 source file(s), 254,062 gas measured in the REPL gas model, 250,523 bytes
+;; 4 source file(s), 254,093 gas measured in the REPL gas model, 250,523 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact
@@ -4949,7 +4949,7 @@
         (with-capability (P|ADMINISTRATIVE-SUMMONER)
             (let
                 (
-                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                 )
                 (ref-LIQUID::A_MigrateLiquidFunds GASLESS-PATRON executor migration-target-stoa-account)
             )

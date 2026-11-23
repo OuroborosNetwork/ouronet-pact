@@ -1833,7 +1833,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1850,7 +1850,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                     (sw:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1867,7 +1867,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                     (sw:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1888,7 +1888,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                     (sw:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1912,7 +1912,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                     (su:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1936,7 +1936,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                     (sw:string (ref-I|OURONET::OI|UC_ShortAccount executor))
                 )
                 (ref-IGNIS::XE_CollectIgnis patron

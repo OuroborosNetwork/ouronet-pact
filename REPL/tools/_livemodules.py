@@ -40,6 +40,23 @@ CACHE = os.path.join(ROOT, "Deploy", "LIVE-MODULES.json")
 RAW = os.path.join(ROOT, "Deploy", ".live-source-cache.json")
 NS = "ouronet-ns"
 
+# THE SECOND NAMESPACE, added 2026-11-22. `NS` was a single constant for every round up to V31,
+# which is the first to deploy into two. The failure was NOT loud: `describe-module` on
+# `ouronet-ns.UNITY` simply fails, so a live module read as absent and
+# `_liveinterfaces.py --seal` refused a landed round with "module UNITY: NOT DEPLOYED at all"
+# -- while UNITY was live on all TEN chains. A tool that reports a successful deploy as a
+# failure is worse than one that says nothing, because the next real failure is read as noise.
+#
+# Resolved from the SOURCE PATH rather than a name list: anything under `0_Stoa/` is `stoa-ns`,
+# everything else is Ouronet's. A hand-kept list of stoa-ns module names would be one more
+# thing to forget on the next cross-namespace module.
+STOA_NS = "stoa-ns"
+
+
+def ns_of(path):
+    """Which namespace a module's SOURCE declares it in."""
+    return STOA_NS if "0_Stoa" in str(path).replace("\\", "/").split("/") else NS
+
 
 def _rpc():
     """Borrow the probe that already exists rather than writing a second one."""
@@ -54,7 +71,21 @@ def _rpc():
 def repo_modules():
     """Every module the repo declares, name -> source path. Deploy order is the file order."""
     out = {}
-    for base in ("1_SOVEREIGN", "2_CITIZEN"):
+    # `0_Stoa` ADDED 2026-11-22, and its absence was the whole reason `--seal` called a landed
+    # round a failure. The two roots below are the Ouronet tree; UNITY lives in neither, so it
+    # was never SCANNED -- not "probed and found missing", simply never asked about. The tool
+    # then reported "module UNITY: NOT DEPLOYED at all" about a module live on ten chains.
+    #
+    # This is the same shape as `_bandplan`'s Talos blindness and `_executorplan`'s
+    # citizen-directory blindness: a hardcoded root list cannot report its own incompleteness.
+    # What makes it safe to widen here is `ns_of()` above -- a `0_Stoa` module is probed in
+    # `stoa-ns`, so adding the root does not ask the wrong namespace for it.
+    # `0_Stoa/unity` ONLY, not all of `0_Stoa`. Widening to the whole directory was tried first
+    # and reported `coin`, `ns`, `guards`, `gas-guards` and `STOA` as NOT DEPLOYED -- every one
+    # of them live, because they are ROOT modules (`coin`, not `stoa-ns.coin`) or genesis
+    # sources this repo does not own. Six false alarms to fix one real blind spot is a bad
+    # trade: the point of this tool is that "not deployed" MEANS something.
+    for base in ("0_Stoa/unity", "1_SOVEREIGN", "2_CITIZEN"):
         for path in sorted(glob.glob(os.path.join(ROOT, base, "**", "*.pact"), recursive=True)):
             txt = io.open(path, encoding="utf8", errors="replace").read()
             for name in re.findall(r"^\(module\s+(\S+)", txt, re.M):
@@ -98,10 +129,24 @@ def probe():
     raw = load_raw()
     mods = cache.setdefault("modules", {})
     repo = repo_modules()
+
+    # PRUNE WHAT THE REPO NO LONGER HAS. This dict was only ever ADDED to, so an entry outlived
+    # its source for ever -- and the artefact is what the documentation and the deploy planner
+    # read. Found 2026-11-22 the obvious way: a probe widened to all of `0_Stoa` wrote `coin`,
+    # `ns`, `guards`, `gas-guards`, `coinn` and `STOA` into it, narrowing the scan back did not
+    # remove them, and the file went on reporting six live root modules as NOT DEPLOYED.
+    #
+    # The same shape as `_patronslots`' five entries that outlived their sites: an append-only
+    # registry cannot report its own staleness, so the stale rows are indistinguishable from
+    # findings. Pruning is one line and makes "not deployed" mean something again.
+    for gone in [k for k in mods if k not in repo]:
+        del mods[gone]
+
     fetched = reused = missing = 0
 
     for name in sorted(repo):
-        st, h = rpc(f'(at "hash" (describe-module "{NS}.{name}"))')
+        ns = ns_of(repo[name])
+        st, h = rpc(f'(at "hash" (describe-module "{ns}.{name}"))')
         if st != "OK" or not isinstance(h, str):
             # Not deployed. Recorded rather than skipped: a module the repo has and the chain does
             # not is a fact the documentation must state, not a gap to paper over.
@@ -113,11 +158,11 @@ def probe():
             reused += 1
             prev["repoPath"] = repo[name]
             continue
-        st, code = rpc(f'(at "code" (describe-module "{NS}.{name}"))')
+        st, code = rpc(f'(at "code" (describe-module "{ns}.{name}"))')
         if st != "OK" or not isinstance(code, str):
             print(f"  !! {name}: hash read but code did not")
             continue
-        st, ifaces = rpc(f'(at "interfaces" (describe-module "{NS}.{name}"))')
+        st, ifaces = rpc(f'(at "interfaces" (describe-module "{ns}.{name}"))')
         mods[name] = {
             "deployed": True, "hash": h, "repoPath": repo[name],
             "interfaces": ifaces if st == "OK" and isinstance(ifaces, list) else [],

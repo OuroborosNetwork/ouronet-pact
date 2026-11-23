@@ -17,9 +17,9 @@ A citizen module above the launchpad venue.
 
 | | |
 |---|---|
-| module hash | `aMYspM5XxMde1EiZRwTE4bkQheHd7AkIdP3L5YYKXQQ` |
+| module hash | `ZhqIa49YbA9Qn038IADgcR6Lljo1Obhs8wjmmtdcNw8` |
 | deployed size | 22,054 characters |
-| implements | `OuronetPolicyV2`, `SaleCustodiansV3` |
+| implements | `OuronetPolicyV2`, `SaleCustodiansV4` |
 | repository source | `2_CITIZEN/7_Launchpad/3_Custodians/03_Custodians.pact` |
 
 **Tables it owns** — 3

@@ -891,7 +891,7 @@
                     (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-LIQUID:module{StoaLiquidStakingV4} LIQUID)
+                    (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
                     (ref-ORBR:module{OuroborosV4} OUROBOROS)
                     (ref-SWP:module{SwapperV5} SWP)
                     (ref-SWPU:module{SwapperUsageV4} SWPU)

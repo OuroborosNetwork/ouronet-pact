@@ -14182,6 +14182,20 @@
     "type": "decimal"
    }
   ],
+  "INFO-ONE.INFO_LIQUID|UnwrapUnity": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "unwrapper",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
   "INFO-ONE.INFO_LIQUID|UnwrapUrStoa": [
    {
     "name": "patron",
@@ -14197,6 +14211,20 @@
    }
   ],
   "INFO-ONE.INFO_LIQUID|WrapStoa": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "wrapper",
+    "type": "string"
+   },
+   {
+    "name": "amount",
+    "type": "decimal"
+   }
+  ],
+  "INFO-ONE.INFO_LIQUID|WrapUnity": [
    {
     "name": "patron",
     "type": "string"
@@ -19664,5 +19692,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "6daa263de1f30020"
+ "surfaceHash": "370fe2c548c7ec50"
 }

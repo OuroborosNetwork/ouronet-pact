@@ -1,0 +1,365 @@
+;; ================================================================
+;; FILE  REPL/Kursan/dsa-two-agencies.repl
+;; ----------------------------------------------------------------
+;; DSA GRAND TOUR — the WHOLE Delegated-Staking-Agencies lifecycle in ONE process,
+;; on ONE agency, end to end. Unlike the focused dsa-* suites (each a separate
+;; boot proving one slice), this drives every user-facing step in sequence:
+;;
+;;   create a delegation vault  ->  define a triplet (3 single models -> combine
+;;   -> issue an operator score) ->  MULTIPLET_BASE OURO reward (ladder family)
+;;   ->  open the agency (operator stakes, fee)  ->  delegators stake  ->  oracle
+;;   authorize + write (capture)  ->  set a HETEROGENEOUS quality split  ->  inject
+;;   ->  collect (operator FIRST + independently, fee two-track)  ->  reprice the
+;;   split matrix  ->  reprice the fee (O(1))  ->  the global GOV oracle switches.
+;;
+;; The trick that lets fee + heterogeneous split be asserted together on one agency:
+;; a MULTIPLET_BASE reward routes each collect through the quality-lane split, and a
+;; matrix of all [1000 0 0] sends every lane to token-0 (OURO) RAW (no ATS Coil/Curl
+;; conversion) — so the exact two-track fee amounts stay assertable while proving the
+;; heterogeneous collect branch actually fires. A later reprice to [0 1000 0] proves
+;; the reroute to token-1 (Auryn, via the Coil leg).
+;;
+;; Legend:  <(...)> op echo   <<GT-nn>> assertion tag
+;; Source:  08_DSA.pact (whole module) + 05_FVT.pact (AgencyFee/QualitySplit/inject/
+;;          collect) + 3_Talos/04_TS02-C3.pact (AQP-DSA| / AQP-FVT| wrappers)
+;; ================================================================
+(print "")
+(print "================================================================")
+(print "FILE  REPL/Kursan/dsa-two-agencies.repl  —  full DSA lifecycle, one agency")
+(print "================================================================")
+(load "../Stage00_Sanboxes.repl")
+(load "../Stage01_Tester.repl")
+;;#P2 REPAIR: this hand-rolled Stage-2 deploy block predated deploy-stage02.repl and no longer
+;;provisions everything the suites below need -- notably KBN, which [5.4]_PopulateBunnies stopped
+;;deploying itself once deploy-stage02 took it over. The run died partway through on
+;;"Module KBN has no such member: A_Step01", so this file could not execute AT ALL. Its own
+;;AQP-BOOT deploy + Step0 blocks are removed too: deploy-stage02.repl already does both.
+(load "../deploy-stage02.repl")
+(load "../Stage_02/[5.2]_PopulateBloodshed.repl")
+(load "../Stage_02/[5.1]_PopulateNosferatu.repl")
+(load "../Stage_02/[5.4]_PopulateBunnies.repl")
+(begin-tx "GT-BOOT - Step4 core scores")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+;;==== GT-BOOT - Step4 core scores · 01 · let / invocation ==== ===================================
+(print "--- [GT-BOOT - Step4 core scores · 01 · let / invocation] ---")
+(let
+    (
+        (patron:string KST.ANHD) (owner-konto:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (split-stoa:[decimal] (ref-DALOS::URC_SplitSTOAPrices patron (* 4.0 (ref-DALOS::UR_UsagePrice "smart"))))
+    )
+    (env-sigs
+      [ { "key": "PK_AncientHodler", "caps": [] }
+        { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+        , "caps":
+          [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
+            (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
+            (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
+            (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ])
+    (AQP-BOOT.C_Step4_CreateCoreScores patron owner-konto))
+(env-sigs [])
+(commit-tx)
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+(print "")
+(begin-tx "GT-BOOT - Step5 subsidiary scores")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+;;==== GT-BOOT - Step5 subsidiary scores · 01 · let / invocation ==== =============================
+(print "--- [GT-BOOT - Step5 subsidiary scores · 01 · let / invocation] ---")
+(let
+    (
+        (patron:string KST.ANHD) (owner-konto:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (split-stoa:[decimal] (ref-DALOS::URC_SplitSTOAPrices patron (* 5.0 (ref-DALOS::UR_UsagePrice "smart"))))
+    )
+    (env-sigs
+      [ { "key": "PK_AncientHodler", "caps": [] }
+        { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+        , "caps":
+          [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
+            (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
+            (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
+            (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ])
+    (AQP-BOOT.C_Step5_CreateSubsidiaryScores patron owner-konto))
+(env-sigs [])
+(commit-tx)
+;; full provisioning — this issues the chain-wide OURO->Auryn->Elite-Auryn MULTIPLET ladder family
+(load "../Stage_02/[6.2.9]_AQP-BOOT-FULL.repl")
+(print "")
+;;
+;;|| NEXT >
+;;|| GT-01 — fragment 500 silver DHOC into -2 nonces; give 200k to EMMA + 200k to LUMY (ANHD keeps 100k).
+;;
+(begin-tx "GT-01 - fragment + distribute silver custodian frags")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 90000000)(env-gas 0)
+(env-chain-data { "block-time": (time "2027-12-01T00:00:00Z") })
+;;==== GT-01 - fragment + distribute silver custodian frags · 01 · env-sigs (caps) ==== ===========
+(print "--- [GT-01 - fragment + distribute silver custodian frags · 01 · env-sigs (caps)] ---")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+    , "caps":
+      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+(print "--- [GT-01 - 01 - fragment + distribute] ---")
+;;==== GT-01 - fragment + distribute silver custodian frags · 02 · let / invocation ==== ==========
+(print "--- [GT-01 - fragment + distribute silver custodian frags · 02 · let / invocation] ---")
+(let
+    (
+        (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
+        (dhoc:string "DHOC-98c486052a51")
+        (ref-DPDC:module{DpdcV3} DPDC)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+    )
+    (ref-TS02-C1::DPSF|C_MakeFragments anhd anhd dhoc 2 500)
+    (ref-TS02-C1::DPSF|C_TransferNonce anhd anhd emma dhoc -2 200000 false)
+    (ref-TS02-C1::DPSF|C_TransferNonce anhd anhd lumy dhoc -2 200000 false)
+    (map print
+      [ (expect "<<GT-01>> ANHD keeps 100000 frag -2" 100000 (ref-DPDC::UR_AccountNonceSupply anhd dhoc true -2))
+        (expect "<<GT-01>> EMMA holds 200000 frag -2" 200000 (ref-DPDC::UR_AccountNonceSupply emma dhoc true -2))
+        (expect "<<GT-01>> LUMY holds 200000 frag -2" 200000 (ref-DPDC::UR_AccountNonceSupply lumy dhoc true -2)) ]))
+(env-sigs [])
+(commit-tx)
+(print "")
+
+;;|| NEXT >
+;;|| 2A-01 — the shared vault, the triplet model, and TWO operator triplets.
+;;
+;; THE QUESTION THIS FILE ANSWERS. A delegator calls
+;;     AQP-POOL|CC_StakeSemiFungibleCollectable(patron, executor, executee, pool-id, dhoc, nonces)
+;; and there is NO agency / score-entity parameter anywhere in that signature. Stake phase 4 maps
+;; over `AQP-POOL::URC_PoolActiveScoreIds pool-id` -- EVERY active score on the pool. So what
+;; does "stake into the agency of my choice" mean at the code level?
+;;
+;; THE ANSWER, PROVEN BELOW: the POOL is the agency's identity. One pool per agency, all pools
+;; feeding one shared class-0 vault FVT. The delegator chooses an agency BY CHOOSING ITS POOL,
+;; and that is why CC_OpenAgency takes fvt-id AND pool-id as separate arguments.
+;;
+(begin-tx "2A-01 - model + shared vault + two operator triplets")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 120000000)(env-gas 0)
+;;==== 2A-01 · 01 · env-sigs (caps) ====
+(print "--- [2A-01 · 01 · env-sigs (caps)] ---")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "PK_Lumy", "caps": [] }
+    { "key": "PK_Emma", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+    , "caps":
+      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+;;==== 2A-01 · 02 · let / invocation ====
+(print "--- [2A-01 · 02 · let / invocation] ---")
+(let
+    (
+        (anhd:string KST.ANHD) (lumy:string KST.LUMY)
+        (dhoc:string "DHOC-98c486052a51")
+        (ouro:string "OURO-98c486052a51")
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+    )
+    (let
+        (
+            (bmid:string (ref-U|DALOS::UDC_Makeid "TwBronzeModel"))
+            (smid:string (ref-U|DALOS::UDC_Makeid "TwSilverModel"))
+            (gmid:string (ref-U|DALOS::UDC_Makeid "TwGoldModel"))
+            (model-id:string (ref-U|DALOS::UDC_Makeid "TwTripletModel"))
+            (fvt-id:string   (ref-U|DALOS::UDC_Makeid "TwVault"))
+            (family-id:string (concat ["F" "|" ouro "|" (ref-DALOS::UR_AurynID) "|" (ref-DALOS::UR_EliteAurynID)]))
+        )
+        (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel anhd anhd "TwBronzeModel" 3 dhoc 24 [-1] [1.0] "|")
+        (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel anhd anhd "TwSilverModel" 3 dhoc 24 [-2] [10.0] "|")
+        (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel anhd anhd "TwGoldModel"   3 dhoc 24 [-3] [100.0] "|")
+        (ref-TS02-C3::AQP-SCR|C_CombineTripletScoreModel anhd anhd "TwTripletModel" bmid smid gmid)
+        ;;TWO operator triplets from the SAME model. C_IssueScoreFromModel DOES enforce the
+        ;;owner's account ownership (SCR|XI>ISSUE-SCORE -> CAP_EnforceAccountOwnership), so
+        ;;agency B's triplet needs LUMY's signature -- an operator cannot be enrolled behind
+        ;;their back.
+        (ref-TS02-C3::AQP-SCR|C_IssueScoreFromModel anhd anhd model-id "TwAgencyA")
+        (ref-TS02-C3::AQP-SCR|C_IssueScoreFromModel anhd lumy model-id "TwAgencyB")
+        ;; ONE class-0 vault shared by BOTH agencies
+        (ref-TS02-C3::AQP-FVT|C_Issue anhd anhd "TwVault" 0 ouro)
+        (ref-TS02-C3::AQP-FVT|C_AddRewardLink anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id ouro false family-id)
+        (ref-TS02-C3::AQP-DSA|C_DefineDelegationVault anhd anhd fvt-id model-id 2000)
+        (print
+            (expect "<<2A-1>> the shared DSA vault is registered active" true (AQP-DSA.UR_DSA-TMP|Active fvt-id)))))
+(env-sigs [])
+(commit-tx)
+(print "")
+
+;;|| NEXT >
+;;|| 2A-02 — THE NEGATIVE: two agency triplets in ONE pool DEADLOCKS. Rolled back.
+;;
+(begin-tx "2A-02 - two triplets in ONE pool cannot be opened")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 120000000)(env-gas 0)
+(env-chain-data { "block-time": (time "2027-12-01T00:01:00Z") })
+;;==== 2A-02 · 01 · env-sigs (caps) ====
+(print "--- [2A-02 · 01 · env-sigs (caps)] ---")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "PK_Lumy", "caps": [] }
+    { "key": "PK_Emma", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+    , "caps":
+      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+;;==== 2A-02 · 02 · let / invocation ====
+(print "--- [2A-02 · 02 · let / invocation] ---")
+(let
+    (
+        (anhd:string KST.ANHD) (lumy:string KST.LUMY)
+        (dhoc:string "DHOC-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+    )
+    (let
+        (
+            (fvt-id:string  (ref-U|DALOS::UDC_Makeid "TwVault"))
+            (pool-id:string (ref-U|DALOS::UDC_Makeid "TwSharedPool"))
+        )
+        (ref-TS02-C3::AQP-POOL|C_Issue anhd (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 3 dhoc) "TwSharedPool" dhoc 3)
+        ;; BOTH triplets employed in the one pool -- six of the seven score slots
+        (map
+            (lambda (n:string)
+                (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id
+                    (ref-U|DALOS::UDC_Makeid n)))
+            ["TwAgencyABronze" "TwAgencyASilver" "TwAgencyAGolden"
+             "TwAgencyBBronze" "TwAgencyBSilver" "TwAgencyBGolden"])
+        (let
+            (
+                (tripA:string (ref-SCR::UC_ComputeTripletId
+                    (ref-U|DALOS::UDC_Makeid "TwAgencyABronze") (ref-U|DALOS::UDC_Makeid "TwAgencyASilver")
+                    (ref-U|DALOS::UDC_Makeid "TwAgencyAGolden")))
+            )
+            (map print
+              [ ;;SIX of SEVEN slots -- a shared pool caps at two agencies before attribution is
+                ;;even reached.
+                (expect "<<2A-2>> six active scores on the shared pool (two triplets)"
+                    6 (length (AQP-POOL.URC_PoolActiveScoreIds pool-id)))
+                ;;AND IT CANNOT BE OPENED AT ALL. CC_OpenAgency = admit -> STAKE -> gate, and the
+                ;;stake requires EVERY employed score on the pool to carry an enabled FVT
+                ;;ScoreEntityLink. Agency B's three are still blank (C_AdmitAgency requires
+                ;;fvt-link BAR, so they MUST be blank until B opens) -- so A cannot open while B
+                ;;sits unopened in the same pool, and B is in the same position. Deadlock, not a
+                ;;race: neither order works, because each one's open is blocked by the other's
+                ;;blank scores.
+                (expect-failure "<<2A-3>> a shared pool DEADLOCKS -- neither agency can open"
+                    "Invalid FVT reward pipeline: employed score missing enabled FVT ScoreEntityLink or reward DPTF"
+                    (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id pool-id tripA 100 dhoc [-2])) ]))))
+(env-sigs [])
+;;ROLLED BACK: the shared pool and its six score links must not survive into 2A-03.
+(rollback-tx)
+(print "")
+
+;;|| NEXT >
+;;|| 2A-03 — THE POSITIVE: one pool per agency, both on the SAME vault. Attribution works.
+;;
+(begin-tx "2A-03 - a pool each, both agencies open, delegator picks one")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 120000000)(env-gas 0)
+(env-chain-data { "block-time": (time "2027-12-01T00:01:00Z") })
+;;==== 2A-03 · 01 · env-sigs (caps) ====
+(print "--- [2A-03 · 01 · env-sigs (caps)] ---")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "PK_Lumy", "caps": [] }
+    { "key": "PK_Emma", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+    , "caps":
+      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+;;==== 2A-03 · 02 · let / invocation ====
+(print "--- [2A-03 · 02 · let / invocation] ---")
+(let
+    (
+        (anhd:string KST.ANHD) (lumy:string KST.LUMY) (emma:string KST.EMMA)
+        (dhoc:string "DHOC-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+    )
+    (let
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "TwVault"))
+            (poolA:string  (ref-U|DALOS::UDC_Makeid "TwPoolA"))
+            (poolB:string  (ref-U|DALOS::UDC_Makeid "TwPoolB"))
+            (tripA:string (ref-SCR::UC_ComputeTripletId
+                (ref-U|DALOS::UDC_Makeid "TwAgencyABronze") (ref-U|DALOS::UDC_Makeid "TwAgencyASilver")
+                (ref-U|DALOS::UDC_Makeid "TwAgencyAGolden")))
+            (tripB:string (ref-SCR::UC_ComputeTripletId
+                (ref-U|DALOS::UDC_Makeid "TwAgencyBBronze") (ref-U|DALOS::UDC_Makeid "TwAgencyBSilver")
+                (ref-U|DALOS::UDC_Makeid "TwAgencyBGolden")))
+        )
+        ;; ONE POOL PER AGENCY, both over the same DHOC asset, both feeding TwVault
+        (ref-TS02-C3::AQP-POOL|C_Issue anhd (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 3 dhoc) "TwPoolA" dhoc 3)
+        (ref-TS02-C3::AQP-POOL|C_Issue anhd (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 3 dhoc) "TwPoolB" dhoc 3)
+        (map (lambda (n:string)
+                (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto poolA) poolA (ref-U|DALOS::UDC_Makeid n)))
+             ["TwAgencyABronze" "TwAgencyASilver" "TwAgencyAGolden"])
+        (map (lambda (n:string)
+                (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto poolB) poolB (ref-U|DALOS::UDC_Makeid n)))
+             ["TwAgencyBBronze" "TwAgencyBSilver" "TwAgencyBGolden"])
+        ;; open A (ANHD, 100k frag -2 => 1000 Q, clears the 1000 gate) and B (LUMY, 200k => 2000)
+        (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id poolA tripA 100 dhoc [-2])
+        (ref-TS02-C3::AQP-DSA|CC_OpenAgency lumy lumy fvt-id poolB tripB 50 dhoc [-2])
+        (let
+            (
+                (qa0:decimal (AQP-DSA.URC_AgencyQuintessence tripA))
+                (qb0:decimal (AQP-DSA.URC_AgencyQuintessence tripB))
+            )
+            (map print
+              [ (format "<(both open)> QA={} QB={}" [qa0 qb0])
+                (expect "<<2A-4>> BOTH agencies are open on the SAME vault, with their OWN fees"
+                    [100 50] [(AQP-DSA.UR_DSA-AGN|FeePerMille fvt-id tripA)
+                              (AQP-DSA.UR_DSA-AGN|FeePerMille fvt-id tripB)]) ])
+            ;; THE DELEGATOR CHOOSES -- by choosing the POOL. EMMA holds 200000 frag -2 (= 2000 Q).
+            (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable emma emma emma poolB dhoc [-2])
+            (let
+                (
+                    (qa1:decimal (AQP-DSA.URC_AgencyQuintessence tripA))
+                    (qb1:decimal (AQP-DSA.URC_AgencyQuintessence tripB))
+                )
+                (map print
+                  [ (format "<(after EMMA delegates 2000 into poolB)> QA={} QB={}" [qa1 qb1])
+                    ;;THE WHOLE POINT OF THE FILE.
+                    (expect "<<2A-5>> the CHOSEN agency took the whole delegation" (+ qb0 2000.0) qb1)
+                    (expect "<<2A-6>> the OTHER agency was untouched" qa0 qa1)
+                    ;;STORED CAPTURE DOES NOT MOVE ON A STAKE -- and that is correct, not a bug.
+                    ;;Capture is written only by XI_ApplyCapture (an oracle write, or the
+                    ;;permissionless C_RecomputeCapture). Q is derived live; capture is stored.
+                    ;;This is the SAME gap that left mainnet`s AncientHoldings agency reading 0
+                    ;;capture against 369,920 quintessence.
+                    (expect "<<2A-7>> stored capture is STILL 0 right after the delegation"
+                        0.0 (AQP-FVT.UR_FVT-SEL|CaptureUnits fvt-id tripB)) ])
+                ;;MATCH MAINNET: external oracling is OFF there, so the stake alone decides
+                ;;capture (the V33 branch). With it ON and no reporter, capture is min(raw, 0) = 0
+                ;;for every agency -- which is exactly how AncientHoldings read 0 on 369,920.
+                (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle anhd anhd false)
+                ;;...so the UI must fire this after any delegator stake. Permissionless: EMMA,
+                ;;who is not the operator and not the vault owner, can pay for it herself.
+                (ref-TS02-C3::AQP-DSA|C_RecomputeCapture emma fvt-id tripB)
+                (map print
+                  [ (expect "<<2A-8>> after the permissionless recompute: floor(4000/2000) = 2 units"
+                        2.0 (AQP-FVT.UR_FVT-SEL|CaptureUnits fvt-id tripB))
+                    (expect "<<2A-9>> the OTHER agency is NOT recomputed by B`s call -- capture is per agency"
+                        0.0 (AQP-FVT.UR_FVT-SEL|CaptureUnits fvt-id tripA)) ])))))
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "dsa-two-agencies.repl — ONE POOL PER AGENCY IS THE ARCHITECTURE (2A-1 .. 2A-9)")

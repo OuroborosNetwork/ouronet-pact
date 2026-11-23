@@ -3,7 +3,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface StoaLiquidStakingV4
+(interface StoaLiquidStakingV5
     @doc "Exposes the functions needed for Stoa Liquid Staking, Wrap and Unwrap STOA \
         \ as well as their URSTOA Counterparts"
 
@@ -50,6 +50,12 @@
     (defun UR_IzOuronetAccountRegisteredForUrstoaHoldings:bool (ouronet-account:string))
     (defun URCi_UnwrapStoa:object{IgnisCollectorV4.OutputCumulator} (unwrapper:string amount:decimal))
     (defun URCi_WrapStoa:object{IgnisCollectorV4.OutputCumulator} (wrapper:string amount:decimal))
+    ;;THE UNITY PAIR, ADDED IN V5. `C_WrapUnity` / `C_UnwrapUnity` shipped in PureV31 WITHOUT
+    ;;these, which made them the first entrypoints in the system to be priced and unquotable:
+    ;;an `INFO_` reader for a wrap is `OI|UDC_DynamicIgnisCost` over `LIQUID::URCi_<op>`, so
+    ;;with no `URCi_` there was no preview to write, and OuronetUI skipped both.
+    (defun URCi_WrapUnity:object{IgnisCollectorV4.OutputCumulator} (wrapper:string amount:decimal))
+    (defun URCi_UnwrapUnity:object{IgnisCollectorV4.OutputCumulator} (unwrapper:string amount:decimal))
     (defun URCi_UnwrapUrStoa:object{IgnisCollectorV4.OutputCumulator} (unwrapper:string amount:decimal))
     (defun URCi_WrapUrStoa:object{IgnisCollectorV4.OutputCumulator} (wrapper:string amount:decimal))
     ;;{5.4}  Validate [UEV/CAP]
@@ -107,7 +113,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements StoaLiquidStakingV4)
+    (implements StoaLiquidStakingV5)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -491,6 +497,72 @@
                 [
                     (ref-DPTF::URCi_Mint w-stoa-id lq-sc false)
                     (ref-TFT::URCi_Transfer w-stoa-id lq-sc wrapper amount)
+                ]
+                []
+            )
+        )
+    )
+    (defun URCi_WrapUnity:object{IgnisCollectorV4.OutputCumulator}
+        (wrapper:string amount:decimal)
+        @doc "Cost preview for `C_WrapUnity`: mint the Unity DPTF on LIQUID + LIQUID->wrapper \
+            \ transfer, re-derived purely. Same two legs as `URCi_WrapStoa`, on `UR_UnityID`. \
+            \ \
+            \ THE NATIVE DEPOSIT IS NOT PRICED HERE, and that is not an omission. `C_WrapUnity` \
+            \ ends on `UNITY::XE_WrapDeposit`, which moves native Unity on the STOA side -- it \
+            \ costs no IGNIS and contributes no leg, exactly as the STOA fuel intake does not \
+            \ appear in `URCi_WrapStoa`. A preview that invented a leg for it would quote a \
+            \ price the collector never charges. \
+            \ \
+            \ WRAPPING IS UNTAXED ON BOTH HALVES, so there is no volumetric fee to add. The \
+            \ deposit goes through `XE_WrapDeposit` rather than `transfer` precisely because \
+            \ `transfer` would route through `XI_UnitySpend` and take one -- which would break \
+            \ the peg, not merely change the price."
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (lq-sc:string LIQUID|SC_NAME)
+                (unity-id:string (ref-DALOS::UR_UnityID))
+            )
+            (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                [
+                    (ref-DPTF::URCi_Mint unity-id lq-sc false)
+                    (ref-TFT::URCi_Transfer unity-id lq-sc wrapper amount)
+                ]
+                []
+            )
+        )
+    )
+    (defun URCi_UnwrapUnity:object{IgnisCollectorV4.OutputCumulator}
+        (unwrapper:string amount:decimal)
+        @doc "Cost preview for `C_UnwrapUnity`: unwrapper->LIQUID Unity-DPTF transfer + burn, \
+            \ re-derived purely. Same two legs as `URCi_UnwrapStoa`, on `UR_UnityID`. \
+            \ \
+            \ THE RELEASE IS NOT PRICED HERE: `C_UnwrapUnity` ends on \
+            \ `UNITY::XE_UnwrapWithdraw`, a STOA-side movement that costs no IGNIS -- the same \
+            \ reason `URCi_UnwrapStoa` omits the STOA fuel payout. \
+            \ \
+            \ THE TRANSFER LEG IS PRICED AT ITS FULL AMOUNT even though this token carries a \
+            \ VOLUMETRIC fee, because the fee is paid in Unity and not in IGNIS. `URCi_Transfer` \
+            \ quotes the IGNIS cost of moving <amount>; what the holder additionally loses to \
+            \ the volumetric fee is a property of the token, is readable from \
+            \ `DPTF::UR_FeePromile`, and is not a cumulator leg. Folding it in here would mix \
+            \ two currencies in one figure."
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (lq-sc:string LIQUID|SC_NAME)
+                (unity-id:string (ref-DALOS::UR_UnityID))
+            )
+            (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                [
+                    (ref-TFT::URCi_Transfer unity-id unwrapper lq-sc amount)
+                    (ref-DPTF::URCi_Burn unity-id lq-sc)
                 ]
                 []
             )

@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 25 of 26
 ;; This is STEP 25 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-24 must have run first, including the init steps between deploys.
-;; 1 source file(s), 0 gas measured in the REPL gas model, 151,038 bytes
+;; 1 source file(s), 0 gas measured in the REPL gas model, 151,306 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact
@@ -1728,7 +1728,10 @@
         ;;                    three tiers. This is not optional: UEV_OpenGate is TERMINAL inside
         ;;                    CC_OpenAgency, so a stake too small to reach unit-score/2 reverts the
         ;;                    whole open rather than leaving a half-built agency.
-        ;;   fee-per-mille  — 10..500 (1%..50%), skimmed from DELEGATORS only, never the operator.
+        ;;   fee-per-mille  — 1..500 (0.1%..50%), skimmed from DELEGATORS only, never the operator.
+        ;;                    SET BY THE OPERATOR AT OPEN. Only the VAULT OWNER may change it
+        ;;                    afterwards (DSA|C>SET-AGENCY-FEE enforces `executor == fvt-owner`),
+        ;;                    and the change reprices only FUTURE injects.
         ;;
         ;; WHY THE POOL LINKS HAPPEN HERE AND NOT IN STEP 13: the scores do not exist until this
         ;; call mints them, and RPS's FVT|XE>ADMIT-DELEGATION requires the SILVER score to carry a
