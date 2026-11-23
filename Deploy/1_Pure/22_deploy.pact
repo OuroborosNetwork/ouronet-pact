@@ -889,7 +889,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV5} AQP-DSA)
+                    (ref-DSA:module{DsaV6} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_DefineDelegationVault patron executor fvt-id model-id unit-score)
                     )
@@ -907,7 +907,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV5} AQP-DSA)
+                    (ref-DSA:module{DsaV6} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_SetOracleAuth patron executor fvt-id oracle-guard)
                     )
@@ -925,7 +925,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV5} AQP-DSA)
+                    (ref-DSA:module{DsaV6} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_OracleWrite patron fvt-id score-entity-id nodes uptime)
                     )
@@ -943,7 +943,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV5} AQP-DSA)
+                    (ref-DSA:module{DsaV6} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_WithdrawRoyalty patron executor fvt-id reward-dptf-id)
                     )
@@ -961,7 +961,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV5} AQP-DSA)
+                    (ref-DSA:module{DsaV6} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_BurnRoyalty patron executor fvt-id reward-dptf-id)
                     )
@@ -979,7 +979,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV5} AQP-DSA)
+                    (ref-DSA:module{DsaV6} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_FuelRoyalty patron executor fvt-id reward-dptf-id swpair)
                     )
@@ -997,7 +997,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV5} AQP-DSA)
+                    (ref-DSA:module{DsaV6} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_SetAgencyFee patron executor fvt-id score-entity-id fee-per-mille)
                     )
@@ -1013,7 +1013,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DSA:module{DsaV5} AQP-DSA)
+                    (ref-DSA:module{DsaV6} AQP-DSA)
                 )
                 (ref-DSA::A_ToggleExternalOracle patron executor on)
                 (format "Global external-oracle switch set to {}." [on])
@@ -1026,7 +1026,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DSA:module{DsaV5} AQP-DSA)
+                    (ref-DSA:module{DsaV6} AQP-DSA)
                 )
                 (ref-DSA::A_SetOracleValidity patron executor seconds)
                 (format "Global oracle-validity window set to {} seconds." [seconds])
@@ -3430,7 +3430,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPDC:module{DpdcV3} DPDC)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-                    (ref-DSA:module{DsaV5} AQP-DSA)
+                    (ref-DSA:module{DsaV6} AQP-DSA)
                 )
                 ;; (1) admit the blank triplet (fvt-links must be BAR) + record the agency
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -3454,7 +3454,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV5} AQP-DSA)
+                    (ref-DSA:module{DsaV6} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_RecomputeCapture patron fvt-id score-entity-id)
                     )

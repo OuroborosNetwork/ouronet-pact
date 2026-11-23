@@ -2451,6 +2451,60 @@ ROUNDS["2026-11-v36-delegation-reads"] = {
     "excluded": dict(ROUNDS["2026-11-v35-dsa-enumerators"]["excluded"]),
 }
 
+ROUNDS["2026-11-v37-live-capture"] = {
+    "why": "THE SCREEN SAID 0 UNITS FOR AN AGENCY WITH 18, AND THE READ MODULE WAS ASKING THE "
+           "WRONG FUNCTION. "
+           "\n\n"
+           "`O-UI-FIFTEEN` took capacity from `RPS::UR_FVT-SEL|CaptureUnits` -- the column the "
+           "ORACLE writes -- because the live derivation `AQP-DSA::URC_CaptureUnits` is "
+           "module-only and no modref reaches it. On mainnet no oracle has ever run against the "
+           "Custodians agency, so that column reads 0 while the agency holds 369,920 "
+           "quintessence against a 20,000 unit score: `URC_CaptureUnits` answers 18. The stored "
+           "field was not wrong, it was the wrong field. "
+           "\n\n"
+           "AND NO COLUMN CAN STAND IN FOR IT, which is the part worth keeping. "
+           "`URC_CaptureUnits` is ORACLE-AWARE: capped at the oracle's node count while external "
+           "checking is ON, and floor(Q / unit-score) while it is OFF. That fallback is how an "
+           "agency earns from its stake when no oracle runs -- PureV33's rule -- and it is "
+           "mainnet's current state (`UR_ExternalOracle -> false`). Reading a column can never "
+           "reproduce a branch. "
+           "\n\n"
+           "SO TWO EXISTING FUNCTIONS ARE DECLARED, not written: `URC_CaptureUnits` and "
+           "`URC_AgencyQuintessence` join `DsaV5 -> V6`. The second is what lets a delegator's "
+           "SHARE of an agency be computed at all; the UI currently suppresses that figure "
+           "rather than render a blank percentage. "
+           "\n\n"
+           "`O-UI-FIFTEEN` ALSO GAINS `URC_15|AgencyPool`, and this one is a correctness fix "
+           "rather than a new feature. The pool behind an agency was being inferred from the "
+           "CALLER'S OWN STAKES, so it appeared only for someone already delegated -- exactly "
+           "the user who does not need it. A triplet has no `ScoreAqpoolLink` (it is keyed by "
+           "SCORE id and a triplet groups three), but its RUNGS do and share one pool, so the "
+           "bronze rung answers for the agency. Verified against chain: "
+           "`AncientHoldingsBronze-zYrSXr1F0TUa -> CustodiansPool-ps_bB-76OYCJ`. "
+           "\n\n"
+           "CASCADE: first-order, as V35's was. Only `08_DSA.pact`, `04_TS02-C3.pact` and "
+           "`15_O-UI-FIFTEEN.pact` name DsaV5, and TS02-C3's references all sit inside the "
+           "module -- `TalosStageTwo_ClientThreeV10` never names it, so nothing bumps "
+           "transitively. `OUiFifteenV1` does NOT bump: `URC_15|AgencyPool` is added to the "
+           "interface it shipped with ... which it cannot be. See `extra` -- the module is "
+           "redeployed and the helper is declared on OUiFifteenV2. "
+           "\n\n"
+           "PINNED BY `<<GT-RD>>`, now 21 assertions. The capture one previously compared the "
+           "read module against the STORED column and passed while the screen showed zero -- "
+           "both sides were 0 because no oracle had written. It now compares against "
+           "`URC_CaptureUnits`, and a second assertion drives the ORACLE-OFF branch explicitly, "
+           "because in this fixture the oracle HAS run and the two agree. A first draft asserted "
+           "the two must differ and failed honestly: true of mainnet, false of the fixture -- a "
+           "fixture-specific fact dressed as an invariant.",
+    "interfaces": ["DsaV6", "OUiFifteenV2"],
+    "also": [],
+    "new": [],
+    "extra": [("2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact", None)],
+    "init": [],
+    "break_before": [],
+    "excluded": dict(ROUNDS["2026-11-v36-delegation-reads"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 

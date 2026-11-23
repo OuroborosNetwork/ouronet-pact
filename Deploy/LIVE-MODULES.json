@@ -10452,6 +10452,38 @@
      "UVV|VAULT-KEY"
     ]
    }
+  },
+  "O-UI-FIFTEEN": {
+   "deployed": true,
+   "hash": "bPCsPcB59K-tsM7zie7ipKTE3IXGX6bX5fFAl1ccT-U",
+   "repoPath": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact",
+   "interfaces": [
+    "ouronet-ns.OUiFifteenV1"
+   ],
+   "chars": 8401,
+   "shapes": {
+    "schemas": [],
+    "tables": [],
+    "capabilities": [
+     "GOV",
+     "GOV|O_UI_FIFTEEN_ADMIN"
+    ],
+    "functions": [
+     "GOV|Demiurgoi",
+     "URC_15|Agency",
+     "URC_15|EffectiveCapture",
+     "URC_15|OracleConfig",
+     "URH_15|AgenciesOfVault",
+     "URH_15|Delegation",
+     "URH_15|MineToRun",
+     "URH_15|MyDelegatedPools",
+     "URH_15|Vaults"
+    ],
+    "pacts": [],
+    "constants": [
+     "GOV|MD_O-UI-FIFTEEN"
+    ]
+   }
   }
  }
 }

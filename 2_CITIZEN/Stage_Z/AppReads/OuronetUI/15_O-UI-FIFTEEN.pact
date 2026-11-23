@@ -81,7 +81,7 @@
 
 (namespace "ouronet-ns")
 
-(interface OUiFifteenV1
+(interface OUiFifteenV2
     @doc "Read surface for the EarningPools DELEGATED views -- client and manager."
 
     ;;THE WHOLE SURFACE IS DECLARED, AND THIS IS THE ONE CHANCE. A deployed interface cannot be
@@ -90,6 +90,7 @@
     ;;same lesson. Every function the client calls is declared here while that is still possible.
     (defun URC_15|OracleConfig:object ())
     (defun URC_15|EffectiveCapture:decimal (fvt-id:string score-entity-id:string))
+    (defun URC_15|AgencyPool:string (score-entity-id:string))
     (defun URC_15|Agency:object (fvt-id:string agency:object))
     (defun URH_15|Vaults:[object] ())
     (defun URH_15|AgenciesOfVault:[object] (fvt-id:string))
@@ -101,7 +102,7 @@
 (module O-UI-FIFTEEN GOV
 
     ;;{0}  IMPLEMENTERS
-    (implements OUiFifteenV1)
+    (implements OUiFifteenV2)
 
     ;;{1}  GOVERNANCE
     (defconst GOV|MD_O-UI-FIFTEEN           (keyset-ref-guard (GOV|Demiurgoi)))
@@ -152,6 +153,33 @@
         )
     )
 
+    (defun URC_15|AgencyPool:string (score-entity-id:string)
+        @doc "The acquisition pool behind an agency, or empty when its rungs are not employed. \
+            \ \
+            \ A TRIPLET HAS NO POOL LINK -- `UR_SCR|ScoreAqpoolLink` is keyed by SCORE id and a \
+            \ triplet groups three of them. Measured against chain: the link resolves for \
+            \ `AncientHoldingsBronze-...` and answers nothing for the triplet containing it. The \
+            \ three rungs are admitted to one pool as a unit, so the first answers for all. \
+            \ \
+            \ RESOLVED HERE RATHER THAN FROM THE CALLER'S STAKES, which was the first cut: that \
+            \ only reveals the pool to someone already holding a position in it, and the user who \
+            \ needs the id is the one deciding whether to take one."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+            )
+            ;;`UC_SplitString` takes the SPLITTER first and the subject second -- the opposite of
+            ;;the obvious guess, and an argument order no type checker catches because both are
+            ;;strings. `URC_14|PoolLabel` carries the same warning for the same reason.
+            (let ((parts:[string] (ref-U|LST::UC_SplitString "|" score-entity-id)))
+                (if (< (length parts) 2)
+                    ""
+                    (try "" (ref-SCR::UR_SCR|ScoreAqpoolLink (at 1 parts)))
+                )
+            )
+        )
+    )
     (defun URC_15|Agency:object (fvt-id:string agency:object)
         @doc "One agency row, enriched. Takes the raw row from `URH_DSA|AgenciesOfVault` rather \
             \ than re-reading it, so the per-vault and per-operator panels share one shape and \
@@ -163,6 +191,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
+                (ref-DSA:module{DsaV6} AQP-DSA)
                 (see:string (at "score-entity-id" agency))
             )
             {"score-entity-id"          : see
@@ -170,9 +199,20 @@
             ,"fee-per-mille"            : (at "fee-per-mille" agency)
             ,"nodes"                    : (at "nodes" agency)
             ,"uptime"                   : (at "uptime" agency)
-            ,"capture-units-ideal"      : (ref-RPS::UR_FVT-SEL|CaptureUnits fvt-id see)
+            ;;THE LIVE DERIVATION, NOT THE STORED COLUMN -- declared on DsaV6 for exactly this.
+            ;;`UR_FVT-SEL|CaptureUnits` is the ORACLE'S last word and reads 0 until it first
+            ;;runs, so an agency holding 369,920 quintessence against a 20,000 unit score
+            ;;rendered "0 units" while `URC_CaptureUnits` answered 18. The stored field was not
+            ;;wrong; it was the wrong field.
+            ;;
+            ;;AND IT IS ORACLE-AWARE, which is why no column can stand in for it: capped at the
+            ;;node count while checking is ON, floor(Q / unit-score) while it is OFF -- and that
+            ;;fallback IS how an agency earns from its stake when no oracle runs.
+            ,"capture-units-ideal"      : (ref-DSA::URC_CaptureUnits fvt-id see)
             ,"capture-weight-effective" : (URC_15|EffectiveCapture fvt-id see)
-            ,"oracle-ts"                : (ref-RPS::UR_FVT-SEL|OracleTs fvt-id see)}
+            ,"quintessence"             : (ref-DSA::URC_AgencyQuintessence see)
+            ,"oracle-ts"                : (ref-RPS::UR_FVT-SEL|OracleTs fvt-id see)
+            ,"pool-id"                  : (URC_15|AgencyPool see)}
         )
     )
 
@@ -184,7 +224,7 @@
             \ vault, which is what makes the vault list a `URH_` rather than a point read."
         (let
             (
-                (ref-DSA:module{DsaV5} AQP-DSA)
+                (ref-DSA:module{DsaV6} AQP-DSA)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
             )
             (map
@@ -207,7 +247,7 @@
         @doc "Every agency inside one delegated aggregator, enriched for display."
         (let
             (
-                (ref-DSA:module{DsaV5} AQP-DSA)
+                (ref-DSA:module{DsaV6} AQP-DSA)
             )
             (map (lambda (a:object) (URC_15|Agency fvt-id a))
                  (ref-DSA::URH_DSA|AgenciesOfVault fvt-id))
@@ -220,7 +260,7 @@
             \ need and this one cannot work without: the caller has no vault context here."
         (let
             (
-                (ref-DSA:module{DsaV5} AQP-DSA)
+                (ref-DSA:module{DsaV6} AQP-DSA)
             )
             (map
                 (lambda (a:object)

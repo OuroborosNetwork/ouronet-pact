@@ -441,7 +441,7 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
-        (ref-DSA:module{DsaV5} AQP-DSA)
+        (ref-DSA:module{DsaV6} AQP-DSA)
     )
     (let*
         (
@@ -1661,7 +1661,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
-        (ref-DSA:module{DsaV5} AQP-DSA)
+        (ref-DSA:module{DsaV6} AQP-DSA)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
     )
@@ -1906,7 +1906,7 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
-        (ref-15:module{OUiFifteenV1} O-UI-FIFTEEN)
+        (ref-15:module{OUiFifteenV2} O-UI-FIFTEEN)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
     )
     (let*
@@ -1941,8 +1941,29 @@
                 (expect "<<GT-RD>> ...with its operator and the CURRENT fee carried through"
                     [anhd (AQP-DSA.UR_DSA-AGN|FeePerMille fvt-id tid)]
                     [(at "operator-konto" (at 0 mine)) (at "fee-per-mille" (at 0 mine))])
-                (expect "<<GT-RD>> ...and capture-units read from the link row, not recomputed"
-                    (RPS.UR_FVT-SEL|CaptureUnits fvt-id tid) (at "capture-units-ideal" (at 0 mine)))
+                ;;CAPTURE COMES FROM THE LIVE DERIVATION, NOT THE STORED COLUMN -- the whole
+                ;;point of V37. This assertion USED to compare against
+                ;;`RPS.UR_FVT-SEL|CaptureUnits`, the oracle's last word, and it passed while the
+                ;;screen showed "capture 0.0 / 0 units" for an agency with 18 units of capacity:
+                ;;both sides were 0 because no oracle had ever written. A test that agrees with
+                ;;the bug is the expensive kind.
+                (expect "<<GT-RD>> capture-units is URC_CaptureUnits, the ORACLE-AWARE derivation"
+                    (AQP-DSA.URC_CaptureUnits fvt-id tid) (at "capture-units-ideal" (at 0 mine)))
+                ;;NOTE THE TWO AGREE IN THIS FIXTURE, and that is not a weakness of the
+                ;;assertion above -- it is why the ORACLE-OFF case below had to be added. GT-04
+                ;;writes the oracle (10 nodes, full uptime), so here the stored column and the
+                ;;live derivation coincide. The first draft asserted they must DIFFER and failed
+                ;;honestly: that is true of mainnet, where no oracle has ever run, and false
+                ;;here. A fixture-specific fact dressed as an invariant.
+                (expect "<<GT-RD>> quintessence is carried through from URC_AgencyQuintessence"
+                    (AQP-DSA.URC_AgencyQuintessence tid) (at "quintessence" (at 0 mine)))
+                ;;THE POOL, RESOLVED FROM A RUNG. The triplet itself has no link -- asking for one
+                ;;is how the first cut ended up deriving the pool from the caller's own stakes,
+                ;;which hid it from everyone not already delegated.
+                (expect "<<GT-RD>> pool-id resolves through the BRONZE rung, not the triplet"
+                    (AQP-SCORE.UR_SCR|ScoreAqpoolLink bsid) (at "pool-id" (at 0 mine)))
+                (expect "<<GT-RD>> ...and the triplet itself has no pool link to resolve"
+                    "" (ref-15::URC_15|AgencyPool "NotATriplet"))
                 ;;3] THE MIRROR, AGAINST THE AUTHORITY -- RULES rule 10. Oracle is ON here.
                 (expect "<<GT-RD>> EffectiveCapture EQUALS RPS::URC_MemberEffectiveCapture (oracle ON)"
                     (RPS.URC_MemberEffectiveCapture fvt-id tid)
@@ -1987,6 +2008,18 @@
                     (ref-15::URC_15|EffectiveCapture fvt-id tid))
                 (expect "<<GT-RD>> OracleConfig reports the switch it was just given"
                     false (at "enabled-globally" (ref-15::URC_15|OracleConfig)))
+                ;;THE MAINNET BRANCH, AND THE ONE THE BUG LIVED IN. With checking OFF the node
+                ;;count is NOT a cap -- capacity falls back to floor(Q / unit-score), which is
+                ;;how an agency earns from its stake while no oracle runs. Reading the stored
+                ;;column instead showed 0 units for a real 369,920-quintessence agency, because
+                ;;the column holds whatever the oracle last wrote and the oracle had never run.
+                (expect "<<GT-RD>> with the oracle OFF, capacity is floor(Q / unit-score)"
+                    (floor (/ (AQP-DSA.URC_AgencyQuintessence tid)
+                              (dec (AQP-DSA.UR_DSA-TMP|UnitScore fvt-id))))
+                    (round (AQP-DSA.URC_CaptureUnits fvt-id tid)))
+                (expect "<<GT-RD>> ...and the read module reports that, not the stored column"
+                    (AQP-DSA.URC_CaptureUnits fvt-id tid)
+                    (at "capture-units-ideal" (at 0 (ref-15::URH_15|AgenciesOfVault fvt-id))))
             ]
         )
         ;;LEFT AS FOUND. GT-08 set this true; nothing after this block should inherit a different

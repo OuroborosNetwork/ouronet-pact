@@ -33,7 +33,9 @@ module page itself says so.
 | `30-modules/10-u-dptf.md` | `—` |
 | `30-modules/100-o-ui-fourteen.md` | `—` |
 | `30-modules/100-p-ui-one.md` | `—` |
+| `30-modules/101-o-ui-fifteen.md` | `—` |
 | `30-modules/101-p-ui-one.md` | `—` |
+| `30-modules/102-p-ui-one.md` | `—` |
 | `30-modules/11-u-dptf.md` | `—` |
 | `30-modules/11-u-vst.md` | `—` |
 | `30-modules/12-u-swp.md` | `—` |

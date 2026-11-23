@@ -15,7 +15,7 @@ arrange.
   interface and no module.
 - **fn / cap** — counts of `defun` and `defcap` **forms** in the module body. A function declared in
   an interface and defined in the module is counted once here (the interface half is excluded),
-  which is why these sum lower than the tree-wide 9,671 on the front page. Different question,
+  which is why these sum lower than the tree-wide 9,675 on the front page. Different question,
   different number, both stated.
 - **sch/tbl** — `defschema` and `deftable` forms in the file.
 - **`@doc`** — the module author's own first clause, truncated. It is orientation, not a
@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-24 file(s) · 23 module(s) · 24 interface(s) · 50,673 lines
+24 file(s) · 23 module(s) · 24 interface(s) · 50,686 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -112,7 +112,7 @@ is*; that section answers *what it does and why*.
 | `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 5,622 | 186 | 40 | 0/5 | Large sovereign reward-accounting module for AQP farms (class 0), vaults (1) and treasuries (2). |
 | `AQP-VCT` | `STAGE_02/2_Core/03_AQP/06_VCT.pact` | 3,800 | 144 | 15 | 0/2 | Sovereign vacate module that unwinds an AQP pool by returning every staked position to owners. |
 | `MTX-AQP` | `STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact` | 596 | 16 | 9 | 0/2 | Holds all AQP multi-transaction (defpact) flows. |
-| `AQP-DSA` | `STAGE_02/2_Core/03_AQP/08_DSA.pact` | 1,212 | 64 | 16 | 0/5 | Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm settle. |
+| `AQP-DSA` | `STAGE_02/2_Core/03_AQP/08_DSA.pact` | 1,225 | 64 | 16 | 0/5 | Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm settle. |
 | `AQP-EVCT` | `STAGE_02/2_Core/03_AQP/08b_EVCT.pact` | 1,015 | 30 | 8 | 0/2 | Reward eviction for an AQP FVT: the owner collects on behalf of every staker carrying a positive claimable. |
 | `AQP-INFO` | `STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` | 2,169 | 112 | 2 | 0/0 | Read-only pre-execution cost-preview module for the AQP family. |
 
@@ -136,7 +136,7 @@ is*; that section answers *what it does and why*.
 
 ### Reads
 
-17 file(s) · 16 module(s) · 16 interface(s) · 11,314 lines
+17 file(s) · 16 module(s) · 16 interface(s) · 11,354 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -155,7 +155,7 @@ is*; that section answers *what it does and why*.
 | `O-UI-TWELVE` | `Stage_Z/AppReads/OuronetUI/12_O-UI-TWELVE.pact` | 491 | 20 | 2 | 0/0 | What a failing panel yields from URC_Pool. |
 | `O-UI-THIRTEEN` | `Stage_Z/AppReads/OuronetUI/13_O-UI-THIRTEEN.pact` | 597 | 14 | 2 | 0/0 | The anchored asset's kind, as one word, from the [bool] discriminator AQP-ANK stores. |
 | `O-UI-FOURTEEN` | `Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact` | 480 | 12 | 2 | 0/0 | The score's asset kind, named. |
-| `O-UI-FIFTEEN` | `Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact` | 283 | 9 | 2 | 0/0 | The two PROTOCOL-WIDE oracle settings, which are not per-vault: whether external oracle checking is on at all, and the freshness horizon in seconds. |
+| `O-UI-FIFTEEN` | `Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact` | 323 | 10 | 2 | 0/0 | The two PROTOCOL-WIDE oracle settings, which are not per-vault: whether external oracle checking is on at all, and the freshness horizon in seconds. |
 | `P-UI-ONE` | `Stage_Z/AppReads/Pythia/01_P-UI-ONE.pact` | 129 | 4 | 2 | 0/0 | The API-key row for each Apollo account (₱. |
 
 ### Citizen
@@ -202,8 +202,8 @@ is*; that section answers *what it does and why*.
 | files | 110 |
 | module forms | 104 |
 | interface forms | 103 |
-| lines | 137,850 |
-| `defun` forms | 5,928 |
+| lines | 137,903 |
+| `defun` forms | 5,929 |
 | `defcap` forms | 1047 |
 | schemas / tables | 207 / 234 |
 <!-- @end:module-map -->
@@ -236,9 +236,9 @@ identical to a regex.)
 
 | figure | front page | this page | why |
 |---|---|---|---|
-| `defun` forms | 9,671 | **5,928** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,743** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
+| `defun` forms | 9,675 | **5,929** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,746** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
 | `defcap` forms | 1,048 | **1,047** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 137,850 | **137,850** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 137,923. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `136,042 + 73 = 136,026`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
+| lines | 137,903 | **137,903** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 137,976. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `136,042 + 73 = 136,026`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
 
 The line-count case is the instructive one. Counting a final unterminated line *as a line* is
 arguably more correct, and it was the wrong choice: it put a 73-line discrepancy between two

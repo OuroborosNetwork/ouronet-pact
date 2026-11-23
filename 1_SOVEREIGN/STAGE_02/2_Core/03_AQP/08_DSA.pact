@@ -7,7 +7,7 @@
 ;;   agency open (Phase 2); capture recompute + delegated oracle (Phase 3); royalty disposal + collect (later).
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DsaV5
+(interface DsaV6
     @doc "Delegated Staking Agencies — client/reader surface (v1; grows as the module is built)."
 
     ;;<=========================================================================>
@@ -51,6 +51,19 @@
     (defun UR_DSA-AGN|Nodes:integer (fvt-id:string score-entity-id:string))
     (defun UR_DSA-AGN|Uptime:integer (fvt-id:string score-entity-id:string))
     ;;
+    ;;DECLARED IN V6, AND THEY ALREADY EXISTED. Both are the LIVE derivations the delegated
+    ;;screens must show, and both were module-only -- so no modref reached them and the read
+    ;;module fell back to the STORED `UR_FVT-SEL|Capture*` fields instead. Those are written by
+    ;;the oracle and are 0 until it first runs, so a real agency holding 369,920 quintessence
+    ;;against a 20,000 unit score rendered "capture 0.0 / 0 units" while `URC_CaptureUnits`
+    ;;answered 18. The stored field was not wrong; it was the wrong field.
+    ;;
+    ;;`URC_CaptureUnits` is ORACLE-AWARE, which is the whole reason it cannot be replaced by
+    ;;reading a column: with external-oracle OFF it falls back to floor(Q / unit-score) rather
+    ;;than capping at the oracle's node count, and that fallback IS how an agency earns from its
+    ;;stake while no oracle runs.
+    (defun URC_AgencyQuintessence:decimal (score-entity-id:string))
+    (defun URC_CaptureUnits:decimal (fvt-id:string score-entity-id:string))
     ;; [URH] heavy-read
     ;;
     (defun URH_DSA|AllVaultIds:[string] ())
@@ -120,7 +133,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements DsaV5)
+    (implements DsaV6)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
