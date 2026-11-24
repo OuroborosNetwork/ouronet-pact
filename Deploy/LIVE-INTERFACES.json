@@ -1,5 +1,5 @@
 {
- "probed": "2026-11-24",
+ "probed": "2026-11-25",
  "node": "https://node2.stoachain.com",
  "note": "Written ONLY by _liveinterfaces.py --probe. Hand-editing reintroduces the assumption that aborted the V26 round at transaction 01.",
  "interfaces": {
@@ -917,14 +917,15 @@
    "live_bytes": 13019,
    "repo_bytes": 13019
   },
-  "TalosStageTwo_ClientThreeV12": {
-   "live": true,
-   "source": "Deploy/PureV39",
-   "round_only": true
-  },
   "TalosStageTwo_ClientThreeV13": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "fc17c110d41b0aca",
+   "live_sig_count": 123,
+   "live_bytes": 24412,
+   "repo_bytes": 24412
   },
   "TalosStageTwo_ClientTwoV3": {
    "live": true,

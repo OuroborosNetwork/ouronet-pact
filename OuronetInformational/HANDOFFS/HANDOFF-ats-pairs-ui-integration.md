@@ -151,9 +151,15 @@ src/constants/
                        distinct from the existing per-token tokenOpSpecs.tsx — do not merge)
 
 src/components/ats/   — build ONLY what a route actually imports (SWP's orphaned-components
-  AtsPairsZBOM.tsx     lesson). The one thing worth cloning wholesale: the IGNIS preview panel,
-                        reading INFO-ONE.INFO_ATS|*/INFO_VST|*, rendered through the EXISTING
-                        shared IgnisCostDisplay/KadenaCostDisplay (don't rebuild those).
+                        lesson). CORRECTION 2026-11-25: no bespoke "AtsPairsZBOM" was needed —
+                        `RegistryOpCFMModal` (the same engine AQP's and SWP's OWN manager
+                        pages route every priced op through) already renders its own IGNIS/
+                        STOA cost-preview zones internally, reading the spec's `INFO_...`
+                        entrypoint on its own. `SwapZBOM`'s bespoke panel is SWP's own Direct
+                        Pool Swap screen's choice, not the house default — Phase 4 confirmed
+                        this by wiring 8 depositor actions through plain `<RegistryOpCFMModal
+                        spec={...} subject={...} supplied={...} />` calls, zero new preview
+                        component, exactly `AnchorsMgmt.tsx`'s own pattern.
 ```
 
 All submission still goes through the existing `RegistryOpCFMModal` + `useCFMStrategy()` +
@@ -168,7 +174,7 @@ All submission still goes through the existing `RegistryOpCFMModal` + `useCFMStr
 | 1 | `src/lib/ats/` chain+hook+fixtures layer | No — every read needed exists today (§1, §2) | **DONE 2026-11-24** |
 | 2 | Nav enable + route scaffold + Catalogue (read-only, real data) | No | **DONE 2026-11-24 — live at `/app/autostake-pairs`** |
 | 3 | Pair Detail (read-only: specs, index, reward tokens, recovery config, my unbonding slots) | No | **DONE 2026-11-24** |
-| 4 | Client depositor actions (Coil/Curl/Constrict/Brumate/Recovery/Cull/Redeem/Reverse) wired via `RegistryOpCFMModal` + `atsPairSpecs.tsx` + IGNIS ZBOM panel | No | NOT STARTED |
+| 4 | Client depositor actions: Coil/Constrict/Fuel/Curl/Brumate/Cold-Hot-Direct Recovery/Cull | No | **DONE 2026-11-25 for 8 of 10** — see breakdown below. Redeem/Reverse/VestedCoil/VestedCurl deliberately deferred. |
 | 5 | Manager: Owned Pools + Create Pool (`C_Issue`) | No | Owned Pools list is real (Phase 1-3 pass); Create Pool and the per-pool console are stubs that say so on screen |
 | 6 | Manager: per-pool console (Royalties/RewardTokens/Setup/Recovery×3/Branding/ParamLock/Vesting-links) | No | NOT STARTED |
 | 7 | VST polish: VestedCoil/VestedCurl depositor actions gated on link existence (`DPTF::UR_Vesting`/`UR_Hibernation` — already read into `AtsPairDetail.coldRbtHasVestingLink` etc. by Phase 3) | No (confirmed, §1) | Read side done (Phase 3); action wiring is Phase 4/6 |
@@ -203,6 +209,52 @@ implementation (not expected, but flag here if it does), it goes through the nor
   above** — `MyPositions.tsx`/`PairDetail.tsx` cover Client; Manager has only `OwnedPools.tsx` so
   far. The architecture in §3 is the target shape; this pass built the slice of it needed for a
   real, honest first screen rather than empty scaffolding for everything at once.
+
+**What Phase 4 actually shipped (2026-11-25, OuronetUI, uncommitted):**
+- `src/constants/atsPairSpecs.tsx` — exactly ONE new spec, `ATS_FUEL` (`TS01-C2.ATS|C_Fuel`
+  never had a per-token dashboard button anywhere, so it's the only depositor op with no
+  existing `OpSpec` to reuse). Its `ats` field is `kind: "supplied"`, not `"select"` — a first
+  draft used `"select"` to mirror `TF_COIL`'s shape and `spec-fields-are-fillable.test.ts`
+  correctly caught it: that test requires the UNION of a spec's importers to supply
+  `options[param]` for any `select`/`selectPair` field, and since Fuel has exactly one importer
+  (`PairDetail.tsx`) which always already knows the pair, there was never a page that could
+  satisfy a `select`. Fixed, and now `src/__tests__/ats-pair-specs.test.ts` pins it against the
+  live registry (patron/executor/ats/reward-token/amount, confirmed via `pactSignatures
+  .generated.ts`).
+- **The other 7 depositor actions (Coil, Constrict, Curl, Brumate, Cold/Hot/Direct Recovery,
+  Cull) reuse `tokenOpSpecs.tsx`'s existing `TF_COIL`/`TF_CONSTRICT`/`TF_CURL`/`TF_BRUMATE`/
+  `TF_COLD_RECOVERY`/`TF_HOT_RECOVERY`/`TF_RECOVER`/`TF_CULL` verbatim** — zero duplication.
+  This works because `RegistryOpCFMModal`'s resolver rule is "a page-supplied value wins,
+  whatever the field's declared kind": `PairDetail.tsx` passes `supplied={{ats: pairId, ...}}`
+  (and for Curl/Brumate, `{ats1, ats2, rt}` — both halves of a `selectPair`, since "half a pair
+  is not a supplied field") even though these specs declare those fields `kind: "select"` /
+  `"selectPair"` for their OTHER caller (`AssetItem.tsx`'s per-token dashboard buttons). Same
+  mechanism that caller already uses (`supplied: { ats: ATS_AURYNDEX }`), just with the pair id
+  coming from the page's own route param instead of a hardcoded constant.
+- Curl/Brumate's `ats2` candidate list is derived CLIENT-SIDE from the already-fetched
+  catalogue (`useAtsCatalogue()` — cached, a second call costs nothing extra) filtered to pairs
+  whose `rewardTokenIds` include this pair's `coldRbt` and whose `hibernate` flag matches
+  (`false` for Curl targets, `true` for Brumate targets) — no new chain read needed.
+- `PairDetail.tsx` grew: a "Deposit" section (Coil/Constrict gated on `detail.hibernate`, plus
+  Fuel, gated on the pair's index being live — neither singularity nor never-kickstarted), a
+  "Chain Into Another Pair" section (Curl/Brumate, hidden entirely when the pair is
+  hibernating), and action buttons inside "Recovery Channels" (Cold/Hot/Direct, each disabled
+  with a stated reason when its channel is off or, for Cold, when all positions are full) and
+  "My Position" (Cull, with an explicit note that a no-ripe-slots result is a real non-error
+  outcome, not a failure — gotcha #5).
+- **Deliberately NOT wired this pass**: `Redeem`/`Reverse` (act on a HELD Hot-RBT NONCE — needs
+  its own "my hot-RBT holdings" list, a different surface than a pair's own detail screen) and
+  `VestedCoil`/`VestedCurl` (need the vesting-schedule fields — target-account/offset/duration/
+  milestones — which is a materially bigger form; `detail.coldRbtHasVestingLink` is already
+  read and displayed, so the gate is ready whenever that form gets built).
+- Verified: `tsc --noEmit` clean, `eslint` clean, the new `ats-pair-specs.test.ts` (3 tests) plus
+  `token-op-specs.test.ts` and `spec-fields-are-fillable.test.ts` all pass, full `vitest run` —
+  **4518/4521 tests passing**; the 3 failures (`dsa-specs.test.ts` ×2, `module-members-exist
+  .test.ts` ×1) are UNRELATED — `Deploy/OURONET-REGISTRY.json` in the Pact repo was regenerated
+  by something else during this session (458-line diff, confirmed via `git diff`/mtime, settled
+  and stable since, not caused by anything touched here) and now disagrees with AQP-DSA's and
+  AQP-POOL's own specs — a different subsystem entirely. Flagged for the owner; not fixed here,
+  out of this task's scope.
 
 **Status note:** nothing above is committed. Per the working agreement, commits happen only when
 asked — this handoff records what is ON DISK and verified, not what is in git history.
@@ -270,9 +322,10 @@ their REPL suites, read in full once already.
 
 ## 8. Status
 
-**IN PROGRESS.** Phases 1-3 shipped 2026-11-24 (see §4 for exactly what) — the Client catalogue
-and pair-detail screens are real and live at `/app/autostake-pairs`, nav is enabled. Phases 4-7
-(depositor actions, the per-pool owner console, Create Pool, VST action wiring) remain. Update
+**IN PROGRESS.** Phases 1-4 shipped (2026-11-24/25, see §4) — the Client catalogue, pair-detail
+screen, and 8 of 10 depositor actions are real and live at `/app/autostake-pairs`, nav enabled.
+Phases 5-7 (the per-pool owner console, Create Pool, Redeem/Reverse, VestedCoil/VestedCurl)
+remain. Update
 the table in §4 as they land, and close this file with a DONE banner (see
 `HANDOFF-aqp-collectable-staking-ui.md` for the convention) once Client + Manager are both fully
 live and reviewed by the owner.

@@ -281,12 +281,12 @@
   },
   "AQP-BOOT": {
    "deployed": true,
-   "hash": "zvlzYI-2_ZFNEaT3TOZBytkL2jRvuUKXpXxWP_incGc",
+   "hash": "aQKi5g3yen7WQhlP58p6PBwhyISmLBQlLGpnPh5n2fM",
    "repoPath": "2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact",
    "interfaces": [
     "ouronet-ns.AcquisitionPoolBootV3"
    ],
-   "chars": 139670,
+   "chars": 140361,
    "shapes": {
     "schemas": [],
     "tables": [],
@@ -833,7 +833,7 @@
   },
   "AQP-INFO": {
    "deployed": true,
-   "hash": "Z9WVeYUjoKNsxfaGl8ftiSqm3ZGD7emj77gQl3kBNG8",
+   "hash": "PSle1f9SrvsKzphMDj1lLvMQZgXYpQZH6U11eDJFyTc",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
    "interfaces": [],
    "chars": 128074,
@@ -5145,7 +5145,7 @@
   },
   "DSP": {
    "deployed": true,
-   "hash": "pQFKf2ZC_epaV7o_JX1XmB7vHMLAEFACWJSZuB4h1bs",
+   "hash": "f_euyR-J4pJ8WQkRwRkMkQNg6o7SjsjNf3CQ8SCRtV8",
    "repoPath": "2_CITIZEN/Stage_Z/03_DSP+.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
@@ -9008,13 +9008,13 @@
   },
   "TS02-C3": {
    "deployed": true,
-   "hash": "1wHgZugH4cJW2izctDXp8KJLvT97HiVA76lm92yR98A",
+   "hash": "MwybvXMDfhklIi_sjiufxKs-9dK4tDnhIiFdpdnUBhU",
    "repoPath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.TalosStageTwo_ClientThreeV12"
+    "ouronet-ns.TalosStageTwo_ClientThreeV13"
    ],
-   "chars": 197048,
+   "chars": 200159,
    "shapes": {
     "schemas": [],
     "tables": [
