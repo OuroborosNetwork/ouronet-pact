@@ -169,12 +169,18 @@ DEFPACT_DECL = re.compile(r'\(defpact\s+([A-Za-z0-9|_-]+)')
 # the post-V32 sweep, alongside emptying `NEW_MODULES` and sealing the interfaces; `stale_ex`
 # fails the gate the moment they pair, so the deletion cannot be forgotten.
 PREVIEW_EXEMPT = {
-    "TS01-C2.LQD|C_WrapUnity":
-        "PureV31 shipped it ahead of its preview. FIXED IN THE REPO by V32 "
-        "(LIQUID::URCi_WrapUnity + INFO_LIQUID|WrapUnity); remove this entry once V32 is SENT.",
-    "TS01-C2.LQD|C_UnwrapUnity":
-        "PureV31 shipped it ahead of its preview. FIXED IN THE REPO by V32 "
-        "(LIQUID::URCi_UnwrapUnity + INFO_LIQUID|UnwrapUnity); remove this entry once V32 is SENT.",
+    # THE UNITY PAIR IS GONE FROM HERE, 2026-11-24, and it did NOT leave by itself. Both entries
+    # read "remove this entry once V32 is SENT"; V32 is sent, their `INFO_` readers are live on
+    # chain, and they still were not pairing — because the LQD -> LIQUID rename needs a
+    # PREVIEW_ALIAS and theirs was never written. See the two new entries at the end of
+    # PREVIEW_ALIAS above.
+    #
+    # WORTH KEEPING AS A RECORD, because this is the failure mode an exemption table is most
+    # prone to: the waiver and the real gap covered for each other. The tool reported both
+    # entrypoints as unpreviewable FOR A STATED REASON, so nobody looked again after the round
+    # that was supposed to end it — and `stale_ex` could not fire, because they genuinely still
+    # had no preview. Only comparing the previews the CHAIN now carries against the ones the
+    # entrypoints resolve surfaced it.
     # ─── PureV38, 2026-11-24 — AND THESE THREE ARE WEAKER THAN THE TWO ABOVE. Say so.
     #
     # The LQD pair point at a fix that EXISTS IN THE REPO and is waiting only to be sent. These
@@ -243,6 +249,20 @@ PREVIEW_ALIAS = {
     "TS01-C2.LQD|C_WrapUrStoa":          "INFO-ONE.INFO_LIQUID|WrapUrStoa",
     "TS01-C2.LQD|C_UnwrapStoa":          "INFO-ONE.INFO_LIQUID|UnwrapStoa",
     "TS01-C2.LQD|C_UnwrapUrStoa":        "INFO-ONE.INFO_LIQUID|UnwrapUrStoa",
+    # THE UNITY PAIR, ADDED 2026-11-24 — and their absence is why the 2.15.0 CHANGELOG's promise
+    # did not come true on its own. It said of the V32 previews: *"When it lands, this package
+    # publishes again with both previews and the entrypoints pair like the rest."* V32 landed,
+    # `INFO_LIQUID|WrapUnity` / `UnwrapUnity` are ON CHAIN — and both entrypoints still read
+    # `preview: null`, because the LQD -> LIQUID category rename needs an ALIAS and the four Stoa
+    # wraps above have one while these two never got theirs.
+    #
+    # NOTHING FAILED, WHICH IS THE PROBLEM. The exemption below said "remove once V32 is SENT",
+    # so the obsolete waiver and the missing alias covered for each other exactly: the entrypoints
+    # were unpaired for a declared reason that had stopped being true, and OuronetUI went on
+    # SKIPPING both when generating execution specs. A gap with a written excuse is harder to see
+    # than one without.
+    "TS01-C2.LQD|C_WrapUnity":           "INFO-ONE.INFO_LIQUID|WrapUnity",
+    "TS01-C2.LQD|C_UnwrapUnity":         "INFO-ONE.INFO_LIQUID|UnwrapUnity",
 }
 
 DEFPACT_ALTERNATIVE = {

@@ -10651,7 +10651,8 @@
     "mode": "direct",
     "note": "the provided inputs suffice; nothing is read off-chain first"
    },
-   "previewMissing": "no INFO_ reader exists for this operation. It IS priced (see IGNIS price table) -- a consumer cannot show its cost before signing. Contract-side gap, not a pairing failure.",
+   "preview": "INFO-ONE.INFO_LIQUID|UnwrapUnity",
+   "previewVia": "alias (name does not fit CATEGORY|Action)",
    "ghost": {
     "args": {
      "patron": "\u03a3.\u044a\u03a6\u011e\u03c1\u03bb\u03be\u00e4F\u03c6V\u041f\u00c9\u042b\u00cd\u042c\u00d9G\u011b\u042d\u044b\u0446\u00a5\u0104\u00efsK\u0437\u01648\u00a3\u039e\u03b4\u011a\u00e3l\u00cd\u0143\u00dd\u00fe\u00e1\u03a9\u0118\u039e\u0218\u010e\u0104\u041b\u03b4\u016f\u00d6\u00ee\u010e\u0104\u03a0\u0414\u00c8r\u042aqy\u03c2k\u047a\u03b4K\u0142\u0104\u03c1\u021b\u00d8\u00e4n\u00c0\u015ax\u0447t\u00cd\u03c2\u00c3\u03a9\u20b39\u01657\u00c7\u044f\u0160\u039b\u03b4\u00d3d\u0165\u0417\u039e\u017b\u00db\u03c0\u03a9\u2207\u0446\u0436u\u043bi\u00d8\u0142\u00db\u00e1Y\u03c0O\u043a\u00e6\u00e1Yo\u00f9\u03c7m\u0152\u0443\u015e\u00cb\u041b\u039e\u044cP\u0118\u00e1\u00db\u00ddaB\u00d1\u0411\u017e\u044f\u20b3\u021b\u03c2hr\u011a\u00eb\u20b1d\u00d1L\u00de\u041b\u03b5\u00f1e\u00ee\u00d3\u0423\u0142\u00eb\u03a6",
@@ -10898,7 +10899,8 @@
     "mode": "direct",
     "note": "the provided inputs suffice; nothing is read off-chain first"
    },
-   "previewMissing": "no INFO_ reader exists for this operation. It IS priced (see IGNIS price table) -- a consumer cannot show its cost before signing. Contract-side gap, not a pairing failure.",
+   "preview": "INFO-ONE.INFO_LIQUID|WrapUnity",
+   "previewVia": "alias (name does not fit CATEGORY|Action)",
    "ghost": {
     "args": {
      "patron": "\u03a3.\u044a\u03a6\u011e\u03c1\u03bb\u03be\u00e4F\u03c6V\u041f\u00c9\u042b\u00cd\u042c\u00d9G\u011b\u042d\u044b\u0446\u00a5\u0104\u00efsK\u0437\u01648\u00a3\u039e\u03b4\u011a\u00e3l\u00cd\u0143\u00dd\u00fe\u00e1\u03a9\u0118\u039e\u0218\u010e\u0104\u041b\u03b4\u016f\u00d6\u00ee\u010e\u0104\u03a0\u0414\u00c8r\u042aqy\u03c2k\u047a\u03b4K\u0142\u0104\u03c1\u021b\u00d8\u00e4n\u00c0\u015ax\u0447t\u00cd\u03c2\u00c3\u03a9\u20b39\u01657\u00c7\u044f\u0160\u039b\u03b4\u00d3d\u0165\u0417\u039e\u017b\u00db\u03c0\u03a9\u2207\u0446\u0436u\u043bi\u00d8\u0142\u00db\u00e1Y\u03c0O\u043a\u00e6\u00e1Yo\u00f9\u03c7m\u0152\u0443\u015e\u00cb\u041b\u039e\u044cP\u0118\u00e1\u00db\u00ddaB\u00d1\u0411\u017e\u044f\u20b3\u021b\u03c2hr\u011a\u00eb\u20b1d\u00d1L\u00de\u041b\u03b5\u00f1e\u00ee\u00d3\u0423\u0142\u00eb\u03a6",
@@ -56678,5 +56680,5 @@
  },
  "divergences": [],
  "notDeployed": [],
- "surfaceHash": "d428e5828e282bdc"
+ "surfaceHash": "6700798391b730bf"
 }

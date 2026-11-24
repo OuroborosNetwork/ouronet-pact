@@ -95,7 +95,7 @@ def figures():
 
 # (file, the exact substring the prose must contain, key into figures(), how it is written)
 CLAIMS = [
-    ("03-cost-preview.md", "**435 of the 451 entrypoints have a preview", "preview_params_diff", 435),
+    ("03-cost-preview.md", "**437 of the 453 entrypoints have a preview", "preview_params_diff", 437),
     ("03-cost-preview.md", "Only 16 match",                          "preview_params_same", 16),
     ("03-cost-preview.md", "carries **466** of them",                "previews",            466),
     # PAIRED IS NOT THE ENTRYPOINT COUNT, and conflating them is how this line went stale once
@@ -105,9 +105,9 @@ CLAIMS = [
     # the two look interchangeable the first time. They are still different questions; this row
     # checks `paired`, and it will diverge again the next time an entrypoint ships ahead of its
     # preview.
-    ("03-cost-preview.md", "**451 of the 456** client",            "paired",              451),
-    ("03-cost-preview.md", "**FIVE ARE UNPAIRED",                   "unpaired",            5),
-    ("03-cost-preview.md", "**Twenty-one** entrypoints have a reader", "alias_paired",      21),
+    ("03-cost-preview.md", "**453 of the 456** client",            "paired",              453),
+    ("03-cost-preview.md", "**THREE ARE UNPAIRED",                  "unpaired",            3),
+    ("03-cost-preview.md", "**Twenty-three** entrypoints have a reader", "alias_paired",    23),
     ("02-signing-and-caps.md", "448 of the 456 client entrypoints",  "sponsored",           448),
     ("02-signing-and-caps.md", "Every one of those 448",             "sponsored",           448),
     ("02-signing-and-caps.md", "### The eight that are NOT sponsored", "unsponsored",        8),

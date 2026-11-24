@@ -7,7 +7,7 @@ Every client entrypoint Ouronet exposes — **456** of them — with the preview
 that prices it and whether the gas station pays for it.
 
 **Bind preview arguments by NAME, never by position.** A preview's parameter list
-differs from its entrypoint's in **435**
+differs from its entrypoint's in **437**
 cases. Positional binding does not fail — the values are mostly strings, so a wrong
 mapping type-checks and returns a confident price for a different question.
 
@@ -150,10 +150,10 @@ mapping type-checks and returns a confident price for a different question.
 | `ATS|HOT-RBT|C_UpdatePendingBranding` | `INFO-ONE.INFO_ATS|HOT-RBT|UpdatePendingBranding` | yes |
 | `ATS|HOT-RBT|C_UpgradeBranding` | `INFO-ONE.INFO_ATS|HOT-RBT|UpgradeBranding` | yes |
 | `LQD|C_UnwrapStoa` | `INFO-ONE.INFO_LIQUID|UnwrapStoa` | yes |
-| `LQD|C_UnwrapUnity` | `—` | yes |
+| `LQD|C_UnwrapUnity` | `INFO-ONE.INFO_LIQUID|UnwrapUnity` | yes |
 | `LQD|C_UnwrapUrStoa` | `INFO-ONE.INFO_LIQUID|UnwrapUrStoa` | yes |
 | `LQD|C_WrapStoa` | `INFO-ONE.INFO_LIQUID|WrapStoa` | yes |
-| `LQD|C_WrapUnity` | `—` | yes |
+| `LQD|C_WrapUnity` | `INFO-ONE.INFO_LIQUID|WrapUnity` | yes |
 | `LQD|C_WrapUrStoa` | `INFO-ONE.INFO_LIQUID|WrapUrStoa` | yes |
 | `ORBR|C_Compress` | `INFO-ONE.INFO_ORBR|Compress` | yes |
 | `ORBR|C_Sublimate` | `INFO-ONE.INFO_ORBR|Sublimate` | yes |

@@ -16,14 +16,23 @@ over live state — tier discounts, fee toggles, per-pool settings, route length
 concatenation that exists nowhere outside its reader.
 
 So the only honest way to show a cost is to **ask the chain**, through the `INFO_` reader paired
-with the operation. The registry carries **466** of them, paired with **451 of the 456** client
+with the operation. The registry carries **466** of them, paired with **453 of the 456** client
 entrypoints.
 
-**FIVE ARE UNPAIRED, and a client must handle that rather than assume a preview exists.** They
-are `LQD|C_WrapUnity` and `LQD|C_UnwrapUnity` (the UNITY round) and `AQP-DSA|CC_IssueAgency`,
-`C_CloseAgency` and `CC_ReopenAgency` (PureV38). All five are BILLED normally — each composes
-legs that collect IGNIS exactly as they always did — so the absence is of a PREVIEW, not of a
-price. What a client cannot do for these five is show a figure before signing.
+**THREE ARE UNPAIRED, and a client must handle that rather than assume a preview exists.** They
+are `AQP-DSA|CC_IssueAgency`, `C_CloseAgency` and `CC_ReopenAgency` (PureV38). All three are
+BILLED normally — each composes legs that collect IGNIS exactly as they always did — so the
+absence is of a PREVIEW, not of a price. What a client cannot do for these three is show a figure
+before signing.
+
+**IT WAS FIVE UNTIL 2026-11-24, and the other two were a WIRING gap wearing a waiver.**
+`LQD|C_WrapUnity` and `LQD|C_UnwrapUnity` had their `INFO_` readers deployed by V32 and still
+resolved `preview: null`, because the `LQD` -> `LIQUID` category rename needs a `PREVIEW_ALIAS`
+entry and the four Stoa wraps had one while these two never got theirs. The exemption that
+excused them said *"remove this entry once V32 is SENT"* — so the obsolete waiver and the real
+gap covered for each other precisely, and the staleness check could not fire because the pair
+genuinely still had no preview. What found it was comparing the previews the CHAIN now carries
+against the ones the entrypoints actually resolve.
 
 This is the divergence `_chapterfigures.py` predicted in its own comment the day the gap last
 closed: *"paired == entrypoints TODAY, which is exactly the coincidence that made the two look
@@ -47,7 +56,7 @@ SEE will hide anything misnamed, and it will hide it silently.
 
 ## 1. The hazard that dominates everything else
 
-**435 of the 451 entrypoints have a preview whose parameter list differs from their own.**
+**437 of the 453 entrypoints have a preview whose parameter list differs from their own.**
 Only 16 match. Different names, different order, different arity.
 
 A live example — the two are not close:
@@ -178,7 +187,7 @@ The general shape is `CATEGORY|C_Action` → `INFO_CATEGORY|Action`, but it does
 - **Category aliases** — Talos says `LQD|`, the preview says `LIQUID|`.
 - **Spelling** — `C_Redem…` against `INFO_Redeem…`.
 
-**Twenty-one** entrypoints have a reader that exists but does not fit the pattern. Rather than
+**Twenty-three** entrypoints have a reader that exists but does not fit the pattern. Rather than
 loosen the match — which risks pairing an operation with the WRONG preview, and a wrong price
 shown to a user is worse than none — each is recorded as an explicit exception, and the registry
 reports which entrypoints were paired that way.
