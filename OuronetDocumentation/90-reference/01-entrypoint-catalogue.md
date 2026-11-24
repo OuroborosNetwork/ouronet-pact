@@ -3,7 +3,7 @@
 > **This page is GENERATED.** Edit `REPL/tools/_docsref.py`, never this file — the
 > gate regenerates it and diffs the result. It carries no prose for that reason.
 
-Every client entrypoint Ouronet exposes — **453** of them — with the preview
+Every client entrypoint Ouronet exposes — **456** of them — with the preview
 that prices it and whether the gas station pays for it.
 
 **Bind preview arguments by NAME, never by position.** A preview's parameter list
@@ -13,7 +13,7 @@ mapping type-checks and returns a confident price for a different question.
 
 | sponsorship | entrypoints |
 |---|---:|
-| fully sponsored | 435 |
+| fully sponsored | 438 |
 | step-0-only | 10 |
 | not sponsored | 8 |
 
@@ -407,8 +407,11 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-ANK|C_IssueTrueFungibleAnchor` | `AQP-INFO.INFO_AQP-ANK|IssueTrueFungibleAnchor` | yes |
 | `AQP-ANK|C_RevokeAnchor` | `AQP-INFO.INFO_AQP-ANK|RevokeAnchor` | yes |
 | `AQP-ANK|C_RevokeBoostClass` | `AQP-INFO.INFO_AQP-ANK|RevokeBoostClass` | yes |
+| `AQP-DSA|CC_IssueAgency` | `—` | yes |
 | `AQP-DSA|CC_OpenAgency` | `AQP-INFO.INFO_AQP-DSA|OpenAgency` | yes |
+| `AQP-DSA|CC_ReopenAgency` | `—` | yes |
 | `AQP-DSA|C_BurnRoyalty` | `AQP-INFO.INFO_AQP-DSA|BurnRoyalty` | yes |
+| `AQP-DSA|C_CloseAgency` | `—` | yes |
 | `AQP-DSA|C_DefineDelegationVault` | `AQP-INFO.INFO_AQP-DSA|DefineDelegationVault` | yes |
 | `AQP-DSA|C_FuelRoyalty` | `AQP-INFO.INFO_AQP-DSA|FuelRoyalty` | yes |
 | `AQP-DSA|C_OracleWrite` | `AQP-INFO.INFO_AQP-DSA|OracleWrite` | yes |

@@ -20,6 +20,7 @@
   "AQP-ANK.P|MT": true,
   "AQP-ANK.P|T": true,
   "AQP-DSA.DSA|T|Agency": true,
+  "AQP-DSA.DSA|T|OperatorAgency": true,
   "AQP-DSA.DSA|T|OracleAuth": true,
   "AQP-DSA.DSA|T|Template": true,
   "AQP-DSA.P|MT": true,

@@ -23,6 +23,8 @@ These are real transactions that no generator can emit (a schema backfill, a con
   &nbsp;&nbsp;*RUN THIS AFTER TRANSACTION 07 AND BEFORE THE FIRST `CC_IssueAgency`.*
 - `13_backfill.pact`  
   &nbsp;&nbsp;*RUN THIS AFTER TRANSACTIONS 01..12. It may be run at ANY time thereafter, and more than once.*
+- `14_index_grandfathered_agencies.pact`  
+  &nbsp;&nbsp;*RUN THIS AFTER TRANSACTION 12, ONCE. Idempotent, so a repeat is safe.*
 
 **Nothing in `Deploy/2_Init/` belongs to this round.** That directory holds hand-authored steps from EARLIER rounds, and they are already applied. Do not work down it.
 

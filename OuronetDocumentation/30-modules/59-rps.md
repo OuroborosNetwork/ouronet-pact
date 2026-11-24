@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `uUpJq30IoY2OhJaEbxbRl3bbOBjFaPGuct-mqhKP3F4` |
-| deployed size | 319,453 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionRewardPerShareV9` |
+| module hash | `dWNL8v0-XyJLfxW78xiXhC6QkT8gCDkLe675BiLdHLI` |
+| deployed size | 319,477 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionRewardPerShareV10` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact` |
 
 **Tables it owns** — 16

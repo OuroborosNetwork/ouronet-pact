@@ -175,6 +175,39 @@ PREVIEW_EXEMPT = {
     "TS01-C2.LQD|C_UnwrapUnity":
         "PureV31 shipped it ahead of its preview. FIXED IN THE REPO by V32 "
         "(LIQUID::URCi_UnwrapUnity + INFO_LIQUID|UnwrapUnity); remove this entry once V32 is SENT.",
+    # ─── PureV38, 2026-11-24 — AND THESE THREE ARE WEAKER THAN THE TWO ABOVE. Say so.
+    #
+    # The LQD pair point at a fix that EXISTS IN THE REPO and is waiting only to be sent. These
+    # three point at nothing yet: the round is deployed and the readers are not written. An
+    # exemption whose "fix" is an intention is a TODO wearing a waiver's clothes, which is the
+    # failure this file's own comments keep recording — so what it would take is written down
+    # instead of being left to be rediscovered:
+    #
+    #   `CC_IssueAgency` FUSES FIVE BILLED LEGS: C_IssueScoreFromModel, C_AddScore x3 and
+    #   CC_OpenAgency. (Step 1, the pool, is an `XE_` and collects NO IGNIS -- the operator pays
+    #   for the pool with the permanent lock, not with gas.) Each leg already has a preview, so
+    #   the figure is a SUM of five existing cumulators rather than new pricing -- but there is no
+    #   cumulator-folding helper on the INFO path today, so `URCi_IssueAgency` has to be written
+    #   in AQP-DSA and that is an interface bump and a cascade, i.e. its own round.
+    #
+    #   `C_CloseAgency` and `CC_ReopenAgency` are ordinary single/fused ops and want a plain
+    #   `URCi_` each, same shape as `URCi_OpenAgency`.
+    #
+    # WHAT IS NOT BROKEN, so this is not read as worse than it is: all three are BILLED normally.
+    # Every leg collects IGNIS exactly as it did before they were fused. What a client cannot do
+    # is show the figure BEFORE the user signs. `stale_ex` fails the gate the moment they pair,
+    # so these entries cannot outlive the gap.
+    "TS02-C3.AQP-DSA|CC_IssueAgency":
+        "PureV38 shipped it ahead of its preview, and the preview is NOT yet in the repo. Needs "
+        "AQP-DSA::URCi_IssueAgency (the sum of five already-priced legs) + "
+        "AQP-INFO::INFO_AQP-DSA|IssueAgency. Billed normally meanwhile.",
+    "TS02-C3.AQP-DSA|C_CloseAgency":
+        "PureV38 shipped it ahead of its preview, and the preview is NOT yet in the repo. Needs "
+        "AQP-DSA::URCi_CloseAgency + AQP-INFO::INFO_AQP-DSA|CloseAgency. Billed normally meanwhile.",
+    "TS02-C3.AQP-DSA|CC_ReopenAgency":
+        "PureV38 shipped it ahead of its preview, and the preview is NOT yet in the repo. Needs "
+        "AQP-DSA::URCi_ReopenAgency (re-enable + the stake leg) + "
+        "AQP-INFO::INFO_AQP-DSA|ReopenAgency. Billed normally meanwhile.",
 }
 
 PREVIEW_ALIAS = {

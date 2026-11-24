@@ -16,10 +16,24 @@ over live state — tier discounts, fee toggles, per-pool settings, route length
 concatenation that exists nowhere outside its reader.
 
 So the only honest way to show a cost is to **ask the chain**, through the `INFO_` reader paired
-with the operation. The registry carries **466** of them, and **all 451** client entrypoints
-are paired — none is left without a cost preview.
+with the operation. The registry carries **466** of them, paired with **451 of the 456** client
+entrypoints.
 
-That was briefly untrue, and the exception is worth recording because of how it arose. Four
+**FIVE ARE UNPAIRED, and a client must handle that rather than assume a preview exists.** They
+are `LQD|C_WrapUnity` and `LQD|C_UnwrapUnity` (the UNITY round) and `AQP-DSA|CC_IssueAgency`,
+`C_CloseAgency` and `CC_ReopenAgency` (PureV38). All five are BILLED normally — each composes
+legs that collect IGNIS exactly as they always did — so the absence is of a PREVIEW, not of a
+price. What a client cannot do for these five is show a figure before signing.
+
+This is the divergence `_chapterfigures.py` predicted in its own comment the day the gap last
+closed: *"paired == entrypoints TODAY, which is exactly the coincidence that made the two look
+interchangeable … it will diverge again the next time an entrypoint ships ahead of its
+preview."* It diverged, and the prediction was not enough — the claim was pinned to the PAIRED
+count, so 451 stayed true while "all" quietly stopped being. `unpaired` is now a checked figure
+in its own right, which is the difference between a comment that foresees a drift and a gate
+that catches it.
+
+An earlier gap is worth recording because of how it arose. Four
 per-leg vacate entrypoints were named `AQP-POOL|XB_Vacate*`, and an `XB_` name matches neither
 the registry's entrypoint filter nor the price sheet's — so four live, BILLED client operations
 sat in neither, for as long as they had existed. Renaming them to `CC_Vacate*` did not create

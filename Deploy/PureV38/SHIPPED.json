@@ -1,0 +1,38 @@
+{
+ "note": "This round reached mainnet. Written by REPL/tools/_liveinterfaces.py --seal ONLY after the chain confirmed every interface below is live and every module carries every name this round's files declare. `--check` skips a sealed round: after a deploy its interfaces are all live, which is indistinguishable from a round whose bumps were forgotten, so the tool requires this deliberate record rather than inferring one.",
+ "round": "PureV38",
+ "sealed": "2026-11-24",
+ "interface_probe": "2026-11-24",
+ "interfaces": 7,
+ "modules": 18,
+ "fingerprint": "2f7fce7259c089c901dc528eba09946d",
+ "emitted": [
+  "AcquisitionPoolsV5",
+  "AcquisitionRewardPerShareV10",
+  "AcquisitionSchemasV6",
+  "AcquisitionScoresV10",
+  "AcquisitionVacateV8",
+  "DsaV7",
+  "TalosStageTwo_ClientThreeV11"
+ ],
+ "carried_modules": [
+  "AQP-ANK",
+  "AQP-BOOT",
+  "AQP-DSA",
+  "AQP-EVCT",
+  "AQP-FVT",
+  "AQP-INFO",
+  "AQP-POOL",
+  "AQP-RPSC",
+  "AQP-SCORE",
+  "AQP-VCT",
+  "DSP",
+  "MTX-AQP",
+  "O-UI-FIFTEEN",
+  "O-UI-FOURTEEN",
+  "O-UI-THIRTEEN",
+  "RPS",
+  "TS02-C1",
+  "TS02-C3"
+ ]
+}

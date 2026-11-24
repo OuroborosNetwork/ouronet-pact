@@ -64,22 +64,17 @@ NODE = ("https://node2.stoachain.com/chainweb/0.0/stoa/chain/0/pact/api/v1/local
 # been sent. The self-check worked as specified: the queue did not rot into a permanent waiver,
 # it reported itself stale the first time anyone re-probed.
 SHIPPING = {
-    # QUEUED BEHIND Deploy/PureV38/12_create-table.pact, 2026-11-24.
+    # EMPTIED AGAIN 2026-11-24, by the tool's own stale-entry report, hours after it was filled.
+    # `AQP-DSA.DSA|T|OperatorAgency` was queued behind `Deploy/PureV38/12_create-table.pact`
+    # while the round was in flight; `--probe` now finds it on chain, so the deploy that was
+    # pending when the entry was written has been sent and the entry is a waiver with nothing
+    # left to waive.
     #
-    # Genuinely new this round: `DSA|T|OperatorAgency` is the one-agency-per-(vault, operator)
-    # reuse index that makes open/close/reopen cycling cost something. `--probe` cannot resolve
-    # it and says so rather than guessing -- the DSA module ON CHAIN does not declare the table
-    # at all, so the probe gets "has no such member" rather than the "table ... was not found"
-    # that distinguishes an uncreated table from a live one. Inconclusive is the honest answer
-    # and the reason this entry exists instead of a silent pass.
-    #
-    # The bundler strips every `create-table` in upgrade mode, so transaction 07 ships the
-    # declaration and creates nothing; transaction 12 creates it. Re-probe after the round and
-    # this entry will report itself stale.
-    "AQP-DSA.DSA|T|OperatorAgency":
-        "new in PureV38; created by Deploy/PureV38/12_create-table.pact",
+    # WORTH KEEPING AS A RECORD because this is the second time the mechanism has worked rather
+    # than rotted -- the comment above describes the first, in October. The queue is a claim with
+    # an expiry date built in: it does not become a permanent exemption, it reports itself stale
+    # the first time anyone re-probes.
 }
-
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --
 # create it -- or the SOURCE RENAMED IT and the data sits under the old name, in which case
 # creating the new name makes an empty table beside a populated orphan and the page looks fixed
