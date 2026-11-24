@@ -64,7 +64,7 @@ NODE = ("https://node2.stoachain.com/chainweb/0.0/stoa/chain/0/pact/api/v1/local
 # been sent. The self-check worked as specified: the queue did not rot into a permanent waiver,
 # it reported itself stale the first time anyone re-probed.
 SHIPPING = {
-    # QUEUED BEHIND Deploy/PureV38/12_create-table_AND_backfill.pact, 2026-11-24.
+    # QUEUED BEHIND Deploy/PureV38/12_create-table.pact, 2026-11-24.
     #
     # Genuinely new this round: `DSA|T|OperatorAgency` is the one-agency-per-(vault, operator)
     # reuse index that makes open/close/reopen cycling cost something. `--probe` cannot resolve
@@ -77,7 +77,7 @@ SHIPPING = {
     # declaration and creates nothing; transaction 12 creates it. Re-probe after the round and
     # this entry will report itself stale.
     "AQP-DSA.DSA|T|OperatorAgency":
-        "new in PureV38; created by Deploy/PureV38/12_create-table_AND_backfill.pact",
+        "new in PureV38; created by Deploy/PureV38/12_create-table.pact",
 }
 
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --

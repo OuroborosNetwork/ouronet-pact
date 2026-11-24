@@ -26,6 +26,35 @@ every such failure reads as a defect in the round. It cost a full day of false d
    path, so nothing can be silently behind live.
 5. Replay the round's transactions on top, in order.
 
+**S1.6 — THE ROUND'S NAMESPACE IS NOT THE ONLY ONE THE SANDBOX NEEDS.** Added 2026-11-24 after
+PureV38, because S1.1's rule ("the namespace comes from the round") is correct about which chain
+to simulate and silent about which namespaces that chain REACHES INTO. Live `DALOS` says
+`(implements stoa-ns.StoaAccountReaderV1)` — an interface the UNITY round deployed into `stoa-ns`
+two days earlier and which `00_StoaSandbox`'s phased genesis therefore does not carry.
+
+Measured, with the single-namespace enumeration: that interface was simply absent, DALOS would
+not load, and S6's heal loop did what it is specified to do — dropped DALOS as "broken on chain",
+then BRD, IGNIS, DPTF, DPDC and twenty more as its dependents fell over in turn, **reporting all
+of them as pre-existing chain breakage**. Every one was healthy. The round then failed at
+`01_deploy.pact` on `Cannot find module: ouronet-ns.DPTF`, three removes from the cause. That is
+exactly the failure this whole document exists to end — a gap in the SANDBOX read as a defect in
+the chain — relocated one namespace over.
+
+So every OTHER namespace a fetched source reaches into is enumerated and fetched the same way,
+transitively, **minus whatever Stage00 already deploys** — because an interface cannot be
+redeployed, and loading a live copy of `stoa-ns.fungible-v1` on top of the sandbox's own aborts
+the entire chain. Three spellings have to be followed and each was found by a failing replay in
+turn: the qualified `implements` / `module{}` / `object{}` form; a qualified CALL
+(`stoa-ns.UNITY.UR_x`); and a foreign module in modref BINDING position
+(`(ref-P|UNITY:module{stoa-ns.StoaPolicyV1} stoa-ns.UNITY)`), which is `deps_of()`'s
+"a modref decouples the SHAPE, not the binding" lesson one namespace over. Inside a foreign
+namespace, order must be derived from BOTH spellings as well: live stoa-ns modules write
+`(implements stoa-ns.UnityMakerV1)` fully qualified even for their own namespace's interfaces, so
+a scanner that reads only the bare form sees no edges at all and sorts alphabetically.
+
+And the heal loop must refuse to exclude anything on `Cannot find module: <other-ns>.X`: a
+missing namespace is a sandbox gap by construction, never chain breakage.
+
 **Caching is mandatory, not an optimisation.** A Pact module hash changes on ANY redeploy, so an
 unchanged hash means byte-identical source: cache keyed by hash is exact, not heuristic. First run
 fetches everything (~370 names); later runs fetch only what was redeployed. `_livemodules.py`

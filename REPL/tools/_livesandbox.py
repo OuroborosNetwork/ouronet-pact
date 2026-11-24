@@ -174,6 +174,32 @@ DEP_PATTERNS = (
 QUALIFIED_RE = re.compile(r'(?<![\w|.\-])([A-Za-z][\w|-]*)\.[A-Za-z]')
 
 
+# A NAME IN ANOTHER NAMESPACE -- `(implements stoa-ns.StoaAccountReaderV1)`,
+# `module{stoa-ns.fungible-v1}`. DEP_PATTERNS cannot see these: their character class is
+# `[\w|-]`, which does not include the dot, so a cross-namespace dependency matched NOTHING and
+# was silently absent from the closure.
+FOREIGN_RE = re.compile(r'(?:\(implements\s+|module\{|object\{)([a-z][\w-]*)\.([\w|-]+)')
+
+# AND A QUALIFIED CROSS-NAMESPACE CALL -- `(stoa-ns.UNITY.UR_Something ...)`. THREE dotted
+# segments, which is what distinguishes it from the in-namespace `AQP-SCORE.URCi_...` form that
+# QUALIFIED_RE already handles. Found 2026-11-24 after FOREIGN_RE alone got DALOS loading and the
+# replay moved on to `Module stoa-ns has no such member: UNITY` -- live TFT calls stoa-ns.UNITY
+# directly, and a direct call is a load-order edge exactly as it is within a namespace. Run over
+# strip_noise()d source, so prose that dot-mentions a neighbour is not an edge.
+FOREIGN_CALL_RE = re.compile(r'(?<![\w|.\-])([a-z][\w-]*)\.([A-Za-z][\w|-]*)\.[A-Za-z]')
+
+
+# AND A FOREIGN MODULE IN MODREF *BINDING* POSITION:
+#
+#     (ref-P|UNITY:module{stoa-ns.StoaPolicyV1} stoa-ns.UNITY)
+#
+# TWO segments and no trailing member, so neither of the patterns above sees it -- the interface
+# is caught by FOREIGN_RE and the module it binds is not. deps_of() records the same lesson for
+# the in-namespace case ("a modref decouples the SHAPE, not the binding"); this is that lesson
+# one namespace over, and it is what live TFT and LIQUID do.
+FOREIGN_BIND_RE = re.compile(r'module\{[\w|.\-]+\}\s+([a-z][\w-]*)\.([\w|-]+)\)')
+
+
 def strip_noise(src):
     """Source with `;` comments and double-quoted strings removed. A SCANNER, NOT A REGEX.
 
@@ -265,6 +291,138 @@ def deps_of(src, universe, interfaces):
     qualified = {d for d in QUALIFIED_RE.findall(strip_noise(src))
                  if d in universe and d not in interfaces}
     return ifaces_needed | mods_needed | qualified
+
+
+def foreign_refs(src):
+    """Every (namespace, name) this source reaches for outside its own namespace."""
+    clean = strip_noise(src)
+    return (set(FOREIGN_RE.findall(clean)) | set(FOREIGN_CALL_RE.findall(clean))
+            | set(FOREIGN_BIND_RE.findall(clean)))
+
+
+def sandbox_declares():
+    """Every interface and module the Stage00 sandbox ALREADY deploys -> set of bare names.
+
+    READ FROM THE TREE, like sandbox_signer(), and for the same reason: this is the sandbox
+    ENVIRONMENT, and the environment is the tree's while every deployed module is the chain's.
+
+    IT IS NEEDED BECAUSE INTERFACES CANNOT BE REDEPLOYED. `stoa-ns.fungible-v1` is live on chain
+    AND loaded by `00_StoaSandbox`, so fetching it from the chain and loading it again aborts the
+    whole sandbox on interface immutability -- the opposite of the gap this is here to close."""
+    out = set()
+    for q in glob.glob(os.path.join(ROOT, "00_StoaSandbox", "**", "*.pact"), recursive=True):
+        try:
+            txt = open(q, encoding="utf-8", errors="ignore").read()
+        except OSError:
+            continue
+        out |= set(re.findall(r'^\((?:module|interface)\s+([\w|-]+)', txt, re.M))
+    return out
+
+
+def local_refs(src, universe):
+    """Names IN THE SAME NAMESPACE this source needs loaded first, restricted to `universe`.
+
+    Separate from deps_of() because that one is written for the round's namespace and takes the
+    interface set as an argument; here the universe is a foreign namespace's live surface and the
+    distinction between its interfaces and its modules does not change the answer -- everything
+    named has to be loaded before the namer either way."""
+    clean = strip_noise(src)
+    found = set()
+    for pat in DEP_PATTERNS:
+        found |= set(pat.findall(src))
+    found |= set(re.findall(r'module\{[\w|-]+\}\s+([\w|-]+)\)', src))
+    found |= set(QUALIFIED_RE.findall(clean))
+    return {d for d in found if d in universe}
+
+
+def foreign_closure(sources, ns, have, rpc):
+    """-> {foreign-ns: {name: source}} for every OTHER namespace this chain reaches into.
+
+    WHY THIS EXISTS, measured 2026-11-24 on PureV38. Live `DALOS` says
+    `(implements stoa-ns.StoaAccountReaderV1)` -- an interface the UNITY round deployed into
+    `stoa-ns` two days earlier and which `00_StoaSandbox`'s phased genesis therefore does not
+    carry. The sandbox enumerated ONE namespace, so that interface was simply not there, DALOS
+    would not load, and the heal loop did what it is built to do: dropped it as "broken on chain",
+    then dropped BRD, IGNIS, DPTF, DPDC and twenty more as its dependents fell over in turn --
+    and reported all of them as PRE-EXISTING CHAIN BREAKAGE. Every one was fine. The round then
+    failed at `01_deploy.pact` on `Cannot find module: ouronet-ns.DPTF`, which is three removes
+    from the cause.
+
+    That is the precise failure this file was written to end, reappearing one namespace over: a
+    gap in the SANDBOX reported as a defect in the chain. The remedy is the same as everywhere
+    else here -- ASK THE CHAIN -- so the foreign namespace is enumerated and fetched exactly like
+    the round's own, transitively, minus whatever Stage00 already deploys.
+
+    THE TRANSITIVE WALK MUST FOLLOW *UNQUALIFIED* NAMES TOO, and that took three passes to get
+    right. A stoa-ns module names its own namespace's interfaces bare -- live `UNITY` says
+    `(implements UnityMakerV1)`, not `stoa-ns.UnityMakerV1` -- so following only the CROSS-
+    namespace spellings fetched UNITY and stopped, and the chain failed on
+    `Cannot find module: stoa-ns.UnityMakerV1`. Inside a foreign namespace the references look
+    exactly like local ones, because they ARE local ones; it is only the way in that is qualified.
+
+    The foreign surface is enumerated ONCE (`list-modules`) and every candidate is filtered
+    against it, so a prefix that merely looked like a namespace costs nothing and a prose
+    mention that survived strip_noise() cannot invent a fetch.
+
+    `have` is the set of names the sandbox already provides; see sandbox_declares() for why
+    loading one of those again is worse than not loading it at all."""
+    wanted = {}
+    for src in sources.values():
+        for fns, nm in foreign_refs(src):
+            if fns != ns:
+                wanted.setdefault(fns, set()).add(nm)
+    out = {}
+    for fns, names in sorted(wanted.items()):
+        try:
+            surface = set(enumerate_live(fns, rpc))
+        except SystemExit:
+            continue
+        if not surface:
+            continue
+        got, frontier, seen = {}, sorted(names & surface), set(names & surface)
+        while frontier:
+            nm = frontier.pop()
+            if nm in have or nm in got:
+                continue
+            r = rpc(f'(describe-module "{fns}.{nm}")')
+            if not (r and r.get("code")):
+                continue
+            got[nm] = r["code"]
+            nxt = {n2 for f2, n2 in foreign_refs(r["code"]) if f2 == fns}
+            nxt |= local_refs(r["code"], surface)
+            for nm2 in nxt - seen:
+                seen.add(nm2); frontier.append(nm2)
+        if got:
+            out[fns] = got
+    return out
+
+
+def foreign_toposort(got, fns):
+    """Load order WITHIN a foreign namespace.
+
+    toposort() cannot do this job: its dep scan reads `(implements Foo)` and live stoa-ns sources
+    write `(implements stoa-ns.UnityMakerV1)` -- FULLY QUALIFIED, even for an interface in their
+    own namespace. The dot is outside DEP_PATTERNS' character class, so EVERY edge inside the
+    foreign namespace was invisible and the order fell back to alphabetical: UNITY first,
+    `UnityMakerV1` 3,500 lines later, and `Cannot find module:  stoa-ns.UnityMakerV1` on a module
+    that had been fetched correctly and merely placed wrong.
+
+    Both spellings are followed here, which is the only reason this is a separate function rather
+    than an argument to the existing one."""
+    deps = {}
+    for n, src in got.items():
+        d = local_refs(src, set(got))
+        d |= {n2 for f2, n2 in foreign_refs(src) if f2 == fns and n2 in got}
+        deps[n] = d - {n}
+    out, done = [], set()
+    while len(out) < len(got):
+        ready = sorted(n for n in got if n not in done and deps[n] <= done)
+        if not ready:
+            stuck = sorted(n for n in got if n not in done)
+            sys.exit(f"dependency cycle in namespace {fns} among: " + ", ".join(stuck[:12]))
+        for n in ready:
+            out.append(n); done.add(n)
+    return out
 
 
 def write_chain(cat_path, order, sources):
@@ -440,6 +598,17 @@ def main():
               f"({skipped} unrelated live name(s) not loaded)")
         progress("closure", len(sources), len(sources), f"{len(sources)} needed, {skipped} skipped")
 
+    # ---- THE SECOND NAMESPACE ------------------------------------------------------------
+    # Live Ouronet modules implement interfaces that live in `stoa-ns`, and the sandbox cannot
+    # synthesise one it has never heard of. See foreign_closure() for what this cost before it
+    # existed: 20+ healthy modules reported as broken on chain.
+    have_sb = sandbox_declares()
+    foreign = foreign_closure(sources, ns, have_sb, reg.rpc)
+    for fns, got in foreign.items():
+        print(f"foreign namespace {fns}: {len(got)} live name(s) fetched "
+              f"({len(have_sb)} already provided by Stage00)")
+        progress("foreign", len(got), len(got), f"{fns}: {len(got)} fetched")
+
     order = toposort(sources)
     progress("sandbox", len(order), len(order), "virtual chain assembled")
     print(f"load order derived: {len(order)} entries "
@@ -543,6 +712,14 @@ def main():
     cat_path = os.path.join(out_dir, "_chain.pact")
     spans = write_chain(cat_path, order, sources)
 
+    # LOADED BEFORE THE ROUND'S OWN NAMESPACE, each inside ITS OWN namespace and transaction.
+    # Order within a foreign namespace is derived the same way, by toposort.
+    foreign_chains = []
+    for fns, got in foreign.items():
+        fpath = os.path.join(out_dir, f"_chain_{fns}.pact")
+        write_chain(fpath, foreign_toposort(got, fns), got)
+        foreign_chains.append((fns, fpath))
+
     # GRANT MODULE ADMIN FOR EVERY MODULE THIS ROUND UPGRADES.
     #
     # Pact EVALUATES a module's governance capability when the module is redeployed, and several
@@ -591,6 +768,11 @@ def main():
             out.append(f'(namespace "{ns}")')
             out.append(f'(env-data {{"sandbox-any": ["{signer}"]}})')
             out += [f'(define-keyset "{k}" (read-keyset "sandbox-any"))' for k in discovered_ks]
+            out.append("(commit-tx)")
+        for fns_, fpath_ in foreign_chains:
+            out.append(f'(begin-tx "virtual chain from live {fns_}")')
+            out.append(f'(namespace "{fns_}")')
+            out.append(f'(load "{fpath_}")')
             out.append("(commit-tx)")
         out.append(f'(begin-tx "virtual chain from live {ns}")')
         out.append(f'(namespace "{ns}")')
@@ -692,6 +874,19 @@ def main():
         #                          That is this tool's known limit, not module breakage.
         #
         # Excluding on either produces confident nonsense, so both stop the loop instead.
+        # A MISSING MODULE IN ANOTHER NAMESPACE IS A SANDBOX GAP, NEVER CHAIN BREAKAGE.
+        #
+        # `Cannot find module: stoa-ns.StoaAccountReaderV1` matches none of the three phrases
+        # below, so before foreign_closure() existed the loop excluded the module that NAMED it
+        # -- live DALOS -- and then every dependent in turn. Twenty-odd healthy modules reported
+        # as broken on chain, from one absent interface. foreign_closure() is the fix; this is
+        # the guard that makes the same mistake impossible to repeat quietly if it ever cannot
+        # fetch what a module asks for.
+        mfx = re.match(r'Cannot find module: ([a-z][\w-]*)\.', origin[2] or "") if in_chain else None
+        if mfx and mfx.group(1) != ns:
+            print(f"\n  NOT excluding anything -- the sandbox is MISSING A NAMESPACE, not the "
+                  f"live module\n  that names it: {origin[2][:140]}")
+            break
         if in_chain and re.search(r'Keyset failure|not found|No value found', origin[2]):
             print(f"\n  NOT excluding anything -- this failure is a gap in the SANDBOX, not in "
                   f"the live\n  module it points at: {origin[2][:140]}")

@@ -19,8 +19,10 @@
 
 These are real transactions that no generator can emit (a schema backfill, a config step). They ship **inside this round folder**, so everything this round needs is in one place. Each states its own position in its header.
 
-- `12_create-table_AND_backfill.pact`  
-  &nbsp;&nbsp;*RUN THIS AFTER TRANSACTIONS 01..11 AND BEFORE ANY AGENCY IS OPENED.*
+- `12_create-table.pact`  
+  &nbsp;&nbsp;*RUN THIS AFTER TRANSACTION 07 AND BEFORE THE FIRST `CC_IssueAgency`.*
+- `13_backfill.pact`  
+  &nbsp;&nbsp;*RUN THIS AFTER TRANSACTIONS 01..12. It may be run at ANY time thereafter, and more than once.*
 
 **Nothing in `Deploy/2_Init/` belongs to this round.** That directory holds hand-authored steps from EARLIER rounds, and they are already applied. Do not work down it.
 

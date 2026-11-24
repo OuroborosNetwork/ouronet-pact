@@ -527,4 +527,116 @@
 (env-sigs [])
 (commit-tx)
 (print "")
-(print "dsa-two-agencies.repl — SELF-SERVICE AGENCIES (2A-10 .. 2A-27)")
+
+;;|| NEXT >
+;;|| ================================================================
+;;|| 2A-28..2A-31 — the SHIPPED backfill, executed against THIS chain
+;;||
+;;|| `Deploy/PureV38/13_backfill.pact` is hand-written, so no generator checked it and
+;;|| `_livesandbox.py` cannot either: its sandbox is built from live SOURCE, every table in it
+;;|| comes up EMPTY, and a row sweep over no rows "passes" while proving nothing. That is the
+;;|| worse of the two useless outcomes, because it looks like a result. So the artefact is loaded
+;;|| HERE, where the chain holds the rows it could damage.
+;;||
+;;|| LOADED TWICE, deliberately. "Idempotent" is a claim about the SECOND run. The first version
+;;|| of this file swept BAR / BAR / 0.0 over every pool unconditionally and carried a header line
+;;|| ordering the operator to run it before any agency exists; run twice, it would have erased
+;;|| THIS agency's operator, fvt-link and floor -- reverting the pool's governor to the asset
+;;|| owner while the staked collateral stayed locked and no longer guarded by any floor. Only
+;;|| running it twice tells an ask-first sweep apart from a blanket one.
+;;||
+;;|| WHICH BRANCH THIS EXERCISES, stated so the coverage is not overclaimed: the REPL builds
+;;|| `AQP|T|Pool` and `DSA|T|Agency` from the CURRENT schema, so every row already carries the
+;;|| new columns and every row takes the `if`'s SKIP arm. <<2A-28>> pins exactly that, so nothing
+;;|| after it can be read as covering the write arm. The write arm runs once per pre-existing row
+;;|| on mainnet, and what makes it correct is the `(= {} (read ...))` predicate, which
+;;|| `Deploy/PureV28`'s repair established ON CHAIN rather than in a sandbox.
+;;||
+;;|| THE WHOLE TABLE IS COMPARED, not two named rows. Which pools and agencies exist here is a
+;;|| property of the fixture above and would silently stop covering anything if that fixture
+;;|| changed; "every row's delegation columns are byte-identical afterwards" cannot rot that way.
+;;|| ================================================================
+(begin-tx)
+(namespace "ouronet-ns")
+;;==== 2A-06 - the shipped backfill · 01 · env-sigs (caps) ====
+(print "--- [2A-06 · 01 · env-sigs (caps)] ---")
+(env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
+(env-module-admin ouronet-ns.AQP-POOL)
+(env-module-admin ouronet-ns.AQP-DSA)
+;;==== 2A-06 · 02 · let / invocation ====
+(print "--- [2A-06 · 02 · let / invocation] ---")
+(let
+    (
+        (emma:string KST.EMMA)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-DSA:module{DsaV7} AQP-DSA)
+        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+    )
+    (let
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "TwVault"))
+            (pool-id:string (ref-U|DALOS::UDC_Makeid "EmmaCoPool"))
+            (trip:string (ref-SCR::UC_ComputeTripletId
+                (ref-U|DALOS::UDC_Makeid "EmmaCoBronze")
+                (ref-U|DALOS::UDC_Makeid "EmmaCoSilver")
+                (ref-U|DALOS::UDC_Makeid "EmmaCoGolden")))
+            ;;EAGER, so these are the values as they stand BEFORE the artefact runs.
+            (pools-before:[object]
+                (map (lambda (k:string)
+                    (read AQP-POOL.AQP|T|Pool k
+                        ["delegation-fvt" "delegation-operator" "delegation-floor"]))
+                    (sort (keys AQP-POOL.AQP|T|Pool))))
+            (agencies-before:[object]
+                (map (lambda (k:string)
+                    (read AQP-DSA.DSA|T|Agency k ["closed" "display-name"]))
+                    (sort (keys AQP-DSA.DSA|T|Agency))))
+        )
+        (map print
+          [ ;;PRECONDITION, STATED. Were the columns ever absent here, every comparison below
+            ;;would be matching a default against a default and passing vacuously -- and this
+            ;;line would be the only thing that noticed.
+            (expect "<<2A-28>> precondition: every row ALREADY carries the new columns, so the sweep takes its SKIP arm"
+                [true true]
+                [(fold (and) true (map (lambda (o:object) (!= {} o)) pools-before))
+                 (fold (and) true (map (lambda (o:object) (!= {} o)) agencies-before))])
+            ;;...AND THAT THERE IS SOMETHING TO PRESERVE. A chain with no delegation pool makes
+            ;;<<2A-29>> true of an empty set.
+            (expect "<<2A-28>> precondition: this chain holds a REAL delegation pool, not just ordinary ones"
+                [emma fvt-id 1000.0]
+                [(ref-AQP::UR_AQP|PoolDelegationOperator pool-id)
+                 (ref-AQP::UR_AQP|PoolDelegationFvt pool-id)
+                 (ref-AQP::UR_AQP|PoolDelegationFloor pool-id)]) ])
+        ;;THE ARTEFACT, twice.
+        (load "../../Deploy/PureV38/13_backfill.pact")
+        (load "../../Deploy/PureV38/13_backfill.pact")
+        (map print
+          [ ;;EVERY POOL ROW IS UNCHANGED, delegation and ordinary alike. Operator, fvt-link and
+            ;;floor are what make a pool an agency's pool at all; a blanket sweep erases all
+            ;;three and leaves staked collateral in a pool governed by the ASSET OWNER.
+            (expect "<<2A-29>> every pool's delegation columns survived both passes, unchanged"
+                pools-before
+                (map (lambda (k:string)
+                    (read AQP-POOL.AQP|T|Pool k
+                        ["delegation-fvt" "delegation-operator" "delegation-floor"]))
+                    (sort (keys AQP-POOL.AQP|T|Pool))))
+            ;;AND EVERY AGENCY ROW -- `display-name` is the one a blanket sweep overwrites with
+            ;;BAR, silently renaming a live agency back to its triplet stem, and `closed` is the
+            ;;one it would set to false on an agency that has been wound down.
+            (expect "<<2A-30>> every agency's closed / display-name survived both passes, unchanged"
+                agencies-before
+                (map (lambda (k:string)
+                    (read AQP-DSA.DSA|T|Agency k ["closed" "display-name"]))
+                    (sort (keys AQP-DSA.DSA|T|Agency))))
+            ;;AND NOTHING WAS CREATED OR DROPPED. The sweep is an `update` per existing key; a
+            ;;`write` would have added rows, and neither assertion above would have seen it.
+            (expect "<<2A-31>> the sweep added and removed no rows"
+                [(length pools-before) (length agencies-before)]
+                [(length (keys AQP-POOL.AQP|T|Pool))
+                 (length (keys AQP-DSA.DSA|T|Agency))]) ])
+    )
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "dsa-two-agencies.repl — SELF-SERVICE AGENCIES (2A-10 .. 2A-31)")

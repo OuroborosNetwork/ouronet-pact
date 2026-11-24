@@ -38,6 +38,19 @@ keeps the lock from being bypassable in one call by the person it binds.
     doing: AQP|T|Pool gains delegation-fvt / delegation-operator / delegation-floor, and
     DSA|T|Agency gains closed / display-name.
 
+    THOSE TWO REPAIRS SHIP AS TWO HAND-WRITTEN FILES IN THE ROUND FOLDER, and the split is
+    load-bearing rather than tidy. `12_create-table.pact` cannot run in the REPL at all (the
+    REPL builds its tables from the current schema, so the `create-table` aborts), and while the
+    backfill was co-hosted in that same file it could not be EXECUTED by any assertion either --
+    only read. Split, `13_backfill.pact` is loaded TWICE by `dsa-two-agencies.repl`
+    <<2A-28>>..<<2A-31>> against a chain holding a live delegation pool, and that is what caught
+    the defect: the sweep wrote BAR / BAR / 0.0 over every pool UNCONDITIONALLY. A second run
+    after one agency existed would have erased its operator, its fvt-link and its floor --
+    reverting the pool's governor to the asset owner while the staked collateral stayed locked
+    and unguarded -- and zeroed `closed` on every wound-down agency. It now ASKS first
+    (`(= {} (read tbl k ["field"]))`, the predicate PureV28's repair established on chain), so
+    idempotence is a property of the code instead of of the operator's memory.
+
     python3 REPL/tools/_purev38.py --plan | --write | --check
 """
 import importlib.util, io, os, re, sys
@@ -103,7 +116,7 @@ def _check_expected(files):
             print(f"  MISSING from the round: {m}")
         for e in sorted(extra):
             print(f"  UNEXPECTED in the round: {e}")
-        sys.exit("PureV37: the emitted module set does not match EXPECTED. "
+        sys.exit("PureV38: the emitted module set does not match EXPECTED. "
                  "Fix the round entry, or update EXPECTED and say why.")
 
 
@@ -162,9 +175,9 @@ def main():
         if bad:
             for x in bad:
                 print("  " + x)
-            print("\nPureV37 is STALE. Regenerate: python3 REPL/tools/_purev38.py --write")
+            print("\nPureV38 is STALE. Regenerate: python3 REPL/tools/_purev38.py --write")
             return 1
-        print(f"PureV37: clean -- {len(files)} transaction(s) match the sources, "
+        print(f"PureV38: clean -- {len(files)} transaction(s) match the sources, "
               f"module set matches EXPECTED")
         return 0
 
