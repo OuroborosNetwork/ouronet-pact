@@ -2,14 +2,14 @@
 ;; OURONET DEPLOY -- file 14 of 26
 ;; This is STEP 14 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-13 must have run first, including the init steps between deploys.
-;; 3 source file(s), 272,129 gas measured in the REPL gas model, 290,919 bytes
+;; 3 source file(s), 272,129 gas measured in the REPL gas model, 296,268 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact
 ;;
-;; TOTAL: 2 interface(s), 2 module(s), 12 table(s)
+;; TOTAL: 1 interface(s), 2 module(s), 12 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact
 ;;      module     DEMIPAD
@@ -18,9 +18,8 @@
 ;;      table      DEMIPAD|T|Ledger
 ;;      table      DEMIPAD|T|Properties
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact
-;;      interface  AcquisitionSchemasV5
+;;      interface  AcquisitionSchemasV6
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact
-;;      interface  AcquisitionAnchorsV4
 ;;      module     AQP-ANK
 ;;      table      P|T
 ;;      table      P|MT
@@ -1692,7 +1691,7 @@
 
 (namespace "ouronet-ns")
 
-(interface AcquisitionSchemasV5
+(interface AcquisitionSchemasV6
 
     ;;<=========================================================================>
     ;;{1}  ANK   — anchors, boost classes, user boost
@@ -2108,6 +2107,28 @@
         ;;                                                        counts ghost nonces that nzs misses). -1 for amount-based pools (class 0/1, N/A);
         ;;                                                        0 at issue for nonce-based pools (class 2/3/4). +1 on a position going empty->occupied,
         ;;                                                        -1 on occupied->empty (last amount removed). Finalize uses nns==0 for nonce pools.
+        ;;
+        ;;
+        ;;DELEGATION (DSA AGENCY POOLS) — added 2026-11-24. All three are BAR/0.0 on an ORDINARY
+        ;;pool, which is every pool that existed before this field set and is what the backfill
+        ;;writes. Non-BAR makes this an AGENCY pool and changes exactly two things: who owns it,
+        ;;and that the operator's own stake is floored.
+        ;;
+        ;;WHY A POOL CAN BE OPENED BY A NON-OWNER OF THE ASSET AT ALL. The ordinary rule is that
+        ;;a pool for asset X may only be issued by X's owner (AQP|C>ISSUE-POOL -> CAP_AqpAssetOwner).
+        ;;A delegation vault's whole purpose is to let STRANGERS run agencies on the owner's asset,
+        ;;and an agency needs its own pool -- `dsa-two-agencies.repl` <<2A-3>> proves two agencies
+        ;;sharing one pool DEADLOCK, because each one's open needs the other's scores already
+        ;;linked and admission requires them BAR. So the operator pays for the privilege a
+        ;;different way: not by owning the asset, but by locking collateral in permanently.
+        delegation-fvt:string                                   ;;[.]   BAR = ordinary pool. Else: the DSA vault this agency pool serves.
+        delegation-operator:string                              ;;[.]   BAR = ordinary. Else: the operator — and this pool's OWNER (see URC_AqpOwnerKonto).
+        ;;THE FLOOR IS THE MARK. Non-zero = the agency is OPEN and the operator may not withdraw
+        ;;below it; zero = CLOSED (or ordinary), and the operator is free to exit. Storing it
+        ;;rather than deriving `unit-score/2` from the DSA template is forced by DEPLOY ORDER, not
+        ;;preference: the floor is enforced in AQP-POOL (module 03) and the template lives in DSA
+        ;;(module 08), which loads later and therefore cannot be read from here.
+        delegation-floor:decimal                                ;;[M]   0.0 = ordinary or closed. Else: quintessence the operator may never drop below.
         ;;
         ;;Select Keys
         aqp-id:string
@@ -2666,9 +2687,53 @@
         fee-per-mille:integer                                   ;;[M]   flat fee 1..500 (= 0.1%..50%) on delegators
         nodes:integer                                           ;;[M]   oracle: nodes the operator runs (capture cap)
         uptime:integer                                          ;;[M]   oracle: promile 1..1000 (1000 = full)
+        ;;
+        ;;CLOSE / REOPEN — added 2026-11-24. An agency is never DELETED, and that is deliberate
+        ;;rather than a limitation we accepted: a score's `fvt-link` is written ONCE and never
+        ;;re-pointed (SCR schema), so its membership of this FVT is permanent whatever we do. The
+        ;;honest model is therefore a member that can be turned OFF -- which is what
+        ;;FVT|ScoreEntityLink.enabled already is -- and a row that records the fact.
+        ;;
+        ;;AND THE SAME PROPERTY IS WHAT MAKES REOPEN NECESSARY. Because admission
+        ;;(FVT|XE>ADMIT-DELEGATION) demands all three fvt-links be BAR, a closed agency's scores
+        ;;can NEVER be re-admitted. Reopening therefore cannot go through CC_OpenAgency; it is its
+        ;;own entrypoint that re-enables the member and re-stakes. The pool and the triplet are
+        ;;REUSED. That is not merely an economy: open/close cycling would otherwise mint three
+        ;;permanent fvt-links and a ScoreEntityLink row every time, and the vault's score-entity
+        ;;count is the term CC_OpenAgency's stake leg scans -- so littering it makes every future
+        ;;open more expensive for everyone, forever.
+        closed:bool                                             ;;[M]   true = wound down. Member disabled, floor released, pool reusable.
+        ;;The agency's own label, independent of the three score ids it was minted with. Those are
+        ;;fixed at issue (<Name>Bronze/Silver/Golden) and a reopened agency keeps them, so without
+        ;;this field a reopen could never be renamed. BAR = fall back to the score-id stem.
+        display-name:string                                     ;;[M]   BAR = derive from the triplet's rung names.
         ;;Select Keys
         fvt-id:string
         score-entity-id:string
+    )
+    (defschema DSA|OperatorAgency
+        @doc "Key = <FVT-ID> | <operator-konto>. ONE AGENCY PER OPERATOR PER VAULT, EVER -- the \
+            \ anti-respawn gate and the reuse index, in one row. \
+            \ \
+            \ Open/close cycling is an attack on the whole vault, not just untidiness: every open \
+            \ mints three PERMANENT fvt-links and a ScoreEntityLink row, and the vault's \
+            \ score-entity count is exactly what CC_OpenAgency's stake leg scans \
+            \ (RPS::URH_FvtEnabledScoreEntityIdsForFvt). Left unchecked, one account could make \
+            \ every future open dearer for everybody, permanently and for free. \
+            \ \
+            \ THIS ROW IS WHY THAT IS FREE NO LONGER: CC_IssueAgency refuses when it exists, and \
+            \ C_ReopenAgency reads it to find the pool and triplet to pick back up. A keyed row \
+            \ rather than a `select` over agencies, deliberately -- gating opens on a scan would \
+            \ make open scale with the very count being defended. \
+            \ \
+            \ IT DOES NOT MAKE SPAM IMPOSSIBLE, and should not be described as if it did: N \
+            \ accounts still buy N agencies. What it removes is the ZERO-COST path, where one \
+            \ account recycles its open gate indefinitely."
+        score-entity-id:string                                  ;;[.]   the triplet this operator opened here, reused on reopen
+        pool-id:string                                          ;;[.]   their agency pool, reused on reopen
+        ;;Select Keys
+        fvt-id:string
+        operator-konto:string
     )
     (defschema DSA|OracleAuth
         @doc "Key = <FVT-ID>. The FVT-owner-delegated key allowed to write the daily {nodes, uptime} oracle values \
@@ -2682,179 +2747,8 @@
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact ==============
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface AcquisitionAnchorsV4
-    @doc "Interface for the AQP anchor layer. Declares the public surface for \
-        \ issuing/revoking anchors (per-user boost multipliers on DPTF/DPSF/DPNF holdings) \
-        \ and heterogeneous BoostClasses that group up to 7 anchors for score boosting. \
-        \ Exposes UR_/URC_ readers of anchor definitions, per-user promile, and boost-class \
-        \ score-links, plus XE_ update/sync/sweep hooks and C_Issue/C_Revoke client \
-        \ entrypoints returning IGNIS OutputCumulators."
+;; AcquisitionAnchorsV4: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-    (defun GOV|AqpKey ())
-    (defun GOV|AQP|SC_NAME ())
-    (defun GOV|AQP|PBL ())
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-    ;;
-    (defun P|UEV_IMC ())
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;
-    (defcap AQP|GOV ())
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;; [UC]  compute
-    ;;
-    (defun UCk_Anchors:string (account:string anchor-id:string))
-    (defun UCk_UserBoost:string (account:string boost-class-id:string))
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;; [UR]  read
-    ;;
-    (defun UR_ANK|AnchoredAsset:string (anchor-id:string))
-    (defun UR_ANK|Fungibility:[bool] (anchor-id:string))
-    (defun UR_ANK|BoostClassId:string (anchor-id:string))
-    (defun UR_ANK|Precision:decimal (anchor-id:string))
-    (defun UR_ANK|State:bool (anchor-id:string))
-    (defun UR_ANK|Promile:decimal (anchor-id:string))
-    (defun UR_ANK|TFAmount:decimal (anchor-id:string))
-    (defun UR_ANK|SFNonce:integer (anchor-id:string))
-    (defun UR_ANK|NFTraitKey:string (anchor-id:string))
-    (defun UR_ANK|NFTraitValue:string (anchor-id:string))
-    (defun UR_ANK|NFNonceClass:integer (anchor-id:string))
-    (defun UR_ANK|ID:string (anchor-id:string))
-    (defun UR_ANK|AnchorsForAsset:[string] (asset-id:string))
-    (defun UR_BC|Anchors:integer (boost-class-id:string))
-    (defun UR_BC|Active:bool (boost-class-id:string))
-    (defun UR_BC|ScoreLinks:[string] (boost-class-id:string))
-    (defun UR_BC|ScoreLinkCount:integer (boost-class-id:string))
-    (defun UR_BC|ID:string (boost-class-id:string))
-    (defun UR_AA|GroupsActive:integer (asset-id:string))
-    (defun UR_AA|AnchorsActive:integer (asset-id:string))
-    (defun UR_ANK-U|Promile:decimal (account:string anchor-id:string))
-    (defun UR_ANK-U|Account:string (account:string anchor-id:string))
-    (defun UR_ANK-U|ID:string (account:string anchor-id:string))
-    (defun UR_UB|AggregatePromile:decimal (account:string boost-class-id:string))
-    ;;
-    (defun URC_TrueFungibleAnchorPromile:decimal
-        (anchor-id:string total-dptf-amount:decimal)
-    )
-    (defun URC_SemiFungibleAnchorPromile:decimal
-        (account:string anchor-id:string nonces:[integer] nonce-amounts:[integer] direction:bool)
-    )
-    (defun URC_NonFungibleAnchorPromile:decimal
-        (account:string anchor-id:string nonces:[integer] direction:bool)
-    )
-    (defun URC_SemiFungibleAnchorPromileAbsolute:decimal
-        (anchor-id:string nonces:[integer] nonce-amounts:[integer])
-    )
-    (defun URC_NonFungibleAnchorPromileAbsolute:decimal
-        (anchor-id:string nonces:[integer])
-    )
-    (defun URC_TraitOrClass:bool (anchor-id:string))
-    (defun URC_ConformNonces:integer (dpnf-id:string nonces:[integer] trait-key:string trait-value:string))
-    (defun URC_ConformNoncesByClass:integer (dpnf-id:string nonces:[integer] nonce-class:integer))
-    (defun URC_TrueFungibleStakeAnchorRefreshIgnis:decimal (n-live:integer))
-    ;; [URH] heavy-read
-    (defun URH_ANK|AllAnchorIds:[string] ())
-    (defun URH_BC|AllBoostClassIds:[string] ())
-    ;;
-    ;; [URCi]   cost readers — single source for exec billing + INFO preview
-    (defun URCi_IssueAnchor:object{IgnisCollectorV4.OutputCumulator} (op-key:string output:[string]))
-    (defun URCi_IssueAnchorStoa:decimal (acnoi:bool))
-    (defun URCi_RevokeAnchor:object{IgnisCollectorV4.OutputCumulator} ())
-    (defun URCi_RevokeBoostClass:object{IgnisCollectorV4.OutputCumulator} ())
-    (defun URC_AnchorableAssetOwner:string (ank-asset:string asset-fungibility:[bool]))
-    (defun URCv_CoreDptf:string (dptf-id:string))
-    ;;{5.4}  Validate [UEV/CAP]
-    ;; [UEV] enforce
-    (defun UEV_AnkFungibility (asset-fungibility:[bool]))
-    (defun UEV_Promile (anchor-precision:integer anchor-promile:decimal))
-    (defun UEV_IssueAnchor (ank-asset:string boost-class-id:string))
-    (defun UEV_ExecutorIzAssetAuthority (executor:string ank-asset:string asset-fungibility:[bool]))
-    (defun UEV_ExecutorIzAnchorAuthority (executor:string anchor-id:string))
-    (defun UEV_ExecutorIzClassOwner (executor:string boost-class-id:string))
-    (defun UEV_AssetAnchorCap (ank-asset:string))
-    (defun UEV_LiveAnchor (anchor-id:string))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;; [XE]
-    ;;
-    (defun XE_UpdateTrueFungibleUserAnchorValues:object{IgnisCollectorV4.OutputCumulator}
-        (account:string dptf-id:string total-dptf-amount:decimal)
-    )
-    (defun XE_UpdateSemiFungibleUserAnchorValues
-        (account:string dpsf-id:string nonces:[integer] nonce-amounts:[integer] direction:bool)
-    )
-    (defun XE_UpdateNonFungibleUserAnchorValues
-        (account:string dpnf-id:string nonces:[integer] direction:bool)
-    )
-    (defun XE_BumpBoostClassScoreLinks:string (boost-class-id:string score-id:string))
-    (defun XE_UnbumpBoostClassScoreLinks:string (boost-class-id:string score-id:string))
-    (defun XE_RecomputeUserBoostAggregates:string (account:string boost-class-ids:[string]))
-    (defun XE_SweepRevokeAnchor:string (anchor-id:string))
-    (defun XE_ResyncSemiFungibleUserAnchorValues:object{IgnisCollectorV4.OutputCumulator}
-        (account:string dpsf-id:string nonces:[integer] nonce-amounts:[integer])
-    )
-    (defun XE_ResyncNonFungibleUserAnchorValues:object{IgnisCollectorV4.OutputCumulator}
-        (account:string dpnf-id:string nonces:[integer])
-    )
-    ;;{5.7}  User [A/C]
-    ;; [C]   client
-    ;;
-    (defun C_RevokeBoostClass:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string boost-class-id:string)
-    )
-    (defun C_IssueTrueFungibleAnchor:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string anchor-name:string dptf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dptf-amount:decimal)
-    )
-    (defun C_IssueSemiFungibleAnchor:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string anchor-name:string dpsf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpsf-nonce:integer)
-    )
-    (defun C_IssueNonFungibleAnchor:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string anchor-name:string dpnf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpnf-trait-key:string dpnf-trait-value:string)
-    )
-    (defun C_IssueNonFungibleSetAnchor:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string anchor-name:string dpnf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpnf-nonce-class:integer)
-    )
-    (defun C_RevokeAnchor:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string anchor-id:string))
-
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun CAP_Owner (anchor-id:string))
-    (defun CAP_TF|Owner (dptf-id:string))
-    (defun UEV_ExecutorNotCustodial (executor:string))
-)
 (module AQP-ANK GOV
     @doc "Sovereign anchor module for AQP. Stores anchor definitions, BoostClasses (7-slot \
         \ groupings), per-asset anchor bookkeeping, per-user anchor promile, \
@@ -3087,13 +2981,13 @@
     ;;5]Per-User Per-BoostClass Aggregate
     ;;{3.3}  tables
     ;;
-    (deftable ANK|T|Anchor:{AcquisitionSchemasV5.ANK|Schema})                        ;;Key = <Anchor-ID>
-    (deftable ANK|T|BoostClass:{AcquisitionSchemasV5.ANK|BoostClass})                ;;Key = <Boost-Class-ID>
-    (deftable ANK|T|AssetAnchors:{AcquisitionSchemasV5.ANK|AssetAnchors})            ;;Key = <Asset-ID>
-    (deftable ANK|T|BoostClassScoreLinks:{AcquisitionSchemasV5.ANK|BoostClassScoreLinks}) ;;Key = <Boost-Class-ID>
+    (deftable ANK|T|Anchor:{AcquisitionSchemasV6.ANK|Schema})                        ;;Key = <Anchor-ID>
+    (deftable ANK|T|BoostClass:{AcquisitionSchemasV6.ANK|BoostClass})                ;;Key = <Boost-Class-ID>
+    (deftable ANK|T|AssetAnchors:{AcquisitionSchemasV6.ANK|AssetAnchors})            ;;Key = <Asset-ID>
+    (deftable ANK|T|BoostClassScoreLinks:{AcquisitionSchemasV6.ANK|BoostClassScoreLinks}) ;;Key = <Boost-Class-ID>
     ;;
-    (deftable ANK|T|Anchors:{AcquisitionSchemasV5.ANK|UserSchema})                   ;;Key = <Ouronet-Account> | <Anchor-ID>
-    (deftable ANK|T|UserBoost:{AcquisitionSchemasV5.ANK|UserBoostSchema})            ;;Key = <Ouronet-Account> | <Boost-Class-ID>
+    (deftable ANK|T|Anchors:{AcquisitionSchemasV6.ANK|UserSchema})                   ;;Key = <Ouronet-Account> | <Anchor-ID>
+    (deftable ANK|T|UserBoost:{AcquisitionSchemasV6.ANK|UserBoostSchema})            ;;Key = <Ouronet-Account> | <Boost-Class-ID>
 
     ;;<=========================================================================>
     ;;{4}  CAPABILITIES
@@ -3185,7 +3079,7 @@
         @event
         (let
             (
-                (bc:object{AcquisitionSchemasV5.ANK|BoostClass} (UR_BC|Data boost-class-id))
+                (bc:object{AcquisitionSchemasV6.ANK|BoostClass} (UR_BC|Data boost-class-id))
             )
             (enforce (= (at "anchors" bc) 0) (format "{} BoostClass {} not empty" [E-ANK boost-class-id]))
             (enforce (at "class-active" bc) (format "{} BoostClass {} already inactive" [E-ANK boost-class-id]))
@@ -3425,7 +3319,7 @@
     )
     ;;
     ;; [UDC] construct
-    (defun UDC_ANK|Schema:object{AcquisitionSchemasV5.ANK|Schema}
+    (defun UDC_ANK|Schema:object{AcquisitionSchemasV6.ANK|Schema}
         (a:string b:[bool] c:string d:integer e:bool f:decimal g:decimal h:integer i:string j:string k:integer l:string)
         @doc "Constructs anchor definition row for ANK|T|Anchor."
         {"ank-asset"            : a
@@ -3441,7 +3335,7 @@
         ,"dpnf-nonce-class"     : k
         ,"anchor-id"            : l}
     )
-    (defun UDC_BoostClass:object{AcquisitionSchemasV5.ANK|BoostClass}
+    (defun UDC_BoostClass:object{AcquisitionSchemasV6.ANK|BoostClass}
         (a:string b:string c:string d:string e:string f:string g:string h:integer i:bool j:string k:string)
         @doc "Constructs BoostClass object. `k` is the class-owner (creator); only it may attach anchors."
         {"anchor-primary"       : a
@@ -3456,7 +3350,7 @@
         ,"boost-class-id"       : j
         ,"class-owner"          : k}
     )
-    (defun UDC_EmptyInternalGroup:object{AcquisitionSchemasV5.ANK|InternalGroup} ()
+    (defun UDC_EmptyInternalGroup:object{AcquisitionSchemasV6.ANK|InternalGroup} ()
         @doc "Constructs empty InternalGroup (all BAR, anchors=0)."
         {"anchor-primary"       : BAR
         ,"anchor-secondary"     : BAR
@@ -3467,8 +3361,8 @@
         ,"anchor-septenary"     : BAR
         ,"anchors"              : 0}
     )
-    (defun UDC_IG|WithAddedAnchor:object{AcquisitionSchemasV5.ANK|InternalGroup}
-        (ig:object{AcquisitionSchemasV5.ANK|InternalGroup} new-anchor-id:string)
+    (defun UDC_IG|WithAddedAnchor:object{AcquisitionSchemasV6.ANK|InternalGroup}
+        (ig:object{AcquisitionSchemasV6.ANK|InternalGroup} new-anchor-id:string)
         @doc "Adds anchor-id to first free slot in an InternalGroup."
         (let
             (
@@ -3493,8 +3387,8 @@
             )
         )
     )
-    (defun UDC_IG|WithRemovedAnchor:object{AcquisitionSchemasV5.ANK|InternalGroup}
-        (ig:object{AcquisitionSchemasV5.ANK|InternalGroup} revoked-anchor-id:string)
+    (defun UDC_IG|WithRemovedAnchor:object{AcquisitionSchemasV6.ANK|InternalGroup}
+        (ig:object{AcquisitionSchemasV6.ANK|InternalGroup} revoked-anchor-id:string)
         @doc "Removes anchor-id from group, compacts slots."
         (let
             (
@@ -3535,8 +3429,8 @@
             ,"anchors"          : (- n 1)}
         )
     )
-    (defun UDC_BC|WithAddedAnchor:object{AcquisitionSchemasV5.ANK|BoostClass}
-        (bc:object{AcquisitionSchemasV5.ANK|BoostClass} new-anchor-id:string)
+    (defun UDC_BC|WithAddedAnchor:object{AcquisitionSchemasV6.ANK|BoostClass}
+        (bc:object{AcquisitionSchemasV6.ANK|BoostClass} new-anchor-id:string)
         @doc "Adds anchor-id to first free slot in a BoostClass."
         (let
             (
@@ -3565,8 +3459,8 @@
             )
         )
     )
-    (defun UDC_BC|WithRemovedAnchor:object{AcquisitionSchemasV5.ANK|BoostClass}
-        (bc:object{AcquisitionSchemasV5.ANK|BoostClass} revoked-anchor-id:string)
+    (defun UDC_BC|WithRemovedAnchor:object{AcquisitionSchemasV6.ANK|BoostClass}
+        (bc:object{AcquisitionSchemasV6.ANK|BoostClass} revoked-anchor-id:string)
         @doc "Removes anchor-id from BoostClass, compacts slots."
         (let
             (
@@ -3605,8 +3499,8 @@
             )
         )
     )
-    (defun UDC_AA|PlaceAnchor:object{AcquisitionSchemasV5.ANK|AssetAnchors}
-        (aa:object{AcquisitionSchemasV5.ANK|AssetAnchors} new-anchor-id:string)
+    (defun UDC_AA|PlaceAnchor:object{AcquisitionSchemasV6.ANK|AssetAnchors}
+        (aa:object{AcquisitionSchemasV6.ANK|AssetAnchors} new-anchor-id:string)
         @doc "Places anchor in first group with a free slot; creates new group if needed. \
             \ Pure constructor — no enforce. Caller (issue caps via UEV_*) must ensure \
             \ anchors-active < 49 (implies a free group slot exists under 7×7)."
@@ -3625,7 +3519,7 @@
                                     acc
                                     (let
                                         (
-                                            (grp:object{AcquisitionSchemasV5.ANK|InternalGroup} (URC_AA|GroupAtSlot aa gi))
+                                            (grp:object{AcquisitionSchemasV6.ANK|InternalGroup} (URC_AA|GroupAtSlot aa gi))
                                             (gn:integer (at "anchors" grp))
                                         )
                                         (if (< gn 7)
@@ -3644,9 +3538,9 @@
                 (if (= placed 1)
                     (let
                         (
-                            (updated-grp:object{AcquisitionSchemasV5.ANK|InternalGroup} (at 0 result))
+                            (updated-grp:object{AcquisitionSchemasV6.ANK|InternalGroup} (at 0 result))
                             (slot:integer (at 2 result))
-                            (prev-grp:object{AcquisitionSchemasV5.ANK|InternalGroup} (URC_AA|GroupAtSlot aa slot))
+                            (prev-grp:object{AcquisitionSchemasV6.ANK|InternalGroup} (URC_AA|GroupAtSlot aa slot))
                             (new-ga:integer
                                 (if (and (= (at "anchors" prev-grp) 0) (> (at "anchors" updated-grp) 0))
                                     (if (> ga (+ slot 1)) ga (+ slot 1))
@@ -3658,7 +3552,7 @@
                     )
                     (let
                         (
-                            (new-grp:object{AcquisitionSchemasV5.ANK|InternalGroup} (UDC_IG|WithAddedAnchor (UDC_EmptyInternalGroup) new-anchor-id))
+                            (new-grp:object{AcquisitionSchemasV6.ANK|InternalGroup} (UDC_IG|WithAddedAnchor (UDC_EmptyInternalGroup) new-anchor-id))
                         )
                         (URC_AA|SetGroupAtSlot aa new-grp ga (+ ta 1) ga true)
                     )
@@ -3666,8 +3560,8 @@
             )
         )
     )
-    (defun UDC_AA|RemoveAnchor:object{AcquisitionSchemasV5.ANK|AssetAnchors}
-        (aa:object{AcquisitionSchemasV5.ANK|AssetAnchors} revoked-anchor-id:string)
+    (defun UDC_AA|RemoveAnchor:object{AcquisitionSchemasV6.ANK|AssetAnchors}
+        (aa:object{AcquisitionSchemasV6.ANK|AssetAnchors} revoked-anchor-id:string)
         @doc "Removes anchor from its group in AssetAnchors."
         (let
             (
@@ -3676,15 +3570,15 @@
                 (aid:string (at "asset-id" aa))
             )
             (fold
-                (lambda (acc:object{AcquisitionSchemasV5.ANK|AssetAnchors} gi:integer)
+                (lambda (acc:object{AcquisitionSchemasV6.ANK|AssetAnchors} gi:integer)
                     (let
                         (
-                            (grp:object{AcquisitionSchemasV5.ANK|InternalGroup} (URC_AA|GroupAtSlot acc gi))
+                            (grp:object{AcquisitionSchemasV6.ANK|InternalGroup} (URC_AA|GroupAtSlot acc gi))
                         )
                         (if (URC_IG|ContainsAnchor grp revoked-anchor-id)
                             (let
                                 (
-                                    (updated-grp:object{AcquisitionSchemasV5.ANK|InternalGroup} (UDC_IG|WithRemovedAnchor grp revoked-anchor-id))
+                                    (updated-grp:object{AcquisitionSchemasV6.ANK|InternalGroup} (UDC_IG|WithRemovedAnchor grp revoked-anchor-id))
                                     (was-ga:integer (at "groups-active" acc))
                                     (was-ta:integer (at "anchors-active" acc))
                                     (grp-now-empty:bool (= (at "anchors" updated-grp) 0))
@@ -3700,14 +3594,14 @@
             )
         )
     )
-    (defun UDC_AccountAnchor:object{AcquisitionSchemasV5.ANK|UserSchema}
+    (defun UDC_AccountAnchor:object{AcquisitionSchemasV6.ANK|UserSchema}
         (a:decimal b:string c:string)
         @doc "Constructs user-anchor contribution object."
         {"promile"              : a
         ,"ouronet-account"      : b
         ,"anchor-id"            : c}
     )
-    (defun UDC_UserBoost:object{AcquisitionSchemasV5.ANK|UserBoostSchema}
+    (defun UDC_UserBoost:object{AcquisitionSchemasV6.ANK|UserBoostSchema}
         (aggregate-promile:decimal ouronet-account:string boost-class-id:string)
         @doc "Constructs user-boost aggregate row for ANK|T|UserBoost."
         {"aggregate-promile"   : aggregate-promile
@@ -3732,7 +3626,7 @@
     ;; Policy P|T, P|MT — not ANK rows; use P|Info, P|UR, P|UR_IMP above.
     ;;
     ;; Core row: UR_ANK|Data
-    (defun UR_ANK|Data:object{AcquisitionSchemasV5.ANK|Schema} (anchor-id:string)
+    (defun UR_ANK|Data:object{AcquisitionSchemasV6.ANK|Schema} (anchor-id:string)
         @doc "Reads full anchor definition row from ANK|T|Anchor."
         (read ANK|T|Anchor anchor-id)
     )
@@ -3799,7 +3693,7 @@
         (at "anchor-id" (UR_ANK|Data anchor-id))
     )
     ;;
-    (defun UR_BC|Data:object{AcquisitionSchemasV5.ANK|BoostClass} (boost-class-id:string)
+    (defun UR_BC|Data:object{AcquisitionSchemasV6.ANK|BoostClass} (boost-class-id:string)
         @doc "Reads full BoostClass row."
         (read ANK|T|BoostClass boost-class-id)
     )
@@ -3830,11 +3724,11 @@
         (at "boost-class-id" (read ANK|T|BoostClass boost-class-id ["boost-class-id"]))
     )
     ;;
-    (defun UR_AA|Data:object{AcquisitionSchemasV5.ANK|AssetAnchors} (asset-id:string)
+    (defun UR_AA|Data:object{AcquisitionSchemasV6.ANK|AssetAnchors} (asset-id:string)
         @doc "Reads full per-asset bookkeeping row (with-default-read when absent)."
         (let
             (
-                (eg:object{AcquisitionSchemasV5.ANK|InternalGroup} (UDC_EmptyInternalGroup))
+                (eg:object{AcquisitionSchemasV6.ANK|InternalGroup} (UDC_EmptyInternalGroup))
             )
             (with-default-read ANK|T|AssetAnchors asset-id
                 {"group-primary"     : eg
@@ -3883,7 +3777,7 @@
             \ iterates all groups and slots, collects non-BAR active anchors."
         (let
             (
-                (aa:object{AcquisitionSchemasV5.ANK|AssetAnchors} (UR_AA|Data asset-id))
+                (aa:object{AcquisitionSchemasV6.ANK|AssetAnchors} (UR_AA|Data asset-id))
                 (ga:integer (at "groups-active" aa))
             )
             (if (<= ga 0)
@@ -3892,7 +3786,7 @@
                     (lambda (acc:[string] gi:integer)
                         (let
                             (
-                                (grp:object{AcquisitionSchemasV5.ANK|InternalGroup} (URC_AA|GroupAtSlot aa gi))
+                                (grp:object{AcquisitionSchemasV6.ANK|InternalGroup} (URC_AA|GroupAtSlot aa gi))
                                 (q:integer (at "anchors" grp))
                             )
                             (if (<= q 0)
@@ -3923,7 +3817,7 @@
     )
     ;;
     ;; Core row: UR_ANK-U|Data
-    (defun UR_ANK-U|Data:object{AcquisitionSchemasV5.ANK|UserSchema} (account:string anchor-id:string)
+    (defun UR_ANK-U|Data:object{AcquisitionSchemasV6.ANK|UserSchema} (account:string anchor-id:string)
         @doc "Core read: user cumulative promile row for account x anchor."
         (with-default-read ANK|T|Anchors (UCk_Anchors account anchor-id)
             (UDC_AccountAnchor 0.0 account anchor-id)
@@ -3946,7 +3840,7 @@
         (at "anchor-id" (UR_ANK-U|Data account anchor-id))
     )
     ;;
-    (defun UR_UB|Data:object{AcquisitionSchemasV5.ANK|UserBoostSchema} (account:string boost-class-id:string)
+    (defun UR_UB|Data:object{AcquisitionSchemasV6.ANK|UserBoostSchema} (account:string boost-class-id:string)
         @doc "Reads user-boost aggregate row (with-default-read when absent)."
         (with-default-read ANK|T|UserBoost (UCk_UserBoost account boost-class-id)
             (UDC_UserBoost 0.0 account boost-class-id)
@@ -4167,7 +4061,7 @@
         )
     )
     ;; --- AssetAnchors / BoostClass slot helpers (in-memory; UDC_AA|* and XI_2|Recompute*) ---
-    (defun URC_BC|AnchorIdAtSlot:string (bc:object{AcquisitionSchemasV5.ANK|BoostClass} idx:integer)
+    (defun URC_BC|AnchorIdAtSlot:string (bc:object{AcquisitionSchemasV6.ANK|BoostClass} idx:integer)
         @doc "URC: reads anchor-id at slot idx (0..6) from a BoostClass object (in-memory)."
         (cond
             ((= idx 0) (at "anchor-primary" bc))
@@ -4180,7 +4074,7 @@
             BAR
         )
     )
-    (defun URC_AA|GroupAtSlot:object{AcquisitionSchemasV5.ANK|InternalGroup} (aa:object{AcquisitionSchemasV5.ANK|AssetAnchors} idx:integer)
+    (defun URC_AA|GroupAtSlot:object{AcquisitionSchemasV6.ANK|InternalGroup} (aa:object{AcquisitionSchemasV6.ANK|AssetAnchors} idx:integer)
         @doc "URC: reads internal group at slot idx (0..6) from an AssetAnchors object (in-memory)."
         (cond
             ((= idx 0) (at "group-primary" aa))
@@ -4193,7 +4087,7 @@
             (UDC_EmptyInternalGroup)
         )
     )
-    (defun URC_IG|AnchorIdAtSlot:string (ig:object{AcquisitionSchemasV5.ANK|InternalGroup} idx:integer)
+    (defun URC_IG|AnchorIdAtSlot:string (ig:object{AcquisitionSchemasV6.ANK|InternalGroup} idx:integer)
         @doc "URC: reads anchor-id at slot idx (0..6) from an InternalGroup object (in-memory)."
         (cond
             ((= idx 0) (at "anchor-primary" ig))
@@ -4206,7 +4100,7 @@
             BAR
         )
     )
-    (defun URC_IG|ContainsAnchor:bool (ig:object{AcquisitionSchemasV5.ANK|InternalGroup} anchor-id:string)
+    (defun URC_IG|ContainsAnchor:bool (ig:object{AcquisitionSchemasV6.ANK|InternalGroup} anchor-id:string)
         @doc "URC: true when InternalGroup contains anchor-id (in-memory scan of seven slots)."
         (or (= anchor-id (at "anchor-primary" ig))
         (or (= anchor-id (at "anchor-secondary" ig))
@@ -4216,18 +4110,18 @@
         (or (= anchor-id (at "anchor-senary" ig))
             (= anchor-id (at "anchor-septenary" ig))))))))
     )
-    (defun URC_AA|SetGroupAtSlot:object{AcquisitionSchemasV5.ANK|AssetAnchors}
-        (aa:object{AcquisitionSchemasV5.ANK|AssetAnchors} grp:object{AcquisitionSchemasV5.ANK|InternalGroup} slot:integer ta:integer ga:integer adjust-ga:bool)
+    (defun URC_AA|SetGroupAtSlot:object{AcquisitionSchemasV6.ANK|AssetAnchors}
+        (aa:object{AcquisitionSchemasV6.ANK|AssetAnchors} grp:object{AcquisitionSchemasV6.ANK|InternalGroup} slot:integer ta:integer ga:integer adjust-ga:bool)
         @doc "URC: returns updated AssetAnchors with group replaced at slot (in-memory; used by UDC_AA|PlaceAnchor / RemoveAnchor)."
         (let
             (
-                (g1:object{AcquisitionSchemasV5.ANK|InternalGroup} (if (= slot 0) grp (at "group-primary" aa)))
-                (g2:object{AcquisitionSchemasV5.ANK|InternalGroup} (if (= slot 1) grp (at "group-secondary" aa)))
-                (g3:object{AcquisitionSchemasV5.ANK|InternalGroup} (if (= slot 2) grp (at "group-tertiary" aa)))
-                (g4:object{AcquisitionSchemasV5.ANK|InternalGroup} (if (= slot 3) grp (at "group-quaternary" aa)))
-                (g5:object{AcquisitionSchemasV5.ANK|InternalGroup} (if (= slot 4) grp (at "group-quinary" aa)))
-                (g6:object{AcquisitionSchemasV5.ANK|InternalGroup} (if (= slot 5) grp (at "group-senary" aa)))
-                (g7:object{AcquisitionSchemasV5.ANK|InternalGroup} (if (= slot 6) grp (at "group-septenary" aa)))
+                (g1:object{AcquisitionSchemasV6.ANK|InternalGroup} (if (= slot 0) grp (at "group-primary" aa)))
+                (g2:object{AcquisitionSchemasV6.ANK|InternalGroup} (if (= slot 1) grp (at "group-secondary" aa)))
+                (g3:object{AcquisitionSchemasV6.ANK|InternalGroup} (if (= slot 2) grp (at "group-tertiary" aa)))
+                (g4:object{AcquisitionSchemasV6.ANK|InternalGroup} (if (= slot 3) grp (at "group-quaternary" aa)))
+                (g5:object{AcquisitionSchemasV6.ANK|InternalGroup} (if (= slot 4) grp (at "group-quinary" aa)))
+                (g6:object{AcquisitionSchemasV6.ANK|InternalGroup} (if (= slot 5) grp (at "group-senary" aa)))
+                (g7:object{AcquisitionSchemasV6.ANK|InternalGroup} (if (= slot 6) grp (at "group-septenary" aa)))
                 (new-ta:integer ta)
                 (new-ga:integer
                     (if adjust-ga
@@ -4418,8 +4312,8 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (bc:object{AcquisitionSchemasV5.ANK|BoostClass} (UR_BC|Data boost-class-id))
-                (aa:object{AcquisitionSchemasV5.ANK|AssetAnchors} (UR_AA|Data ank-asset))
+                (bc:object{AcquisitionSchemasV6.ANK|BoostClass} (UR_BC|Data boost-class-id))
+                (aa:object{AcquisitionSchemasV6.ANK|AssetAnchors} (UR_AA|Data ank-asset))
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (at "class-owner" bc))
             (enforce (at "class-active" bc) (format "{} BoostClass {} must be active" [E-ANK boost-class-id]))
@@ -4546,7 +4440,7 @@
         @doc "Validates asset 49-anchor cap. Used when acnoi=true (BoostClass is new)."
         (let
             (
-                (aa:object{AcquisitionSchemasV5.ANK|AssetAnchors} (UR_AA|Data ank-asset))
+                (aa:object{AcquisitionSchemasV6.ANK|AssetAnchors} (UR_AA|Data ank-asset))
             )
             (enforce (< (at "anchors-active" aa) 49) (format "{} Asset {} at 49-anchor cap" [E-ANK ank-asset]))
         )
@@ -4618,7 +4512,7 @@
     ;; WU lists every schema field: defun when used; comment when [.], select key, or mutates via WW_*.
     ;;
     (defun WI_Anchor:string
-        (anchor-id:string row:object{AcquisitionSchemasV5.ANK|Schema})
+        (anchor-id:string row:object{AcquisitionSchemasV6.ANK|Schema})
         @doc "Insert ANK|T|Anchor full row (issue only)."
         (require-capability (SECURE))
         (insert ANK|T|Anchor anchor-id row)
@@ -4666,13 +4560,13 @@
     ;; WU_Anchor|ID — select key; WU not needed.
     ;;
     (defun WI_BoostClass:string
-        (boost-class-id:string row:object{AcquisitionSchemasV5.ANK|BoostClass})
+        (boost-class-id:string row:object{AcquisitionSchemasV6.ANK|BoostClass})
         @doc "Insert ANK|T|BoostClass full row (inline issue when acnoi)."
         (require-capability (SECURE))
         (insert ANK|T|BoostClass boost-class-id row)
     )
     (defun WW_BoostClass:string
-        (boost-class-id:string row:object{AcquisitionSchemasV5.ANK|BoostClass})
+        (boost-class-id:string row:object{AcquisitionSchemasV6.ANK|BoostClass})
         @doc "Upsert full ANK|T|BoostClass row (bookkeeping add/remove anchor slots)."
         (require-capability (SECURE))
         (write ANK|T|BoostClass boost-class-id row)
@@ -4695,7 +4589,7 @@
     ;;
     ;; WI_AssetAnchors — not used: first row touch is WW_AssetAnchors (upsert path).
     (defun WW_AssetAnchors:string
-        (asset-id:string row:object{AcquisitionSchemasV5.ANK|AssetAnchors})
+        (asset-id:string row:object{AcquisitionSchemasV6.ANK|AssetAnchors})
         @doc "Upsert full ANK|T|AssetAnchors row (place/remove anchor in groups)."
         (require-capability (SECURE))
         (write ANK|T|AssetAnchors asset-id row)
@@ -4811,8 +4705,8 @@
         ;; SECURE: granted by WW_BoostClass and WW_AssetAnchors (underlying W_).
         (let
             (
-                (bc:object{AcquisitionSchemasV5.ANK|BoostClass} (UR_BC|Data boost-class-id))
-                (aa:object{AcquisitionSchemasV5.ANK|AssetAnchors} (UR_AA|Data asset-id))
+                (bc:object{AcquisitionSchemasV6.ANK|BoostClass} (UR_BC|Data boost-class-id))
+                (aa:object{AcquisitionSchemasV6.ANK|AssetAnchors} (UR_AA|Data asset-id))
             )
             (WW_BoostClass boost-class-id (UDC_BC|WithAddedAnchor bc anchor-id))
             (WW_AssetAnchors asset-id (UDC_AA|PlaceAnchor aa anchor-id))
@@ -4829,8 +4723,8 @@
             (
                 (ank-asset:string (UR_ANK|AnchoredAsset anchor-id))
                 (boost-class-id:string (UR_ANK|BoostClassId anchor-id))
-                (bc:object{AcquisitionSchemasV5.ANK|BoostClass} (UR_BC|Data boost-class-id))
-                (aa:object{AcquisitionSchemasV5.ANK|AssetAnchors} (UR_AA|Data ank-asset))
+                (bc:object{AcquisitionSchemasV6.ANK|BoostClass} (UR_BC|Data boost-class-id))
+                (aa:object{AcquisitionSchemasV6.ANK|AssetAnchors} (UR_AA|Data ank-asset))
             )
             (WW_BoostClass boost-class-id (UDC_BC|WithRemovedAnchor bc anchor-id))
             (WW_AssetAnchors ank-asset (UDC_AA|RemoveAnchor aa anchor-id))
@@ -5019,7 +4913,7 @@
             (lambda (bcid:string)
                 (let
                     (
-                        (bc:object{AcquisitionSchemasV5.ANK|BoostClass} (UR_BC|Data bcid))
+                        (bc:object{AcquisitionSchemasV6.ANK|BoostClass} (UR_BC|Data bcid))
                         (n:integer (at "anchors" bc))
                     )
                     (if (<= n 0)

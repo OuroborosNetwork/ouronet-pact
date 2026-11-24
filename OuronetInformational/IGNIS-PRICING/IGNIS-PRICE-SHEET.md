@@ -52,6 +52,7 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 | `A_SetOracleValidity` | `A_SetOracleValidity` | SETUP | **0** | — | free | admin/exempt |
 | `A_ToggleExternalOracle` | `A_ToggleExternalOracle` | SETUP | **0** | — | free | admin/exempt |
 | `C_BurnRoyalty` | `C_BurnRoyalty` | SETUP | **405** | — | $4.05 | deter:royalty-dispose 400 + components:AQP-DSA|C_BurnRoyalty 5 |
+| `C_CloseAgency` | `C_CloseAgency` | ISSUE | **2011** | — | $20.11 | deter:issue-dsa-agency 2000 + components:AQP-DSA|CC_OpenAgency 11 |
 | `C_DefineDelegationVault` | `C_DefineDelegationVault` | ISSUE | **5011** | — | $50.11 | deter:issue-dsa-vault 5000 + components:AQP-DSA|C_DefineDelegationVault 11 |
 | `C_FuelRoyalty` | `C_FuelRoyalty` | USAGE | **505** | — | $5.05 | deter:royalty-fuel 500 + components:AQP-DSA|C_FuelRoyalty 5 |
 | `C_OracleWrite` | `C_OracleWrite` | SETUP | **222** | — | $2.22 | deter:oracle-write 200 + components:AQP-DSA|C_OracleWrite 22 |
@@ -59,7 +60,9 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 | `C_SetAgencyFee` | `C_SetAgencyFee` | SETUP | **308** | — | $3.08 | deter:set-agency-fee 300 + components:AQP-DSA|C_SetAgencyFee 8 |
 | `C_SetOracleAuth` | `C_SetOracleAuth` | SETUP | **310** | — | $3.10 | deter:set-oracle-auth 300 + components:AQP-DSA|C_SetOracleAuth 10 |
 | `C_WithdrawRoyalty` | `C_WithdrawRoyalty` | USAGE | **405** | — | $4.05 | deter:royalty-dispose 400 + components:AQP-DSA|C_WithdrawRoyalty 5 |
+| `CC_IssueAgency` | `C_IssueScoreFromModel` | ISSUE | **500** | — | $5.00 | deter:issue-score-model 500 |
 | `CC_OpenAgency` | `C_AdmitAgency` ×2 | ISSUE | **2011** | — | $20.11 | deter:issue-dsa-agency 2000 + components:AQP-DSA|CC_OpenAgency 11 |
+| `CC_ReopenAgency` | `C_ReopenAgency` ×2 | ISSUE | **2011** | — | $20.11 | deter:issue-dsa-agency 2000 + components:AQP-DSA|CC_OpenAgency 11 |
 
 ## AQP-EVCT
 
@@ -680,7 +683,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 | P\|A_SetIMP | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 
 ---
-206 simple (exact price) · 194 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 16 unpriced · 468 Talos client functions
+209 simple (exact price) · 194 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 16 unpriced · 471 Talos client functions
 
 `×N` on a core op = the wrapper drives N priced core ops in a FIXED composition (still exactly knowable).
 

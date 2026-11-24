@@ -520,7 +520,7 @@
 ;;|| NEXT >
 ;;|| VST-B5 — TWO of the three pool gates. Blessed is refused by SWP and refused by ATS; the
 ;;|| third clause of the spec -- ADMITTED by AQP -- is NOT testable here and is not claimed here.
-;;|| This file loads Stage 00 -> Stage 01 and stops, so `AcquisitionPoolsV4` is not on its chain
+;;|| This file loads Stage 00 -> Stage 01 and stops, so `AcquisitionPoolsV5` is not on its chain
 ;;|| and `URC_StakeTrueFungibleDptfMatchesPool` cannot be called at all. The admission assertion
 ;;|| lives in `modules/AQP-LP.repl` `<<AQPLP-G5>>`, the only harness carrying an AQP pool AND the
 ;;|| VST link machinery. This block's title used to read "...and the AQP matcher admits it" while

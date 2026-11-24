@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `ugKUWoH9RZmmOcLk49H7pJ-Ffwajcjc-zXXpU1Zp9T0` |
+| module hash | `4o6TvMjJa3_rLoXp57hROBWk63AxpaNHCUD7z_LQ_I0` |
 | deployed size | 60,992 characters |
-| implements | `OuronetPolicyV2`, `DsaV5` |
+| implements | `OuronetPolicyV2`, `DsaV6` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact` |
 
 **Tables it owns** — 5
@@ -49,7 +49,11 @@ _To be written._
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 19 | carries no StoicSyntax prefix | `CT_Bar`, `CT_EmptyCumulator`, `GOV|Demiurgoi`, `UDC_DSA|Agency`, `UDC_DSA|OracleAuth`, `UDC_DSA|Template` …+13 |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **tables** in the repository only: `DSA|T|OperatorAgency`
+> - **capabilities** in the repository only: `DSA|C>CLOSE-AGENCY`, `DSA|C>REOPEN-AGENCY`
+> - **functions** in the repository only: `C_CloseAgency`, `C_ReopenAgency`, `UCk_OperatorAgency`, `UDC_DSA|OperatorAgency`, `URC_DsaOpenGate`, `URC_DsaOperatorHasAgency`, `UR_DSA-AGN|Closed`, `UR_DSA-AGN|DisplayName`
 
 **Capabilities** -- 16
 

@@ -7,7 +7,7 @@
 ;;   agency open (Phase 2); capture recompute + delegated oracle (Phase 3); royalty disposal + collect (later).
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DsaV6
+(interface DsaV7
     @doc "Delegated Staking Agencies — client/reader surface (v1; grows as the module is built)."
 
     ;;<=========================================================================>
@@ -81,6 +81,7 @@
     (defun URCi_FuelRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
     (defun URCi_SetAgencyFee:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
     ;;{5.4}  Validate [UEV/CAP]
+    (defun URC_DsaOpenGate:decimal (fvt-id:string))
     (defun UEV_OpenGate:bool (fvt-id:string score-entity-id:string))
     ;;{5.5}  Write [W]
     ;;{5.6}  Aux/X
@@ -104,6 +105,10 @@
         (patron:string executor:string fvt-id:string reward-dptf-id:string swpair:string))
     (defun C_SetAgencyFee:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer))
+    (defun C_CloseAgency:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string))
+    (defun C_ReopenAgency:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer display-name:string))
     (defun A_ToggleExternalOracle:string (patron:string executor:string on:bool))
     (defun A_SetOracleValidity:string (patron:string executor:string seconds:integer))
 
@@ -116,6 +121,12 @@
     (defun UC_CaptureWeight:decimal (capture-units:decimal uptime:integer))
     (defun UCk_Agency:string (fvt-id:string score-entity-id:string))
     (defun UR_DSA-AGN|FeePerMille:integer (fvt-id:string score-entity-id:string))
+    (defun URC_DsaOperatorHasAgency:bool (fvt-id:string operator-konto:string))
+    (defun UR_DSA-OPA|ScoreEntityId:string (fvt-id:string operator-konto:string))
+    (defun UR_DSA-OPA|PoolId:string (fvt-id:string operator-konto:string))
+    (defun UR_DSA-AGN|Closed:bool (fvt-id:string score-entity-id:string))
+    (defun UR_DSA-AGN|DisplayName:string (fvt-id:string score-entity-id:string))
+    (defun UCk_OperatorAgency:string (fvt-id:string operator-konto:string))
     (defun UR_DSA-ORA|Guard:guard (fvt-id:string))
     (defun UR_DSA-TMP|ModelId:string (fvt-id:string))
 )
@@ -133,7 +144,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements DsaV6)
+    (implements DsaV7)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -351,9 +362,10 @@
     ;;{3.2}  schemas
     ;;
     ;;{3.3}  tables
-    (deftable DSA|T|Template:{AcquisitionSchemasV5.DSA|Template})                    ;; Key = <FVT-ID>
-    (deftable DSA|T|Agency:{AcquisitionSchemasV5.DSA|Agency})                        ;; Key = <FVT-ID> | <Score-Entity-ID>
-    (deftable DSA|T|OracleAuth:{AcquisitionSchemasV5.DSA|OracleAuth})                ;; Key = <FVT-ID>
+    (deftable DSA|T|Template:{AcquisitionSchemasV6.DSA|Template})                    ;; Key = <FVT-ID>
+    (deftable DSA|T|Agency:{AcquisitionSchemasV6.DSA|Agency})                        ;; Key = <FVT-ID> | <Score-Entity-ID>
+    (deftable DSA|T|OracleAuth:{AcquisitionSchemasV6.DSA|OracleAuth})                ;; Key = <FVT-ID>
+    (deftable DSA|T|OperatorAgency:{AcquisitionSchemasV6.DSA|OperatorAgency})        ;; Key = <FVT-ID> | <operator-konto>
 
     ;;<=========================================================================>
     ;;{4}  CAPABILITIES
@@ -485,6 +497,50 @@
         )
         (compose-capability (P|SECURE-CALLER))
     )
+    (defcap DSA|C>CLOSE-AGENCY (patron:string executor:string fvt-id:string score-entity-id:string)
+        @doc "OPERATOR-only: wind an agency down. Enforces the vault is live, the agency exists and \
+            \ is OPEN, and that <executor> is its operator (+ signs). \
+            \ \
+            \ NOT the FVT owner, and that asymmetry is deliberate. The vault owner sets the FEE \
+            \ (DSA|C>SET-AGENCY-FEE), because the fee is a term of the farm. But the COLLATERAL is \
+            \ the operator's own property, locked by their own choice when they opened, so only \
+            \ they may decide to take it back. A vault owner who could close agencies could \
+            \ confiscate the use of other people's assets at will."
+        @event
+        (let ((ref-DALOS:module{OuronetDalosV3} DALOS)
+              (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id)))
+            (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
+            (enforce (not (UR_DSA-AGN|Closed fvt-id score-entity-id)) "Agency is already closed")
+            (enforce (= executor operator) "Only the agency's own operator may close it")
+            (ref-DALOS::CAP_EnforceAccountOwnership operator)
+        )
+        (compose-capability (P|SECURE-CALLER))
+    )
+    (defcap DSA|C>REOPEN-AGENCY (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer)
+        @doc "OPERATOR-only: bring a closed agency back. Enforces the vault is live, the agency is \
+            \ CLOSED, <executor> is its operator (+ signs), and the fee is in range. \
+            \ \
+            \ WHY THIS EXISTS AT ALL, rather than just opening again: admission \
+            \ (FVT|XE>ADMIT-DELEGATION) requires all three fvt-links BAR, and an fvt-link is \
+            \ written ONCE and never cleared. A closed agency's scores can therefore NEVER be \
+            \ re-admitted. Reopening is not admission -- it is re-ENABLING the member that was \
+            \ never removed, and re-stamping the floor on the pool that was never deleted. \
+            \ \
+            \ That constraint is what makes reuse mandatory rather than merely economical: if a \
+            \ reopen minted a fresh triplet it would add three more permanent fvt-links to the \
+            \ vault every cycle, and the vault's score-entity count is exactly what the open \
+            \ flow's stake leg scans."
+        @event
+        (let ((ref-DALOS:module{OuronetDalosV3} DALOS)
+              (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id)))
+            (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
+            (enforce (UR_DSA-AGN|Closed fvt-id score-entity-id) "Agency is not closed")
+            (enforce (= executor operator) "Only the agency's own operator may reopen it")
+            (enforce (and (>= fee-per-mille DSA_FEE_MIN) (<= fee-per-mille DSA_FEE_MAX)) "Operator fee out of range (0.1%..50%)")
+            (ref-DALOS::CAP_EnforceAccountOwnership operator)
+        )
+        (compose-capability (P|SECURE-CALLER))
+    )
     (defcap DSA|A>ORACLE-WRITE (fvt-id:string score-entity-id:string nodes:integer uptime:integer)
         @doc "The delegated oracle writes an agency's daily {nodes, uptime}. Enforces the registered oracle guard \
             \ (DSA|OracleAuth), the score entity is a delegation member, nodes non-negative, uptime in \
@@ -521,27 +577,41 @@
     )
     ;;
     ;; [UDC] construct
-    (defun UDC_DSA|Template:object{AcquisitionSchemasV5.DSA|Template}
+    (defun UDC_DSA|Template:object{AcquisitionSchemasV6.DSA|Template}
         (model-id:string unit-score:integer active:bool fvt-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV5.DSA|Template}."
+        @doc "Core constructor for object{AcquisitionSchemasV6.DSA|Template}."
         {"model-id"            : model-id
         ,"unit-score"          : unit-score
         ,"active"              : active
         ,"fvt-id"              : fvt-id}
     )
-    (defun UDC_DSA|Agency:object{AcquisitionSchemasV5.DSA|Agency}
+    (defun UDC_DSA|Agency:object{AcquisitionSchemasV6.DSA|Agency}
         (operator-konto:string fee-per-mille:integer nodes:integer uptime:integer fvt-id:string score-entity-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV5.DSA|Agency}."
+        @doc "Core constructor for object{AcquisitionSchemasV6.DSA|Agency}."
         {"operator-konto" : operator-konto
         ,"fee-per-mille"  : fee-per-mille
         ,"nodes"          : nodes
         ,"uptime"         : uptime
+        ;;A NEWLY ADMITTED AGENCY IS OPEN, and unnamed beyond its score ids. `display-name` BAR
+        ;;means "derive the label from the triplet's rung stem", which is what every agency issued
+        ;;before 2026-11-24 does and what the UI already did on its own.
+        ,"closed"         : false
+        ,"display-name"   : BAR
         ,"fvt-id"         : fvt-id
         ,"score-entity-id": score-entity-id}
     )
-    (defun UDC_DSA|OracleAuth:object{AcquisitionSchemasV5.DSA|OracleAuth}
+    (defun UDC_DSA|OperatorAgency:object{AcquisitionSchemasV6.DSA|OperatorAgency}
+        (score-entity-id:string pool-id:string fvt-id:string operator-konto:string)
+        @doc "Core constructor for object{AcquisitionSchemasV6.DSA|OperatorAgency} — the reuse \
+            \ index a reopen reads to find the triplet and pool it must pick back up."
+        {"score-entity-id" : score-entity-id
+        ,"pool-id"         : pool-id
+        ,"fvt-id"          : fvt-id
+        ,"operator-konto"  : operator-konto}
+    )
+    (defun UDC_DSA|OracleAuth:object{AcquisitionSchemasV6.DSA|OracleAuth}
         (oracle-guard:guard fvt-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV5.DSA|OracleAuth}."
+        @doc "Core constructor for object{AcquisitionSchemasV6.DSA|OracleAuth}."
         {"oracle-guard" : oracle-guard
         ,"fvt-id"       : fvt-id}
     )
@@ -551,6 +621,11 @@
         @doc "Composite key for DSA|T|Agency: fvt-id | score-entity-id."
         (concat [fvt-id BAR score-entity-id])
     )
+    (defun UCk_OperatorAgency:string (fvt-id:string operator-konto:string)
+        @doc "Composite key for DSA|T|OperatorAgency: fvt-id | operator-konto. One row per \
+            \ (vault, operator) is the whole anti-respawn rule, expressed as a key."
+        (concat [fvt-id BAR operator-konto])
+    )
     (defun UC_CaptureWeight:decimal (capture-units:decimal uptime:integer)
         @doc "The capture-weight (inject numerator) = capture-units × uptime / DSA_UPTIME_FULL. Uptime is a \
             \ per-mille [0..1000]; /1000 is exact in decimal, so no rounding is needed."
@@ -558,7 +633,7 @@
     )
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     ;; [UR]  read
-    (defun UR_DSA-TMP|Template:object{AcquisitionSchemasV5.DSA|Template} (fvt-id:string)
+    (defun UR_DSA-TMP|Template:object{AcquisitionSchemasV6.DSA|Template} (fvt-id:string)
         @doc "Reads the full DSA template row for a vault."
         (read DSA|T|Template fvt-id)
     )
@@ -574,7 +649,7 @@
         @doc "Reads whether a DSA vault template is active."
         (at "active" (read DSA|T|Template fvt-id ["active"]))
     )
-    (defun UR_DSA-AGN|Agency:object{AcquisitionSchemasV5.DSA|Agency} (fvt-id:string score-entity-id:string)
+    (defun UR_DSA-AGN|Agency:object{AcquisitionSchemasV6.DSA|Agency} (fvt-id:string score-entity-id:string)
         @doc "Reads the full agency row (absent ⇒ defaults: no operator, min fee, no nodes, full uptime)."
         (with-default-read DSA|T|Agency (UCk_Agency fvt-id score-entity-id)
             {"operator-konto": "", "fee-per-mille": DSA_FEE_MIN, "nodes": 0, "uptime": DSA_UPTIME_FULL
@@ -586,6 +661,35 @@
     (defun UR_DSA-AGN|Operator:string (fvt-id:string score-entity-id:string)
         @doc "Reads an agency's operator konto."
         (at "operator-konto" (UR_DSA-AGN|Agency fvt-id score-entity-id))
+    )
+    ;;THE REUSE INDEX — read with `with-default-read` so "no row" is an ANSWER (this operator has
+    ;;never opened here) rather than an abort. That is the normal case for every account on earth.
+    (defun URC_DsaOperatorHasAgency:bool (fvt-id:string operator-konto:string)
+        @doc "Has this account already opened an agency on this vault? One per (vault, operator), \
+            \ ever -- see DSA|OperatorAgency for why the rule exists and what it does not stop."
+        (with-default-read DSA|T|OperatorAgency (UCk_OperatorAgency fvt-id operator-konto)
+            {"score-entity-id" : BAR} {"score-entity-id" := sid} (!= sid BAR))
+    )
+    (defun UR_DSA-OPA|ScoreEntityId:string (fvt-id:string operator-konto:string)
+        @doc "The triplet this operator opened on this vault — what a REOPEN picks back up. BAR if none."
+        (with-default-read DSA|T|OperatorAgency (UCk_OperatorAgency fvt-id operator-konto)
+            {"score-entity-id" : BAR} {"score-entity-id" := v} v)
+    )
+    (defun UR_DSA-OPA|PoolId:string (fvt-id:string operator-konto:string)
+        @doc "Their agency pool — reused on reopen rather than minted again. BAR if none."
+        (with-default-read DSA|T|OperatorAgency (UCk_OperatorAgency fvt-id operator-konto)
+            {"pool-id" : BAR} {"pool-id" := v} v)
+    )
+    (defun UR_DSA-AGN|Closed:bool (fvt-id:string score-entity-id:string)
+        @doc "Is this agency wound down? Default FALSE, which is what every agency admitted \
+            \ before 2026-11-24 is -- the field did not exist and they are all open."
+        (with-default-read DSA|T|Agency (UCk_Agency fvt-id score-entity-id)
+            {"closed" : false} {"closed" := v} v)
+    )
+    (defun UR_DSA-AGN|DisplayName:string (fvt-id:string score-entity-id:string)
+        @doc "The agency's label, or BAR to fall back to the triplet's rung stem."
+        (with-default-read DSA|T|Agency (UCk_Agency fvt-id score-entity-id)
+            {"display-name" : BAR} {"display-name" := v} v)
     )
     (defun UR_DSA-AGN|FeePerMille:integer (fvt-id:string score-entity-id:string)
         @doc "Reads an agency's flat operator fee (per-mille, on delegators only)."
@@ -616,7 +720,7 @@
             \ the model's nonce values). The open gate + the capture divisor read this."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
             )
             (+ (ref-SCR::UR_SCR|ScoreTotalBaseScore (ref-SCR::UR_SCR|TripletBronzeScoreId score-entity-id))
                (+ (ref-SCR::UR_SCR|ScoreTotalBaseScore (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id))
@@ -855,6 +959,16 @@
         ))
     ;;{5.4}  Validate [UEV/CAP]
     ;; [UEV] enforce
+    (defun URC_DsaOpenGate:decimal (fvt-id:string)
+        @doc "The vault's OPEN GATE — `unit-score / 2`, derived and stored nowhere. \
+            \ \
+            \ Named here because three things now need the same number and a copied expression \
+            \ is how two of them end up disagreeing: UEV_OpenGate (the terminal check), the \
+            \ floor stamped on an agency pool at open, and the floor re-stamped on reopen. It is \
+            \ deliberately NOT configurable -- a settable gate could be raised above the earning \
+            \ threshold, leaving agencies unopenable while the vault still looked valid."
+        (/ (dec (UR_DSA-TMP|UnitScore fvt-id)) 2.0)
+    )
     (defun UEV_OpenGate:bool (fvt-id:string score-entity-id:string)
         @doc "Terminal open gate — after the operator's initial stake, the agency quintessence must clear \
             \ unit-score/2. The Talos AQP-DSA|CC_OpenAgency flow calls this at the END of the atomic open (admit → \
@@ -866,20 +980,38 @@
             \ was considered and REJECTED: flexibility is not wanted at this variable, and a settable gate \
             \ could be raised above unit-score, which would make agencies unopenable while looking valid. \
             \ So `unit-score 20000` publishes BOTH thresholds — 20000 per earning unit, 10000 to open."
-        (enforce (>= (URC_AgencyQuintessence score-entity-id) (/ (dec (UR_DSA-TMP|UnitScore fvt-id)) 2.0))
+        (enforce (>= (URC_AgencyQuintessence score-entity-id) (URC_DsaOpenGate fvt-id))
             "Open gate: operator must stake quintessence >= unit-score/2 to open")
     )
     ;;{5.5}  Write [W]
     ;; [W]   write
-    (defun WI_Template:string (fvt-id:string row:object{AcquisitionSchemasV5.DSA|Template})
+    (defun WI_Template:string (fvt-id:string row:object{AcquisitionSchemasV6.DSA|Template})
         @doc "Insert a DSA vault template row. require SECURE."
         (require-capability (SECURE))
         (insert DSA|T|Template fvt-id row)
     )
-    (defun WI_Agency:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV5.DSA|Agency})
+    (defun WI_Agency:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV6.DSA|Agency})
         @doc "Insert a DSA agency row. require SECURE."
         (require-capability (SECURE))
         (insert DSA|T|Agency (UCk_Agency fvt-id score-entity-id) row)
+    )
+    (defun WI_OperatorAgency:string
+        (fvt-id:string operator-konto:string row:object{AcquisitionSchemasV6.DSA|OperatorAgency})
+        @doc "Insert the (vault, operator) reuse index. INSERT, not write -- a second insert on \
+            \ the same key aborts, which is a second line of defence behind the explicit \
+            \ URC_DsaOperatorHasAgency enforce in C_AdmitAgency. require SECURE."
+        (require-capability (SECURE))
+        (insert DSA|T|OperatorAgency (UCk_OperatorAgency fvt-id operator-konto) row)
+    )
+    (defun WU_Agency-Closed:string (fvt-id:string score-entity-id:string closed:bool)
+        @doc "Mark an agency closed (or reopened). require SECURE."
+        (require-capability (SECURE))
+        (update DSA|T|Agency (UCk_Agency fvt-id score-entity-id) {"closed": closed})
+    )
+    (defun WU_Agency-DisplayName:string (fvt-id:string score-entity-id:string display-name:string)
+        @doc "Set an agency's label, independent of the score ids it was minted with. require SECURE."
+        (require-capability (SECURE))
+        (update DSA|T|Agency (UCk_Agency fvt-id score-entity-id) {"display-name": display-name})
     )
     (defun WU_Agency-Oracle:string (fvt-id:string score-entity-id:string nodes:integer uptime:integer)
         @doc "Update an agency's oracle inputs {nodes, uptime}. require SECURE."
@@ -891,7 +1023,7 @@
         (require-capability (SECURE))
         (update DSA|T|Agency (UCk_Agency fvt-id score-entity-id) {"fee-per-mille" : fee-per-mille})
     )
-    (defun WI_OracleAuth:string (fvt-id:string row:object{AcquisitionSchemasV5.DSA|OracleAuth})
+    (defun WI_OracleAuth:string (fvt-id:string row:object{AcquisitionSchemasV6.DSA|OracleAuth})
         @doc "Write (set / rotate) a DSA vault's oracle authority row. require SECURE."
         (require-capability (SECURE))
         (write DSA|T|OracleAuth fvt-id row)
@@ -1160,6 +1292,102 @@
         )
     )
     ;; [C]   client
+    (defun C_CloseAgency:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+        @doc "OPERATOR-only: wind an agency down. Three writes, and each is one half of the \
+            \ close: \
+            \ \
+            \   1. DISABLE THE MEMBER (RPS::XE_ToggleScoreEntityLink false). It earns nothing \
+            \      from new injections. It is NOT removed -- an fvt-link is permanent, so \
+            \      removal from an FVT is not a thing the chain offers; disabling is. \
+            \      Already-accrued rewards are untouched and former delegators may still collect. \
+            \   2. RECORD IT (closed = true), so the row says what happened rather than leaving \
+            \      a disabled member indistinguishable from one an owner toggled off. \
+            \   3. RELEASE THE FLOOR (AQP-POOL::XE_ClearDelegationFloor). This is the one that \
+            \      matters to the operator: until now their collateral could not leave. \
+            \      Zeroing the floor IS the closed mark as far as the pool is concerned, which \
+            \      is why AQP-POOL needs no knowledge of agencies and never reads this module. \
+            \ \
+            \ WHAT IT DELIBERATELY DOES NOT DO is move assets. The operator unstakes normally \
+            \ afterwards, through the same path as anyone else -- the lock is simply gone. \
+            \ Folding a withdrawal in here would mean this function had to know about nonces, \
+            \ custody and gas, all of which the stake flow already does properly. \
+            \ \
+            \ DELEGATORS ARE NOT TOUCHED EITHER. If any remain, they unstake (or are vacated) on \
+            \ their own terms; their rewards are theirs. Only once everyone is out can the \
+            \ scores be revoked from the pool -- UEV_AQP|ScoreDrainComplete refuses while any \
+            \ holder carries weight, which is what makes retirement a separate, later step. \
+            \ P|UEV_IMC + DSA|C>CLOSE-AGENCY. Bills GAS|OPEN-AGENCY (same shape of work). \
+            \ \
+            \ Executor: PROVEN INDIRECTLY, and named -- the capability resolves it IN PLACE. It \
+            \ binds `(= executor operator)` against `UR_DSA-AGN|Operator`, then separately runs \
+            \ `CAP_EnforceAccountOwnership` on that same DERIVED account. Both halves are \
+            \ present: the authority is proven and the actor is named against it. The matcher \
+            \ looks for the enforce applied to `executor`; here it is applied to the name \
+            \ `executor` was just proven equal to -- the identical shape C_SetAgencyFee uses. \
+            \ (patron/executor canon 2.2, 2026-09-22.)"
+        (P|UEV_IMC)
+        (with-capability (DSA|C>CLOSE-AGENCY patron executor fvt-id score-entity-id)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+                    (pool-id:string (UR_DSA-OPA|PoolId fvt-id executor))
+                )
+                (RPS.XE_ToggleScoreEntityLink fvt-id score-entity-id false)
+                (WU_Agency-Closed fvt-id score-entity-id true)
+                (ref-AQP::XE_ClearDelegationFloor pool-id)
+                (URCi_OpenAgency patron [score-entity-id])
+            )
+        )
+    )
+    (defun C_ReopenAgency:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer display-name:string)
+        @doc "OPERATOR-only: bring a closed agency back, REUSING its triplet and its pool. \
+            \ \
+            \ Mints nothing. That is the whole point: a cycle of open/close/open would otherwise \
+            \ add three permanent fvt-links and a ScoreEntityLink row to the vault each time, and \
+            \ the vault's score-entity count is what the open flow's stake leg scans -- so \
+            \ littering it makes every future open dearer for everyone, forever. \
+            \ \
+            \ IT CANNOT GO THROUGH ADMISSION even if we wanted it to: FVT|XE>ADMIT-DELEGATION \
+            \ requires all three fvt-links BAR and they never clear. So this re-ENABLES the \
+            \ member that was never removed, re-stamps the floor on the pool that was never \
+            \ deleted, and lets the caller rename the agency -- the score ids are fixed at mint \
+            \ and would otherwise force a reopened agency to wear its first name forever. \
+            \ \
+            \ THE CALLER MUST RE-STAKE. Like the open, the gate is the Talos flow's terminal \
+            \ check, not this function's: reopening with nothing staked would leave a live \
+            \ member with no collateral behind it. P|UEV_IMC + DSA|C>REOPEN-AGENCY. \
+            \ \
+            \ Executor: PROVEN INDIRECTLY, and named -- the capability resolves it IN PLACE. It \
+            \ binds `(= executor operator)` against `UR_DSA-AGN|Operator`, then separately runs \
+            \ `CAP_EnforceAccountOwnership` on that same DERIVED account. Both halves are \
+            \ present: the authority is proven and the actor is named against it. The matcher \
+            \ looks for the enforce applied to `executor`; here it is applied to the name \
+            \ `executor` was just proven equal to -- the identical shape C_SetAgencyFee uses. \
+            \ (patron/executor canon 2.2, 2026-09-22.)"
+        (P|UEV_IMC)
+        (with-capability (DSA|C>REOPEN-AGENCY patron executor fvt-id score-entity-id fee-per-mille)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+                    (pool-id:string (UR_DSA-OPA|PoolId fvt-id executor))
+                    (lock:decimal (URC_DsaOpenGate fvt-id))
+                )
+                (RPS.XE_ToggleScoreEntityLink fvt-id score-entity-id true)
+                (WU_Agency-Closed fvt-id score-entity-id false)
+                (WU_Agency-Fee fvt-id score-entity-id fee-per-mille)
+                (RPS.XE_SetAgencyFee fvt-id score-entity-id executor fee-per-mille)
+                (WU_Agency-DisplayName fvt-id score-entity-id display-name)
+                (ref-AQP::XE_SetDelegationFloor pool-id lock)
+                (URCi_OpenAgency patron [score-entity-id])
+            )
+        )
+    )
     (defun C_AdmitAgency:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer)
         @doc "Core admit of the ATOMIC open (the Talos AQP-DSA|CC_OpenAgency flow drives the full sequence): admit \
@@ -1183,8 +1411,44 @@
                     (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                 )
                 (RPS.XE_AdmitDelegationMember fvt-id score-entity-id executor)
+                ;;ONE AGENCY PER OPERATOR PER VAULT, EVER — the anti-respawn gate. Reopening a
+                ;;closed agency cannot reach here (admission requires all three fvt-links BAR and
+                ;;they never clear), so this is an absolute refusal rather than a "unless closed"
+                ;;exception.
+                ;;
+                ;;WHY IT MATTERS MORE THAN TIDINESS: every admit mints three PERMANENT fvt-links
+                ;;and a ScoreEntityLink row, and the vault's score-entity count is exactly what
+                ;;CC_OpenAgency's own stake leg scans (RPS::URH_FvtEnabledScoreEntityIdsForFvt).
+                ;;Unchecked, one account could make every future open dearer for everybody,
+                ;;permanently and for free. It does not make spam impossible -- N accounts buy N
+                ;;agencies -- it removes the ZERO-COST path where one account recycles forever.
+                ;;
+                ;;DELIBERATELY *AFTER* THE ADMIT, and the order is load-bearing. Placed before it,
+                ;;this check SHADOWED `FVT|XE>ADMIT-DELEGATION`'s structural ones for any operator
+                ;;who already had an agency -- `dsa-grand-tour.repl` <<GT-03>> caught it, and that
+                ;;test exists to pin a REPAIR (the triplet-existence enforce was once unreachable
+                ;;for every input). A shadowed gate is indistinguishable from an absent one, so a
+                ;;check that hides an older one is not free even when both abort the same
+                ;;transaction. Running second costs nothing: the whole transaction reverts either
+                ;;way, and `WI_OperatorAgency` below is an `insert`, so a duplicate key is refused
+                ;;by the table even if this enforce were ever removed.
+                (enforce (not (URC_DsaOperatorHasAgency fvt-id executor))
+                    "This account already has an agency on this vault. Reopen it instead of opening a second.")
                 (RPS.XE_SetMemberDelegation fvt-id score-entity-id true)
                 (WI_Agency fvt-id score-entity-id (UDC_DSA|Agency executor fee-per-mille 0 DSA_UPTIME_FULL fvt-id score-entity-id))
+                ;;THE REUSE INDEX. The pool is read from SILVER's aqpool-link rather than passed:
+                ;;admission has just proven silver carries one (FVT|XE>ADMIT-DELEGATION enforces
+                ;;`silver-aqpool != BAR`), so it is the authoritative answer and cannot disagree
+                ;;with what was actually admitted.
+                ;;MODREF, NOT A DOT CALL. A dot call pins the callee's code at THIS module's
+                ;;deploy time -- `_dotpin.py` caught exactly that here. The modref binds through
+                ;;the interface instead, so AQP-SCORE can be redeployed without stranding DSA.
+                (let ((ref-SCR:module{AcquisitionScoresV10} AQP-SCORE))
+                    (WI_OperatorAgency fvt-id executor
+                        (UDC_DSA|OperatorAgency score-entity-id
+                            (ref-SCR::UR_SCR|ScoreAqpoolLink
+                                (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id))
+                            fvt-id executor)))
                 ;; mirror the operator + fee onto the FVT member so the inject settle can apply the fee split locally
                 (RPS.XE_SetAgencyFee fvt-id score-entity-id executor fee-per-mille)
                 (URCi_OpenAgency patron [score-entity-id])
@@ -1223,3 +1487,4 @@
 (create-table DSA|T|Template)
 (create-table DSA|T|Agency)
 (create-table DSA|T|OracleAuth)
+(create-table DSA|T|OperatorAgency)

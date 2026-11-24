@@ -2,15 +2,14 @@
 ;; OURONET DEPLOY -- file 25 of 26
 ;; This is STEP 25 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-24 must have run first, including the init steps between deploys.
-;; 1 source file(s), 0 gas measured in the REPL gas model, 151,306 bytes
+;; 1 source file(s), 0 gas measured in the REPL gas model, 151,307 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact
 ;;
-;; TOTAL: 1 interface(s), 1 module(s), 0 table(s)
+;; TOTAL: 0 interface(s), 1 module(s), 0 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact
-;;      interface  AcquisitionPoolBootV3
 ;;      module     AQP-BOOT
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
@@ -78,161 +77,8 @@
 ;;     against those numbers.
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface AcquisitionPoolBootV3
+;; AcquisitionPoolBootV3: already deployed and unchanged -- see LIVE_INTERFACES
 
-
-
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-    (defun GOV|Demiurgoi ())
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
-    ;;DECLARED AS OF V3. For V1 and V2 it was not, and the comment that stood here said it never
-    ;;should be -- "an internal guard, not public API ... declaring it would force a bump and a
-    ;;cascade for a helper nobody calls from outside." The 2026-10-12 owner ruling on interface
-    ;;membership (StoicSyntax-Prefixes.md Sec5) decided the other way: the interface is where a
-    ;;reader sees a module's WHOLE callable surface, and "nobody outside calls it" is an argument
-    ;;about today's callers rather than about the surface. V3 is the bump that paid for it.
-    (defun UEV_BootStepState (step-name:string what:string actual:integer expected:integer))
-
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;IN RUN ORDER, and that is load-bearing rather than tidy. Until 2026-11-22 this list read
-    ;;0-14, then C_IssueGenericEarningVault, then 20, 12b, 15, 16, 17, 18, 19, 7b, 8b, 9b -- the
-    ;;order the declarations were APPENDED in, across two sweeps. An interface is the first thing
-    ;;a reader opens to find out what to run, and that one answered in an order that would have
-    ;;split the Vesta emission before the vaults it splits into existed.
-    ;;
-    ;;The module body below is in the SAME order. Keep them in step.
-    (defun C_Step0_WireImcAndGovernor:string
-        (patron:string)
-    )
-    (defun C_Step1_CreateBunnySet:string
-        (patron:string kbn-id:string)
-    )
-    (defun C_Step2_CreateSnakePowerAnchorClasses:string
-        (patron:string kbn-id:string)
-    )
-    (defun C_Step3_CreateBoosterAnchorClasses:string
-        (patron:string kbn-id:string)
-    )
-    (defun C_Step4_CreateCoreScores:string
-        (patron:string owner-konto:string)
-    )
-    (defun C_Step5_CreateSubsidiaryScores:string
-        (patron:string owner-konto:string)
-    )
-    (defun C_Step6_CreateOuroLpTriplet:string
-        (patron:string owner-konto:string lp-denominator:string boost-class-ids:[string])
-    )
-    (defun C_Step7_CreatePoolsAndScores:string
-        (patron:string dh-asset-ids:[string] ouro-lp-asset-id:string dh-score-ids:[string] ouro-triplet-score-ids:[string])
-    )
-    (defun C_Step7b_CreateStoicismPool:string
-        (patron:string stoicism-dptf-id:string stoic-power-score-id:string)
-    )
-    (defun C_Step8_IssueFvtEntities:string
-        (patron:string owner-konto:string lp-denominator:string)
-    )
-    (defun C_Step8b_IssueLateFvtEntities:string
-        (patron:string owner-konto:string)
-    )
-    (defun C_Step9_AddFvtScoreEntities:string
-        (patron:string sub-treasury-id:string coding-treasury-id:string snakes-treasury-id:string shares-treasury-id:string bloodshed-treasury-id:string subsidiary-score-ids:[string] coding-score-id:string snakes-score-id:string shares-score-id:string bloodshed-score-id:string)
-    )
-    (defun C_Step9b_AddLateFvtScoreEntities:string
-        (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string core-nosferatu-score-id:string core-wondercoach-score-id:string stoic-power-score-id:string)
-    )
-    (defun C_Step10_IssueMultipletFamily:string
-        (patron:string ouro-id:string auryn-id:string elite-auryn-id:string ats-0-1-id:string ats-1-2-id:string)
-    )
-    (defun C_Step11_WireFarmTriplet:string
-        (patron:string farm-id:string bronze-score-id:string silver-score-id:string golden-score-id:string ouro-id:string multiplet-family-id:string)
-    )
-    (defun C_Step12_AddFvtRewardLinks:string
-        (patron:string sub-treasury-id:string coding-treasury-id:string snakes-treasury-id:string shares-treasury-id:string bloodshed-treasury-id:string reward-auryn-id:string reward-ouroboros-id:string reward-wstoa-id:string)
-    )
-    (defun C_Step12b_AddLateFvtRewardLinks:string
-        (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string nosferatu-reward-id:string wondercoach-reward-id:string stoicism-reward-id:string)
-    )
-    (defun C_Step13_CreateCustodiansVault:string
-        (patron:string owner-konto:string custodians-dpsf-id:string ouro-id:string multiplet-family-id:string)
-    )
-    (defun C_Step13a_ConfigureDsaOracleGlobals:string
-        (patron:string executor:string external-oracle-on:bool oracle-validity-seconds:integer)
-    )
-    (defun C_Step13b_SetCustodiansOracleAuth:string
-        (patron:string executor:string fvt-id:string oracle-guard:guard)
-    )
-    (defun CC_Step14_OpenCustodiansAgency:string
-        (patron:string agency-name:string fvt-id:string pool-id:string triplet-model-id:string
-         custodians-dpsf-id:string stake-nonces:[integer] fee-per-mille:integer)
-    )
-    (defun C_Step14b_WriteCustodiansOracle:string
-        (patron:string fvt-id:string triplet-id:string nodes:integer uptime:integer)
-    )
-    (defun C_Step15_CreateVestaPoolAndScores:string
-        (patron:string owner-konto:string vesta-id:string vesta-boost-class-id:string)
-    )
-    (defun C_Step16_CreateVestaVaults:string
-        (patron:string owner-konto:string unified-mining-score-id:string vesta-power-score-id:string vesta-id:string wstoa-id:string)
-    )
-    (defun C_Step17_CreateUnityVault:string
-        (patron:string owner-konto:string unity-dptf-id:string unity-boost-class-id:string vesta-id:string)
-    )
-    (defun C_Step18_CreateSilverStoaLpFarm:string
-        (patron:string owner-konto:string sstoa-lp-id:string lp-denominator-id:string stoa-boost-class-id:string vesta-id:string)
-    )
-    (defun C_Step19_AddLegacyVestaLanes:string
-        (patron:string ouro-lp-farm-id:string stoicism-vault-id:string vesta-id:string unity-dptf-id:string)
-    )
-    (defun CC_Step20_SplitVestaEmission:string
-        (patron:string executor:string unity-vault-id:string vesta-maker-id:string stoicism-vault-id:string ouro-lp-farm-id:string silver-lp-farm-id:string vesta-id:string amount:decimal)
-    )
-    ;;NOT A STEP -- a thin delegate to Talos, kept for existing callers. Declared last because it
-    ;;is not part of the chain above and must not read as step 21.
-    (defun C_IssueGenericEarningVault:string
-        (patron:string owner-konto:string vault-name:string stake-dptf-id:string reward-dptf-id:string)
-    )
-)
 
 (module AQP-BOOT GOV
 
@@ -637,7 +483,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     ;;
                     (bronze-boost-class-id:string (ref-U|DALOS::UDC_Makeid "BronzeSnakePower"))
                     (silver-boost-class-id:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
@@ -702,7 +548,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     ;;
                     (unity-boost-class-id:string (ref-U|DALOS::UDC_Makeid "UnityBooster"))
                     (stoa-boost-class-id:string (ref-U|DALOS::UDC_Makeid "StoaBooster"))
@@ -761,7 +607,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (score-coding:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
                     (score-bloodshed:string (ref-U|DALOS::UDC_Makeid "Bloodshed"))
                     (score-company-share:string (ref-U|DALOS::UDC_Makeid "DemiourgosShareholder"))
@@ -793,7 +639,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (score-sub-coding:string (ref-U|DALOS::UDC_Makeid "SubsidiaryCodingDivision"))
                     (score-sub-wondercoach:string (ref-U|DALOS::UDC_Makeid "SubsidiaryWonderCoach"))
                     (score-sub-bloodshed:string (ref-U|DALOS::UDC_Makeid "SubsidiaryBloodshed"))
@@ -896,7 +742,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     ;;
                     (silver-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_SILVER))
                     (bronze-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_BRONZE))
@@ -1022,7 +868,7 @@
                 (enforce (= (length ouro-triplet-score-ids) 3) "Step 7 expects ouro-triplet-score-ids=[silver bronze golden].")
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     ;;
                     (asset-coding:string (at 0 dh-asset-ids))
@@ -1175,7 +1021,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_STOICISM))
                     ;;THE STAKED ASSET'S OWNER, DERIVED -- not read from the pool row, which this
                     ;;transaction has not created yet. Step 7 aborted for exactly that reason on
@@ -1227,7 +1073,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (farm-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_OURO_LP_FARM))
                     (sub-treasury-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_SUBSIDIARY_TREASURY))
                     (coding-treasury-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_CODING_TREASURY))
@@ -1270,7 +1116,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (nosferatu-treasury-id:string
                         (ref-U|DALOS::UDC_Makeid BOOT|FVT_NOSFERATU_TREASURY))
                     (wondercoach-treasury-id:string
@@ -1304,7 +1150,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                 )
                 (enforce (= (length subsidiary-score-ids) 5) "Step 9 expects subsidiary-score-ids×5.")
                 (map
@@ -1354,7 +1200,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                 )
                 (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
                     (AQP-FVT.UR_FVT|OwnerKonto nosferatu-treasury-id)
@@ -1385,7 +1231,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (family-id:string (concat ["F" "|" ouro-id "|" auryn-id "|" elite-auryn-id]))
                 )
                 (ref-TS02-C3::AQP-FVT|C_IssueMultipletFamily
@@ -1407,7 +1253,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (wire-farm:bool
                         (and
                             (!= farm-id "")
@@ -1447,7 +1293,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (bar:string (ref-U|CT::CT_BAR))
                 )
@@ -1499,7 +1345,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (bar:string (ref-U|CT::CT_BAR))
                 )
@@ -1550,7 +1396,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_CUSTODIANS_VAULT))
                     (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_CUSTODIANS))
                     (bronze-model-id:string (ref-U|DALOS::UDC_Makeid BOOT|MODEL_CUSTODIANS_BRONZE))
@@ -1636,7 +1482,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                 )
                 ;; 1. the switch. OFF ⇒ stored weight captures; ON ⇒ the freshness gate applies.
                 (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle patron executor external-oracle-on)
@@ -1680,7 +1526,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                 )
                 (ref-TS02-C3::AQP-DSA|C_SetOracleAuth patron executor fvt-id oracle-guard)
                 (format "AQP-BOOT Step 13b done. Oracle authority registered on vault {} and the oracle-on expiry is ARMED. Capture now requires a write fresher than the global validity window. NEXT=Step14:CC_Step14_OpenCustodiansAgency (per operator), then Step14b per agency."
@@ -1740,8 +1586,8 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                     (pool-owner:string (AQP-POOL.URC_AqpOwnerKonto pool-id))
                 )
                 ;; 1. the factory: 3 scores + their SF definitions + the triplet, in one call
@@ -1808,7 +1654,7 @@
         ;; SECOND onwards do not, and are not modelled here.
         (let
             (
-                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
             )
             (ref-TS02-C3::AQP-DSA|C_OracleWrite patron fvt-id triplet-id nodes uptime)
             (format "AQP-BOOT Step 14b done. Agency {} reported nodes={} uptime={}/1000 on vault {}; capture recomputed with a fresh timestamp. {} NEXT=Step15:C_Step15_CreateVestaPoolAndScores."
@@ -1860,7 +1706,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_VESTA))
                     (umi-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_UNIFIED_MINING))
                     (vp-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_VESTA_POWER))
@@ -1909,7 +1755,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (miner-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_VESTA_MINER))
                     (maker-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_VESTA_MAKER))
@@ -1963,7 +1809,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_UNITY))
                     (score-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_UNITY_POWER))
@@ -2064,7 +1910,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_SILVER_STOA_LP_FARM))
                     (pool:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_SSTOA_LP))
@@ -2124,7 +1970,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (bar:string (ref-U|CT::CT_BAR))
                 )
@@ -2170,7 +2016,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (let

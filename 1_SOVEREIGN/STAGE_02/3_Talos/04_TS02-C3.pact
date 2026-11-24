@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_02/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TalosStageTwo_ClientThreeV10
+(interface TalosStageTwo_ClientThreeV11
     @doc "Exposes Stage Two Third Batch of Client Functions: \
         \ the AcquisitionPools Client Functions"
 
@@ -388,6 +388,17 @@
         (patron:string executor:string fvt-id:string pool-id:string score-entity-id:string fee-per-mille:integer
          collectable-id:string stake-nonces:[integer])
     )
+    (defun AQP-DSA|CC_IssueAgency:string
+        (patron:string executor:string fvt-id:string agency-name:string fee-per-mille:integer
+         stake-nonces:[integer])
+    )
+    (defun AQP-DSA|C_CloseAgency:string
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+    )
+    (defun AQP-DSA|CC_ReopenAgency:string
+        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer
+         display-name:string stake-nonces:[integer])
+    )
     (defun AQP-DSA|C_RecomputeCapture:string
         (patron:string fvt-id:string score-entity-id:string)
     )
@@ -501,7 +512,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageTwo_ClientThreeV10)
+    (implements TalosStageTwo_ClientThreeV11)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -913,7 +924,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
             )
             (compose-capability (P|ADMINISTRATIVE-SUMMONER))
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
@@ -1235,8 +1246,8 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
                 ;;
                 (score-name:string (concat [vault-name "Score"]))
@@ -1292,7 +1303,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV7} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV8} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateTrueFungible executor pool-id))
                 (format "Successfully vacated the TrueFungible leg of Pool {}." [pool-id])
@@ -1308,7 +1319,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV7} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV8} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateOrtoFungible patron executor pool-id dpof-id))
                 (format "Successfully vacated OrtoFungible {} of Pool {}." [dpof-id pool-id])
@@ -1324,7 +1335,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV7} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV8} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateSemiFungible executor pool-id dpsf-id))
                 (format "Successfully vacated SemiFungible {} of Pool {}." [dpsf-id pool-id])
@@ -1340,7 +1351,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV7} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV8} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::XB_VacateNonFungible executor pool-id dpnf-id))
                 (format "Successfully vacated NonFungible {} of Pool {}." [dpnf-id pool-id])
@@ -1355,7 +1366,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV6} AQP-DSA)
+                    (ref-DSA:module{DsaV7} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_DefineDelegationVault patron executor fvt-id model-id unit-score)
                     )
@@ -1373,7 +1384,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV6} AQP-DSA)
+                    (ref-DSA:module{DsaV7} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_SetOracleAuth patron executor fvt-id oracle-guard)
                     )
@@ -1391,7 +1402,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV6} AQP-DSA)
+                    (ref-DSA:module{DsaV7} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_OracleWrite patron fvt-id score-entity-id nodes uptime)
                     )
@@ -1409,7 +1420,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV6} AQP-DSA)
+                    (ref-DSA:module{DsaV7} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_WithdrawRoyalty patron executor fvt-id reward-dptf-id)
                     )
@@ -1427,7 +1438,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV6} AQP-DSA)
+                    (ref-DSA:module{DsaV7} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_BurnRoyalty patron executor fvt-id reward-dptf-id)
                     )
@@ -1445,7 +1456,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV6} AQP-DSA)
+                    (ref-DSA:module{DsaV7} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_FuelRoyalty patron executor fvt-id reward-dptf-id swpair)
                     )
@@ -1463,7 +1474,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV6} AQP-DSA)
+                    (ref-DSA:module{DsaV7} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_SetAgencyFee patron executor fvt-id score-entity-id fee-per-mille)
                     )
@@ -1479,7 +1490,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DSA:module{DsaV6} AQP-DSA)
+                    (ref-DSA:module{DsaV7} AQP-DSA)
                 )
                 (ref-DSA::A_ToggleExternalOracle patron executor on)
                 (format "Global external-oracle switch set to {}." [on])
@@ -1492,7 +1503,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DSA:module{DsaV6} AQP-DSA)
+                    (ref-DSA:module{DsaV7} AQP-DSA)
                 )
                 (ref-DSA::A_SetOracleValidity patron executor seconds)
                 (format "Global oracle-validity window set to {} seconds." [seconds])
@@ -1643,7 +1654,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueLiquidityScore patron executor score-name precision lp-denominator mx-frozen mx-sleeping)
                     )
@@ -1667,7 +1678,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueTrueFungibleScore patron executor score-name precision mx-frozen)
                     )
@@ -1691,7 +1702,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueOrtoFungibleScore patron executor score-name precision mx-sleeping mx-hibernated)
                     )
@@ -1715,7 +1726,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueSemiFungibleScore patron executor score-name precision sft-equality)
                     )
@@ -1739,7 +1750,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueNonFungibleScore patron executor score-name precision nft-score-model)
                     )
@@ -1762,7 +1773,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_RotateOwnership patron executor executee score-id))
                 (format "Successfully rotated ownership for score {} to {}." [score-id (ref-I|OURONET::OI|UC_ShortAccount executee)])
@@ -1775,7 +1786,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-SCR::C_Control patron executor score-id new-can-upgrade new-can-change-owner)
@@ -1790,7 +1801,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_CreateBoostClassLink patron executor score-id boost-class-id))
                 (format "Successfully linked score {} to BoostClass {}." [score-id boost-class-id])
@@ -1803,7 +1814,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_CreateBoostLink patron executor score-id boost-score-id))
                 (format "Successfully linked score {} to boost score {}." [score-id boost-score-id])
@@ -1827,7 +1838,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_SetSingleShareWeight patron executor score-id flag))
                 (format "Score {} now weighs a raw single share: {}." [score-id flag])
@@ -1840,7 +1851,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_EnableDebBoost patron executor score-id))
                 (format "Successfully enabled DEB boost for score {}." [score-id])
@@ -1856,7 +1867,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_LockScoreDrift patron executor score-id))
                 (format "Score {} is now permanently drift-locked." [score-id])
@@ -1895,7 +1906,7 @@
             (let
                 (
                     (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 )
                 (ref-UVV::XE_UVV|LinkScore score-id)
@@ -1931,7 +1942,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueTriplet patron executor bronze-score-id silver-score-id golden-score-id)
                     )
@@ -1950,7 +1961,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueSingleScoreModel patron executor model-name score-class collectable-id precision nonces nonce-score-values boost-class-id)
                     )
@@ -1968,7 +1979,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_CombineTripletScoreModel patron executor model-name bronze-model-id silver-model-id golden-model-id)
                     )
@@ -1986,7 +1997,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueScoreFromModel patron executor model-id agency-name)
                     )
@@ -2004,8 +2015,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 ;;DEAD-DEFINITION GUARD (StoicSyntax 2.16, 2026-10-06). If this score is already
                 ;;employed by a pool, the collection being defined must be the one that pool
@@ -2028,8 +2039,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 ;;DEAD-DEFINITION GUARD (StoicSyntax 2.16, 2026-10-06). If this score is already
                 ;;employed by a pool, the collection being defined must be the one that pool
@@ -2052,8 +2063,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 ;;DEAD-DEFINITION GUARD (StoicSyntax 2.16, 2026-10-06). If this score is already
                 ;;employed by a pool, the collection being defined must be the one that pool
@@ -2077,7 +2088,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-AQP::C_Issue patron executor pool-name asset-id aqp-class)
                     )
@@ -2098,7 +2109,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_AddScore patron executor pool-id score-id)
@@ -2116,7 +2127,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_RevokeScore patron executor pool-id score-id)
@@ -2134,7 +2145,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_DisablePoolStake patron executor pool-id)
@@ -2152,7 +2163,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_EnablePoolStake patron executor pool-id)
@@ -2612,7 +2623,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV7} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV8} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VCT::C_AbortVacate patron executor pool-id)
@@ -2645,7 +2656,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV3} DALOS)
-                    (ref-VCT:module{AcquisitionVacateV7} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV8} AQP-VCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -2664,7 +2675,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV7} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV8} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-VCT::CC_FullVacate patron executor pool-id))
                 (format "Successfully full-vacated Pool {} (all asset types)." [pool-id])
@@ -2679,7 +2690,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV7} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV8} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VCT::CCp_BatchVacateTrueFungible pool-id dptf-id owner-ids beneficiary-ids amounts))
@@ -2715,7 +2726,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV3} DALOS)
-                    (ref-VCT:module{AcquisitionVacateV7} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV8} AQP-VCT)
                     ;;THE GASLESS PATRON, RESOLVED LOCALLY -- the same source URC_Gassless reads, so the two
                     ;;cannot drift. `GASLESS-PATRON` is a defconst in 01_TS01-A, not in this module.
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
@@ -2754,7 +2765,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV3} DALOS)
-                    (ref-VCT:module{AcquisitionVacateV7} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV8} AQP-VCT)
                     ;;THE GASLESS PATRON, RESOLVED LOCALLY -- the same source URC_Gassless reads, so the two
                     ;;cannot drift. `GASLESS-PATRON` is a defconst in 01_TS01-A, not in this module.
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
@@ -2794,7 +2805,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV3} DALOS)
-                    (ref-VCT:module{AcquisitionVacateV7} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV8} AQP-VCT)
                     ;;THE GASLESS PATRON, RESOLVED LOCALLY -- the same source URC_Gassless reads, so the two
                     ;;cannot drift. `GASLESS-PATRON` is a defconst in 01_TS01-A, not in this module.
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
@@ -2814,7 +2825,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV7} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV8} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VCT::CCp_BatchVacateOrtoFungible patron pool-id dpof-id owner-ids beneficiary-ids nonces-array))
@@ -2830,7 +2841,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-VCT:module{AcquisitionVacateV7} AQP-VCT)
+                    (ref-VCT:module{AcquisitionVacateV8} AQP-VCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-VCT::CCp_BatchVacateCollectables pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array))
@@ -2856,7 +2867,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::CC_UpdateScoreMultipliers patron executor score-id mx-frozen mx-sleeping mx-hibernated)
@@ -2883,7 +2894,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (with-capability (AQP|C>BEGIN-SCORE-REVOKE patron executor pool-id score-id
                                 (ref-AQP::URC_ScoreSlotIndexForScore pool-id score-id))
@@ -2909,7 +2920,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::Cp_DrainScoreSlice patron pool-id score-id accounts)
@@ -2930,7 +2941,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::CC_FinalizeScoreRevoke patron executor pool-id score-id)
@@ -2969,7 +2980,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::CCp_BackfillScoreSlice patron pool-id score-id beneficiaries)
@@ -2987,7 +2998,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_SyncTrueFungibleAnchors patron executee dptf-id)
@@ -3005,7 +3016,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_SyncCollectableAnchors patron executee dpsf-id true)
@@ -3023,7 +3034,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-AQP::C_SyncCollectableAnchors patron executee dpnf-id false)
@@ -3326,8 +3337,8 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
                     ;;
                     (score-name:string (concat [vault-name "Score"]))
@@ -3896,7 +3907,7 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DPDC:module{DpdcV3} DPDC)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-                    (ref-DSA:module{DsaV6} AQP-DSA)
+                    (ref-DSA:module{DsaV7} AQP-DSA)
                 )
                 ;; (1) admit the blank triplet (fvt-links must be BAR) + record the agency
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -3912,6 +3923,171 @@
             )
         )
     )
+    (defun AQP-DSA|CC_IssueAgency:string
+        (patron:string executor:string fvt-id:string agency-name:string fee-per-mille:integer
+         stake-nonces:[integer])
+        @doc "DSA (Talos): open a delegation agency END TO END, in ONE transaction. The single calling point \
+            \ an operator needs -- it assumes only that the VAULT is defined and its score MODEL exists. \
+            \ \
+            \ FOUR LEGS, numbered for where they came from. Until 2026-11-24 an operator had to run these as \
+            \ four separate client calls and carry three ids between them by hand: \
+            \ \
+            \   STEP 1  AQP-POOL|C_Issue                 the operator's OWN acquisition pool \
+            \   STEP 2  AQP-SCR|C_IssueScoreFromModel    3 scores + SF definitions + the triplet, one call \
+            \   STEP 3  AQP-POOL|C_AddScore x3           employ bronze/silver/golden in that pool \
+            \   STEP 4  AQP-DSA|CC_OpenAgency            admit + stake + the terminal open gate (ATOMIC) \
+            \ \
+            \ STEP 4 IS THE ORIGINAL `CC_OpenAgency` AND IS STILL CALLED, not reimplemented. Every leg here \
+            \ is a call to the same Talos entrypoint an operator would have used alone, so there is no second \
+            \ implementation to drift -- the defect class `20_MTX-SWP.pact`'s header records as #C9, where a \
+            \ multi-step twin forgot a call its single-tx sibling made. \
+            \ \
+            \ WHY ONE TRANSACTION AND NOT A DEFPACT. The open gate (`UEV_OpenGate`) is TERMINAL -- it runs at \
+            \ the END of step 4, after the operator's stake. Split across committing steps, a short stake \
+            \ leaves a committed pool and three issued scores with no agency and nothing to reap them. Fused, \
+            \ the whole thing reverts. Gas is not the reason to split: the three legs AQP-BOOT already fused \
+            \ measure 171,131 against StoaChain's ~2,000,000 ceiling, and `20_MTX-SWP.pact` records that the \
+            \ 150k ceiling its own defpact was built for no longer applies. \
+            \ \
+            \ WHY THE IDS ARE DERIVED HERE AND NOT PASSED IN. `UDC_Makeid` returns `<name>-<12 chars of \
+            \ prev-block-hash>`, so an id recomputed in a LATER block than the one that minted it does not \
+            \ match. Deriving them inside ONE transaction is the only place that is safe -- and carrying them \
+            \ across transactions is precisely the mis-wiring AQP-BOOT Step 14's own doc records shipping, \
+            \ which its REPL could not catch because the whole suite shares one prev-block-hash. \
+            \ \
+            \ THE OPERATOR IS `executor`, and owns everything created: the pool (so STEP 3's CAP_PoolOwner \
+            \ passes) and the three scores (so FVT|XE>ADMIT-DELEGATION's `silver-owner == operator` passes). \
+            \ The vault owner is NOT consulted -- defining the DSA template was their consent, once. \
+            \ \
+            \ HEAVY (CC_): inherits STEP 4's stake leg, which reaches RPS::URH_FvtEnabledScoreEntityIdsForFvt \
+            \ and therefore scales with the vault's score-entity count, not with a constant."
+        (with-capability (P|TS)
+            (let*
+                (
+                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+                    (ref-DSA:module{DsaV7} AQP-DSA)
+                    ;;The vault's model, and the rung model that carries the real asset. A TRIPLET model
+                    ;;stores collectable-id BAR and score-class 0 (00_AQP-SCHEMAS); only its three SINGLE
+                    ;;sub-models name the DPSF and its class. Reading the bronze rung is how the pool
+                    ;;learns which asset it is for -- it is never asked of the operator.
+                    (model-id:string (ref-DSA::UR_DSA-TMP|ModelId fvt-id))
+                    (triplet-model:object{AcquisitionSchemasV6.SCR|ScoreEntityModel}
+                        (ref-SCR::UR_SCR|ScoreEntityModel model-id))
+                    (bronze-model:object{AcquisitionSchemasV6.SCR|ScoreEntityModel}
+                        (ref-SCR::UR_SCR|ScoreEntityModel (at "bronze-model-id" triplet-model)))
+                    (collectable-id:string (at "collectable-id" bronze-model))
+                    (aqp-class:integer (at "score-class" bronze-model))
+                    ;;ONE POOL PER AGENCY, and it must be the OPERATOR'S. Two reasons, both structural:
+                    ;;AQP|C>ADD-SCORE enforces CAP_PoolOwner, so an operator cannot employ scores in the
+                    ;;vault owner's pool; and a stake applies to EVERY score the pool employs
+                    ;;(XE_ApplyCollectableStakeDelta over URC_PoolActiveScoreIds), so two agencies sharing
+                    ;;one pool would credit both operators' rungs from one delegation.
+                    (pool-name:string (+ agency-name "Pool"))
+                    (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                )
+                ;;ONE AGENCY PER OPERATOR PER VAULT — refused here as well as in C_AdmitAgency, so
+                ;;the message names the remedy before five legs of work have been done and thrown
+                ;;away. The authoritative refusal is still DSA's; this one is a courtesy.
+                (enforce (not (ref-DSA::URC_DsaOperatorHasAgency fvt-id executor))
+                    "This account already has an agency on this vault. Reopen it instead of opening a second.")
+                ;;===> STEP 1 — the operator's OWN pool, via the DSA-only door.
+                ;;     NOT AQP-POOL|C_Issue: that is gated on CAP_AqpAssetOwner, and the operator
+                ;;     is precisely someone who does NOT own the asset -- which is the whole
+                ;;     problem self-service agencies had to solve. XE_IssueDelegationPool is the
+                ;;     one exception, reachable only through P|UEV_IMC (Talos holds a registered
+                ;;     guard via P|TALOS-SUMMONER) and only ever inside this flow, which ends on
+                ;;     the terminal open gate -- so a short stake reverts the pool along with
+                ;;     everything else. The operator is stamped as the pool's OWNER, which is what
+                ;;     makes STEP 3 below legal without a single capability being rewritten.
+                (ref-AQP::XE_IssueDelegationPool executor pool-id collectable-id aqp-class fvt-id
+                    (ref-DSA::URC_DsaOpenGate fvt-id))
+                (let*
+                    (
+                        (bronze-id:string (ref-U|DALOS::UDC_Makeid (+ agency-name "Bronze")))
+                        (silver-id:string (ref-U|DALOS::UDC_Makeid (+ agency-name "Silver")))
+                        (golden-id:string (ref-U|DALOS::UDC_Makeid (+ agency-name "Golden")))
+                    )
+                    ;;===> STEP 2 — the factory: 3 scores + their SF definitions + the triplet, one call.
+                    ;;     The boost class rides on the MODEL and is applied at issue, so the agency never
+                    ;;     chooses it -- the vault admin defines how a score behaves.
+                    (AQP-SCR|C_IssueScoreFromModel patron executor model-id agency-name)
+                    ;;===> STEP 3 — employ all three. Silver's link is the one admission reads, but all
+                    ;;     three are employed because all three score.
+                    (AQP-POOL|C_AddScore patron executor pool-id bronze-id)
+                    (AQP-POOL|C_AddScore patron executor pool-id silver-id)
+                    (AQP-POOL|C_AddScore patron executor pool-id golden-id)
+                    ;;===> STEP 4 — the original CC_OpenAgency: admit + stake + TERMINAL gate, atomically.
+                    (AQP-DSA|CC_OpenAgency patron executor fvt-id pool-id
+                        (ref-SCR::UC_ComputeTripletId bronze-id silver-id golden-id)
+                        fee-per-mille collectable-id stake-nonces)
+                    (format "Agency {} issued on FVT {}: pool {}, triplet {}, fee {} per-mille."
+                        [agency-name fvt-id pool-id
+                         (ref-SCR::UC_ComputeTripletId bronze-id silver-id golden-id)
+                         fee-per-mille])
+                )
+            )
+        )
+    )
+    (defun AQP-DSA|C_CloseAgency:string
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+        @doc "DSA (Talos): wind an agency down. Disables the member, records the close, and \
+            \ RELEASES the operator's collateral floor -- after which they unstake through the \
+            \ ordinary path like anyone else. Moves no assets itself, deliberately: the stake \
+            \ flow already handles nonces, custody and gas properly."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DSA:module{DsaV7} AQP-DSA)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-DSA::C_CloseAgency patron executor fvt-id score-entity-id))
+                (format "Agency {} on FVT {} is closed. Your collateral is unlocked -- unstake it normally."
+                    [score-entity-id fvt-id])
+            )
+        )
+    )
+    (defun AQP-DSA|CC_ReopenAgency:string
+        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer
+         display-name:string stake-nonces:[integer])
+        @doc "DSA (Talos): bring a closed agency back, REUSING its triplet and its pool, and \
+            \ re-stake the operator's collateral in the same transaction. \
+            \ \
+            \ MINTS NOTHING. A reopen that minted would add three permanent fvt-links to the \
+            \ vault every cycle, and the vault's score-entity count is what this very flow's \
+            \ stake leg scans -- so cycling would make every future open dearer for everyone. \
+            \ \
+            \ THE GATE IS TERMINAL HERE TOO, for the same reason it is on open: re-enabling a \
+            \ member and then failing to stake would leave a live agency with no collateral \
+            \ behind it. Re-enable, stake, gate -- and a short stake reverts all three."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DPDC:module{DpdcV3} DPDC)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+                    (ref-DSA:module{DsaV7} AQP-DSA)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (pool-id:string (ref-DSA::UR_DSA-OPA|PoolId fvt-id executor))
+                    (collectable-id:string (ref-AQP::UR_AQP|PoolAssetId pool-id))
+                )
+                ;;1. re-enable + re-stamp the floor + rename
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-DSA::C_ReopenAgency patron executor fvt-id score-entity-id
+                        fee-per-mille display-name))
+                ;;2. the operator's collateral goes back in
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::CC_CollectableStakeFlow
+                        patron executor executor pool-id collectable-id true
+                        stake-nonces (ref-DPDC::UR_AccountNoncesSupplies executor collectable-id true stake-nonces) true))
+                ;;3. TERMINAL gate — a short re-stake reverts the whole reopen
+                (ref-DSA::UEV_OpenGate fvt-id score-entity-id)
+                (format "Agency {} reopened on FVT {} (fee {} per-mille)." [score-entity-id fvt-id fee-per-mille])
+            )
+        )
+    )
     (defun AQP-DSA|C_RecomputeCapture:string
         (patron:string fvt-id:string score-entity-id:string)
         @doc "DSA (Talos): permissionlessly recompute an agency's capture from its current quintessence (after a \
@@ -3920,7 +4096,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV6} AQP-DSA)
+                    (ref-DSA:module{DsaV7} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_RecomputeCapture patron fvt-id score-entity-id)
                     )

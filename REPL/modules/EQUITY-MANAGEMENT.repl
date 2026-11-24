@@ -290,7 +290,7 @@
         (creator:string KST.ANHD)
         (id:string "E|TSEQ-98c486052a51")
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
     )
     ;;THE POOL GOVERNOR. Twelve AQP operations derive from this one reader; before the change it
@@ -391,7 +391,7 @@
         (heir:string KST.EMMA)
         (id:string "E|TSEQ-98c486052a51")
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
     )
     (map print

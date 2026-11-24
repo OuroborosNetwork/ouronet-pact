@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 18 of 26
 ;; This is STEP 18 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-17 must have run first, including the init steps between deploys.
-;; 1 source file(s), 131,203 gas measured in the REPL gas model, 49,304 bytes
+;; 1 source file(s), 131,203 gas measured in the REPL gas model, 49,305 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact
@@ -143,7 +143,7 @@
         @doc "Constructor for URC_CollectLadderPreview's answer: the per-token amounts a collect \
             \ actually pays out, plus the `mode` that decided the routing and the `payout` basis \
             \ they sum to. BARE object by design -- it describes no table row, and a schema would \
-            \ have to live in AcquisitionSchemasV5 and bump it for a read-only client preview. \
+            \ have to live in AcquisitionSchemasV6 and bump it for a read-only client preview. \
             \ `mode` is BAR for a non-ladder lane, where the whole payout lands on token-0."
         {"mode"             : mode
         ,"payout"           : payout
@@ -635,7 +635,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                 ;;
                 (pool-id:string
                     (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)

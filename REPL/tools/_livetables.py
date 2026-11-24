@@ -63,7 +63,22 @@ NODE = ("https://node2.stoachain.com/chainweb/0.0/stoa/chain/0/pact/api/v1/local
 # EXISTS on a fresh `--probe`, so the deploy that was pending when they were written has since
 # been sent. The self-check worked as specified: the queue did not rot into a permanent waiver,
 # it reported itself stale the first time anyone re-probed.
-SHIPPING = {}
+SHIPPING = {
+    # QUEUED BEHIND Deploy/PureV38/12_create-table_AND_backfill.pact, 2026-11-24.
+    #
+    # Genuinely new this round: `DSA|T|OperatorAgency` is the one-agency-per-(vault, operator)
+    # reuse index that makes open/close/reopen cycling cost something. `--probe` cannot resolve
+    # it and says so rather than guessing -- the DSA module ON CHAIN does not declare the table
+    # at all, so the probe gets "has no such member" rather than the "table ... was not found"
+    # that distinguishes an uncreated table from a live one. Inconclusive is the honest answer
+    # and the reason this entry exists instead of a silent pass.
+    #
+    # The bundler strips every `create-table` in upgrade mode, so transaction 07 ships the
+    # declaration and creates nothing; transaction 12 creates it. Re-probe after the round and
+    # this entry will report itself stale.
+    "AQP-DSA.DSA|T|OperatorAgency":
+        "new in PureV38; created by Deploy/PureV38/12_create-table_AND_backfill.pact",
+}
 
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --
 # create it -- or the SOURCE RENAMED IT and the data sits under the old name, in which case
@@ -173,10 +188,24 @@ def check():
             # the chain answers "no such member" rather than reporting on the table. Verification
             # waits for the module upgrade that restores the declaration.
             queued.append(key)
+        elif key in SHIPPING:
+            # A TABLE THAT IS NEW IN THE PENDING ROUND CANNOT BE PROBED, and that is structural
+            # rather than a gap in the probe. `exists_on_chain` distinguishes "table not found"
+            # (absent) from success (exists) -- but for a table whose DEPLOYED module does not
+            # declare it at all, the chain answers "has no such member", which is neither. The
+            # probe correctly reports `inconclusive` and records nothing, so the key never
+            # reaches `known` and fell into `unverified` below.
+            #
+            # This is the same situation RENAMED already handles one branch up, for the same
+            # reason and with the same remedy: verification waits for the module upgrade. The
+            # evidence that the table will exist is the deploy file named in SHIPPING, not a
+            # probe -- and the stale-entry report below still catches the entry the moment a
+            # later probe finds the table live, so this cannot rot into a permanent waiver.
+            queued.append(key)
         elif key not in known:
             unverified.append(key)
         elif not known[key]:
-            (queued if key in SHIPPING else absent).append(key)
+            absent.append(key)
     stale = sorted(k for k in SHIPPING if known.get(k) is True)
     # A table in RENAMED must be declared under its ON-CHAIN name. If the abandoned name is back
     # in a source file, someone has re-run the rename and the data is about to be orphaned again.

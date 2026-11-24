@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 15 of 26
 ;; This is STEP 15 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-14 must have run first, including the init steps between deploys.
-;; 1 source file(s), 282,447 gas measured in the REPL gas model, 344,147 bytes
+;; 1 source file(s), 282,447 gas measured in the REPL gas model, 344,149 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact
@@ -10,7 +10,7 @@
 ;; TOTAL: 1 interface(s), 1 module(s), 13 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact
-;;      interface  AcquisitionScoresV9
+;;      interface  AcquisitionScoresV10
 ;;      module     AQP-SCORE
 ;;      table      P|T
 ;;      table      P|MT
@@ -40,7 +40,7 @@
 ;; PRIOR: AcquisitionScoresV2 -> V2 (2026-10-06): five URH_ definition-inspection
 ;; readers added. The bump was affordable only because the canon sweep already redeploys all ten
 ;; modules that name the interface; on its own it would not have been worth the cascade.
-(interface AcquisitionScoresV9
+(interface AcquisitionScoresV10
     @doc "Interface for the AQP scoring layer. Declares readers for score config/totals, \
         \ per-(account,pool,score) user weights, SF nonce weights, and NF trait/class \
         \ definitions with revision nonces; stake-weight URC_ deltas; XE_ hooks for \
@@ -169,9 +169,9 @@
     ;; These five are the only way to read back which assets a score was defined against,
     ;; and therefore the only way to detect a definition written against the wrong asset
     ;; (which saves cleanly and then scores 0 forever). V2 addition, 2026-10-06.
-    (defun URH_SCR|SFScoreDefinition:[object{AcquisitionSchemasV5.SCR|SF|Schema}] (score-id:string dpsf-id:string))
-    (defun URH_SCR|NFTraitScoreDefinition:[object{AcquisitionSchemasV5.SCR|NF|TraitSchema}] (score-id:string dpnf-id:string))
-    (defun URH_SCR|NFClassScoreDefinition:[object{AcquisitionSchemasV5.SCR|NF|ClassSchema}] (score-id:string dpnf-id:string))
+    (defun URH_SCR|SFScoreDefinition:[object{AcquisitionSchemasV6.SCR|SF|Schema}] (score-id:string dpsf-id:string))
+    (defun URH_SCR|NFTraitScoreDefinition:[object{AcquisitionSchemasV6.SCR|NF|TraitSchema}] (score-id:string dpnf-id:string))
+    (defun URH_SCR|NFClassScoreDefinition:[object{AcquisitionSchemasV6.SCR|NF|ClassSchema}] (score-id:string dpnf-id:string))
     (defun URH_SCR|ScoreDefinedSemiFungibles:[string] (score-id:string))
     (defun URH_SCR|ScoreDefinedNonFungibles:[string] (score-id:string))
     ;;
@@ -330,7 +330,7 @@
     ;; REPL: REPL/Stage_02/[6.2.2]_AQP-SCORE.repl — intra-tx groups TX-SCORE-nn · mm in ;;==== … ==== lines (mm = 01.. within each begin-tx).
     ;;
     (implements OuronetPolicyV2)
-    (implements AcquisitionScoresV9)
+    (implements AcquisitionScoresV10)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -662,7 +662,7 @@
     ;;8] SCR|T|Triplet
     ;;{3.3}  tables
     ;;
-    (deftable SCR|T|Score:{AcquisitionSchemasV5.SCR|Schema})                         ;;1] Key = <Score-ID>
+    (deftable SCR|T|Score:{AcquisitionSchemasV6.SCR|Schema})                         ;;1] Key = <Score-ID>
     (defschema SCR|SleepStake
         @doc "THE TIME A SLEEPING OR HIBERNATING LOCK HAD LEFT WHEN IT WAS STAKED, so the unstake \
             \ can give back exactly what the stake awarded. One row per nonce. \
@@ -705,16 +705,16 @@
             \ again. Pact has no row delete; leaving it is both the cheapest and the safest option."
         remaining-at-stake:decimal          ;;seconds the lock had left at the moment of staking
     )
-    (deftable SCR|T|UserScore:{AcquisitionSchemasV5.SCR|UserSchema})                 ;;2] Key = <Ouronet-Account> | <Pool-ID> | <Score-ID>
+    (deftable SCR|T|UserScore:{AcquisitionSchemasV6.SCR|UserSchema})                 ;;2] Key = <Ouronet-Account> | <Pool-ID> | <Score-ID>
     (deftable SCR|T|SleepStake:{SCR|SleepStake})                                            ;;Key = <DPOF-ID> | <Nonce>
-    (deftable SCR|T|SF|Score:{AcquisitionSchemasV5.SCR|SF|Schema})                   ;;3] Key = <Score-ID> | <DPSF-ID> | <Nonce>
-    (deftable SCR|T|NF|TraitScore:{AcquisitionSchemasV5.SCR|NF|TraitSchema})         ;;4] Key = <Score-ID> | <DPNF-ID> | <Trait-Key> | <Trait-Value>
-    (deftable SCR|T|NF|ClassScore:{AcquisitionSchemasV5.SCR|NF|ClassSchema})         ;;5] Key = <Score-ID> | <DPNF-ID> | <DPNF-Nonce-Class>
-    (deftable SCR|T|SF|DefRevision:{AcquisitionSchemasV5.SCR|SF|DefRevision})        ;;6] Key = <Score-ID> | <DPSF-ID>
-    (deftable SCR|T|NF|DefRevision:{AcquisitionSchemasV5.SCR|NF|DefRevision})        ;;7] Key = <Score-ID> | <DPNF-ID>
-    (deftable SCR|T|NF|TraitKeys:{AcquisitionSchemasV5.SCR|NF|TraitKeys})            ;;7b] Key = <Score-ID> | <DPNF-ID>
-    (deftable SCR|T|Triplet:{AcquisitionSchemasV5.SCR|Triplet})                      ;;8] Key = <Triplet-ID>
-    (deftable SCR|T|ScoreEntityModel:{AcquisitionSchemasV5.SCR|ScoreEntityModel})    ;;9] Key = <Model-ID>
+    (deftable SCR|T|SF|Score:{AcquisitionSchemasV6.SCR|SF|Schema})                   ;;3] Key = <Score-ID> | <DPSF-ID> | <Nonce>
+    (deftable SCR|T|NF|TraitScore:{AcquisitionSchemasV6.SCR|NF|TraitSchema})         ;;4] Key = <Score-ID> | <DPNF-ID> | <Trait-Key> | <Trait-Value>
+    (deftable SCR|T|NF|ClassScore:{AcquisitionSchemasV6.SCR|NF|ClassSchema})         ;;5] Key = <Score-ID> | <DPNF-ID> | <DPNF-Nonce-Class>
+    (deftable SCR|T|SF|DefRevision:{AcquisitionSchemasV6.SCR|SF|DefRevision})        ;;6] Key = <Score-ID> | <DPSF-ID>
+    (deftable SCR|T|NF|DefRevision:{AcquisitionSchemasV6.SCR|NF|DefRevision})        ;;7] Key = <Score-ID> | <DPNF-ID>
+    (deftable SCR|T|NF|TraitKeys:{AcquisitionSchemasV6.SCR|NF|TraitKeys})            ;;7b] Key = <Score-ID> | <DPNF-ID>
+    (deftable SCR|T|Triplet:{AcquisitionSchemasV6.SCR|Triplet})                      ;;8] Key = <Triplet-ID>
+    (deftable SCR|T|ScoreEntityModel:{AcquisitionSchemasV6.SCR|ScoreEntityModel})    ;;9] Key = <Model-ID>
 
     ;;<=========================================================================>
     ;;{4}  CAPABILITIES
@@ -1932,9 +1932,9 @@
     ;; [UDC] construct
     ;;
     ;; Early UDC: SCR|UserSchema constructor is required before UR_U-SCR|UserScore (with-default-read default object).
-    (defun UDC_SCR|UserSchema:object{AcquisitionSchemasV5.SCR|UserSchema}
+    (defun UDC_SCR|UserSchema:object{AcquisitionSchemasV6.SCR|UserSchema}
         (a:decimal b:decimal c:decimal c1:decimal c2:decimal g:integer d:string e:string f:string)
-        @doc "Core constructor for object{AcquisitionSchemasV5.SCR|UserSchema}. c1=base-deb-score, c2=boosted-deb-score (M3); \
+        @doc "Core constructor for object{AcquisitionSchemasV6.SCR|UserSchema}. c1=base-deb-score, c2=boosted-deb-score (M3); \
             \ g=stamped-generation (vacate-v2 §5)."
         {"base-score"           : a
         ,"boosted-score"        : b
@@ -1946,7 +1946,7 @@
         ,"pool-id"              : e
         ,"score-id"             : f}
     )
-    (defun UDC_SCR|SingularUserScoreDelta:object{AcquisitionSchemasV5.SCR|SingularUserScoreDelta}
+    (defun UDC_SCR|SingularUserScoreDelta:object{AcquisitionSchemasV6.SCR|SingularUserScoreDelta}
         (
             new-user-base-score:decimal
             new-user-boosted-score:decimal
@@ -1974,9 +1974,9 @@
         ,"delta-global-boosted-deb-score"   : delta-global-boosted-deb-score}
     )
     ;;
-    (defun UDC_SCR|Schema:object{AcquisitionSchemasV5.SCR|Schema}
+    (defun UDC_SCR|Schema:object{AcquisitionSchemasV6.SCR|Schema}
         (a:string b:bool c:bool d:string e:string f:string g:string v:bool w:string h:bool h2:bool i:integer j:decimal k:decimal l:decimal l1:decimal l2:decimal m:integer m2:integer n:integer o:string p:decimal q:decimal r:decimal s:bool t:integer u:string)
-        @doc "Core constructor for object{AcquisitionSchemasV5.SCR|Schema}: every schema field is an explicit argument (use for custom UDC wrappers). l1=total-base-deb-score, l2=total-boosted-deb-score (M3); m2=vacate-generation (vacate-v2 §5)."
+        @doc "Core constructor for object{AcquisitionSchemasV6.SCR|Schema}: every schema field is an explicit argument (use for custom UDC wrappers). l1=total-base-deb-score, l2=total-boosted-deb-score (M3); m2=vacate-generation (vacate-v2 §5)."
         {"owner-konto"          : a
         ,"can-upgrade"          : b
         ,"can-change-owner"     : c
@@ -2010,50 +2010,50 @@
         ,"nft-score-model"      : t
         ,"score-id"             : u}
     )
-    (defun UDC_SCR|SF|Schema:object{AcquisitionSchemasV5.SCR|SF|Schema}
+    (defun UDC_SCR|SF|Schema:object{AcquisitionSchemasV6.SCR|SF|Schema}
         (a:decimal b:string c:string d:integer)
-        @doc "Core constructor for object{AcquisitionSchemasV5.SCR|SF|Schema}."
+        @doc "Core constructor for object{AcquisitionSchemasV6.SCR|SF|Schema}."
         {"nonce-score-value" : a
         ,"score-id"          : b
         ,"dpsf-id"           : c
         ,"nonce"             : d}
     )
-    (defun UDC_SCR|SF|DefRevision:object{AcquisitionSchemasV5.SCR|SF|DefRevision}
+    (defun UDC_SCR|SF|DefRevision:object{AcquisitionSchemasV6.SCR|SF|DefRevision}
         (a:integer b:string c:string)
-        @doc "Core constructor for object{AcquisitionSchemasV5.SCR|SF|DefRevision}."
+        @doc "Core constructor for object{AcquisitionSchemasV6.SCR|SF|DefRevision}."
         {"revision-nonce" : a
         ,"score-id"       : b
         ,"dpsf-id"        : c}
     )
-    (defun UDC_SCR|NF|TraitSchema:object{AcquisitionSchemasV5.SCR|NF|TraitSchema}
+    (defun UDC_SCR|NF|TraitSchema:object{AcquisitionSchemasV6.SCR|NF|TraitSchema}
         (a:decimal b:string c:string d:string e:string)
-        @doc "Core constructor for object{AcquisitionSchemasV5.SCR|NF|TraitSchema}: trait-score-value, score-id, dpnf-id, trait-key, trait-value."
+        @doc "Core constructor for object{AcquisitionSchemasV6.SCR|NF|TraitSchema}: trait-score-value, score-id, dpnf-id, trait-key, trait-value."
         {"trait-score-value" : a
         ,"score-id"          : b
         ,"dpnf-id"           : c
         ,"trait-key"         : d
         ,"trait-value"       : e}
     )
-    (defun UDC_SCR|NF|ClassSchema:object{AcquisitionSchemasV5.SCR|NF|ClassSchema}
+    (defun UDC_SCR|NF|ClassSchema:object{AcquisitionSchemasV6.SCR|NF|ClassSchema}
         (a:decimal b:string c:string d:integer)
-        @doc "Core constructor for object{AcquisitionSchemasV5.SCR|NF|ClassSchema}: trait-score-value, score-id, dpnf-id, dpnf-nonce-class."
+        @doc "Core constructor for object{AcquisitionSchemasV6.SCR|NF|ClassSchema}: trait-score-value, score-id, dpnf-id, dpnf-nonce-class."
         {"trait-score-value"  : a
         ,"score-id"           : b
         ,"dpnf-id"            : c
         ,"dpnf-nonce-class"   : d}
     )
-    (defun UDC_SCR|NF|DefRevision:object{AcquisitionSchemasV5.SCR|NF|DefRevision}
+    (defun UDC_SCR|NF|DefRevision:object{AcquisitionSchemasV6.SCR|NF|DefRevision}
         (ga:integer tr:integer cl:integer score-id:string dpnf-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV5.SCR|NF|DefRevision}: global, trait, class revision nonces plus keys."
+        @doc "Core constructor for object{AcquisitionSchemasV6.SCR|NF|DefRevision}: global, trait, class revision nonces plus keys."
         {"global-revision-nonce" : ga
         ,"trait-revision-nonce"  : tr
         ,"class-revision-nonce"  : cl
         ,"score-id"              : score-id
         ,"dpnf-id"               : dpnf-id}
     )
-    (defun UDC_SCR|Triplet:object{AcquisitionSchemasV5.SCR|Triplet}
+    (defun UDC_SCR|Triplet:object{AcquisitionSchemasV6.SCR|Triplet}
         (bronze-score-id:string silver-score-id:string golden-score-id:string triplet-category:string triplet-id:string true-triplet:bool)
-        @doc "Core constructor for object{AcquisitionSchemasV5.SCR|Triplet}."
+        @doc "Core constructor for object{AcquisitionSchemasV6.SCR|Triplet}."
         {"bronze-score-id"  : bronze-score-id
         ,"silver-score-id"  : silver-score-id
         ,"golden-score-id"  : golden-score-id
@@ -2061,11 +2061,11 @@
         ,"triplet-id"       : triplet-id
         ,"true-triplet"     : true-triplet}
     )
-    (defun UDC_SCR|ScoreEntityModel:object{AcquisitionSchemasV5.SCR|ScoreEntityModel}
+    (defun UDC_SCR|ScoreEntityModel:object{AcquisitionSchemasV6.SCR|ScoreEntityModel}
         (entity-type:integer score-class:integer collectable-id:string precision:integer
          nonces:[integer] nonce-score-values:[decimal] boost-class-id:string
          bronze-model-id:string silver-model-id:string golden-model-id:string model-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV5.SCR|ScoreEntityModel}."
+        @doc "Core constructor for object{AcquisitionSchemasV6.SCR|ScoreEntityModel}."
         {"entity-type"        : entity-type
         ,"score-class"        : score-class
         ,"collectable-id"     : collectable-id
@@ -2277,7 +2277,7 @@
             {"trait-keys" := tk}
             tk)
     )
-    (defun UR_SCR|Score:object{AcquisitionSchemasV5.SCR|Schema} (score-id:string)
+    (defun UR_SCR|Score:object{AcquisitionSchemasV6.SCR|Schema} (score-id:string)
         @doc "Reads full score definition row from SCR|T|Score."
         (read SCR|T|Score score-id)
     )
@@ -2542,7 +2542,7 @@
             (UR_SCR|SleepRemainingAtStake dpof-id nonce)
             cap-months)
     )
-    (defun UR_U-SCR|UserScore:object{AcquisitionSchemasV5.SCR|UserSchema} (ouronet-account:string pool-id:string score-id:string)
+    (defun UR_U-SCR|UserScore:object{AcquisitionSchemasV6.SCR|UserSchema} (ouronet-account:string pool-id:string score-id:string)
         @doc "Reads the EFFECTIVE full user score row from SCR|T|UserScore. Vacate-v2 §5 lazy invalidation: if \
             \ the row's stamped-generation is behind the score's current vacate-generation (a fast-vacate has \
             \ nuked this score since the row was written), the VALUE fields read as 0 (stale) while IDENTITY \
@@ -2681,7 +2681,7 @@
         )
     )
     ;;
-    (defun UR_S-DEF|SFScore:object{AcquisitionSchemasV5.SCR|SF|Schema} (score-id:string dpsf-id:string nonce:integer)
+    (defun UR_S-DEF|SFScore:object{AcquisitionSchemasV6.SCR|SF|Schema} (score-id:string dpsf-id:string nonce:integer)
         @doc "Reads full DPSF nonce score definition row."
         (read SCR|T|SF|Score (UCk_SFScore score-id dpsf-id nonce))
     )
@@ -2706,7 +2706,7 @@
         (at "nonce" (read SCR|T|SF|Score (UCk_SFScore score-id dpsf-id nonce) ["nonce"]))
     )
     ;;
-    (defun UR_N-DEF|NFTraitScore:object{AcquisitionSchemasV5.SCR|NF|TraitSchema} (score-id:string dpnf-id:string trait-key:string trait-value:string)
+    (defun UR_N-DEF|NFTraitScore:object{AcquisitionSchemasV6.SCR|NF|TraitSchema} (score-id:string dpnf-id:string trait-key:string trait-value:string)
         @doc "Reads full trait-mode NF score definition row."
         (read SCR|T|NF|TraitScore (UCk_NFTraitScore score-id dpnf-id trait-key trait-value))
     )
@@ -2731,7 +2731,7 @@
         (at "trait-value" (UR_N-DEF|NFTraitScore score-id dpnf-id trait-key trait-value))
     )
     ;;
-    (defun UR_N-DEF|NFClassScore:object{AcquisitionSchemasV5.SCR|NF|ClassSchema} (score-id:string dpnf-id:string dpnf-nonce-class:integer)
+    (defun UR_N-DEF|NFClassScore:object{AcquisitionSchemasV6.SCR|NF|ClassSchema} (score-id:string dpnf-id:string dpnf-nonce-class:integer)
         @doc "Reads full class-mode NF score definition row."
         (read SCR|T|NF|ClassScore (UCk_NFClassScore score-id dpnf-id dpnf-nonce-class))
     )
@@ -2752,7 +2752,7 @@
         (at "dpnf-nonce-class" (UR_N-DEF|NFClassScore score-id dpnf-id dpnf-nonce-class))
     )
     ;;
-    (defun UR_S-DEF-REV|SFDefRevision:object{AcquisitionSchemasV5.SCR|SF|DefRevision} (score-id:string dpsf-id:string)
+    (defun UR_S-DEF-REV|SFDefRevision:object{AcquisitionSchemasV6.SCR|SF|DefRevision} (score-id:string dpsf-id:string)
         @doc "Reads SF definition revision row for (score-id, dpsf-id)."
         (read SCR|T|SF|DefRevision (UCk_SFDefRevision score-id dpsf-id))
     )
@@ -2773,7 +2773,7 @@
         (at "dpsf-id" (read SCR|T|SF|DefRevision (UCk_SFDefRevision score-id dpsf-id) ["dpsf-id"]))
     )
     ;;
-    (defun UR_N-DEF-REV|NFDefRevision:object{AcquisitionSchemasV5.SCR|NF|DefRevision} (score-id:string dpnf-id:string)
+    (defun UR_N-DEF-REV|NFDefRevision:object{AcquisitionSchemasV6.SCR|NF|DefRevision} (score-id:string dpnf-id:string)
         @doc "Reads NF definition revision row for (score-id, dpnf-id)."
         (read SCR|T|NF|DefRevision (UCk_NFDefRevision score-id dpnf-id))
     )
@@ -2810,7 +2810,7 @@
         (at "dpnf-id" (read SCR|T|NF|DefRevision (UCk_NFDefRevision score-id dpnf-id) ["dpnf-id"]))
     )
     ;;
-    (defun UR_SCR|Triplet:object{AcquisitionSchemasV5.SCR|Triplet} (triplet-id:string)
+    (defun UR_SCR|Triplet:object{AcquisitionSchemasV6.SCR|Triplet} (triplet-id:string)
         @doc "Reads full triplet bundle row."
         (read SCR|T|Triplet triplet-id)
     )
@@ -3418,7 +3418,7 @@
         (+ (filter (lambda (sid:string) (=  (UR_SCR|ScoreBoostLink sid) BAR)) score-ids)
            (filter (lambda (sid:string) (!= (UR_SCR|ScoreBoostLink sid) BAR)) score-ids))
     )
-    (defun URC_SingularUserScoreDeltaFromSignedUserBase:object{AcquisitionSchemasV5.SCR|SingularUserScoreDelta}
+    (defun URC_SingularUserScoreDeltaFromSignedUserBase:object{AcquisitionSchemasV6.SCR|SingularUserScoreDelta}
         (ouronet-account:string pool-id:string score-id:string signed-user-base-delta:decimal)
         @doc "Core singular user-score step: from one signed user-base delta already at score precision (e.g. LP weight × mx after URC_SignedBaseDeltaForDptfLpStake / URC_SignedBaseDeltaForOrtoLpStake / URC_SignedBaseDeltaForDptfStake / DPOF|DPSF|DPNF stake URC_*), \
             \ compute new user base/boosted/deb, nz-delta, and global deltas. When boost-link ≠ BAR and boost-class-link ≠ BAR (foreign anchor + ANK promile), \
@@ -3431,13 +3431,13 @@
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 ;;
-                (scr:object{AcquisitionSchemasV5.SCR|Schema} (UR_SCR|Score score-id))
+                (scr:object{AcquisitionSchemasV6.SCR|Schema} (UR_SCR|Score score-id))
                 (p:integer (at "precision" scr))
                 (bcl:string (at "boost-class-link" scr))
                 (bl:string (at "boost-link" scr))
                 (db-boost:bool (at "deb-boost" scr))
                 ;;
-                (old-u:object{AcquisitionSchemasV5.SCR|UserSchema} (UR_U-SCR|UserScore ouronet-account pool-id score-id))
+                (old-u:object{AcquisitionSchemasV6.SCR|UserSchema} (UR_U-SCR|UserScore ouronet-account pool-id score-id))
                 (ob:decimal (at "base-score" old-u))
                 (obb:decimal (at "boosted-score" old-u))
                 (od:decimal (at "deb-score" old-u))
@@ -3656,7 +3656,7 @@
         @doc "True when a score-entity model row exists."
         (with-default-read SCR|T|ScoreEntityModel model-id {"model-id" : BAR} {"model-id" := m} (!= m BAR))
     )
-    (defun UR_SCR|ScoreEntityModel:object{AcquisitionSchemasV5.SCR|ScoreEntityModel} (model-id:string)
+    (defun UR_SCR|ScoreEntityModel:object{AcquisitionSchemasV6.SCR|ScoreEntityModel} (model-id:string)
         @doc "Reads the full score-entity model row."
         (read SCR|T|ScoreEntityModel model-id)
     )
@@ -3692,7 +3692,7 @@
     ;; module's hash and abort with "hash not blessed" on the next upgrade (REPL/tools/_dotpin.py).
     ;;
     ;;3] SCR|SF|Schema — the per-nonce weight table for one (score, DPSF) pair.
-    (defun URH_SCR|SFScoreDefinition:[object{AcquisitionSchemasV5.SCR|SF|Schema}]
+    (defun URH_SCR|SFScoreDefinition:[object{AcquisitionSchemasV6.SCR|SF|Schema}]
         (score-id:string dpsf-id:string)
         @doc "Returns every SCR|T|SF|Score row for <score-id> and <dpsf-id>, ascending by nonce. \
             \ Empty list = no definition written for that pair. Note an ABSENT nonce is not the \
@@ -3708,7 +3708,7 @@
         )
     )
     ;;4] SCR|NF|TraitSchema — the trait weight table for one (score, DPNF) pair (model 1).
-    (defun URH_SCR|NFTraitScoreDefinition:[object{AcquisitionSchemasV5.SCR|NF|TraitSchema}]
+    (defun URH_SCR|NFTraitScoreDefinition:[object{AcquisitionSchemasV6.SCR|NF|TraitSchema}]
         (score-id:string dpnf-id:string)
         @doc "Returns every SCR|T|NF|TraitScore row for <score-id> and <dpnf-id>, ordered by \
             \ trait-key then trait-value. Only consulted when nft-score-model = 1; a trait-key \
@@ -3724,7 +3724,7 @@
         )
     )
     ;;5] SCR|NF|ClassSchema — the nonce-class weight table for one (score, DPNF) pair (model 1).
-    (defun URH_SCR|NFClassScoreDefinition:[object{AcquisitionSchemasV5.SCR|NF|ClassSchema}]
+    (defun URH_SCR|NFClassScoreDefinition:[object{AcquisitionSchemasV6.SCR|NF|ClassSchema}]
         (score-id:string dpnf-id:string)
         @doc "Returns every SCR|T|NF|ClassScore row for <score-id> and <dpnf-id>, ascending by \
             \ dpnf-nonce-class. Class 0 = all native NFTs; >0 = a specific AQP-ANK set class."
@@ -4274,7 +4274,7 @@
     ;; WU lists every schema field: defun when used; comment when [.], select key, or mutates via WW_*.
     ;;
     (defun WI_Score:string
-        (score-id:string row:object{AcquisitionSchemasV5.SCR|Schema})
+        (score-id:string row:object{AcquisitionSchemasV6.SCR|Schema})
         @doc "Insert SCR|T|Score full row (issue only)."
         (require-capability (SECURE))
         (insert SCR|T|Score score-id row)
@@ -4405,13 +4405,13 @@
         (update SCR|T|Score score-id {"triplet": true, "triplet-id": triplet-id})
     )
     (defun WU3_Score|VaultTotals:string
-        (score-id:string scr:object{AcquisitionSchemasV5.SCR|Schema} d:object{AcquisitionSchemasV5.SCR|SingularUserScoreDelta})
+        (score-id:string scr:object{AcquisitionSchemasV6.SCR|Schema} d:object{AcquisitionSchemasV6.SCR|SingularUserScoreDelta})
         @doc "Apply aggregate total-base/total-boosted/total-deb deltas on SCR|T|Score at score precision."
         (require-capability (SECURE))
         (let
             (
                 (p:integer (at "precision" scr))
-                (fresh:object{AcquisitionSchemasV5.SCR|Schema} (UR_SCR|Score score-id))
+                (fresh:object{AcquisitionSchemasV6.SCR|Schema} (UR_SCR|Score score-id))
                 (old-tb:decimal (at "total-base-score" fresh))
                 (old-tbst:decimal (at "total-boosted-score" fresh))
                 (old-td:decimal (at "total-deb-score" fresh))
@@ -4428,7 +4428,7 @@
         )
     )
     (defun WU_Score|NzsCount:string
-        (score-id:string scr:object{AcquisitionSchemasV5.SCR|Schema} d:object{AcquisitionSchemasV5.SCR|SingularUserScoreDelta})
+        (score-id:string scr:object{AcquisitionSchemasV6.SCR|Schema} d:object{AcquisitionSchemasV6.SCR|SingularUserScoreDelta})
         @doc "Apply nz-delta to SCR|T|Score.nzs-count."
         (require-capability (SECURE))
         (let
@@ -4469,7 +4469,7 @@
     ;;
     ;; WI_UserScore — not used: first row touch is WW_UserScore (upsert path).
     (defun WW_UserScore:string
-        (ouronet-account:string pool-id:string score-id:string row:object{AcquisitionSchemasV5.SCR|UserSchema})
+        (ouronet-account:string pool-id:string score-id:string row:object{AcquisitionSchemasV6.SCR|UserSchema})
         @doc "Upsert full SCR|T|UserScore row for (account, pool, score)."
         (require-capability (SECURE))
         (write SCR|T|UserScore (UCk_UserScore ouronet-account pool-id score-id) row)
@@ -4483,7 +4483,7 @@
     ;;
     ;; WI_SFScore — not used: first row touch is WW_SFScore (upsert path).
     (defun WW_SFScore:string
-        (score-id:string dpsf-id:string nonce:integer row:object{AcquisitionSchemasV5.SCR|SF|Schema})
+        (score-id:string dpsf-id:string nonce:integer row:object{AcquisitionSchemasV6.SCR|SF|Schema})
         @doc "Upsert SCR|T|SF|Score nonce definition row."
         (require-capability (SECURE))
         (write SCR|T|SF|Score (UCk_SFScore score-id dpsf-id nonce) row)
@@ -4495,7 +4495,7 @@
     ;;
     ;; WI_NFTraitScore — not used: first row touch is WW_NFTraitScore (upsert path).
     (defun WW_NFTraitScore:string
-        (score-id:string dpnf-id:string trait-key:string trait-value:string row:object{AcquisitionSchemasV5.SCR|NF|TraitSchema})
+        (score-id:string dpnf-id:string trait-key:string trait-value:string row:object{AcquisitionSchemasV6.SCR|NF|TraitSchema})
         @doc "Upsert SCR|T|NF|TraitScore trait definition row."
         (require-capability (SECURE))
         (write SCR|T|NF|TraitScore (UCk_NFTraitScore score-id dpnf-id trait-key trait-value) row)
@@ -4508,7 +4508,7 @@
     ;;
     ;; WI_NFClassScore — not used: first row touch is WW_NFClassScore (upsert path).
     (defun WW_NFClassScore:string
-        (score-id:string dpnf-id:string dpnf-nonce-class:integer row:object{AcquisitionSchemasV5.SCR|NF|ClassSchema})
+        (score-id:string dpnf-id:string dpnf-nonce-class:integer row:object{AcquisitionSchemasV6.SCR|NF|ClassSchema})
         @doc "Upsert SCR|T|NF|ClassScore class definition row."
         (require-capability (SECURE))
         (write SCR|T|NF|ClassScore (UCk_NFClassScore score-id dpnf-id dpnf-nonce-class) row)
@@ -4520,7 +4520,7 @@
     ;;
     ;; WI_SFDefRevision — not used: first row touch is WW_SFDefRevision (upsert path).
     (defun WW_SFDefRevision:string
-        (score-id:string dpsf-id:string row:object{AcquisitionSchemasV5.SCR|SF|DefRevision})
+        (score-id:string dpsf-id:string row:object{AcquisitionSchemasV6.SCR|SF|DefRevision})
         @doc "Upsert SCR|T|SF|DefRevision row."
         (require-capability (SECURE))
         (write SCR|T|SF|DefRevision (UCk_SFDefRevision score-id dpsf-id) row)
@@ -4531,7 +4531,7 @@
     ;;
     ;; WI_NFDefRevision — not used: first row touch is WW_NFDefRevision (upsert path).
     (defun WW_NFDefRevision:string
-        (score-id:string dpnf-id:string row:object{AcquisitionSchemasV5.SCR|NF|DefRevision})
+        (score-id:string dpnf-id:string row:object{AcquisitionSchemasV6.SCR|NF|DefRevision})
         @doc "Upsert SCR|T|NF|DefRevision row."
         (require-capability (SECURE))
         (write SCR|T|NF|DefRevision (UCk_NFDefRevision score-id dpnf-id) row)
@@ -4550,12 +4550,12 @@
     ;; WU_NFDefRevision|DpnfId — select key; WU not needed.
     ;;
     (defun WI_Triplet:string
-        (triplet-id:string row:object{AcquisitionSchemasV5.SCR|Triplet})
+        (triplet-id:string row:object{AcquisitionSchemasV6.SCR|Triplet})
         @doc "Insert SCR|T|Triplet full row (C_IssueTriplet only)."
         (require-capability (SECURE))
         (insert SCR|T|Triplet triplet-id row)
     )
-    (defun WI_ScoreEntityModel:string (model-id:string row:object{AcquisitionSchemasV5.SCR|ScoreEntityModel})
+    (defun WI_ScoreEntityModel:string (model-id:string row:object{AcquisitionSchemasV6.SCR|ScoreEntityModel})
         @doc "Insert a score-entity model row. require SECURE."
         (require-capability (SECURE))
         (insert SCR|T|ScoreEntityModel model-id row)
@@ -5012,8 +5012,8 @@
         ;; SECURE: granted by WW_UserScore, WU3_Score|VaultTotals, WU_Score|NzsCount (underlying W_).
         (let
             (
-                (scr:object{AcquisitionSchemasV5.SCR|Schema} (UR_SCR|Score score-id))
-                (d:object{AcquisitionSchemasV5.SCR|SingularUserScoreDelta}
+                (scr:object{AcquisitionSchemasV6.SCR|Schema} (UR_SCR|Score score-id))
+                (d:object{AcquisitionSchemasV6.SCR|SingularUserScoreDelta}
                     (URC_SingularUserScoreDeltaFromSignedUserBase ouronet-account pool-id score-id signed-user-base-delta)
                 )
                 ;;THE VAULT, READ INLINE RATHER THAN THROUGH A LOCAL READER. A one-line
@@ -5098,7 +5098,7 @@
         (let
             (
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (m:object{AcquisitionSchemasV5.SCR|ScoreEntityModel} (UR_SCR|ScoreEntityModel single-model-id))
+                (m:object{AcquisitionSchemasV6.SCR|ScoreEntityModel} (UR_SCR|ScoreEntityModel single-model-id))
             )
             (let
                 (
@@ -5961,7 +5961,7 @@
                                 (XI_IssueOneFromModel executor model-id agency-name)
                                 (let
                                     (
-                                        (m:object{AcquisitionSchemasV5.SCR|ScoreEntityModel} (UR_SCR|ScoreEntityModel model-id))
+                                        (m:object{AcquisitionSchemasV6.SCR|ScoreEntityModel} (UR_SCR|ScoreEntityModel model-id))
                                     )
                                     (let
                                         (

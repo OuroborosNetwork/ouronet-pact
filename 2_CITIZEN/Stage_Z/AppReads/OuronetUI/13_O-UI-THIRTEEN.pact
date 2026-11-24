@@ -234,7 +234,7 @@
             \ to see which reader an arm called was to count parentheses."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (if (= asset-kind "dptf")
                 (ref-AQP::URC_BenDptfAnchorsNeedSync account asset-id)

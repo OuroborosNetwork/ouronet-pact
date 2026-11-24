@@ -139,9 +139,9 @@
             \ score is while disagreeing only about whose numbers are shown."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
+                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-RPS:module{AcquisitionRewardPerShareV10} RPS)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
             )
             (let
@@ -233,7 +233,7 @@
             \ -- the schema says so in as many words -- so bronze/silver/golden here name \
             \ positions and imply no ranking. Answers an empty list for a non-triplet rather \
             \ than aborting, so a caller can ask unconditionally."
-        (let ((ref-SCR:module{AcquisitionScoresV9} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV10} AQP-SCORE))
             (if (ref-SCR::URC_TripletExists triplet-id)
                 [(ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id)
                  (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id)
@@ -250,7 +250,7 @@
             \ score carries `triplet-id`, so walking the scores finds every triplet that has a \
             \ member -- which is every triplet that can matter to anyone. A triplet with no \
             \ member scores would be invisible here and is also inert."
-        (let ((ref-SCR:module{AcquisitionScoresV9} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV10} AQP-SCORE))
             (map (lambda (s:string)
                      (let ((def:object (URC_14|ScoreDefinition s)))
                          (+ def {"rungs": (URC_14|TripletRungs (at "triplet-id" def))})))
@@ -267,7 +267,7 @@
             \ tier did to (base + boost), and 1.0 when there is nothing to divide."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
             )
             (let
                 (
@@ -320,7 +320,7 @@
             \   than this module reaching across a boundary it has no reason to own."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
             )
             (+ (URC_14|MyScoreInPool account pool-id score-id)
@@ -391,7 +391,7 @@
             \ real staker's LP to the wrong farm on 2026-11-22."
         (let*
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
                 (hit:[string]
                     (filter (lambda (p:string) (= (ref-AQP::UR_AQP|PoolAssetId p) asset-id))
@@ -426,7 +426,7 @@
             \ without an asset index, which `AQP-POOL` does not own."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (filter (lambda (p:string) (= (ref-AQP::UR_AQP|PoolAssetId p) asset-id))
                     (ref-AQP::URH_AQP|AllPoolIds))
@@ -440,7 +440,7 @@
             \ that pool exactly once."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (distinct
                 (map (lambda (r:object) (at "pool-id" r))
@@ -464,7 +464,7 @@
             \ `URH_13|MyAnchorableAssets` measured above 150,000 and this reaches further."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             ;;ZERO ROWS ARE DROPPED. An account that has unstaked keeps a row at 0 until it is
             ;;swept, and a list of scores you do not hold is noise on the one screen whose whole

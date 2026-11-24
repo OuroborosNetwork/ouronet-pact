@@ -1716,7 +1716,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-EQUITY:module{EquityV6} EQUITY)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-AQP::UEV_AQP|NoLiveStakeOfAsset id)
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -1741,7 +1741,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-EQUITY:module{EquityV6} EQUITY)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-AQP::UEV_AQP|NoLiveStakeOfAsset id)
                 (ref-IGNIS::XE_CollectIgnis patron

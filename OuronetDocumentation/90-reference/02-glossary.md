@@ -13,24 +13,24 @@ Counts are of definitions in the tree, interface declarations included.
 
 | prefix | uses | what it promises |
 |---|---:|---|
-| `UR_` | 1,562 | reads one row or field by key |
-| `C_` | 1,452 | client entry — builds the bill; reachable only through Talos |
-| `URC_` | 825 | reads and derives; no `enforce` |
-| `UEV_` | 697 | reads and `enforce`s; failure aborts the transaction |
+| `UR_` | 1,576 | reads one row or field by key |
+| `C_` | 1,458 | client entry — builds the bill; reachable only through Talos |
+| `URC_` | 829 | reads and derives; no `enforce` |
+| `UEV_` | 699 | reads and `enforce`s; failure aborts the transaction |
 | `INFO_` | 668 | operation preview returning a client-facing cost and description |
 | `URCi_` | 654 | **cost reader** — the single source both billing and the preview call |
 | `A_` | 570 | admin-key mutation |
 | `UC_` | 545 | pure compute on arguments only — no table reads, no `enforce` |
 | `XI_` | 412 | internal write, this module only, under a capability |
-| `XE_` | 358 | entry point for other modules only |
-| `UDC_` | 348 | data construction — a named constructor for an object |
+| `XE_` | 364 | entry point for other modules only |
+| `UDC_` | 350 | data construction — a named constructor for an object |
 | `CT_` | 281 | a constant, exposed as a function |
 | `URH_` | 191 | **scan** — walks a table. Off the execution path; cost grows with data |
 | `GOV|` | 163 | governance — keysets and protocol constants |
-| `CC_` | 136 | client entry that reaches a **scan** |
+| `CC_` | 140 | client entry that reaches a **scan** |
 | `P|` | 123 | policy — inter-module authorisation |
-| `UCk_` | 74 | **key builder** — composes a table's composite row key. Pure; returns a string, not a table |
-| `WU_` | 73 | write — update |
+| `UCk_` | 76 | **key builder** — composes a table's composite row key. Pure; returns a string, not a table |
+| `WU_` | 76 | write — update |
 | `XB_` | 64 | callable both internally and externally |
 | `SC_` | 52 | smart-contract account name — a constant, exposed as a function |
 | `CCp_` | 50 | client recipe that reaches a scan |
@@ -42,7 +42,7 @@ Counts are of definitions in the tree, interface declarations included.
 | `URCx_` | 27 | `URC_` auxiliary |
 | `AU_` | 22 | admin utility |
 | `AA_` | 21 | admin mutation that reaches a **scan** |
-| `WI_` | 20 | write — insert |
+| `WI_` | 21 | write — insert |
 | `UCx_` | 15 | pure-compute auxiliary — a helper factored out of a `UC_` |
 | `Cp_` | 14 | client multi-transaction recipe, no scan |
 | `XBv_` | 10 | `XB_` with an intrinsic guard |

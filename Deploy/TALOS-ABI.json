@@ -7764,6 +7764,32 @@
     "type": "string"
    }
   ],
+  "TS02-C3.AQP-DSA|CC_IssueAgency": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   },
+   {
+    "name": "agency-name",
+    "type": "string"
+   },
+   {
+    "name": "fee-per-mille",
+    "type": "integer"
+   },
+   {
+    "name": "stake-nonces",
+    "type": "[integer]"
+   }
+  ],
   "TS02-C3.AQP-DSA|CC_OpenAgency": [
    {
     "name": "patron",
@@ -7798,6 +7824,36 @@
     "type": "[integer]"
    }
   ],
+  "TS02-C3.AQP-DSA|CC_ReopenAgency": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   },
+   {
+    "name": "score-entity-id",
+    "type": "string"
+   },
+   {
+    "name": "fee-per-mille",
+    "type": "integer"
+   },
+   {
+    "name": "display-name",
+    "type": "string"
+   },
+   {
+    "name": "stake-nonces",
+    "type": "[integer]"
+   }
+  ],
   "TS02-C3.AQP-DSA|C_BurnRoyalty": [
    {
     "name": "patron",
@@ -7813,6 +7869,24 @@
    },
    {
     "name": "reward-dptf-id",
+    "type": "string"
+   }
+  ],
+  "TS02-C3.AQP-DSA|C_CloseAgency": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   },
+   {
+    "name": "score-entity-id",
     "type": "string"
    }
   ],
@@ -11159,7 +11233,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}]"
+    "type": "[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BatchDrainOrtoFungible": [
@@ -11177,7 +11251,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}]"
+    "type": "[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BatchDrainTrueFungible": [
@@ -11195,7 +11269,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV5.VCT|VacateTfLeg}]"
+    "type": "[object{AcquisitionSchemasV6.VCT|VacateTfLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BatchVacateCollectables": [
@@ -11217,7 +11291,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}]"
+    "type": "[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BatchVacateOrtoFungible": [
@@ -11235,7 +11309,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}]"
+    "type": "[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BatchVacateTrueFungible": [
@@ -11253,7 +11327,7 @@
    },
    {
     "name": "legs",
-    "type": "[object{AcquisitionSchemasV5.VCT|VacateTfLeg}]"
+    "type": "[object{AcquisitionSchemasV6.VCT|VacateTfLeg}]"
    }
   ],
   "AQP-INFO.INFO_AQP-POOL|BeginScoreRevoke": [
@@ -11347,15 +11421,15 @@
    },
    {
     "name": "tf-lanes",
-    "type": "[object{AcquisitionSchemasV5.VCT|VacateTfLane}]"
+    "type": "[object{AcquisitionSchemasV6.VCT|VacateTfLane}]"
    },
    {
     "name": "of-lanes",
-    "type": "[object{AcquisitionSchemasV5.VCT|VacateNonceLane}]"
+    "type": "[object{AcquisitionSchemasV6.VCT|VacateNonceLane}]"
    },
    {
     "name": "coll-lanes",
-    "type": "[object{AcquisitionSchemasV5.VCT|VacateNonceLane}]"
+    "type": "[object{AcquisitionSchemasV6.VCT|VacateNonceLane}]"
    },
    {
     "name": "coll-son",
@@ -19692,5 +19766,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "370fe2c548c7ec50"
+ "surfaceHash": "0dbf6064da47bee9"
 }

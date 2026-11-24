@@ -166,7 +166,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
     )
     (let
         (
@@ -223,8 +223,8 @@
         (anhd:string KST.ANHD) (lumy:string KST.LUMY)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
     )
     (let
         (
@@ -291,8 +291,8 @@
         (anhd:string KST.ANHD) (lumy:string KST.LUMY) (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV10} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
     )
     (let
         (
@@ -363,3 +363,168 @@
 (commit-tx)
 (print "")
 (print "dsa-two-agencies.repl — ONE POOL PER AGENCY IS THE ARCHITECTURE (2A-1 .. 2A-9)")
+
+;;|| NEXT >
+;;|| ================================================================
+;;|| 2A-10..2A-20 — CC_IssueAgency: the WHOLE agency lifecycle from ONE call
+;;|| ================================================================
+(begin-tx)
+(namespace "ouronet-ns")
+;;==== 2A-04 - self-service agency: issue / lock / close / reopen · 01 · env-sigs (caps) ====
+(print "--- [2A-04 · 01 · env-sigs (caps)] ---")
+(env-sigs [ { "key": "PK_Emma", "caps": [] } { "key": "PK_AncientHodler", "caps": [] } ])
+;;==== 2A-04 · 02 · let / invocation ====
+(print "--- [2A-04 · 02 · let / invocation] ---")
+(let
+    (
+        (anhd:string KST.ANHD) (emma:string KST.EMMA)
+        (dhoc:string "DHOC-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-DSA:module{DsaV7} AQP-DSA)
+        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+        (ref-DPDC:module{DpdcV3} DPDC)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+    )
+    ;;EMMA's frag -2 went into poolB earlier, so she is refunded here. 150000 frag -2 at the
+    ;;TwSilverModel value (10.0, x0.001 fragment scale) = 1500 quintessence, which clears
+    ;;TwVault's gate of 1000 (unit-score 2000 / 2) with room to test the floor beneath it.
+    (ref-TS02-C1::DPSF|C_MakeFragments anhd anhd dhoc 2 200)
+    (ref-TS02-C1::DPSF|C_TransferNonce anhd anhd emma dhoc -2 150000 false)
+    (let
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "TwVault"))
+        )
+        ;;==== THE ONE CALL. Pool + 3 scores + employ + admit + stake + gate. ====
+        (print (format "<(AQP-DSA|CC_IssueAgency)> => \"{}\""
+            [(ref-TS02-C3::AQP-DSA|CC_IssueAgency emma emma fvt-id "EmmaCo" 120 [-2])]))
+        (let
+            (
+                (pool-id:string (ref-U|DALOS::UDC_Makeid "EmmaCoPool"))
+                (trip:string (ref-SCR::UC_ComputeTripletId
+                    (ref-U|DALOS::UDC_Makeid "EmmaCoBronze")
+                    (ref-U|DALOS::UDC_Makeid "EmmaCoSilver")
+                    (ref-U|DALOS::UDC_Makeid "EmmaCoGolden")))
+            )
+            (map print
+              [ ;;THE POINT OF THE WHOLE DESIGN: a pool over an asset EMMA does not own,
+                ;;owned by EMMA, because she locked collateral instead.
+                (expect "<<2A-10>> the agency pool is owned by the OPERATOR, not the asset owner"
+                    emma (ref-AQP::URC_AqpOwnerKonto pool-id))
+                (expect "<<2A-11>> ...and the asset owner is still someone else entirely"
+                    false (= emma (ref-AQP::URC_AqpOwnerKontoFromClassAndAsset 3 dhoc)))
+                (expect "<<2A-12>> the floor is stamped at the vault's open gate"
+                    1000.0 (ref-AQP::UR_AQP|PoolDelegationFloor pool-id))
+                (expect "<<2A-13>> the pool is marked as serving this vault"
+                    fvt-id (ref-AQP::UR_AQP|PoolDelegationFvt pool-id))
+                (expect "<<2A-14>> all three rungs are employed in it"
+                    3 (length (ref-AQP::URC_PoolActiveScoreIds pool-id)))
+                (expect "<<2A-15>> the agency is open and staked above the gate"
+                    1500.0 (ref-DSA::URC_AgencyQuintessence trip))
+                (expect "<<2A-16>> the reuse index records the pool and triplet"
+                    [trip pool-id]
+                    [(ref-DSA::UR_DSA-OPA|ScoreEntityId fvt-id emma)
+                     (ref-DSA::UR_DSA-OPA|PoolId fvt-id emma)])
+                ;;THE ANTI-RESPAWN GATE — the attack this closes is free FVT pollution.
+                (expect-failure "<<2A-17>> the same operator cannot open a SECOND agency here"
+                    "already has an agency on this vault"
+                    (ref-TS02-C3::AQP-DSA|CC_IssueAgency emma emma fvt-id "EmmaCo2" 120 [-2]))
+                ;;THE LOCK — the operator paid for the pool with collateral that cannot leave.
+                ;;THE LOCK IS REAL. Withdrawing the whole 150000 would leave 0 against a floor
+                ;;of 1000. `nonce-amounts` is explicit because the unstake addresses an exact
+                ;;staked row.
+                (expect-failure "<<2A-18>> the operator cannot unstake below the floor"
+                    "Agency collateral is locked"
+                    (ref-TS02-C3::AQP-POOL|CC_UnstakeSemiFungibleCollectable
+                        emma emma emma pool-id dhoc [-2] [150000]))
+                ;;...AND A PARTIAL WITHDRAWAL THAT STAYS ABOVE IT IS FINE. 50000 frag -2 = 500
+                ;;quintessence out, leaving 1000 -- exactly the floor, which is allowed (>=).
+                (expect "<<2A-19>> the operator CAN withdraw down to exactly the floor"
+                    true
+                    (!= "" (ref-TS02-C3::AQP-POOL|CC_UnstakeSemiFungibleCollectable
+                        emma emma emma pool-id dhoc [-2] [50000])))
+                (expect "<<2A-20>> ...and is left sitting exactly on it"
+                    1000.0 (ref-DSA::URC_AgencyQuintessence trip))
+              ])
+        )
+    )
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+
+;;|| NEXT >
+;;|| ================================================================
+;;|| 2A-21..2A-27 — close releases the lock; reopen REUSES and mints nothing
+;;|| ================================================================
+(begin-tx)
+(namespace "ouronet-ns")
+;;==== 2A-05 - close / withdraw / reopen · 01 · env-sigs (caps) ====
+(print "--- [2A-05 · 01 · env-sigs (caps)] ---")
+(env-sigs [ { "key": "PK_Emma", "caps": [] } ])
+;;==== 2A-05 · 02 · let / invocation ====
+(print "--- [2A-05 · 02 · let / invocation] ---")
+(let
+    (
+        (emma:string KST.EMMA)
+        (dhoc:string "DHOC-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-DSA:module{DsaV7} AQP-DSA)
+        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+        (ref-RPS:module{AcquisitionRewardPerShareV10} RPS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+    )
+    (let
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "TwVault"))
+            (pool-id:string (ref-U|DALOS::UDC_Makeid "EmmaCoPool"))
+            (trip:string (ref-SCR::UC_ComputeTripletId
+                (ref-U|DALOS::UDC_Makeid "EmmaCoBronze")
+                (ref-U|DALOS::UDC_Makeid "EmmaCoSilver")
+                (ref-U|DALOS::UDC_Makeid "EmmaCoGolden")))
+        )
+        ;;==== CLOSE — the only thing that releases the collateral. ====
+        (print (format "<(AQP-DSA|C_CloseAgency)> => \"{}\""
+            [(ref-TS02-C3::AQP-DSA|C_CloseAgency emma emma fvt-id trip)]))
+        (map print
+          [ (expect "<<2A-21>> the agency records that it is closed"
+                true (ref-DSA::UR_DSA-AGN|Closed fvt-id trip))
+            ;;THE MEMBER IS DISABLED, NOT REMOVED -- an fvt-link is written once and never
+            ;;cleared, so "removed from the FVT" is not something the chain can do.
+            (expect "<<2A-22>> the FVT member is DISABLED, and still a member"
+                false (ref-RPS::UR_FVT-SEL|Enabled fvt-id trip))
+            (expect "<<2A-23>> the floor is released -- zero IS the closed mark"
+                0.0 (ref-AQP::UR_AQP|PoolDelegationFloor pool-id))
+            ;;...which is what finally lets the operator out.
+            (expect "<<2A-24>> the operator can now withdraw the collateral that was locked"
+                true
+                (!= "" (ref-TS02-C3::AQP-POOL|CC_UnstakeSemiFungibleCollectable
+                    emma emma emma pool-id dhoc [-2] [100000])))
+            (expect "<<2A-25>> ...and the agency is drained to zero"
+                0.0 (ref-DSA::URC_AgencyQuintessence trip)) ])
+        ;;==== REOPEN — mints NOTHING. Same pool, same triplet, new name. ====
+        (print (format "<(AQP-DSA|CC_ReopenAgency)> => \"{}\""
+            [(ref-TS02-C3::AQP-DSA|CC_ReopenAgency emma emma fvt-id trip 300 "EmmaCoRedux" [-2])]))
+        (map print
+          [ (expect "<<2A-26>> reopened: enabled again, open again, floor restamped, renamed"
+                [true false 1000.0 300 "EmmaCoRedux"]
+                [(ref-RPS::UR_FVT-SEL|Enabled fvt-id trip)
+                 (ref-DSA::UR_DSA-AGN|Closed fvt-id trip)
+                 (ref-AQP::UR_AQP|PoolDelegationFloor pool-id)
+                 (ref-DSA::UR_DSA-AGN|FeePerMille fvt-id trip)
+                 (ref-DSA::UR_DSA-AGN|DisplayName fvt-id trip)])
+            ;;THE WHOLE POINT OF REUSE: the vault's permanent score-entity count did NOT grow.
+            ;;That count is what CC_IssueAgency's stake leg scans, so a cycling attacker would
+            ;;otherwise make every future open dearer for everybody, forever.
+            (expect "<<2A-27>> the reopen minted NOTHING -- same pool, same triplet"
+                [pool-id trip]
+                [(ref-DSA::UR_DSA-OPA|PoolId fvt-id emma)
+                 (ref-DSA::UR_DSA-OPA|ScoreEntityId fvt-id emma)]) ])
+    )
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "dsa-two-agencies.repl — SELF-SERVICE AGENCIES (2A-10 .. 2A-27)")

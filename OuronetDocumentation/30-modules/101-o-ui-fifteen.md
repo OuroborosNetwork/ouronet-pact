@@ -19,38 +19,36 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `bPCsPcB59K-tsM7zie7ipKTE3IXGX6bX5fFAl1ccT-U` |
-| deployed size | 8,401 characters |
-| implements | `OUiFifteenV1` |
+| module hash | `DdmLJwP8zXfNMhe6O528CoFHnQTOg4UtK4exlNNr_xA` |
+| deployed size | 10,857 characters |
+| implements | `OUiFifteenV2` |
 | repository source | `2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact` |
 
 **Capabilities** — 2
 
 `GOV`, `GOV|O_UI_FIFTEEN_ADMIN`
 
-**Functions** — 9, grouped by what their prefix promises
+**Functions** — 10, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
-| *(unclassified)* | 9 | carries no StoicSyntax prefix | `GOV|Demiurgoi`, `URC_15|Agency`, `URC_15|EffectiveCapture`, `URC_15|OracleConfig`, `URH_15|AgenciesOfVault`, `URH_15|Delegation` …+3 |
+| *(unclassified)* | 10 | carries no StoicSyntax prefix | `GOV|Demiurgoi`, `URC_15|Agency`, `URC_15|AgencyPool`, `URC_15|EffectiveCapture`, `URC_15|OracleConfig`, `URH_15|AgenciesOfVault` …+4 |
 
-> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
->
-> - **functions** in the repository only: `URC_15|AgencyPool`
+> Repository and chain agree on every declared shape.
 
 **Capabilities** -- 2
 
 `GOV`, `GOV|O_UI_FIFTEEN_ADMIN`
 
-**Functions** -- 9, grouped by what the prefix promises
+**Functions** -- 10, grouped by what the prefix promises
 
 *Heavy reads* (5) — scan a table -- OFF the execution path, cost grows with data
 
 `URH_15|AgenciesOfVault`, `URH_15|Delegation`, `URH_15|MineToRun`, `URH_15|MyDelegatedPools`, `URH_15|Vaults`
 
-*Derived reads* (3) — read and compute; no enforce
+*Derived reads* (4) — read and compute; no enforce
 
-`URC_15|Agency`, `URC_15|EffectiveCapture`, `URC_15|OracleConfig`
+`URC_15|Agency`, `URC_15|AgencyPool`, `URC_15|EffectiveCapture`, `URC_15|OracleConfig`
 
 *Governance* (1) — keysets and protocol constants
 

@@ -2,16 +2,17 @@
 ;; OURONET DEPLOY -- file 20 of 26
 ;; This is STEP 20 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-19 must have run first, including the init steps between deploys.
-;; 3 source file(s), 429,396 gas measured in the REPL gas model, 301,221 bytes
+;; 3 source file(s), 429,396 gas measured in the REPL gas model, 321,808 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact
 ;;
-;; TOTAL: 1 interface(s), 3 module(s), 9 table(s)
+;; TOTAL: 2 interface(s), 3 module(s), 10 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact
+;;      interface  AcquisitionVacateV8
 ;;      module     AQP-VCT
 ;;      table      P|T
 ;;      table      P|MT
@@ -20,13 +21,14 @@
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact
-;;      interface  DsaV6
+;;      interface  DsaV7
 ;;      module     AQP-DSA
 ;;      table      P|T
 ;;      table      P|MT
 ;;      table      DSA|T|Template
 ;;      table      DSA|T|Agency
 ;;      table      DSA|T|OracleAuth
+;;      table      DSA|T|OperatorAgency
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
 ;; and the `ouronet-ns` namespace, which the first line sets.
@@ -36,8 +38,122 @@
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact ==============
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-;; AcquisitionVacateV7: already deployed and unchanged -- see LIVE_INTERFACES
+(interface AcquisitionVacateV8
+    @doc "Interface for the AQP pool-vacate subsystem. Declares UC_ helpers for slice \
+        \ sizing, URC_/URH_ readers for vacate progress, per-asset inventory and gas-bounded \
+        \ owner-array checks, URHC_ slice-plan builders, per-fungibility XB_Vacate leg \
+        \ writers, the CC_FullVacate drain flow, and C_AbortVacate/C_FinalizeVacate client \
+        \ entrypoints returning IGNIS OutputCumulators."
 
+    ;;<=========================================================================>
+    ;;{1}  GOVERNANCE
+    ;;{G1}  constants
+    ;;{G2}  schemas
+    ;;{G3}  tables  ⟨cannot exist in an interface⟩
+    ;;{G4}  capabilities
+    ;;{G5}  functions
+    (defun GOV|Demiurgoi ())
+
+    ;;<=========================================================================>
+    ;;{2}  POLICY
+    ;;{P1}  constants
+    ;;{P2}  schemas
+    ;;{P3}  tables  ⟨cannot exist in an interface⟩
+    ;;{P4}  capabilities
+    ;;{P5}  functions
+
+    ;;<=========================================================================>
+    ;;{3}  CST
+    ;;{3.1}  constants
+    ;;{3.2}  schemas
+    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
+
+    ;;<=========================================================================>
+    ;;{4}  CAPABILITIES
+    ;;{C1}  Trivial [bronze]
+    ;;{C2}  Simple
+    ;;{C3}  Composed
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    ;;{5.2}  Compute [UC]
+    ;; [UC]  compute
+    (defun UC_ComputeMinSliceCount:integer (unit-count:integer vacate-kind:integer))
+    (defun UC_ZeroIntAmountsMatrix:[[integer]] (nonces-array:[[integer]]))
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    ;; [UR]  read
+    (defun UR_VacateInProgress:bool (pool-id:string))
+    (defun URC_PoolFullyVacated:bool (pool-id:string))
+    (defun URC_TfOwnerArraysGasOk:bool (owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
+    (defun URC_BatchOwnerArraysGasOk:bool (owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] gas-max:integer))
+    ;; [URH] heavy-read
+    (defun URHC_BuildVacateSlicePlan:object
+        (pool-id:string asset-id:string vacate-kind:integer slice-count:integer))
+    (defun URHC_VacateUnitCountForKind:integer
+        (pool-id:string asset-id:string vacate-kind:integer))
+    (defun URH_VacateTfInventory:object (pool-id:string dptf-id:string))
+    (defun URH_VacateOfInventory:object (pool-id:string dpof-id:string))
+    (defun URH_VacateCollectableInventory:object (pool-id:string collectable-id:string son:bool))
+    ;;{5.4}  Validate [UEV/CAP]
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;; [XB]
+    (defun XB_VacateTrueFungible:object{IgnisCollectorV4.OutputCumulator} (executor:string pool-id:string))
+    (defun XB_VacateOrtoFungible:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string dpof-id:string))
+    (defun XB_VacateSemiFungible:object{IgnisCollectorV4.OutputCumulator} (executor:string pool-id:string dpsf-id:string))
+    (defun XB_VacateNonFungible:object{IgnisCollectorV4.OutputCumulator} (executor:string pool-id:string dpnf-id:string))
+    ;;{5.7}  User [A/C]
+    ;; [C]   client
+    (defun CC_FullVacate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string))
+    (defun CCp_BatchVacateTrueFungible:object{IgnisCollectorV4.OutputCumulator}
+        (pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
+    (defun CCp_BatchVacateOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
+    (defun CCp_BatchVacateCollectables:object{IgnisCollectorV4.OutputCumulator}
+        (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
+    (defun CCp_BatchDrainTrueFungible:object{IgnisCollectorV4.OutputCumulator}
+        (pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
+    (defun CCp_BatchDrainOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
+    (defun CCp_BatchDrainCollectable:object{IgnisCollectorV4.OutputCumulator}
+        (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
+    (defun C_AbortVacate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string))
+    (defun C_FinalizeVacate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string))
+
+
+    ;;<=========================================================================>
+    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
+    ;; owner ruling). Every one of these was already live in the module body; this
+    ;; closes the gap between what the module DOES and what its interface SAYS it does.
+    ;;<=========================================================================>
+    (defun CAP_VctVacatePoolOwner (pool-id:string))
+    (defun UC_BatchNonceTotal:integer (nonces-array:[[integer]]))
+    (defun UC_CeilDiv:integer (numerator:integer denominator:integer))
+    (defun UC_DecimalAmountsMatrixToInt:[[integer]] (rows:[[decimal]]))
+    (defun UC_DecimalAmountsRowToInt:[integer] (amounts:[decimal]))
+    (defun UC_EmptyOc:object{IgnisCollectorV4.OutputCumulator} ())
+    (defun UC_GasMaxForKind:integer (vacate-kind:integer))
+    (defun UC_OwnerRowNonceTotal:integer (owner-rows:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]))
+    (defun UC_VacateCollectableLegsToVacateArrays:object (legs:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]))
+    (defun UC_VacateDecimalAmountsToIntegers:[integer] (amounts:[decimal]))
+    (defun UC_VacateKindSon:bool (vacate-kind:integer))
+    (defun UC_VacateMergeDecimalNonceRowsForBeneficiary:object (beneficiary-id:string beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[decimal]]))
+    (defun UC_VacateMergeIntNonceRowsForBeneficiary:object (beneficiary-id:string beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
+    (defun UC_VacateOfLegsToVacateArrays:object (legs:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]))
+    (defun UC_VacateOrtoDestinations:[string] (owner-ids:[string] beneficiary-ids:[string]))
+    (defun UC_VacateSumAmountForBeneficiaryFromLegs:decimal (beneficiary-id:string legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}]))
+    (defun UC_VacateTfLegsToTftBulkArrays:object (legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}]))
+    (defun UC_VacateUniqueBeneficiaries:[string] (beneficiary-ids:[string]))
+    (defun UC_VacateUniqueBeneficiariesFromLegs:[string] (legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}]))
+    (defun UC_ZeroIntAmountsRow:[integer] (nonces:[integer]))
+    (defun UEV_ExecutorIzVacatePoolOwner (executor:string pool-id:string))
+    (defun UEV_TrueFungibleStakeNotReserved (dptf-id:string))
+    (defun URHC_VacateNonceTotalForKind:integer (pool-id:string asset-id:string vacate-kind:integer))
+    (defun URHC_VacateOwnerCountForKind:integer (pool-id:string asset-id:string vacate-kind:integer))
+    (defun UR_VacateSessionFields:object (pool-id:string))
+)
 
 ;; =============================================================================
 ;; AQP-VCT — Acquisition Vacate (pool-owner forced unstake)
@@ -64,8 +180,8 @@
 ;; Bulk transfer list: parallel owner-ids, beneficiary-ids, amounts (or nonces per owner row).
 ;; Table unwind dedupes by unique beneficiary (shared beneficiaries across owners).
 ;;
-;; TF vacate unit of work = one object{AcquisitionSchemasV5.VCT|VacateTfLeg} (owner × beneficiary × balance).
-;;   URHC_VacateTfOwnerRows → legs; all TF vacate XI_* take legs:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}].
+;; TF vacate unit of work = one object{AcquisitionSchemasV6.VCT|VacateTfLeg} (owner × beneficiary × balance).
+;;   URHC_VacateTfOwnerRows → legs; all TF vacate XI_* take legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}].
 ;;
 ;; Phases for FULL TF VACATE (unwind before transfer):
 ;;   2] Trackers — per leg: AQP|XE_ZeroDptfTrackerSlot (write-only)
@@ -89,7 +205,7 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     (implements OuronetPolicyV2)
-    (implements AcquisitionVacateV7)
+    (implements AcquisitionVacateV8)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -327,12 +443,12 @@
             \ not reserved, and composes the P|VCT|RECIPE recipe capability for the XB write."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 ;;
                 (class-ok:bool (ref-AQP::URC_StakeTrueFungiblePoolClassOk pool-id))
                 (asset-ok:bool (ref-AQP::URC_StakeTrueFungibleDptfMatchesPool pool-id dptf-id))
                 (gas-ok:bool (URC_TfOwnerArraysGasOk owner-ids beneficiary-ids amounts))
-                (legs:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}]
+                (legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}]
                     (UC_TfLegsFromParallelArrays owner-ids beneficiary-ids amounts))
                 (owners-ok:bool (URC_VacateTfLegsOk pool-id dptf-id legs))
             )
@@ -359,7 +475,7 @@
             \ actually scarce; the former 64-nonce cap bound before that bound did and is gone (2026-11-02)."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 ;;
                 (asset-ok:bool (ref-AQP::URC_StakeOrtoFungibleDpofMatchesPool pool-id dpof-id))
                 (gas-ok:bool (URC_BatchOwnerArraysGasOk owner-ids beneficiary-ids nonces-array VACATE-GAS-MAX-OF))
@@ -390,7 +506,7 @@
             \ is no flat nonce ceiling: the 64-nonce cap that bound before the gas bound did is gone (2026-11-02)."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 ;;
                 (class-ok:bool (ref-AQP::URC_StakeCollectablePoolClassOk pool-id son))
                 (asset-ok:bool (ref-AQP::URC_StakeCollectableMatchesPool pool-id collectable-id))
@@ -481,7 +597,7 @@
         (UEV_ExecutorIzVacatePoolOwner executor pool-id)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (enforce (ref-AQP::UR_AQP|PoolVacateInProgress pool-id) "Finalize: no vacate in progress on this pool")
             (enforce (URC_PoolFullyVacated pool-id) "Finalize: pool not fully drained (nns != 0)")
@@ -499,7 +615,7 @@
         (UEV_ExecutorIzVacatePoolOwner executor pool-id)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (enforce (contains (ref-AQP::UR_AQP|PoolAqpClass pool-id) [0 1 2 3 4])
                 "VCT|C>VACATE: unknown aqp-class")
@@ -529,7 +645,7 @@
         )
     )
     ;; [UDC] construct
-    (defun UDC_TfSlicePayload:object{AcquisitionSchemasV5.VCT|SlicePayload}
+    (defun UDC_TfSlicePayload:object{AcquisitionSchemasV6.VCT|SlicePayload}
         (
             pool-id:string
             asset-id:string
@@ -549,7 +665,7 @@
         ,"nonces-array"         : []
         ,"amounts-array"        : []}
     )
-    (defun UDC_NonceSlicePayload:object{AcquisitionSchemasV5.VCT|SlicePayload}
+    (defun UDC_NonceSlicePayload:object{AcquisitionSchemasV6.VCT|SlicePayload}
         (
             pool-id:string
             asset-id:string
@@ -570,14 +686,14 @@
         ,"nonces-array"         : nonces-array
         ,"amounts-array"        : amounts-array}
     )
-    (defun UDC_VacateSlicePlan:object{AcquisitionSchemasV5.VCT|VacateSlicePlan}
+    (defun UDC_VacateSlicePlan:object{AcquisitionSchemasV6.VCT|VacateSlicePlan}
         (
             vacate-job-id:string
             pool-id:string
             asset-id:string
             vacate-asset-kind:integer
             slice-count:integer
-            slices:[object{AcquisitionSchemasV5.VCT|SlicePayload}]
+            slices:[object{AcquisitionSchemasV6.VCT|SlicePayload}]
         )
         @doc "Construct the offline VacateSlicePlan the UI drives: job id, pool / asset, vacate kind, slice \
             \ count, and the per-slice payloads (one gas-bounded batch tx each)."
@@ -589,38 +705,38 @@
         ,"slices"               : slices}
     )
     ;;
-    (defun UDC_VacateTfLeg:object{AcquisitionSchemasV5.VCT|VacateTfLeg}
+    (defun UDC_VacateTfLeg:object{AcquisitionSchemasV6.VCT|VacateTfLeg}
         (owner-id:string beneficiary-id:string balance:decimal)
         @doc "Construct a TF vacate leg object (owner, beneficiary, staked balance)."
         {"owner-id" : owner-id, "beneficiary-id" : beneficiary-id, "balance" : balance}
     )
-    (defun UDC_VacateNonceRow:object{AcquisitionSchemasV5.VCT|VacateNonceRow}
+    (defun UDC_VacateNonceRow:object{AcquisitionSchemasV6.VCT|VacateNonceRow}
         (owner-id:string beneficiary-id:string nonce:integer balance:decimal)
         @doc "Construct a single-nonce vacate row object (owner, beneficiary, nonce, balance)."
         {"owner-id" : owner-id, "beneficiary-id" : beneficiary-id, "nonce" : nonce, "balance" : balance}
     )
-    (defun UDC_VacateNonceLeg:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}
+    (defun UDC_VacateNonceLeg:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}
         (owner-id:string beneficiary-id:string nonces:[integer] amounts:[decimal])
         @doc "Construct a per-owner nonce vacate leg object (owner, beneficiary, nonces, amounts)."
         {"owner-id" : owner-id, "beneficiary-id" : beneficiary-id, "nonces" : nonces, "amounts" : amounts}
     )
-    (defun UDC_VacateTfLane:object{AcquisitionSchemasV5.VCT|VacateTfLane}
-        (asset-id:string legs:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}])
+    (defun UDC_VacateTfLane:object{AcquisitionSchemasV6.VCT|VacateTfLane}
+        (asset-id:string legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}])
         @doc "Construct a TF vacate lane object (asset-id + its TF legs)."
         {"asset-id" : asset-id, "legs" : legs}
     )
-    (defun UDC_VacateNonceLane:object{AcquisitionSchemasV5.VCT|VacateNonceLane}
-        (asset-id:string legs:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}])
+    (defun UDC_VacateNonceLane:object{AcquisitionSchemasV6.VCT|VacateNonceLane}
+        (asset-id:string legs:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}])
         @doc "Construct a nonce vacate lane object (asset-id + its nonce legs)."
         {"asset-id" : asset-id, "legs" : legs}
     )
-    (defun UDC_VacateTfInventory:object{AcquisitionSchemasV5.VCT|VacateTfInventory}
-        (legs:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}])
+    (defun UDC_VacateTfInventory:object{AcquisitionSchemasV6.VCT|VacateTfInventory}
+        (legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}])
         @doc "Construct a TF vacate inventory object (legs + derived leg-count)."
         {"legs" : legs, "leg-count" : (length legs)}
     )
-    (defun UDC_VacateNonceLegInventory:object{AcquisitionSchemasV5.VCT|VacateNonceLegInventory}
-        (legs:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}])
+    (defun UDC_VacateNonceLegInventory:object{AcquisitionSchemasV6.VCT|VacateNonceLegInventory}
+        (legs:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}])
         @doc "Construct a nonce vacate inventory object (legs + derived leg-count)."
         {"legs" : legs, "leg-count" : (length legs)}
     )
@@ -682,16 +798,16 @@
             (map (lambda (ns:[integer]) (length ns)) nonces-array)
         )
     )
-    (defun UC_OwnerRowNonceTotal:integer (owner-rows:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}])
+    (defun UC_OwnerRowNonceTotal:integer (owner-rows:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}])
         @doc "Total nonce count across per-owner vacate nonce rows (sum of each row's nonce count)."
         (fold
             (+)
             0
-            (map (lambda (row:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (length (at "nonces" row))) owner-rows)
+            (map (lambda (row:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (length (at "nonces" row))) owner-rows)
         )
     )
-    (defun UC_SplitNonceOwnerRowToMax:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}]
-        (owner-row:object{AcquisitionSchemasV5.VCT|VacateNonceLeg} max-nonces:integer)
+    (defun UC_SplitNonceOwnerRowToMax:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]
+        (owner-row:object{AcquisitionSchemasV6.VCT|VacateNonceLeg} max-nonces:integer)
         @doc "Split one per-owner nonce row into <= max-nonces-sized chunks (preserving owner/beneficiary), so \
             \ each resulting slice tx stays within the gas budget. Returns [owner-row] unchanged when it already fits."
         (let
@@ -727,14 +843,14 @@
             )
         )
     )
-    (defun UC_ExpandNonceOwnerRowsForGasMax:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}]
-        (owner-rows:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}] max-nonces:integer)
+    (defun UC_ExpandNonceOwnerRowsForGasMax:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]
+        (owner-rows:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}] max-nonces:integer)
         @doc "Expand per-owner nonce rows into gas-bounded rows by splitting any row whose nonce count exceeds \
             \ <max-nonces> (via UC_SplitNonceOwnerRowToMax)."
         (fold
             (lambda
-                (acc:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}]
-                    owner-row:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}
+                (acc:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]
+                    owner-row:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}
                 )
                 (+ acc (UC_SplitNonceOwnerRowToMax owner-row max-nonces))
             )
@@ -762,33 +878,33 @@
         @doc "Floor a decimal amounts matrix to integers, row by row."
         (map UC_DecimalAmountsRowToInt rows)
     )
-    (defun UC_TfSlicePayloadFromOwnerRows:object{AcquisitionSchemasV5.VCT|SlicePayload}
-        (pool-id:string asset-id:string owner-rows:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}])
+    (defun UC_TfSlicePayloadFromOwnerRows:object{AcquisitionSchemasV6.VCT|SlicePayload}
+        (pool-id:string asset-id:string owner-rows:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}])
         @doc "Build a TF vacate SlicePayload from per-owner TF legs (projects the owner / beneficiary / balance \
             \ parallel arrays and stamps VACATE-KIND-TF)."
         (UDC_TfSlicePayload
             pool-id
             asset-id
             VACATE-KIND-TF
-            (map (lambda (row:object{AcquisitionSchemasV5.VCT|VacateTfLeg}) (at "owner-id" row)) owner-rows)
-            (map (lambda (row:object{AcquisitionSchemasV5.VCT|VacateTfLeg}) (at "beneficiary-id" row)) owner-rows)
-            (map (lambda (row:object{AcquisitionSchemasV5.VCT|VacateTfLeg}) (at "balance" row)) owner-rows)
+            (map (lambda (row:object{AcquisitionSchemasV6.VCT|VacateTfLeg}) (at "owner-id" row)) owner-rows)
+            (map (lambda (row:object{AcquisitionSchemasV6.VCT|VacateTfLeg}) (at "beneficiary-id" row)) owner-rows)
+            (map (lambda (row:object{AcquisitionSchemasV6.VCT|VacateTfLeg}) (at "balance" row)) owner-rows)
         )
     )
-    (defun UC_NonceSlicePayloadFromOwnerRows:object{AcquisitionSchemasV5.VCT|SlicePayload}
-        (pool-id:string asset-id:string vacate-kind:integer owner-rows:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}])
+    (defun UC_NonceSlicePayloadFromOwnerRows:object{AcquisitionSchemasV6.VCT|SlicePayload}
+        (pool-id:string asset-id:string vacate-kind:integer owner-rows:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}])
         @doc "Build a nonce (OF/SF/NF) vacate SlicePayload from per-owner nonce rows: OF carries zeroed amounts, \
             \ SF/NF floor the decimal amounts to integers."
         (let
             (
                 (nonces-array:[[integer]]
-                    (map (lambda (row:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "nonces" row)) owner-rows)
+                    (map (lambda (row:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "nonces" row)) owner-rows)
                 )
                 (amounts-array:[[integer]]
                     (if (= vacate-kind VACATE-KIND-OF)
                         (UC_ZeroIntAmountsMatrix nonces-array)
                         (UC_DecimalAmountsMatrixToInt
-                            (map (lambda (row:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "amounts" row)) owner-rows)
+                            (map (lambda (row:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "amounts" row)) owner-rows)
                         )
                     )
                 )
@@ -797,19 +913,19 @@
                 pool-id
                 asset-id
                 vacate-kind
-                (map (lambda (row:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "owner-id" row)) owner-rows)
-                (map (lambda (row:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "beneficiary-id" row)) owner-rows)
+                (map (lambda (row:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "owner-id" row)) owner-rows)
+                (map (lambda (row:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "beneficiary-id" row)) owner-rows)
                 nonces-array
                 amounts-array
             )
         )
     )
-    (defun UC_BuildTfVacateSlicePlanFromOwnerRows:object{AcquisitionSchemasV5.VCT|VacateSlicePlan}
+    (defun UC_BuildTfVacateSlicePlanFromOwnerRows:object{AcquisitionSchemasV6.VCT|VacateSlicePlan}
         (
             pool-id:string
             asset-id:string
             slice-count:integer
-            owner-rows:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}]
+            owner-rows:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}]
         )
         @doc "Pure compute: partition TF owner-rows into slice payloads (no table reads)."
         (let
@@ -832,7 +948,7 @@
                                 (count:integer
                                     (if (< owners-per-slice (- L start)) owners-per-slice (- L start))
                                 )
-                                (slice-owner-rows:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}]
+                                (slice-owner-rows:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}]
                                     (if (= count 0) [] (take count (drop start owner-rows)))
                                 )
                             )
@@ -844,13 +960,13 @@
             )
         )
     )
-    (defun UC_BuildNonceVacateSlicePlanFromOwnerRows:object{AcquisitionSchemasV5.VCT|VacateSlicePlan}
+    (defun UC_BuildNonceVacateSlicePlanFromOwnerRows:object{AcquisitionSchemasV6.VCT|VacateSlicePlan}
         (
             pool-id:string
             asset-id:string
             vacate-kind:integer
             slice-count:integer
-            owner-rows:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}]
+            owner-rows:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]
         )
         @doc "Pure compute: partition nonce owner-rows into slice payloads (no table reads)."
         (let
@@ -873,7 +989,7 @@
                                 (count:integer
                                     (if (< owners-per-slice (- L start)) owners-per-slice (- L start))
                                 )
-                                (slice-owner-rows:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}]
+                                (slice-owner-rows:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]
                                     (if (= count 0) [] (take count (drop start owner-rows)))
                                 )
                             )
@@ -885,8 +1001,8 @@
             )
         )
     )
-    (defun UC_MergeVacateNonceRowIntoLegs:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}]
-        (acc:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}] owner-id:string beneficiary-id:string nonce:integer amount:decimal)
+    (defun UC_MergeVacateNonceRowIntoLegs:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]
+        (acc:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}] owner-id:string beneficiary-id:string nonce:integer amount:decimal)
         @doc "Fold step: append one active nonce row into grouped vacate legs (owner × beneficiary)."
         (if (= (length acc) 0)
             [
@@ -895,7 +1011,7 @@
             (let
                 (
                     (last-idx:integer (- (length acc) 1))
-                    (last:object{AcquisitionSchemasV5.VCT|VacateNonceLeg} (at last-idx acc))
+                    (last:object{AcquisitionSchemasV6.VCT|VacateNonceLeg} (at last-idx acc))
                     (last-owner:string (at "owner-id" last))
                     (last-ben:string (at "beneficiary-id" last))
                 )
@@ -919,8 +1035,8 @@
             )
         )
     )
-    (defun UC_MergeVacateCollectableRowIntoLegs:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}]
-        (acc:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}] owner-id:string beneficiary-id:string nonce:integer amount:decimal)
+    (defun UC_MergeVacateCollectableRowIntoLegs:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]
+        (acc:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}] owner-id:string beneficiary-id:string nonce:integer amount:decimal)
         @doc "Fold step for collectable vacate legs — same grouping as UC_MergeVacateNonceRowIntoLegs."
         (if (= (length acc) 0)
             [
@@ -929,7 +1045,7 @@
             (let
                 (
                     (last-idx:integer (- (length acc) 1))
-                    (last:object{AcquisitionSchemasV5.VCT|VacateNonceLeg} (at last-idx acc))
+                    (last:object{AcquisitionSchemasV6.VCT|VacateNonceLeg} (at last-idx acc))
                     (last-owner:string (at "owner-id" last))
                     (last-ben:string (at "beneficiary-id" last))
                 )
@@ -970,24 +1086,24 @@
         ;;builder, and collapsing the duplicate removes it. Pinned by REPL/modules/AQP.repl <<AQP-F3>>.
         (UC_DecimalAmountsRowToInt amounts)
     )
-    (defun UC_VacateOfLegsToVacateArrays:object (legs:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}])
-        @doc "Build parallel OF vacate batch arrays from VacateOfInventory legs (object{AcquisitionSchemasV5.VCT|VacateNonceLeg}). Module: AQP-VCT."
+    (defun UC_VacateOfLegsToVacateArrays:object (legs:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}])
+        @doc "Build parallel OF vacate batch arrays from VacateOfInventory legs (object{AcquisitionSchemasV6.VCT|VacateNonceLeg}). Module: AQP-VCT."
         {
-            "owner-ids"             : (map (lambda (leg:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "owner-id" leg)) legs)
-            ,"beneficiary-ids"      : (map (lambda (leg:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "beneficiary-id" leg)) legs)
-            ,"nonces-array"         : (map (lambda (leg:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "nonces" leg)) legs)
-            ,"nonce-amounts-array"  : (map (lambda (leg:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "amounts" leg)) legs)
+            "owner-ids"             : (map (lambda (leg:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "owner-id" leg)) legs)
+            ,"beneficiary-ids"      : (map (lambda (leg:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "beneficiary-id" leg)) legs)
+            ,"nonces-array"         : (map (lambda (leg:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "nonces" leg)) legs)
+            ,"nonce-amounts-array"  : (map (lambda (leg:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "amounts" leg)) legs)
         }
     )
-    (defun UC_VacateCollectableLegsToVacateArrays:object (legs:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}])
+    (defun UC_VacateCollectableLegsToVacateArrays:object (legs:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}])
         @doc "Build parallel collectable vacate batch arrays from VacateCollectableInventory legs. \
             \ Integer amounts via UC_VacateDecimalAmountsToIntegers. Module: AQP-VCT."
         {
-            "owner-ids"         : (map (lambda (leg:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "owner-id" leg)) legs)
-            ,"beneficiary-ids"  : (map (lambda (leg:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "beneficiary-id" leg)) legs)
-            ,"nonces-array"     : (map (lambda (leg:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "nonces" leg)) legs)
+            "owner-ids"         : (map (lambda (leg:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "owner-id" leg)) legs)
+            ,"beneficiary-ids"  : (map (lambda (leg:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "beneficiary-id" leg)) legs)
+            ,"nonces-array"     : (map (lambda (leg:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "nonces" leg)) legs)
             ,"amounts-array"    : (map
-                (lambda (leg:object{AcquisitionSchemasV5.VCT|VacateNonceLeg})
+                (lambda (leg:object{AcquisitionSchemasV6.VCT|VacateNonceLeg})
                     (UC_VacateDecimalAmountsToIntegers (at "amounts" leg))
                 )
                 legs
@@ -1169,10 +1285,10 @@
         )
     )
     (defun UC_VacateUniqueBeneficiariesFromLegs:[string]
-        (legs:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}])
+        (legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}])
         @doc "Preserve first-seen order; dedupe beneficiaries for score/RPS phases."
         (fold
-            (lambda (acc:[string] leg:object{AcquisitionSchemasV5.VCT|VacateTfLeg})
+            (lambda (acc:[string] leg:object{AcquisitionSchemasV6.VCT|VacateTfLeg})
                 (let
                     (
                         (b:string (at "beneficiary-id" leg))
@@ -1185,13 +1301,13 @@
         )
     )
     (defun UC_VacateSumAmountForBeneficiaryFromLegs:decimal
-        (beneficiary-id:string legs:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}])
+        (beneficiary-id:string legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}])
         @doc "Sum leg balances for one beneficiary (rollup/score amount for deduped unwind)."
         (fold
             (+)
             0.0
             (map
-                (lambda (leg:object{AcquisitionSchemasV5.VCT|VacateTfLeg})
+                (lambda (leg:object{AcquisitionSchemasV6.VCT|VacateTfLeg})
                     (if (= beneficiary-id (at "beneficiary-id" leg))
                         (at "balance" leg)
                         0.0
@@ -1201,7 +1317,7 @@
             )
         )
     )
-    (defun UC_TfLegsFromParallelArrays:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}]
+    (defun UC_TfLegsFromParallelArrays:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}]
         (owner-ids:[string] beneficiary-ids:[string] amounts:[decimal])
         @doc "Build leg objects from parallel Legs batch arrays. Empty in, empty out."
         ;;SHADOWED-GUARD FIX (2026-09-13). `VCT|C>TRUE-FUNGIBLE-VACATE-BATCH` binds
@@ -1227,7 +1343,7 @@
         )
     )
     (defun UC_VacateTfLegsToTftBulkArrays:object
-        (legs:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}])
+        (legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}])
         @doc "One DPTF row: parallel receiver/amount inner lists for TFT::C_MultiBulkTransfer, \
             \ ONE ROW PER OWNER -- an owner who staked to several beneficiaries receives the SUM \
             \ of his legs, in a single entry."
@@ -1245,7 +1361,7 @@
             (
                 (owners:[string]
                     (UC_VacateBulkDestinations
-                        (map (lambda (leg:object{AcquisitionSchemasV5.VCT|VacateTfLeg}) (at "owner-id" leg)) legs)))
+                        (map (lambda (leg:object{AcquisitionSchemasV6.VCT|VacateTfLeg}) (at "owner-id" leg)) legs)))
             )
             {
                 "receiver-array" : [owners]
@@ -1255,7 +1371,7 @@
                             (lambda (o:string)
                                 (fold (+) 0.0
                                     (map
-                                        (lambda (leg:object{AcquisitionSchemasV5.VCT|VacateTfLeg})
+                                        (lambda (leg:object{AcquisitionSchemasV6.VCT|VacateTfLeg})
                                             (if (= o (at "owner-id" leg)) (at "balance" leg) 0.0)
                                         )
                                         legs
@@ -1286,7 +1402,7 @@
                 AQP|SC_NAME (r::URC_IsVirtualGasZero) [])
         ))
     (defun URCi_BatchVacateTrueFungible:decimal
-        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}])
+        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}])
         @doc "Variant-A shared cost estimator for CCp_BatchVacateTrueFungible. Mirrors \
             \ XI_VacateTrueFungibleFromLegs byte-for-byte: per-leg tracker-zero (medium) + per-unique- \
             \ beneficiary unwind (rollup biggest + free RPS-prezero + anchor-refresh [ANK per-live + XB \
@@ -1321,7 +1437,7 @@
         )
     )
     (defun URCi_BatchVacateOrtoFungible:decimal
-        (pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}])
+        (pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}])
         @doc "Variant-A shared cost estimator for CCp_BatchVacateOrtoFungible. Mirrors \
             \ XI_VacateOrtoFungibleBatch: the one bulk DPOF whole-nonce transfer (URCi_MoveCumulator over \
             \ all nonces) + per-owner-row tracker (medium × total-nonce-count) + per-unique-beneficiary \
@@ -1330,10 +1446,10 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (nonces-array:[[integer]] (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "nonces" l)) legs))
+                (nonces-array:[[integer]] (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "nonces" l)) legs))
                 (unique-benefs:[string]
                     (UC_VacateUniqueBeneficiaries
-                        (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
+                        (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
                 (all-nonces:[integer] (fold (+) [] nonces-array))
                 (score-delta:decimal (RPS.URC_StakeScoreDeltaSumForClasses pool-id [0 2]))
             )
@@ -1355,7 +1471,7 @@
         )
     )
     (defun URCi_BatchVacateCollectables:decimal
-        (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}])
+        (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}])
         @doc "Variant-A shared cost estimator for CCp_BatchVacateCollectables (son=DPSF/DPNF). Mirrors \
             \ XI_VacateCollectableBatch: the one bulk DPDC-T transfer + per-owner-row (tracker medium× \
             \ |nonces| + rollup medium×|nonces|) + per-unique-beneficiary score unwind = free RPS-prezero \
@@ -1364,20 +1480,20 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (nonces-array:[[integer]] (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "nonces" l)) legs))
+                (nonces-array:[[integer]] (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "nonces" l)) legs))
                 (amounts-array:[[integer]]
-                    (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg})
+                    (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg})
                             (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs))
                 (unique-benefs:[string]
                     (UC_VacateUniqueBeneficiaries
-                        (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
+                        (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
                 (score-delta:decimal (RPS.URC_StakeScoreDeltaSumForClasses pool-id (if son [3] [4])))
                 (anchor-flat:decimal (+ (RPS.URC_TierMedium) (RPS.URC_TierBiggest)))
             )
             (fold (+) 0.0
                 [ (RPS.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPDC-T transfer
                       (DPDC-T.URCi_BulkTransferCumulator collectable-id son AQP-POOL.AQP|SC_NAME
-                          (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
+                          (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
                           nonces-array amounts-array)))
                   (* (* 2.0 (RPS.URC_TierMedium)) (dec (length (fold (+) [] nonces-array))))    ;; per-row tracker + rollup (each medium×|nonces|)
                   (fold (+) 0.0
@@ -1395,7 +1511,7 @@
         )
     )
     (defun URCi_BatchDrainTrueFungible:decimal
-        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}])
+        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}])
         @doc "Variant-A shared cost estimator for CCp_BatchDrainTrueFungible. Mirrors \
             \ XI_DrainTrueFungibleFromLegs (score-FREE): Phase A per-leg = tracker-zero (medium) + rollup \
             \ (biggest). Phase B settle-triple (book + checkpoint + anchor-refresh [ANK per-live + XB \
@@ -1417,7 +1533,7 @@
                       (map
                           (lambda (benef:string)
                               (if (= (- (AQP-POOL.UR_AQP|UserUnn pool-id benef)
-                                        (length (filter (lambda (l:object{AcquisitionSchemasV5.VCT|VacateTfLeg}) (= (at "beneficiary-id" l) benef)) legs)))
+                                        (length (filter (lambda (l:object{AcquisitionSchemasV6.VCT|VacateTfLeg}) (= (at "beneficiary-id" l) benef)) legs)))
                                      0)
                                   (+ (RPS.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis
                                         (at "distinct-fvts" (RPS.URHC_BuildStakeSettleBundle pool-id benef))))
@@ -1431,7 +1547,7 @@
         )
     )
     (defun URCi_BatchDrainOrtoFungible:decimal
-        (pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}])
+        (pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}])
         @doc "Variant-A shared cost estimator for CCp_BatchDrainOrtoFungible. Mirrors \
             \ XI_DrainOrtoFungibleBatch (score-free): bulk DPOF transfer + per-owner-row tracker (medium × \
             \ total-nonces) + settle-on-last-drain (book + checkpoint, NO anchor for OF) only for \
@@ -1442,8 +1558,8 @@
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 (unique-benefs:[string]
                     (UC_VacateUniqueBeneficiaries
-                        (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
-                (all-nonces:[integer] (fold (+) [] (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "nonces" l)) legs)))
+                        (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
+                (all-nonces:[integer] (fold (+) [] (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "nonces" l)) legs)))
                 (checkpoint:decimal (RPS.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis)))
             )
             (fold (+) 0.0
@@ -1454,8 +1570,8 @@
                       (map
                           (lambda (benef:string)
                               (if (= (- (AQP-POOL.UR_AQP|UserUnn pool-id benef)
-                                        (fold (+) 0 (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (length (at "nonces" l)))
-                                                         (filter (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (= (at "beneficiary-id" l) benef)) legs))))
+                                        (fold (+) 0 (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (length (at "nonces" l)))
+                                                         (filter (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (= (at "beneficiary-id" l) benef)) legs))))
                                      0)
                                   (+ (RPS.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis
                                         (at "distinct-fvts" (RPS.URHC_BuildStakeSettleBundle pool-id benef))))
@@ -1466,7 +1582,7 @@
         )
     )
     (defun URCi_BatchDrainCollectable:decimal
-        (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}])
+        (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}])
         @doc "Variant-A shared cost estimator for CCp_BatchDrainCollectable. Mirrors \
             \ XI_DrainCollectableBatch (score-free): bulk DPDC-T transfer + per-owner-row Phase A = tracker \
             \ (medium×|nonces|) + rollup (medium×|nonces|) + FLAT anchor-refresh (medium+biggest, per LEG \
@@ -1475,19 +1591,19 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (nonces-array:[[integer]] (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "nonces" l)) legs))
+                (nonces-array:[[integer]] (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "nonces" l)) legs))
                 (amounts-array:[[integer]]
-                    (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg})
+                    (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg})
                             (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs))
                 (unique-benefs:[string]
                     (UC_VacateUniqueBeneficiaries
-                        (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
+                        (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
                 (checkpoint:decimal (RPS.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis)))
             )
             (fold (+) 0.0
                 [ (RPS.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPDC-T transfer
                       (DPDC-T.URCi_BulkTransferCumulator collectable-id son AQP-POOL.AQP|SC_NAME
-                          (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
+                          (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
                           nonces-array amounts-array)))
                   (* (* 2.0 (RPS.URC_TierMedium)) (dec (length (fold (+) [] nonces-array))))    ;; per-leg tracker + rollup
                   (* (+ (RPS.URC_TierMedium) (RPS.URC_TierBiggest)) (dec (length legs)))    ;; per-leg flat anchor refresh
@@ -1495,8 +1611,8 @@
                       (map
                           (lambda (benef:string)
                               (if (= (- (AQP-POOL.UR_AQP|UserUnn pool-id benef)
-                                        (fold (+) 0 (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (length (at "nonces" l)))
-                                                         (filter (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (= (at "beneficiary-id" l) benef)) legs))))
+                                        (fold (+) 0 (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (length (at "nonces" l)))
+                                                         (filter (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (= (at "beneficiary-id" l) benef)) legs))))
                                      0)
                                   (+ (RPS.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis
                                         (at "distinct-fvts" (RPS.URHC_BuildStakeSettleBundle pool-id benef))))
@@ -1521,7 +1637,7 @@
             \ preview and nobody noticed. Renaming them to `CC_Vacate*` is what made the gap \
             \ visible; this closes it."
         (fold (+) 0.0
-            (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateTfLane})
+            (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateTfLane})
                      (URCi_BatchVacateTrueFungible pool-id (at "asset-id" l) (at "legs" l)))
                  (URH_VacateTrueFungiblePoolLegs pool-id)))
     )
@@ -1547,9 +1663,9 @@
     )
     (defun URCi_FullVacate:decimal
         (pool-id:string
-         tf-lanes:[object{AcquisitionSchemasV5.VCT|VacateTfLane}]
-         of-lanes:[object{AcquisitionSchemasV5.VCT|VacateNonceLane}]
-         coll-lanes:[object{AcquisitionSchemasV5.VCT|VacateNonceLane}]
+         tf-lanes:[object{AcquisitionSchemasV6.VCT|VacateTfLane}]
+         of-lanes:[object{AcquisitionSchemasV6.VCT|VacateNonceLane}]
+         coll-lanes:[object{AcquisitionSchemasV6.VCT|VacateNonceLane}]
          coll-son:bool)
         @doc "Variant-A shared cost estimator for CC_FullVacate, fed the same dirty-read lane plan the \
             \ exec's PHASE-1 scan produces. CC_FullVacate = Σ over lanes of the per-asset vacate recipe. \
@@ -1557,13 +1673,13 @@
             \ of this total. Reuses the three per-batch vacate readers."
         (fold (+) 0.0
             [ (fold (+) 0.0
-                  (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateTfLane})
+                  (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateTfLane})
                           (URCi_BatchVacateTrueFungible pool-id (at "asset-id" l) (at "legs" l))) tf-lanes))
               (fold (+) 0.0
-                  (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLane})
+                  (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLane})
                           (URCi_BatchVacateOrtoFungible pool-id (at "asset-id" l) (at "legs" l))) of-lanes))
               (fold (+) 0.0
-                  (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLane})
+                  (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLane})
                           (URCi_BatchVacateCollectables pool-id (at "asset-id" l) coll-son (at "legs" l))) coll-lanes))
             ])
     )
@@ -1624,7 +1740,7 @@
             \ OF (dpof match), DPSF/DPNF (collectable pool class + asset match); unknown kind returns false."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (if (= vacate-kind VACATE-KIND-TF)
                 (fold
@@ -1690,7 +1806,7 @@
             \ exists (DPTF::UR_Frozen → BAR if never frozen → dropped). Same existence-filter idea as the OF variant."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (asset-id:string (ref-AQP::UR_AQP|PoolAssetId pool-id))
             )
@@ -1711,7 +1827,7 @@
             \ DPTF asset-id (class 0/1 asset-id is a DPTF); BAR (not linked) dropped."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (c:integer (ref-AQP::UR_AQP|PoolAqpClass pool-id))
                 (asset-id:string (ref-AQP::UR_AQP|PoolAssetId pool-id))
@@ -1732,7 +1848,7 @@
         @doc "The pool's collectable vacate-lane id: the single collection = the pool asset-id."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             [(ref-AQP::UR_AQP|PoolAssetId pool-id)]
         )
@@ -1753,7 +1869,7 @@
         ;;guard is the repair rather than mapping over one of them.
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (if (= (length owner-ids) 0)
                 []
@@ -1780,7 +1896,7 @@
         (pool-id:string)
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (ref-AQP::UR_AQP|PoolVacateSession pool-id)
         )
@@ -1801,7 +1917,7 @@
         ;;it. Pinned in REPL/modules/AQP.repl <<AQP-F15>>.
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (l:integer (length nonces))
             )
             (fold
@@ -1829,7 +1945,7 @@
         @doc "Vacate: each DPOF nonce amount must equal full tracker row (no partial vacate)."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (l:integer (length nonces))
             )
             (fold
@@ -1858,7 +1974,7 @@
         @doc "Vacate: amount must equal full DPTFTracker row (no partial vacate); rollup must cover amount."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (staked-bal:decimal (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id dptf-id owner-id beneficiary-id))
                 (rollup-bal:decimal (ref-AQP::UR_AQP|BenDptfTotalBalance beneficiary-id dptf-id))
             )
@@ -1889,7 +2005,7 @@
         ;;the thing standing between a caller and someone else's rollup.
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (l:integer (length nonces))
             )
             (fold
@@ -1920,7 +2036,7 @@
         @doc "Vacate: each nonce amount must equal full DPSF/DPNF tracker row (no partial vacate)."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (l:integer (length nonces))
             )
             (fold
@@ -1952,7 +2068,7 @@
         @doc "Vacate: each nonce has cross-pool Ben* nonce rollup amount ≥ vacate amount."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (l:integer (length nonces))
             )
             (fold
@@ -1980,7 +2096,7 @@
         )
     )
     (defun URC_VacateTfLegsOk:bool
-        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}])
+        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}])
         @doc "Full TF vacate: positive leg count ≤ VACATE-FULL-MAX-LEGS; each leg balance matches tracker + rollup."
         (let
             (
@@ -1993,7 +2109,7 @@
                     (> l 0)
                     (<= l VACATE-FULL-MAX-LEGS)
                     (fold
-                        (lambda (ok:bool leg:object{AcquisitionSchemasV5.VCT|VacateTfLeg})
+                        (lambda (ok:bool leg:object{AcquisitionSchemasV6.VCT|VacateTfLeg})
                             (and
                                 ok
                                 (URC_VacateTfLegBalancesOk
@@ -2078,8 +2194,8 @@
             \ so a vacate can't finalize while ghost stake remains. Bounded point reads, no scan. Gates finalize."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                 ;;
                 (nns:integer (ref-AQP::UR_AQP|PoolNns pool-id))
             )
@@ -2117,25 +2233,51 @@
         )
     )
     ;; [URH] heavy-read
-    (defun URHC_VacateTfOwnerRows:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}]
+    (defun URHC_VacateTfOwnerRows:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}]
         (pool-id:string dptf-id:string)
         @doc "TF vacate owner rows from URH_VacateTfInventory."
         (at "legs" (URH_VacateTfInventory pool-id dptf-id))
     )
-    (defun URHC_VacateNonceOwnerRowsRaw:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}]
+    (defun URHC_VacateNonceOwnerRowsRaw:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]
         (pool-id:string asset-id:string vacate-kind:integer)
-        @doc "Grouped nonce vacate owner rows from VCT inventory URD (unexpanded)."
-        (let
+        @doc "Grouped nonce vacate owner rows from VCT inventory URD (unexpanded). \
+            \ \
+            \ THE AGENCY OPERATOR'S OWN LEGS ARE EXCLUDED, and this is the single place that \
+            \ does it -- every vacate path (full, batch, per-kind, legs) draws its rows from \
+            \ here, so filtering at the source is what makes the exclusion unforgettable rather \
+            \ than a rule each caller must remember. \
+            \ \
+            \ WHY VACATE MUST NOT TOUCH THEM. A DSA agency pool exists because its operator does \
+            \ NOT own the asset; they bought the right to create it by locking collateral in, \
+            \ and AQP-POOL::UEV_DelegationFloorOk keeps that lock on the unstake path. Vacate \
+            \ does NOT travel that path -- it drives XE_ApplyCollectableStakeDelta directly -- \
+            \ so without this filter a vacate would quietly return the very collateral the floor \
+            \ exists to hold, and the lock would be bypassable in one call by the person it \
+            \ binds. \
+            \ \
+            \ DELEGATORS ARE STILL FULLY VACATED. That is the point: vacate remains a real \
+            \ wind-down of everyone else's position, and the agency simply survives it with no \
+            \ delegators. The operator leaves through C_CloseAgency, which releases the floor \
+            \ deliberately and records that it happened. \
+            \ \
+            \ A NO-OP ON EVERY ORDINARY POOL: delegation-operator is BAR there, and no owner-id \
+            \ is ever BAR, so the filter removes nothing."
+        (let*
             (
                 (son:bool (UC_VacateKindSon vacate-kind))
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (operator:string (ref-AQP::UR_AQP|PoolDelegationOperator pool-id))
+                (rows:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]
+                    (if (= vacate-kind VACATE-KIND-OF)
+                        (at "legs" (URH_VacateOfInventory pool-id asset-id))
+                        (at "legs" (URH_VacateCollectableInventory pool-id asset-id son))))
             )
-            (if (= vacate-kind VACATE-KIND-OF)
-                (at "legs" (URH_VacateOfInventory pool-id asset-id))
-                (at "legs" (URH_VacateCollectableInventory pool-id asset-id son))
-            )
+            (filter (lambda (r:object{AcquisitionSchemasV6.VCT|VacateNonceLeg})
+                        (!= (at "owner-id" r) operator))
+                    rows)
         )
     )
-    (defun URHC_VacateNonceOwnerRows:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}]
+    (defun URHC_VacateNonceOwnerRows:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}]
         (pool-id:string asset-id:string vacate-kind:integer)
         @doc "Nonce vacate owner rows gas-expanded for slice/full vacate chunk limits."
         (UC_ExpandNonceOwnerRowsForGasMax
@@ -2145,7 +2287,7 @@
     )
     ;; PHASE-1 SCAN (URH_): identical shape — one `let` binding the NAMED id-list (from the URC_ above), then
     ;; `map` the per-kind lane-builder over it. No inline id construction, no scan.
-    (defun URH_VacateTrueFungiblePoolLegs:[object{AcquisitionSchemasV5.VCT|VacateTfLane}] (pool-id:string)
+    (defun URH_VacateTrueFungiblePoolLegs:[object{AcquisitionSchemasV6.VCT|VacateTfLane}] (pool-id:string)
         @doc "PHASE-1 — the pool's DPTF lanes as {asset-id, legs}: ids from URC_VacatePoolTfIds, legs from \
             \ URHC_VacateTfOwnerRows. An empty lane → the consumer no-ops it."
         (let
@@ -2163,7 +2305,7 @@
             )
         )
     )
-    (defun URH_VacateOrtoFungiblePoolLegs:[object{AcquisitionSchemasV5.VCT|VacateNonceLane}] (pool-id:string)
+    (defun URH_VacateOrtoFungiblePoolLegs:[object{AcquisitionSchemasV6.VCT|VacateNonceLane}] (pool-id:string)
         @doc "PHASE-1 — the pool's DPOF lanes as {asset-id, legs}: ids from URC_VacatePoolOfIds, legs from \
             \ URHC_VacateNonceOwnerRowsRaw (kind OF)."
         (let
@@ -2181,7 +2323,7 @@
             )
         )
     )
-    (defun URH_VacateCollectablesPoolLegs:[object{AcquisitionSchemasV5.VCT|VacateNonceLane}] (pool-id:string son:bool)
+    (defun URH_VacateCollectablesPoolLegs:[object{AcquisitionSchemasV6.VCT|VacateNonceLane}] (pool-id:string son:bool)
         @doc "PHASE-1 — the pool's DPSF (son=true) / DPNF (son=false) collection lane as [{asset-id, legs}]: id \
             \ from URC_VacatePoolCollectableIds, legs from URHC_VacateNonceOwnerRowsRaw (kind DPSF/DPNF)."
         (let
@@ -2255,7 +2397,7 @@
             \ partial vacate naturally returns the outstanding remains (the UI's 'construct remains' is implicit)."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (UDC_VacateTfInventory
                 (map
@@ -2267,11 +2409,11 @@
             )
         )
     )
-    (defun URH_VacateOfNonceRows:[object{AcquisitionSchemasV5.VCT|VacateNonceRow}] (pool-id:string dpof-id:string)
+    (defun URH_VacateOfNonceRows:[object{AcquisitionSchemasV6.VCT|VacateNonceRow}] (pool-id:string dpof-id:string)
         @doc "Live per-nonce OF vacate rows for <pool-id>/<dpof-id> from the active DPOF tracker."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (map
                 (lambda (row:object)
@@ -2285,7 +2427,7 @@
         @doc "Live OF vacate inventory: folds the per-nonce rows into per-owner nonce legs (legs + leg-count)."
         (UDC_VacateNonceLegInventory
             (fold
-                (lambda (acc:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}] row:object{AcquisitionSchemasV5.VCT|VacateNonceRow})
+                (lambda (acc:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}] row:object{AcquisitionSchemasV6.VCT|VacateNonceRow})
                     (UC_MergeVacateNonceRowIntoLegs acc (at "owner-id" row) (at "beneficiary-id" row) (at "nonce" row) (at "balance" row))
                 )
                 []
@@ -2293,13 +2435,13 @@
             )
         )
     )
-    (defun URH_VacateCollectableNonceRows:[object{AcquisitionSchemasV5.VCT|VacateNonceRow}]
+    (defun URH_VacateCollectableNonceRows:[object{AcquisitionSchemasV6.VCT|VacateNonceRow}]
         (pool-id:string collectable-id:string son:bool)
         @doc "Live per-nonce collectable vacate rows for <pool-id>/<collectable-id> (<son> selects the DPSF vs \
             \ DPNF active tracker)."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (map
                 (lambda (row:object)
@@ -2317,7 +2459,7 @@
         @doc "Live collectable vacate inventory: folds the per-nonce rows into per-owner nonce legs (legs + leg-count)."
         (UDC_VacateNonceLegInventory
             (fold
-                (lambda (acc:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}] row:object{AcquisitionSchemasV5.VCT|VacateNonceRow})
+                (lambda (acc:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}] row:object{AcquisitionSchemasV6.VCT|VacateNonceRow})
                     (UC_MergeVacateCollectableRowIntoLegs acc (at "owner-id" row) (at "beneficiary-id" row) (at "nonce" row) (at "balance" row))
                 )
                 []
@@ -2351,7 +2493,7 @@
             \ (patron/executor canon 2.2, indirect route named, 2026-09-22.)"
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (enforce (= executor (ref-AQP::URC_AqpOwnerKonto pool-id))
                 (format "Executor {} is not the owner of pool {} (owner is {})"
@@ -2362,7 +2504,7 @@
         @doc "Vacate operations require tx sender ownership of the pool's canonical owner konto."
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-AQP::URC_AqpOwnerKonto pool-id))
@@ -2391,8 +2533,8 @@
         ;; SECURE: granted by master vacate caps.
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
                 (fvt-ids:[string]
                     (distinct
@@ -2423,7 +2565,7 @@
         ;; SECURE: granted by master vacate caps.
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (if (UR_VacateInProgress pool-id)
                 "already-begun"
@@ -2446,7 +2588,7 @@
         ;; SECURE: granted by VCT|C>ABORT-VACATE-POOL / finalize path.
         (let
             (
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (ref-AQP::XE_SetVacateJobState pool-id false)
             (XI_SetPoolFvtsVacateFrozen pool-id false)
@@ -2481,7 +2623,7 @@
         (if (and finalize (URC_PoolFullyVacated pool-id))
             (let
                 (
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-AQP::XE_SetVacateJobState pool-id false)
                 (XI_SetPoolFvtsVacateFrozen pool-id false)
@@ -2554,9 +2696,9 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                 ;;
                 (settle-bundle:object
                     (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id)
@@ -2583,17 +2725,17 @@
     )
     ;;Protection: Class 1 — Innate protection offered by XE_ZeroDptfTrackerSlot
     (defun XI_1|VacateTrueFungibleUnwindFromLegs:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}])
+        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}])
         @doc "TF vacate phases 2–4: write-only tracker zero per leg; beneficiary unwind deduped by unique beneficiary."
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 ;;
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
                 (tracker-ocs:[object{IgnisCollectorV4.OutputCumulator}]
                     (map
-                        (lambda (leg:object{AcquisitionSchemasV5.VCT|VacateTfLeg})
+                        (lambda (leg:object{AcquisitionSchemasV6.VCT|VacateTfLeg})
                             (ref-AQP::XE_ZeroDptfTrackerSlot
                                 pool-id
                                 (at "owner-id" leg)
@@ -2623,7 +2765,7 @@
     )
     ;;Protection: Class 3 — Custom: P|VCT|RECIPE
     (defun XI_VacateTrueFungibleFromLegs:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}])
+        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}])
         @doc "TF vacate CONSUMER (per DPTF asset) — no scan. Phases 2–4 unwind from the pre-built leg list, then \
             \ phase 0 bulk TFT transfer last. Empty legs → no-op (the batch core is not empty-safe: a zero-leg \
             \ TF vacate would hit a 0.0 debit and abort)."
@@ -2657,7 +2799,7 @@
     ;;Protection:          XE_TrueFungibleBeneficiaryRollup,
     ;;Protection:          XE_RefreshTrueFungibleStakeAnchors
     (defun XI_1|DrainTrueFungibleFromLegs:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}])
+        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}])
         @doc "Vacate-v2 TF DRAIN phases 2-4 (no score delta). Per leg: zero the tracker row (nns--/unn--) AND \
             \ decrement the cross-pool rollup by the leg amount (amount-linear; owner-id unused in the bump). \
             \ THEN — unn is now decremented — for each unique beneficiary whose unn hit 0 (their LAST position \
@@ -2669,7 +2811,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
             )
@@ -2678,7 +2820,7 @@
                 (
                     (tracker-ocs:[object{IgnisCollectorV4.OutputCumulator}]
                         (map
-                            (lambda (leg:object{AcquisitionSchemasV5.VCT|VacateTfLeg})
+                            (lambda (leg:object{AcquisitionSchemasV6.VCT|VacateTfLeg})
                                 (ref-IGNIS::UDC_ConcatenateOutputCumulators
                                     [
                                         (ref-AQP::XE_ZeroDptfTrackerSlot
@@ -2724,7 +2866,7 @@
     )
     ;;Protection: Class 3 — Custom: P|VCT|RECIPE
     (defun XI_DrainTrueFungibleFromLegs:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV5.VCT|VacateTfLeg}])
+        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV6.VCT|VacateTfLeg}])
         @doc "Vacate-v2 TF DRAIN CONSUMER (per DPTF asset) — no scan. Phases 2-4 drain-unwind from the pre-built \
             \ leg list, then phase 0 bulk TFT transfer back to owners last. Empty legs -> no-op. NO finalize: the \
             \ drain leaves the pool frozen; C_FinalizeVacate (nuke) re-enables it once nns==0. require P|VCT|RECIPE."
@@ -2756,7 +2898,7 @@
     )
     ;;Protection: Class 3 — Custom: P|VCT|RECIPE
     (defun XI_VacateOrtoFungibleFromLegs:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}])
         @doc "OF vacate CONSUMER (per DPOF asset) — no scan. Unpack the pre-built nonce legs (owner/beneficiary/ \
             \ nonces + the real per-nonce decimal amounts the PHASE-1 URD scan already read off the tracker) into \
             \ the batch arrays and run bulk custody-return + unwind (XI_VacateOrtoFungibleBatch). Empty legs → \
@@ -2766,16 +2908,16 @@
         (if (= (length legs) 0)
             (UC_EmptyOc)
             (XI_VacateOrtoFungibleBatch patron pool-id dpof-id
-                (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
-                (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "nonces" l)) legs)
-                (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "amounts" l)) legs)
+                (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
+                (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
+                (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "nonces" l)) legs)
+                (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "amounts" l)) legs)
             )
         )
     )
     ;;Protection: Class 3 — Custom: P|VCT|RECIPE
     (defun XI_VacateCollectablesFromLegs:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV5.VCT|VacateNonceLeg}])
+        (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV6.VCT|VacateNonceLeg}])
         @doc "DPSF/DPNF vacate CONSUMER (per collection, son=DPSF/DPNF) — no scan. Unpack the pre-built nonce legs \
             \ into the batch arrays (collectable units are whole → floor the decimal amounts) and run bulk \
             \ custody-return + unwind (XI_VacateCollectableBatch). Empty legs → no-op. require P|VCT|RECIPE."
@@ -2783,17 +2925,17 @@
         (if (= (length legs) 0)
             (UC_EmptyOc)
             (XI_VacateCollectableBatch pool-id collectable-id son
-                (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
-                (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (at "nonces" l)) legs)
-                (map (lambda (l:object{AcquisitionSchemasV5.VCT|VacateNonceLeg}) (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs)
+                (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
+                (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
+                (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (at "nonces" l)) legs)
+                (map (lambda (l:object{AcquisitionSchemasV6.VCT|VacateNonceLeg}) (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs)
             )
         )
     )
     ;; ── PHASE-2 POOL consumers: walk the PHASE-1 lanes → per-asset FromLegs consumer. No reads, no scans. ──
     ;;Protection: Class 3 — Custom: P|VCT|RECIPE
     (defun XI_VacateTrueFungiblePoolLegs:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string lanes:[object{AcquisitionSchemasV5.VCT|VacateTfLane}])
+        (pool-id:string lanes:[object{AcquisitionSchemasV6.VCT|VacateTfLane}])
         @doc "TF-lane POOL consumer — no scan. Run XI_VacateTrueFungibleFromLegs on every pre-scanned DPTF lane \
             \ (native / F| frozen) and concatenate. Empty lane list → empty Oc. require P|VCT|RECIPE."
         (require-capability (P|VCT|RECIPE))
@@ -2805,7 +2947,7 @@
                 (UC_EmptyOc)
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators
                     (map
-                        (lambda (lane:object{AcquisitionSchemasV5.VCT|VacateTfLane})
+                        (lambda (lane:object{AcquisitionSchemasV6.VCT|VacateTfLane})
                             (XI_VacateTrueFungibleFromLegs pool-id (at "asset-id" lane) (at "legs" lane)))
                         lanes)
                     [])
@@ -2814,7 +2956,7 @@
     )
     ;;Protection: Class 3 — Custom: P|VCT|RECIPE
     (defun XI_VacateOrtoFungiblePoolLegs:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string pool-id:string lanes:[object{AcquisitionSchemasV5.VCT|VacateNonceLane}])
+        (patron:string pool-id:string lanes:[object{AcquisitionSchemasV6.VCT|VacateNonceLane}])
         @doc "OF-lane POOL consumer — no scan. Run XI_VacateOrtoFungibleFromLegs on every pre-scanned DPOF lane \
             \ (Z|/H| satellite or class-2 standalone) and concatenate. Empty → empty Oc. require P|VCT|RECIPE."
         (require-capability (P|VCT|RECIPE))
@@ -2826,7 +2968,7 @@
                 (UC_EmptyOc)
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators
                     (map
-                        (lambda (lane:object{AcquisitionSchemasV5.VCT|VacateNonceLane})
+                        (lambda (lane:object{AcquisitionSchemasV6.VCT|VacateNonceLane})
                             (XI_VacateOrtoFungibleFromLegs patron pool-id (at "asset-id" lane) (at "legs" lane)))
                         lanes)
                     [])
@@ -2835,7 +2977,7 @@
     )
     ;;Protection: Class 3 — Custom: P|VCT|RECIPE
     (defun XI_VacateCollectablesPoolLegs:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string son:bool lanes:[object{AcquisitionSchemasV5.VCT|VacateNonceLane}])
+        (pool-id:string son:bool lanes:[object{AcquisitionSchemasV6.VCT|VacateNonceLane}])
         @doc "Collectable-lane POOL consumer — no scan. Run XI_VacateCollectablesFromLegs (son) on every \
             \ pre-scanned DPSF/DPNF lane and concatenate. Empty → empty Oc. require P|VCT|RECIPE."
         (require-capability (P|VCT|RECIPE))
@@ -2847,7 +2989,7 @@
                 (UC_EmptyOc)
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators
                     (map
-                        (lambda (lane:object{AcquisitionSchemasV5.VCT|VacateNonceLane})
+                        (lambda (lane:object{AcquisitionSchemasV6.VCT|VacateNonceLane})
                             (XI_VacateCollectablesFromLegs pool-id (at "asset-id" lane) son (at "legs" lane)))
                         lanes)
                     [])
@@ -2870,8 +3012,8 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                 ;;
                 (settle-bundle:object
                     (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id)
@@ -2909,9 +3051,9 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                 ;;
                 (settle-bundle:object
                     (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id)
@@ -2947,7 +3089,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 ;;
                 (L:integer (length owner-ids))
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
@@ -3012,7 +3154,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 ;;
                 (L:integer (length owner-ids))
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
@@ -3179,7 +3321,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (L:integer (length owner-ids))
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
             )
@@ -3273,7 +3415,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
                 (L:integer (length owner-ids))
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
@@ -3454,7 +3596,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (c:integer (ref-AQP::UR_AQP|PoolAqpClass pool-id))
                 (son:bool (= c 3))
             )
@@ -3701,8 +3843,8 @@
         (with-capability (VCT|C>FINALIZE-VACATE executor pool-id)
             (let
                 (
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
-                    (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                 )
                 ;; 1] nuke each employed score: bulk-zero aggregates + bump vacate-generation (≤7 point writes)
                 (map
@@ -4020,7 +4162,7 @@
             \ recompute-set size. Read-only; sweep-in-progress keeps it fixed across defpact steps."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
             )
             (fold (+) 0
                 (map
@@ -4044,7 +4186,7 @@
                 (lambda (acc:object sid:string)
                     (let
                         (
-                            (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                            (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
                             (seen-before:integer (at "seen" acc))
                             (fvt:string (ref-SCR::UR_SCR|ScoreFvtLink sid))
                             (member:string
@@ -4297,7 +4439,7 @@
 ;;   agency open (Phase 2); capture recompute + delegated oracle (Phase 3); royalty disposal + collect (later).
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DsaV6
+(interface DsaV7
     @doc "Delegated Staking Agencies — client/reader surface (v1; grows as the module is built)."
 
     ;;<=========================================================================>
@@ -4371,6 +4513,7 @@
     (defun URCi_FuelRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
     (defun URCi_SetAgencyFee:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
     ;;{5.4}  Validate [UEV/CAP]
+    (defun URC_DsaOpenGate:decimal (fvt-id:string))
     (defun UEV_OpenGate:bool (fvt-id:string score-entity-id:string))
     ;;{5.5}  Write [W]
     ;;{5.6}  Aux/X
@@ -4394,6 +4537,10 @@
         (patron:string executor:string fvt-id:string reward-dptf-id:string swpair:string))
     (defun C_SetAgencyFee:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer))
+    (defun C_CloseAgency:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string))
+    (defun C_ReopenAgency:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer display-name:string))
     (defun A_ToggleExternalOracle:string (patron:string executor:string on:bool))
     (defun A_SetOracleValidity:string (patron:string executor:string seconds:integer))
 
@@ -4406,6 +4553,12 @@
     (defun UC_CaptureWeight:decimal (capture-units:decimal uptime:integer))
     (defun UCk_Agency:string (fvt-id:string score-entity-id:string))
     (defun UR_DSA-AGN|FeePerMille:integer (fvt-id:string score-entity-id:string))
+    (defun URC_DsaOperatorHasAgency:bool (fvt-id:string operator-konto:string))
+    (defun UR_DSA-OPA|ScoreEntityId:string (fvt-id:string operator-konto:string))
+    (defun UR_DSA-OPA|PoolId:string (fvt-id:string operator-konto:string))
+    (defun UR_DSA-AGN|Closed:bool (fvt-id:string score-entity-id:string))
+    (defun UR_DSA-AGN|DisplayName:string (fvt-id:string score-entity-id:string))
+    (defun UCk_OperatorAgency:string (fvt-id:string operator-konto:string))
     (defun UR_DSA-ORA|Guard:guard (fvt-id:string))
     (defun UR_DSA-TMP|ModelId:string (fvt-id:string))
 )
@@ -4423,7 +4576,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements DsaV6)
+    (implements DsaV7)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -4641,9 +4794,10 @@
     ;;{3.2}  schemas
     ;;
     ;;{3.3}  tables
-    (deftable DSA|T|Template:{AcquisitionSchemasV5.DSA|Template})                    ;; Key = <FVT-ID>
-    (deftable DSA|T|Agency:{AcquisitionSchemasV5.DSA|Agency})                        ;; Key = <FVT-ID> | <Score-Entity-ID>
-    (deftable DSA|T|OracleAuth:{AcquisitionSchemasV5.DSA|OracleAuth})                ;; Key = <FVT-ID>
+    (deftable DSA|T|Template:{AcquisitionSchemasV6.DSA|Template})                    ;; Key = <FVT-ID>
+    (deftable DSA|T|Agency:{AcquisitionSchemasV6.DSA|Agency})                        ;; Key = <FVT-ID> | <Score-Entity-ID>
+    (deftable DSA|T|OracleAuth:{AcquisitionSchemasV6.DSA|OracleAuth})                ;; Key = <FVT-ID>
+    (deftable DSA|T|OperatorAgency:{AcquisitionSchemasV6.DSA|OperatorAgency})        ;; Key = <FVT-ID> | <operator-konto>
 
     ;;<=========================================================================>
     ;;{4}  CAPABILITIES
@@ -4775,6 +4929,50 @@
         )
         (compose-capability (P|SECURE-CALLER))
     )
+    (defcap DSA|C>CLOSE-AGENCY (patron:string executor:string fvt-id:string score-entity-id:string)
+        @doc "OPERATOR-only: wind an agency down. Enforces the vault is live, the agency exists and \
+            \ is OPEN, and that <executor> is its operator (+ signs). \
+            \ \
+            \ NOT the FVT owner, and that asymmetry is deliberate. The vault owner sets the FEE \
+            \ (DSA|C>SET-AGENCY-FEE), because the fee is a term of the farm. But the COLLATERAL is \
+            \ the operator's own property, locked by their own choice when they opened, so only \
+            \ they may decide to take it back. A vault owner who could close agencies could \
+            \ confiscate the use of other people's assets at will."
+        @event
+        (let ((ref-DALOS:module{OuronetDalosV3} DALOS)
+              (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id)))
+            (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
+            (enforce (not (UR_DSA-AGN|Closed fvt-id score-entity-id)) "Agency is already closed")
+            (enforce (= executor operator) "Only the agency's own operator may close it")
+            (ref-DALOS::CAP_EnforceAccountOwnership operator)
+        )
+        (compose-capability (P|SECURE-CALLER))
+    )
+    (defcap DSA|C>REOPEN-AGENCY (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer)
+        @doc "OPERATOR-only: bring a closed agency back. Enforces the vault is live, the agency is \
+            \ CLOSED, <executor> is its operator (+ signs), and the fee is in range. \
+            \ \
+            \ WHY THIS EXISTS AT ALL, rather than just opening again: admission \
+            \ (FVT|XE>ADMIT-DELEGATION) requires all three fvt-links BAR, and an fvt-link is \
+            \ written ONCE and never cleared. A closed agency's scores can therefore NEVER be \
+            \ re-admitted. Reopening is not admission -- it is re-ENABLING the member that was \
+            \ never removed, and re-stamping the floor on the pool that was never deleted. \
+            \ \
+            \ That constraint is what makes reuse mandatory rather than merely economical: if a \
+            \ reopen minted a fresh triplet it would add three more permanent fvt-links to the \
+            \ vault every cycle, and the vault's score-entity count is exactly what the open \
+            \ flow's stake leg scans."
+        @event
+        (let ((ref-DALOS:module{OuronetDalosV3} DALOS)
+              (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id)))
+            (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
+            (enforce (UR_DSA-AGN|Closed fvt-id score-entity-id) "Agency is not closed")
+            (enforce (= executor operator) "Only the agency's own operator may reopen it")
+            (enforce (and (>= fee-per-mille DSA_FEE_MIN) (<= fee-per-mille DSA_FEE_MAX)) "Operator fee out of range (0.1%..50%)")
+            (ref-DALOS::CAP_EnforceAccountOwnership operator)
+        )
+        (compose-capability (P|SECURE-CALLER))
+    )
     (defcap DSA|A>ORACLE-WRITE (fvt-id:string score-entity-id:string nodes:integer uptime:integer)
         @doc "The delegated oracle writes an agency's daily {nodes, uptime}. Enforces the registered oracle guard \
             \ (DSA|OracleAuth), the score entity is a delegation member, nodes non-negative, uptime in \
@@ -4811,27 +5009,41 @@
     )
     ;;
     ;; [UDC] construct
-    (defun UDC_DSA|Template:object{AcquisitionSchemasV5.DSA|Template}
+    (defun UDC_DSA|Template:object{AcquisitionSchemasV6.DSA|Template}
         (model-id:string unit-score:integer active:bool fvt-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV5.DSA|Template}."
+        @doc "Core constructor for object{AcquisitionSchemasV6.DSA|Template}."
         {"model-id"            : model-id
         ,"unit-score"          : unit-score
         ,"active"              : active
         ,"fvt-id"              : fvt-id}
     )
-    (defun UDC_DSA|Agency:object{AcquisitionSchemasV5.DSA|Agency}
+    (defun UDC_DSA|Agency:object{AcquisitionSchemasV6.DSA|Agency}
         (operator-konto:string fee-per-mille:integer nodes:integer uptime:integer fvt-id:string score-entity-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV5.DSA|Agency}."
+        @doc "Core constructor for object{AcquisitionSchemasV6.DSA|Agency}."
         {"operator-konto" : operator-konto
         ,"fee-per-mille"  : fee-per-mille
         ,"nodes"          : nodes
         ,"uptime"         : uptime
+        ;;A NEWLY ADMITTED AGENCY IS OPEN, and unnamed beyond its score ids. `display-name` BAR
+        ;;means "derive the label from the triplet's rung stem", which is what every agency issued
+        ;;before 2026-11-24 does and what the UI already did on its own.
+        ,"closed"         : false
+        ,"display-name"   : BAR
         ,"fvt-id"         : fvt-id
         ,"score-entity-id": score-entity-id}
     )
-    (defun UDC_DSA|OracleAuth:object{AcquisitionSchemasV5.DSA|OracleAuth}
+    (defun UDC_DSA|OperatorAgency:object{AcquisitionSchemasV6.DSA|OperatorAgency}
+        (score-entity-id:string pool-id:string fvt-id:string operator-konto:string)
+        @doc "Core constructor for object{AcquisitionSchemasV6.DSA|OperatorAgency} — the reuse \
+            \ index a reopen reads to find the triplet and pool it must pick back up."
+        {"score-entity-id" : score-entity-id
+        ,"pool-id"         : pool-id
+        ,"fvt-id"          : fvt-id
+        ,"operator-konto"  : operator-konto}
+    )
+    (defun UDC_DSA|OracleAuth:object{AcquisitionSchemasV6.DSA|OracleAuth}
         (oracle-guard:guard fvt-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV5.DSA|OracleAuth}."
+        @doc "Core constructor for object{AcquisitionSchemasV6.DSA|OracleAuth}."
         {"oracle-guard" : oracle-guard
         ,"fvt-id"       : fvt-id}
     )
@@ -4841,6 +5053,11 @@
         @doc "Composite key for DSA|T|Agency: fvt-id | score-entity-id."
         (concat [fvt-id BAR score-entity-id])
     )
+    (defun UCk_OperatorAgency:string (fvt-id:string operator-konto:string)
+        @doc "Composite key for DSA|T|OperatorAgency: fvt-id | operator-konto. One row per \
+            \ (vault, operator) is the whole anti-respawn rule, expressed as a key."
+        (concat [fvt-id BAR operator-konto])
+    )
     (defun UC_CaptureWeight:decimal (capture-units:decimal uptime:integer)
         @doc "The capture-weight (inject numerator) = capture-units × uptime / DSA_UPTIME_FULL. Uptime is a \
             \ per-mille [0..1000]; /1000 is exact in decimal, so no rounding is needed."
@@ -4848,7 +5065,7 @@
     )
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     ;; [UR]  read
-    (defun UR_DSA-TMP|Template:object{AcquisitionSchemasV5.DSA|Template} (fvt-id:string)
+    (defun UR_DSA-TMP|Template:object{AcquisitionSchemasV6.DSA|Template} (fvt-id:string)
         @doc "Reads the full DSA template row for a vault."
         (read DSA|T|Template fvt-id)
     )
@@ -4864,7 +5081,7 @@
         @doc "Reads whether a DSA vault template is active."
         (at "active" (read DSA|T|Template fvt-id ["active"]))
     )
-    (defun UR_DSA-AGN|Agency:object{AcquisitionSchemasV5.DSA|Agency} (fvt-id:string score-entity-id:string)
+    (defun UR_DSA-AGN|Agency:object{AcquisitionSchemasV6.DSA|Agency} (fvt-id:string score-entity-id:string)
         @doc "Reads the full agency row (absent ⇒ defaults: no operator, min fee, no nodes, full uptime)."
         (with-default-read DSA|T|Agency (UCk_Agency fvt-id score-entity-id)
             {"operator-konto": "", "fee-per-mille": DSA_FEE_MIN, "nodes": 0, "uptime": DSA_UPTIME_FULL
@@ -4876,6 +5093,35 @@
     (defun UR_DSA-AGN|Operator:string (fvt-id:string score-entity-id:string)
         @doc "Reads an agency's operator konto."
         (at "operator-konto" (UR_DSA-AGN|Agency fvt-id score-entity-id))
+    )
+    ;;THE REUSE INDEX — read with `with-default-read` so "no row" is an ANSWER (this operator has
+    ;;never opened here) rather than an abort. That is the normal case for every account on earth.
+    (defun URC_DsaOperatorHasAgency:bool (fvt-id:string operator-konto:string)
+        @doc "Has this account already opened an agency on this vault? One per (vault, operator), \
+            \ ever -- see DSA|OperatorAgency for why the rule exists and what it does not stop."
+        (with-default-read DSA|T|OperatorAgency (UCk_OperatorAgency fvt-id operator-konto)
+            {"score-entity-id" : BAR} {"score-entity-id" := sid} (!= sid BAR))
+    )
+    (defun UR_DSA-OPA|ScoreEntityId:string (fvt-id:string operator-konto:string)
+        @doc "The triplet this operator opened on this vault — what a REOPEN picks back up. BAR if none."
+        (with-default-read DSA|T|OperatorAgency (UCk_OperatorAgency fvt-id operator-konto)
+            {"score-entity-id" : BAR} {"score-entity-id" := v} v)
+    )
+    (defun UR_DSA-OPA|PoolId:string (fvt-id:string operator-konto:string)
+        @doc "Their agency pool — reused on reopen rather than minted again. BAR if none."
+        (with-default-read DSA|T|OperatorAgency (UCk_OperatorAgency fvt-id operator-konto)
+            {"pool-id" : BAR} {"pool-id" := v} v)
+    )
+    (defun UR_DSA-AGN|Closed:bool (fvt-id:string score-entity-id:string)
+        @doc "Is this agency wound down? Default FALSE, which is what every agency admitted \
+            \ before 2026-11-24 is -- the field did not exist and they are all open."
+        (with-default-read DSA|T|Agency (UCk_Agency fvt-id score-entity-id)
+            {"closed" : false} {"closed" := v} v)
+    )
+    (defun UR_DSA-AGN|DisplayName:string (fvt-id:string score-entity-id:string)
+        @doc "The agency's label, or BAR to fall back to the triplet's rung stem."
+        (with-default-read DSA|T|Agency (UCk_Agency fvt-id score-entity-id)
+            {"display-name" : BAR} {"display-name" := v} v)
     )
     (defun UR_DSA-AGN|FeePerMille:integer (fvt-id:string score-entity-id:string)
         @doc "Reads an agency's flat operator fee (per-mille, on delegators only)."
@@ -4906,7 +5152,7 @@
             \ the model's nonce values). The open gate + the capture divisor read this."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
             )
             (+ (ref-SCR::UR_SCR|ScoreTotalBaseScore (ref-SCR::UR_SCR|TripletBronzeScoreId score-entity-id))
                (+ (ref-SCR::UR_SCR|ScoreTotalBaseScore (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id))
@@ -5145,6 +5391,16 @@
         ))
     ;;{5.4}  Validate [UEV/CAP]
     ;; [UEV] enforce
+    (defun URC_DsaOpenGate:decimal (fvt-id:string)
+        @doc "The vault's OPEN GATE — `unit-score / 2`, derived and stored nowhere. \
+            \ \
+            \ Named here because three things now need the same number and a copied expression \
+            \ is how two of them end up disagreeing: UEV_OpenGate (the terminal check), the \
+            \ floor stamped on an agency pool at open, and the floor re-stamped on reopen. It is \
+            \ deliberately NOT configurable -- a settable gate could be raised above the earning \
+            \ threshold, leaving agencies unopenable while the vault still looked valid."
+        (/ (dec (UR_DSA-TMP|UnitScore fvt-id)) 2.0)
+    )
     (defun UEV_OpenGate:bool (fvt-id:string score-entity-id:string)
         @doc "Terminal open gate — after the operator's initial stake, the agency quintessence must clear \
             \ unit-score/2. The Talos AQP-DSA|CC_OpenAgency flow calls this at the END of the atomic open (admit → \
@@ -5156,20 +5412,38 @@
             \ was considered and REJECTED: flexibility is not wanted at this variable, and a settable gate \
             \ could be raised above unit-score, which would make agencies unopenable while looking valid. \
             \ So `unit-score 20000` publishes BOTH thresholds — 20000 per earning unit, 10000 to open."
-        (enforce (>= (URC_AgencyQuintessence score-entity-id) (/ (dec (UR_DSA-TMP|UnitScore fvt-id)) 2.0))
+        (enforce (>= (URC_AgencyQuintessence score-entity-id) (URC_DsaOpenGate fvt-id))
             "Open gate: operator must stake quintessence >= unit-score/2 to open")
     )
     ;;{5.5}  Write [W]
     ;; [W]   write
-    (defun WI_Template:string (fvt-id:string row:object{AcquisitionSchemasV5.DSA|Template})
+    (defun WI_Template:string (fvt-id:string row:object{AcquisitionSchemasV6.DSA|Template})
         @doc "Insert a DSA vault template row. require SECURE."
         (require-capability (SECURE))
         (insert DSA|T|Template fvt-id row)
     )
-    (defun WI_Agency:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV5.DSA|Agency})
+    (defun WI_Agency:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV6.DSA|Agency})
         @doc "Insert a DSA agency row. require SECURE."
         (require-capability (SECURE))
         (insert DSA|T|Agency (UCk_Agency fvt-id score-entity-id) row)
+    )
+    (defun WI_OperatorAgency:string
+        (fvt-id:string operator-konto:string row:object{AcquisitionSchemasV6.DSA|OperatorAgency})
+        @doc "Insert the (vault, operator) reuse index. INSERT, not write -- a second insert on \
+            \ the same key aborts, which is a second line of defence behind the explicit \
+            \ URC_DsaOperatorHasAgency enforce in C_AdmitAgency. require SECURE."
+        (require-capability (SECURE))
+        (insert DSA|T|OperatorAgency (UCk_OperatorAgency fvt-id operator-konto) row)
+    )
+    (defun WU_Agency-Closed:string (fvt-id:string score-entity-id:string closed:bool)
+        @doc "Mark an agency closed (or reopened). require SECURE."
+        (require-capability (SECURE))
+        (update DSA|T|Agency (UCk_Agency fvt-id score-entity-id) {"closed": closed})
+    )
+    (defun WU_Agency-DisplayName:string (fvt-id:string score-entity-id:string display-name:string)
+        @doc "Set an agency's label, independent of the score ids it was minted with. require SECURE."
+        (require-capability (SECURE))
+        (update DSA|T|Agency (UCk_Agency fvt-id score-entity-id) {"display-name": display-name})
     )
     (defun WU_Agency-Oracle:string (fvt-id:string score-entity-id:string nodes:integer uptime:integer)
         @doc "Update an agency's oracle inputs {nodes, uptime}. require SECURE."
@@ -5181,7 +5455,7 @@
         (require-capability (SECURE))
         (update DSA|T|Agency (UCk_Agency fvt-id score-entity-id) {"fee-per-mille" : fee-per-mille})
     )
-    (defun WI_OracleAuth:string (fvt-id:string row:object{AcquisitionSchemasV5.DSA|OracleAuth})
+    (defun WI_OracleAuth:string (fvt-id:string row:object{AcquisitionSchemasV6.DSA|OracleAuth})
         @doc "Write (set / rotate) a DSA vault's oracle authority row. require SECURE."
         (require-capability (SECURE))
         (write DSA|T|OracleAuth fvt-id row)
@@ -5450,6 +5724,102 @@
         )
     )
     ;; [C]   client
+    (defun C_CloseAgency:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+        @doc "OPERATOR-only: wind an agency down. Three writes, and each is one half of the \
+            \ close: \
+            \ \
+            \   1. DISABLE THE MEMBER (RPS::XE_ToggleScoreEntityLink false). It earns nothing \
+            \      from new injections. It is NOT removed -- an fvt-link is permanent, so \
+            \      removal from an FVT is not a thing the chain offers; disabling is. \
+            \      Already-accrued rewards are untouched and former delegators may still collect. \
+            \   2. RECORD IT (closed = true), so the row says what happened rather than leaving \
+            \      a disabled member indistinguishable from one an owner toggled off. \
+            \   3. RELEASE THE FLOOR (AQP-POOL::XE_ClearDelegationFloor). This is the one that \
+            \      matters to the operator: until now their collateral could not leave. \
+            \      Zeroing the floor IS the closed mark as far as the pool is concerned, which \
+            \      is why AQP-POOL needs no knowledge of agencies and never reads this module. \
+            \ \
+            \ WHAT IT DELIBERATELY DOES NOT DO is move assets. The operator unstakes normally \
+            \ afterwards, through the same path as anyone else -- the lock is simply gone. \
+            \ Folding a withdrawal in here would mean this function had to know about nonces, \
+            \ custody and gas, all of which the stake flow already does properly. \
+            \ \
+            \ DELEGATORS ARE NOT TOUCHED EITHER. If any remain, they unstake (or are vacated) on \
+            \ their own terms; their rewards are theirs. Only once everyone is out can the \
+            \ scores be revoked from the pool -- UEV_AQP|ScoreDrainComplete refuses while any \
+            \ holder carries weight, which is what makes retirement a separate, later step. \
+            \ P|UEV_IMC + DSA|C>CLOSE-AGENCY. Bills GAS|OPEN-AGENCY (same shape of work). \
+            \ \
+            \ Executor: PROVEN INDIRECTLY, and named -- the capability resolves it IN PLACE. It \
+            \ binds `(= executor operator)` against `UR_DSA-AGN|Operator`, then separately runs \
+            \ `CAP_EnforceAccountOwnership` on that same DERIVED account. Both halves are \
+            \ present: the authority is proven and the actor is named against it. The matcher \
+            \ looks for the enforce applied to `executor`; here it is applied to the name \
+            \ `executor` was just proven equal to -- the identical shape C_SetAgencyFee uses. \
+            \ (patron/executor canon 2.2, 2026-09-22.)"
+        (P|UEV_IMC)
+        (with-capability (DSA|C>CLOSE-AGENCY patron executor fvt-id score-entity-id)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+                    (pool-id:string (UR_DSA-OPA|PoolId fvt-id executor))
+                )
+                (RPS.XE_ToggleScoreEntityLink fvt-id score-entity-id false)
+                (WU_Agency-Closed fvt-id score-entity-id true)
+                (ref-AQP::XE_ClearDelegationFloor pool-id)
+                (URCi_OpenAgency patron [score-entity-id])
+            )
+        )
+    )
+    (defun C_ReopenAgency:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer display-name:string)
+        @doc "OPERATOR-only: bring a closed agency back, REUSING its triplet and its pool. \
+            \ \
+            \ Mints nothing. That is the whole point: a cycle of open/close/open would otherwise \
+            \ add three permanent fvt-links and a ScoreEntityLink row to the vault each time, and \
+            \ the vault's score-entity count is what the open flow's stake leg scans -- so \
+            \ littering it makes every future open dearer for everyone, forever. \
+            \ \
+            \ IT CANNOT GO THROUGH ADMISSION even if we wanted it to: FVT|XE>ADMIT-DELEGATION \
+            \ requires all three fvt-links BAR and they never clear. So this re-ENABLES the \
+            \ member that was never removed, re-stamps the floor on the pool that was never \
+            \ deleted, and lets the caller rename the agency -- the score ids are fixed at mint \
+            \ and would otherwise force a reopened agency to wear its first name forever. \
+            \ \
+            \ THE CALLER MUST RE-STAKE. Like the open, the gate is the Talos flow's terminal \
+            \ check, not this function's: reopening with nothing staked would leave a live \
+            \ member with no collateral behind it. P|UEV_IMC + DSA|C>REOPEN-AGENCY. \
+            \ \
+            \ Executor: PROVEN INDIRECTLY, and named -- the capability resolves it IN PLACE. It \
+            \ binds `(= executor operator)` against `UR_DSA-AGN|Operator`, then separately runs \
+            \ `CAP_EnforceAccountOwnership` on that same DERIVED account. Both halves are \
+            \ present: the authority is proven and the actor is named against it. The matcher \
+            \ looks for the enforce applied to `executor`; here it is applied to the name \
+            \ `executor` was just proven equal to -- the identical shape C_SetAgencyFee uses. \
+            \ (patron/executor canon 2.2, 2026-09-22.)"
+        (P|UEV_IMC)
+        (with-capability (DSA|C>REOPEN-AGENCY patron executor fvt-id score-entity-id fee-per-mille)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+                    (pool-id:string (UR_DSA-OPA|PoolId fvt-id executor))
+                    (lock:decimal (URC_DsaOpenGate fvt-id))
+                )
+                (RPS.XE_ToggleScoreEntityLink fvt-id score-entity-id true)
+                (WU_Agency-Closed fvt-id score-entity-id false)
+                (WU_Agency-Fee fvt-id score-entity-id fee-per-mille)
+                (RPS.XE_SetAgencyFee fvt-id score-entity-id executor fee-per-mille)
+                (WU_Agency-DisplayName fvt-id score-entity-id display-name)
+                (ref-AQP::XE_SetDelegationFloor pool-id lock)
+                (URCi_OpenAgency patron [score-entity-id])
+            )
+        )
+    )
     (defun C_AdmitAgency:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer)
         @doc "Core admit of the ATOMIC open (the Talos AQP-DSA|CC_OpenAgency flow drives the full sequence): admit \
@@ -5473,8 +5843,44 @@
                     (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                 )
                 (RPS.XE_AdmitDelegationMember fvt-id score-entity-id executor)
+                ;;ONE AGENCY PER OPERATOR PER VAULT, EVER — the anti-respawn gate. Reopening a
+                ;;closed agency cannot reach here (admission requires all three fvt-links BAR and
+                ;;they never clear), so this is an absolute refusal rather than a "unless closed"
+                ;;exception.
+                ;;
+                ;;WHY IT MATTERS MORE THAN TIDINESS: every admit mints three PERMANENT fvt-links
+                ;;and a ScoreEntityLink row, and the vault's score-entity count is exactly what
+                ;;CC_OpenAgency's own stake leg scans (RPS::URH_FvtEnabledScoreEntityIdsForFvt).
+                ;;Unchecked, one account could make every future open dearer for everybody,
+                ;;permanently and for free. It does not make spam impossible -- N accounts buy N
+                ;;agencies -- it removes the ZERO-COST path where one account recycles forever.
+                ;;
+                ;;DELIBERATELY *AFTER* THE ADMIT, and the order is load-bearing. Placed before it,
+                ;;this check SHADOWED `FVT|XE>ADMIT-DELEGATION`'s structural ones for any operator
+                ;;who already had an agency -- `dsa-grand-tour.repl` <<GT-03>> caught it, and that
+                ;;test exists to pin a REPAIR (the triplet-existence enforce was once unreachable
+                ;;for every input). A shadowed gate is indistinguishable from an absent one, so a
+                ;;check that hides an older one is not free even when both abort the same
+                ;;transaction. Running second costs nothing: the whole transaction reverts either
+                ;;way, and `WI_OperatorAgency` below is an `insert`, so a duplicate key is refused
+                ;;by the table even if this enforce were ever removed.
+                (enforce (not (URC_DsaOperatorHasAgency fvt-id executor))
+                    "This account already has an agency on this vault. Reopen it instead of opening a second.")
                 (RPS.XE_SetMemberDelegation fvt-id score-entity-id true)
                 (WI_Agency fvt-id score-entity-id (UDC_DSA|Agency executor fee-per-mille 0 DSA_UPTIME_FULL fvt-id score-entity-id))
+                ;;THE REUSE INDEX. The pool is read from SILVER's aqpool-link rather than passed:
+                ;;admission has just proven silver carries one (FVT|XE>ADMIT-DELEGATION enforces
+                ;;`silver-aqpool != BAR`), so it is the authoritative answer and cannot disagree
+                ;;with what was actually admitted.
+                ;;MODREF, NOT A DOT CALL. A dot call pins the callee's code at THIS module's
+                ;;deploy time -- `_dotpin.py` caught exactly that here. The modref binds through
+                ;;the interface instead, so AQP-SCORE can be redeployed without stranding DSA.
+                (let ((ref-SCR:module{AcquisitionScoresV10} AQP-SCORE))
+                    (WI_OperatorAgency fvt-id executor
+                        (UDC_DSA|OperatorAgency score-entity-id
+                            (ref-SCR::UR_SCR|ScoreAqpoolLink
+                                (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id))
+                            fvt-id executor)))
                 ;; mirror the operator + fee onto the FVT member so the inject settle can apply the fee split locally
                 (RPS.XE_SetAgencyFee fvt-id score-entity-id executor fee-per-mille)
                 (URCi_OpenAgency patron [score-entity-id])
@@ -5509,7 +5915,7 @@
 
 )
 
-;; --- tables for 08_DSA.pact (5 defined) ---
+;; --- tables for 08_DSA.pact (6 defined) ---
 ;; UPGRADE MODE: this module is assumed already deployed, so its
 ;; tables already exist and (create-table) would ABORT the whole
 ;; transaction. They are listed here, commented, for reference.
@@ -5519,4 +5925,5 @@
 ;; (create-table DSA|T|Template)
 ;; (create-table DSA|T|Agency)
 ;; (create-table DSA|T|OracleAuth)
+;; (create-table DSA|T|OperatorAgency)
 

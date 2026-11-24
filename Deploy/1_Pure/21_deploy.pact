@@ -2,22 +2,20 @@
 ;; OURONET DEPLOY -- file 21 of 26
 ;; This is STEP 21 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-20 must have run first, including the init steps between deploys.
-;; 3 source file(s), 298,385 gas measured in the REPL gas model, 224,871 bytes
+;; 3 source file(s), 298,385 gas measured in the REPL gas model, 224,872 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact
 ;;   1_SOVEREIGN/STAGE_02/3_Talos/01_TS02-C1.pact
 ;;   1_SOVEREIGN/STAGE_02/3_Talos/02_TS02-C2.pact
 ;;
-;; TOTAL: 2 interface(s), 3 module(s), 6 table(s)
+;; TOTAL: 0 interface(s), 3 module(s), 6 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact
-;;      interface  AcquisitionRewardEvictionV3
 ;;      module     AQP-EVCT
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_02/3_Talos/01_TS02-C1.pact
-;;      interface  TalosStageTwo_ClientOneV6
 ;;      module     TS02-C1
 ;;      table      P|T
 ;;      table      P|MT
@@ -123,7 +121,7 @@
 ;; WHY THE MULTI SLICE IS PARALLEL ARRAYS RATHER THAN OBJECTS
 ;; ──────────────────────────────────────────────────────────────────────────────
 ;; A slice is four parallel arrays. They are PRIMITIVE arrays deliberately: an
-;; `object{Schema}` argument would have to live in `AcquisitionSchemasV5`, whose
+;; `object{Schema}` argument would have to live in `AcquisitionSchemasV6`, whose
 ;; bump cascades through nine modules. Parallel arrays need no shared schema, and
 ;; the objects are built inside this module where the schema is local. It is also
 ;; the shape `AQP-VCT::CCp_BatchVacateTrueFungible` already uses.
@@ -135,44 +133,8 @@
 ;; partial run returns only what is left.
 ;; ==============================================================================
 
-(interface AcquisitionRewardEvictionV3
-    @doc "Reward eviction for an FVT: the owner collects on behalf of every staker with a \
-        \ positive claimable. Plan readers, the slice partitioner, cost readers and THREE \
-        \ owner-gated client entrypoints that differ only in how many legs one transaction \
-        \ carries — all legs (Full), one leg (Single), or a packed slice (Multi). Writes nothing \
-        \ itself: every write is a forward call into AQP-FVT's eviction surface, which runs the \
-        \ collect path's own phase functions."
+;; AcquisitionRewardEvictionV3: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;{1}  CAP
-    ;;{2}  FUN
-    ;;{5.1}  Compute [UC/UCv]
-    (defun UC_EvictLegsFromParallelArrays:[object] (beneficiaries:[string] score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string]))
-    (defun UC_EvictBulkArrays:object (paid:[object]))
-    (defun UC_EvictLaneReceivers:[string] (lane:string paid:[object]))
-    (defun UC_EvictLaneAmounts:[decimal] (lane:string paid:[object]))
-    (defun UC_CeilDiv:integer (numerator:integer denominator:integer))
-    ;;{5.2}  Read [UR]
-    ;;{5.3}  Read-Compute [URC/URCv]
-    (defun URHC_BuildEvictPlans:[object] (fvt-id:string))
-    (defun URH_EvictInventory:object (fvt-id:string))
-    (defun URHC_EvictLegCount:integer (fvt-id:string))
-    (defun URHC_BuildEvictSlicePlan:object (fvt-id:string slice-count:integer))
-    (defun URCi_EvictMultiRewards:decimal (patron:string fvt-id:string beneficiaries:[string] score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string]))
-    (defun URCi_EvictSingleReward:decimal (patron:string fvt-id:string beneficiary:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun URCi_FullEvictRewards:decimal (patron:string fvt-id:string))
-    ;;{5.4}  Validate [UEV/CAP]
-    (defun UEV_EvictSliceShape (beneficiaries:[string] score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string]))
-    (defun CAP_EvctFvtOwner (fvt-id:string))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    (defun CCp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string evictor:string fvt-id:string beneficiaries:[string] score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string]))
-    (defun CC_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string evictor:string fvt-id:string beneficiary:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun CC_FullEvictRewards:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string evictor:string fvt-id:string))
-)
 
 (module AQP-EVCT GOV
     @doc "Reward eviction for an AQP FVT: the owner collects on behalf of every staker carrying a \
@@ -478,7 +440,7 @@
         @doc "Zip four parallel arrays into leg objects. PURE -- the shape check is UEV_EvictSliceShape's \
             \ job and the caller has already run it, so this does no validation and reads nothing. \
             \ Mirrors AQP-VCT::UC_TfLegsFromParallelArrays: the arrays cross the module boundary \
-            \ because a shared OBJECT argument would have to live in AcquisitionSchemasV5, whose bump \
+            \ because a shared OBJECT argument would have to live in AcquisitionSchemasV6, whose bump \
             \ cascades through nine modules. Objects are built HERE, where the shape is local."
         (map
             (lambda (i:integer)
@@ -518,13 +480,13 @@
         (let
             (
                 (users:[string] (RPS.URH_FvtPresentUsers fvt-id))
-                (plans:[object{AcquisitionSchemasV5.FVT|SettleScorePlan}]
+                (plans:[object{AcquisitionSchemasV6.FVT|SettleScorePlan}]
                     (RPS.URHC_BuildInjectScorePlans fvt-id))
             )
             (filter
                 (lambda (leg:object) (> (at "claimable" leg) 0.0))
                 (fold
-                    (lambda (acc:[object] plan:object{AcquisitionSchemasV5.FVT|SettleScorePlan})
+                    (lambda (acc:[object] plan:object{AcquisitionSchemasV6.FVT|SettleScorePlan})
                         (+ acc
                            (let
                                (
@@ -722,7 +684,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-RPS:module{AcquisitionRewardPerShareV9} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV10} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         )
@@ -1058,213 +1020,8 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_02/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TalosStageTwo_ClientOneV6
-    @doc "Exposes Stage Two First Batch of Client Functions: \
-        \ the SemiFungible Client Functions"
+;; TalosStageTwo_ClientOneV6: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;  [2] DPDC
-    ;;
-    (defun DPDC|C_MultiTransfer (patron:string executor:string executee:string ids:[string] sons:[bool] nonces-array:[[integer]] amounts-array:[[integer]] method:bool))
-    (defun DPSF|C_UpdatePendingBranding (patron:string executor:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
-    (defun DPSF|C_UpgradeBranding (patron:string executor:string entity-id:string months:integer))
-    ;;
-    ;;  [3] DPDC-C
-    ;;
-    (defun DPSF|C_Create:string
-        (
-            patron:string executor:string id:string amount:[integer]
-            input-nonce-data:[object{DpdcUdcV2.DPDC|NonceData}]
-        )
-    )
-    ;;
-    ;;  [4] DPDC-I
-    ;;
-    ;; DPSF|C_DeployAccount removed — DPDC Audit #35M: standalone deployment let any signer force any
-    ;; existing account to associate with any collection, with no ownership check. Real auto-association
-    ;; (on transfer, role-toggle, Issue, set-fragmentation) always calls DPDC::XBv_DeployAccountSFT
-    ;; directly, module-to-module, bypassing this public entrypoint entirely.
-    (defun DPSF|C_Issue:string 
-        (
-            patron:string 
-            executor:string executee:string collection-name:string collection-ticker:string
-            can-upgrade:bool can-change-owner:bool can-change-creator:bool can-add-special-role:bool
-            can-transfer-nft-create-role:bool can-freeze:bool can-wipe:bool can-pause:bool
-        )
-    )
-    ;;
-    ;;  [5] DPDC-R
-    ;;
-    (defun DPSF|C_ToggleAddQuantityRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPSF|C_ToggleFreezeAccount (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPSF|C_ToggleExemptionRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPSF|C_ToggleBurnRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPSF|C_ToggleUpdateRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPSF|C_ToggleModifyCreatorRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPSF|C_ToggleModifyRoyaltiesRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPSF|C_ToggleTransferRole (patron:string executor:string executee:string id:string toggle:bool))
-    (defun DPSF|C_MoveCreateRole (patron:string executor:string executee:string id:string))
-    (defun DPSF|C_MoveRecreateRole (patron:string executor:string executee:string id:string))
-    (defun DPSF|C_MoveSetUriRole (patron:string executor:string executee:string id:string))
-    ;;
-    ;;  [6] DPDC-MNG
-    ;;
-    (defun DPSF|C_Control (patron:string executor:string id:string cu:bool cco:bool ccc:bool casr:bool ctncr:bool cf:bool cw:bool cp:bool))
-    (defun DPSF|C_TogglePause (patron:string executor:string id:string toggle:bool))
-        ;;
-    (defun DPSF|C_AddQuantity (patron:string executor:string id:string nonce:integer amount:integer))
-    (defun DPSF|C_Burn (patron:string executor:string id:string nonce:integer amount:integer))
-    (defun DPSF|C_WipeNoncePartialy (patron:string executor:string executee:string id:string nonce:integer amount:integer))
-    (defun DPSF|C_WipeNonce (patron:string executor:string executee:string id:string nonce:integer))
-        ;;
-    (defun DPSF|CC_WipeHeavy (patron:string executor:string executee:string id:string))
-    (defun DPSF|C_WipePure (patron:string executor:string executee:string id:string removable-nonces-obj:object{DpdcManagementV3.RemovableNonces}))
-    (defun DPSF|C_WipeClean (patron:string executor:string executee:string id:string nonces:[integer]))
-    (defun DPSF|C_WipeDirty (patron:string executor:string executee:string id:string nonces:[integer]))
-    (defun DPSF|Cp_WipeSlice (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV3.RemovableNonces}))
-    ;;
-    ;;  [7] DPDC-T
-    ;;
-    (defun DPSF|C_Repurpose (patron:string executor:string executee:string id:string repurpose-to:string nonces:[integer] amounts:[integer]))
-    (defun DPSF|C_TransferNonce (patron:string executor:string executee:string id:string nonce:integer amount:integer method:bool))
-    (defun DPSF|C_TransferNonces (patron:string executor:string executee:string id:string nonces:[integer] amounts:[integer] method:bool))
-    ;;
-    ;;  [8] DPDC-S
-    ;;
-    (defun DPSF|C_Make (patron:string executor:string id:string nonces:[integer] set-class:integer how-many-sets:integer))
-    (defun DPSF|CC_Break (patron:string executor:string id:string nonce:integer how-many-sets:integer))
-    (defun DPSF|C_DefinePrimordialSet
-        (
-            patron:string executor:string id:string set-name:string score-multiplier:decimal
-            set-definition:[object{DpdcUdcV2.DPDC|AllowedNonceForSetPosition}]
-            ind:object{DpdcUdcV2.DPDC|NonceData}
-        )
-    )
-    (defun DPSF|C_DefineCompositeSet
-        (
-            patron:string executor:string id:string set-name:string score-multiplier:decimal
-            set-definition:[object{DpdcUdcV2.DPDC|AllowedClassForSetPosition}]
-            ind:object{DpdcUdcV2.DPDC|NonceData}
-        )
-    )
-    (defun DPSF|C_DefineHybridSet
-        (
-            patron:string executor:string id:string set-name:string score-multiplier:decimal
-            primordial-sd:[object{DpdcUdcV2.DPDC|AllowedNonceForSetPosition}]
-            composite-sd:[object{DpdcUdcV2.DPDC|AllowedClassForSetPosition}]
-            ind:object{DpdcUdcV2.DPDC|NonceData}
-        )
-    )
-    (defun DPSF|C_EnableSetClassFragmentation
-        (
-            patron:string executor:string id:string set-class:integer
-            fragmentation-ind:object{DpdcUdcV2.DPDC|NonceData}
-        )
-    )
-    (defun DPSF|C_ToggleSet (patron:string executor:string id:string set-class:integer toggle:bool))
-    (defun DPSF|C_RenameSet (patron:string executor:string id:string set-class:integer new-name:string))
-    ;; DPSF|C_UpdateSetMultiplier removed — DPDC Audit #15H: score-multiplier is immutable after Define.
-    ;;
-    (defun DPSF|C_UpdateSetNonce                        (patron:string executor:string id:string set-class:integer nos:bool new-nonce-data:object{DpdcUdcV2.DPDC|NonceData}))
-    (defun DPSF|C_UpdateSetNonces                       (patron:string executor:string id:string set-classes:[integer] nos:bool new-nonces-data:[object{DpdcUdcV2.DPDC|NonceData}]))
-    (defun DPSF|C_UpdateSetNonceRoyalty                 (patron:string executor:string id:string set-class:integer nos:bool royalty-value:decimal))
-    (defun DPSF|C_UpdateSetNonceIgnisRoyalty            (patron:string executor:string id:string set-class:integer nos:bool royalty-value:decimal))
-    (defun DPSF|C_UpdateSetNonceName                    (patron:string executor:string id:string set-class:integer nos:bool name:string))
-    (defun DPSF|C_UpdateSetNonceDescription             (patron:string executor:string id:string set-class:integer nos:bool description:string))
-    (defun DPSF|C_UpdateSetNonceScore                   (patron:string executor:string id:string set-class:integer nos:bool score:decimal))
-    (defun DPSF|C_RemoveSetNonceScore                   (patron:string executor:string id:string set-class:integer nos:bool))
-    (defun DPSF|C_UpdateSetNonceMetaData                (patron:string executor:string id:string set-class:integer nos:bool meta-data:object))
-    (defun DPSF|C_UpdateSetNonceURI                     (patron:string executor:string id:string set-class:integer nos:bool ay:object{DpdcUdcV2.URI|Type} u1:object{DpdcUdcV2.URI|Data} u2:object{DpdcUdcV2.URI|Data} u3:object{DpdcUdcV2.URI|Data}))
-    ;;
-    ;;  [9] DPDC-F
-    ;;
-    (defun DPSF|C_RepurposeFragments (patron:string executor:string executee:string id:string repurpose-to:string nonces:[integer] amounts:[integer]))
-    (defun DPSF|C_MakeFragments (patron:string executor:string id:string nonce:integer amount:integer))
-    (defun DPSF|C_MergeFragments (patron:string executor:string id:string nonce:integer amount:integer))
-    (defun DPSF|C_EnableNonceFragmentation (patron:string executor:string id:string nonce:integer fragmentation-ind:object{DpdcUdcV2.DPDC|NonceData}))
-    ;;
-    ;;  [10] DPDC-N
-    ;;
-    (defun DPSF|C_UpdateNonce                           (patron:string executor:string id:string nonce:integer nos:bool new-nonce-data:object{DpdcUdcV2.DPDC|NonceData}))
-    (defun DPSF|C_UpdateNonces                          (patron:string executor:string id:string nonces:[integer] nos:bool new-nonces-data:[object{DpdcUdcV2.DPDC|NonceData}]))
-    (defun DPSF|C_UpdateNonceRoyalty                    (patron:string executor:string id:string nonce:integer nos:bool royalty-value:decimal))
-    (defun DPSF|C_UpdateNonceIgnisRoyalty               (patron:string executor:string id:string nonce:integer nos:bool royalty-value:decimal))
-    (defun DPSF|C_UpdateNonceName                       (patron:string executor:string id:string nonce:integer nos:bool name:string))
-    (defun DPSF|C_UpdateNonceDescription                (patron:string executor:string id:string nonce:integer nos:bool description:string))
-    (defun DPSF|C_UpdateNonceScore                      (patron:string executor:string id:string nonce:integer nos:bool score:decimal))
-    (defun DPSF|C_RemoveNonceScore                      (patron:string executor:string id:string nonce:integer nos:bool))
-    (defun DPSF|C_UpdateNonceMetaData                   (patron:string executor:string id:string nonce:integer nos:bool meta-data:object))
-    (defun DPSF|C_UpdateNonceURI                        (patron:string executor:string id:string nonce:integer nos:bool ay:object{DpdcUdcV2.URI|Type} u1:object{DpdcUdcV2.URI|Data} u2:object{DpdcUdcV2.URI|Data} u3:object{DpdcUdcV2.URI|Data}))
-    ;;
-    ;;
-    ;;  [10] EQUITY
-    ;;
-    (defun DPSF|C_IssueCompany:string
-        (
-            patron:string executor:string collection-name:string collection-ticker:string
-            royalty:decimal ignis-royalty:decimal ipfs-links:[string]
-        )
-    )
-    (defun DPSF|C_MorphEquity (patron:string executor:string id:string input-nonce:integer input-amount:integer output-nonce:integer))
-    (defun DPSF|CC_IssueShares (patron:string executor:string id:string millions:integer))
-    (defun DPSF|CC_RetireShares (patron:string executor:string id:string millions:integer))
-    (defun DPSF|C_PauseCompany (patron:string executor:string id:string toggle:bool))
-    (defun DPSF|C_SetCompanyBranding (patron:string executor:string id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}]))
-    (defun DPSF|C_UpgradeCompanyBranding (patron:string executor:string id:string months:integer))
-    (defun DPSF|C_RotateCompanyCreator (patron:string executor:string id:string new-creator:string))
-    (defun DPDC|C_BulkTransfer
-        (patron:string executor:string executee-lst:[string] id:string son:bool nonces-array:[[integer]] amounts-array:[[integer]] method:bool)
-    )
-    (defun DPSF|C_BulkTransfer
-        (patron:string executor:string executee-lst:[string] id:string nonces-array:[[integer]] amounts-array:[[integer]] method:bool)
-    )
-
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun UC_ShortAccount:string (account:string))
-)
 ;;
 (module TS02-C1 GOV
     @doc "TALOS Stage 2 Client Functiones Part 1 - SFT Functions"
@@ -2772,7 +2529,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-EQUITY:module{EquityV6} EQUITY)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-AQP::UEV_AQP|NoLiveStakeOfAsset id)
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -2797,7 +2554,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-EQUITY:module{EquityV6} EQUITY)
-                    (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
                 (ref-AQP::UEV_AQP|NoLiveStakeOfAsset id)
                 (ref-IGNIS::XE_CollectIgnis patron

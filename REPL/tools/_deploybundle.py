@@ -2505,6 +2505,76 @@ ROUNDS["2026-11-v37-live-capture"] = {
     "excluded": dict(ROUNDS["2026-11-v36-delegation-reads"]["excluded"]),
 }
 
+ROUNDS["2026-11-v38-self-service-agencies"] = {
+    "why": "AN OPERATOR COULD NOT OPEN AN AGENCY BY THEMSELVES, AND THE BLOCKER WAS AUTHORITY "
+           "RATHER THAN PLUMBING. "
+           "\n\n"
+           "An agency needs its OWN acquisition pool -- a shared one deadlocks, because each "
+           "agency's open requires the other's scores already linked while admission requires "
+           "them BAR (`dsa-two-agencies.repl` <<2A-3>>). But `AQP|C>ISSUE-POOL` is gated on "
+           "CAP_AqpAssetOwner and `AQP|C>ADD-SCORE` on CAP_PoolOwner, which resolves FROM THE "
+           "ASSET. Measured against mainnet: the governor of every class-3 DHOC pool IS the "
+           "DHOC owner. So two of the four steps of opening an agency could only ever be "
+           "performed by the vault owner, and 'self-service agency' was not a thing the chain "
+           "could express. "
+           "\n\n"
+           "THE OPERATOR NOW PAYS WITH A LOCK INSTEAD OF OWNERSHIP. `XE_IssueDelegationPool` is "
+           "the single exception to asset ownership. It is `XE_` behind P|UEV_IMC, so no client "
+           "reaches it, and its only caller is the Talos open flow -- which ENDS on the terminal "
+           "`UEV_OpenGate`. A short stake therefore reverts the pool along with everything else, "
+           "and an agency pool cannot exist without an agency that paid for it. That is "
+           "structural, not a check someone must remember. "
+           "\n\n"
+           "ONE BRANCH IN `URC_AqpOwnerKonto` CARRIES THE WHOLE AUTHORITY CHANGE: an agency "
+           "pool's governor is the stored operator, an ordinary pool's is still derived from the "
+           "asset. Every pool-owner gate in the family already reads that one function, so the "
+           "operator can employ scores in their own pool without a single capability being "
+           "rewritten -- the question those capabilities ask is unchanged, only the answer moved. "
+           "\n\n"
+           "CLOSE AND REOPEN EXIST BECAUSE AN FVT LINK IS FOREVER. `fvt-link` is written once "
+           "and never re-pointed, so a closed agency's scores can NEVER be re-admitted. Closing "
+           "disables the member and zeroes the floor; reopening re-enables and re-stamps it, "
+           "REUSING the pool and the triplet. That is not an economy. A cycling attacker would "
+           "otherwise add three permanent fvt-links per cycle to a vault whose score-entity "
+           "count is exactly what the open flow's stake leg scans -- making every future open "
+           "dearer for everybody, forever. `DSA|T|OperatorAgency` caps it at one agency per "
+           "(vault, operator), ever. It does not make spam impossible -- N accounts buy N "
+           "agencies -- it removes the zero-cost path. "
+           "\n\n"
+           "VACATE STAYS LEGAL AND SKIPS THE OPERATOR'S OWN LEGS. Vacate drives "
+           "`XE_ApplyCollectableStakeDelta` directly and so never meets the unstake path's floor "
+           "check; filtering at the leg source (`URHC_VacateNonceOwnerRowsRaw`) is what stops "
+           "the lock being bypassable in one call by the very person it binds. Delegators are "
+           "still fully vacated -- the agency simply survives with none. "
+           "\n\n"
+           "TABLE REPAIRS REQUIRED. `AQP|T|Pool` gains delegation-fvt / delegation-operator / "
+           "delegation-floor and `DSA|T|Agency` gains closed / display-name. Existing rows have "
+           "no such field, and `with-default-read` defaults an absent ROW rather than an absent "
+           "FIELD -- so every reader added this round uses `with-default-read` and is correct "
+           "BEFORE the backfill runs. The backfill still wants doing. "
+           "\n\n"
+           "Proven end to end by `dsa-two-agencies.repl` <<2A-10>>..<<2A-27>>: one call creates "
+           "the pool, mints the triplet, employs all three rungs, admits and stakes; the pool is "
+           "owned by the OPERATOR while the asset owner is someone else; the floor refuses a "
+           "withdrawal below it and allows one down to exactly it; a second open by the same "
+           "operator is refused; close releases the collateral; and reopen mints NOTHING.",
+    "interfaces": ["AcquisitionSchemasV6", "AcquisitionScoresV10", "AcquisitionPoolsV5",
+                   "AcquisitionRewardPerShareV10", "AcquisitionVacateV8", "DsaV7",
+                   "TalosStageTwo_ClientThreeV11"],
+    "also": [],
+    "new": [],
+    # The three AppReads are in NO deploy chain (a read module owns no tables), so the planner
+    # cannot reach them -- they ride as explicit extras. All three are modref renames only.
+    # ANCHORED AFTER TALOS, for the reason the full round records: 09_AQP-INFO calls into
+    # TS02-C3 and must load behind it. It is otherwise unreachable by the planner.
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", "04_TS02-C3.pact"),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/13_O-UI-THIRTEEN.pact", None),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact", None),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v37-live-capture"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -3741,6 +3811,22 @@ LIVE_INTERFACES = {
     "OuroborosV4":                          "fddbba31d2ff7f5f77e2594ffa008a1b",
     "TalosStageOne_ClientThreeV6":          "1cf9f126d050a610e874fb034dc06fa3",
     "TrueFungibleTransferV4":               "fd364210051ca2f94196b75537db4117",
+
+    # ADDED 2026-11-24 for PureV38. Each is CO-HOSTED in a file the round ships for an unrelated
+    # reason -- a modref rename, nothing more -- so the interface itself is byte-identical to
+    # what is on chain. Pact cannot upgrade an interface even to an identical body, so emitting
+    # them again would abort the transaction and deploy NOTHING. Discovered by
+    # `_liveinterfaces.py`, which is the check that exists because the V26 round died live at
+    # transaction 01 for exactly this.
+    "AcquisitionAnchorsV4":                 "49865697911c6668f95f6a9d5e11b3bc",
+    "AcquisitionPoolBootV3":                "51ce499de816f6f5b12033828aa544e3",
+    "AcquisitionRewardEvictionV3":          "d132219c1b9474ce7ebbad8c1556db3d",
+    "OUiFourteenV2":                        "abd37637910b1a21e970cbc9a39e8bc1",
+    "TalosStageTwo_ClientOneV6":            "5c535d4e202e3e74605d95182075dc70",
+    # Shipped by PureV37 three days ago and unchanged since; `11_deploy.pact` carries the file
+    # again only for its DsaV7 modref rename. Found by the fresh `--probe`, not by reasoning --
+    # the snapshot predated V37's own landing.
+    "OUiFifteenV2":                         "b45d5c19a238c8ee01480593c0090368",
 }
 
 

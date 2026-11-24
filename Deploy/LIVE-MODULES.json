@@ -396,11 +396,11 @@
   },
   "AQP-DSA": {
    "deployed": true,
-   "hash": "ugKUWoH9RZmmOcLk49H7pJ-Ffwajcjc-zXXpU1Zp9T0",
+   "hash": "4o6TvMjJa3_rLoXp57hROBWk63AxpaNHCUD7z_LQ_I0",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.DsaV5"
+    "ouronet-ns.DsaV6"
    ],
    "chars": 60992,
    "shapes": {
@@ -8967,7 +8967,7 @@
   },
   "TS02-C3": {
    "deployed": true,
-   "hash": "RMOPX_PAZpWCncpJdNlYqg5Z7cobUlttAFybEGMW1L4",
+   "hash": "1g0248Ep6muJJjDw0YABNyFn7iCv7Lopac42L8OjnSo",
    "repoPath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
@@ -10455,12 +10455,12 @@
   },
   "O-UI-FIFTEEN": {
    "deployed": true,
-   "hash": "bPCsPcB59K-tsM7zie7ipKTE3IXGX6bX5fFAl1ccT-U",
+   "hash": "DdmLJwP8zXfNMhe6O528CoFHnQTOg4UtK4exlNNr_xA",
    "repoPath": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact",
    "interfaces": [
-    "ouronet-ns.OUiFifteenV1"
+    "ouronet-ns.OUiFifteenV2"
    ],
-   "chars": 8401,
+   "chars": 10857,
    "shapes": {
     "schemas": [],
     "tables": [],
@@ -10471,6 +10471,7 @@
     "functions": [
      "GOV|Demiurgoi",
      "URC_15|Agency",
+     "URC_15|AgencyPool",
      "URC_15|EffectiveCapture",
      "URC_15|OracleConfig",
      "URH_15|AgenciesOfVault",

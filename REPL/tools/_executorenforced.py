@@ -254,6 +254,19 @@ INDIRECT = {
     "08_DSA.pact::C_FuelRoyalty":           "CAP_EnforceAccountOwnership fvt-owner",
     "08_DSA.pact::C_SetAgencyFee":          "CAP_EnforceAccountOwnership fvt-owner",
     "08_DSA.pact::C_AdmitAgency":           "FVT|XE>ADMIT-DELEGATION",
+    # 08_DSA close/reopen (2026-11-24). The SCR|C>ISSUE-TRIPLET shape again, and OPERATOR-gated
+    # rather than owner-gated -- which is the substantive difference, not a naming one. The
+    # capability binds `(= executor operator)` against `UR_DSA-AGN|Operator` and separately runs
+    # CAP_EnforceAccountOwnership on that same DERIVED account; the matcher looks for the enforce
+    # applied to `executor`, and here it is applied to the name `executor` was just proven equal
+    # to. Both halves exist, neither is where the matcher looks.
+    #
+    # WHY THE OPERATOR AND NOT THE VAULT OWNER: the fee is a term of the farm and belongs to its
+    # owner (C_SetAgencyFee above), but the COLLATERAL is the operator's own property, locked by
+    # their own choice at open. A vault owner who could close agencies could confiscate the use
+    # of other people's assets at will.
+    "08_DSA.pact::C_CloseAgency":           "CAP_EnforceAccountOwnership",
+    "08_DSA.pact::C_ReopenAgency":          "CAP_EnforceAccountOwnership",
     # 01_TS02-C1 / 02_TS02-C2 (2026-09-22). INTRA-TALOS delegations: a thin alias that calls a
     # SIBLING wrapper in the same file, so the entrypoint's own body has no `ref-X::` call at all.
     # Keys use the BARE name (the lookup does name.split("|")[-1]), which is why DPSF| and DPNF|

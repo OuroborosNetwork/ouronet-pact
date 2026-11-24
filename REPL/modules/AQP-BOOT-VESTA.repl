@@ -109,8 +109,8 @@
         (ref-SWP:module{SwapperV5} SWP)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-        (ref-SCR:module{AcquisitionScoresV9} AQP-SCORE)
-        (ref-AQP:module{AcquisitionPoolsV4} AQP-POOL)
+        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
     )
     (let

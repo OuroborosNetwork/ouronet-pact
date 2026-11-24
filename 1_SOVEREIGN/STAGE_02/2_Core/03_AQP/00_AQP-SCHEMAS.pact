@@ -24,7 +24,7 @@
 
 (namespace "ouronet-ns")
 
-(interface AcquisitionSchemasV5
+(interface AcquisitionSchemasV6
 
     ;;<=========================================================================>
     ;;{1}  ANK   — anchors, boost classes, user boost
@@ -440,6 +440,28 @@
         ;;                                                        counts ghost nonces that nzs misses). -1 for amount-based pools (class 0/1, N/A);
         ;;                                                        0 at issue for nonce-based pools (class 2/3/4). +1 on a position going empty->occupied,
         ;;                                                        -1 on occupied->empty (last amount removed). Finalize uses nns==0 for nonce pools.
+        ;;
+        ;;
+        ;;DELEGATION (DSA AGENCY POOLS) — added 2026-11-24. All three are BAR/0.0 on an ORDINARY
+        ;;pool, which is every pool that existed before this field set and is what the backfill
+        ;;writes. Non-BAR makes this an AGENCY pool and changes exactly two things: who owns it,
+        ;;and that the operator's own stake is floored.
+        ;;
+        ;;WHY A POOL CAN BE OPENED BY A NON-OWNER OF THE ASSET AT ALL. The ordinary rule is that
+        ;;a pool for asset X may only be issued by X's owner (AQP|C>ISSUE-POOL -> CAP_AqpAssetOwner).
+        ;;A delegation vault's whole purpose is to let STRANGERS run agencies on the owner's asset,
+        ;;and an agency needs its own pool -- `dsa-two-agencies.repl` <<2A-3>> proves two agencies
+        ;;sharing one pool DEADLOCK, because each one's open needs the other's scores already
+        ;;linked and admission requires them BAR. So the operator pays for the privilege a
+        ;;different way: not by owning the asset, but by locking collateral in permanently.
+        delegation-fvt:string                                   ;;[.]   BAR = ordinary pool. Else: the DSA vault this agency pool serves.
+        delegation-operator:string                              ;;[.]   BAR = ordinary. Else: the operator — and this pool's OWNER (see URC_AqpOwnerKonto).
+        ;;THE FLOOR IS THE MARK. Non-zero = the agency is OPEN and the operator may not withdraw
+        ;;below it; zero = CLOSED (or ordinary), and the operator is free to exit. Storing it
+        ;;rather than deriving `unit-score/2` from the DSA template is forced by DEPLOY ORDER, not
+        ;;preference: the floor is enforced in AQP-POOL (module 03) and the template lives in DSA
+        ;;(module 08), which loads later and therefore cannot be read from here.
+        delegation-floor:decimal                                ;;[M]   0.0 = ordinary or closed. Else: quintessence the operator may never drop below.
         ;;
         ;;Select Keys
         aqp-id:string
@@ -998,9 +1020,53 @@
         fee-per-mille:integer                                   ;;[M]   flat fee 1..500 (= 0.1%..50%) on delegators
         nodes:integer                                           ;;[M]   oracle: nodes the operator runs (capture cap)
         uptime:integer                                          ;;[M]   oracle: promile 1..1000 (1000 = full)
+        ;;
+        ;;CLOSE / REOPEN — added 2026-11-24. An agency is never DELETED, and that is deliberate
+        ;;rather than a limitation we accepted: a score's `fvt-link` is written ONCE and never
+        ;;re-pointed (SCR schema), so its membership of this FVT is permanent whatever we do. The
+        ;;honest model is therefore a member that can be turned OFF -- which is what
+        ;;FVT|ScoreEntityLink.enabled already is -- and a row that records the fact.
+        ;;
+        ;;AND THE SAME PROPERTY IS WHAT MAKES REOPEN NECESSARY. Because admission
+        ;;(FVT|XE>ADMIT-DELEGATION) demands all three fvt-links be BAR, a closed agency's scores
+        ;;can NEVER be re-admitted. Reopening therefore cannot go through CC_OpenAgency; it is its
+        ;;own entrypoint that re-enables the member and re-stakes. The pool and the triplet are
+        ;;REUSED. That is not merely an economy: open/close cycling would otherwise mint three
+        ;;permanent fvt-links and a ScoreEntityLink row every time, and the vault's score-entity
+        ;;count is the term CC_OpenAgency's stake leg scans -- so littering it makes every future
+        ;;open more expensive for everyone, forever.
+        closed:bool                                             ;;[M]   true = wound down. Member disabled, floor released, pool reusable.
+        ;;The agency's own label, independent of the three score ids it was minted with. Those are
+        ;;fixed at issue (<Name>Bronze/Silver/Golden) and a reopened agency keeps them, so without
+        ;;this field a reopen could never be renamed. BAR = fall back to the score-id stem.
+        display-name:string                                     ;;[M]   BAR = derive from the triplet's rung names.
         ;;Select Keys
         fvt-id:string
         score-entity-id:string
+    )
+    (defschema DSA|OperatorAgency
+        @doc "Key = <FVT-ID> | <operator-konto>. ONE AGENCY PER OPERATOR PER VAULT, EVER -- the \
+            \ anti-respawn gate and the reuse index, in one row. \
+            \ \
+            \ Open/close cycling is an attack on the whole vault, not just untidiness: every open \
+            \ mints three PERMANENT fvt-links and a ScoreEntityLink row, and the vault's \
+            \ score-entity count is exactly what CC_OpenAgency's stake leg scans \
+            \ (RPS::URH_FvtEnabledScoreEntityIdsForFvt). Left unchecked, one account could make \
+            \ every future open dearer for everybody, permanently and for free. \
+            \ \
+            \ THIS ROW IS WHY THAT IS FREE NO LONGER: CC_IssueAgency refuses when it exists, and \
+            \ C_ReopenAgency reads it to find the pool and triplet to pick back up. A keyed row \
+            \ rather than a `select` over agencies, deliberately -- gating opens on a scan would \
+            \ make open scale with the very count being defended. \
+            \ \
+            \ IT DOES NOT MAKE SPAM IMPOSSIBLE, and should not be described as if it did: N \
+            \ accounts still buy N agencies. What it removes is the ZERO-COST path, where one \
+            \ account recycles its open gate indefinitely."
+        score-entity-id:string                                  ;;[.]   the triplet this operator opened here, reused on reopen
+        pool-id:string                                          ;;[.]   their agency pool, reused on reopen
+        ;;Select Keys
+        fvt-id:string
+        operator-konto:string
     )
     (defschema DSA|OracleAuth
         @doc "Key = <FVT-ID>. The FVT-owner-delegated key allowed to write the daily {nodes, uptime} oracle values \
