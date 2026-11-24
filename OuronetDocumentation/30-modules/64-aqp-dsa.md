@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `LUvzz5hejpZDpw-nb8c1vabBNtbD55WOhKbduHL0P5k` |
-| deployed size | 78,765 characters |
-| implements | `OuronetPolicyV2`, `DsaV7` |
+| module hash | `Q04egVL0z3S0k6tUVQR9T9xzJDoxLhX-J9Itt5U5nWo` |
+| deployed size | 95,138 characters |
+| implements | `OuronetPolicyV2`, `DsaV8` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact` |
 
 **Tables it owns** — 6
@@ -32,13 +32,13 @@ _To be written._
 
 `DSA|A>ORACLE-WRITE`, `DSA|C>BURN-ROYALTY`, `DSA|C>CLOSE-AGENCY`, `DSA|C>DEFINE-VAULT`, `DSA|C>FUEL-ROYALTY`, `DSA|C>OPEN-AGENCY`, `DSA|C>RECOMPUTE-CAPTURE`, `DSA|C>REOPEN-AGENCY`, `DSA|C>SET-AGENCY-FEE`, `DSA|C>SET-ORACLE-AUTH`, `DSA|C>WITHDRAW-ROYALTY`, `GOV`, `GOV|DSA_ADMIN`, `P|DSA|CALLER`, `P|DSA|REMOTE-GOV`, `P|DT`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** — 77, grouped by what their prefix promises
+**Functions** — 78, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
 | `URCi_` cost readers | 12 | returns what an operation will charge | `URCi_BurnRoyalty`, `URCi_BurnRoyaltyFull`, `URCi_DefineDelegationVault`, `URCi_FuelRoyalty`, `URCi_FuelRoyaltyFull`, `URCi_OpenAgency` …+6 |
 | `URC_` derived reads | 6 | read and derive; no enforce | `URC_AgencyQuintessence`, `URC_CaptureUnits`, `URC_DsaOpenGate`, `URC_DsaOperatorHasAgency`, `URC_DsaTemplateActive`, `URC_DsaTemplateExists` |
-| `UEV_` validators | 1 | read and enforce; may abort the transaction | `UEV_OpenGate` |
+| `UEV_` validators | 2 | read and enforce; may abort the transaction | `UEV_AgencyMatchesTemplate`, `UEV_OpenGate` |
 | `UCk_` pure compute (key) | 2 | builds a composite table key | `UCk_Agency`, `UCk_OperatorAgency` |
 | `UC_` pure compute | 1 | arguments only -- no reads, no enforce | `UC_CaptureWeight` |
 | `WI_` writers (insert) | 4 | one write site each | `WI_Agency`, `WI_OperatorAgency`, `WI_OracleAuth`, `WI_Template` |
@@ -49,15 +49,13 @@ _To be written._
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 24 | carries no StoicSyntax prefix | `CT_Bar`, `CT_EmptyCumulator`, `GOV|Demiurgoi`, `UDC_DSA|Agency`, `UDC_DSA|OperatorAgency`, `UDC_DSA|OracleAuth` …+18 |
 
-> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
->
-> - **functions** in the repository only: `UEV_AgencyMatchesTemplate`
+> Repository and chain agree on every declared shape.
 
 **Capabilities** -- 18
 
 `DSA|A>ORACLE-WRITE`, `DSA|C>BURN-ROYALTY`, `DSA|C>CLOSE-AGENCY`, `DSA|C>DEFINE-VAULT`, `DSA|C>FUEL-ROYALTY`, `DSA|C>OPEN-AGENCY`, `DSA|C>RECOMPUTE-CAPTURE`, `DSA|C>REOPEN-AGENCY`, `DSA|C>SET-AGENCY-FEE`, `DSA|C>SET-ORACLE-AUTH`, `DSA|C>WITHDRAW-ROYALTY`, `GOV`, `GOV|DSA_ADMIN`, `P|DSA|CALLER`, `P|DSA|REMOTE-GOV`, `P|DT`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** -- 77, grouped by what the prefix promises
+**Functions** -- 78, grouped by what the prefix promises
 
 *Cost readers* (12) — price an operation; the exec path and the preview both call these
 
@@ -75,9 +73,9 @@ _To be written._
 
 `P|UR_IMP`, `UR_DSA-AGN|Agency`, `UR_DSA-AGN|Closed`, `UR_DSA-AGN|DisplayName`, `UR_DSA-AGN|FeePerMille`, `UR_DSA-AGN|Nodes`, `UR_DSA-AGN|Operator`, `UR_DSA-AGN|Uptime`, `UR_DSA-OPA|PoolId`, `UR_DSA-OPA|ScoreEntityId`, `UR_DSA-ORA|Guard`, `UR_DSA-TMP|Active`, `UR_DSA-TMP|ModelId`, `UR_DSA-TMP|Template`, `UR_DSA-TMP|UnitScore`
 
-*Validators* (2) — read and enforce; failure aborts
+*Validators* (3) — read and enforce; failure aborts
 
-`P|UEV_IMC`, `UEV_OpenGate`
+`P|UEV_IMC`, `UEV_AgencyMatchesTemplate`, `UEV_OpenGate`
 
 *Constructors* (4) — build objects
 

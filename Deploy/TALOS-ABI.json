@@ -7788,6 +7788,10 @@
    {
     "name": "stake-nonces",
     "type": "[integer]"
+   },
+   {
+    "name": "stake-amounts",
+    "type": "[integer]"
    }
   ],
   "TS02-C3.AQP-DSA|CC_OpenAgency": [
@@ -7822,6 +7826,10 @@
    {
     "name": "stake-nonces",
     "type": "[integer]"
+   },
+   {
+    "name": "stake-amounts",
+    "type": "[integer]"
    }
   ],
   "TS02-C3.AQP-DSA|CC_ReopenAgency": [
@@ -7851,6 +7859,10 @@
    },
    {
     "name": "stake-nonces",
+    "type": "[integer]"
+   },
+   {
+    "name": "stake-amounts",
     "type": "[integer]"
    }
   ],
@@ -8857,6 +8869,10 @@
    },
    {
     "name": "nonces",
+    "type": "[integer]"
+   },
+   {
+    "name": "nonce-amounts",
     "type": "[integer]"
    }
   ],
@@ -19770,5 +19786,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "15e020ab1618faa8"
+ "surfaceHash": "7a42b459f05aebc4"
 }

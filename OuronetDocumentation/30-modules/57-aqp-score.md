@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `uMn4972qA4PkjAg3fmp3h_kRZzsjf8R-DbRST6mkv10` |
-| deployed size | 323,565 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionScoresV10` |
+| module hash | `4-5FSZfA8F65Fr386p03vW__8kmA8tGk1mgEReUdxFs` |
+| deployed size | 334,899 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionScoresV11` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact` |
 
 **Tables it owns** — 13
@@ -36,12 +36,12 @@ _To be written._
 
 `GOV`, `GOV|AQP-SCORE_ADMIN`, `P|AQP-SCORE|CALLER`, `P|SECURE-CALLER`, `SCR|C>COMBINE-TRIPLET-SCORE-MODEL`, `SCR|C>CONTROL-SCORE`, `SCR|C>CREATE-BOOST-CLASS-LINK-SCORE`, `SCR|C>CREATE-BOOST-LINK-SCORE`, `SCR|C>ENABLE-DEB-BOOST-SCORE`, `SCR|C>ISSUE-LIQUIDITY-SCORE`, `SCR|C>ISSUE-NF-SCORE-DEFINITION`, `SCR|C>ISSUE-NF-SET-SCORE-DEFINITION`, `SCR|C>ISSUE-NON-FUNGIBLE-SCORE`, `SCR|C>ISSUE-ORTO-FUNGIBLE-SCORE`, `SCR|C>ISSUE-SCORE-FROM-MODEL`, `SCR|C>ISSUE-SEMI-FUNGIBLE-SCORE`, `SCR|C>ISSUE-SF-SCORE-DEFINITION`, `SCR|C>ISSUE-SINGLE-SCORE-MODEL`, `SCR|C>ISSUE-TRIPLET`, `SCR|C>ISSUE-TRUE-FUNGIBLE-SCORE`, `SCR|C>LOCK-SCORE-DRIFT`, `SCR|C>ROTATE-OWNERSHIP-SCORE`, `SCR|C>SET-SINGLE-SHARE-WEIGHT`, `SCR|C>UPDATE-MULTIPLIERS`, `SCR|XE>APPLY-RAW-BASE-DELTA`, `SCR|XE>CREATE-AQPOOL-LINK`, `SCR|XE>CREATE-FVT-LINK`, `SCR|XE>DRAIN-BASE`, `SCR|XE>NUKE-SCORE-FOR-VACATE`, `SCR|XE>REFRESH-USER-SCORE-DEB`, `SCR|XE>REVOKE-AQPOOL-LINK`, `SCR|XE>UPDATE-LP-STAKE-DPTF-LP`, `SCR|XE>UPDATE-LP-STAKE-ORTO-LP`, `SCR|XE>UPDATE-STAKE-DPNF`, `SCR|XE>UPDATE-STAKE-DPOF`, `SCR|XE>UPDATE-STAKE-DPOF-SPECIAL`, `SCR|XE>UPDATE-STAKE-DPSF`, `SCR|XE>UPDATE-STAKE-DPTF`, `SCR|XI>ISSUE-SCORE`, `SCR|XI>X_ISSUE-NF-SCORE-DEFINITION`, `SECURE`
 
-**Functions** — 261, grouped by what their prefix promises
+**Functions** — 272, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
 | `URCi_` cost readers | 15 | returns what an operation will charge | `URCi_CombineTripletModel`, `URCi_Control`, `URCi_CreateBoostClassLink`, `URCi_CreateBoostLink`, `URCi_EnableDebBoost`, `URCi_IssueNonFungibleScoreDefinition` …+9 |
-| `URC_` derived reads | 21 | read and derive; no enforce | `URC_HubsFirstScoreIds`, `URC_IsTrueTriplet`, `URC_LpAmountToLpDenominatorEquivalent`, `URC_NFTraitKeysList`, `URC_OrtoDpofIsSpecialLeg`, `URC_OrtoDpofUsesSleepingMultiplier` …+15 |
+| `URC_` derived reads | 31 | read and derive; no enforce | `URC_HubsFirstScoreIds`, `URC_IsTrueTriplet`, `URC_LpAmountToLpDenominatorEquivalent`, `URC_ModelCollectableId`, `URC_ModelEntityId`, `URC_ModelMemberScoreIds` …+25 |
 | `UEV_` validators | 13 | read and enforce; may abort the transaction | `UEV_DpnfStakeScoreContext`, `UEV_DpofSpecialStakeScoreContext`, `UEV_DpofStakeScoreContext`, `UEV_DpsfStakeScoreContext`, `UEV_DptfStakeScoreContext`, `UEV_ExecutorIzScoreOwner` …+7 |
 | `UCx_` pure compute (auxiliary) | 1 | a private helper of the function above it | `UCx_StakeEqualNativeUnitRawWeight` |
 | `UCk_` pure compute (key) | 10 | builds a composite table key | `UCk_NFClassScore`, `UCk_NFDefRevision`, `UCk_NFScore`, `UCk_NFTraitKeys`, `UCk_NFTraitScore`, `UCk_SFDefRevision` …+4 |
@@ -49,21 +49,19 @@ _To be written._
 | `WI_` writers (insert) | 3 | one write site each | `WI_Score`, `WI_ScoreEntityModel`, `WI_Triplet` |
 | `WW_` writers (upsert) | 7 | one write site each | `WW_NFClassScore`, `WW_NFDefRevision`, `WW_NFTraitKeys`, `WW_NFTraitScore`, `WW_SFDefRevision`, `WW_SFScore` …+1 |
 | `XI_` protected (internal) | 13 | this module only | `XI_Control`, `XI_CreateBoostClassLink`, `XI_CreateBoostLink`, `XI_EnableDebBoost`, `XI_Issue`, `XI_IssueNonFungibleScoreDefinitionCore` …+7 |
-| `XE_` protected (external) | 11 | for other modules; opens with the IMC gate | `XE_ApplyCollectableStakeDelta`, `XE_ApplyOrtoFungibleStakeDelta`, `XE_ApplyRawBaseDelta`, `XE_ApplyTrueFungibleStakeDelta`, `XE_CreateAqpoolLink`, `XE_CreateFvtLink` …+5 |
+| `XE_` protected (external) | 12 | for other modules; opens with the IMC gate | `XE_ApplyCollectableStakeDelta`, `XE_ApplyOrtoFungibleStakeDelta`, `XE_ApplyRawBaseDelta`, `XE_ApplyTrueFungibleStakeDelta`, `XE_CreateAqpoolLink`, `XE_CreateFvtLink` …+6 |
 | `AA_` admin (heavy) | 1 | admin key; reaches a scan somewhere in its tree | `AA_MigrateDriftLocked` |
 | `C_` client | 19 | reached via Talos, never called directly | `C_CombineTripletScoreModel`, `C_Control`, `C_CreateBoostClassLink`, `C_CreateBoostLink`, `C_EnableDebBoost`, `C_IssueLiquidityScore` …+13 |
 | `P|` policy | 10 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_DefineUnity`, `P|A_RemoveIMP`, `P|A_SetIMP` …+4 |
 | *(unclassified)* | 128 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `CT_EmptyCumulator`, `GOV|Demiurgoi`, `UDC_SCR|NF|ClassSchema`, `UDC_SCR|NF|DefRevision` …+122 |
 
-> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
->
-> - **functions** in the repository only: `URC_ModelCollectableId`, `URC_ModelEntityId`, `URC_ModelMemberScoreIds`, `URC_ModelScoreClass`, `URC_ScoreEntityAnchorId`, `URC_ScoreEntityExists`, `URC_ScoreEntityFvtLinksAllBar`, `URC_ScoreEntityMemberIds`
+> Repository and chain agree on every declared shape.
 
 **Capabilities** -- 41
 
 `GOV`, `GOV|AQP-SCORE_ADMIN`, `P|AQP-SCORE|CALLER`, `P|SECURE-CALLER`, `SCR|C>COMBINE-TRIPLET-SCORE-MODEL`, `SCR|C>CONTROL-SCORE`, `SCR|C>CREATE-BOOST-CLASS-LINK-SCORE`, `SCR|C>CREATE-BOOST-LINK-SCORE`, `SCR|C>ENABLE-DEB-BOOST-SCORE`, `SCR|C>ISSUE-LIQUIDITY-SCORE`, `SCR|C>ISSUE-NF-SCORE-DEFINITION`, `SCR|C>ISSUE-NF-SET-SCORE-DEFINITION`, `SCR|C>ISSUE-NON-FUNGIBLE-SCORE`, `SCR|C>ISSUE-ORTO-FUNGIBLE-SCORE`, `SCR|C>ISSUE-SCORE-FROM-MODEL`, `SCR|C>ISSUE-SEMI-FUNGIBLE-SCORE`, `SCR|C>ISSUE-SF-SCORE-DEFINITION`, `SCR|C>ISSUE-SINGLE-SCORE-MODEL`, `SCR|C>ISSUE-TRIPLET`, `SCR|C>ISSUE-TRUE-FUNGIBLE-SCORE`, `SCR|C>LOCK-SCORE-DRIFT`, `SCR|C>ROTATE-OWNERSHIP-SCORE`, `SCR|C>SET-SINGLE-SHARE-WEIGHT`, `SCR|C>UPDATE-MULTIPLIERS`, `SCR|XE>APPLY-RAW-BASE-DELTA`, `SCR|XE>CREATE-AQPOOL-LINK`, `SCR|XE>CREATE-FVT-LINK`, `SCR|XE>DRAIN-BASE`, `SCR|XE>NUKE-SCORE-FOR-VACATE`, `SCR|XE>REFRESH-USER-SCORE-DEB`, `SCR|XE>REVOKE-AQPOOL-LINK`, `SCR|XE>UPDATE-LP-STAKE-DPTF-LP`, `SCR|XE>UPDATE-LP-STAKE-ORTO-LP`, `SCR|XE>UPDATE-STAKE-DPNF`, `SCR|XE>UPDATE-STAKE-DPOF`, `SCR|XE>UPDATE-STAKE-DPOF-SPECIAL`, `SCR|XE>UPDATE-STAKE-DPSF`, `SCR|XE>UPDATE-STAKE-DPTF`, `SCR|XI>ISSUE-SCORE`, `SCR|XI>X_ISSUE-NF-SCORE-DEFINITION`, `SECURE`
 
-**Functions** -- 261, grouped by what the prefix promises
+**Functions** -- 272, grouped by what the prefix promises
 
 *Cost readers* (15) — price an operation; the exec path and the preview both call these
 
@@ -73,9 +71,9 @@ _To be written._
 
 `URH_SCR|AllScoreIds`, `URH_SCR|NFClassScoreDefinition`, `URH_SCR|NFTraitScoreDefinition`, `URH_SCR|PoolScoreIdsWithHolders`, `URH_SCR|SFScoreDefinition`, `URH_SCR|ScoreDefinedNonFungibles`, `URH_SCR|ScoreDefinedSemiFungibles`, `URH_SCR|ScoreHolderAccounts`
 
-*Derived reads* (26) — read and compute; no enforce
+*Derived reads* (36) — read and compute; no enforce
 
-`URC_HubsFirstScoreIds`, `URC_IsTrueTriplet`, `URC_LpAmountToLpDenominatorEquivalent`, `URC_NFTraitKeysList`, `URC_OrtoDpofIsSpecialLeg`, `URC_OrtoDpofUsesSleepingMultiplier`, `URC_SCR|LiveRemainingTerm`, `URC_SCR|SleepingLegHeldMultiplier`, `URC_SCR|SleepingLegHeldWeight`, `URC_SCR|SleepingLegWeight`, `URC_ScoreEntityModelExists`, `URC_SignedBaseDeltaForDpnfStake`, `URC_SignedBaseDeltaForDpofStake`, `URC_SignedBaseDeltaForDpsfStake`, `URC_SignedBaseDeltaForDptfLpStake`, `URC_SignedBaseDeltaForDptfStake`, `URC_SignedBaseDeltaForOrtoLpStake`, `URC_SignedBaseDeltaForSpecialDpofStake`, `URC_SingularUserScoreDeltaFromSignedUserBase`, `URC_StakeLpTokenToNativeLpDptf`, `URC_StakeScoreDeltaIgnisCumulator`, `URC_StakeScoreDeltaIgnisUnit`, `URC_TripletCategoryForClass`, `URC_TripletCategoryMatchesFvtClass`, `URC_TripletExists`, `URC_U-SCR|UserScoreDebStale`
+`URC_HubsFirstScoreIds`, `URC_IsTrueTriplet`, `URC_LpAmountToLpDenominatorEquivalent`, `URC_ModelCollectableId`, `URC_ModelEntityId`, `URC_ModelMemberScoreIds`, `URC_ModelScoreClass`, `URC_NFTraitKeysList`, `URC_OrtoDpofIsSpecialLeg`, `URC_OrtoDpofUsesSleepingMultiplier`, `URC_SCR|LiveRemainingTerm`, `URC_SCR|SleepingLegHeldMultiplier`, `URC_SCR|SleepingLegHeldWeight`, `URC_SCR|SleepingLegWeight`, `URC_ScoreEntityAnchorId`, `URC_ScoreEntityExists`, `URC_ScoreEntityFvtLinksAllBar`, `URC_ScoreEntityMemberIds`, `URC_ScoreEntityModelExists`, `URC_ScoreEntityType`, `URC_ScoreExists`, `URC_SignedBaseDeltaForDpnfStake`, `URC_SignedBaseDeltaForDpofStake`, `URC_SignedBaseDeltaForDpsfStake`, `URC_SignedBaseDeltaForDptfLpStake`, `URC_SignedBaseDeltaForDptfStake`, `URC_SignedBaseDeltaForOrtoLpStake`, `URC_SignedBaseDeltaForSpecialDpofStake`, `URC_SingularUserScoreDeltaFromSignedUserBase`, `URC_StakeLpTokenToNativeLpDptf`, `URC_StakeScoreDeltaIgnisCumulator`, `URC_StakeScoreDeltaIgnisUnit`, `URC_TripletCategoryForClass`, `URC_TripletCategoryMatchesFvtClass`, `URC_TripletExists`, `URC_U-SCR|UserScoreDebStale`
 
 *Point reads* (75) — one row or field by key
 
@@ -105,9 +103,9 @@ _To be written._
 
 `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_DefineUnity`, `P|A_RemoveIMP`, `P|A_SetIMP`
 
-*External entry* (11) — callable by other modules only
+*External entry* (12) — callable by other modules only
 
-`XE_ApplyCollectableStakeDelta`, `XE_ApplyOrtoFungibleStakeDelta`, `XE_ApplyRawBaseDelta`, `XE_ApplyTrueFungibleStakeDelta`, `XE_CreateAqpoolLink`, `XE_CreateFvtLink`, `XE_DrainBase`, `XE_NukeScoreForVacate`, `XE_RefreshUserScoreDeb`, `XE_RevokeAqpoolLink`, `XE_SetScoreMultipliers`
+`XE_ApplyCollectableStakeDelta`, `XE_ApplyOrtoFungibleStakeDelta`, `XE_ApplyRawBaseDelta`, `XE_ApplyTrueFungibleStakeDelta`, `XE_CreateAqpoolLink`, `XE_CreateFvtLink`, `XE_CreateFvtLinksForEntity`, `XE_DrainBase`, `XE_NukeScoreForVacate`, `XE_RefreshUserScoreDeb`, `XE_RevokeAqpoolLink`, `XE_SetScoreMultipliers`
 
 *Internal writes* (21) — this module only; writes under a capability
 

@@ -22,7 +22,7 @@
         (lumy:string KST.LUMY)
         (dhcd-id:string "DHCD-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
@@ -34,10 +34,10 @@
         ]
     )
     (print (format "<(C_StakeSemiFungible ANHD nonce-5)> => \"{}\"" [
-        (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable patron anhd anhd pool-id dhcd-id [5])
+        (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable patron anhd anhd pool-id dhcd-id [5] (DPDC.UR_AccountNoncesSupplies anhd dhcd-id true [5]))
     ]))
     (print (format "<(C_StakeSemiFungible LUMY nonce-5)> => \"{}\"" [
-        (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable patron lumy lumy pool-id dhcd-id [5])
+        (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable patron lumy lumy pool-id dhcd-id [5] (DPDC.UR_AccountNoncesSupplies lumy dhcd-id true [5]))
     ]))
     (let
         (
@@ -77,7 +77,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
@@ -170,7 +170,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCodingDivision"))
@@ -241,7 +241,7 @@
         (auryn-id:string "AURYN-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHCompany"))
@@ -257,7 +257,7 @@
         ]
     )
     (print (format "<(C_StakeSemiFungible LUMY E|DH tier-6)> => \"{}\"" [
-        (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable patron lumy lumy pool-id edh-id [6])
+        (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable patron lumy lumy pool-id edh-id [6] (DPDC.UR_AccountNoncesSupplies lumy edh-id true [6]))
     ]))
     (let
         (

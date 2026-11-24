@@ -166,7 +166,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
         (
@@ -224,7 +224,7 @@
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
         (
@@ -259,7 +259,7 @@
                 ;;blank scores.
                 (expect-failure "<<2A-3>> a shared pool DEADLOCKS -- neither agency can open"
                     "Invalid FVT reward pipeline: employed score missing enabled FVT ScoreEntityLink or reward DPTF"
-                    (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id pool-id tripA 100 dhoc [-2])) ]))))
+                    (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id pool-id tripA 100 dhoc [-2] (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2]))) ]))))
 (env-sigs [])
 ;;ROLLED BACK: the shared pool and its six score links must not survive into 2A-03.
 (rollback-tx)
@@ -292,7 +292,7 @@
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
         (
@@ -316,8 +316,8 @@
                 (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto poolB) poolB (ref-U|DALOS::UDC_Makeid n)))
              ["TwAgencyBBronze" "TwAgencyBSilver" "TwAgencyBGolden"])
         ;; open A (ANHD, 100k frag -2 => 1000 Q, clears the 1000 gate) and B (LUMY, 200k => 2000)
-        (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id poolA tripA 100 dhoc [-2])
-        (ref-TS02-C3::AQP-DSA|CC_OpenAgency lumy lumy fvt-id poolB tripB 50 dhoc [-2])
+        (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id poolA tripA 100 dhoc [-2] (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2]))
+        (ref-TS02-C3::AQP-DSA|CC_OpenAgency lumy lumy fvt-id poolB tripB 50 dhoc [-2] (DPDC.UR_AccountNoncesSupplies lumy dhoc true [-2]))
         (let
             (
                 (qa0:decimal (AQP-DSA.URC_AgencyQuintessence tripA))
@@ -329,7 +329,7 @@
                     [100 50] [(AQP-DSA.UR_DSA-AGN|FeePerMille fvt-id tripA)
                               (AQP-DSA.UR_DSA-AGN|FeePerMille fvt-id tripB)]) ])
             ;; THE DELEGATOR CHOOSES -- by choosing the POOL. EMMA holds 200000 frag -2 (= 2000 Q).
-            (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable emma emma emma poolB dhoc [-2])
+            (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable emma emma emma poolB dhoc [-2] (DPDC.UR_AccountNoncesSupplies emma dhoc true [-2]))
             (let
                 (
                     (qa1:decimal (AQP-DSA.URC_AgencyQuintessence tripA))
@@ -385,7 +385,7 @@
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-DPDC:module{DpdcV3} DPDC)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     ;;EMMA's frag -2 went into poolB earlier, so she is refunded here. 150000 frag -2 at the
     ;;TwSilverModel value (10.0, x0.001 fragment scale) = 1500 quintessence, which clears
@@ -398,7 +398,8 @@
         )
         ;;==== THE ONE CALL. Pool + 3 scores + employ + admit + stake + gate. ====
         (print (format "<(AQP-DSA|CC_IssueAgency)> => \"{}\""
-            [(ref-TS02-C3::AQP-DSA|CC_IssueAgency emma emma fvt-id "EmmaCo" 120 [-2])]))
+            [(ref-TS02-C3::AQP-DSA|CC_IssueAgency emma emma fvt-id "EmmaCo" 120 [-2]
+                (DPDC.UR_AccountNoncesSupplies emma dhoc true [-2]))]))
         (let
             (
                 (pool-id:string (ref-U|DALOS::UDC_Makeid "EmmaCoPool"))
@@ -429,7 +430,8 @@
                 ;;THE ANTI-RESPAWN GATE — the attack this closes is free FVT pollution.
                 (expect-failure "<<2A-17>> the same operator cannot open a SECOND agency here"
                     "already has an agency on this vault"
-                    (ref-TS02-C3::AQP-DSA|CC_IssueAgency emma emma fvt-id "EmmaCo2" 120 [-2]))
+                    (ref-TS02-C3::AQP-DSA|CC_IssueAgency emma emma fvt-id "EmmaCo2" 120 [-2]
+                        (DPDC.UR_AccountNoncesSupplies emma dhoc true [-2])))
                 ;;THE LOCK — the operator paid for the pool with collateral that cannot leave.
                 ;;THE LOCK IS REAL. Withdrawing the whole 150000 would leave 0 against a floor
                 ;;of 1000. `nonce-amounts` is explicit because the unstake addresses an exact
@@ -474,7 +476,7 @@
         (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-RPS:module{AcquisitionRewardPerShareV11} RPS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
         (
@@ -506,7 +508,8 @@
                 0.0 (ref-DSA::URC_AgencyQuintessence trip)) ])
         ;;==== REOPEN — mints NOTHING. Same pool, same triplet, new name. ====
         (print (format "<(AQP-DSA|CC_ReopenAgency)> => \"{}\""
-            [(ref-TS02-C3::AQP-DSA|CC_ReopenAgency emma emma fvt-id trip 300 "EmmaCoRedux" [-2])]))
+            [(ref-TS02-C3::AQP-DSA|CC_ReopenAgency emma emma fvt-id trip 300 "EmmaCoRedux" [-2]
+                (DPDC.UR_AccountNoncesSupplies emma dhoc true [-2]))]))
         (map print
           [ (expect "<<2A-26>> reopened: enabled again, open again, floor restamped, renamed"
                 [true false 1000.0 300 "EmmaCoRedux"]
@@ -689,7 +692,7 @@
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
         (
@@ -742,7 +745,8 @@
         ;;===== THE OPEN =====
         ;;LUMY is not the vault owner and not the DHOC owner. One call.
         (print (format "<(CC_IssueAgency, single-score)> => \"{}\""
-            [(ref-TS02-C3::AQP-DSA|CC_IssueAgency lumy lumy fvt-id "LumySolo" 120 [-2])]))
+            [(ref-TS02-C3::AQP-DSA|CC_IssueAgency lumy lumy fvt-id "LumySolo" 120 [-2]
+                (DPDC.UR_AccountNoncesSupplies lumy dhoc true [-2]))]))
         (let
             (
                 (entity:string (ref-SCR::URC_ModelEntityId model-id "LumySolo"))
@@ -900,3 +904,136 @@
 (commit-tx)
 (print "")
 (print "dsa-two-agencies.repl — THE SHIPPED dsa-family-id BACKFILL (2A-38 .. 2A-40)")
+
+;;|| NEXT >
+;;|| ================================================================
+;;|| 2A-41..2A-45 — STAKING A CHOSEN AMOUNT OF AN SFT NONCE (PureV40)
+;;||
+;;|| OWNER RULING, 2026-11-24: "its high time for the update to the pact code, that alows staking
+;;|| a specific amount of your existing SFTs (of a given nonce), just like the unstake, instead of
+;;|| staking them all."
+;;||
+;;|| WHAT WAS ACTUALLY WRONG, AND HOW SMALL IT WAS. `CC_CollectableStakeFlow` has taken
+;;|| `nonce-amounts` in BOTH directions since it was written; the flow capability makes no
+;;|| whole-balance assumption; the @event capability already carried the amounts; unstake has
+;;|| always been caller-supplied. The entire rule was ONE derivation in ONE Talos wrapper:
+;;||     (nonce-amounts (UR_AccountNoncesSupplies executor collectable-id true nonces))
+;;|| Three sites ran it -- the DPSF stake wrapper and, worse, BOTH agency-open legs, so an
+;;|| operator clearing a 10,000-quintessence gate staked EVERY fragment of whichever nonces
+;;|| reached it.
+;;||
+;;|| THE SECOND ASSERTION IS THE ONE THAT COULD NOT EXIST BEFORE. Staking the same nonce twice
+;;|| was UNREACHABLE while the wrapper took the whole balance: after the first stake the holder
+;;|| has none left, so a second call stakes 0. Partial staking makes accumulation reachable for
+;;|| the first time, and "it accumulates" was an assumption about code no test had ever run.
+;;|| ================================================================
+(begin-tx "2A-41 - partial SFT stake, twice, and the over-balance refusal")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 120000000)(env-gas 0)
+(env-chain-data { "block-time": (time "2027-12-01T00:03:00Z") })
+;;==== 2A-41 · 01 · env-sigs (caps) ====
+(print "--- [2A-41 · 01 · env-sigs (caps)] ---")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+    , "caps":
+      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+;;==== 2A-41 · 02 · let / invocation ====
+(print "--- [2A-41 · 02 · let / invocation] ---")
+(let
+    (
+        (anhd:string KST.ANHD)
+        (dhoc:string "DHOC-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+    )
+    (let
+        (
+            (poolA:string (ref-U|DALOS::UDC_Makeid "TwPoolA"))
+            ;;THE TRIPLET ID IS COMPUTED FROM ITS THREE RUNGS, not derived from the agency name.
+            ;;`UDC_Makeid "TwAgencyA"` is the id of a SCORE called TwAgencyA, which is not what the
+            ;;agency is keyed by -- asking URC_AgencyQuintessence for it aborts in the rung read.
+            (tripA:string (ref-SCR::UC_ComputeTripletId
+                (ref-U|DALOS::UDC_Makeid "TwAgencyABronze") (ref-U|DALOS::UDC_Makeid "TwAgencyASilver")
+                (ref-U|DALOS::UDC_Makeid "TwAgencyAGolden")))
+        )
+        ;;FRESH FRAGMENTS SO THE ARITHMETIC IS THE TEST'S OWN. Every earlier block in this file
+        ;;stakes whole balances, so the holdings left at this point are a property of those
+        ;;blocks rather than of this one -- asserting a DELTA against a balance read immediately
+        ;;before each stake is what keeps this independent of them.
+        (ref-TS02-C1::DPSF|C_MakeFragments anhd anhd dhoc 2 100)
+        (let*
+            (
+                (before:integer (at 0 (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2])))
+                (q0:decimal (AQP-DSA.URC_AgencyQuintessence tripA))
+                (part:integer (/ before 4))
+            )
+            (map print
+              [ ;;PRECONDITION -- there is a real balance to take a quarter of, and a quarter is
+                ;;strictly less than it. Without this the two assertions below could both pass on
+                ;;a zero balance while proving nothing.
+                (expect "<<2A-41>> precondition: ANHD holds fragments, and a quarter of them is less than all"
+                    [true true] [(> before 0) (< part before)]) ])
+            ;;===== ONE: A PARTIAL STAKE MOVES EXACTLY WHAT WAS ASKED FOR =====
+            (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable anhd anhd anhd poolA dhoc [-2] [part])
+            (let
+                (
+                    (after1:integer (at 0 (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2])))
+                    (q1:decimal (AQP-DSA.URC_AgencyQuintessence tripA))
+                )
+                (map print
+                  [ (expect "<<2A-42>> the holder keeps the rest -- exactly `part` left the wallet"
+                        (- before part) after1)
+                    ;;AND THE SCORE MOVED, which is what makes it a stake rather than a transfer.
+                    (expect "<<2A-42>> ...and the agency's quintessence rose"
+                        true (> q1 q0)) ])
+                ;;===== TWO: STAKING THE SAME NONCE AGAIN ACCUMULATES =====
+                ;;UNREACHABLE BEFORE THIS ROUND. The old wrapper staked the whole balance, so
+                ;;after one stake there was nothing left and a second call staked 0. This is the
+                ;;first time the accumulate path has been executed by anything.
+                (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable anhd anhd anhd poolA dhoc [-2] [part])
+                (let
+                    (
+                        (after2:integer (at 0 (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2])))
+                        (q2:decimal (AQP-DSA.URC_AgencyQuintessence tripA))
+                    )
+                    (map print
+                      [ (expect "<<2A-43>> a second partial stake of the SAME nonce leaves another `part`"
+                            (- before (* 2 part)) after2)
+                        ;;THE DELTAS MATCH. Equal amounts staked twice must move the score by the
+                        ;;same amount twice -- an accumulation that saturated or overwrote would
+                        ;;show here and nowhere else.
+                        (expect "<<2A-43>> ...and the score rose by the SAME amount again"
+                            (- q1 q0) (- q2 q1)) ]))))
+        ;;===== THREE: MORE THAN YOU HOLD IS STILL REFUSED =====
+        ;;NOTHING NEW GUARDS THIS, deliberately. The debit runs through DPDC-T::C_Transfer ->
+        ;;XI_DebitSFT, which refuses an amount the holder does not have. A second balance check in
+        ;;the Talos wrapper would be a reader that can disagree with the ledger it is checking.
+        (let
+            (
+                (held:integer (at 0 (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2])))
+            )
+            (print
+                ;;THE LEDGER'S OWN SENTENCE, built rather than guessed: DPDC-C names the account
+                ;;and the nonce, so pinning a prefix means reproducing the account id, and
+                ;;`format` is how this file already does that elsewhere. Pinning the EXACT message
+                ;;is the point -- a refusal that started coming from somewhere else (a balance
+                ;;check added to the Talos wrapper, say) would still abort the transaction and
+                ;;would still pass a looser assertion.
+                (expect-failure "<<2A-44>> staking more than the holder has is refused by the ledger, not by a new check"
+                    (format "Account {} doesnt hold SFT {} Nonce -2 in sufficient quantity for Operation!"
+                        [anhd dhoc])
+                    (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable
+                        anhd anhd anhd poolA dhoc [-2] [(+ held 1)]))))
+        ""
+    )
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "dsa-two-agencies.repl — PARTIAL SFT STAKE (2A-41 .. 2A-44)")

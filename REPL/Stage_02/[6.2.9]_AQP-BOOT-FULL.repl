@@ -252,7 +252,7 @@
         (patron:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-SWP:module{SwapperV5} SWP)
         (split-smart:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (* 8.0 (ref-DALOS::UR_UsagePrice "smart")))
@@ -336,7 +336,7 @@
         (patron:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (split-smart:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (* 6.0 (ref-DALOS::UR_UsagePrice "smart")))
         )
@@ -943,7 +943,7 @@
             ;;20 whole bronze x 1000 = 20 000 quintessence -- twice the 10 000 gate.
             (print (format "<(EMMA CC_OpenAgency, stake 20 whole bronze)> => \"{}\""
                 [(TS02-C3.AQP-DSA|CC_OpenAgency emma emma fvt-id pool-id
-                    (AQP-SCORE.UC_ComputeTripletId eb es eg) 100 dhoc-id [1])]))
+                    (AQP-SCORE.UC_ComputeTripletId eb es eg) 100 dhoc-id [1] (DPDC.UR_AccountNoncesSupplies emma dhoc-id true [1]))]))
             (print (format "<(EMMA agency quintessence)> => {}"
                 [(AQP-DSA.URC_AgencyQuintessence (AQP-SCORE.UC_ComputeTripletId eb es eg))]))
             ;;==== TX-BOOT-15-DSA · 03 · oracle: quintessence becomes CAPTURE ====
@@ -1000,7 +1000,7 @@
                         ;;i.e. it SCALES PER UNIT HELD and is not a flat per-holder grant.
                         (TS02-C1.DPSF|C_TransferNonce patron patron KST.EMMA dhoc-id 4 1 false)
                         (print (format "<(EMMA stakes 1x nonce 4)> => \"{}\""
-                            [(TS02-C3.AQP-POOL|CC_StakeSemiFungibleCollectable KST.EMMA KST.EMMA KST.EMMA pool-id dhoc-id [4])]))
+                            [(TS02-C3.AQP-POOL|CC_StakeSemiFungibleCollectable KST.EMMA KST.EMMA KST.EMMA pool-id dhoc-id [4] (DPDC.UR_AccountNoncesSupplies KST.EMMA dhoc-id true [4]))]))
                         (print (format "<(EMMA promile AFTER)> => {}   <(q before)> => {}   <(q after)> => {}"
                             [(AQP-ANK.UR_UB|AggregatePromile KST.EMMA og-class)
                              q-before
@@ -1048,7 +1048,7 @@
                         (print (format "<(ANHD promile BEFORE)> => {}"
                             [(AQP-ANK.UR_UB|AggregatePromile patron og-class)]))
                         (print (format "<(ANHD stakes 1x nonce 4)> => \"{}\""
-                            [(TS02-C3.AQP-POOL|CC_StakeSemiFungibleCollectable patron patron patron pool-id dhoc-id [4])]))
+                            [(TS02-C3.AQP-POOL|CC_StakeSemiFungibleCollectable patron patron patron pool-id dhoc-id [4] (DPDC.UR_AccountNoncesSupplies patron dhoc-id true [4]))]))
                         (map print
                             [
                             ;;ANSWERED: ONE anchor definition reaches EVERY agency. ANHD's triplet
@@ -1570,7 +1570,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
         (members:[string] (ref-FVT::URH_FvtEnabledScoreEntityIdsForFvt farm-id))
         (m:string (at 0 members))
@@ -2461,7 +2461,7 @@
 (print "--- [TX-BOOT-14 · 02 · mint the three stand-in scores] ---")
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
         (owner:string KST.ANHD)

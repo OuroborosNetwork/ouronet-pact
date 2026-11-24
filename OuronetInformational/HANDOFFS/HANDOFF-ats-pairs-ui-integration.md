@@ -1,0 +1,278 @@
+;; Repos: `_onchain/Ouronet` (Pact — mostly READ reference, new readers only if a genuine gap
+;; surfaces) · `daimons/OuronetUI` (all the build work: `src/lib/ats/`, `src/routes/logged-in/
+;; ats-pairs/`, `src/constants/atsOwnerSpecs.tsx` + `atsPairSpecs.tsx`, nav wiring).
+
+# HANDOFF — ATS-Pairs (Autostake) UI integration, Client + Manager
+
+**Opened 2026-11-24.** Owner directive: build the full ATS-Pairs feature on OuronetUI — a
+Client view (global catalogue of every autostake pair, depositor actions) and a Manager view
+(pool-owner console: royalties, reward tokens, recovery-channel config, Issue new pools) — plus
+fold in VST (vesting/hibernation) wherever an ATS pair's reward-bearing token has a vested or
+hibernating counterpart. Owner gave free rein on sequencing: "stop when you need to ask me stuff,"
+otherwise build and surface progress when there's something on screen to look at.
+
+**This file is the one place the whole plan lives.** Treat it as living — update the task-state
+table as phases land, the way `HANDOFF-aqp-collectable-staking-ui.md` did (it ends with a DONE
+banner and a superseded-sections note; do the same here when this closes).
+
+---
+
+## 0. The two things this is NOT
+
+1. **Not an admin feature.** "Manager" = the account that owns a given ATS pair
+   (`ATS|Pairs.owner-konto`), reached through the *ordinary* client Talos path
+   (`TS01-C2`), gated by `UEV_ExecutorIsOwnerKonto` — exactly like AQP's `VaultsMgmt.tsx` /
+   SWP's owner tabs in `swp-pairs-proto.tsx`. It is **not** `src/routes/admin/*`
+   (that's the AncientHub ops console — deploy pipeline, security, Pythia keys — unrelated).
+   The two genuinely admin-keyset-only ATS ops (`AA_RemoveSecondary`, `A_KickStart`, via
+   `TS01-A`) are explicitly **OUT OF SCOPE** for this feature.
+2. **Not AOZ-filtered.** The Client catalogue is every pair that exists
+   (`ATS::UR_P-KEYS`, raw table scan, dirty-read only), not AOZ's curated "primal asset"
+   registry — those are a different, narrower concept AOZ uses for its own purposes.
+
+---
+
+## 1. Domain model (condensed — see §7 for where the full detail lives)
+
+An **ATS pair** = single-sided staking. Deposit a reward token (**RT**, a DPTF) → mint a
+reward-bearing token (**RBT**) priced by a floating index `= resident-sum / rbt-supply`. Up to
+7 RTs per pair (slot 0 = primal, immutable, never removable). Two RBT kinds: **cold-RBT**
+(plain DPTF, set at issuance, immutable) and optional **hot-RBT** (DPOF/NFT, added later via
+`C_AddHotRBT`, lets a staker exit through a tradeable nonce instead of a timer).
+
+Tables: `ATS|Pairs` (one row per pair — owner, toggles, recovery-channel configs, reward-token
+list) and `ATS|Ledger` (one row per `pair+account` — P0 list for "unlimited" mode, or P1–P7
+fixed unbonding slots for finite-position mode).
+
+Depositor verbs: **Coil** (deposit) / **Curl** (chained through 2 pairs) / **Constrict**
+(Coil into a hibernating pair) / **Brumate** (Curl into a hibernating pair) / **Fuel**
+(permissionless index-raising donation) → exit via **Cold Recovery → Cull** (timer, 7 slots +
+unlimited queue), **Hot Recovery → Redeem/Reverse** (NFT, decaying fee / full-value undo), or
+**Direct Recovery** (instant, flat fee).
+
+Owner verbs: `C_Issue` (create, genuinely permissionless — just needs two DPTFs you own),
+`C_KickStart` (set genesis index), `C_Control`/`C_UpdateRoyalty`/`C_UpdateSyphon`,
+`C_Set*RecoveryFees/Duration`, `C_Switch*Recovery`, `C_AddHotRBT`, `C_AddSecondary` /
+`CC_RemoveSecondary` (heavy — whole-pool scan), `C_WithdrawRoyalties`, branding.
+
+**VST seam** (two different couplings, not symmetric with ATS's hot-RBT mechanism):
+- `ATS|C_VestedCoil`/`VestedCurl` = Talos runs `ATSU::C_Coil`/`C_Curl` then `VST::C_Vest` as
+  two independent calls. **Precondition neither function name implies**: the pair's cold-RBT
+  must already have a `V|` vesting link (`DPTF::UR_Vesting(c-rbt) != "|"`) — nothing
+  auto-creates it, and only the DPTF's own owner (`DPTF::CAP_Owner`) can create one, via the
+  *already-existing, unrelated-to-ATS* `VST|C_CreateVestingLink`.
+- `ATS|C_Constrict`/`C_Brumate` = `VST::C_Constrict`/`C_Brumate` reimplements coiling inline
+  (writes straight into `ATS::XE_UpdateRUR`) then calls its own sibling `C_Hibernate`
+  in-module. Same missing-link precondition, this time for `VST|C_CreateHibernatingLink`.
+- **Neither module stores a pointer from the resulting V\|/H\| nonce back to the ATS pair it
+  came from.** Once minted it's a plain VST position. Accepted by owner (§6, Q1).
+
+**Confirmed, no new Pact reader needed for the vesting pre-flight check**: `DPTF::UR_Vesting`
+/ `UR_Hibernation` / `UR_Sleeping` / `UR_Frozen` / `UR_Reservation` / `UR_Blessing` already
+exist on the live interface (`DemiourgosPactTrueFungibleV4`, `05_DPTF.pact:133-137,335`), each
+returning the linked special-token id or the `"|"` BAR sentinel when absent. "Does this pair's
+cold-RBT already have a vesting counterpart" is just `(!= (DPTF.UR_Vesting c-rbt) "|")` — this
+is exactly the check backing the "offer Vested Coil" decision the owner described in §6 Q2. No
+chain change required for that specific question.
+
+---
+
+## 2. What already exists on OuronetUI — do not rebuild, do not collide with it
+
+| Already built | Where | Note |
+|---|---|---|
+| Per-token action flows (Coil/Curl/Constrict/Brumate/DirectRecovery/ColdRecovery/HotRecovery/Cull/Redeem/Reverse) | `src/constants/tokenOpSpecs.tsx`, `ortoOpSpecs.tsx` | Dashboard-button `OpSpec`s, consumed by `RegistryOpCFMModal`. **Keep these** — they're the per-asset quick actions; this project adds the pool-centric screen, a different surface. |
+| Tooltip pool-resolver | `src/hooks/useAtsTargets.ts` | Answers "which pool does Coil/Curl/Constrict/Brumate act through for token Y," used by `AssetItem.tsx`/`trueFungibles.tsx` to fill preview-tooltip params. Not a feature; don't confuse with the new catalogue/hook layer. |
+| Nav stub | `src/components/core/nav-data.ts` — TWO places: `navMain` submenu (lines ~493-507) AND the parallel `navAssets` grid (lines ~637-644) | Both `disabled: true` today, pointing at `/app/autostake-pairs` → `ComingSoon`. **Must flip together** — a prior regression (`changelog.ts:6330`) shipped one flipped and one not. |
+| `TIER2_META["/app/autostake-pairs"]` | `src/components/core/nav-model.ts:71` | Already present (`{short:"ATS", icon:IconRocket}`); no change needed unless label/icon should differ. |
+| Generated specs already know ATS | `functionInventory.generated.ts` (7 `category:"ATS"` entries), `pactSignatures.generated.ts` (~20 `TS01-C2.ATS\|C_*` + 3 `ATS.HOT-RBT\|C_*` + 41 `INFO-ONE.INFO_ATS\|*`), `executionSpecs.generated.ts` (41 keys) | These regenerate from the backend registry/source scan automatically — no manual edit needed; just don't fight them. |
+
+**INFO_ coverage confirmed complete** for both ATS (42/42) and VST (27/27 + the 4 Talos
+composites) — every priced op already has a working cost-preview reader. This is a model case;
+no gap to fill here.
+
+---
+
+## 3. Architecture — clone AQP's layering, not SWP's
+
+Evidence for this choice (full detail in the research transcripts, condensed here): AQP
+centralizes every chain string + decoder in `chain.ts`/`poolChain.ts` with a parallel
+`usePoolReads.ts` hook file (`Read<T> = {data,loading,error}`, tiered `usePersistentRead`,
+mock-mode switch). SWP never built that layer — its logic lives inline in a 7,000-line route
+component, which its own `managerPool.ts` header names as a real bug source. The one SWP
+pattern worth cloning wholesale is the **ZBOM-style IGNIS preview panel** (`SwapZBOM`).
+Navigation in both is actually the same shared breadcrumb system (`CoreZoneHeader`/
+`CoreZoneBox`, `useRegisterTierRow`, URL-is-the-state) — use that, not the orphaned
+`components/pools/` card-list set (half of it is dead code, never mounted by any route).
+
+```
+src/lib/ats/
+  chain.ts          — code.catalogue(), code.pairDetail(id,account), code.myPositions(account),
+                       code.canCoil/Curl/Constrict/Brumate(token); reuse readUnwrap.ts's
+                       envelope<T>/unwrap/still/pending/latch as-is (don't reinvent)
+  vstLinks.ts       — thin helper: hasVestingLink(cRbt) / hasHibernatingLink(cRbt) via
+                       DPTF.UR_Vesting / UR_Hibernation, for the Coil-vs-VestedCoil /
+                       Constrict-vs-Brumate button decision (§1 — no new Pact reader)
+  usePairReads.ts   — useAtsCatalogue, useMyAtsPositions, useAtsPairDetail, useOwnedAtsPairs,
+                       useAtsEliteDuration (cross-reads DALOS elite tier for Cold Recovery
+                       wait-time display), mock-mode switch mirroring aqpDevMode
+  fixtures.ts       — MUST cover: index=-1.0 (never kickstarted), index=0.0 (singularity —
+                       dead pool, must never divide), position-full (ColdRecovery refused),
+                       cull-nothing-ripe, a pair with no hot-RBT, a pair with hibernate=true
+
+src/routes/logged-in/ats-pairs/
+  index.tsx         — tiered descent (useRegisterTierRow, URL IS the state — no useState for
+                       nav position, learned from AQP's own documented remount-key bug)
+  client/
+    Catalogue.tsx    — every pair (ATS::UR_P-KEYS), search/paginate like PoolsPagination's
+                       dumb-controlled-component shape
+    PairDetail.tsx   — tabs: Overview / Reward Tokens / Recovery Channels / My Position
+    Actions.tsx      — Coil/Curl/Constrict/Brumate/Recovery/Cull/Redeem/Reverse, gated by
+                       pair.hibernate + vstLinks checks
+    MyPositions.tsx  — across all pairs (URH_HeldAutostakePairs + per-pair UR_P0..P-Seven)
+  manager/
+    OwnedPools.tsx   — URH_OwnedAutostakePairs(account) + prominent "Create New Pool" CTA
+    CreatePool.tsx   — ATS|C_Issue, batch-capable (parallel arrays — keep indices aligned)
+    PairConsole.tsx  — tier-6 section rail mirroring VaultsMgmt.tsx: Royalties (balance +
+                       Withdraw) / Reward Tokens (Add/Remove-heavy, IrreversibleGate-style
+                       confirm) / Setup (Control, gated as a group behind can-upgrade) /
+                       Recovery×3 (Cold/Hot/Direct — fees, durations, Elite toggle, AddHotRBT)
+                       / Vesting&Hibernation Links (create V|/H| link on the cold-RBT, gated
+                       on DPTF::CAP_Owner of that token — NOT necessarily the same account as
+                       the pair owner, verify ownership separately) / Branding / Parameter Lock
+  shared/
+    nav.ts, infomatic.ts (TIER2_MANAGER map kept distinct from TIER2 — AQP's own collision
+      lesson: client/manager views reused an id with different meanings once)
+
+src/constants/
+  atsOwnerSpecs.tsx  — OpSpecs for every owner-side C_* (mirrors poolOwnerSpecs.tsx)
+  atsPairSpecs.tsx   — OpSpecs for Issue/KickStart/Fuel/Coil/Curl/Constrict/Brumate/
+                       VestedCoil/VestedCurl/Recovery/Cull/Redeem/Reverse (pool-centric;
+                       distinct from the existing per-token tokenOpSpecs.tsx — do not merge)
+
+src/components/ats/   — build ONLY what a route actually imports (SWP's orphaned-components
+  AtsPairsZBOM.tsx     lesson). The one thing worth cloning wholesale: the IGNIS preview panel,
+                        reading INFO-ONE.INFO_ATS|*/INFO_VST|*, rendered through the EXISTING
+                        shared IgnisCostDisplay/KadenaCostDisplay (don't rebuild those).
+```
+
+All submission still goes through the existing `RegistryOpCFMModal` + `useCFMStrategy()` +
+`Pact.builder` pipeline, unchanged. **No new transport code anywhere.**
+
+---
+
+## 4. Phased task list (owner: proceed in whatever order makes sense, just track it here)
+
+| # | Phase | Needs Pact changes? | Status |
+|---|---|---|---|
+| 1 | `src/lib/ats/` chain+hook+fixtures layer | No — every read needed exists today (§1, §2) | **DONE 2026-11-24** |
+| 2 | Nav enable + route scaffold + Catalogue (read-only, real data) | No | **DONE 2026-11-24 — live at `/app/autostake-pairs`** |
+| 3 | Pair Detail (read-only: specs, index, reward tokens, recovery config, my unbonding slots) | No | **DONE 2026-11-24** |
+| 4 | Client depositor actions (Coil/Curl/Constrict/Brumate/Recovery/Cull/Redeem/Reverse) wired via `RegistryOpCFMModal` + `atsPairSpecs.tsx` + IGNIS ZBOM panel | No | NOT STARTED |
+| 5 | Manager: Owned Pools + Create Pool (`C_Issue`) | No | Owned Pools list is real (Phase 1-3 pass); Create Pool and the per-pool console are stubs that say so on screen |
+| 6 | Manager: per-pool console (Royalties/RewardTokens/Setup/Recovery×3/Branding/ParamLock/Vesting-links) | No | NOT STARTED |
+| 7 | VST polish: VestedCoil/VestedCurl depositor actions gated on link existence (`DPTF::UR_Vesting`/`UR_Hibernation` — already read into `AtsPairDetail.coldRbtHasVestingLink` etc. by Phase 3) | No (confirmed, §1) | Read side done (Phase 3); action wiring is Phase 4/6 |
+
+Nothing above currently requires a Pact deploy. If a genuine reader gap surfaces during
+implementation (not expected, but flag here if it does), it goes through the normal discipline
+(StoicSyntax, interface cascade, `_gate.py`) before anything on the frontend depends on it.
+
+**What Phase 1-3 actually shipped (2026-11-24, OuronetUI, uncommitted — see status note below):**
+- `src/lib/ats/{types,chain,source,fixtures,usePairReads}.ts` — the full read layer, cloned from
+  AQP's shape per §3. Reuses `@/lib/aqp/chain`'s `envelope`/`num`/`numStr`/`rawDecimal` and
+  `@/lib/aqp/readUnwrap`'s `unwrap`/`still`/`pending`/`latch` directly rather than copying them.
+- `atsMockupMode`/`atsMockEmpty` registered in `src/lib/mainnetOverrides.ts` (locked off on
+  mainnet) and `src/redux/slices/walletsSlice.ts`'s `uiSettings`, mirroring `aqpMockupMode`.
+- `src/routes/logged-in/ats-pairs/index.tsx` — T3 (single "Autostake Pairs" area + Client/Manager
+  `SwitchZone`) + T4 (view row) registered via `useRegisterTierRow`, same Ariadne pattern as AQP.
+- `src/routes/logged-in/ats-pairs/client/{Catalogue,PairDetail,MyPositions}.tsx` — real, live
+  (or fixture, under mock mode): the global pair catalogue, a read-only pair-detail descent
+  encoding every §5 gotcha (index singularity/never-kickstarted, position-full, hot-RBT absence,
+  can-upgrade dependency), and a held-pairs list.
+- `src/routes/logged-in/ats-pairs/manager/OwnedPools.tsx` — real owned-pairs list; entering one
+  shows an explicit "not wired yet" message rather than a silent empty box. Create Pool is the
+  same explicit stub, in `index.tsx`.
+- Route wired in `src/routes/index.tsx` (`/app/autostake-pairs[/:side[/:view[/:pairId]]]`,
+  replacing the `ComingSoon` stub), nav flipped live in BOTH `nav-data.ts` locations (§2 table),
+  `ariadne-coverage.test.ts`'s `REGISTERED` list updated for the new tier-registration site.
+- Verified: `tsc --noEmit` clean, `eslint` clean on all touched files, full `vitest run` —
+  **283 test files / 4515 tests passing** (including `nav-disabled-consistency`, `nav-model`,
+  `deep-linking`, `tooltip-canon`, and `ariadne-coverage`, each of which would have failed on a
+  real wiring mistake here), and `vite build` succeeds.
+- **Deliberately NOT yet split into `client/`+`manager/` sub-components beyond what's listed
+  above** — `MyPositions.tsx`/`PairDetail.tsx` cover Client; Manager has only `OwnedPools.tsx` so
+  far. The architecture in §3 is the target shape; this pass built the slice of it needed for a
+  real, honest first screen rather than empty scaffolding for everything at once.
+
+**Status note:** nothing above is committed. Per the working agreement, commits happen only when
+asked — this handoff records what is ON DISK and verified, not what is in git history.
+
+---
+
+## 5. Known gotchas the UI must encode (carried over from the full research pass — see §7)
+
+- **Never compute `1/index` client-side.** `URC_Index` of `-1.0` (never kickstarted) or `0.0`
+  (zero-reserve singularity) are distinct, un-depositable states to show as such, not retry.
+  This was a live unguarded crash before 2026-09-15.
+- Cold Recovery button: check **both** the toggle AND `URC_WhichPosition != 0` (slots full).
+- `C_Cull` "success" can mean "nothing ripe yet" — branch on cumulator output sum.
+- `can-upgrade=false` silently disables the whole `C_Control` panel — show that dependency.
+- `CC_RemoveSecondary` is a whole-pool scan — needs an `IrreversibleGate`-style confirm.
+- Syphon has no ratchet/lock/timelock by design — surface as a depositor-facing risk signal,
+  not a technical safety the UI should imply exists.
+- Parameter-lock only covers royalty + hibernation-fee fields — not ownership rotation or the
+  three recovery toggles. Don't let a "locked" badge imply more than that.
+- Direct Recovery's fee is live-adjustable; Hot Recovery's is not — intentional asymmetry.
+- `Merge` (Sleeping `Z|` only) vs `Slumber` (Hibernating `H|` only) are false-friend names —
+  gate which button shows by the token's own prefix, never let the user pick by name.
+- Unsleep is all-or-nothing; Unvest allows partial release — one generic "unlock" button for
+  both will mislead users about availability.
+- Hibernation's Awake fee (80%→0% decaying) is **burned**, not collected — irreversible value
+  loss, must be prominent in the confirm step, sourced from `INFO_VST|HibernatedNonceDisplay`.
+- Bless and Freeze have no reverse op (`C_Unbless`/`C_Unfreeze` don't exist) — only Repurpose
+  (recovery to a new account), never framed as "undo."
+- A nonexistent/bogus nonce fails with a raw table-read error, not an `enforce` message — do an
+  existence check (`URH_AccountNonces`) before calling any nonce-taking op.
+
+---
+
+## 6. Open items the owner already resolved — recorded so no one re-asks
+
+1. **Provenance of Vested/Hibernated ATS positions**: accepted that there's no on-chain link
+   back to the originating pair; owner is fine building whatever Pact readers turn out to be
+   needed if this becomes a real gap (it's a "build it if we need it" posture generally, not
+   specific to this point).
+2. **VestedCoil eligibility**: show the option when the pair's cold-RBT has a vesting
+   counterpart (`DPTF::UR_Vesting(c-rbt) != "|"`), confirmed no new reader needed (§1). Who may
+   *create* that link is whoever owns the cold-RBT DPTF (`DPTF::CAP_Owner`) — verify this is
+   the same account as the pair's `owner-konto` is NOT guaranteed; check both independently in
+   the Manager console's Vesting/Hibernation Links section.
+3. **General posture on backend gaps**: owner has pre-authorized adding/updating Autostake (or
+   any) Pact readers if the frontend genuinely needs one that doesn't exist. Default to using
+   what exists (confirmed sufficient for the whole plan above); only escalate to a Pact change
+   if implementation surfaces a real gap, and follow the normal gate/discipline when it happens.
+4. **Sequencing**: owner's call entirely delegated — "you set the order and priorities... just
+   stop when you need to ask me stuff." Plan above is the proposed order; deviate freely.
+
+---
+
+## 7. Where the full research sits
+
+This file is the condensed, actionable version. The full entrypoint catalogues (every `C_`/
+`CC_`/`A_`/`AA_` with params/preconditions/pricing/returns for ATS, ATSU, and VST), the complete
+`UR_`/`URC_`/`URH_` reader inventory, every pinned `expect-failure` message, and the detailed
+AQP/SWP frontend pattern comparison were produced as part of this task's research pass (seven
+sub-agent reports, 2026-11-24) but were not persisted verbatim to disk — this handoff distills
+everything that changes a build decision. If a question comes up that this file doesn't answer
+precisely enough (an exact param list, an exact error string), re-derive it from source — every
+claim above traces back to `08_ATS.pact`, `10_ATSU.pact`, `11_VST.pact`, `03_TS01-C2.pact`, and
+their REPL suites, read in full once already.
+
+## 8. Status
+
+**IN PROGRESS.** Phases 1-3 shipped 2026-11-24 (see §4 for exactly what) — the Client catalogue
+and pair-detail screens are real and live at `/app/autostake-pairs`, nav is enabled. Phases 4-7
+(depositor actions, the per-pool owner console, Create Pool, VST action wiring) remain. Update
+the table in §4 as they land, and close this file with a DONE banner (see
+`HANDOFF-aqp-collectable-staking-ui.md` for the convention) once Client + Manager are both fully
+live and reviewed by the owner.

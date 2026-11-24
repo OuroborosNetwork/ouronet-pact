@@ -156,7 +156,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
         (
@@ -224,7 +224,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (anhd:string KST.ANHD)
     )
     (let
@@ -307,7 +307,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (anhd:string KST.ANHD)
     )
     (let
@@ -380,7 +380,7 @@
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
         (
@@ -392,7 +392,7 @@
         )
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bsid ssid gsid)))
             ;; atomic open: admit blank triplet member + operator-stake -2 frags + terminal gate; fee 100 per-mille
-            (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id pool-id triplet-id 100 dhoc [-2])
+            (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id pool-id triplet-id 100 dhoc [-2] (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2]))
             (map print
               [ (expect "<<GT-03>> agency Q = 1000 (operator own)" 1000.0 (AQP-DSA.URC_AgencyQuintessence triplet-id))
                 (expect "<<GT-03>> operator recorded on the agency" anhd (AQP-DSA.UR_DSA-AGN|Operator fvt-id triplet-id))
@@ -410,7 +410,7 @@
                 (expect-failure "<<GT-03>> opening an agency on a triplet that was never issued is refused"
                     "Triplet must be issued in AQP-SCORE"
                     (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id pool-id
-                        "NOSUCHTRIPLET-98c486052a51" 100 dhoc [-2])) ]))
+                        "NOSUCHTRIPLET-98c486052a51" 100 dhoc [-2] (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2]))) ]))
     )
 )
 (env-sigs [])
@@ -519,7 +519,7 @@
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
         (
@@ -530,8 +530,8 @@
             (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Golden"])))
         )
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bsid ssid gsid)))
-            (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable emma emma emma pool-id dhoc [-2])
-            (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable lumy lumy lumy pool-id dhoc [-2])
+            (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable emma emma emma pool-id dhoc [-2] (DPDC.UR_AccountNoncesSupplies emma dhoc true [-2]))
+            (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable lumy lumy lumy pool-id dhoc [-2] (DPDC.UR_AccountNoncesSupplies lumy dhoc true [-2]))
             (ref-TS02-C3::AQP-DSA|C_SetOracleAuth anhd anhd fvt-id (read-keyset "dsa-oracle"))
             ;;THE DEFECT THIS REFACTOR FIXED, PROVEN BOTH WAYS. Until 2026-09-20 all six
             ;;owner-gated DSA entrypoints ran `(enforce (= patron fvt-owner))` -- the GAS PAYER was
@@ -591,7 +591,7 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (byta:string KST.BYTA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (map print
         [
@@ -661,7 +661,7 @@
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
         (
@@ -727,7 +727,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
         (
@@ -800,7 +800,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
         (
@@ -847,7 +847,7 @@
 (let
     (
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (ref-TS02-C3::AQP-DSA|A_SetOracleValidity KST.ANHD KST.ANHD 90000)
     (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle KST.ANHD KST.ANHD false)
@@ -882,7 +882,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ouro:string (DALOS.UR_OuroborosID))
@@ -1314,7 +1314,7 @@
         (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (anhd:string KST.ANHD)
         (ouro:string (DALOS.UR_OuroborosID))
@@ -1416,7 +1416,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (fvt:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (ouro:string (DALOS.UR_OuroborosID))
         (pool:string "DHOuroLp-98c486052a51")
@@ -1542,7 +1542,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (fvt:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (ouro:string (DALOS.UR_OuroborosID))
         (auryn:string (DALOS.UR_AurynID))
@@ -1770,7 +1770,7 @@
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
         (
@@ -1822,7 +1822,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
         (
@@ -2014,7 +2014,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-15:module{OUiFifteenV2} O-UI-FIFTEEN)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let*
         (

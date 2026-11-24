@@ -118,7 +118,7 @@ is*; that section answers *what it does and why*.
 
 ### Talos
 
-11 file(s) · 11 module(s) · 11 interface(s) · 15,408 lines
+11 file(s) · 11 module(s) · 11 interface(s) · 15,447 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -130,7 +130,7 @@ is*; that section answers *what it does and why*.
 | `TS01-C4` | `STAGE_01/3_Talos/06_TS01-C4.pact` | 566 | 25 | 5 | 0/2 | TALOS Client Module for Stage 1 — CODEX + PYTHIA (Apollo keys + Pyth ledger flush). |
 | `TS02-C1` | `STAGE_02/3_Talos/01_TS02-C1.pact` | 1,882 | 83 | 5 | 0/2 | TALOS Stage 2 Client Functiones Part 1 - SFT Functions |
 | `TS02-C2` | `STAGE_02/3_Talos/02_TS02-C2.pact` | 1,499 | 71 | 5 | 0/2 | TALOS Stage 2 Client Functiones Part 2 - NFT Functions |
-| `TS02-C3` | `STAGE_02/3_Talos/04_TS02-C3.pact` | 4,154 | 137 | 30 | 0/2 | TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions |
+| `TS02-C3` | `STAGE_02/3_Talos/04_TS02-C3.pact` | 4,193 | 137 | 30 | 0/2 | TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions |
 | `TS02-DPAD` | `STAGE_02/3_Talos/05_TS02-DPAD.pact` | 580 | 25 | 5 | 0/2 | TALOS Stage 2 Demiourgos Launchpad SOVEREIGN Functions |
 | `TS02-CPAD` | `7_Launchpad/99_TS02-CPAD.pact` | 375 | 18 | 5 | 0/2 | TALOS Stage 2 CITIZEN Launchpad User Functions (Spark/Snakes/Custodians/StoicPay/StoicIco) |
 
@@ -160,7 +160,7 @@ is*; that section answers *what it does and why*.
 
 ### Citizen
 
-18 file(s) · 19 module(s) · 8 interface(s) · 11,867 lines
+18 file(s) · 19 module(s) · 8 interface(s) · 11,875 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -172,7 +172,7 @@ is*; that section answers *what it does and why*.
 | `BLOODSHED-SETS` | `2_BloodshedMinter/05_BSD-SETS.pact` | 1,214 | 18 | 3 | 0/0 | The Ouronet account that owns NFT collection <dhb> -- the EXECUTOR of every set definition below. |
 | `NOSFERATU` | `3_NosferatuMinter/01_NOSFERATU.pact` | 488 | 56 | 3 | 1/0 | Maps a <rarity, position, count> rung to the ABSOLUTE collectable nonces it addresses, using fixed per-rarity bases: Legendary 0, Epic 100, Rare 300,… |
 | `KBN` | `4_BunniesMinter/02_KBunnies.pact` | 326 | 23 | 3 | 1/0 | — |
-| `AQP-BOOT` | `5_VaultsMinter/04_AQP-BOOT.pact` | 2,204 | 31 | 2 | 0/0 | Refuses a bootstrap step whose CHAIN STATE says it has already completed. |
+| `AQP-BOOT` | `5_VaultsMinter/04_AQP-BOOT.pact` | 2,212 | 31 | 2 | 0/0 | Refuses a bootstrap step whose CHAIN STATE says it has already completed. |
 | `CADUCEUS`, `CADUCEUS` | `6_OuronetBridge/03_CADUCEUS.pact` | 397 | 22 | 7 | 2/2 | Barebones Stage 2 Citizen module scaffold for Caduceus bridge. |
 | `DEMIPAD-SPARK` | `7_Launchpad/1_Spark/01_Spark.pact` | 791 | 37 | 10 | 1/3 | Registers <policy-guard> as a trusted inter-module caller of this module. |
 | `DEMIPAD-SNAKES` | `7_Launchpad/2_Snakes/02_Snakes.pact` | 571 | 27 | 8 | 1/3 | Module defining the Sale Mechanics for Demiourgos Share Holder Collection |
@@ -202,7 +202,7 @@ is*; that section answers *what it does and why*.
 | files | 110 |
 | module forms | 104 |
 | interface forms | 103 |
-| lines | 139,243 |
+| lines | 139,290 |
 | `defun` forms | 5,969 |
 | `defcap` forms | 1049 |
 | schemas / tables | 208 / 235 |
@@ -238,7 +238,7 @@ identical to a regex.)
 |---|---|---|---|
 | `defun` forms | 9,748 | **5,929** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,746** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
 | `defcap` forms | 1,050 | **1,049** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 139,243 | **139,243** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 137,976. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `136,042 + 73 = 136,026`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
+| lines | 139,290 | **139,290** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 137,976. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `136,042 + 73 = 136,026`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
 
 The line-count case is the instructive one. Counting a final unterminated line *as a line* is
 arguably more correct, and it was the wrong choice: it put a 73-line discrepancy between two

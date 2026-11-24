@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `ibYj7jQaUtZK34cZlc_D4kreH6S2BIVcs-Ptkrj8NOs` |
-| deployed size | 262,599 characters |
+| module hash | `_XCwkPdC8oGtXetcH198njHLjyDXayDG-YjRD_jw5gA` |
+| deployed size | 263,975 characters |
 | implements | `OuronetPolicyV2`, `AcquisitionPoolsV5` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact` |
 

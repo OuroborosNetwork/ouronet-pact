@@ -2689,6 +2689,70 @@ ROUNDS["2026-11-v39-single-score-and-flat-lanes"] = {
     "excluded": dict(ROUNDS["2026-11-v38-self-service-agencies"]["excluded"]),
 }
 
+ROUNDS["2026-11-v40-choose-your-stake"] = {
+    "why": "YOU CHOOSE HOW MUCH OF AN SFT NONCE TO STAKE, instead of staking all of it. "
+           "\n\n"
+           "OWNER RULING, 2026-11-24: *\"its high time for the update to the pact code, that "
+           "alows staking a specific amount of your existing SFTs (of a given nonce), just like "
+           "the unstake, instead of staking them all.\"* "
+           "\n\n"
+           "THE ASYMMETRY WAS ONE LINE IN ONE WRAPPER, which is the whole reason this round is "
+           "three modules rather than ten. `CC_CollectableStakeFlow` has taken `nonce-amounts` in "
+           "BOTH directions since it was written; `FVT|C>COLLECTABLE-STAKE-FLOW` makes no "
+           "whole-balance assumption; `AQP|C>STAKE-SEMI-FUNGIBLE-COLLECTABLE` is an @event that "
+           "already carried the amounts; unstake has always been caller-supplied. The entire rule "
+           "was `(nonce-amounts (UR_AccountNoncesSupplies executor collectable-id true nonces))`, "
+           "run in the Talos wrapper on the caller's behalf. "
+           "\n\n"
+           "THREE SITES RAN IT, AND THE TWO NOBODY ASKED ABOUT MATTER MORE. Besides "
+           "`AQP-POOL|CC_StakeSemiFungibleCollectable`, both agency-open legs derived it too -- "
+           "`CC_OpenAgency` and `CC_ReopenAgency`, and therefore `CC_IssueAgency`, which calls the "
+           "first. So an operator clearing a 10,000-quintessence gate staked EVERY fragment of "
+           "whichever nonces reached it. The delegation floor is the GATE rather than the stake, "
+           "so the excess was always withdrawable -- but only in a second transaction, after the "
+           "whole holding had already moved. "
+           "\n\n"
+           "NOTHING NEW GUARDS THE AMOUNT, deliberately. The debit runs through "
+           "`DPDC-T::C_Transfer` -> `XI_DebitSFT`, which refuses an amount the holder does not "
+           "have, naming the account and the nonce. A balance check in the Talos wrapper would be "
+           "a reader that can disagree with the ledger it is checking. Pinned by "
+           "`dsa-two-agencies` <<2A-44>>, which asserts the LEDGER's exact sentence -- a refusal "
+           "that started coming from somewhere else would still abort and would still pass a "
+           "looser assertion. "
+           "\n\n"
+           "WHAT IS DELIBERATELY NOT IN THIS ROUND, both checked rather than assumed: "
+           "\n"
+           "  DPNF has no such choice to make. `03_DPDC-C.pact` records `son=FALSE with amount "
+           "!= 1` as UNREACHABLE, so 1 is the only amount a non-fungible nonce can carry. "
+           "\n"
+           "  DPOF is not the same defect, and 'fixing' it would have broken an asset model. Its "
+           "stake AND its unstake both poll `UR_NoncesSupplies` -- a reader that takes no account "
+           "at all -- because `XI_TransferWholeNonces` is how DPOF moves: *\"Move whole <nonces> "
+           "from <sender> to <receiver>\"*. A DPOF nonce is the indivisible unit of ownership, so "
+           "there is no partial amount to name. DPSF's own transfer takes amounts, which is what "
+           "makes it divisible and makes this round possible at all. "
+           "\n\n"
+           "PROVEN BY `dsa-two-agencies` <<2A-41>>..<<2A-44>>: a partial stake moves exactly what "
+           "was asked for and the holder keeps the rest; a SECOND partial stake of the same nonce "
+           "accumulates by the same amount again; over-balance is refused by the ledger. The "
+           "second of those could not be written before this round -- staking the whole balance "
+           "leaves nothing to stake twice, so the accumulate path had never been executed by "
+           "anything, and 'it accumulates' was an assumption about code no test had ever run. "
+           "\n\n"
+           "EVERY EXISTING CALLER NOW SAYS `UR_AccountNoncesSupplies` OUT LOUD -- 67 sites across "
+           "22 files, swept mechanically and verified by `_callarity.py`. The round changes WHO "
+           "DECIDES the amount, not what any existing test does.",
+    "interfaces": ["TalosStageTwo_ClientThreeV13"],
+    "also": [],
+    "new": [],
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", "04_TS02-C3.pact"),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/13_O-UI-THIRTEEN.pact", None),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact", None),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v39-single-score-and-flat-lanes"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 

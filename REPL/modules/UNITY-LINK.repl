@@ -43,7 +43,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
     )
     (let
@@ -134,7 +134,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (map print
         [ (expect-failure "<<UL-9>> UNSIGNED, with a perfectly valid score, is refused by the ADMIN keyset"
@@ -167,7 +167,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
     )
     (let
@@ -226,7 +226,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
     )
     (let
@@ -289,7 +289,7 @@
         (ouro-id:string "OURO-98c486052a51")
         (stake-amount:decimal 100.0)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
     )
@@ -394,7 +394,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
     )
     (let
@@ -470,7 +470,7 @@
         (patron:string KST.ANHD)
         (executor:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
         (frozen:string "is CRITICAL -- it is linked to the Unity Vesta Vault")
@@ -583,7 +583,7 @@
         (patron:string KST.ANHD)
         (executor:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
     )

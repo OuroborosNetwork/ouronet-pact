@@ -185,7 +185,7 @@
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-EQUITY:module{EquityV6} EQUITY)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
         (
@@ -225,7 +225,7 @@
             ;;==== TX-EQSS-03 - sanctioned path · 03 · re-stake prices at the NEW value ====
             (print "--- [TX-EQSS-03 · 03 · re-stake prices at the NEW value] ---")
             (print (format "<(AQP-POOL|CC_StakeSemiFungibleCollectable)> => \"{}\""
-                [(ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable anhd anhd anhd pool-id edh-id [6])]))
+                [(ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable anhd anhd anhd pool-id edh-id [6] (DPDC.UR_AccountNoncesSupplies anhd edh-id true [6]))]))
             (let
                 (
                     (unit-post:integer (ref-EQUITY::URC_SingleSharePerMillions edh-id 5))
@@ -282,7 +282,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
         (
@@ -457,7 +457,7 @@
 ;;holders.
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         ;;
         (patron:string KST.ANHD)

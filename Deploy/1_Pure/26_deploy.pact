@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 26 of 27
 ;; This is STEP 26 of 28 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-25 must have run first, including the init steps between deploys.
-;; 1 source file(s), 0 gas measured in the REPL gas model, 151,888 bytes
+;; 1 source file(s), 0 gas measured in the REPL gas model, 152,579 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact
@@ -483,7 +483,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     ;;
                     (bronze-boost-class-id:string (ref-U|DALOS::UDC_Makeid "BronzeSnakePower"))
                     (silver-boost-class-id:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
@@ -548,7 +548,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     ;;
                     (unity-boost-class-id:string (ref-U|DALOS::UDC_Makeid "UnityBooster"))
                     (stoa-boost-class-id:string (ref-U|DALOS::UDC_Makeid "StoaBooster"))
@@ -607,7 +607,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (score-coding:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
                     (score-bloodshed:string (ref-U|DALOS::UDC_Makeid "Bloodshed"))
                     (score-company-share:string (ref-U|DALOS::UDC_Makeid "DemiourgosShareholder"))
@@ -639,7 +639,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (score-sub-coding:string (ref-U|DALOS::UDC_Makeid "SubsidiaryCodingDivision"))
                     (score-sub-wondercoach:string (ref-U|DALOS::UDC_Makeid "SubsidiaryWonderCoach"))
                     (score-sub-bloodshed:string (ref-U|DALOS::UDC_Makeid "SubsidiaryBloodshed"))
@@ -742,7 +742,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     ;;
                     (silver-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_SILVER))
                     (bronze-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_BRONZE))
@@ -868,7 +868,7 @@
                 (enforce (= (length ouro-triplet-score-ids) 3) "Step 7 expects ouro-triplet-score-ids=[silver bronze golden].")
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     ;;
                     (asset-coding:string (at 0 dh-asset-ids))
@@ -1021,7 +1021,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_STOICISM))
                     ;;THE STAKED ASSET'S OWNER, DERIVED -- not read from the pool row, which this
                     ;;transaction has not created yet. Step 7 aborted for exactly that reason on
@@ -1073,7 +1073,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (farm-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_OURO_LP_FARM))
                     (sub-treasury-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_SUBSIDIARY_TREASURY))
                     (coding-treasury-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_CODING_TREASURY))
@@ -1116,7 +1116,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (nosferatu-treasury-id:string
                         (ref-U|DALOS::UDC_Makeid BOOT|FVT_NOSFERATU_TREASURY))
                     (wondercoach-treasury-id:string
@@ -1150,7 +1150,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                 )
                 (enforce (= (length subsidiary-score-ids) 5) "Step 9 expects subsidiary-score-ids×5.")
                 (map
@@ -1200,7 +1200,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                 )
                 (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
                     (AQP-FVT.UR_FVT|OwnerKonto nosferatu-treasury-id)
@@ -1231,7 +1231,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (family-id:string (concat ["F" "|" ouro-id "|" auryn-id "|" elite-auryn-id]))
                 )
                 (ref-TS02-C3::AQP-FVT|C_IssueMultipletFamily
@@ -1253,7 +1253,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (wire-farm:bool
                         (and
                             (!= farm-id "")
@@ -1293,7 +1293,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (bar:string (ref-U|CT::CT_BAR))
                 )
@@ -1345,7 +1345,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (bar:string (ref-U|CT::CT_BAR))
                 )
@@ -1396,7 +1396,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_CUSTODIANS_VAULT))
                     (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_CUSTODIANS))
                     (bronze-model-id:string (ref-U|DALOS::UDC_Makeid BOOT|MODEL_CUSTODIANS_BRONZE))
@@ -1488,7 +1488,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                 )
                 ;; 1. the switch. OFF ⇒ stored weight captures; ON ⇒ the freshness gate applies.
                 (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle patron executor external-oracle-on)
@@ -1532,7 +1532,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                 )
                 (ref-TS02-C3::AQP-DSA|C_SetOracleAuth patron executor fvt-id oracle-guard)
                 (format "AQP-BOOT Step 13b done. Oracle authority registered on vault {} and the oracle-on expiry is ARMED. Capture now requires a write fresher than the global validity window. NEXT=Step14:CC_Step14_OpenCustodiansAgency (per operator), then Step14b per agency."
@@ -1592,8 +1592,11 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+                    ;;PureV40: Step 14 now names the stake AMOUNT, so it needs the reader the
+                    ;;Talos wrapper used to call on its behalf.
+                    (ref-DPDC:module{DpdcV3} DPDC)
                     (pool-owner:string (AQP-POOL.URC_AqpOwnerKonto pool-id))
                 )
                 ;; 1. the factory: 3 scores + their SF definitions + the triplet, in one call
@@ -1617,7 +1620,12 @@
                     ;; 3. admit + stake + gate, atomically
                     (ref-TS02-C3::AQP-DSA|CC_OpenAgency patron patron fvt-id pool-id
                         (ref-SCR::UC_ComputeTripletId bronze-id silver-id golden-id)
-                        fee-per-mille custodians-dpsf-id stake-nonces)
+                        ;;THE WHOLE BALANCE, SAID OUT LOUD (PureV40). CC_OpenAgency used to derive
+                        ;;this itself; AQP-BOOT's Step 14 is a bootstrap that genuinely does stake
+                        ;;the operator's entire holding, so it passes exactly what the wrapper
+                        ;;used to compute. An operator opening by hand now chooses.
+                        fee-per-mille custodians-dpsf-id stake-nonces
+                        (ref-DPDC::UR_AccountNoncesSupplies patron custodians-dpsf-id true stake-nonces))
                     (format "AQP-BOOT Step 14 done. agency={} triplet={} operator={} fee={}/1000 scores=[bronze={} silver={} golden={}]. NEXT=Step15:C_Step15_CreateVestaPoolAndScores while oracling is OFF -- Step14b (the oracle write) only matters once Step13b has armed it. Repeat THIS step per operator first. OLD HINT: C_SetOracleAuth then C_OracleWrite — capture stays 0 until an oracle reports nodes."
                         [
                             agency-name
@@ -1660,7 +1668,7 @@
         ;; SECOND onwards do not, and are not modelled here.
         (let
             (
-                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
             )
             (ref-TS02-C3::AQP-DSA|C_OracleWrite patron fvt-id triplet-id nodes uptime)
             (format "AQP-BOOT Step 14b done. Agency {} reported nodes={} uptime={}/1000 on vault {}; capture recomputed with a fresh timestamp. {} NEXT=Step15:C_Step15_CreateVestaPoolAndScores."
@@ -1712,7 +1720,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_VESTA))
                     (umi-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_UNIFIED_MINING))
                     (vp-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_VESTA_POWER))
@@ -1761,7 +1769,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (miner-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_VESTA_MINER))
                     (maker-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_VESTA_MAKER))
@@ -1815,7 +1823,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_UNITY))
                     (score-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_UNITY_POWER))
@@ -1916,7 +1924,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_SILVER_STOA_LP_FARM))
                     (pool:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_SSTOA_LP))
@@ -1976,7 +1984,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (bar:string (ref-U|CT::CT_BAR))
                 )
@@ -2022,7 +2030,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (let

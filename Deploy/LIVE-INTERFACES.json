@@ -64,20 +64,44 @@
    "repo_bytes": 2617
   },
   "AcquisitionRewardPerShareV11": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "b9e247a94160ac7c",
+   "live_sig_count": 153,
+   "live_bytes": 15293,
+   "repo_bytes": 15293
   },
   "AcquisitionSchemasV7": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "4bf581be711028f5",
+   "live_sig_count": 64,
+   "live_bytes": 69349,
+   "repo_bytes": 69349
   },
   "AcquisitionScoresV11": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "b329689b8d10cb55",
+   "live_sig_count": 168,
+   "live_bytes": 19808,
+   "repo_bytes": 19808
   },
   "AcquisitionVacateV9": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "37ddc30b36cbd9c2",
+   "live_sig_count": 50,
+   "live_bytes": 7459,
+   "repo_bytes": 7459
   },
   "AgeOfZalmoxis": {
    "live": true,
@@ -374,8 +398,14 @@
    "repo_bytes": 3869
   },
   "DsaV8": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "31245e3436a9e439",
+   "live_sig_count": 46,
+   "live_bytes": 7244,
+   "repo_bytes": 7244
   },
   "EliteV2": {
    "live": true,
@@ -888,6 +918,11 @@
    "repo_bytes": 13019
   },
   "TalosStageTwo_ClientThreeV12": {
+   "live": true,
+   "source": "Deploy/PureV39",
+   "round_only": true
+  },
+  "TalosStageTwo_ClientThreeV13": {
    "live": false,
    "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact"
   },

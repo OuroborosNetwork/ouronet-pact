@@ -38,7 +38,7 @@
         (pool-name:string "SfStakePool")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
@@ -138,7 +138,7 @@
         (pool-name:string "SfStakePool")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
@@ -167,7 +167,7 @@
         (print (format "<(TS02-C3.AQP-POOL|CC_StakeSemiFungibleCollectable)> => \"{}\"" [
             (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable
                 patron owner-id beneficiary-id pool-id dpsf-id [stake-nonce]
-            )
+             (DPDC.UR_AccountNoncesSupplies owner-id dpsf-id true [stake-nonce]))
         ]))
         (print "--- [TX-FVT-DC-02 · 03 · post-stake reads + expect] ---")
         (let
@@ -231,7 +231,7 @@
         (boost-class-name:string "SfStakeBoost")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (anchor-id:string (ref-U|DALOS::UDC_Makeid "SfStakeAnchor"))
@@ -345,7 +345,7 @@
         (pool-name:string "SfStakePool")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
@@ -430,7 +430,7 @@
         (pool-name:string "SfStakePool")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
@@ -448,7 +448,7 @@
             )
             ;;==== TX-FVT-DC-03b · 01 · owner ANHD stakes FOR foreign beneficiary EMMA ====
             (print "--- [TX-FVT-DC-03b · 01 · stake owner=ANHD, beneficiary=EMMA] ---")
-            (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable patron owner-id foreign-ben pool-id dpsf-id [stake-nonce])
+            (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable patron owner-id foreign-ben pool-id dpsf-id [stake-nonce] (DPDC.UR_AccountNoncesSupplies owner-id dpsf-id true [stake-nonce]))
             (let
                 (
                     (ben-bal:decimal (ref-AQP::UR_AQP|DPSFTrackerBalance pool-id dpsf-id owner-id foreign-ben stake-nonce))
@@ -528,7 +528,7 @@
         (pool-name:string "SfStakePool")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
@@ -543,7 +543,7 @@
     (print (format "<(TS02-C3.AQP-POOL|CC_StakeSemiFungibleCollectable)> => \"{}\"" [
         (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable
             patron owner-id beneficiary-id pool-id dpsf-id [stake-nonce]
-        )
+         (DPDC.UR_AccountNoncesSupplies owner-id dpsf-id true [stake-nonce]))
     ]))
     (let
         (
@@ -618,7 +618,7 @@
         (ref-DPDC:module{DpdcV3} DPDC)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
@@ -653,12 +653,12 @@
     (print (format "<(TS02-C3.AQP-POOL|CC_StakeSemiFungibleCollectable owner-a)> => \"{}\"" [
         (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable
             patron owner-a beneficiary-a pool-id dpsf-id [nonce-a]
-        )
+         (DPDC.UR_AccountNoncesSupplies owner-a dpsf-id true [nonce-a]))
     ]))
     (print (format "<(TS02-C3.AQP-POOL|CC_StakeSemiFungibleCollectable owner-b)> => \"{}\"" [
         (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable
             patron owner-b beneficiary-b pool-id dpsf-id [nonce-b]
-        )
+         (DPDC.UR_AccountNoncesSupplies owner-b dpsf-id true [nonce-b]))
     ]))
     (let
         (
@@ -761,7 +761,7 @@
         (dpsf-owner:string (AQP-ANK.URC_AnchorableAssetOwner dpsf-id [false true]))
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "SfStakePool"))
         (owned:[integer] (ref-DPDC::URH_AccountNonces owner-id dpsf-id true))
@@ -780,7 +780,7 @@
             )
             (if (< supply 2)
                 (print (format "SKIP TX-FVT-DC-NNS: DHCD nonce {} supply {} < 2 (need >1 for a partial)" [nonce supply]))
-                (let ((x:string (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable patron owner-id beneficiary-id pool-id dpsf-id [nonce])))
+                (let ((x:string (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable patron owner-id beneficiary-id pool-id dpsf-id [nonce] (DPDC.UR_AccountNoncesSupplies owner-id dpsf-id true [nonce]))))
                     (let
                         (
                             (nns1:integer (ref-AQP::UR_AQP|PoolNns pool-id))

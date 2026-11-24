@@ -363,7 +363,7 @@
     )
     (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
     (print (format "<(ANHD stakes 1x nonce 2 = SILVER)> => \"{}\""
-        [(TS02-C3.AQP-POOL|CC_StakeSemiFungibleCollectable patron patron patron pool-id dhoc-id [2])]))
+        [(TS02-C3.AQP-POOL|CC_StakeSemiFungibleCollectable patron patron patron pool-id dhoc-id [2] (DPDC.UR_AccountNoncesSupplies patron dhoc-id true [2]))]))
     (print (format "<(CC_Inject 3000 OURO)> => \"{}\""
         [(TS02-C3.AQP-FVT|CC_Inject patron patron fvt-id ouro-id 3000.0)]))
 )

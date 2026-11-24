@@ -273,6 +273,35 @@ def live_code(name):
 
 def probe():
     tree, rows, unknown = tree_interfaces(), {}, []
+    # THE TREE IS NOT THE ONLY PLACE A NAME CAN COME FROM, and assuming it was made a shipped
+    # round UNSEALABLE. Measured 2026-11-24: PureV39 deployed `TalosStageTwo_ClientThreeV12`; the
+    # next round's work bumped the tree to V13 the same evening; `--seal` then refused with
+    # "interface NOT live: TalosStageTwo_ClientThreeV12 ... this round did not land". V12 WAS
+    # live -- `describe-module` confirms it -- but the tree no longer DECLARED it, so the probe
+    # never asked the chain and the seal had no row to read.
+    #
+    # THE ORDERING THAT BREAKS IT IS THE NATURAL ONE: deploy, start the next round, seal later.
+    # By "later" the evidence is gone. And an unsealable round is not a cosmetic problem -- the
+    # seal is what stops `--check` reporting a shipped round's interfaces as EMITTED BUT LIVE
+    # forever, which is the noise this tool's own docstring says gets a gate check disabled.
+    #
+    # THE ROUND'S EMITTED FILES ARE FROZEN EVIDENCE of what it shipped and this module already
+    # reads them for the seal itself (`round_contents`). Feeding those names to the probe as well
+    # costs one `describe-module` each and makes the seal independent of where the tree has moved
+    # on to. They carry no tree block, so they are probed for LIVENESS only -- there is nothing to
+    # compare a signature against, and claiming otherwise would be worse than saying nothing.
+    extra = {}
+    rnd = active_round()
+    if rnd:
+        for name in round_contents(rnd)[0]:
+            if name not in tree:
+                extra[name] = os.path.relpath(rnd, ROOT)
+    for name, src in sorted(extra.items()):
+        got = live_code(name)
+        if got == "ERROR":
+            unknown.append(name)
+        else:
+            rows[name] = {"live": got is not None, "source": src, "round_only": True}
     for name, (block, src) in sorted(tree.items()):
         got = live_code(name)
         if got == "ERROR":

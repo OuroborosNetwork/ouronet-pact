@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 23 of 27
 ;; This is STEP 23 of 28 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-22 must have run first, including the init steps between deploys.
-;; 1 source file(s), 235,373 gas measured in the REPL gas model, 223,132 bytes
+;; 1 source file(s), 235,373 gas measured in the REPL gas model, 226,351 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
@@ -10,7 +10,7 @@
 ;; TOTAL: 1 interface(s), 1 module(s), 2 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
-;;      interface  TalosStageTwo_ClientThreeV12
+;;      interface  TalosStageTwo_ClientThreeV13
 ;;      module     TS02-C3
 ;;      table      P|T
 ;;      table      P|MT
@@ -26,7 +26,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_02/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TalosStageTwo_ClientThreeV12
+(interface TalosStageTwo_ClientThreeV13
     @doc "Exposes Stage Two Third Batch of Client Functions: \
         \ the AcquisitionPools Client Functions"
 
@@ -182,6 +182,7 @@
             pool-id:string
             collectable-id:string
             nonces:[integer]
+            nonce-amounts:[integer]
         )
     )
     (defun AQP-POOL|CC_UnstakeSemiFungibleCollectable:string
@@ -411,18 +412,18 @@
     )
     (defun AQP-DSA|CC_OpenAgency:string
         (patron:string executor:string fvt-id:string pool-id:string score-entity-id:string fee-per-mille:integer
-         collectable-id:string stake-nonces:[integer])
+         collectable-id:string stake-nonces:[integer] stake-amounts:[integer])
     )
     (defun AQP-DSA|CC_IssueAgency:string
         (patron:string executor:string fvt-id:string agency-name:string fee-per-mille:integer
-         stake-nonces:[integer])
+         stake-nonces:[integer] stake-amounts:[integer])
     )
     (defun AQP-DSA|C_CloseAgency:string
         (patron:string executor:string fvt-id:string score-entity-id:string)
     )
     (defun AQP-DSA|CC_ReopenAgency:string
         (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer
-         display-name:string stake-nonces:[integer])
+         display-name:string stake-nonces:[integer] stake-amounts:[integer])
     )
     (defun AQP-DSA|C_RecomputeCapture:string
         (patron:string fvt-id:string score-entity-id:string)
@@ -537,7 +538,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageTwo_ClientThreeV12)
+    (implements TalosStageTwo_ClientThreeV13)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -2507,14 +2508,36 @@
             pool-id:string
             collectable-id:string
             nonces:[integer]
+            nonce-amounts:[integer]
         )
-        @doc "Stake DPSF collectable (son=true). Poll DPDC::UR_AccountNoncesSupplies, then FVT::CC_CollectableStakeFlow."
+        @doc "Stake DPSF collectable (son=true): <nonce-amounts> of each <nonce>, mirroring unstake. \
+            \ FVT::CC_CollectableStakeFlow direction=true. \
+            \ \
+            \ THE AMOUNT IS THE CALLER'S, as of PureV40 -- see the note in the body for what this \
+            \ used to do and why one line of this wrapper was the whole rule. Pass the full \
+            \ balance to reproduce the old behaviour."
+        ;;===> THE AMOUNT IS CHOSEN, NOT ASSUMED (PureV40). This line used to read
+        ;;     `(nonce-amounts:[integer] (ref-DPDC::UR_AccountNoncesSupplies executor
+        ;;     collectable-id true nonces))` -- the caller named the NONCES and the wrapper staked
+        ;;     the WHOLE BALANCE of each one.
+        ;;
+        ;;     OWNER RULING, 2026-11-24: "its high time for the update to the pact code, that
+        ;;     alows staking a specific amount of your existing SFTs (of a given nonce), just
+        ;;     like the unstake, instead of staking them all."
+        ;;
+        ;;     THE ASYMMETRY WAS ONLY EVER HERE. `CC_CollectableStakeFlow` has taken
+        ;;     `nonce-amounts` in BOTH directions since it was written, the flow capability makes
+        ;;     no whole-balance assumption, and `AQP|C>STAKE-SEMI-FUNGIBLE-COLLECTABLE` is an
+        ;;     event that already carries the amounts. Unstake has always been caller-supplied.
+        ;;     One derivation in one wrapper was the entire rule.
+        ;;
+        ;;     NOTHING NEW GUARDS THE AMOUNT, and nothing needs to: the debit runs through
+        ;;     `DPDC-T::C_Transfer` -> `XI_DebitSFT`, which refuses an amount the holder does not
+        ;;     have. Adding a second balance check here would be a reader that can disagree with
+        ;;     the ledger it is checking.
         (let
             (
-                (ref-DPDC:module{DpdcV3} DPDC)
-                ;;
                 (nonce-count:integer (length nonces))
-                (nonce-amounts:[integer] (ref-DPDC::UR_AccountNoncesSupplies executor collectable-id true nonces))
             )
             (with-capability
                 (AQP|C>STAKE-SEMI-FUNGIBLE-COLLECTABLE
@@ -3927,7 +3950,7 @@
     )
     (defun AQP-DSA|CC_OpenAgency:string
         (patron:string executor:string fvt-id:string pool-id:string score-entity-id:string fee-per-mille:integer
-         collectable-id:string stake-nonces:[integer])
+         collectable-id:string stake-nonces:[integer] stake-amounts:[integer])
         @doc "DSA (Talos): open a delegation agency ATOMICALLY under P|TS — (1) admit the operator's BLANK triplet \
             \ <score-entity-id> to vault <fvt-id> (AQP-DSA::C_AdmitAgency); (2) stake the operator's initial \
             \ <collectable-id>/<stake-nonces> from <pool-id> (FVT::CC_CollectableStakeFlow — runs under P|TS so the \
@@ -3937,7 +3960,10 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC:module{DpdcV3} DPDC)
+                    ;;`ref-DPDC` IS GONE (PureV40). It existed only to derive the stake amount --
+                    ;;`UR_AccountNoncesSupplies` -- which the operator now supplies. A modref that
+                    ;;resolves and is read by nothing is dead weight, and `_conformance.py`'s
+                    ;;dead-modref-binding rule caught both of these the moment the derivation left.
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
                     (ref-DSA:module{DsaV8} AQP-DSA)
                 )
@@ -3948,7 +3974,12 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_CollectableStakeFlow
                         patron executor executor pool-id collectable-id true
-                        stake-nonces (ref-DPDC::UR_AccountNoncesSupplies executor collectable-id true stake-nonces) true))
+                        ;;THE OPERATOR CHOOSES THE AMOUNT (PureV40). This derived the whole
+                        ;;balance of every nonce named, so clearing a 10,000-quintessence gate
+                        ;;meant staking EVERY fragment of whichever nonces reached it. The floor
+                        ;;is the gate, not the stake, so the excess was always withdrawable --
+                        ;;but only in a second transaction, after the whole holding had moved.
+                        stake-nonces stake-amounts true))
                 ;; (3) terminal atomic gate — after the stake, Q must clear unit-score/2 or the whole tx reverts
                 (ref-DSA::UEV_OpenGate fvt-id score-entity-id)
                 (format "Agency opened on FVT {} for score-entity {} (fee {} per-mille)." [fvt-id score-entity-id fee-per-mille])
@@ -3957,7 +3988,7 @@
     )
     (defun AQP-DSA|CC_IssueAgency:string
         (patron:string executor:string fvt-id:string agency-name:string fee-per-mille:integer
-         stake-nonces:[integer])
+         stake-nonces:[integer] stake-amounts:[integer])
         @doc "DSA (Talos): open a delegation agency END TO END, in ONE transaction. The single calling point \
             \ an operator needs -- it assumes only that the VAULT is defined and its score MODEL exists. \
             \ \
@@ -4059,7 +4090,7 @@
                          member-ids)
                     ;;===> STEP 4 — the original CC_OpenAgency: admit + stake + TERMINAL gate, atomically.
                     (AQP-DSA|CC_OpenAgency patron executor fvt-id pool-id entity-id
-                        fee-per-mille collectable-id stake-nonces)
+                        fee-per-mille collectable-id stake-nonces stake-amounts)
                     (format "Agency {} issued on FVT {}: pool {}, score entity {}, fee {} per-mille."
                         [agency-name fvt-id pool-id entity-id fee-per-mille])
                 )
@@ -4087,7 +4118,7 @@
     )
     (defun AQP-DSA|CC_ReopenAgency:string
         (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer
-         display-name:string stake-nonces:[integer])
+         display-name:string stake-nonces:[integer] stake-amounts:[integer])
         @doc "DSA (Talos): bring a closed agency back, REUSING its triplet and its pool, and \
             \ re-stake the operator's collateral in the same transaction. \
             \ \
@@ -4102,7 +4133,10 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DPDC:module{DpdcV3} DPDC)
+                    ;;`ref-DPDC` IS GONE (PureV40). It existed only to derive the stake amount --
+                    ;;`UR_AccountNoncesSupplies` -- which the operator now supplies. A modref that
+                    ;;resolves and is read by nothing is dead weight, and `_conformance.py`'s
+                    ;;dead-modref-binding rule caught both of these the moment the derivation left.
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
                     (ref-DSA:module{DsaV8} AQP-DSA)
                     (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
@@ -4117,7 +4151,12 @@
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_CollectableStakeFlow
                         patron executor executor pool-id collectable-id true
-                        stake-nonces (ref-DPDC::UR_AccountNoncesSupplies executor collectable-id true stake-nonces) true))
+                        ;;THE OPERATOR CHOOSES THE AMOUNT (PureV40). This derived the whole
+                        ;;balance of every nonce named, so clearing a 10,000-quintessence gate
+                        ;;meant staking EVERY fragment of whichever nonces reached it. The floor
+                        ;;is the gate, not the stake, so the excess was always withdrawable --
+                        ;;but only in a second transaction, after the whole holding had moved.
+                        stake-nonces stake-amounts true))
                 ;;3. TERMINAL gate — a short re-stake reverts the whole reopen
                 (ref-DSA::UEV_OpenGate fvt-id score-entity-id)
                 (format "Agency {} reopened on FVT {} (fee {} per-mille)." [score-entity-id fvt-id fee-per-mille])

@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `5YPj32yZ3q1sZE9RVgNMSpP_igthv1QSzwWuzfWAOgo` |
+| module hash | `pQFKf2ZC_epaV7o_JX1XmB7vHMLAEFACWJSZuB4h1bs` |
 | deployed size | 61,741 characters |
 | implements | `OuronetPolicyV2`, `DispenserV3` |
 | repository source | `2_CITIZEN/Stage_Z/03_DSP+.pact` |
