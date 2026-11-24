@@ -81,8 +81,8 @@ there isn't is freedom to call something not yet deployed.
 
 | | |
 |---:|---|
-| 138,623 | lines of contract |
-| 9,719 | functions |
+| 139,243 | lines of contract |
+| 9,748 | functions |
 | 988 | capabilities |
 | 99 | modules |
 | 427 | client entrypoints |

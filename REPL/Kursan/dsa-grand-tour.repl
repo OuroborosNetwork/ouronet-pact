@@ -156,7 +156,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (let
         (
@@ -182,7 +182,7 @@
         ;; 3) class-0 vault + MULTIPLET_BASE OURO reward (family, NOT BAR) + register it as a DSA delegation vault
         (ref-TS02-C3::AQP-FVT|C_Issue anhd anhd "GtVault" 0 ouro)
         (ref-TS02-C3::AQP-FVT|C_AddRewardLink anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id ouro false family-id)
-        (ref-TS02-C3::AQP-DSA|C_DefineDelegationVault anhd anhd fvt-id model-id 2000)
+        (ref-TS02-C3::AQP-DSA|C_DefineDelegationVault anhd anhd fvt-id model-id 2000 family-id)
         ;; 4) pool employing the 3 sub-scores (where operator + delegators stake their custodian frags)
         (ref-TS02-C3::AQP-POOL|C_Issue anhd (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 3 dhoc) "GtPool" dhoc 3)
         (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id bsid)
@@ -223,8 +223,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
         (anhd:string KST.ANHD)
     )
     (let
@@ -307,7 +307,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
         (anhd:string KST.ANHD)
     )
     (let
@@ -379,8 +379,8 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (let
         (
@@ -440,8 +440,8 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-DSA:module{DsaV7} AQP-DSA)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-DSA:module{DsaV8} AQP-DSA)
     )
     (let*
         (
@@ -518,8 +518,8 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (let
         (
@@ -591,7 +591,7 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (byta:string KST.BYTA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (map print
         [
@@ -658,10 +658,10 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (let
         (
@@ -725,9 +725,9 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (let
         (
@@ -798,9 +798,9 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (let
         (
@@ -847,7 +847,7 @@
 (let
     (
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (ref-TS02-C3::AQP-DSA|A_SetOracleValidity KST.ANHD KST.ANHD 90000)
     (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle KST.ANHD KST.ANHD false)
@@ -881,8 +881,8 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ouro:string (DALOS.UR_OuroborosID))
@@ -1047,7 +1047,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Bronze"])))
         (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Silver"])))
@@ -1092,12 +1092,23 @@
                 (let ((ignore (update AQP-SCORE.SCR|T|Score b { "total-base-score" : 1000.0 })))
                     (AQP-DSA.UEV_OpenGate fvt-id tid)))
             ;;WHAT THE GATE DOES NOT DO. Handed a score entity that does not exist, it gives no
-            ;;answer at all: URC_AgencyQuintessence reads the triplet row first and dies there with a
-            ;;raw table error. So this guard protects against a SHORT stake, never against a BOGUS
-            ;;entity -- the same division of labour as VST::UEV_StillHasSleeping with a bad nonce.
-            ;;Callers taking a score-entity-id from outside need their own existence check.
+            ;;answer at all: URC_AgencyQuintessence dies in a raw table read. So this guard protects
+            ;;against a SHORT stake, never against a BOGUS entity -- the same division of labour as
+            ;;VST::UEV_StillHasSleeping with a bad nonce. Callers taking a score-entity-id from
+            ;;outside need their own existence check, and the real door has one:
+            ;;UEV_AgencyMatchesTemplate defers for a nonexistent entity and admission refuses it
+            ;;with a sentence (<<GT-03>>), so nothing reaches this gate without passing that.
+            ;;
+            ;;THE TABLE NAMED HERE CHANGED IN PureV39, and the property did not. URC_AgencyQuintessence
+            ;;now sums over URC_ScoreEntityMemberIds rather than three literal rung reads, and that
+            ;;reader answers `[the-id]` for anything that is not an issued TRIPLET -- an unknown id
+            ;;included. So the first read is now of SCR|T|Score, not SCR|T|Triplet. Still a raw table
+            ;;error, still not the gate's sentence, which is the whole claim; only the table moved.
+            ;;Kept pinned to the EXACT message rather than loosened to a substring, because a message
+            ;;that silently became the gate's own sentence would mean this division of labour had
+            ;;changed and nobody decided to change it.
             (expect-failure "<<GT-10>> a nonexistent score entity dies in the read, not in the gate"
-                "No value found in table ouronet-ns.AQP-SCORE_SCR|T|Triplet for key: NOPE-000000000000"
+                "No value found in table ouronet-ns.AQP-SCORE_SCR|T|Score for key: NOPE-000000000000"
                 (AQP-DSA.UEV_OpenGate fvt-id "NOPE-000000000000"))
         ]
     )
@@ -1117,7 +1128,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Bronze"])))
         (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Silver"])))
         (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Golden"])))
@@ -1190,6 +1201,27 @@
             ;;family's `active` flag, so a refusal there is attributable to that flag alone.
             (expect "<<GT-12>> ...and a MULTIPLET triplet collect on the live ladder is admitted"
                 true (AQP-FVT.UEV_CollectContext anhd fvt 3 tid ouro))
+            ;;===== THE FLAT LANE (PureV39) — OWNER REQUIREMENT 2026-11-24 ====================
+            ;;"we need to make sure a single reward lane can also be added, for example i want to
+            ;; inject vesta to the custodians, it would be split across the whole total of the
+            ;; score, regardless of its quality."
+            ;;
+            ;;THE SAME TOKEN, TWO KINDS, OPPOSITE OUTCOMES, which is what makes this a test rather
+            ;;than a demonstration: AURYN as MULTIPLET_BASE is refused three assertions above (it
+            ;;is not the family's token-0), and AURYN as PLAIN is admitted here. Nothing about the
+            ;;token changed; only the kind did. So the admission is attributable to the kind alone.
+            ;;
+            ;;`fvt` is a DEFINED delegation vault with the OURO ladder PINNED (GT-02), so this is
+            ;;exactly the case the first spelling of the DSA lane pin refused: a PLAIN lane carries
+            ;;family BAR by enforcement, BAR is not the pin, and the enforce had no third arm. It
+            ;;would have shipped, and the symptom would have been "you cannot pay this vault
+            ;;anything but OURO" -- with a message about families, on an operation that names none.
+            (expect "<<GT-12>> PureV39: a PLAIN lane is admitted on a LADDER-PINNED delegation vault"
+                true (RPS.UEV_AddRewardLinkContext fvt auryn "PLAIN" "|"))
+            ;;The pin's REFUSAL is pinned in GT-12b, not here. It cannot be reached on this vault:
+            ;;OURO is the only token whose id equals the family's token-0, and OURO already carries
+            ;;a lane -- so `URC_FvtRpsGlobalRowExists` answers first and a refusal here would be
+            ;;attributable to the row, not to the pin. GT-12b builds a vault that has neither.
         ]
     )
     (print "--- [GT-12 - 02 - FIXED: the guard can now describe its own first case] ---")
@@ -1261,6 +1293,81 @@
 ;;|| NEXT >
 ;;|| GT-13 — the family deactivation left no trace.
 ;;
+;;|| NEXT >
+;;|| GT-12b — the DSA lane pin has THREE states, and this is the one that needed a sentinel.
+;;||
+
+(begin-tx "GT-12b - the DSA lane pin: flat-defined vault refuses a ladder lane")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;GT-02's signer set VERBATIM, and the coin.TRANSFER grants are not decoration: `AQP-FVT|C_Issue`
+;;charges 100 STOA, and the STOA collector settles through `IGNIS.XB_MoveDalosFuel` -> `coin.transfer`
+;;out of the gas station. With only `PK_AncientHodler` signed, the issue died in coin.transfer's
+;;guard -- six frames below anything this test is about.
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+    , "caps":
+      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+(let
+    (
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (anhd:string KST.ANHD)
+        (ouro:string (DALOS.UR_OuroborosID))
+        (auryn:string (DALOS.UR_AurynID))
+        (fam:string "F|OURO-98c486052a51|AURYN-98c486052a51|ELITEAURYN-98c486052a51")
+        (model-id:string (ref-U|DALOS::UDC_Makeid "GtTripletModel"))
+        (flat:string (ref-U|DALOS::UDC_Makeid "GtFlatVault"))
+    )
+    (print "--- [GT-12b · 01 · a delegation vault its manager declared LADDERLESS] ---")
+    ;;A class-0 FVT, defined as a delegation vault with multiplet-family-id BAR -- which PureV39
+    ;;reads as "this vault pays FLAT". No members, no lanes: the fixture exists so that neither
+    ;;`member-link-count` nor `URC_FvtRpsGlobalRowExists` can answer before the pin does, which is
+    ;;why this is a separate vault and not GT-12's.
+    (ref-TS02-C3::AQP-FVT|C_Issue anhd anhd "GtFlatVault" 0 ouro)
+    (ref-TS02-C3::AQP-DSA|C_DefineDelegationVault anhd anhd flat model-id 2000 "|")
+    (map print
+        [
+            ;;===== THE SENTINEL ========================================================
+            ;;STORED, IT IS NOT BAR -- and that is the whole reason CT_DSA_FLAT exists. On disk BAR
+            ;;already means "not a delegation vault" for every ordinary aggregator and every FVT row
+            ;;written before PureV39, so collapsing "pays flat on purpose" onto it would have left
+            ;;this vault UNPINNED: free to take a MULTIPLET_BASE lane on any family, and -- the pin
+            ;;still being BAR afterwards -- a SECOND one on a DIFFERENT family. That is precisely
+            ;;the mixing the pin exists to prevent, reachable only through the vaults that opted out.
+            (expect "<<GT-12b>> a flat-defined vault stores the FLAT sentinel, NOT BAR"
+                ["F|FLAT" true]
+                [(RPS.UR_FVT|DsaFamilyId flat) (!= (RPS.UR_FVT|DsaFamilyId flat) "|")])
+            ;;...while an ORDINARY aggregator is still BAR, which is what keeps the guard silent for
+            ;;all fourteen rows that predate this round.
+            (expect "<<GT-12b>> ...while a vault that is not delegated at all reads BAR"
+                "|" (RPS.UR_FVT|DsaFamilyId (ref-U|DALOS::UDC_Makeid "OuroLpFarm")))
+            ;;===== AND THE PIN BINDS ===================================================
+            ;;The family here is REAL, ACTIVE, and its token-0 IS the reward token -- every clause
+            ;;of the MULTIPLET_BASE fold passes. The only thing left that can refuse is the pin,
+            ;;so this message is attributable to the pin alone. That is what makes it a test of the
+            ;;third state rather than a test of the fold.
+            (expect-failure "<<GT-12b>> a LADDER lane is refused on a vault declared flat"
+                "Delegation vault: every MULTIPLET_BASE lane must use the family the vault was defined with"
+                (RPS.UEV_AddRewardLinkContext flat ouro "MULTIPLET_BASE" fam))
+            ;;...and the flat lanes it WAS declared for are admitted, on two different tokens. This
+            ;;is the VESTA case: inject whatever you like, paid across the whole score.
+            (expect "<<GT-12b>> ...while PLAIN lanes are admitted, on any token"
+                [true true]
+                [(RPS.UEV_AddRewardLinkContext flat ouro "PLAIN" "|")
+                 (RPS.UEV_AddRewardLinkContext flat auryn "PLAIN" "|")])
+        ]
+    )
+    ""
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+
 (begin-tx "GT-13 - no leakage")
 (namespace "ouronet-ns")
 (print "--- [GT-13 - 01 - no leakage] ---")
@@ -1308,8 +1415,8 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
         (fvt:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (ouro:string (DALOS.UR_OuroborosID))
         (pool:string "DHOuroLp-98c486052a51")
@@ -1434,8 +1541,8 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
         (fvt:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (ouro:string (DALOS.UR_OuroborosID))
         (auryn:string (DALOS.UR_AurynID))
@@ -1660,10 +1767,10 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-DSA:module{DsaV7} AQP-DSA)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (let
         (
@@ -1714,8 +1821,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (let
         (
@@ -1753,8 +1860,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-RPS:module{AcquisitionRewardPerShareV10} RPS)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-RPS:module{AcquisitionRewardPerShareV11} RPS)
         (ref-SWP:module{SwapperV5} SWP)
         (ouro:string "OURO-98c486052a51")
     )
@@ -1905,9 +2012,9 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-15:module{OUiFifteenV2} O-UI-FIFTEEN)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (let*
         (

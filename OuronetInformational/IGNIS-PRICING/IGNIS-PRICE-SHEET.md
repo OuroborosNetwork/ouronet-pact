@@ -60,7 +60,7 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 | `C_SetAgencyFee` | `C_SetAgencyFee` | SETUP | **308** | — | $3.08 | deter:set-agency-fee 300 + components:AQP-DSA|C_SetAgencyFee 8 |
 | `C_SetOracleAuth` | `C_SetOracleAuth` | SETUP | **310** | — | $3.10 | deter:set-oracle-auth 300 + components:AQP-DSA|C_SetOracleAuth 10 |
 | `C_WithdrawRoyalty` | `C_WithdrawRoyalty` | USAGE | **405** | — | $4.05 | deter:royalty-dispose 400 + components:AQP-DSA|C_WithdrawRoyalty 5 |
-| `CC_IssueAgency` | `C_IssueScoreFromModel` | ISSUE | **500** | — | $5.00 | deter:issue-score-model 500 |
+| `CC_IssueAgency` | `C_IssueScoreFromModel` | ISSUE | **≥ 500** | — | COMPLEX | wrapper fans out over a list; legs: deter:issue-score-model 500 |
 | `CC_OpenAgency` | `C_AdmitAgency` ×2 | ISSUE | **2011** | — | $20.11 | deter:issue-dsa-agency 2000 + components:AQP-DSA|CC_OpenAgency 11 |
 | `CC_ReopenAgency` | `C_ReopenAgency` ×2 | ISSUE | **2011** | — | $20.11 | deter:issue-dsa-agency 2000 + components:AQP-DSA|CC_OpenAgency 11 |
 
@@ -683,7 +683,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 | P\|A_SetIMP | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 
 ---
-209 simple (exact price) · 194 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 16 unpriced · 471 Talos client functions
+208 simple (exact price) · 195 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 16 unpriced · 471 Talos client functions
 
 `×N` on a core op = the wrapper drives N priced core ops in a FIXED composition (still exactly knowable).
 

@@ -24,7 +24,7 @@
 
 (namespace "ouronet-ns")
 
-(interface AcquisitionSchemasV6
+(interface AcquisitionSchemasV7
 
     ;;<=========================================================================>
     ;;{1}  ANK   — anchors, boost classes, user boost
@@ -756,6 +756,26 @@
         earning-leg-count:integer                               ;;[M]   (user, member) pairs with non-zero weight
         enabled-reward-count:integer
         member-link-count:integer                               ;;[M]   ScoreEntityLink rows (gates C_SetMosaic)
+        ;;ADDED PureV39 — THE DSA PIN, AND IT LIVES HERE BECAUSE OF DEPLOY ORDER.
+        ;;
+        ;;Owner ruling, 2026-11-24: "it is something the vault manager defines. he defines what
+        ;;asset what pool what score family (singlett, dobulet, multiplet), that pool, aka the
+        ;;agencies, will have" -- and NOT the first agency to open. So the pin is set once, at
+        ;;C_DefineDelegationVault, and every agency afterwards is measured against it.
+        ;;
+        ;;WHY ON THIS ROW RATHER THAN ON `DSA|Template`, WHICH IS WHERE IT BELONGS CONCEPTUALLY.
+        ;;The check that needs it is `UEV_AddRewardLinkContext`, which is in RPS (04) -- and
+        ;;`DSA|T|Template` is in DSA (08), which loads FOUR MODULES LATER. A Stage-2 module
+        ;;cannot read a table defined after it, which is the same wall
+        ;;`UEV_IssueMultipletFamilyContext` records for its own unclosable hibernation guard.
+        ;;`FVT|T|RewardAggregate` is keyed by <FVT-ID> and is RPS's OWN table, so the pin is
+        ;;readable exactly where it is enforced. The pin must live where the check runs; putting
+        ;;it where it reads best would have made it unenforceable.
+        ;;
+        ;;ONE FIELD CARRIES TWO FACTS, deliberately: non-BAR means BOTH "this is a delegation
+        ;;vault" AND "its lanes are pinned to this family". A separate boolean would be a second
+        ;;thing to keep true, and the two can never disagree if there is only one of them.
+        dsa-family-id:string                                    ;;[.]   PureV39: DSA lane pin. BAR = not a delegation vault.
         ;;Select Keys
         fvt-id:string
     )

@@ -1500,14 +1500,87 @@ def main():
                 have = [(p["name"], _norm_type(p["type"])) for p in val["params"]]
                 if src != have:
                     drift.append((bucket, key, src, have))
+        # A DEPLOY THAT IS OWED AND NAMED IS NOT THE SAME FINDING AS ONE NOBODY NOTICED, and
+        # until 2026-11-24 this check could not tell them apart. The comment above states the
+        # two causes -- "the artefact is stale (regenerate) or the sources have diverged from
+        # the chain (a deploy is owed)" -- and then treats both as fatal.
+        #
+        # THAT MAKES THE GATE UNGREENABLE FOR A WHOLE CLASS OF ROUND. PureV39 CHANGES the
+        # signature of a live entrypoint (`AQP-DSA|C_DefineDelegationVault` gains
+        # `multiplet-family-id`). The registry is built from the CHAIN and must keep saying five
+        # parameters, because that is what consumers may call today; the sources say six, because
+        # that is what the round will deploy. Both are correct. Regenerating would be the ONE
+        # thing that is actually dangerous: OuronetUI builds its calls FROM this artefact, so a
+        # six-parameter entry against a five-parameter chain is precisely the slid-slot failure
+        # the comment above records ("the argument is integer but the expected type is string").
+        #
+        # PureV38 never hit this because it only ADDED entrypoints; a name the chain lacks is
+        # skipped as repo-only. Changing an existing one is the first time the two authorities can
+        # legitimately disagree.
+        #
+        # SO THE DRIFT IS ACCEPTED ONLY WHEN A PENDING ROUND EXPLAINS IT -- the module that owns
+        # the entrypoint is emitted by the highest-numbered unsealed `Deploy/PureV<n>/`, and that
+        # round declares the function. `active_round()` already encodes "pending" correctly,
+        # including the seal that stops a shipped round from excusing drift forever, so it is
+        # REUSED rather than re-derived; a second notion of which round is pending is a second
+        # thing to drift. Anything the pending round does NOT ship stays fatal, which is the
+        # original check intact for the case it was written for.
+        pending, declared = None, {}
+        try:
+            import importlib.util as _ilu
+            _sp = _ilu.spec_from_file_location(
+                "_li", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                    "_liveinterfaces.py"))
+            _li = _ilu.module_from_spec(_sp)
+            _sp.loader.exec_module(_li)
+            pending = _li.active_round()
+            # AND THE SEAL MUST BE HONOURED, which the first version of this did not -- caught by
+            # its own negative test: with PureV39 moved aside, `active_round()` returned the
+            # SEALED PureV38 and cheerfully excused the drift. `active_round()` only picks the
+            # highest-numbered folder; the seal is tested by `_liveinterfaces.check()`, not by it.
+            # A sealed round has already shipped, so it cannot owe a deploy, and letting it
+            # excuse drift would make this waiver permanent -- the precise failure
+            # `_liveinterfaces`' own docstring warns about ("the state is INDISTINGUISHABLE from
+            # the defect this tool exists to catch").
+            #
+            # A VOID SEAL COUNTS AS PENDING, same as there: if the folder's bytes no longer match
+            # the fingerprint that reached mainnet, whatever is in it has never been near the
+            # chain and is owed a deploy again.
+            if pending:
+                sealpath = os.path.join(pending, _li.SEAL)
+                sealed = False
+                if os.path.exists(sealpath):
+                    _s = json.load(io.open(sealpath, encoding="utf8"))
+                    sealed = _s.get("fingerprint") == _li.round_fingerprint(pending)
+                if sealed:
+                    pending = None
+                else:
+                    declared = _li.round_contents(pending)[2]
+        except Exception as exc:                                    # pragma: no cover
+            # LOUD, NOT SILENT. If this import ever breaks, every drift must stay fatal rather
+            # than be waved through by an empty `declared` map.
+            print(f"registry: could not consult the pending round ({exc}) -- "
+                  f"treating every signature drift as fatal")
+        def _explained(key):
+            mod, fn = key.split(".", 1)
+            return fn in declared.get(mod, set())
+        unexplained = [d for d in drift if not _explained(d[1])]
         if drift:
+            label = (f" ({os.path.basename(pending)} is pending and ships them)"
+                     if pending and not unexplained else "")
             print(f"registry: {len(drift)} signature(s) differ from the Pact sources -- the "
-                  f"artefact is stale (run --probe) or the sources are undeployed")
+                  f"artefact is stale (run --probe) or the sources are undeployed{label}")
             for bucket, key, src, have in drift[:10]:
-                print(f"    [{bucket}] {key}")
+                mark = "" if _explained(key) else "   <-- NOT shipped by any pending round"
+                print(f"    [{bucket}] {key}{mark}")
                 print(f"        sources : {[n for n, _ in src]}")
                 print(f"        registry: {[n for n, _ in have]}")
+        if unexplained:
             return 1
+        if drift:
+            print(f"registry: all {len(drift)} drifted signature(s) are carried by "
+                  f"{os.path.basename(pending)} -- a deploy is owed, not a defect. "
+                  f"Re-probe after sending it.")
         # every entry must SAY how it executes. A missing `execution` is not a neutral
         # omission: a consumer reading the registry to decide whether to run a preflight will
         # read absence as "direct" and skip a read the call cannot work without.

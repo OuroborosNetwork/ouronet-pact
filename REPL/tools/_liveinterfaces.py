@@ -119,10 +119,94 @@ def pinned():
                            block, re.M))
 
 
+# WHAT A "SIGNATURE" IS, and why the obvious spelling of this was wrong for two years.
+#
+# It used to be one regex: r'\(def(?:un|cap|pact|schema|const)\s+[^\n]*' -- every member
+# declaration, FIRST LINE ONLY. Ouronet writes interface members across lines:
+#
+#     (defun AQP-DSA|C_DefineDelegationVault:string
+#         (patron:string executor:string fvt-id:string model-id:string unit-score:integer)
+#     )
+#     (defschema FVT|RewardAggregate
+#         owner-konto:string
+#         ...)
+#
+# so the captured text was `(defun AQP-DSA|C_DefineDelegationVault:string` and
+# `(defschema FVT|RewardAggregate` -- the NAME, and nothing the name is about. MEASURED, both
+# directions, on the PureV39 round that found this:
+#
+#     schema field added        -> signatures match: True   (reported "comment-only drift")
+#     arity change, multi-line  -> signatures match: True   (reported as NOTHING AT ALL)
+#     arity change, single-line -> signatures match: False  (caught)
+#
+# Those are not corner cases, they are the two change classes this repo makes. Every schema
+# edit lands in the first; every parameter added to an interface member lands in the second,
+# because the single-line style is used only for short readers. `AcquisitionSchemasV6` is a
+# SCHEMA-ONLY interface, so before this fix NO change to it was visible at all.
+#
+# WHY IT MATTERS MORE THAN A MISSED WARNING. "signatures match" is not advisory -- it is read
+# as *comment-only drift: pin it and strip it from the round*, and the "WILL NEED A BUMP when
+# shipped" list is what a round gets built FROM. An omission there is not a smaller list, it
+# is a round that omits an interface its modules no longer implement, discovered by paying for
+# a deploy transaction that aborts on `does not correctly implement`.
+#
+# THE FIX IS TO READ THE WHOLE FORM, which needs a scanner rather than a regex: a balanced
+# paren walk that knows about string literals and `;;` comments. Then @doc and comments are
+# stripped back out, because the thing that makes this artefact useful is precisely its
+# ability to say "the bytes moved but the SURFACE did not" -- and interface schemas here carry
+# 59 @doc blocks and a trailing `;;` note on nearly every field.
+#
+# Parameter NAMES are kept. Pact's `implements` check cares about arity and types, not names,
+# so a rename is flagged when it need not be. That is the conservative direction: an extra
+# bump costs one transaction, a missed one costs a failed round.
+_DEF_START = re.compile(r'\(def(?:un|cap|pact|schema|const)\s')
+
+
+def _denoise(form):
+    """Drop `;;` comments and `@doc "..."` -- the parts an implements check cannot see."""
+    out, i, n = [], 0, len(form)
+    while i < n:
+        if form.startswith('@doc', i):
+            i += 4
+            while i < n and form[i] in ' \t\r\n\\':
+                i += 1
+            if i < n and form[i] == '"':
+                i += 1
+                while i < n and form[i] != '"':
+                    i += 2 if form[i] == '\\' else 1
+                i += 1
+            continue
+        if form[i] == '"':
+            out.append(form[i])
+            i += 1
+            while i < n and form[i] != '"':
+                out.append(form[i])
+                i += 2 if form[i] == '\\' else 1
+            if i < n:
+                out.append('"')
+            i += 1
+            continue
+        if form.startswith(';;', i):
+            while i < n and form[i] != '\n':
+                i += 1
+            continue
+        out.append(form[i])
+        i += 1
+    return "".join(out)
+
+
 def signatures(code):
     """Member signatures -- what `implements` compatibility actually depends on."""
-    return sorted(" ".join(x.split())
-                  for x in re.findall(r'\(def(?:un|cap|pact|schema|const)\s+[^\n]*', code))
+    # `balanced()` is the scanner this file already had for interface blocks -- reused rather
+    # than reimplemented. It returns an END INDEX, or -1 on an unbalanced form; an unbalanced
+    # member is kept as-is rather than dropped, because dropping it would make a malformed
+    # interface read as having one FEWER member and the delta would be reported backwards.
+    out = []
+    for m in _DEF_START.finditer(code):
+        end = balanced(code, m.start())
+        form = code[m.start():end + 1] if end >= 0 else code[m.start():]
+        out.append(" ".join(_denoise(form).split()))
+    return sorted(out)
 
 
 # WHICH NAMESPACE AN INTERFACE LIVES IN, resolved from the TREE rather than assumed.

@@ -50,7 +50,7 @@
 ;; ------------------------------------------------------------------------------------------
 ;; `DSA|Agency` stores no pool-id, and a triplet has no `ScoreAqpoolLink` -- the link is per RUNG.
 ;; Storing one was costed first: adding `pool-id` to `DSA|Agency` means bumping
-;; `AcquisitionSchemasV6`, which three interfaces name at interface level, giving 4 interface
+;; `AcquisitionSchemasV7`, which three interfaces name at interface level, giving 4 interface
 ;; bumps over 2 waves and 14 modules redeploying. For one field, on a live chain.
 ;;
 ;; FOURTEEN already answers the same shape of question without any of that, and says so in its
@@ -120,7 +120,7 @@
             \ scan -- so unlike everything else here this one is safe inside a `try`."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV10} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV11} RPS)
             )
             {"enabled-globally" : (ref-RPS::UR_ExternalOracle)
             ,"window-seconds"   : (ref-RPS::UR_OracleValidity)}
@@ -136,7 +136,7 @@
             \ original rather than plausibility."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV10} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV11} RPS)
             )
             (let
                 (
@@ -166,7 +166,7 @@
             \ needs the id is the one deciding whether to take one."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
             )
             ;;`UC_SplitString` takes the SPLITTER first and the subject second -- the opposite of
@@ -190,8 +190,8 @@
             \ baked in `block-time` would hand back a number that is already stale."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV10} RPS)
-                (ref-DSA:module{DsaV7} AQP-DSA)
+                (ref-RPS:module{AcquisitionRewardPerShareV11} RPS)
+                (ref-DSA:module{DsaV8} AQP-DSA)
                 (see:string (at "score-entity-id" agency))
             )
             {"score-entity-id"          : see
@@ -199,7 +199,7 @@
             ,"fee-per-mille"            : (at "fee-per-mille" agency)
             ,"nodes"                    : (at "nodes" agency)
             ,"uptime"                   : (at "uptime" agency)
-            ;;THE LIVE DERIVATION, NOT THE STORED COLUMN -- declared on DsaV7 for exactly this.
+            ;;THE LIVE DERIVATION, NOT THE STORED COLUMN -- declared on DsaV8 for exactly this.
             ;;`UR_FVT-SEL|CaptureUnits` is the ORACLE'S last word and reads 0 until it first
             ;;runs, so an agency holding 369,920 quintessence against a 20,000 unit score
             ;;rendered "0 units" while `URC_CaptureUnits` answered 18. The stored field was not
@@ -224,7 +224,7 @@
             \ vault, which is what makes the vault list a `URH_` rather than a point read."
         (let
             (
-                (ref-DSA:module{DsaV7} AQP-DSA)
+                (ref-DSA:module{DsaV8} AQP-DSA)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
             )
             (map
@@ -247,7 +247,7 @@
         @doc "Every agency inside one delegated aggregator, enriched for display."
         (let
             (
-                (ref-DSA:module{DsaV7} AQP-DSA)
+                (ref-DSA:module{DsaV8} AQP-DSA)
             )
             (map (lambda (a:object) (URC_15|Agency fvt-id a))
                  (ref-DSA::URH_DSA|AgenciesOfVault fvt-id))
@@ -260,7 +260,7 @@
             \ need and this one cannot work without: the caller has no vault context here."
         (let
             (
-                (ref-DSA:module{DsaV7} AQP-DSA)
+                (ref-DSA:module{DsaV8} AQP-DSA)
             )
             (map
                 (lambda (a:object)

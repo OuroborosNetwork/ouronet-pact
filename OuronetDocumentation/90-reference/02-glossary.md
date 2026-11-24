@@ -13,24 +13,24 @@ Counts are of definitions in the tree, interface declarations included.
 
 | prefix | uses | what it promises |
 |---|---:|---|
-| `UR_` | 1,576 | reads one row or field by key |
+| `UR_` | 1,578 | reads one row or field by key |
 | `C_` | 1,458 | client entry — builds the bill; reachable only through Talos |
-| `URC_` | 829 | reads and derives; no `enforce` |
-| `UEV_` | 699 | reads and `enforce`s; failure aborts the transaction |
+| `URC_` | 849 | reads and derives; no `enforce` |
+| `UEV_` | 701 | reads and `enforce`s; failure aborts the transaction |
 | `INFO_` | 668 | operation preview returning a client-facing cost and description |
 | `URCi_` | 654 | **cost reader** — the single source both billing and the preview call |
 | `A_` | 570 | admin-key mutation |
 | `UC_` | 545 | pure compute on arguments only — no table reads, no `enforce` |
 | `XI_` | 412 | internal write, this module only, under a capability |
-| `XE_` | 364 | entry point for other modules only |
+| `XE_` | 368 | entry point for other modules only |
 | `UDC_` | 350 | data construction — a named constructor for an object |
 | `CT_` | 281 | a constant, exposed as a function |
 | `URH_` | 191 | **scan** — walks a table. Off the execution path; cost grows with data |
 | `GOV|` | 163 | governance — keysets and protocol constants |
 | `CC_` | 140 | client entry that reaches a **scan** |
 | `P|` | 123 | policy — inter-module authorisation |
+| `WU_` | 77 | write — update |
 | `UCk_` | 76 | **key builder** — composes a table's composite row key. Pure; returns a string, not a table |
-| `WU_` | 76 | write — update |
 | `XB_` | 64 | callable both internally and externally |
 | `SC_` | 52 | smart-contract account name — a constant, exposed as a function |
 | `CCp_` | 50 | client recipe that reaches a scan |

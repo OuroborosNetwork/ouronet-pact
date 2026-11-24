@@ -166,7 +166,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (let
         (
@@ -190,7 +190,7 @@
         ;; ONE class-0 vault shared by BOTH agencies
         (ref-TS02-C3::AQP-FVT|C_Issue anhd anhd "TwVault" 0 ouro)
         (ref-TS02-C3::AQP-FVT|C_AddRewardLink anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id ouro false family-id)
-        (ref-TS02-C3::AQP-DSA|C_DefineDelegationVault anhd anhd fvt-id model-id 2000)
+        (ref-TS02-C3::AQP-DSA|C_DefineDelegationVault anhd anhd fvt-id model-id 2000 family-id)
         (print
             (expect "<<2A-1>> the shared DSA vault is registered active" true (AQP-DSA.UR_DSA-TMP|Active fvt-id)))))
 (env-sigs [])
@@ -223,8 +223,8 @@
         (anhd:string KST.ANHD) (lumy:string KST.LUMY)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (let
         (
@@ -291,8 +291,8 @@
         (anhd:string KST.ANHD) (lumy:string KST.LUMY) (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (let
         (
@@ -380,12 +380,12 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-DSA:module{DsaV7} AQP-DSA)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-DPDC:module{DpdcV3} DPDC)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     ;;EMMA's frag -2 went into poolB earlier, so she is refunded here. 150000 frag -2 at the
     ;;TwSilverModel value (10.0, x0.001 fragment scale) = 1500 quintessence, which clears
@@ -470,11 +470,11 @@
         (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-DSA:module{DsaV7} AQP-DSA)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-RPS:module{AcquisitionRewardPerShareV10} RPS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-RPS:module{AcquisitionRewardPerShareV11} RPS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (let
         (
@@ -569,8 +569,8 @@
     (
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-DSA:module{DsaV7} AQP-DSA)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
     )
     (let
@@ -640,3 +640,263 @@
 (commit-tx)
 (print "")
 (print "dsa-two-agencies.repl — SELF-SERVICE AGENCIES (2A-10 .. 2A-31)")
+
+;;|| NEXT >
+;;|| ================================================================
+;;|| 2A-32..2A-37 — A SINGLE-SCORE DSA VAULT, opened end to end (PureV39)
+;;||
+;;|| OWNER RULING, 2026-11-24: "triplet was a case of our current vault design, because we have
+;;|| 3 quality of scores, that each are suppose to earn something else. But triplet is not the
+;;|| only allowed." And: "single score should be allowed now."
+;;||
+;;|| EVERYTHING ABOVE THIS LINE RUNS ON A TRIPLET VAULT, which is exactly why this block exists:
+;;|| four places in the delegation path hardcoded `triplet`, and every one of them was covered by
+;;|| the suite. A green file proved the triplet path, not the design.
+;;||   RPS  FVT|XE>ADMIT-DELEGATION    read bronze/silver/golden, authority on SILVER
+;;||   RPS  XE_AdmitDelegationMember   3 literal fvt-links, entity type pinned to TRIPLET
+;;||   DSA  C_AdmitAgency              reuse index keyed off SILVER's aqpool
+;;||   TS   CC_IssueAgency             3 rung ids from agency-name + Bronze/Silver/Golden
+;;|| The nastiest was the hardcoded type: a single score admitted through it would have been
+;;|| INSERTED AS A TRIPLET, and every later collect dispatching on score-entity-type would then
+;;|| hard-read a SCR|T|Triplet row that was never written.
+;;||
+;;|| THIS VAULT IS ALSO FLAT (defined with family BAR), so it covers the second half of the same
+;;|| day's requirement -- one reward token, paid across the whole score, no quality ladder.
+;;|| ================================================================
+(begin-tx "2A-32 - a SINGLE-score, FLAT delegation vault")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 120000000)(env-gas 0)
+(env-chain-data { "block-time": (time "2027-12-01T00:02:00Z") })
+;;==== 2A-32 · 01 · env-sigs (caps) ====
+(print "--- [2A-32 · 01 · env-sigs (caps)] ---")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "PK_Lumy", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+    , "caps":
+      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+;;==== 2A-32 · 02 · let / invocation ====
+(print "--- [2A-32 · 02 · let / invocation] ---")
+(let
+    (
+        (anhd:string KST.ANHD) (lumy:string KST.LUMY)
+        (dhoc:string "DHOC-98c486052a51")
+        (ouro:string "OURO-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-DSA:module{DsaV8} AQP-DSA)
+        (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+    )
+    (let
+        (
+            (model-id:string (ref-U|DALOS::UDC_Makeid "TwSoloModel"))
+            (fvt-id:string   (ref-U|DALOS::UDC_Makeid "TwSoloVault"))
+        )
+        ;;A SINGLE model -- one score, nonce -1, value 1.0. Nothing is combined into a triplet.
+        (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel anhd anhd "TwSoloModel" 3 dhoc 24 [-2] [10.0] "|")
+        ;;...and a class-0 vault with a PLAIN lane and NO ladder family. `C_AddRewardLink` derives
+        ;;the kind from the family, so BAR here IS the flat lane.
+        (ref-TS02-C3::AQP-FVT|C_Issue anhd anhd "TwSoloVault" 0 ouro)
+        (ref-TS02-C3::AQP-FVT|C_AddRewardLink anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id ouro false "|")
+        (ref-TS02-C3::AQP-DSA|C_DefineDelegationVault anhd anhd fvt-id model-id 200 "|")
+        (map print
+          [ (expect "<<2A-32>> the single-score vault is registered active" true (ref-DSA::UR_DSA-TMP|Active fvt-id))
+            ;;THE MODEL IS SINGLE, and this is the fact every one of the four sites used to assume
+            ;;away.
+            (expect "<<2A-32>> its model mints a SINGLE score entity, not a triplet"
+                1 (ref-SCR::UR_SCR|ModelEntityType model-id))
+            ;;...and it is FLAT: the pin reads the sentinel, so a ladder lane is refused while
+            ;;PLAIN lanes are not. (The refusal itself is pinned in dsa-grand-tour <<GT-12b>>.)
+            (expect "<<2A-32>> ...and it pays FLAT -- the pin is the sentinel, not BAR"
+                "F|FLAT" (RPS.UR_FVT|DsaFamilyId fvt-id))
+            ;;THE PREDICTOR, BEFORE THE FACTORY RUNS. URC_ModelMemberScoreIds is a SECOND copy of
+            ;;C_IssueScoreFromModel's naming rule -- unavoidably, because the factory mints from
+            ;;per-rung sub-models this reader has no use for. <<2A-34>> below pins the two
+            ;;together against what was ACTUALLY minted; this pins the arity.
+            (expect "<<2A-32>> the predictor names exactly ONE member score for a single model"
+                1 (length (ref-SCR::URC_ModelMemberScoreIds model-id "LumySolo")))
+            (expect "<<2A-32>> ...and the entity id IS that one score, not a computed triplet id"
+                (at 0 (ref-SCR::URC_ModelMemberScoreIds model-id "LumySolo"))
+                (ref-SCR::URC_ModelEntityId model-id "LumySolo"))
+            ;;...while the TRIPLET model in the same chain still answers three. One reader, both
+            ;;shapes, and the contrast is what makes it a test of the branch.
+            (expect "<<2A-32>> the TRIPLET model still names three, through the same reader"
+                3 (length (ref-SCR::URC_ModelMemberScoreIds
+                    (ref-U|DALOS::UDC_Makeid "TwTripletModel") "LumySolo")))
+            ;;AND THE ASSET IS FOUND FOR BOTH SHAPES. A triplet model stores collectable-id BAR
+            ;;and names the asset on its bronze sub-model; a single model names it directly. Both
+            ;;answer DHOC here, which is what lets ONE flow build either.
+            (expect "<<2A-32>> the asset resolves for BOTH model shapes, through one reader"
+                [dhoc dhoc]
+                [(ref-SCR::URC_ModelCollectableId model-id)
+                 (ref-SCR::URC_ModelCollectableId (ref-U|DALOS::UDC_Makeid "TwTripletModel"))]) ])
+        ;;FUND THE OPERATOR, so the open below is made by someone who owns NEITHER the vault nor
+        ;;the asset. LUMY held nothing by this point (measured: her -2 went into agency B's pool
+        ;;in 2A-03), and running this as ANHD instead would have made <<2A-36>> vacuous -- he is
+        ;;both owners, so "the operator owns the pool, not the asset owner" would assert nothing.
+        (TS02-C1.DPSF|C_TransferNonce anhd anhd lumy dhoc -2 30000 false)
+        ;;===== THE OPEN =====
+        ;;LUMY is not the vault owner and not the DHOC owner. One call.
+        (print (format "<(CC_IssueAgency, single-score)> => \"{}\""
+            [(ref-TS02-C3::AQP-DSA|CC_IssueAgency lumy lumy fvt-id "LumySolo" 120 [-2])]))
+        (let
+            (
+                (entity:string (ref-SCR::URC_ModelEntityId model-id "LumySolo"))
+                (pool:string   (ref-U|DALOS::UDC_Makeid "LumySoloPool"))
+            )
+            (map print
+              [ ;;IT EXISTS, AS A SINGLE SCORE. Not a triplet row -- which is what the hardcoded
+                ;;CT_SCORE_ENTITY_TRIPLET would have written.
+                (expect "<<2A-33>> the agency opened, and its entity is a SINGLE score"
+                    [true false true]
+                    [(ref-SCR::URC_ScoreExists entity)
+                     (ref-SCR::URC_TripletExists entity)
+                     (ref-DSA::URC_DsaOperatorHasAgency fvt-id lumy)])
+                ;;...and FVT recorded it with entity type 1. This is the assertion the old code
+                ;;could not have passed.
+                (expect "<<2A-33>> ...and the FVT member carries score-entity-type 1, not 3"
+                    1 (AQP-FVT.UR_FVT-SEL|ScoreEntityType fvt-id entity))
+                ;;THE PREDICTOR AGREED WITH THE FACTORY. If the naming rule in
+                ;;URC_ModelMemberScoreIds ever drifts from C_IssueScoreFromModel's, this is what
+                ;;goes red -- and without it the symptom would be a pool employing ids nothing
+                ;;minted, with the agency opening anyway.
+                (expect "<<2A-34>> the predicted member id is the one the factory actually minted"
+                    true (ref-SCR::URC_ScoreExists
+                        (at 0 (ref-SCR::URC_ModelMemberScoreIds model-id "LumySolo"))))
+                ;;ONE SCORE EMPLOYED, NOT THREE. The pool's arity came from the model.
+                (expect "<<2A-35>> its pool employs exactly ONE score"
+                    1 (length (ref-AQP::URC_PoolActiveScoreIds pool)))
+                ;;THE FVT LINK WAS WRITTEN FOR THAT ONE SCORE. The old three-literal-calls version
+                ;;would have written NONE here -- a half-admitted member, not an abort.
+                (expect "<<2A-35>> ...and its one score carries the vault's fvt-link"
+                    fvt-id (ref-SCR::UR_SCR|ScoreFvtLink entity))
+                ;;AND THE OPERATOR OWNS THE POOL, so the delegation-pool door worked for a
+                ;;non-asset-owner on the single-score path too.
+                (expect "<<2A-36>> the OPERATOR owns the pool, not the asset owner"
+                    [lumy lumy] [(ref-AQP::URC_AqpOwnerKonto pool)
+                                 (ref-AQP::UR_AQP|PoolDelegationOperator pool)])
+                ;;...and the asset owner is somebody else entirely, which is what makes the line
+                ;;above a claim rather than a tautology. ANHD owns DHOC; LUMY owns the pool.
+                (expect "<<2A-36>> ...while DHOC itself still belongs to ANHD"
+                    [anhd false] [(ref-AQP::URC_AqpOwnerKontoFromClassAndAsset 3 dhoc)
+                                  (= lumy anhd)])
+                ;;...and the anchor of a single entity is the score itself, which is what made the
+                ;;ownership and aqpool clauses in FVT|XE>ADMIT-DELEGATION true of both shapes.
+                (expect "<<2A-37>> a single entity's ANCHOR is itself; its member list is itself"
+                    [entity [entity]]
+                    [(ref-SCR::URC_ScoreEntityAnchorId entity)
+                     (ref-SCR::URC_ScoreEntityMemberIds entity)]) ])))
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "dsa-two-agencies.repl — SINGLE-SCORE, FLAT DSA VAULT (2A-32 .. 2A-37)")
+
+;;|| NEXT >
+;;|| ================================================================
+;;|| 2A-38..2A-40 — THE SHIPPED `dsa-family-id` BACKFILL, RUN TWICE
+;;||
+;;|| `Deploy/PureV39/12_backfill_dsa_family.pact` is hand-written, so no generator checked it, and
+;;|| V38's lesson is that a backfill co-hosted with anything cannot be EXECUTED by a test -- only
+;;|| read. This loads the real file, twice, against a chain that holds all THREE pin states at
+;;|| once, which is what makes it a test of the derivation rather than of one row:
+;;||
+;;||   TwVault      delegation vault WITH a MULTIPLET_BASE ladder   -> pinned to that family
+;;||   TwSoloVault  delegation vault with only a PLAIN lane          -> CT_DSA_FLAT
+;;||   OuroLpFarm   not a delegation vault at all                    -> BAR
+;;||
+;;|| THE DANGEROUS MISTAKE THIS CATCHES IS STEP 1 WITHOUT STEP 2. Step 1 writes BAR over any row
+;;|| lacking the field; run blanket, it would set TwVault's pin to BAR and the guard installed by
+;;|| this entire round would go SILENT on the one vault that has agencies in it -- installed and
+;;|| inert, which is worse than absent because every check reports it present. Step 2 re-derives
+;;|| the pin FROM THE LANES, so it both repairs that and makes the file idempotent.
+;;||
+;;|| WHICH BRANCH THIS EXERCISES, stated so the coverage is not overclaimed: the REPL builds
+;;|| `FVT|T|RewardAggregate` from the CURRENT schema, so every row already carries
+;;|| `dsa-family-id` and step 1 takes its SKIP arm throughout -- <<2A-38>> pins that. Step 2's
+;;|| derivation is fully exercised, on all three shapes. The write arm of step 1 runs once per
+;;|| pre-existing row on mainnet, and what makes it correct is the `(= {} (read ...))` predicate
+;;|| that `Deploy/PureV28`'s repair established ON CHAIN rather than in a sandbox.
+;;|| ================================================================
+(begin-tx "2A-38 - the shipped dsa-family-id backfill, twice")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 120000000)(env-gas 0)
+;;==== 2A-38 · 01 · env-sigs (caps) ====
+(print "--- [2A-38 · 01 · env-sigs (caps)] ---")
+(env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
+(env-module-admin ouronet-ns.RPS)
+(env-module-admin ouronet-ns.AQP-DSA)
+;;==== 2A-38 · 02 · let / invocation ====
+(print "--- [2A-38 · 02 · let / invocation] ---")
+(let
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ouro:string "OURO-98c486052a51")
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+    )
+    (let*
+        (
+            (twvault:string  (ref-U|DALOS::UDC_Makeid "TwVault"))
+            (solovault:string (ref-U|DALOS::UDC_Makeid "TwSoloVault"))
+            (farm:string     (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
+            (family-id:string (concat ["F" "|" ouro "|" (ref-DALOS::UR_AurynID) "|" (ref-DALOS::UR_EliteAurynID)]))
+            (rows-before:integer (length (keys RPS.FVT|T|RewardAggregate)))
+            (pins-before:[string]
+                (map (lambda (k:string) (RPS.UR_FVT|DsaFamilyId k))
+                     (sort (keys RPS.FVT|T|RewardAggregate))))
+        )
+        (map print
+          [ ;;PRECONDITION -- every row ALREADY carries the column, so step 1 skips throughout.
+            ;;Without this the assertions below could be passing because the sweep never ran.
+            (expect "<<2A-38>> precondition: every aggregate row ALREADY carries dsa-family-id, so step 1 takes its SKIP arm"
+                true
+                (fold (and) true
+                    (map (lambda (k:string) (!= {} (read RPS.FVT|T|RewardAggregate k ["dsa-family-id"])))
+                         (keys RPS.FVT|T|RewardAggregate))))
+            ;;...and this chain really does hold all three states, so the derivation below is
+            ;;exercised on each rather than on whichever one happens to exist.
+            (expect "<<2A-38>> precondition: a LADDER vault, a FLAT vault and a non-delegation farm all exist here"
+                [family-id "F|FLAT" "|"]
+                [(RPS.UR_FVT|DsaFamilyId twvault)
+                 (RPS.UR_FVT|DsaFamilyId solovault)
+                 (RPS.UR_FVT|DsaFamilyId farm)]) ])
+        ;;TWICE. Once proves it runs; twice proves it is idempotent -- and only the second pass
+        ;;can catch a sweep that writes unconditionally.
+        (load "../../Deploy/PureV39/12_backfill_dsa_family.pact")
+        (load "../../Deploy/PureV39/12_backfill_dsa_family.pact")
+        (map print
+          [ ;;THE LADDER PIN SURVIVED. This is the assertion a blanket step-1 sweep fails: it
+            ;;would read BAR here, and the round's whole lane guard would be inert on the only
+            ;;vault with agencies in it.
+            (expect "<<2A-39>> the LADDER vault is still pinned to its real family after BOTH passes"
+                family-id (RPS.UR_FVT|DsaFamilyId twvault))
+            ;;...the FLAT vault keeps the sentinel, so "pays flat on purpose" is not collapsed
+            ;;onto "is not a delegation vault" by the repair either.
+            (expect "<<2A-39>> the FLAT vault still reads the sentinel, not BAR"
+                "F|FLAT" (RPS.UR_FVT|DsaFamilyId solovault))
+            ;;...and an ordinary aggregator is untouched, which is what keeps the guard silent
+            ;;for the thirteen live rows that are not delegation vaults.
+            (expect "<<2A-39>> a non-delegation aggregator is still BAR"
+                "|" (RPS.UR_FVT|DsaFamilyId farm))
+            ;;THE WHOLE COLUMN, not three named rows -- which rows exist here is a property of
+            ;;the fixture and would stop covering anything if the fixture changed.
+            (expect "<<2A-40>> every aggregator's pin is byte-identical after both passes"
+                pins-before
+                (map (lambda (k:string) (RPS.UR_FVT|DsaFamilyId k))
+                     (sort (keys RPS.FVT|T|RewardAggregate))))
+            ;;AND NOTHING WAS CREATED. Step 1 is an `update` per existing key and step 2 an
+            ;;`update` per template; a `write` in either would have added rows, and no assertion
+            ;;above would have seen it.
+            (expect "<<2A-40>> the sweep added and removed no rows"
+                rows-before (length (keys RPS.FVT|T|RewardAggregate))) ])
+        ""
+    )
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "dsa-two-agencies.repl — THE SHIPPED dsa-family-id BACKFILL (2A-38 .. 2A-40)")

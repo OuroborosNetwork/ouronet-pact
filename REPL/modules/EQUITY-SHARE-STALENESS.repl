@@ -64,7 +64,7 @@
         (edh-id:string "E|DH-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
     )
     (let
         (
@@ -182,10 +182,10 @@
         (edh-id:string "E|DH-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-EQUITY:module{EquityV6} EQUITY)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (let
         (
@@ -281,8 +281,8 @@
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
     )
     (let
         (
@@ -457,8 +457,8 @@
 ;;holders.
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV11} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV12} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         ;;
         (patron:string KST.ANHD)
         (coding-id:string "TheCodingDivision-98c486052a51")
@@ -575,7 +575,7 @@
 ;;be non-empty. Support alone would not have shown that: a wrong target is "supported" too.
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         ;;
         (pool:string "DHBunnies-98c486052a51")

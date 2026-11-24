@@ -2575,6 +2575,120 @@ ROUNDS["2026-11-v38-self-service-agencies"] = {
     "excluded": dict(ROUNDS["2026-11-v37-live-capture"]["excluded"]),
 }
 
+ROUNDS["2026-11-v39-single-score-and-flat-lanes"] = {
+    "why": "TWO RULES THE DSA DESIGN ALWAYS HAD AND THE CONTRACT NEVER ENFORCED, plus the one "
+           "shape it refused to admit. "
+           "\n\n"
+           "1] EVERY AGENCY ON A VAULT IS AN INSTANCE OF THE SAME TEMPLATE. Owner ruling "
+           "2026-11-24: *\"all agencies must have the same asset same template employed\"*, and "
+           "the reason, in his words: *\"If we mix different scores, then the DSA logic and "
+           "vision is busted.\"* A delegation vault's agencies are competing offers of ONE thing, "
+           "which is what makes a delegator's choice between operators a choice about the "
+           "OPERATOR. `FVT|XE>ADMIT-DELEGATION` enforced only that the anchor rung carried SOME "
+           "aqpool link -- any pool, any asset, any model; its own comment says *\"All class/LP "
+           "rules are bypassed here.\"* `CC_IssueAgency` was nevertheless consistent because it "
+           "DERIVES everything from the template, so nothing is passed in and nothing can "
+           "mismatch -- but that is one entrypoint's arithmetic, not the vault's rule, and "
+           "`CC_OpenAgency` takes the pool, the entity and the collectable as ARGUMENTS and "
+           "cross-checked none of them. `UEV_AgencyMatchesTemplate` (DSA) now gates BOTH doors "
+           "from `DSA|C>OPEN-AGENCY`. It matches on DERIVED properties rather than identity, "
+           "because identity is not recorded: neither SCR|Triplet nor SCR|Score carries a "
+           "back-pointer to the model it came from. "
+           "\n\n"
+           "   IT HAD TO LIVE IN DSA, NOT RPS. `FVT|XE>ADMIT-DELEGATION` is in 04_RPS, four "
+           "modules ahead of `DSA|T|Template`, so the check cannot read the template where the "
+           "admission happens -- the same deploy-order wall `UEV_IssueMultipletFamilyContext` "
+           "already records for its own unclosable guard. "
+           "\n\n"
+           "2] ONE LADDER PER VAULT, PINNED BY THE MANAGER. Owner ruling, same day: *\"not "
+           "derived from the first opened agency, but rather it is something the vault manager "
+           "defines.\"* `FVT|RewardAggregate` gains `dsa-family-id` and the lane admission "
+           "refuses a MULTIPLET_BASE lane on any other family. The pin lives on RPS's own row "
+           "rather than beside the template for the same layering reason as above. "
+           "\n\n"
+           "   IT HAS THREE STATES, AND THE MIDDLE ONE IS WHY A SENTINEL EXISTS. BAR means NOT A "
+           "DELEGATION VAULT -- every ordinary aggregator and every FVT row written before this "
+           "round -- so a vault its manager declared LADDERLESS cannot be BAR too: it would be "
+           "unpinned, free to take a ladder lane on any family and then a SECOND on a different "
+           "one, which is exactly the mixing the pin exists to stop, reachable only through the "
+           "vaults that opted out. `CT_DSA_FLAT` is that third state. "
+           "\n\n"
+           "   AND THE PIN BINDS LADDER LANES ONLY. Owner requirement: *\"we need to make sure a "
+           "single reward lane can also be added, for example i want to inject vesta to the "
+           "custodians, it would be split across the whole total of the score, regardless of its "
+           "quality.\"* The first spelling of the guard refused precisely that and would have "
+           "shipped -- a PLAIN lane carries `multiplet-family-id` BAR BY ENFORCEMENT, so on a "
+           "pinned vault both disjuncts were false and a VESTA lane aborted with a message about "
+           "families, on an operation that names none. A lane with no ladder cannot disagree with "
+           "the pinned one. The payout side already did the right thing and needed no change: the "
+           "ladder route is ONE condition (`URC_IzLadderLeg`, MULTIPLET_BASE *and* TRIPLET), so a "
+           "PLAIN lane pays one token, whole amount, weighted by the Σ of all rungs' deb. "
+           "\n\n"
+           "3] SINGLE-SCORE AGENCIES. Owner ruling: *\"triplet was a case of our current vault "
+           "design ... But triplet is not the only allowed\"* and *\"single score should be "
+           "allowed now\"*. FIVE sites hardcoded triplet, and the fifth is why the end-to-end test "
+           "exists rather than a grep: `URC_AgencyQuintessence` is read by the TERMINAL OPEN "
+           "GATE, so a single-score agency got all the way through -- pool issued, score minted, "
+           "member admitted, delegation on, collateral STAKED -- and then died on a bare read of "
+           "SCR|T|Triplet for a row never written. The shape now lives in AQP-SCORE, which owns "
+           "both tables: five `URC_ScoreEntity*` readers plus `XE_CreateFvtLinksForEntity`, and "
+           "the four consumers ASK instead of assuming. The worst of the five was "
+           "`XI_AddScoreEntity fvt-id CT_SCORE_ENTITY_TRIPLET` -- a single score INSERTED AS A "
+           "TRIPLET, after which every collect dispatching on entity type would read three rungs "
+           "that do not exist. "
+           "\n\n"
+           "   DOUBLETS AND QUADRUPLETS ARE NOT IN THIS ROUND AND ARE NOT AN OMISSION HERE: "
+           "`CT_SCORE_MODEL_SINGLE` (1) and `CT_SCORE_MODEL_TRIPLET` (3) are the only entity "
+           "types that exist, `SCR|Triplet` has exactly three NAMED slots and "
+           "`SCR|ScoreEntityModel` three sub-model fields. Arbitrary N is a schema and table "
+           "redesign across SCORE, RPS and FVT. The new readers return LISTS so the consumers do "
+           "not change again if that day comes. "
+           "\n\n"
+           "4] BORN, NOT CONVERTED. `C_DefineDelegationVault` is refused on a vault that already "
+           "has members (`member-link-count > 0`, a counter that already existed for "
+           "`C_SetMosaic`, so no heavy read), and now validates the model and the family AT "
+           "DEFINE rather than at the first operator's open -- which was far too late: the vault "
+           "looked defined, listed as delegated, and failed for someone who did nothing wrong. "
+           "The family is OPTIONAL, decided by MEASUREMENT: demanding one refused a shape THREE "
+           "OF THE FIVE DSA HARNESSES ALREADY USE. "
+           "\n\n"
+           "PROVEN BY: `dsa-two-agencies.repl` <<2A-32>>..<<2A-37>> opens a SINGLE-score, FLAT "
+           "delegation vault end to end with an operator who owns neither the vault nor the "
+           "asset, and asserts the FVT member carries score-entity-type 1 (the assertion the old "
+           "code could not have passed), one score employed not three, its fvt-link written, and "
+           "the predicted member id equal to what the factory actually minted. "
+           "`dsa-grand-tour.repl` <<GT-12>> admits a PLAIN lane on a LADDER-PINNED vault while "
+           "the SAME TOKEN as MULTIPLET_BASE is refused two assertions above -- only the kind "
+           "changed. <<GT-12b>> builds a ladderless vault with no lanes and no members, so "
+           "neither the row-exists check nor the member count can answer before the pin does, and "
+           "pins all three states. "
+           "\n\n"
+           "ONE TOOL FIX RODE WITH IT, and without it this round would have been built wrong. "
+           "`_liveinterfaces.py`'s signature matcher captured only the FIRST LINE of a member "
+           "declaration, so a schema field added/removed/retyped and a parameter added to any "
+           "multi-line declaration were both INVISIBLE -- and `AcquisitionSchemasV6` is a "
+           "schema-only interface, so no change to it was visible at all. It reported this "
+           "round's schema change as *comment-only drift* (read as: pin it, strip it from the "
+           "round) and did not mention TalosStageTwo_ClientThreeV11's arity change at all. "
+           "Replaced with a paren-balanced scanner that strips @doc and comments, so the "
+           "comment-only classification survives; re-probed against the chain, since the stored "
+           "digests were computed under the old definition.",
+    "interfaces": ["AcquisitionSchemasV7", "AcquisitionScoresV11",
+                   "AcquisitionRewardPerShareV11", "AcquisitionVacateV9", "DsaV8",
+                   "TalosStageTwo_ClientThreeV12"],
+    "also": [],
+    "new": [],
+    # Same three AppReads and the same AQP-INFO anchoring as V38: a read module owns no tables, so
+    # the planner cannot reach it from any deploy chain, and 09_AQP-INFO calls into TS02-C3 and
+    # must load behind it. All four are modref renames only.
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", "04_TS02-C3.pact"),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/13_O-UI-THIRTEEN.pact", None),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact", None),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v38-self-service-agencies"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -2783,7 +2897,36 @@ DEFAULT_BUDGET = 1_700_000
 # time to admit a module that outgrew the previous cap. A cap that tracks the tree is not a
 # budget. There are ~59,000 bytes of headroom left on 04_RPS before the ceiling is REAL -- at
 # which point no raise helps and the only option is the cascade.
-DEFAULT_MAXBYTES = 350_000
+# RAISED 350,000 -> 360,000 on 2026-11-24, for the ONE reason this cap has ever been raised:
+# a module exceeds it ON ITS OWN, and a module cannot be split. `02_SCORE.pact` is 356,326 bytes
+# after PureV39's shape readers (+12,177), and it was ALREADY within 5,851 of the old cap at HEAD
+# -- so this was due regardless of which round arrived next. Raising HEADER_RESERVE does nothing
+# here; the planner reported it OVER BUDGET ALONE, and the overshoot simply moved from emitted
+# file 15 to 16.
+#
+# MEASURED AGAINST THE GAS MODEL, not assumed:
+#
+#     350,000 B -> size ~720,191 + exec ~350,000 = 1,070,191  (53.5% of 2.00M)   old cap
+#     358,137 B -> size ~845,894 + exec ~358,137 = 1,204,031  (60.2%)            02_SCORE emitted
+#     360,000 B -> size ~874,866 + exec ~360,000 = 1,234,866  (61.7%)            new cap
+#
+# So the worst transaction this cap admits uses under two thirds of the block. The cap is still
+# BELOW the point where a transaction stops being deployable at all, which the same model puts at
+# 392,538 bytes (size + exec = 2.00M) -- solved numerically, not extrapolated.
+#
+# AND THIS IS THE FINDING THAT MATTERS MORE THAN THE CONSTANT. `02_SCORE.pact` now has ~36,200
+# bytes of headroom before it is UNDEPLOYABLE BY ANY MEANS. No cap change helps past that point
+# and neither does splitting the transaction -- the only remedy is splitting the MODULE, which
+# cannot be done cheaply: a Pact module's name IS its storage identity, so the 13 tables
+# `02_SCORE.pact` owns cannot move to a differently-named module (see 04_RPS.pact's header on
+# exactly this, for exactly this reason). A read-only sibling carrying no tables is the viable
+# shape, and it is the next structural decision this family needs -- before the next round, not
+# after the one that fails.
+#
+# DO NOT RAISE THIS TO SAVE TRANSACTIONS. The warning below still stands and is unaffected: the
+# charge is seventh-power, so merging small transactions is expensive. This raise buys room for
+# one indivisible module, not fewer files.
+DEFAULT_MAXBYTES = 360_000
 
 # WHAT THE PLANNER MEASURES IS NOT WHAT SHIPS. `plan()` sums the size of the module SOURCES; the
 # emitted transaction is those sources PLUS this tool's header (which lists every interface,
@@ -2807,7 +2950,21 @@ DEFAULT_MAXBYTES = 350_000
 # and the size charge grows as the SEVENTH POWER of transaction size -- so two smaller files cost
 # dramatically LESS in size gas than one at the cap, not more. The instinct to keep file count down
 # is backwards here; see CLAUDE.md on minimising Sum(size^7) rather than file count.
-HEADER_RESERVE = 18_000
+#
+# RAISED 18,000 -> 30,000 on 2026-11-24, by the same method and for the same reason one step
+# later. PureV39's additions -- the five `URC_ScoreEntity*` shape readers and the four model
+# readers in `02_SCORE.pact`, with their comment blocks -- took the emitted `15_deploy.pact` to
+# 358,137 bytes, 8,137 OVER the 350,000 cap, while the planner still believed it fit. So the
+# floor is 18,000 + 8,137 = 26,137; 30,000 leaves room for the next few edits, exactly as 18,000
+# did after V26's 17,542.
+#
+# THE PATTERN IS THE POINT. This is the THIRD time this constant has been raised by an overshoot
+# (6,000 -> 18,000 -> 30,000), always discovered by the post-write measurement and never by the
+# planner. That is the design working as intended -- the planner's source-byte sum is a proxy,
+# the emitted size is the real thing, and the fatal check on the real thing is what makes the
+# proxy safe to be wrong. A reserve that had to be RIGHT would be a worse design than one that
+# is allowed to be low and is caught.
+HEADER_RESERVE = 30_000
 
 # ---------------------------------------------------------------------------------------------
 # UPGRADE vs GENESIS, and why this tool refuses to guess which tables exist.
@@ -3827,6 +3984,12 @@ LIVE_INTERFACES = {
     # again only for its DsaV7 modref rename. Found by the fresh `--probe`, not by reasoning --
     # the snapshot predated V37's own landing.
     "OUiFifteenV2":                         "b45d5c19a238c8ee01480593c0090368",
+    # ADDED 2026-11-24 for PureV39. `AcquisitionPoolsV5` was bumped BY PureV38 and its body has
+    # not changed since -- `_liveinterfaces.py` reports `identical: true` against the chain. The
+    # file ships again only because `03_AQP.pact` renames its `AcquisitionSchemasV6` modrefs to
+    # V7, which drags the co-hosted interface along. Caught by `--check` on the written round,
+    # which is the whole reason that check runs against the EMITTED files rather than the plan.
+    "AcquisitionPoolsV5":                   "e5b5561f9a97d59e8f46526cb7d2f2fc",
 }
 
 

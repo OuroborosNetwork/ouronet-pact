@@ -315,7 +315,7 @@ that a price classification driven by prose will move when prose moves, so a flo
 fixed charge should be confirmed against the cumulator rather than trusted.)*
 
 ```
-209 exact  ·  194 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  16 unpriced
+208 exact  ·  195 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  16 unpriced
 ```
 
 **NEW OP, 2026-11-21: `AQP-SCR|A_MakeScoreCritical`.** UNPRICED, which takes the tally from 15

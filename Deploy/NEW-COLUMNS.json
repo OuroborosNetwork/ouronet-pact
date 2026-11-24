@@ -56,7 +56,55 @@
    "deployed_interface": "ouronet-ns.DPTF",
    "first_seen": "2026-11-18",
    "why": "added to a schema whose rows already existed on chain"
+  },
+  "AQP|Schema.delegation-fvt": {
+   "field": "delegation-fvt",
+   "schema": "AQP|Schema",
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
+   "first_seen": "2026-11-24",
+   "why": "added to a schema whose rows already existed on chain"
+  },
+  "AQP|Schema.delegation-operator": {
+   "field": "delegation-operator",
+   "schema": "AQP|Schema",
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
+   "first_seen": "2026-11-24",
+   "why": "added to a schema whose rows already existed on chain"
+  },
+  "AQP|Schema.delegation-floor": {
+   "field": "delegation-floor",
+   "schema": "AQP|Schema",
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
+   "first_seen": "2026-11-24",
+   "why": "added to a schema whose rows already existed on chain"
+  },
+  "DSA|Agency.closed": {
+   "field": "closed",
+   "schema": "DSA|Agency",
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
+   "first_seen": "2026-11-24",
+   "why": "added to a schema whose rows already existed on chain"
+  },
+  "DSA|Agency.display-name": {
+   "field": "display-name",
+   "schema": "DSA|Agency",
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
+   "first_seen": "2026-11-24",
+   "why": "added to a schema whose rows already existed on chain"
+  },
+  "FVT|RewardAggregate.dsa-family-id": {
+   "field": "dsa-family-id",
+   "schema": "FVT|RewardAggregate",
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
+   "first_seen": "2026-11-24",
+   "why": "added to a schema whose rows already existed on chain"
   }
  },
- "probed": "2026-11-18"
+ "probed": "2026-11-24"
 }

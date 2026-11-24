@@ -7,7 +7,7 @@
 ;;   agency open (Phase 2); capture recompute + delegated oracle (Phase 3); royalty disposal + collect (later).
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DsaV7
+(interface DsaV8
     @doc "Delegated Staking Agencies — client/reader surface (v1; grows as the module is built)."
 
     ;;<=========================================================================>
@@ -82,13 +82,15 @@
     (defun URCi_SetAgencyFee:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
     ;;{5.4}  Validate [UEV/CAP]
     (defun URC_DsaOpenGate:decimal (fvt-id:string))
+    (defun UEV_AgencyMatchesTemplate:bool (fvt-id:string score-entity-id:string))
     (defun UEV_OpenGate:bool (fvt-id:string score-entity-id:string))
     ;;{5.5}  Write [W]
     ;;{5.6}  Aux/X
     ;;{5.7}  User [A/C]
     ;;
     (defun C_DefineDelegationVault:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string model-id:string unit-score:integer))
+        (patron:string executor:string fvt-id:string model-id:string unit-score:integer
+         multiplet-family-id:string))
     (defun C_AdmitAgency:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer))
     (defun C_RecomputeCapture:object{IgnisCollectorV4.OutputCumulator}
@@ -144,7 +146,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements DsaV7)
+    (implements DsaV8)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -362,10 +364,10 @@
     ;;{3.2}  schemas
     ;;
     ;;{3.3}  tables
-    (deftable DSA|T|Template:{AcquisitionSchemasV6.DSA|Template})                    ;; Key = <FVT-ID>
-    (deftable DSA|T|Agency:{AcquisitionSchemasV6.DSA|Agency})                        ;; Key = <FVT-ID> | <Score-Entity-ID>
-    (deftable DSA|T|OracleAuth:{AcquisitionSchemasV6.DSA|OracleAuth})                ;; Key = <FVT-ID>
-    (deftable DSA|T|OperatorAgency:{AcquisitionSchemasV6.DSA|OperatorAgency})        ;; Key = <FVT-ID> | <operator-konto>
+    (deftable DSA|T|Template:{AcquisitionSchemasV7.DSA|Template})                    ;; Key = <FVT-ID>
+    (deftable DSA|T|Agency:{AcquisitionSchemasV7.DSA|Agency})                        ;; Key = <FVT-ID> | <Score-Entity-ID>
+    (deftable DSA|T|OracleAuth:{AcquisitionSchemasV7.DSA|OracleAuth})                ;; Key = <FVT-ID>
+    (deftable DSA|T|OperatorAgency:{AcquisitionSchemasV7.DSA|OperatorAgency})        ;; Key = <FVT-ID> | <operator-konto>
 
     ;;<=========================================================================>
     ;;{4}  CAPABILITIES
@@ -376,23 +378,91 @@
     )
     ;;{C2}  Simple
     ;;{C3}  Composed
-    (defcap DSA|C>DEFINE-VAULT (patron:string executor:string fvt-id:string model-id:string unit-score:integer)
+    (defcap DSA|C>DEFINE-VAULT
+        (patron:string executor:string fvt-id:string model-id:string unit-score:integer
+         multiplet-family-id:string)
         @doc "Bind a class-0 FVT as a DSA delegation vault. Enforces: the FVT exists + is class-0, patron IS the \
-            \ FVT owner (+ signs), unit-score positive, no template yet. Composes SECURE for the template write. \
-            \ (The model-id's validity is enforced when CC_OpenAgency calls the SCORE factory.)"
+            \ FVT owner (+ signs), unit-score positive, no template yet, THE VAULT IS EMPTY, and the multiplet \
+            \ family exists + is active. Composes SECURE for the template write. \
+            \ \
+            \ PureV39 — THE VAULT MANAGER DEFINES WHAT ITS AGENCIES WILL BE, and that is the whole shape of this \
+            \ capability now. Owner ruling, 2026-11-24: \"he defines what asset what pool what score family \
+            \ (singlett, dobulet, multiplet), that pool, aka the agencies, will have\" -- and explicitly NOT the \
+            \ first agency to open: \"The First agency is not the decider of the score, that is decided at the \
+            \ point of issuing the Vault.\" \
+            \ \
+            \ THE MODEL IS NOW VALIDATED HERE rather than left to the SCORE factory at first open. The old doc \
+            \ said the model-id's validity is enforced \"when CC_OpenAgency calls the SCORE factory\", which is \
+            \ true and far too late: a vault defined against a model that does not exist looks defined, lists as \
+            \ a delegation vault, and fails for the first operator who tries to use it -- who did nothing wrong. \
+            \ \
+            \ EMPTY, BECAUSE A VAULT IS BORN DELEGATED OR NOT AT ALL. Owner: \"i want there to be a clean \
+            \ separation between the two models, and one should not be able to convert into another.\" A farm \
+            \ already carrying LP members cannot acquire the property that makes a delegation vault coherent -- \
+            \ every member standing on one asset and one template -- because its existing members would violate \
+            \ it the instant the template bound. `member-link-count` is the exact question and it is already \
+            \ maintained for `C_SetMosaic`, so this costs one point read rather than a membership scan."
         @event
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
                 (fvt-owner:string (RPS.UR_FVT|OwnerKonto fvt-id))
             )
             (enforce (= (RPS.UR_FVT|FvtClass fvt-id) 0) "DSA vault must be a class-0 FVT")
             (enforce (= executor fvt-owner) "Only the FVT owner may define the delegation vault")
             (enforce (> unit-score 0) "unit-score must be positive")
             (enforce (not (URC_DsaTemplateExists fvt-id)) "This FVT is already a DSA vault")
+            ;;===> BORN, NOT CONVERTED.
+            (enforce (= (RPS.UR_FVT|MemberLinkCount fvt-id) 0)
+                "A vault with members cannot become a delegation vault — it is defined as one or not at all")
+            ;;===> THE TEMPLATE MUST EXIST, checked here rather than at the first operator's open.
+            (enforce (ref-SCR::URC_ScoreEntityModelExists model-id)
+                "The score-entity model every agency instantiates must exist")
+            ;;===> AND THE LADDER PIN -- WHICH IS OPTIONAL. BAR MEANS "THIS VAULT PAYS FLAT".
+            ;;
+            ;;     OWNER REQUIREMENT, 2026-11-24: "we need to make sure a single reward lane can
+            ;;     also be added, for example i want to inject vesta to the custodians, it would
+            ;;     be split across the whole total of the score, regardless of its quality."
+            ;;
+            ;;     A LADDER IS NOT WHAT MAKES A VAULT DELEGATED, and the first spelling of this
+            ;;     enforce demanded one. That refused a shape THREE OF THE FIVE DSA HARNESSES
+            ;;     ALREADY USE: dsa-capture-tests, dsa-fee-tests and dsa-agency-tests each define
+            ;;     a vault whose only reward lane is PLAIN (`"|"`). Measurement decided this, not
+            ;;     an argument about it -- the requirement arrived and the fixtures agreed with it.
+            ;;
+            ;;     IT MATTERS DOUBLY FOR A SINGLE-SCORE DSA. The ladder route is gated on
+            ;;     `(MULTIPLET_BASE lane AND TRIPLET entity)` -- ONE condition, deliberately kept
+            ;;     in one copy (`URC_IzLadderLeg`, 05_FVT) -- so a SINGLE-score vault's lanes pay
+            ;;     plain NO MATTER WHAT KIND THEY CARRY. Demanding a family there would have made
+            ;;     every single-score manager issue three tokens and two ATS pairs to satisfy a
+            ;;     field that can never route a payment.
+            ;;
+            ;;     `and` SHORT-CIRCUITS in Pact -- unlike `fold`, per UEV_AddRewardLinkContext's
+            ;;     2026-09-12 note -- so the BAR arm never reaches `UR_FVT-MF|Active`'s bare read
+            ;;     and the message below is the one a BAR-plus-garbage caller actually sees.
+            (enforce
+                (or (= multiplet-family-id BAR)
+                    (and (RPS.URC_MultipletFamilyExists multiplet-family-id)
+                         (RPS.UR_FVT-MF|Active multiplet-family-id)))
+                "The ladder family every agency's rewards route through must exist and be active, or BAR to pay flat"
+            )
             (ref-DALOS::CAP_EnforceAccountOwnership fvt-owner)
         )
-        (compose-capability (SECURE))
+        ;;===> P|SECURE-CALLER, NOT PLAIN SECURE (PureV39). This was the ONE capability in DSA
+        ;;     composing bare `SECURE`, and it was correct until this round: the define wrote only
+        ;;     DSA's OWN template, so it never needed to be an IMC caller of anything. Pinning the
+        ;;     ladder family puts a cross-module write on the path -- `RPS.XE_SetDsaFamily`, behind
+        ;;     `P|UEV_IMC` -- and the guard RPS has registered for DSA is
+        ;;     `(create-capability-guard (P|DSA|CALLER))`, which bare SECURE does not grant.
+        ;;     P|SECURE-CALLER composes BOTH, so the template write is unaffected.
+        ;;
+        ;;     IT FAILED LOUDLY, which is the only reason this is a footnote. `P|UEV_IMC` refused
+        ;;     with "None of the guards passed" at the first Custodians boot. A capability that
+        ;;     granted too LITTLE aborts; the mirror-image mistake -- composing P|SECURE-CALLER
+        ;;     where SECURE is enough -- grants a module guard to a path that has no cross-module
+        ;;     leg, and nothing anywhere reports that.
+        (compose-capability (P|SECURE-CALLER))
     )
     (defcap DSA|C>OPEN-AGENCY (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer)
         @doc "Authorize opening a delegation agency on an active DSA vault. Enforces the vault template exists + \
@@ -405,6 +475,10 @@
         @event
         (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
         (enforce (and (>= fee-per-mille DSA_FEE_MIN) (<= fee-per-mille DSA_FEE_MAX)) "Operator fee out of range (0.1%..50%)")
+        ;;===> SAME ASSET, SAME TEMPLATE (PureV39). Placed here rather than in C_AdmitAgency's
+        ;;     body so EVERY door inherits it -- the self-service CC_IssueAgency, the bare
+        ;;     CC_OpenAgency, and anything added later that acquires this capability.
+        (UEV_AgencyMatchesTemplate fvt-id score-entity-id)
         (compose-capability (P|SECURE-CALLER))
     )
     (defcap DSA|C>RECOMPUTE-CAPTURE (patron:string fvt-id:string score-entity-id:string)
@@ -577,17 +651,17 @@
     )
     ;;
     ;; [UDC] construct
-    (defun UDC_DSA|Template:object{AcquisitionSchemasV6.DSA|Template}
+    (defun UDC_DSA|Template:object{AcquisitionSchemasV7.DSA|Template}
         (model-id:string unit-score:integer active:bool fvt-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV6.DSA|Template}."
+        @doc "Core constructor for object{AcquisitionSchemasV7.DSA|Template}."
         {"model-id"            : model-id
         ,"unit-score"          : unit-score
         ,"active"              : active
         ,"fvt-id"              : fvt-id}
     )
-    (defun UDC_DSA|Agency:object{AcquisitionSchemasV6.DSA|Agency}
+    (defun UDC_DSA|Agency:object{AcquisitionSchemasV7.DSA|Agency}
         (operator-konto:string fee-per-mille:integer nodes:integer uptime:integer fvt-id:string score-entity-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV6.DSA|Agency}."
+        @doc "Core constructor for object{AcquisitionSchemasV7.DSA|Agency}."
         {"operator-konto" : operator-konto
         ,"fee-per-mille"  : fee-per-mille
         ,"nodes"          : nodes
@@ -600,18 +674,18 @@
         ,"fvt-id"         : fvt-id
         ,"score-entity-id": score-entity-id}
     )
-    (defun UDC_DSA|OperatorAgency:object{AcquisitionSchemasV6.DSA|OperatorAgency}
+    (defun UDC_DSA|OperatorAgency:object{AcquisitionSchemasV7.DSA|OperatorAgency}
         (score-entity-id:string pool-id:string fvt-id:string operator-konto:string)
-        @doc "Core constructor for object{AcquisitionSchemasV6.DSA|OperatorAgency} — the reuse \
+        @doc "Core constructor for object{AcquisitionSchemasV7.DSA|OperatorAgency} — the reuse \
             \ index a reopen reads to find the triplet and pool it must pick back up."
         {"score-entity-id" : score-entity-id
         ,"pool-id"         : pool-id
         ,"fvt-id"          : fvt-id
         ,"operator-konto"  : operator-konto}
     )
-    (defun UDC_DSA|OracleAuth:object{AcquisitionSchemasV6.DSA|OracleAuth}
+    (defun UDC_DSA|OracleAuth:object{AcquisitionSchemasV7.DSA|OracleAuth}
         (oracle-guard:guard fvt-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV6.DSA|OracleAuth}."
+        @doc "Core constructor for object{AcquisitionSchemasV7.DSA|OracleAuth}."
         {"oracle-guard" : oracle-guard
         ,"fvt-id"       : fvt-id}
     )
@@ -633,7 +707,7 @@
     )
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     ;; [UR]  read
-    (defun UR_DSA-TMP|Template:object{AcquisitionSchemasV6.DSA|Template} (fvt-id:string)
+    (defun UR_DSA-TMP|Template:object{AcquisitionSchemasV7.DSA|Template} (fvt-id:string)
         @doc "Reads the full DSA template row for a vault."
         (read DSA|T|Template fvt-id)
     )
@@ -649,7 +723,7 @@
         @doc "Reads whether a DSA vault template is active."
         (at "active" (read DSA|T|Template fvt-id ["active"]))
     )
-    (defun UR_DSA-AGN|Agency:object{AcquisitionSchemasV6.DSA|Agency} (fvt-id:string score-entity-id:string)
+    (defun UR_DSA-AGN|Agency:object{AcquisitionSchemasV7.DSA|Agency} (fvt-id:string score-entity-id:string)
         @doc "Reads the full agency row (absent ⇒ defaults: no operator, min fee, no nodes, full uptime)."
         (with-default-read DSA|T|Agency (UCk_Agency fvt-id score-entity-id)
             {"operator-konto": "", "fee-per-mille": DSA_FEE_MIN, "nodes": 0, "uptime": DSA_UPTIME_FULL
@@ -683,13 +757,16 @@
     (defun UR_DSA-AGN|Closed:bool (fvt-id:string score-entity-id:string)
         @doc "Is this agency wound down? Default FALSE, which is what every agency admitted \
             \ before 2026-11-24 is -- the field did not exist and they are all open."
-        (with-default-read DSA|T|Agency (UCk_Agency fvt-id score-entity-id)
-            {"closed" : false} {"closed" := v} v)
+        ;;`contains`, not `with-default-read` -- see 03_AQP.pact's note on the same correction.
+        ;;The row exists for every pre-2026-11-24 agency and lacks this column; the BINDING is
+        ;;what raises, so the default never applies.
+        (let ((row:object (try {} (read DSA|T|Agency (UCk_Agency fvt-id score-entity-id)))))
+            (if (contains "closed" row) (at "closed" row) false))
     )
     (defun UR_DSA-AGN|DisplayName:string (fvt-id:string score-entity-id:string)
         @doc "The agency's label, or BAR to fall back to the triplet's rung stem."
-        (with-default-read DSA|T|Agency (UCk_Agency fvt-id score-entity-id)
-            {"display-name" : BAR} {"display-name" := v} v)
+        (let ((row:object (try {} (read DSA|T|Agency (UCk_Agency fvt-id score-entity-id)))))
+            (if (contains "display-name" row) (at "display-name" row) BAR))
     )
     (defun UR_DSA-AGN|FeePerMille:integer (fvt-id:string score-entity-id:string)
         @doc "Reads an agency's flat operator fee (per-mille, on delegators only)."
@@ -716,15 +793,31 @@
         (with-default-read DSA|T|Template fvt-id {"fvt-id" : BAR, "active" : false} {"fvt-id" := f, "active" := a} (and (!= f BAR) a))
     )
     (defun URC_AgencyQuintessence:decimal (score-entity-id:string)
-        @doc "An agency's total quintessence = Σ the triplet's three scores' total-base-score (staked collectable × \
-            \ the model's nonce values). The open gate + the capture divisor read this."
+        @doc "An agency's total quintessence = Σ total-base-score over EVERY member score of the \
+            \ entity (staked collectable × the model's nonce values): three rungs for a triplet, \
+            \ one for a single score. The open gate + the capture divisor read this. \
+            \ \
+            \ THE FIFTH HARDCODED TRIPLET SITE, and the one that proves the other four were \
+            \ found by luck. It summed bronze+silver+golden unconditionally, and because the \
+            \ OPEN GATE reads it, a single-score agency got all the way through -- pool issued, \
+            \ score minted, member admitted, delegation flipped on, collateral STAKED -- and \
+            \ then died in `UEV_OpenGate` on a bare read of SCR|T|Triplet for a row that was \
+            \ never written. Everything reverted, so nothing was lost; what was lost was the \
+            \ reason, which named a triplet table the operator had not asked for. \
+            \ \
+            \ Found by the END-TO-END single-score test (`dsa-two-agencies` <<2A-32>>..), not by \
+            \ grepping: the four earlier sites were each reachable from a signature or a write \
+            \ path, and this one is reachable only by actually opening. Four of RPS's apparent \
+            \ twins turned out to be already correct -- they branch on score-entity-type and \
+            \ have a single-score arm -- which is why a grep for the rung readers finds more \
+            \ noise than signal."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV10} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
             )
-            (+ (ref-SCR::UR_SCR|ScoreTotalBaseScore (ref-SCR::UR_SCR|TripletBronzeScoreId score-entity-id))
-               (+ (ref-SCR::UR_SCR|ScoreTotalBaseScore (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id))
-                  (ref-SCR::UR_SCR|ScoreTotalBaseScore (ref-SCR::UR_SCR|TripletGoldenScoreId score-entity-id))))
+            (fold (+) 0.0
+                (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreTotalBaseScore sid))
+                     (ref-SCR::URC_ScoreEntityMemberIds score-entity-id)))
         )
     )
     (defun URC_CaptureUnits:decimal (fvt-id:string score-entity-id:string)
@@ -969,6 +1062,117 @@
             \ threshold, leaving agencies unopenable while the vault still looked valid."
         (/ (dec (UR_DSA-TMP|UnitScore fvt-id)) 2.0)
     )
+    (defun UEV_AgencyMatchesTemplate:bool (fvt-id:string score-entity-id:string)
+        @doc "PureV39 — EVERY AGENCY ON A VAULT IS AN INSTANCE OF THE SAME TEMPLATE: same SHAPE \
+            \ (single score or triplet) and same ASSET. Unprotected read+enforce; called from \
+            \ DSA|C>OPEN-AGENCY, so both the self-service issue and the bare open pass through it. \
+            \ \
+            \ OWNER RULING, 2026-11-24: all agencies must have the same asset and the same \
+            \ template employed -- and the decision belongs to the vault manager at definition, \
+            \ not to whoever opens first. The first agency is not the decider of the score; that \
+            \ is decided at the point of issuing the vault. \
+            \ \
+            \ WHY IT WAS NOT ALREADY TRUE, and why CC_IssueAgency looked like it was. \
+            \ FVT|XE>ADMIT-DELEGATION requires only that silver carries SOME aqpool link -- any \
+            \ pool, any asset, any model. CC_IssueAgency is nevertheless consistent because it \
+            \ DERIVES everything from the template (model -> bronze rung -> collectable-id -> the \
+            \ pool it creates), so nothing is passed in and nothing can mismatch. But that is one \
+            \ entrypoint's arithmetic, not the vault's rule: CC_OpenAgency takes the pool, the \
+            \ triplet and the collectable as ARGUMENTS and cross-checked none of them. A vault's \
+            \ invariant has to hold for every door into it. \
+            \ \
+            \ MATCHED BY DERIVED PROPERTIES, NOT BY IDENTITY, because identity is not recorded: \
+            \ neither SCR|Triplet nor SCR|Score carries a back-pointer to the model it was issued \
+            \ from. What the model DETERMINES is checkable -- the shape it mints and the asset its \
+            \ scores are defined over -- and those two are exactly what same-template-same-asset \
+            \ means operationally. \
+            \ \
+            \ SINGLE SCORES ARE FIRST-CLASS HERE. A triplet was never the rule, only the \
+            \ Custodians case; the shape is whatever the vault's model mints, and this refuses \
+            \ the OTHER one. Doublets and quadruplets are NOT supported, and that is a contract \
+            \ limit rather than an omission here: CT_SCORE_MODEL_SINGLE (1) and \
+            \ CT_SCORE_MODEL_TRIPLET (3) are the only entity types that exist, and SCR|Triplet \
+            \ has exactly three named slots."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (model-id:string (UR_DSA-TMP|ModelId fvt-id))
+            )
+            (let*
+                (
+                    (want-type:integer (ref-SCR::UR_SCR|ModelEntityType model-id))
+                    ;;SHAPE AND ANCHOR ARE ASKED FOR, NOT DERIVED HERE. These three bindings were
+                    ;;an inline `(if (URC_TripletExists …) silver score-entity-id)` and an inline
+                    ;;`(if is-triplet 3 1)` -- the fourth hand-written copy of the same branch in
+                    ;;the delegation path. They now come from AQP-SCORE, which owns both tables,
+                    ;;so this validator and the admission capability cannot disagree about which
+                    ;;rung carries the authority.
+                    (entity-exists:bool (ref-SCR::URC_ScoreEntityExists score-entity-id))
+                    (got-type:integer (ref-SCR::URC_ScoreEntityType score-entity-id))
+                    ;;AND IT MUST EXIST BEFORE IT CAN BE READ. `UR_SCR|ScoreAqpoolLink` is a bare
+                    ;;read, so asking it about `NOSUCHTRIPLET-…` answered with a table key instead
+                    ;;of admission's "Triplet must be issued in AQP-SCORE", which `dsa-grand-tour`
+                    ;;<<GT-03>> pins BY MESSAGE. BAR here routes to the same deferral as an
+                    ;;unemployed score, one binding below.
+                    (pool-id:string
+                        (if entity-exists
+                            (ref-SCR::UR_SCR|ScoreAqpoolLink
+                                (ref-SCR::URC_ScoreEntityAnchorId score-entity-id))
+                            BAR))
+                    ;;AND THE ASSET THE TEMPLATE NAMES. A SINGLE model names its collectable
+                    ;;directly; a TRIPLET model stores BAR and names it on the bronze sub-model
+                    ;;(00_AQP-SCHEMAS: "single: the DPSF id the definition scores. triplet: BAR").
+                    (want-asset:string
+                        (if (= want-type 3)
+                            (at "collectable-id" (ref-SCR::UR_SCR|ScoreEntityModel
+                                (at "bronze-model-id" (ref-SCR::UR_SCR|ScoreEntityModel model-id))))
+                            (at "collectable-id" (ref-SCR::UR_SCR|ScoreEntityModel model-id))))
+                )
+                ;;===> AN ENTITY THAT DOES NOT EXIST HAS NO SHAPE AND NO ASSET, so this guard has
+                ;;     nothing to say about it. `URC_TripletExists` is false both for a real single
+                ;;     score and for an id naming nothing, so without this the second case was
+                ;;     read as "a single score offered to a triplet vault" and refused with MY
+                ;;     message -- shadowing admission's "Triplet must be issued in AQP-SCORE",
+                ;;     which <<GT-03>> pins. One deferral covers every not-there case; the open
+                ;;     still aborts, in the module whose rule it is.
+                (if (not entity-exists)
+                    true
+                    (let ((ignore:bool true))
+                ;;SHAPE FIRST, and separately, so the two refusals are told apart. A triplet
+                ;;offered to a single-score vault and a triplet on the wrong asset are different
+                ;;mistakes with different remedies, and one message for both would name neither.
+                (enforce (= got-type want-type)
+                    "Agency shape must match the vault template: this vault issues one kind of score entity")
+                ;;AN UNEMPLOYED SCORE IS NOT THIS GUARD'S REFUSAL TO MAKE, and saying so costs
+                ;;one comparison. `pool-id` here is the score's OWN aqpool link, not an argument,
+                ;;and it is BAR for a score no pool employs yet. `UR_AQP|PoolAssetId` is a bare
+                ;;read, so asking it about BAR aborted with
+                ;;    "No value found in table ouronet-ns.AQP-POOL_AQP|T|Pool for key: |"
+                ;;-- the RPS 2026-09-12 trap exactly: a read reached before the enforce written
+                ;;for that input, so the sentence never arrives.
+                ;;
+                ;;DEFERRING, NOT DEFENDING, AND THAT IS THE POINT. The check belongs to
+                ;;FVT|XE>ADMIT-DELEGATION, whose `silver-aqpool != BAR` clause already refuses it
+                ;;-- and `dsa-agency-tests` <<DSA-VAULT-02>> / <<DSA-VAULT-02b>> pin that refusal
+                ;;BY ITS MESSAGE. Giving the same input a second, earlier message of my own would
+                ;;have made both tests fail while the admission clause went unexercised: a
+                ;;shadowed gate is indistinguishable from an absent one, and this one would have
+                ;;been shadowed by a guard added to strengthen it.
+                ;;
+                ;;It is not a hole: the open still aborts, one layer later, on the module whose
+                ;;rule it is. The two tests ARE the pin on that -- delete admission's clause and
+                ;;they go red, which is what makes this `true` safe to read past.
+                (if (= pool-id BAR)
+                    true
+                    (enforce (= (ref-AQP::UR_AQP|PoolAssetId pool-id) want-asset)
+                        "Agency must stand on the asset this vault template names: every agency here stakes the same thing"))
+                    )
+                )
+            )
+        )
+    )
+
     (defun UEV_OpenGate:bool (fvt-id:string score-entity-id:string)
         @doc "Terminal open gate — after the operator's initial stake, the agency quintessence must clear \
             \ unit-score/2. The Talos AQP-DSA|CC_OpenAgency flow calls this at the END of the atomic open (admit → \
@@ -985,18 +1189,18 @@
     )
     ;;{5.5}  Write [W]
     ;; [W]   write
-    (defun WI_Template:string (fvt-id:string row:object{AcquisitionSchemasV6.DSA|Template})
+    (defun WI_Template:string (fvt-id:string row:object{AcquisitionSchemasV7.DSA|Template})
         @doc "Insert a DSA vault template row. require SECURE."
         (require-capability (SECURE))
         (insert DSA|T|Template fvt-id row)
     )
-    (defun WI_Agency:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV6.DSA|Agency})
+    (defun WI_Agency:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV7.DSA|Agency})
         @doc "Insert a DSA agency row. require SECURE."
         (require-capability (SECURE))
         (insert DSA|T|Agency (UCk_Agency fvt-id score-entity-id) row)
     )
     (defun WI_OperatorAgency:string
-        (fvt-id:string operator-konto:string row:object{AcquisitionSchemasV6.DSA|OperatorAgency})
+        (fvt-id:string operator-konto:string row:object{AcquisitionSchemasV7.DSA|OperatorAgency})
         @doc "Insert the (vault, operator) reuse index. INSERT, not write -- a second insert on \
             \ the same key aborts, which is a second line of defence behind the explicit \
             \ URC_DsaOperatorHasAgency enforce in C_AdmitAgency. require SECURE."
@@ -1023,7 +1227,7 @@
         (require-capability (SECURE))
         (update DSA|T|Agency (UCk_Agency fvt-id score-entity-id) {"fee-per-mille" : fee-per-mille})
     )
-    (defun WI_OracleAuth:string (fvt-id:string row:object{AcquisitionSchemasV6.DSA|OracleAuth})
+    (defun WI_OracleAuth:string (fvt-id:string row:object{AcquisitionSchemasV7.DSA|OracleAuth})
         @doc "Write (set / rotate) a DSA vault's oracle authority row. require SECURE."
         (require-capability (SECURE))
         (write DSA|T|OracleAuth fvt-id row)
@@ -1057,8 +1261,10 @@
     ;;
     ;; [A]   admin
     (defun C_DefineDelegationVault:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string model-id:string unit-score:integer)
-        @doc "Bind a class-0 FVT as a DSA delegation vault: record the score-entity model + unit-score (active). \
+        (patron:string executor:string fvt-id:string model-id:string unit-score:integer
+         multiplet-family-id:string)
+        @doc "Bind a class-0 FVT as a DSA delegation vault: record the score-entity model + unit-score (active), \
+            \ and PIN the multiplet family every reward lane on it must use (PureV39). \
             \ Only the FVT owner may define it. P|UEV_IMC + DSA|C>DEFINE-VAULT. Bills GAS|DEFINE-VAULT. \
             \ \
             \ Executor: PROVEN INDIRECTLY, and named -- DSA|C>DEFINE-VAULT resolves it IN \
@@ -1069,13 +1275,18 @@
             \ applied to the name `executor` was just proven equal to. \
             \ (patron/executor canon 2.2, 2026-09-22.)"
         (P|UEV_IMC)
-        (with-capability (DSA|C>DEFINE-VAULT patron executor fvt-id model-id unit-score)
+        (with-capability (DSA|C>DEFINE-VAULT patron executor fvt-id model-id unit-score multiplet-family-id)
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                 )
                 (WI_Template fvt-id (UDC_DSA|Template model-id unit-score true fvt-id))
+                ;;===> THE PIN, WRITTEN INTO RPS'S OWN ROW rather than onto the template beside it.
+                ;;     The check that reads it (`UEV_AddRewardLinkContext`) is in RPS, four modules
+                ;;     earlier than this one, so a pin stored here would be unreadable there. See
+                ;;     the field's note in 00_AQP-SCHEMAS for why that decided its home.
+                (RPS.XE_SetDsaFamily fvt-id multiplet-family-id)
                 (URCi_DefineDelegationVault patron [fvt-id])
             )
         )
@@ -1436,18 +1647,25 @@
                     "This account already has an agency on this vault. Reopen it instead of opening a second.")
                 (RPS.XE_SetMemberDelegation fvt-id score-entity-id true)
                 (WI_Agency fvt-id score-entity-id (UDC_DSA|Agency executor fee-per-mille 0 DSA_UPTIME_FULL fvt-id score-entity-id))
-                ;;THE REUSE INDEX. The pool is read from SILVER's aqpool-link rather than passed:
-                ;;admission has just proven silver carries one (FVT|XE>ADMIT-DELEGATION enforces
-                ;;`silver-aqpool != BAR`), so it is the authoritative answer and cannot disagree
-                ;;with what was actually admitted.
+                ;;THE REUSE INDEX. The pool is read from the entity's ANCHOR rung rather than
+                ;;passed: admission has just proven the anchor carries one
+                ;;(FVT|XE>ADMIT-DELEGATION enforces `anchor-aqpool != BAR`), so it is the
+                ;;authoritative answer and cannot disagree with what was actually admitted.
+                ;;
+                ;;`URC_ScoreEntityAnchorId` SINCE PureV39, where this read SILVER directly. For a
+                ;;triplet it still resolves silver -- same row, same value. For a SINGLE-score
+                ;;agency the old spelling bare-read SCR|T|Triplet for a row that does not exist,
+                ;;so the index write aborted AFTER the member had been admitted and delegation
+                ;;flipped on: the whole open reverted, which is safe, but the reason named a
+                ;;triplet table the operator never asked for.
                 ;;MODREF, NOT A DOT CALL. A dot call pins the callee's code at THIS module's
                 ;;deploy time -- `_dotpin.py` caught exactly that here. The modref binds through
                 ;;the interface instead, so AQP-SCORE can be redeployed without stranding DSA.
-                (let ((ref-SCR:module{AcquisitionScoresV10} AQP-SCORE))
+                (let ((ref-SCR:module{AcquisitionScoresV11} AQP-SCORE))
                     (WI_OperatorAgency fvt-id executor
                         (UDC_DSA|OperatorAgency score-entity-id
                             (ref-SCR::UR_SCR|ScoreAqpoolLink
-                                (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id))
+                                (ref-SCR::URC_ScoreEntityAnchorId score-entity-id))
                             fvt-id executor)))
                 ;; mirror the operator + fee onto the FVT member so the inject settle can apply the fee split locally
                 (RPS.XE_SetAgencyFee fvt-id score-entity-id executor fee-per-mille)
