@@ -1,7 +1,7 @@
 ;; net: v1   ·   dev: v2   ;; AcquisitionRewardPerShare V4 -> V5 (2026-10-29): 14 declarations
 ;; REMOVED -- the cost/client surface moved to AQP-RPSC (04b_RPSC.pact) to free deploy
 ;; bytes for the AQP|SC_NAME reward ladder. See that file's header for the seam.
-(interface AcquisitionRewardPerShareV12
+(interface AcquisitionRewardPerShareV13
     @doc "RPS reward-per-share ledger interface (extracted from AQP-FVT, #75). Per-field \
         \ global/member/user/stream + member-vault + forced-fix readers, the SECURE-composed \
         \ IMC-gated XE_ writer entrypoints FVT drives, and the royalty-custody XE_/URCi that \
@@ -41,6 +41,7 @@
     (defun UR_FVT|DsaFamilyId:string (fvt-id:string))
     (defun UR_FVT|DsaUnitScore:integer (fvt-id:string))
     (defun URC_DelegationQuintessence:decimal (score-entity-id:string))
+    (defun URC_MemberEffectiveCaptureUnits:decimal (fvt-id:string score-entity-id:string))
     (defun UR_FVT|OwnerKonto:string (fvt-id:string))
     (defun XE_BurnRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string fvt-id:string reward-dptf-id:string))
     (defun XE_FuelRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string fvt-id:string reward-dptf-id:string swpair:string))
@@ -219,7 +220,7 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     (implements OuronetPolicyV2)
-    (implements AcquisitionRewardPerShareV12)
+    (implements AcquisitionRewardPerShareV13)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -1570,7 +1571,12 @@
                 (map
                     (lambda (score-entity-id:string)
                         (if (UR_FVT-SEL|Delegation fvt-id score-entity-id)
-                            (UR_FVT-SEL|CaptureUnits fvt-id score-entity-id)
+                            ;;DERIVED, NOT STORED (PureV42). This read the mirror, and with the
+                            ;;oracle off that mirror is written by nothing on a stake -- so S was
+                            ;;0 for a vault whose only member held 19 units, and every injection
+                            ;;took XI_DistributeInjectAmount's ESCROW branch. The function's name
+                            ;;says FRESH; this is what makes it so for a delegation member.
+                            (URC_MemberEffectiveCaptureUnits fvt-id score-entity-id)
                             (URC_MemberLevel2Weight
                                 fvt-id
                                 (UR_FVT-SEL|ScoreEntityType fvt-id score-entity-id)
@@ -1706,6 +1712,44 @@
                 ;;units × uptime / 1000, and the design doc's OFF branch specifies uptime = 1000,
                 ;;so the weight IS the unit count. Writing `× 1.0` would only invite someone to
                 ;;believe a different uptime could apply here.
+                (if (<= unit 0)
+                    0.0
+                    (floor (/ (URC_DelegationQuintessence score-entity-id) (dec unit)) 0))
+            )
+        )
+    )
+
+    (defun URC_MemberEffectiveCaptureUnits:decimal (fvt-id:string score-entity-id:string)
+        @doc "A delegation member's IDEAL capacity in whole units -- the inject DENOMINATOR's \
+            \ contribution, and the `ideal-i` the uptime shortfall is measured against. \
+            \ \
+            \   external-oracle OFF  LIVE: floor(Q / unit-score). Identical to the numerator, so \
+            \                        the shortfall is 0 and nothing routes to royalty -- correct, \
+            \                        because with no reporter there is no uptime claim to fall \
+            \                        short of. \
+            \   external-oracle ON   the STORED capture-units: the attested capacity, against \
+            \                        which the uptime-adjusted weight may fall short. \
+            \ \
+            \ WHY THIS EXISTS, AND IT IS PureV41's OWN MISS. V41 made the NUMERATOR \
+            \ (`URC_MemberEffectiveCapture`) derive with the oracle off, and left two further \
+            \ readers of the same stale mirror untouched: `URC_FarmInjectDenominatorFresh` -- \
+            \ which has FRESH in its name and was not -- and `ideal-i` in the split. \
+            \ \
+            \ MEASURED ON MAINNET AFTER V41 SHIPPED: numerator 19, DENOMINATOR 0. \
+            \ `XI_DistributeInjectAmount` takes its ESCROW branch on `denominator > 0`, so every \
+            \ injection still escrowed -- 22 OURO held against an agency the chain now agreed \
+            \ was worth 19 units. The second site was worse and silent: with `ideal-i` 0 against \
+            \ `w-i` 19, `royalty-i = amount * (ideal-i - w-i) / S` is NEGATIVE. \
+            \ \
+            \ ONE QUANTITY HAD FOUR READERS, each carrying its own copy of the rule, and fixing \
+            \ one is what V41 did. The repair is one function per question -- this for the \
+            \ ideal, `URC_MemberEffectiveCapture` for the weight -- and every caller asking."
+        (let
+            (
+                (unit:integer (UR_FVT|DsaUnitScore fvt-id))
+            )
+            (if (UR_ExternalOracle)
+                (UR_FVT-SEL|CaptureUnits fvt-id score-entity-id)
                 (if (<= unit 0)
                     0.0
                     (floor (/ (URC_DelegationQuintessence score-entity-id) (dec unit)) 0))
@@ -4243,8 +4287,13 @@
                                         (URC_MemberEffectiveCapture fvt-id score-entity-id)
                                         (URC_MemberLevel2Weight fvt-id score-entity-type score-entity-id swpair)))
                                 ;; ideal capacity: delegation ⇒ capture-units; else == W_i (so its gap is 0)
+                                ;;DERIVED (PureV42), and this one failed SILENTLY rather than
+                                ;;loudly: `royalty-i = amount * (ideal-i - w-i) / S`, so a stale
+                                ;;ideal of 0 against a live w-i of 19 makes the shortfall
+                                ;;NEGATIVE. It must come from the same place `w-i` does, or the
+                                ;;two can disagree about one quantity.
                                 (ideal-i:decimal
-                                    (if delegation (UR_FVT-SEL|CaptureUnits fvt-id score-entity-id) w-i))
+                                    (if delegation (URC_MemberEffectiveCaptureUnits fvt-id score-entity-id) w-i))
                                 (member-slice:decimal (floor (/ (* amount w-i) S) reward-prec))
                                 ;; uptime shortfall for this member (0 for a normal member; ideal-i == w-i)
                                 (royalty-i:decimal (floor (/ (* amount (- ideal-i w-i)) S) reward-prec))

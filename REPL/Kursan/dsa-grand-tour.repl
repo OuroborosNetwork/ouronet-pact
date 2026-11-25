@@ -1861,7 +1861,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
         (ref-SWP:module{SwapperV5} SWP)
         (ouro:string "OURO-98c486052a51")
     )

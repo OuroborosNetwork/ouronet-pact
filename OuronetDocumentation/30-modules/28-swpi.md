@@ -20,7 +20,7 @@ Above the registry and the graph. It is the largest module in the family.
 | | |
 |---|---|
 | module hash | `__efUvW3lx47M3RDW7HtwEb5L34hFLytCsVFCYt4-L8` |
-| deployed size | 139,408 characters |
+| deployed size | 139,456 characters |
 | implements | `OuronetPolicyV2`, `SwapperIssueV5` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/16_SWPI.pact` |
 

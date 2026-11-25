@@ -141,7 +141,7 @@
             (
                 (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
             )
             (let

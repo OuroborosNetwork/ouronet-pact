@@ -120,7 +120,7 @@
             \ scan -- so unlike everything else here this one is safe inside a `try`."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             {"enabled-globally" : (ref-RPS::UR_ExternalOracle)
             ,"window-seconds"   : (ref-RPS::UR_OracleValidity)}
@@ -136,20 +136,19 @@
             \ original rather than plausibility."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
-            (let
-                (
-                    (cw:decimal (ref-RPS::UR_FVT-SEL|CaptureWeight fvt-id score-entity-id))
-                )
-                (if (and (ref-RPS::UR_ExternalOracle)
-                         (> (diff-time (at "block-time" (chain-data))
-                                       (ref-RPS::UR_FVT-SEL|OracleTs fvt-id score-entity-id))
-                            (dec (ref-RPS::UR_OracleValidity))))
-                    0.0
-                    cw
-                )
-            )
+            ;;ASK, DO NOT RE-IMPLEMENT (PureV42). This was a HAND COPY of
+            ;;`URC_MemberEffectiveCapture` -- read the stored weight, zero it when the oracle is
+            ;;on and the write has expired -- and it was the FOURTH reader of one quantity, each
+            ;;with its own copy of the rule.
+            ;;
+            ;;WHAT THE COPY COST. PureV41 made the real function DERIVE from the score with the
+            ;;oracle off; this copy went on reading the mirror, so the agency row kept showing
+            ;;`capture 0.0 / 19 units` while the chain had already agreed the member was worth 19.
+            ;;A read module that reimplements a rule is a claim that can go quietly wrong about
+            ;;the module it is describing, which is the one thing a read module must not do.
+            (ref-RPS::URC_MemberEffectiveCapture fvt-id score-entity-id)
         )
     )
 
@@ -190,7 +189,7 @@
             \ baked in `block-time` would hand back a number that is already stale."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
                 (ref-DSA:module{DsaV8} AQP-DSA)
                 (see:string (at "score-entity-id" agency))
             )

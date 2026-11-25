@@ -63,21 +63,39 @@
    "live_bytes": 2617,
    "repo_bytes": 2617
   },
-  "AcquisitionRewardPerShareV12": {
+  "AcquisitionRewardPerShareV13": {
    "live": false,
    "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact"
   },
   "AcquisitionSchemasV8": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "f1625d3e594a1482",
+   "live_sig_count": 64,
+   "live_bytes": 70843,
+   "repo_bytes": 70843
   },
   "AcquisitionScoresV12": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "4d208760972e3fd0",
+   "live_sig_count": 168,
+   "live_bytes": 19808,
+   "repo_bytes": 19808
   },
   "AcquisitionVacateV10": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "d634e7695df915ac",
+   "live_sig_count": 50,
+   "live_bytes": 7460,
+   "repo_bytes": 7460
   },
   "AgeOfZalmoxis": {
    "live": true,

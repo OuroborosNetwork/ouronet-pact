@@ -381,6 +381,113 @@ Re-verified clean after all six fixes: `tsc --noEmit`, `eslint`, full `vitest ru
 same unrelated AQP-POOL/AQP-DSA registry-drift pattern, confirmed still external and unrelated),
 `vite build`.
 
+**Three more, found continuing the same review discipline into `PairDetail.tsx`'s depositor
+gates** (the self-review habit paid for itself a second time — these were sitting in code
+already declared "feature-complete"):
+- **Fuel's floor is stricter than Coil's and the UI only checked the looser one.** `ATS|C_Fuel`
+  requires index ≥ 0.1; the UI's `live` gate only requires index > 0 (matching Coil/Constrict's
+  real bound exactly, which is correct for THEM). A pair live but between 0 and 0.1 would have
+  shown an enabled Fuel button the chain would refuse. Fixed: a separate `belowFuelFloor` check,
+  its own reason text, Coil/Constrict untouched.
+- **"Chain Into Another Pair" had NO live-index gate at all**, unlike "Deposit" right next to
+  it — Curl/Brumate's first step is a Coil into `ats1` exactly like a plain Coil, same index > 0
+  requirement, and the section rendered its buttons regardless of `ats1`'s index state. Fixed by
+  wrapping the section the same way Deposit already was.
+- **The `ats2` candidate filters never checked `ats2`'s OWN index.** Curl's second step coils
+  INTO `ats2` through the same index-based RBT math — a never-kickstarted or singularity `ats2`
+  was listed as a valid target anyway, because the filter only checked hibernate-mode match and
+  reward-token membership. Fixed: `p.index.kind === "live"` added to both `curlCandidates` and
+  `brumateCandidates`.
+
+**Incidental finding while fixing the above**: a stray NUL byte (`\x00`) had been sitting in two
+`?? " "` fallback literals in `PairDetail.tsx` since an earlier edit — harmless functionally (a
+NUL is just as impossible a token-id match as a space), but it made `file`/`grep` misclassify
+the file as binary, which is why a same-text `Edit` match silently failed until the bytes were
+found with `cat -A` and replaced directly. Swept every ATS-Pairs file for the same byte; none
+else affected. Worth remembering: a text tool reporting "string not found" on text that is
+RIGHT THERE on screen is itself a signal, not just an input mistake to retry past.
+
+Also fixed two stale doc-comments caught in the same pass: `OwnedPools.tsx`'s header still
+listed branding/Add-Hot-RBT/toggles/the fee matrix/Syphon as "not wired yet" after they were;
+the Elite Mode toggle's inline reason string made the same claim about the fee-matrix setter.
+Both corrected to point at what is actually true now.
+
+Re-verified again after all nine fixes, plus three stale doc-comments corrected in the same
+pass (`OwnedPools.tsx`, `index.tsx`, `Catalogue.tsx` all still said things were "not wired yet"
+or "land in the next build pass" after they'd landed): `tsc --noEmit` clean, `eslint` clean on
+every touched file, full `vitest run` — **4604/4606, same two unrelated AQP-POOL registry-drift
+failures as every prior round** (confirmed stable across runs; a concurrent session was also
+running its own full suite on a sibling worktree during this pass, which is the likely source of
+that drift and of the slower run times, not anything in this feature) — `vite build` clean.
+
+**Test-coverage gap closed (2026-11-25, same session)**: ATS-Pairs had ZERO component-render
+tests, unlike AQP's `aqp/__tests__/*.render.test.tsx` convention (`ScoresMgmt.render.test.tsx`
+et al. — a disabled button must say why, and only a render proves the reason text reached the
+page; spec-validation tests alone cannot see this). Added, mirroring that exact pattern
+(`react-lottie` + `RegistryOpCFMModal` mocked per the AQP file's own documented reason — a
+canvas call and a Lezer grammar vitest can't parse — the data hooks mocked, not the chain):
+- `src/routes/logged-in/ats-pairs/__tests__/PoolConsole.render.test.tsx` (21 tests) — pins all
+  five of the preconditions found missing in this session's self-review: Cold/Hot Recovery
+  config needing their own channel off, Add/Remove Reward Token needing all four flags off,
+  Parameter Lock's now-symmetric Lock/Unlock gate, Elite Mode's 7-position requirement, and
+  Branding's pre-fill/preserve-social behavior (asserted via a `RegistryOpCFMModal` spy, not
+  just the DOM — the only way to see `supplied.social` actually reached the call).
+- `src/routes/logged-in/ats-pairs/__tests__/PairDetail.render.test.tsx` (15 tests) — pins the
+  three depositor-side gates from the same review: Fuel's stricter 0.1 floor vs. Coil's plain
+  `> 0`, "Chain Into Another Pair" now sharing Deposit's live-index gate instead of having none,
+  and the `ats2` candidate filters now excluding a never-kickstarted/singularity target pair.
+- Both written AFTER their respective fixes, deliberately — as regression guards proving the
+  bugs found this session, not as documentation of intent.
+
+Confirmed clean after both: full `vitest run` **4640/4642** (same two unrelated AQP-POOL
+failures), `vite build` clean.
+
+**Coverage completed for the remaining five components**, closing the gap to zero rather than
+leaving it at "the two files with gates": `Catalogue.render.test.tsx` (10 tests — the three
+`IndexBadge` states including the singularity display that must never attempt `1/index`, row
+badges, search-by-pair-id-or-reward-token, the empty-vs-no-match distinction, descent into the
+detail stub), `MyPositions.render.test.tsx` (4 — signed-out/loading/error/empty/populated,
+real `useNavigate` via `MemoryRouter` rather than a mock), `OwnedPools.render.test.tsx` (4 — same
+shape, plus the descend-into-`PoolConsole`-and-back round trip), `CreatePool.render.test.tsx`
+(5 — every validation hint, and a `RegistryOpCFMModal` spy proving each field is wrapped to a
+length-1 array on submit, matching `C_Issue`'s parallel-array parameters). `PairDetail` and
+`PoolConsole` are stubbed (not hook-mocked) wherever a parent test only needs to prove the
+descent happens, since their own gating logic already has dedicated files.
+
+Final numbers for this session's testing work: **6 new render-test files, 59 new tests**
+(21 + 15 + 10 + 4 + 4 + 5), every ATS-Pairs component now covered, full `vitest run` and
+`vite build` clean after each addition.
+
+**One more convention gap closed, and one more real (if currently unreachable) type bug found
+while closing it**: `src/lib/aqp/__tests__/pool-chain.test.ts` establishes a THIRD layer of test
+— not component renders, not registry param coverage, but the pure `code`/`fromChain` layer
+itself (string-shape assertions on the generated Pact, sentinel-decoding assertions on the
+shape conversion). `src/lib/ats/chain.ts` had none. Added
+`src/lib/__tests__/ats-chain.test.ts` (29 tests): `code.*` builders (quoting, one-round-trip
+catalogue, the shared row expression used by both catalogue and detail, the cold-RBT-not-pair-id
+link reads), and `fromChain.*` decoders (the index sentinel — `-1`/`0`/live, the exact state
+that crashed before 2026-09-15 — the BAR-to-null mapping for `hot-rbt`, P0-xor-P1-7 position
+decoding, the curl/brumate tuple-vs-flat-list distinction in `canActions`, milestone maturity by
+real wall-clock comparison, and `pendingBranding`'s defaults).
+
+**Found while writing it**: `coldRbtHasVestingLink`/`coldRbtHasSleepingLink`/
+`coldRbtHasHibernatingLink` used `a && a !== "|"` — which returns `a` ITSELF (a string) on a
+falsy input rather than `false`, unlike every other boolean field in the same function, which
+uses `=== true`. Currently unreachable with real data (the chain's BAR sentinel is always the
+literal string `"|"`, never `""`), so no observed bug — but a field TYPED `boolean` returning a
+string on an input shape it merely hasn't hit yet is still wrong, found only because writing a
+decoder test meant actually enumerating its edge cases rather than its happy path. Fixed with
+`!!(...)`, pinned by a test that passes an empty string and asserts both the value AND
+`typeof === "boolean"`.
+
+Re-verified after this addition: full `vitest run` — **4692/4694, same two unrelated AQP-POOL
+failures, same specific entrypoint every single round this session** (`CC_
+StakeSemiFungibleCollectable`'s `nonce-amounts` drift) — and `vite build` clean (`1m 26s`).
+
+**Final three-layer test count for the whole feature**: 29 (chain) + 59 (6 render files) + the
+registry-param tests folded into `ats-pair-specs.test.ts`/`ats-owner-specs.test.ts` earlier in
+this file's own history — all passing, all added within this one session, none pre-existing.
+
 **Status note:** nothing above is committed. Per the working agreement, commits happen only when
 asked — this handoff records what is ON DISK and verified, not what is in git history.
 
@@ -447,13 +554,22 @@ their REPL suites, read in full once already.
 
 ## 8. Status
 
-**FEATURE-COMPLETE, PENDING OWNER REVIEW.** Phases 1-7 all shipped (2026-11-24/25, see §4) —
-Client (catalogue, pair detail, all ten depositor actions) AND Manager (owned pools, Create
-Pool, a per-pool owner console covering all 25 owner ops, including the fee matrix) are live at
-`/app/autostake-pairs`, nav enabled, every round verified clean (`tsc`/`eslint`/full `vitest
-run`/`vite build`). Not committed. What hasn't happened yet: the owner has not looked at it on
-screen. Close this file with a DONE banner (see `HANDOFF-aqp-collectable-staking-ui.md` for the
+**FEATURE-COMPLETE AND TEST-COVERED, PENDING OWNER REVIEW.** Phases 1-7 all shipped
+(2026-11-24/25, see §4) — Client (catalogue, pair detail, all ten depositor actions) AND
+Manager (owned pools, Create Pool, a per-pool owner console covering all 25 owner ops,
+including the fee matrix) are live at `/app/autostake-pairs`, nav enabled. Beyond the build
+itself: a full self-review pass found and fixed 9 real precondition/correctness bugs plus a
+type-hygiene nit (§4's "Self-review pass" entries), and the feature now carries all three
+layers of test convention this codebase uses elsewhere — registry-param coverage
+(`ats-pair-specs.test.ts`/`ats-owner-specs.test.ts`), pure chain-decoder unit tests
+(`ats-chain.test.ts`, 29 tests), and component-render tests (6 files, 59 tests) — where it had
+none of the last two before this session. Every round verified clean
+(`tsc`/`eslint`/full `vitest run`/`vite build`), most recently 4692/4694 with the same two
+pre-existing, unrelated AQP-POOL failures that have been stable since before this feature
+existed. Not committed. What hasn't happened yet: the owner has not looked at it on screen.
+Close this file with a DONE banner (see `HANDOFF-aqp-collectable-staking-ui.md` for the
 convention) once that review lands — real usage against a live/populated chain will surface UX
-gaps no amount of type-checking can (form polish, the fee-matrix text-field UX, branding's
-missing social-link editor, multi-step confirmation feel, etc.) — this handoff's job was to get
-every entrypoint wired and verified, not to be the last word on how it should look.
+gaps no amount of type-checking or unit testing can (form polish, the fee-matrix text-field UX,
+branding's missing social-link editor, multi-step confirmation feel, etc.) — this handoff's job
+was to get every entrypoint wired, correctly gated, and verified, not to be the last word on how
+it should look.

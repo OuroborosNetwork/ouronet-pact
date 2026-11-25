@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `gyol35ltZzTn8dlY6X6shReJcAH9AtjQczYJ_-uiw3A` |
-| deployed size | 330,198 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionRewardPerShareV11` |
+| module hash | `N6hmCaeLxJbZfdbpwUayKJ30rCXo8XHkRXjamN7Pdjo` |
+| deployed size | 335,894 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionRewardPerShareV12` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact` |
 
 **Tables it owns** — 16
@@ -32,14 +32,14 @@ _To be written._
 
 `FVT|XE>ADMIT-DELEGATION`, `FVT|XE>DISPOSE-ROYALTY`, `FVT|XE>SWEEP-FIX`, `GOV`, `GOV|RPS_ADMIN`, `P|RPS|CALLER`, `P|RPS|REMOTE-GOV`, `P|SECURE-CALLER`, `RPS|XE>WRITE`, `SECURE`
 
-**Functions** — 338, grouped by what their prefix promises
+**Functions** — 341, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
 | `URCi_` cost readers | 1 | returns what an operation will charge | `URCi_Inject` |
 | `URHC_` heavy derived reads | 2 | a scan, then derivation | `URHC_BuildInjectScorePlans`, `URHC_BuildStakeSettleBundle` |
 | `URH_` heavy reads | 3 | a scan -- expensive by construction | `URH_FvtEnabledScoreEntityIdsForFvt`, `URH_FvtPresentUsers`, `URH_FvtStalePresentUsers` |
-| `URC_` derived reads | 58 | read and derive; no enforce | `URC_BookStakeUnclaimedIgnis`, `URC_BuildPreScoreNzFlags`, `URC_CheckpointStakeRpsIgnis`, `URC_CollectClaimableRewards`, `URC_ComputeTripletLanes`, `URC_FarmInjectDenominatorFresh` …+52 |
+| `URC_` derived reads | 59 | read and derive; no enforce | `URC_BookStakeUnclaimedIgnis`, `URC_BuildPreScoreNzFlags`, `URC_CheckpointStakeRpsIgnis`, `URC_CollectClaimableRewards`, `URC_ComputeTripletLanes`, `URC_DelegationQuintessence` …+53 |
 | `UEV_` validators | 5 | read and enforce; may abort the transaction | `UEV_AddRewardLinkContext`, `UEV_QualitySplitContext`, `UEV_TrueFungibleStakeBeneficiaryAccount`, `UEV_TrueFungibleStakeNotReserved`, `UEV_TrueFungibleStakeOwnerAccount` |
 | `UCk_` pure compute (key) | 9 | builds a composite table key | `UCk_ForcedFixCount`, `UCk_MemberUserWeight`, `UCk_MultipletFamily`, `UCk_RpsGlobal`, `UCk_RpsMember`, `UCk_RpsStream` …+3 |
 | `UC_` pure compute | 4 | arguments only -- no reads, no enforce | `UC_ComputeInjectGainedRps`, `UC_EmptyOc`, `UC_GasPrice`, `UC_PerMilleRow` |
@@ -51,18 +51,17 @@ _To be written._
 | `XE_` protected (external) | 43 | for other modules; opens with the IMC gate | `XE_AddRewardLink`, `XE_AddScoreEntity`, `XE_AdmitDelegationMember`, `XE_BankScorePendingRewards`, `XE_BookCollectUnclaimed`, `XE_BookStakeUnclaimedCounts` …+37 |
 | `AA_` admin (heavy) | 1 | admin key; reaches a scan somewhere in its tree | `AA_MigrateMinInject` |
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
-| *(unclassified)* | 155 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `GOV|Demiurgoi`, `UDC_FVT|MultipletFamily`, `UDC_FVT|RPS|Global`, `UDC_FVT|RPS|Member` …+149 |
+| *(unclassified)* | 157 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `GOV|Demiurgoi`, `UDC_FVT|MultipletFamily`, `UDC_FVT|RPS|Global`, `UDC_FVT|RPS|Member` …+151 |
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
-> - **functions** on chain only: `XE_SetDsaFamily`
-> - **functions** in the repository only: `URC_DelegationQuintessence`, `UR_FVT|DsaUnitScore`, `WU_Fvt|DsaUnitScore`, `XE_SetDsaVaultPins`
+> - **functions** in the repository only: `URC_MemberEffectiveCaptureUnits`
 
 **Capabilities** -- 10
 
 `FVT|XE>ADMIT-DELEGATION`, `FVT|XE>DISPOSE-ROYALTY`, `FVT|XE>SWEEP-FIX`, `GOV`, `GOV|RPS_ADMIN`, `P|RPS|CALLER`, `P|RPS|REMOTE-GOV`, `P|SECURE-CALLER`, `RPS|XE>WRITE`, `SECURE`
 
-**Functions** -- 338, grouped by what the prefix promises
+**Functions** -- 341, grouped by what the prefix promises
 
 *Cost readers* (1) — price an operation; the exec path and the preview both call these
 
@@ -76,13 +75,13 @@ _To be written._
 
 `URH_FVT-RG|EnabledRewardRows`, `URH_FVT|SettleFvtRewardBundle`, `URH_FvtEnabledScoreEntityIdsForFvt`, `URH_FvtPresentUsers`, `URH_FvtStalePresentUsers`
 
-*Derived reads* (58) — read and compute; no enforce
+*Derived reads* (59) — read and compute; no enforce
 
-`URC_BookStakeUnclaimedIgnis`, `URC_BuildPreScoreNzFlags`, `URC_CheckpointStakeRpsIgnis`, `URC_CollectClaimableRewards`, `URC_ComputeTripletLanes`, `URC_FarmInjectDenominatorFresh`, `URC_FvtExists`, `URC_FvtHasAnyMemberLink`, `URC_FvtHasEnabledRewardToken`, `URC_FvtHasScoreEntityLinks`, `URC_FvtMemberDebNeedsFix`, `URC_FvtResolveClass`, `URC_FvtRewardDptfIdsFromBundle`, `URC_FvtRpsGlobalRowExists`, `URC_FvtRpsMemberRowExists`, `URC_FvtRpsUserRowExists`, `URC_FvtScoreEntityLinkRowExists`, `URC_FvtSweepTotalPresent`, `URC_FvtTier1IndexRps`, `URC_FvtUserHasStaleMember`, `URC_FvtUserHasStaleMemberIn`, `URC_FvtUserStaleMemberCount`, `URC_FvtUserStaleMemberCountIn`, `URC_FvtUserStillPresent`, `URC_InjectDenominator`, `URC_LiveClaimable`, `URC_MaxStreamLanes`, `URC_MemberEffectiveCapture`, `URC_MemberLevel2Weight`, `URC_MemberStakedStoaValue`, `URC_MultipletFamilyExists`, `URC_PoolEmployedScoresFvtStakeReady`, `URC_PreScoreWasNonZeroForScore`, `URC_ProjectedIndexAdvance`, `URC_ReleasableToNow`, `URC_ResolveEmployedScoreEntity`, `URC_ResolveScoreEntityGhostWeight`, `URC_ScoreEntityMemberDebWeight`, `URC_ScoreEntityMemberTier2Divisor`, `URC_ScoreEntityMemberWeight`, `URC_ScoreEntityUserWeight`, `URC_ScoreFvtStakeReady`, `URC_SettleDistinctFvtLinks`, `URC_SettleEligibleEmployedScores`, `URC_SettlePlanEmployedScoreIds`, `URC_SettleScorePlanRows`, `URC_SettleStakePendingIgnis`, `URC_StakeAnyPendingOnFvtRewardLine`, `URC_StakeScoreDeltaSum`, `URC_StakeScoreDeltaSumForClasses`, `URC_StreamStatus`, `URC_TierBiggest`, `URC_TierFixed`, `URC_TierMedium`, `URC_TripletUserDebSum`, `URC_TripletUserLaneWeightLive`, `URC_UserScoreTripleIsNonZero`, `URC_UserTier1AvailableRewards`
+`URC_BookStakeUnclaimedIgnis`, `URC_BuildPreScoreNzFlags`, `URC_CheckpointStakeRpsIgnis`, `URC_CollectClaimableRewards`, `URC_ComputeTripletLanes`, `URC_DelegationQuintessence`, `URC_FarmInjectDenominatorFresh`, `URC_FvtExists`, `URC_FvtHasAnyMemberLink`, `URC_FvtHasEnabledRewardToken`, `URC_FvtHasScoreEntityLinks`, `URC_FvtMemberDebNeedsFix`, `URC_FvtResolveClass`, `URC_FvtRewardDptfIdsFromBundle`, `URC_FvtRpsGlobalRowExists`, `URC_FvtRpsMemberRowExists`, `URC_FvtRpsUserRowExists`, `URC_FvtScoreEntityLinkRowExists`, `URC_FvtSweepTotalPresent`, `URC_FvtTier1IndexRps`, `URC_FvtUserHasStaleMember`, `URC_FvtUserHasStaleMemberIn`, `URC_FvtUserStaleMemberCount`, `URC_FvtUserStaleMemberCountIn`, `URC_FvtUserStillPresent`, `URC_InjectDenominator`, `URC_LiveClaimable`, `URC_MaxStreamLanes`, `URC_MemberEffectiveCapture`, `URC_MemberLevel2Weight`, `URC_MemberStakedStoaValue`, `URC_MultipletFamilyExists`, `URC_PoolEmployedScoresFvtStakeReady`, `URC_PreScoreWasNonZeroForScore`, `URC_ProjectedIndexAdvance`, `URC_ReleasableToNow`, `URC_ResolveEmployedScoreEntity`, `URC_ResolveScoreEntityGhostWeight`, `URC_ScoreEntityMemberDebWeight`, `URC_ScoreEntityMemberTier2Divisor`, `URC_ScoreEntityMemberWeight`, `URC_ScoreEntityUserWeight`, `URC_ScoreFvtStakeReady`, `URC_SettleDistinctFvtLinks`, `URC_SettleEligibleEmployedScores`, `URC_SettlePlanEmployedScoreIds`, `URC_SettleScorePlanRows`, `URC_SettleStakePendingIgnis`, `URC_StakeAnyPendingOnFvtRewardLine`, `URC_StakeScoreDeltaSum`, `URC_StakeScoreDeltaSumForClasses`, `URC_StreamStatus`, `URC_TierBiggest`, `URC_TierFixed`, `URC_TierMedium`, `URC_TripletUserDebSum`, `URC_TripletUserLaneWeightLive`, `URC_UserScoreTripleIsNonZero`, `URC_UserTier1AvailableRewards`
 
-*Point reads* (83) — one row or field by key
+*Point reads* (84) — one row or field by key
 
-`P|UR_IMP`, `UR_ExternalOracle`, `UR_FVT-AF|FeePerMille`, `UR_FVT-AF|Operator`, `UR_FVT-FFC|Count`, `UR_FVT-MF|Active`, `UR_FVT-MF|Ats01Id`, `UR_FVT-MF|Ats12Id`, `UR_FVT-MF|MultipletFamily`, `UR_FVT-MF|MultipletFamilyId`, `UR_FVT-MF|Rank`, `UR_FVT-MF|Token0Id`, `UR_FVT-MF|Token1Id`, `UR_FVT-MF|Token2Id`, `UR_FVT-MUW|ContribWeight`, `UR_FVT-MV|AvailableRewards`, `UR_FVT-MV|DormantClaimCount`, `UR_FVT-MV|UnclaimedCount`, `UR_FVT-QS|BronzeSplit`, `UR_FVT-QS|GoldSplit`, `UR_FVT-QS|Mode`, `UR_FVT-QS|SilverSplit`, `UR_FVT-RG|AvailableRewards`, `UR_FVT-RG|CurrentRps`, `UR_FVT-RG|DormantClaimCount`, `UR_FVT-RG|DptfId`, `UR_FVT-RG|FvtId`, `UR_FVT-RG|MinInjectAmount`, `UR_FVT-RG|MultipletFamilyId`, `UR_FVT-RG|RewardEnabled`, `UR_FVT-RG|RewardKind`, `UR_FVT-RG|RoyaltyRewards`, `UR_FVT-RG|RpsGlobal`, `UR_FVT-RG|Segmentation`, `UR_FVT-RG|StreamCount`, `UR_FVT-RG|StreamLastRelease`, `UR_FVT-RG|StreamUnreleased`, `UR_FVT-RG|UnclaimedCount`, `UR_FVT-RG|ZombieRewards`, `UR_FVT-RM|DptfId`, `UR_FVT-RM|FvtId`, `UR_FVT-RM|LastFarmRpsG`, `UR_FVT-RM|MemberDebRps`, `UR_FVT-RM|PendingMemberRewards`, `UR_FVT-RM|RpsMember`, `UR_FVT-RM|ScoreEntityId`, `UR_FVT-RS|Stream`, `UR_FVT-RU|DptfId`, `UR_FVT-RU|FvtId`, `UR_FVT-RU|LastRps`, `UR_FVT-RU|PendingRewards`, `UR_FVT-RU|RpsUser`, `UR_FVT-RU|ScoreEntityId`, `UR_FVT-RU|UserId`, `UR_FVT-SEL|CaptureUnits`, `UR_FVT-SEL|CaptureWeight`, `UR_FVT-SEL|Delegation`, `UR_FVT-SEL|EarningUserCount`, `UR_FVT-SEL|Enabled`, `UR_FVT-SEL|FvtId`, `UR_FVT-SEL|GhostTvlWeight`, `UR_FVT-SEL|OracleTs`, `UR_FVT-SEL|ScoreEntityId`, `UR_FVT-SEL|ScoreEntityLink`, `UR_FVT-SEL|ScoreEntityType`, `UR_FVT-SEL|Swpair`, `UR_FVT-SEL|TotalLaneWeight`, `UR_FVT-UP|IsPresent`, `UR_FVT|DsaFamilyId`, `UR_FVT|EarningLegCount`, `UR_FVT|EnabledRewardCount`, `UR_FVT|FvtClass`, `UR_FVT|MemberLinkCount`, `UR_FVT|MembershipMode`, `UR_FVT|Mosaic`, `UR_FVT|OwnerKonto`, `UR_FVT|SplitMode`, `UR_FVT|TotalBaseScore`, `UR_FVT|TotalBoostedScore`, `UR_FVT|TotalDebScore`, `UR_FVT|TotalGhostTvlWeight`, `UR_FVT|TotalNzsCount`, `UR_OracleValidity`
+`P|UR_IMP`, `UR_ExternalOracle`, `UR_FVT-AF|FeePerMille`, `UR_FVT-AF|Operator`, `UR_FVT-FFC|Count`, `UR_FVT-MF|Active`, `UR_FVT-MF|Ats01Id`, `UR_FVT-MF|Ats12Id`, `UR_FVT-MF|MultipletFamily`, `UR_FVT-MF|MultipletFamilyId`, `UR_FVT-MF|Rank`, `UR_FVT-MF|Token0Id`, `UR_FVT-MF|Token1Id`, `UR_FVT-MF|Token2Id`, `UR_FVT-MUW|ContribWeight`, `UR_FVT-MV|AvailableRewards`, `UR_FVT-MV|DormantClaimCount`, `UR_FVT-MV|UnclaimedCount`, `UR_FVT-QS|BronzeSplit`, `UR_FVT-QS|GoldSplit`, `UR_FVT-QS|Mode`, `UR_FVT-QS|SilverSplit`, `UR_FVT-RG|AvailableRewards`, `UR_FVT-RG|CurrentRps`, `UR_FVT-RG|DormantClaimCount`, `UR_FVT-RG|DptfId`, `UR_FVT-RG|FvtId`, `UR_FVT-RG|MinInjectAmount`, `UR_FVT-RG|MultipletFamilyId`, `UR_FVT-RG|RewardEnabled`, `UR_FVT-RG|RewardKind`, `UR_FVT-RG|RoyaltyRewards`, `UR_FVT-RG|RpsGlobal`, `UR_FVT-RG|Segmentation`, `UR_FVT-RG|StreamCount`, `UR_FVT-RG|StreamLastRelease`, `UR_FVT-RG|StreamUnreleased`, `UR_FVT-RG|UnclaimedCount`, `UR_FVT-RG|ZombieRewards`, `UR_FVT-RM|DptfId`, `UR_FVT-RM|FvtId`, `UR_FVT-RM|LastFarmRpsG`, `UR_FVT-RM|MemberDebRps`, `UR_FVT-RM|PendingMemberRewards`, `UR_FVT-RM|RpsMember`, `UR_FVT-RM|ScoreEntityId`, `UR_FVT-RS|Stream`, `UR_FVT-RU|DptfId`, `UR_FVT-RU|FvtId`, `UR_FVT-RU|LastRps`, `UR_FVT-RU|PendingRewards`, `UR_FVT-RU|RpsUser`, `UR_FVT-RU|ScoreEntityId`, `UR_FVT-RU|UserId`, `UR_FVT-SEL|CaptureUnits`, `UR_FVT-SEL|CaptureWeight`, `UR_FVT-SEL|Delegation`, `UR_FVT-SEL|EarningUserCount`, `UR_FVT-SEL|Enabled`, `UR_FVT-SEL|FvtId`, `UR_FVT-SEL|GhostTvlWeight`, `UR_FVT-SEL|OracleTs`, `UR_FVT-SEL|ScoreEntityId`, `UR_FVT-SEL|ScoreEntityLink`, `UR_FVT-SEL|ScoreEntityType`, `UR_FVT-SEL|Swpair`, `UR_FVT-SEL|TotalLaneWeight`, `UR_FVT-UP|IsPresent`, `UR_FVT|DsaFamilyId`, `UR_FVT|DsaUnitScore`, `UR_FVT|EarningLegCount`, `UR_FVT|EnabledRewardCount`, `UR_FVT|FvtClass`, `UR_FVT|MemberLinkCount`, `UR_FVT|MembershipMode`, `UR_FVT|Mosaic`, `UR_FVT|OwnerKonto`, `UR_FVT|SplitMode`, `UR_FVT|TotalBaseScore`, `UR_FVT|TotalBoostedScore`, `UR_FVT|TotalDebScore`, `UR_FVT|TotalGhostTvlWeight`, `UR_FVT|TotalNzsCount`, `UR_OracleValidity`
 
 *Validators* (6) — read and enforce; failure aborts
 
@@ -106,7 +105,7 @@ _To be written._
 
 *External entry* (49) — callable by other modules only
 
-`XE_2|SettleMemberTier2`, `XE_AddRewardLink`, `XE_AddScoreEntity`, `XE_AdmitDelegationMember`, `XE_BankScorePendingRewards`, `XE_BookCollectUnclaimed`, `XE_BookStakeUnclaimedCounts`, `XE_BurnRoyalty`, `XE_CheckpointStakeRps`, `XE_FixUserFvtDeb`, `XE_FixUserFvtDebIn`, `XE_FixUserFvtDebPenalizedIn`, `XE_FixUserMemberDeb`, `XE_FuelRoyalty`, `XE_FvtAddStream`, `XE_FvtFixUserChunk`, `XE_FvtForcedFixCount|Zero`, `XE_FvtInjectCore`, `XE_FvtRewardAggregate`, `XE_FvtSweepRecomputeChunk`, `XE_FvtSweepRecomputeWindow`, `XE_IssueMultipletFamily`, `XE_MemberVault|AvailableRewards`, `XE_QualitySplit`, `XE_ReleaseStream`, `XE_RotateOwnership`, `XE_RpsGlobal`, `XE_RpsGlobal|AvailableRewards`, `XE_RpsPreScore`, `XE_RpsUser|LastRps`, `XE_RpsUser|PendingRewards`, `XE_ScoreEntityLink`, `XE_SetAgencyFee`, `XE_SetDsaFamily`, `XE_SetExternalOracle`, `XE_SetMemberCapture`, `XE_SetMemberDelegation`, `XE_SetMinInjectAmount`, `XE_SetMosaic`, `XE_SetOracleValidity`, `XE_SetSplitMode`, `XE_SweepSyncTripletLaneWeights`, `XE_SyncFvtPresence`, `XE_SyncFvtTotalDebMirrors`, `XE_SyncTripletLaneWeights`, `XE_ToggleRewardLink`, `XE_ToggleScoreEntityLink`, `XE_TransferRewardDptfFromVault`, `XE_WithdrawRoyalty`
+`XE_2|SettleMemberTier2`, `XE_AddRewardLink`, `XE_AddScoreEntity`, `XE_AdmitDelegationMember`, `XE_BankScorePendingRewards`, `XE_BookCollectUnclaimed`, `XE_BookStakeUnclaimedCounts`, `XE_BurnRoyalty`, `XE_CheckpointStakeRps`, `XE_FixUserFvtDeb`, `XE_FixUserFvtDebIn`, `XE_FixUserFvtDebPenalizedIn`, `XE_FixUserMemberDeb`, `XE_FuelRoyalty`, `XE_FvtAddStream`, `XE_FvtFixUserChunk`, `XE_FvtForcedFixCount|Zero`, `XE_FvtInjectCore`, `XE_FvtRewardAggregate`, `XE_FvtSweepRecomputeChunk`, `XE_FvtSweepRecomputeWindow`, `XE_IssueMultipletFamily`, `XE_MemberVault|AvailableRewards`, `XE_QualitySplit`, `XE_ReleaseStream`, `XE_RotateOwnership`, `XE_RpsGlobal`, `XE_RpsGlobal|AvailableRewards`, `XE_RpsPreScore`, `XE_RpsUser|LastRps`, `XE_RpsUser|PendingRewards`, `XE_ScoreEntityLink`, `XE_SetAgencyFee`, `XE_SetDsaVaultPins`, `XE_SetExternalOracle`, `XE_SetMemberCapture`, `XE_SetMemberDelegation`, `XE_SetMinInjectAmount`, `XE_SetMosaic`, `XE_SetOracleValidity`, `XE_SetSplitMode`, `XE_SweepSyncTripletLaneWeights`, `XE_SyncFvtPresence`, `XE_SyncFvtTotalDebMirrors`, `XE_SyncTripletLaneWeights`, `XE_ToggleRewardLink`, `XE_ToggleScoreEntityLink`, `XE_TransferRewardDptfFromVault`, `XE_WithdrawRoyalty`
 
 *Internal writes* (51) — this module only; writes under a capability
 
@@ -120,9 +119,9 @@ _To be written._
 
 `GOV|Demiurgoi`
 
-*Unclassified* (60) — no known prefix -- worth asking why
+*Unclassified* (61) — no known prefix -- worth asking why
 
-`CT_AqpScName`, `CT_Bar`, `UCk_ForcedFixCount`, `UCk_MemberUserWeight`, `UCk_MultipletFamily`, `UCk_RpsGlobal`, `UCk_RpsMember`, `UCk_RpsStream`, `UCk_RpsUser`, `UCk_ScoreEntityLink`, `UCk_UserPresence`, `WI_FvtRewardAggregate`, `WI_MultipletFamily`, `WI_QualitySplit`, `WI_RpsGlobal`, `WI_RpsMember`, `WI_RpsUser`, `WI_ScoreEntityLink`, `WU2_Fvt|MosaicPolicy`, `WU_AgencyFee`, `WU_FvtForcedFixCount|Add`, `WU_FvtForcedFixCount|Zero`, `WU_Fvt|DsaFamilyId`, `WU_Fvt|EarningLegCount`, `WU_Fvt|EnabledRewardCount`, `WU_Fvt|MemberLinkCount`, `WU_Fvt|MembershipMode`, `WU_Fvt|Mosaic`, `WU_Fvt|OwnerKonto`, `WU_Fvt|SplitMode`, `WU_Fvt|TotalDebScore`, `WU_Fvt|TotalGhostTvlWeight`, `WU_MemberVault|AvailableRewards`, `WU_MemberVault|DormantClaimCount`, `WU_MemberVault|UnclaimedCount`, `WU_MemberVault|UnclaimedCountSet`, `WU_RpsGlobal|AvailableRewards`, `WU_RpsGlobal|CurrentRps`, `WU_RpsGlobal|DormantClaimCount`, `WU_RpsGlobal|MinInjectAmount`, `WU_RpsGlobal|RewardEnabled`, `WU_RpsGlobal|RoyaltyRewards`, `WU_RpsGlobal|StreamCount`, `WU_RpsGlobal|StreamLastRelease`, `WU_RpsGlobal|StreamUnreleased`, `WU_RpsGlobal|UnclaimedCount`, `WU_RpsGlobal|ZombieRewards`, `WU_RpsUser|LastRps`, `WU_RpsUser|PendingRewards`, `WU_SEL|EarningUserCount`, `WU_ScoreEntityLink|Capture`, `WU_ScoreEntityLink|Delegation`, `WU_ScoreEntityLink|Enabled`, `WU_ScoreEntityLink|GhostTvlWeight`, `WU_ScoreEntityLink|TotalLaneWeight`, `WW_MemberUserWeight`, `WW_RpsMember`, `WW_RpsStream`, `WW_UserPresence`, `XIv_FvtAddStream`
+`CT_AqpScName`, `CT_Bar`, `UCk_ForcedFixCount`, `UCk_MemberUserWeight`, `UCk_MultipletFamily`, `UCk_RpsGlobal`, `UCk_RpsMember`, `UCk_RpsStream`, `UCk_RpsUser`, `UCk_ScoreEntityLink`, `UCk_UserPresence`, `WI_FvtRewardAggregate`, `WI_MultipletFamily`, `WI_QualitySplit`, `WI_RpsGlobal`, `WI_RpsMember`, `WI_RpsUser`, `WI_ScoreEntityLink`, `WU2_Fvt|MosaicPolicy`, `WU_AgencyFee`, `WU_FvtForcedFixCount|Add`, `WU_FvtForcedFixCount|Zero`, `WU_Fvt|DsaFamilyId`, `WU_Fvt|DsaUnitScore`, `WU_Fvt|EarningLegCount`, `WU_Fvt|EnabledRewardCount`, `WU_Fvt|MemberLinkCount`, `WU_Fvt|MembershipMode`, `WU_Fvt|Mosaic`, `WU_Fvt|OwnerKonto`, `WU_Fvt|SplitMode`, `WU_Fvt|TotalDebScore`, `WU_Fvt|TotalGhostTvlWeight`, `WU_MemberVault|AvailableRewards`, `WU_MemberVault|DormantClaimCount`, `WU_MemberVault|UnclaimedCount`, `WU_MemberVault|UnclaimedCountSet`, `WU_RpsGlobal|AvailableRewards`, `WU_RpsGlobal|CurrentRps`, `WU_RpsGlobal|DormantClaimCount`, `WU_RpsGlobal|MinInjectAmount`, `WU_RpsGlobal|RewardEnabled`, `WU_RpsGlobal|RoyaltyRewards`, `WU_RpsGlobal|StreamCount`, `WU_RpsGlobal|StreamLastRelease`, `WU_RpsGlobal|StreamUnreleased`, `WU_RpsGlobal|UnclaimedCount`, `WU_RpsGlobal|ZombieRewards`, `WU_RpsUser|LastRps`, `WU_RpsUser|PendingRewards`, `WU_SEL|EarningUserCount`, `WU_ScoreEntityLink|Capture`, `WU_ScoreEntityLink|Delegation`, `WU_ScoreEntityLink|Enabled`, `WU_ScoreEntityLink|GhostTvlWeight`, `WU_ScoreEntityLink|TotalLaneWeight`, `WW_MemberUserWeight`, `WW_RpsMember`, `WW_RpsStream`, `WW_UserPresence`, `XIv_FvtAddStream`
 <!-- @end:module-page:RPS -->
 
 ## Traps

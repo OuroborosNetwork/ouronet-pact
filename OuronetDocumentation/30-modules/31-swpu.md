@@ -20,7 +20,7 @@ The top of the swap family, below Talos.
 | | |
 |---|---|
 | module hash | `Qv4cZwm7ZsQkg0p9OcGIOL1PJt_RfX54Na5O7FrhFxY` |
-| deployed size | 139,408 characters |
+| deployed size | 139,456 characters |
 | implements | `OuronetPolicyV2`, `SwapperUsageV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/19_SWPU.pact` |
 

@@ -271,7 +271,7 @@
     (
         (patron:string KST.ANHD)
         (ref-TS:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-        (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (vesta:string (U|DALOS.UDC_Makeid "VESTA"))
         (fa:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))

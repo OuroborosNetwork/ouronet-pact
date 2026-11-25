@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `PSle1f9SrvsKzphMDj1lLvMQZgXYpQZH6U11eDJFyTc` |
+| module hash | `2rM0R5R99HzpAxU1QKjosOs0pl-lWCJMjTH9_ja6-BI` |
 | deployed size | 128,074 characters |
 | implements | — |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` |

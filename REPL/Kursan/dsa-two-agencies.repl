@@ -475,7 +475,7 @@
         (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
@@ -1154,7 +1154,79 @@
                     ;;the stake moved the score and left the numerator at 0, so the next injection
                     ;;divided by nothing and went entirely to the lane's escrow.
                     (expect "<<2A-47>> ...and the agency now captures whole units, so an injection has a divisor"
-                        true (> after 0.0)) ])))
+                        true (> after 0.0))
+                    ;;===== THE DENOMINATOR, WHICH PureV41 MISSED =====
+                    ;;V41 asserted the NUMERATOR and shipped. On mainnet the numerator then read
+                    ;;19 and `URC_FarmInjectDenominatorFresh` still read 0, so
+                    ;;`XI_DistributeInjectAmount` went on taking its ESCROW branch
+                    ;;(`denominator > 0`) and 22 OURO piled up against an agency the chain agreed
+                    ;;was worth 19 units. One quantity, four readers, and the test covered one.
+                    ;;
+                    ;;ASSERTED AT THE BRANCH CONDITION ITSELF rather than on a number: this is
+                    ;;the exact predicate that decides flush-or-escrow.
+                    (expect "<<2A-47>> ...and the inject DENOMINATOR is non-zero, so a flush is possible at all"
+                        true (> (RPS.URC_FarmInjectDenominatorFresh fvt-id) 0.0))
+                    ;;AND THE IDEAL MATCHES THE WEIGHT with the oracle off, so the uptime
+                    ;;shortfall is 0. Stale, `ideal-i` was 0 against a live `w-i`, which makes
+                    ;;`royalty-i = amount * (ideal-i - w-i) / S` NEGATIVE -- a silent failure,
+                    ;;unlike the escrow one.
+                    (expect "<<2A-47>> ...and the ideal equals the weight, so no NEGATIVE royalty shortfall"
+                        after (RPS.URC_MemberEffectiveCaptureUnits fvt-id tripA)) ])))
+        ;;===== THE MAINNET STATE, REPRODUCED =====
+        ;;
+        ;;EVERYTHING ABOVE PASSES WITH THE BUG STILL IN. Measured: reverting the denominator to
+        ;;the stale mirror leaves this file GREEN, because an earlier block in it
+        ;;(<<2A-8>>) runs the permissionless recompute, so the stored column is populated here
+        ;;and was never 0. That is the SAME blind spot that hid the original defect -- "every
+        ;;test opens an agency and then writes an oracle" -- reappearing one level over, and it
+        ;;is why PureV41 shipped a numerator fix while the denominator went on escrowing.
+        ;;
+        ;;SO THE STORED COLUMN IS FORCED TO ZERO HERE, reproducing AncientHoldings exactly: a
+        ;;staked agency whose mirror nothing has written. Written directly rather than through a
+        ;;client, because no client CAN produce this state -- which is the point.
+        ;;BOTH MEMBERS, because the denominator SUMS them. Zeroing only one left this vault's
+        ;;second agency propping the total up, and the mutation test stayed green -- the same
+        ;;shape of vacuous coverage twice in one hour. Mainnet has a single member, so there the
+        ;;one stale mirror WAS the whole denominator.
+        (env-module-admin ouronet-ns.RPS)
+        (map (lambda (e:string)
+                (update RPS.FVT|T|ScoreEntityLink (RPS.UCk_ScoreEntityLink fvt-id e)
+                    { "capture-units" : 0.0, "capture-weight" : 0.0 }))
+             (RPS.URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+        (let
+            (
+                (q:decimal (RPS.URC_DelegationQuintessence tripA))
+            )
+            (map print
+              [ (expect "<<2A-47b>> precondition: the stored mirror is 0, as it was on mainnet"
+                    [0.0 0.0]
+                    [(AQP-FVT.UR_FVT-SEL|CaptureUnits fvt-id tripA)
+                     (AQP-FVT.UR_FVT-SEL|CaptureWeight fvt-id tripA)])
+                ;;ALL FOUR READERS MUST NOW IGNORE IT. The numerator was fixed by V41; the other
+                ;;three are V42, and each one of them decides something different:
+                ;;  denominator -> flush or escrow        ideal -> the royalty shortfall's sign
+                ;;  the read module -> what the screen says the agency is worth
+                (expect "<<2A-47b>> the NUMERATOR ignores the zeroed mirror"
+                    (floor (/ q 2000.0) 0) (RPS.URC_MemberEffectiveCapture fvt-id tripA))
+                (expect "<<2A-47b>> the IDEAL ignores it too, so the shortfall stays 0"
+                    (floor (/ q 2000.0) 0) (RPS.URC_MemberEffectiveCaptureUnits fvt-id tripA))
+                ;;THE ONE THAT DECIDES FLUSH-OR-ESCROW. With every mirror at 0 this read 0
+                ;;before V42, and 0 is precisely the value that sends an injection to escrow.
+                (expect "<<2A-47b>> and the inject DENOMINATOR is still non-zero -- no escrow"
+                    true (> (RPS.URC_FarmInjectDenominatorFresh fvt-id) 0.0))
+                ;;AND IT IS EXACTLY THE DERIVED SUM, not merely positive. "> 0" passes on any
+                ;;member the zeroing missed; this cannot.
+                (expect "<<2A-47b>> ...and it EQUALS the sum of derived units over the members"
+                    (fold (+) 0.0
+                        (map (lambda (e:string) (RPS.URC_MemberEffectiveCaptureUnits fvt-id e))
+                             (RPS.URH_FvtEnabledScoreEntityIdsForFvt fvt-id)))
+                    (RPS.URC_FarmInjectDenominatorFresh fvt-id))
+                ;;THE READ MODULE IS ASSERTED IN `modules/APPREADS-OuronetUI.repl`, not here --
+                ;;AppReads are not loaded by this harness. `URC_15|EffectiveCapture` carried its
+                ;;own hand copy of this rule and kept reporting `capture 0.0` against a member
+                ;;the chain valued at 19; it now calls `URC_MemberEffectiveCapture` directly, so
+                ;;there is no second rule left to drift.
+                "" ]))
         ;;===== AND THE ORACLE PATH IS UNTOUCHED =====
         ;;Switching the oracle ON must restore the STORED-and-expiring behaviour: the attested
         ;;`nodes` cap and `uptime` live in DSA|Agency and reach this row only through an oracle

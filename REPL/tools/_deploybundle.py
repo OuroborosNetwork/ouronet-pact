@@ -2821,6 +2821,66 @@ ROUNDS["2026-11-v41-capture-is-derived"] = {
     "excluded": dict(ROUNDS["2026-11-v40-choose-your-stake"]["excluded"]),
 }
 
+ROUNDS["2026-11-v42-the-other-three-readers"] = {
+    "why": "PureV41 FIXED ONE OF FOUR READERS, and the injection went on escrowing. "
+           "\n\n"
+           "V41 made the inject NUMERATOR (`URC_MemberEffectiveCapture`) derive capture from the "
+           "score when the oracle is off, and shipped. Measured on mainnet the next day: "
+           "numerator 19, DENOMINATOR 0, 22 OURO in escrow. `XI_DistributeInjectAmount` branches "
+           "on `denominator > 0`, and `URC_FarmInjectDenominatorFresh` -- which has FRESH in its "
+           "name -- was still reading the stored mirror for a delegation member. "
+           "\n\n"
+           "THE DIAGNOSIS V41 WROTE DOWN WAS *\"two readers of one quantity; V37 fixed the one "
+           "that is DISPLAYED, not the one that PAYS.\"* It then fixed one of the remaining "
+           "three. There were FOUR: "
+           "\n"
+           "  `URC_MemberEffectiveCapture`      the numerator        -- fixed by V41 "
+           "\n"
+           "  `URC_FarmInjectDenominatorFresh`  flush or escrow      -- stale, silent, fatal "
+           "\n"
+           "  `ideal-i` in the split            the royalty shortfall-- stale, and WORSE "
+           "\n"
+           "  `URC_15|EffectiveCapture`         what the screen says -- a HAND COPY of the rule "
+           "\n\n"
+           "THE IDEAL IS THE DANGEROUS ONE. `royalty-i = amount * (ideal-i - w-i) / S`. A stale "
+           "ideal of 0 against a live weight of 19 makes that NEGATIVE -- no abort, no escrow, "
+           "just a wrong number in the royalty pot. The escrow bug at least stopped the money. "
+           "\n\n"
+           "ONE FUNCTION PER QUESTION. `URC_MemberEffectiveCaptureUnits` answers \"ideal\" the "
+           "way `URC_MemberEffectiveCapture` answers \"weight\": derived with the oracle off, "
+           "the stored attestation with it on. The denominator and the split both ask it. "
+           "`O-UI-FIFTEEN` stops re-implementing and asks too -- a read module that reimplements "
+           "a rule is a claim that can go quietly wrong about the module it describes, and it "
+           "did: the agency row read `capture 0.0 / 19 units` while the chain already agreed the "
+           "member was worth 19. "
+           "\n\n"
+           "PROVEN BY `dsa-two-agencies` <<2A-47b>>, AND IT TOOK THREE ATTEMPTS TO MAKE IT MEAN "
+           "ANYTHING -- which is the real lesson of this round. The first version asserted the "
+           "denominator was non-zero and stayed GREEN under the V41 mutation, because an earlier "
+           "block in the same file runs the permissionless recompute, so the mirror was never 0 "
+           "there. That is the ORIGINAL blind spot -- *\"every test opens an agency and then "
+           "writes an oracle\"* -- reappearing one level over. The second version zeroed the "
+           "mirror for ONE member and stayed green too, because the denominator SUMS members and "
+           "this vault has two; mainnet has one, so there the single stale mirror WAS the whole "
+           "denominator. The third zeroes every member and asserts the denominator EQUALS the "
+           "derived sum rather than merely being positive. Mutation-tested: reverting to the V41 "
+           "state now fails with denominator 0.0 against an expected 4.0. "
+           "\n\n"
+           "NO SCHEMA CHANGE, NO TABLE REPAIR, NO BACKFILL -- V41's mirror is already in place "
+           "and correct. This round only stops three readers consulting the wrong column.",
+    "interfaces": ["AcquisitionRewardPerShareV13"],
+    "also": [],
+    "new": [],
+    # ONLY THE TWO APPREADS THAT NAME THE BUMPED INTERFACE. V41's extras list carried AQP-INFO
+    # anchored behind TS02-C3, and neither is in this round -- the planner refused outright
+    # ("anchor 04_TS02-C3.pact is not in this round"), which is the check doing its job on a
+    # list copied from the round before.
+    "extra": [("2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact", None),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v41-capture-is-derived"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -3058,7 +3118,23 @@ DEFAULT_BUDGET = 1_700_000
 # DO NOT RAISE THIS TO SAVE TRANSACTIONS. The warning below still stands and is unaffected: the
 # charge is seventh-power, so merging small transactions is expensive. This raise buys room for
 # one indivisible module, not fewer files.
-DEFAULT_MAXBYTES = 360_000
+# RAISED 360,000 -> 368,000 on 2026-11-25, same reason and same method as the last two: a module
+# exceeds the cap ON ITS OWN and a module cannot be split. `04_RPS.pact` is 358,441 bytes after
+# PureV42's derived reader, emitting at 360,325 -- 325 over.
+#
+#     360,325 B -> size ~882,739   + exec ~360,325 = 1,243,064  (62.2% of 2.00M)   needed
+#     368,000 B -> size ~1,028,000 + exec ~368,000 = 1,396,000  (69.8%)            new cap
+#
+# Still well under the point where a transaction stops being deployable at all, which the same
+# model puts at 392,538 bytes (size + exec = 2.00M), solved numerically.
+#
+# THE HEADROOM IS NOW THE THING TO WATCH, NOT THE CAP. `04_RPS.pact` has ~34,000 bytes before it
+# is undeployable BY ANY MEANS -- no cap change and no transaction split helps past that, because
+# the only remedy is splitting the MODULE, and a Pact module's name is its storage identity: the
+# tables `RPS` owns cannot move. Its own header already records why it cannot even be RENAMED.
+# A read-only sibling carrying no tables is the viable shape. `02_SCORE.pact` is in the same
+# position with ~36,000. Both are one busy round from forcing the decision.
+DEFAULT_MAXBYTES = 368_000
 
 # WHAT THE PLANNER MEASURES IS NOT WHAT SHIPS. `plan()` sums the size of the module SOURCES; the
 # emitted transaction is those sources PLUS this tool's header (which lists every interface,

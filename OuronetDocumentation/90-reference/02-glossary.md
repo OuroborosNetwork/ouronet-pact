@@ -15,7 +15,7 @@ Counts are of definitions in the tree, interface declarations included.
 |---|---:|---|
 | `UR_` | 1,580 | reads one row or field by key |
 | `C_` | 1,458 | client entry — builds the bill; reachable only through Talos |
-| `URC_` | 851 | reads and derives; no `enforce` |
+| `URC_` | 853 | reads and derives; no `enforce` |
 | `UEV_` | 701 | reads and `enforce`s; failure aborts the transaction |
 | `INFO_` | 668 | operation preview returning a client-facing cost and description |
 | `URCi_` | 654 | **cost reader** — the single source both billing and the preview call |

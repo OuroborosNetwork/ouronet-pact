@@ -860,7 +860,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -909,7 +909,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -936,7 +936,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -994,7 +994,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 ;;
                 (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
@@ -1045,7 +1045,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -1070,7 +1070,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (UEV_ExecutorIzFvtOwner executor fvt-id)
             (ref-RPS::UEV_AddRewardLinkContext fvt-id reward-dptf-id reward-kind multiplet-family-id)
@@ -1083,7 +1083,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (UEV_ExecutorIzFvtOwner executor fvt-id)
             (ref-RPS::UEV_QualitySplitContext fvt-id reward-dptf-id mode bronze-split silver-split gold-split)
@@ -1097,7 +1097,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -1125,7 +1125,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -1148,7 +1148,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -1235,7 +1235,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (enforce (not (UR_FVT|VacateFrozen fvt-id)) "FVT is frozen: a pool it serves is mid-vacate")
         (enforce (and (ref-RPS::URC_FvtRpsGlobalRowExists fvt-id reward-dptf-id) (ref-RPS::UR_FVT-RG|RewardEnabled fvt-id reward-dptf-id))
@@ -1258,7 +1258,7 @@
         @event
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -1348,7 +1348,7 @@
             \ Phase 1 transfer/custody/balance: AQP|XE>TRUE-FUNGIBLE-POOL-CUSTODY."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -1425,7 +1425,7 @@
             \ Phase 1 custody: AQP|XE>ORTO-FUNGIBLE-POOL-CUSTODY."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -1590,7 +1590,7 @@
             \ Phase 1 custody: AQP|XE>COLLECTABLE-POOL-CUSTODY."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -1917,7 +1917,7 @@
         (let
             (
                 (r:module{IgnisCollectorV4} IGNIS)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (r::UDC_ConstructOutputCumulator
                 (r::UC_IgnisPrice "AQP-FVT|CC_LatchStreamEligible" "setup")
@@ -1971,7 +1971,7 @@
             \ account the caller never names (see 01_ANK, 2026-09-20)."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (enforce (= executor (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 (format "Executor {} is not the owner of FVT {} (owner is {})"
@@ -1982,7 +1982,7 @@
         @doc "C_SetMosaic: owner, can-upgrade, zero member-link-count."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -2067,7 +2067,7 @@
             \ ghost-weight) vs the vault/treasury rule (swpair | + zero ghost-weight). Enforces FVT-owner ownership."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -2134,7 +2134,7 @@
             (enforce (ref-SCR::URC_TripletExists triplet-id) "Triplet must be issued in AQP-SCORE"))
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -2293,7 +2293,7 @@
             \ vault deb-sum are both computed there); this defcap only validates the token + amount + row."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -2357,7 +2357,7 @@
         @doc "CC_Collect: dispatch by score-entity-type; MULTIPLET_BASE triplet collect requires matching global."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -2428,7 +2428,7 @@
         @doc "C_SetCommonDenominator: farm only, can-upgrade, no ScoreEntityLinks yet, valid DPTF id."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (let
             (
@@ -2574,7 +2574,7 @@
         ;; SECURE: granted by WI_Fvt (underlying W_).
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (WI_Fvt fvt-id
             (UDC_FVT|Schema true true common-denominator false false fvt-id)
@@ -2832,7 +2832,7 @@
             \ collapsed onto this one XB entry."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT patron fvt-id reward-dptf-id amount)
@@ -2891,7 +2891,7 @@
         (let
             (
                 (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -2911,7 +2911,7 @@
         (let
             (
                 (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -2932,7 +2932,7 @@
         (let
             (
                 (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -2955,7 +2955,7 @@
         (let
             (
                 (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -2980,7 +2980,7 @@
         (let
             (
                 (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3004,7 +3004,7 @@
         (let
             (
                 (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3043,7 +3043,7 @@
         (let
             (
                 (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3072,7 +3072,7 @@
         @doc "Issue one chain-wide MultipletFamily reward ladder F|t0|t1|t2."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3098,7 +3098,7 @@
         (let
             (
                 (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3127,7 +3127,7 @@
         (let
             (
                 (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3155,7 +3155,7 @@
         (let
             (
                 (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3181,7 +3181,7 @@
         (let
             (
                 (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -3309,7 +3309,7 @@
             \ (patron/executor canon 2.2, 2026-09-22.)"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT-STREAM patron fvt-id reward-dptf-id amount duration)
@@ -3337,7 +3337,7 @@
             \ <injector>. (patron/executor canon 2.2, 2026-09-22.)"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT patron fvt-id reward-dptf-id amount)
@@ -3466,7 +3466,7 @@
             \ accounts named are subjects of a refresh, not signatories."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT-FIX patron fvt-id reward-dptf-id (length users))
@@ -3518,7 +3518,7 @@
             \ enforces zero-stale at inject."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT-FIX patron fvt-id reward-dptf-id chunk)
@@ -3565,7 +3565,7 @@
             \ from <injector>. (patron/executor canon 2.2, 2026-09-22.)"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>INJECT patron fvt-id reward-dptf-id amount)
@@ -3598,7 +3598,7 @@
             \ subsidised like the inject-fix pages; cost is recovered from the fixed users' 2e)."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>UNSTALE-ALL patron fvt-id reward-dptf-id chunk)
@@ -3650,7 +3650,7 @@
             \ FVT|C>SWEEP-REVOKE. `patron` is retained for symmetry / future IGNIS."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>SWEEP-REVOKE patron executor anchor-id)
@@ -3704,7 +3704,7 @@
             \ owner signs; CAP_Owner enforced inside ANK|XE>SWEEP-REVOKE). P|UEV_IMC + FVT|C>SWEEP-REVOKE."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>SWEEP-REVOKE patron executor anchor-id)
@@ -3802,7 +3802,7 @@
             \ RPS and presence bookkeeping cannot drift between the two paths."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (with-capability
@@ -3846,7 +3846,7 @@
             \ released on a fact, and the recipient is read from the tracker, not supplied."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (P|UEV_IMC)
@@ -3935,7 +3935,7 @@
             \ Talos shell → AQP-FVT::CC_ReassignOrtoStakeBeneficiary."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (P|UEV_IMC)
@@ -4000,7 +4000,7 @@
             \ Talos shell → AQP-FVT::CC_ReassignCollectableStakeBeneficiary."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (P|UEV_IMC)
@@ -4095,7 +4095,7 @@
             \ Talos shell → AQP-FVT::CC_ReassignTrueFungibleStakeBeneficiary."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (P|UEV_IMC)
@@ -4173,7 +4173,7 @@
             \ size (bounded by the loose SWEEP-CHUNK-MAX backstop). P|UEV_IMC + FVT|C>SWEEP-DRAIN (active-gated)."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>SWEEP-DRAIN patron anchor-id chunk)
@@ -4239,7 +4239,7 @@
             \ stakes. No fund movement (pending is banked, not paid). P|UEV_IMC + FVT|C>UNSTALE-MY-SCORES (owner)."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>UNSTALE-MY-SCORES executor)
@@ -4330,7 +4330,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (ref-RPS::XE_ReleaseStream fvt-id reward-dptf-id)
             (if (= (ref-RPS::UR_FVT|FvtClass fvt-id) 0)
@@ -4376,7 +4376,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
                 (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
             )
             (ref-IGNIS::UDC_ConcatenateOutputCumulators
@@ -4525,7 +4525,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         )
@@ -4565,7 +4565,7 @@
         (with-capability (FVT|XE>EVICT-REWARD evictor fvt-id score-entity-type score-entity-id reward-dptf-id)
             (let
                 (
-                    (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                    (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
                     ;;
                     (oc:object{IgnisCollectorV4.OutputCumulator}
                         (XI_CollectPay patron beneficiary
@@ -4605,7 +4605,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         )
@@ -4656,7 +4656,7 @@
             \ expresses it."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (and
                 (= (ref-RPS::UR_FVT-RG|RewardKind fvt-id reward-dptf-id) CT_REWARD_KIND_MULTIPLET_BASE)
@@ -4693,7 +4693,7 @@
         (with-capability (FVT|XE>EVICT-REWARD evictor fvt-id score-entity-type score-entity-id reward-dptf-id)
             (let
                 (
-                    (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                    (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
                     (pool-id:string (URC_CollectPoolId score-entity-type score-entity-id))
                 )
                 (let
@@ -4726,7 +4726,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
             )
             ;;===>PHASE 7=== (M3 #12 2e) inject-forced-fix penalty: `count × RATE` NON-discountable IGNIS,
@@ -4758,7 +4758,7 @@
         @doc "Collect reward DPTF — phases 0 → 5 — see canonical collect map above. UrStoa ≡ C_URV|Collect."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (let
@@ -4879,7 +4879,7 @@
             \ TWICE with the asset pinned instead of carrying its own copy."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>TRUE-FUNGIBLE-STAKE-FLOW pool-id executor executee dptf-id amount direction)
@@ -4936,7 +4936,7 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators
                     [
@@ -5005,7 +5005,7 @@
             \ name and reported this as unproven. Registered there with this route. (canon 2.2.)"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (with-capability (FVT|C>ORTO-FUNGIBLE-STAKE-FLOW pool-id executor executor executee dpof-id nonces nonce-amounts direction)
@@ -5075,7 +5075,7 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
                 (ref-IGNIS::UDC_ConcatenateOutputCumulators
                     [
@@ -5148,7 +5148,7 @@
             \ reaches `CAP_StakeOwner` on it. Registered with this route. (canon 2.2.)"
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (P|UEV_IMC)
         (with-capability
@@ -5197,7 +5197,7 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (ref-IGNIS::UDC_ConcatenateOutputCumulators
                 [
@@ -5557,7 +5557,7 @@
         @doc "REPL-only: insert class-1 vault + enabled ScoreEntityLink (type 1) + reward-enabled RPS|Global."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (with-capability (GOV|FVT_ADMIN)
             (let
@@ -5597,7 +5597,7 @@
         @doc "REPL-only: insert class-2 treasury + enabled ScoreEntityLink (type 1) + reward-enabled RPS|Global."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
             )
             (with-capability (GOV|FVT_ADMIN)
             (let

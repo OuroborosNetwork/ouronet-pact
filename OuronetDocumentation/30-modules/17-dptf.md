@@ -20,7 +20,7 @@ A Stage-1 core, deployed after the account and gas cores and before everything t
 | | |
 |---|---|
 | module hash | `6SI4ophbjBNT4VsN7aWJiHcCuHMhBtWVZjwRmg3kc88` |
-| deployed size | 139,408 characters |
+| deployed size | 139,456 characters |
 | implements | `OuronetPolicyV2`, `BrandingUsagePrimaryV4`, `DemiourgosPactTrueFungibleV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact` |
 
