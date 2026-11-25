@@ -2753,6 +2753,74 @@ ROUNDS["2026-11-v40-choose-your-stake"] = {
     "excluded": dict(ROUNDS["2026-11-v39-single-score-and-flat-lanes"]["excluded"]),
 }
 
+ROUNDS["2026-11-v41-capture-is-derived"] = {
+    "why": "AN AGENCY WITH 19 UNITS' WORTH OF STAKE EARNED NOTHING, and the injection went "
+           "silently to escrow. "
+           "\n\n"
+           "OWNER, 2026-11-25: *\"How the hell is Ancients Weight 0, when i have 19 nodes worth "
+           "of quintesence?\"* The answer is that it was a bug, not a chore. "
+           "\n\n"
+           "WHAT WAS WRONG. Inject divides by a delegation member's capture WEIGHT, which was "
+           "STORED on `FVT|ScoreEntityLink`. `XE_SetMemberCapture` has exactly ONE caller "
+           "(`XI_ApplyCapture`), which has exactly TWO (`C_OracleWrite`, `C_RecomputeCapture`). "
+           "Neither is a stake -- while `URC_CaptureUnits`'s own @doc claimed capture was "
+           "*\"refreshed on a stake, an unstake or an oracle write\"*. A documented behaviour "
+           "with no implementation. "
+           "\n\n"
+           "MEASURED ON MAINNET: `AncientHoldings` held 384,562 quintessence = 19 LIVE units, "
+           "stored capture-weight 0, and a 10 OURO injection divided by zero weight and landed "
+           "ENTIRELY in the lane's escrow. available 0, current-rps 0, zombie 10, claimable 0. "
+           "Nothing failed and nobody earned -- the worst shape a failure can take. "
+           "\n\n"
+           "WHY IT HID FOR SO LONG. Only one configuration exposes it: a vault with the oracle "
+           "OFF and no reporter at all. Every DSA test opens an agency and then WRITES AN ORACLE, "
+           "so the stored column was never 0 at the moment capture was read. PureV37 fixed the "
+           "OFF branch of `URC_CaptureUnits` -- the reader DSA exposes for clients -- and left "
+           "`URC_MemberEffectiveCapture`, the numerator inject actually divides by, reading the "
+           "mirror. Two readers of one quantity, and the round fixed the one that is displayed "
+           "rather than the one that pays. "
+           "\n\n"
+           "THE FIX IS NOT MORE WRITERS. Wiring the stake path would make the @doc true and "
+           "leave the SHAPE intact: a mirror of a MOVING quantity, correct until the next path "
+           "nobody wires. With the oracle OFF the numerator is now DERIVED on every read -- "
+           "`floor(Q / unit-score)` -- so a stake earns from the moment it lands and there is "
+           "nothing to refresh, forget or repair. Owner ruling: *\"if the oracle is off the "
+           "number of units is given by the score\"* and *\"everything should work without\"* "
+           "a recompute. "
+           "\n\n"
+           "MIRROR THE CONSTANT, DERIVE THE VARIABLE. RPS already reads AQP-SCORE in 68 places, "
+           "so it can sum Q itself; the one thing it could not reach is `unit-score`, four "
+           "modules forward in `DSA|Template`. That is mirrored into `FVT|RewardAggregate` as "
+           "`dsa-unit-score` -- and it is safe to mirror for the exact reason the old one was "
+           "not: it is `[.]` FIXED AT DEFINE and cannot drift. One schema field, written once, "
+           "by the same `XE_` that already writes the lane pin. "
+           "\n\n"
+           "THE ORACLE PATH IS UNTOUCHED, and deliberately so: with the oracle ON the numerator "
+           "is capped by the attested `nodes` and scaled by the attested `uptime`, both of which "
+           "live in `DSA|Agency` and reach RPS only through an oracle write. That path refreshes "
+           "itself by definition, and the existing expiry already zeroes a member whose reporter "
+           "has gone quiet. `C_RecomputeCapture` survives as a repair for that path and stops "
+           "being load-bearing for the ordinary one. "
+           "\n\n"
+           "PROVEN BY `dsa-two-agencies` <<2A-45>>..<<2A-49>>, and the decisive one is <<2A-47>>: "
+           "with the oracle off and NO recompute anywhere in the transaction, a stake takes the "
+           "inject numerator from 0.0 to 2.0. Before this round it stayed 0 and the next "
+           "injection escrowed. <<2A-46>> pins the one case where a live zero is CORRECT -- an "
+           "agency below one whole unit -- so the two zeroes can be told apart. <<2A-48>> and "
+           "<<2A-49>> toggle the oracle both ways and show the stored-and-expiring behaviour "
+           "returning unchanged.",
+    "interfaces": ["AcquisitionSchemasV8", "AcquisitionRewardPerShareV12",
+                   "AcquisitionScoresV12", "AcquisitionVacateV10"],
+    "also": [],
+    "new": [],
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", "04_TS02-C3.pact"),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/13_O-UI-THIRTEEN.pact", None),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact", None),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v40-choose-your-stake"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -4054,6 +4122,11 @@ LIVE_INTERFACES = {
     # V7, which drags the co-hosted interface along. Caught by `--check` on the written round,
     # which is the whole reason that check runs against the EMITTED files rather than the plan.
     "AcquisitionPoolsV5":                   "e5b5561f9a97d59e8f46526cb7d2f2fc",
+    # ADDED 2026-11-25 for PureV41. Both were bumped by EARLIER rounds and are unchanged since --
+    # `DsaV8` by V39, `TalosStageTwo_ClientThreeV13` by V40. Their files ship again only because
+    # the schema cascade renamed modrefs inside them, which drags the co-hosted interface along.
+    "DsaV8":                                "7557c2d38803e7bfa61973eaf5b8dddc",
+    "TalosStageTwo_ClientThreeV13":         "844faee97784d7f4073f8d5504e71554",
 }
 
 

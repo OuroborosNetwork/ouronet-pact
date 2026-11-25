@@ -223,7 +223,7 @@
         (anhd:string KST.ANHD) (lumy:string KST.LUMY)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
@@ -291,7 +291,7 @@
         (anhd:string KST.ANHD) (lumy:string KST.LUMY) (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
@@ -380,7 +380,7 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-DPDC:module{DpdcV3} DPDC)
@@ -472,10 +472,10 @@
         (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-RPS:module{AcquisitionRewardPerShareV11} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
@@ -572,7 +572,7 @@
     (
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
     )
@@ -689,7 +689,7 @@
         (dhoc:string "DHOC-98c486052a51")
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
@@ -948,7 +948,7 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
@@ -1037,3 +1037,224 @@
 (commit-tx)
 (print "")
 (print "dsa-two-agencies.repl — PARTIAL SFT STAKE (2A-41 .. 2A-44)")
+
+;;|| NEXT >
+;;|| ================================================================
+;;|| 2A-45..2A-49 — CAPTURE IS DERIVED, NOT REMEMBERED (PureV41)
+;;||
+;;|| THE DEFECT, FOUND ON MAINNET 2026-11-25. Inject divides by a delegation member's capture
+;;|| weight. That weight was STORED, and `XE_SetMemberCapture` has exactly one caller
+;;|| (`XI_ApplyCapture`), which has exactly two (`C_OracleWrite`, `C_RecomputeCapture`). Neither
+;;|| is a stake -- while `URC_CaptureUnits`'s own @doc claimed capture was "refreshed on a stake,
+;;|| an unstake or an oracle write". A documented behaviour with no implementation.
+;;||
+;;|| `AncientHoldings` held 384,562 quintessence = 19 live units, stored capture-weight 0, and a
+;;|| 10 OURO injection divided by zero weight and went ENTIRELY to the lane's escrow. Nothing
+;;|| failed. Nobody earned. Owner: "How the hell is Ancients Weight 0, when i have 19 nodes worth
+;;|| of quintesence?"
+;;||
+;;|| WHY THESE ASSERTIONS AND NOT A WRITE-ON-STAKE ONE. Wiring the stake path would have made the
+;;|| doc true and left the SHAPE intact -- a mirror of a moving quantity, correct until the next
+;;|| path nobody wires. The round removes the class instead: with the oracle OFF the numerator is
+;;|| derived from the score every time it is read. So the test to write is "a stake earns with NO
+;;|| recompute anywhere", which is precisely what could not be asserted before.
+;;|| ================================================================
+(begin-tx "2A-45 - capture follows the score with no recompute")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 120000000)(env-gas 0)
+(env-chain-data { "block-time": (time "2027-12-01T00:04:00Z") })
+;;==== 2A-45 · 01 · env-sigs (caps) ====
+(print "--- [2A-45 · 01 · env-sigs (caps)] ---")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+    , "caps":
+      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
+        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+;;==== 2A-45 · 02 · let / invocation ====
+(print "--- [2A-45 · 02 · let / invocation] ---")
+(let
+    (
+        (anhd:string KST.ANHD)
+        (dhoc:string "DHOC-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+    )
+    (let
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "TwVault"))
+            (poolA:string  (ref-U|DALOS::UDC_Makeid "TwPoolA"))
+            (tripA:string (ref-SCR::UC_ComputeTripletId
+                (ref-U|DALOS::UDC_Makeid "TwAgencyABronze") (ref-U|DALOS::UDC_Makeid "TwAgencyASilver")
+                (ref-U|DALOS::UDC_Makeid "TwAgencyAGolden")))
+        )
+        ;;THE ORACLE IS OFF -- the configuration the switch exists to serve, and the ONLY one that
+        ;;exposed the defect. Every earlier DSA test writes an oracle shortly after opening, so
+        ;;`nodes` was never 0 at the moment capture was read.
+        (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle anhd anhd false)
+        (map print
+          [ ;;THE MIRROR IS THE CONSTANT, and it is the only thing RPS stores about the template.
+            (expect "<<2A-45>> the unit score is mirrored into RPS's own row at define"
+                2000 (RPS.UR_FVT|DsaUnitScore fvt-id))
+            (expect "<<2A-45>> ...and an ordinary aggregator mirrors 0, so it can never divide"
+                0 (RPS.UR_FVT|DsaUnitScore (ref-U|DALOS::UDC_Makeid "OuroLpFarm")))
+            ;;TWO SUMS, ONE ANSWER. RPS computes quintessence itself because it cannot call DSA;
+            ;;both read the same rows through the same AQP-SCORE readers, so they may differ only
+            ;;by arithmetic. This is what makes the duplication safe to keep.
+            (expect "<<2A-45>> RPS's live quintessence equals DSA's, to the digit"
+                (AQP-DSA.URC_AgencyQuintessence tripA)
+                (RPS.URC_DelegationQuintessence tripA)) ])
+        ;;===== THE ASSERTION THE OLD CODE COULD NOT PASS =====
+        (let
+            (
+                (stored:decimal (AQP-FVT.UR_FVT-SEL|CaptureWeight fvt-id tripA))
+                (effective:decimal (RPS.URC_MemberEffectiveCapture fvt-id tripA))
+                (q:decimal (RPS.URC_DelegationQuintessence tripA))
+            )
+            (map print
+              [ (format "<(capture)> stored={} effective={} Q={}" [stored effective q])
+                ;;THE INJECT NUMERATOR IS NOW THE SCORE, whatever the stored column says. On
+                ;;mainnet the stored column read 0 against 19 live units; here the fixture's
+                ;;stored value is whatever earlier blocks left, and the point is that the
+                ;;numerator does NOT consult it.
+                (expect "<<2A-46>> with the oracle OFF the numerator is floor(Q / unit-score)"
+                    (floor (/ q 2000.0) 0) effective)
+                ;;CAPTURE IS WHOLE UNITS, AND BELOW ONE IT IS ZERO -- the floor doing its job,
+                ;;not the defect returning. This fixture's agency holds 1,600 quintessence
+                ;;against a 2,000 unit score, so it commands no whole unit and captures nothing.
+                ;;Worth asserting rather than stepping around: it is the one case where a LIVE
+                ;;zero is correct, and a reader who has just been told "stored zero was the bug"
+                ;;needs to be able to tell the two apart.
+                (expect "<<2A-46>> ...and an agency holding LESS than one unit captures 0, by the floor"
+                    [true true true] [(> q 0.0) (< q 2000.0) (= effective 0.0)]) ]))
+        ;;===== STAKE MORE, EARN MORE, WITH NO RECOMPUTE ANYWHERE IN BETWEEN =====
+        (ref-TS02-C1::DPSF|C_MakeFragments anhd anhd dhoc 2 200)
+        (let
+            (
+                (before:decimal (RPS.URC_MemberEffectiveCapture fvt-id tripA))
+                (held:integer (at 0 (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2])))
+            )
+            (ref-TS02-C3::AQP-POOL|CC_StakeSemiFungibleCollectable anhd anhd anhd poolA dhoc [-2] [held])
+            (let
+                (
+                    (after:decimal (RPS.URC_MemberEffectiveCapture fvt-id tripA))
+                )
+                (map print
+                  [ (format "<(after a stake, no recompute)> before={} after={}" [before after])
+                    ;;THE ENTIRE ROUND, IN ONE LINE. Before PureV41 this was equal, because the
+                    ;;numerator read a column a stake never wrote -- and the injection that
+                    ;;followed went to escrow.
+                    (expect "<<2A-47>> a stake raises the inject numerator immediately, with no recompute"
+                        true (> after before))
+                    ;;AND IT IS NOW NON-ZERO, which is the complaint answered. Before this round
+                    ;;the stake moved the score and left the numerator at 0, so the next injection
+                    ;;divided by nothing and went entirely to the lane's escrow.
+                    (expect "<<2A-47>> ...and the agency now captures whole units, so an injection has a divisor"
+                        true (> after 0.0)) ])))
+        ;;===== AND THE ORACLE PATH IS UNTOUCHED =====
+        ;;Switching the oracle ON must restore the STORED-and-expiring behaviour: the attested
+        ;;`nodes` cap and `uptime` live in DSA|Agency and reach this row only through an oracle
+        ;;write, so there is nothing to derive. A member whose reporter has gone quiet reads 0.
+        (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle anhd anhd true)
+        (print
+            (expect "<<2A-48>> with the oracle ON and no fresh write, the numerator is 0 again"
+                0.0 (RPS.URC_MemberEffectiveCapture fvt-id tripA)))
+        (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle anhd anhd false)
+        (print
+            (expect "<<2A-49>> ...and turning it off restores the derived figure, unchanged"
+                (floor (/ (RPS.URC_DelegationQuintessence tripA) 2000.0) 0)
+                (RPS.URC_MemberEffectiveCapture fvt-id tripA)))
+        ""
+    )
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "dsa-two-agencies.repl — CAPTURE IS DERIVED (2A-45 .. 2A-49)")
+
+;;|| NEXT >
+;;|| ================================================================
+;;|| 2A-50..2A-52 — THE SHIPPED `dsa-unit-score` BACKFILL, RUN TWICE
+;;||
+;;|| This repair is not cosmetic, unlike PureV39's. `URC_MemberEffectiveCapture` reads the mirror
+;;|| this file writes; unrepaired it reads 0, the `(<= unit 0)` guard returns 0.0, and the vault
+;;|| goes on dividing by nothing -- the exact state the round exists to end. Transactions 01..11
+;;|| do not finish the job; this one does.
+;;||
+;;|| WHICH BRANCH THIS EXERCISES, so the coverage is not overclaimed: the REPL builds the table
+;;|| from the CURRENT schema, so every row already carries the column and step 1 takes its SKIP
+;;|| arm throughout -- <<2A-50>> pins that. Step 2's derivation is fully exercised.
+;;|| ================================================================
+(begin-tx "2A-50 - the shipped dsa-unit-score backfill, twice")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 120000000)(env-gas 0)
+;;==== 2A-50 · 01 · env-sigs (caps) ====
+(print "--- [2A-50 · 01 · env-sigs (caps)] ---")
+(env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
+(env-module-admin ouronet-ns.RPS)
+(env-module-admin ouronet-ns.AQP-DSA)
+;;==== 2A-50 · 02 · let / invocation ====
+(print "--- [2A-50 · 02 · let / invocation] ---")
+(let
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+    )
+    (let
+        (
+            (twvault:string   (ref-U|DALOS::UDC_Makeid "TwVault"))
+            (solovault:string (ref-U|DALOS::UDC_Makeid "TwSoloVault"))
+            (farm:string      (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
+            (before:[integer]
+                (map (lambda (k:string) (RPS.UR_FVT|DsaUnitScore k))
+                     (sort (keys RPS.FVT|T|RewardAggregate))))
+        )
+        (map print
+          [ (expect "<<2A-50>> precondition: every row ALREADY carries the column, so step 1 takes its SKIP arm"
+                true
+                (fold (and) true
+                    (map (lambda (k:string) (!= {} (read RPS.FVT|T|RewardAggregate k ["dsa-unit-score"])))
+                         (keys RPS.FVT|T|RewardAggregate))))
+            ;;AND THE CHAIN HOLDS BOTH SHAPES, so step 2's derivation is tested against a real
+            ;;template and against rows that must stay 0.
+            (expect "<<2A-50>> precondition: two delegation vaults and one ordinary aggregator exist here"
+                [2000 200 0]
+                [(RPS.UR_FVT|DsaUnitScore twvault) (RPS.UR_FVT|DsaUnitScore solovault)
+                 (RPS.UR_FVT|DsaUnitScore farm)]) ])
+        (load "../../Deploy/PureV41/12_backfill_dsa_unit_score.pact")
+        (load "../../Deploy/PureV41/12_backfill_dsa_unit_score.pact")
+        (map print
+          [ ;;EACH VAULT KEEPS THE UNIT SCORE IT WAS DEFINED WITH -- derived from its own
+            ;;template, so two vaults with different unit scores cannot be given one number.
+            (expect "<<2A-51>> each delegation vault keeps its OWN unit score after both passes"
+                [2000 200] [(RPS.UR_FVT|DsaUnitScore twvault) (RPS.UR_FVT|DsaUnitScore solovault)])
+            (expect "<<2A-51>> ...and an ordinary aggregator stays 0, so it can never divide"
+                0 (RPS.UR_FVT|DsaUnitScore farm))
+            ;;THE WHOLE COLUMN, not three named rows.
+            (expect "<<2A-52>> every aggregator's unit score is byte-identical after both passes"
+                before
+                (map (lambda (k:string) (RPS.UR_FVT|DsaUnitScore k))
+                     (sort (keys RPS.FVT|T|RewardAggregate))))
+            ;;AND THE NUMERATOR STILL WORKS, which is what the mirror is FOR. A backfill that
+            ;;wrote the right number into the wrong column would pass everything above.
+            (expect "<<2A-52>> ...and the inject numerator still derives from it"
+                (floor (/ (RPS.URC_DelegationQuintessence
+                            (AQP-SCORE.UC_ComputeTripletId
+                              (ref-U|DALOS::UDC_Makeid "TwAgencyABronze")
+                              (ref-U|DALOS::UDC_Makeid "TwAgencyASilver")
+                              (ref-U|DALOS::UDC_Makeid "TwAgencyAGolden"))) 2000.0) 0)
+                (RPS.URC_MemberEffectiveCapture twvault
+                    (AQP-SCORE.UC_ComputeTripletId
+                      (ref-U|DALOS::UDC_Makeid "TwAgencyABronze")
+                      (ref-U|DALOS::UDC_Makeid "TwAgencyASilver")
+                      (ref-U|DALOS::UDC_Makeid "TwAgencyAGolden")))) ])
+        ""
+    )
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "dsa-two-agencies.repl — THE dsa-unit-score BACKFILL (2A-50 .. 2A-52)")

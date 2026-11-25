@@ -122,7 +122,7 @@
         (patron:string KST.ANHD)
         (ref-TS:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (a:string (U|DALOS.UDC_Makeid "SStoaLpPool"))
         (b:string (U|DALOS.UDC_Makeid "PoolBLpPool"))
@@ -271,7 +271,7 @@
     (
         (patron:string KST.ANHD)
         (ref-TS:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-        (ref-RPS:module{AcquisitionRewardPerShareV11} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (vesta:string (U|DALOS.UDC_Makeid "VESTA"))
         (fa:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))

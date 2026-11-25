@@ -53,7 +53,10 @@ _To be written._
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 155 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `GOV|Demiurgoi`, `UDC_FVT|MultipletFamily`, `UDC_FVT|RPS|Global`, `UDC_FVT|RPS|Member` …+149 |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **functions** on chain only: `XE_SetDsaFamily`
+> - **functions** in the repository only: `URC_DelegationQuintessence`, `UR_FVT|DsaUnitScore`, `WU_Fvt|DsaUnitScore`, `XE_SetDsaVaultPins`
 
 **Capabilities** -- 10
 

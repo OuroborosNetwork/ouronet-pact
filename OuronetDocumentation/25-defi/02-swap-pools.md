@@ -267,8 +267,8 @@ million ceiling**, and the largest single contributor was not routing at all:
 
 > **56.9%** came from a previously-unknown source — post-swap per-pool re-pricing.
 
-The redesign measured **7,145,298 → 397,043 gas on the identical worst-case swap: 18.5×.** Further
-work took a cold cache from 5,094,054 to 1,296,898, and a warm one to 1,143,255.
+The redesign measured **7,139,408 → 397,043 gas on the identical worst-case swap: 18.5×.** Further
+work took a cold cache from 5,094,054 to 1,296,898, and a warm one to 1,139,408.
 
 **One phase failed and is recorded as a failure.** A binary search over a sorted graph list looked
 like a win synthetically and **regressed by 27,527 gas** in real integrated measurement. Reverted,

@@ -13,9 +13,9 @@ Counts are of definitions in the tree, interface declarations included.
 
 | prefix | uses | what it promises |
 |---|---:|---|
-| `UR_` | 1,578 | reads one row or field by key |
+| `UR_` | 1,580 | reads one row or field by key |
 | `C_` | 1,458 | client entry — builds the bill; reachable only through Talos |
-| `URC_` | 849 | reads and derives; no `enforce` |
+| `URC_` | 851 | reads and derives; no `enforce` |
 | `UEV_` | 701 | reads and `enforce`s; failure aborts the transaction |
 | `INFO_` | 668 | operation preview returning a client-facing cost and description |
 | `URCi_` | 654 | **cost reader** — the single source both billing and the preview call |
@@ -29,7 +29,7 @@ Counts are of definitions in the tree, interface declarations included.
 | `GOV|` | 163 | governance — keysets and protocol constants |
 | `CC_` | 140 | client entry that reaches a **scan** |
 | `P|` | 123 | policy — inter-module authorisation |
-| `WU_` | 77 | write — update |
+| `WU_` | 78 | write — update |
 | `UCk_` | 76 | **key builder** — composes a table's composite row key. Pure; returns a string, not a table |
 | `XB_` | 64 | callable both internally and externally |
 | `SC_` | 52 | smart-contract account name — a constant, exposed as a function |

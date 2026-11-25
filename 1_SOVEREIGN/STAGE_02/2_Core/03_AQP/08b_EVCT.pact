@@ -88,7 +88,7 @@
 ;; WHY THE MULTI SLICE IS PARALLEL ARRAYS RATHER THAN OBJECTS
 ;; ──────────────────────────────────────────────────────────────────────────────
 ;; A slice is four parallel arrays. They are PRIMITIVE arrays deliberately: an
-;; `object{Schema}` argument would have to live in `AcquisitionSchemasV7`, whose
+;; `object{Schema}` argument would have to live in `AcquisitionSchemasV8`, whose
 ;; bump cascades through nine modules. Parallel arrays need no shared schema, and
 ;; the objects are built inside this module where the schema is local. It is also
 ;; the shape `AQP-VCT::CCp_BatchVacateTrueFungible` already uses.
@@ -443,7 +443,7 @@
         @doc "Zip four parallel arrays into leg objects. PURE -- the shape check is UEV_EvictSliceShape's \
             \ job and the caller has already run it, so this does no validation and reads nothing. \
             \ Mirrors AQP-VCT::UC_TfLegsFromParallelArrays: the arrays cross the module boundary \
-            \ because a shared OBJECT argument would have to live in AcquisitionSchemasV7, whose bump \
+            \ because a shared OBJECT argument would have to live in AcquisitionSchemasV8, whose bump \
             \ cascades through nine modules. Objects are built HERE, where the shape is local."
         (map
             (lambda (i:integer)
@@ -483,13 +483,13 @@
         (let
             (
                 (users:[string] (RPS.URH_FvtPresentUsers fvt-id))
-                (plans:[object{AcquisitionSchemasV7.FVT|SettleScorePlan}]
+                (plans:[object{AcquisitionSchemasV8.FVT|SettleScorePlan}]
                     (RPS.URHC_BuildInjectScorePlans fvt-id))
             )
             (filter
                 (lambda (leg:object) (> (at "claimable" leg) 0.0))
                 (fold
-                    (lambda (acc:[object] plan:object{AcquisitionSchemasV7.FVT|SettleScorePlan})
+                    (lambda (acc:[object] plan:object{AcquisitionSchemasV8.FVT|SettleScorePlan})
                         (+ acc
                            (let
                                (
@@ -687,7 +687,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-RPS:module{AcquisitionRewardPerShareV11} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         )

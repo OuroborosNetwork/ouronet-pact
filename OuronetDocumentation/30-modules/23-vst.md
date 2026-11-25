@@ -20,7 +20,7 @@ A Stage-1 core above the token modules. It owns the transitions; the link fields
 | | |
 |---|---|
 | module hash | `SHNFEZTtklqelr8KAPMy4CNk5_1BeObAI2GNHyamS2o` |
-| deployed size | 136,701 characters |
+| deployed size | 139,408 characters |
 | implements | `OuronetPolicyV2`, `VestingV5` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/11_VST.pact` |
 

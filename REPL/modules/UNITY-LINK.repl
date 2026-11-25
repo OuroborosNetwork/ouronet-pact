@@ -72,12 +72,12 @@
                 ;;<<UL-4>> pass for the wrong reason, for ever.
                 (expect "<<UL-1>> fixtures: classes are 1 / 1 / 1 / 2 / 4"
                     [1 1 1 2 4]
-                    (let ((ref-SCR:module{AcquisitionScoresV11} AQP-SCORE))
+                    (let ((ref-SCR:module{AcquisitionScoresV12} AQP-SCORE))
                         (map (ref-SCR::UR_SCR|ScoreClass)
                              [tf-score tf2-score staked-score of-score nf-score])))
                 (expect "<<UL-2>> fixtures: the staker count is 0 everywhere but DrainVacScore"
                     [0 0 1 0 0]
-                    (let ((ref-SCR:module{AcquisitionScoresV11} AQP-SCORE))
+                    (let ((ref-SCR:module{AcquisitionScoresV12} AQP-SCORE))
                         (map (ref-SCR::UR_SCR|ScoreNzsCount)
                              [tf-score tf2-score staked-score of-score nf-score])))
                 (expect "<<UL-3>> and the vault starts with NO Score linked"
@@ -290,7 +290,7 @@
         (stake-amount:decimal 100.0)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
     )
     (let
@@ -471,7 +471,7 @@
         (executor:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
         (frozen:string "is CRITICAL -- it is linked to the Unity Vesta Vault")
     )
@@ -584,7 +584,7 @@
         (executor:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
     )
     (let

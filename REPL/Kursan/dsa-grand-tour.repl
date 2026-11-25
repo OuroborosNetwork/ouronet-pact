@@ -223,7 +223,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (anhd:string KST.ANHD)
     )
@@ -379,7 +379,7 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
@@ -440,7 +440,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-DSA:module{DsaV8} AQP-DSA)
     )
     (let*
@@ -518,7 +518,7 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
@@ -658,7 +658,7 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
@@ -725,7 +725,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
@@ -798,7 +798,7 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
@@ -881,7 +881,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
@@ -1047,7 +1047,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Bronze"])))
         (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Silver"])))
@@ -1128,7 +1128,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Bronze"])))
         (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Silver"])))
         (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Golden"])))
@@ -1415,7 +1415,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (fvt:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (ouro:string (DALOS.UR_OuroborosID))
@@ -1541,7 +1541,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (fvt:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (ouro:string (DALOS.UR_OuroborosID))
@@ -1767,7 +1767,7 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
@@ -1821,7 +1821,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )
     (let
@@ -1860,8 +1860,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
-        (ref-RPS:module{AcquisitionRewardPerShareV11} RPS)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
         (ref-SWP:module{SwapperV5} SWP)
         (ouro:string "OURO-98c486052a51")
     )
@@ -2012,7 +2012,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
         (ref-15:module{OUiFifteenV2} O-UI-FIFTEEN)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
     )

@@ -77,7 +77,7 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-VCT:module{AcquisitionVacateV9} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV10} AQP-VCT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
     )
     ;; CLEAR ANY CAMPAIGN LEFT OPEN BY AN EARLIER TX IN THIS SUITE. `C_EnablePoolStake` refuses
@@ -155,7 +155,7 @@
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-VCT:module{AcquisitionVacateV9} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV10} AQP-VCT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
     )
     ;; CLEAR ANY CAMPAIGN LEFT OPEN BY AN EARLIER TX IN THIS SUITE. `C_EnablePoolStake` refuses
@@ -239,7 +239,7 @@
         (ref-DPDC:module{DpdcV3} DPDC)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-VCT:module{AcquisitionVacateV9} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV10} AQP-VCT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
     )
     ;; CLEAR ANY CAMPAIGN LEFT OPEN BY AN EARLIER TX IN THIS SUITE. `C_EnablePoolStake` refuses
@@ -302,7 +302,7 @@
         (ref-DPDC:module{DpdcV3} DPDC)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-VCT:module{AcquisitionVacateV9} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV10} AQP-VCT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
     )
     ;; CLEAR ANY CAMPAIGN LEFT OPEN BY AN EARLIER TX IN THIS SUITE. `C_EnablePoolStake` refuses

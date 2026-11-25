@@ -520,7 +520,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-VCT:module{AcquisitionVacateV9} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV10} AQP-VCT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "TfStakePool"))
         (ouro-id:string "OURO-98c486052a51")
@@ -679,7 +679,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-VCT:module{AcquisitionVacateV9} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV10} AQP-VCT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "OfStakePool"))
         (mvst-id:string "MVST-98c486052a51")
@@ -800,7 +800,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-VCT:module{AcquisitionVacateV9} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV10} AQP-VCT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "NfSyncPool"))
         (dhb-id:string "DHB-98c486052a51")
@@ -858,7 +858,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-VCT:module{AcquisitionVacateV9} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV10} AQP-VCT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "SfStakePool"))
         (dhcd-id:string "DHCD-98c486052a51")

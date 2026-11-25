@@ -24,7 +24,7 @@
 
 (namespace "ouronet-ns")
 
-(interface AcquisitionSchemasV7
+(interface AcquisitionSchemasV8
 
     ;;<=========================================================================>
     ;;{1}  ANK   — anchors, boost classes, user boost
@@ -776,6 +776,24 @@
         ;;vault" AND "its lanes are pinned to this family". A separate boolean would be a second
         ;;thing to keep true, and the two can never disagree if there is only one of them.
         dsa-family-id:string                                    ;;[.]   PureV39: DSA lane pin. BAR = not a delegation vault.
+        ;;MIRROR THE CONSTANT, DERIVE THE VARIABLE -- PureV41, and the distinction is the whole
+        ;;lesson of the defect it fixes.
+        ;;
+        ;;Inject divides by a delegation member's capture weight. That weight was STORED on
+        ;;FVT|ScoreEntityLink and written only by an oracle write or the manual
+        ;;C_RecomputeCapture -- never by a stake, although URC_CaptureUnits' own @doc claimed
+        ;;"refreshed on a stake, an unstake or an oracle write". So an agency could stake 384,562
+        ;;quintessence, stand at 19 live units, and have inject divide by ZERO: the injection went
+        ;;silently to the lane's escrow and nobody earned. Found on mainnet 2026-11-25.
+        ;;
+        ;;A MIRROR OF A QUANTITY THAT MOVES IS A BUG WAITING FOR THE PATH NOBODY WIRED. The fix is
+        ;;not to wire more writers -- it is to stop mirroring the quantity. With the oracle OFF,
+        ;;RPS now derives capture LIVE: floor(Q / unit-score), where Q is summed from AQP-SCORE,
+        ;;which RPS already reads in 68 places. The ONE thing it could not reach is `unit-score`,
+        ;;which lives in DSA|Template four modules later -- so that is mirrored here instead, and
+        ;;it is safe to mirror precisely because it is `[.]` FIXED AT DEFINE and can never drift.
+        ;;0 = not a delegation vault, exactly as BAR above.
+        dsa-unit-score:integer                                  ;;[.]   PureV41: mirrored from DSA|Template. 0 = not a delegation vault.
         ;;Select Keys
         fvt-id:string
     )

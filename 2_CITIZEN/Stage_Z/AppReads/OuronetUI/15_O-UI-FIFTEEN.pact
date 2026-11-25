@@ -50,7 +50,7 @@
 ;; ------------------------------------------------------------------------------------------
 ;; `DSA|Agency` stores no pool-id, and a triplet has no `ScoreAqpoolLink` -- the link is per RUNG.
 ;; Storing one was costed first: adding `pool-id` to `DSA|Agency` means bumping
-;; `AcquisitionSchemasV7`, which three interfaces name at interface level, giving 4 interface
+;; `AcquisitionSchemasV8`, which three interfaces name at interface level, giving 4 interface
 ;; bumps over 2 waves and 14 modules redeploying. For one field, on a live chain.
 ;;
 ;; FOURTEEN already answers the same shape of question without any of that, and says so in its
@@ -120,7 +120,7 @@
             \ scan -- so unlike everything else here this one is safe inside a `try`."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV11} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
             )
             {"enabled-globally" : (ref-RPS::UR_ExternalOracle)
             ,"window-seconds"   : (ref-RPS::UR_OracleValidity)}
@@ -136,7 +136,7 @@
             \ original rather than plausibility."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV11} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
             )
             (let
                 (
@@ -166,7 +166,7 @@
             \ needs the id is the one deciding whether to take one."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
                 (ref-U|LST:module{StringProcessorV2} U|LST)
             )
             ;;`UC_SplitString` takes the SPLITTER first and the subject second -- the opposite of
@@ -190,7 +190,7 @@
             \ baked in `block-time` would hand back a number that is already stale."
         (let
             (
-                (ref-RPS:module{AcquisitionRewardPerShareV11} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV12} RPS)
                 (ref-DSA:module{DsaV8} AQP-DSA)
                 (see:string (at "score-entity-id" agency))
             )

@@ -15,7 +15,7 @@ arrange.
   interface and no module.
 - **fn / cap** — counts of `defun` and `defcap` **forms** in the module body. A function declared in
   an interface and defined in the module is counted once here (the interface half is excluded),
-  which is why these sum lower than the tree-wide 9,748 on the front page. Different question,
+  which is why these sum lower than the tree-wide 9,753 on the front page. Different question,
   different number, both stated.
 - **sch/tbl** — `defschema` and `deftable` forms in the file.
 - **`@doc`** — the module author's own first clause, truncated. It is orientation, not a
@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-24 file(s) · 23 module(s) · 24 interface(s) · 51,832 lines
+24 file(s) · 23 module(s) · 24 interface(s) · 51,950 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -103,16 +103,16 @@ is*; that section answers *what it does and why*.
 | `DPDC-N` | `STAGE_02/2_Core/01_DPDC/10_DPDC-N.pact` | 944 | 35 | 15 | 0/2 | DPDC-N is the DPDC-family module for updating the mutable metadata of existing NFT/SFT nonces (and set-classes). |
 | `EQUITY` | `STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact` | 1,521 | 53 | 14 | 0/2 | EQUITY implements OuronetPolicyV2 and EquityV5 to create and manage Shareholder DPSF (SFT) collections representing company equity, where nonce 1 is t… |
 | `DEMIPAD` | `STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact` | 1,830 | 90 | 24 | 5/4 | Demiourgos Launchpad, is a permissioned Launchpad operated by Demiourgos.Holdings allowing the Company to sell Assets (DPTFs, DPMFs, DPSFs and DPNFs)… |
-| *AcquisitionSchemasV7* | `STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact` | 1,099 | 0 | 0 | 64/0 | DPSF custody: staked balance per pool, collection, owner, beneficiary, nonce. |
+| *AcquisitionSchemasV8* | `STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact` | 1,117 | 0 | 0 | 64/0 | DPSF custody: staked balance per pool, collection, owner, beneficiary, nonce. |
 | `AQP-ANK` | `STAGE_02/2_Core/03_AQP/01_ANK.pact` | 2,692 | 126 | 21 | 0/8 | Sovereign anchor module for AQP. |
 | `AQP-SCORE` | `STAGE_02/2_Core/03_AQP/02_SCORE.pact` | 6,155 | 272 | 41 | 1/13 | AQP-SCORE — sovereign acquisition scoring for AQP pools. |
 | `AQP-POOL` | `STAGE_02/2_Core/03_AQP/03_AQP.pact` | 5,131 | 259 | 24 | 0/13 | Sovereign acquisition-pool module. |
-| `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 6,062 | 338 | 10 | 0/16 | Reward-per-share (RPS) ledger/accountant extracted from AQP-FVT (task #75). |
+| `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 6,153 | 341 | 10 | 0/16 | Reward-per-share (RPS) ledger/accountant extracted from AQP-FVT (task #75). |
 | `AQP-RPSC` | `STAGE_02/2_Core/03_AQP/04b_RPSC.pact` | 766 | 28 | 2 | 0/0 | AQP reward-engine COST and CLIENT surface. |
-| `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 5,636 | 186 | 40 | 0/5 | Large sovereign reward-accounting module for AQP farms (class 0), vaults (1) and treasuries (2). |
+| `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 5,641 | 186 | 40 | 0/5 | Large sovereign reward-accounting module for AQP farms (class 0), vaults (1) and treasuries (2). |
 | `AQP-VCT` | `STAGE_02/2_Core/03_AQP/06_VCT.pact` | 3,826 | 144 | 15 | 0/2 | Sovereign vacate module that unwinds an AQP pool by returning every staked position to owners. |
 | `MTX-AQP` | `STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact` | 596 | 16 | 9 | 0/2 | Holds all AQP multi-transaction (defpact) flows. |
-| `AQP-DSA` | `STAGE_02/2_Core/03_AQP/08_DSA.pact` | 1,708 | 78 | 18 | 0/6 | Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm settle. |
+| `AQP-DSA` | `STAGE_02/2_Core/03_AQP/08_DSA.pact` | 1,712 | 78 | 18 | 0/6 | Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm settle. |
 | `AQP-EVCT` | `STAGE_02/2_Core/03_AQP/08b_EVCT.pact` | 1,015 | 30 | 8 | 0/2 | Reward eviction for an AQP FVT: the owner collects on behalf of every staker carrying a positive claimable. |
 | `AQP-INFO` | `STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` | 2,169 | 112 | 2 | 0/0 | Read-only pre-execution cost-preview module for the AQP family. |
 
@@ -202,8 +202,8 @@ is*; that section answers *what it does and why*.
 | files | 110 |
 | module forms | 104 |
 | interface forms | 103 |
-| lines | 139,290 |
-| `defun` forms | 5,969 |
+| lines | 139,408 |
+| `defun` forms | 5,972 |
 | `defcap` forms | 1049 |
 | schemas / tables | 208 / 235 |
 <!-- @end:module-map -->
@@ -236,9 +236,9 @@ identical to a regex.)
 
 | figure | front page | this page | why |
 |---|---|---|---|
-| `defun` forms | 9,748 | **5,929** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,746** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
+| `defun` forms | 9,753 | **5,929** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,746** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
 | `defcap` forms | 1,050 | **1,049** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 139,290 | **139,290** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 137,976. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `136,042 + 73 = 136,026`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
+| lines | 139,408 | **139,408** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 139,408. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `139,408 + 73 = 139,408`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
 
 The line-count case is the instructive one. Counting a final unterminated line *as a line* is
 arguably more correct, and it was the wrong choice: it put a 73-line discrepancy between two

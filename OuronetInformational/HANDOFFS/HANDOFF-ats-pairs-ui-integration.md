@@ -174,10 +174,10 @@ All submission still goes through the existing `RegistryOpCFMModal` + `useCFMStr
 | 1 | `src/lib/ats/` chain+hook+fixtures layer | No — every read needed exists today (§1, §2) | **DONE 2026-11-24** |
 | 2 | Nav enable + route scaffold + Catalogue (read-only, real data) | No | **DONE 2026-11-24 — live at `/app/autostake-pairs`** |
 | 3 | Pair Detail (read-only: specs, index, reward tokens, recovery config, my unbonding slots) | No | **DONE 2026-11-24** |
-| 4 | Client depositor actions: Coil/Constrict/Fuel/Curl/Brumate/Cold-Hot-Direct Recovery/Cull | No | **DONE 2026-11-25 for 8 of 10** — see breakdown below. Redeem/Reverse/VestedCoil/VestedCurl deliberately deferred. |
-| 5 | Manager: Owned Pools + Create Pool (`C_Issue`) | No | Owned Pools list is real (Phase 1-3 pass); Create Pool and the per-pool console are stubs that say so on screen |
-| 6 | Manager: per-pool console (Royalties/RewardTokens/Setup/Recovery×3/Branding/ParamLock/Vesting-links) | No | NOT STARTED |
-| 7 | VST polish: VestedCoil/VestedCurl depositor actions gated on link existence (`DPTF::UR_Vesting`/`UR_Hibernation` — already read into `AtsPairDetail.coldRbtHasVestingLink` etc. by Phase 3) | No (confirmed, §1) | Read side done (Phase 3); action wiring is Phase 4/6 |
+| 4 | Client depositor actions: ALL TEN — Coil/Constrict/Fuel/Curl/Brumate/VestedCoil/VestedCurl/Cold-Hot-Direct Recovery/Cull/Redeem/Reverse | No | **DONE 2026-11-25 — all ten.** |
+| 5 | Manager: Owned Pools + Create Pool (`C_Issue`) | No | **DONE 2026-11-25** — both real. |
+| 6 | Manager: per-pool console — all 25 owner ops, including `C_SetColdRecoveryFees` | No | **DONE 2026-11-25 — all 25.** |
+| 7 | VST polish: VestedCoil/VestedCurl gated on link existence | No (confirmed, §1) | **DONE 2026-11-25** — folded into Phase 4. |
 
 Nothing above currently requires a Pact deploy. If a genuine reader gap surfaces during
 implementation (not expected, but flag here if it does), it goes through the normal discipline
@@ -256,6 +256,131 @@ implementation (not expected, but flag here if it does), it goes through the nor
   AQP-POOL's own specs — a different subsystem entirely. Flagged for the owner; not fixed here,
   out of this task's scope.
 
+**What Phase 5-6 actually shipped (2026-11-25, OuronetUI, uncommitted):**
+- `src/constants/atsOwnerSpecs.tsx` — TEN new specs, all genuinely new (owner config never had
+  any prior UI): `ATS_WITHDRAW_ROYALTIES`, `ATS_UPDATE_ROYALTY`, `ATS_UPDATE_SYPHON`,
+  `ATS_SET_DIRECT_RECOVERY_FEE`, `ATS_SWITCH_COLD/HOT/DIRECT_RECOVERY` (×3, `kind:"autoBool"` —
+  the same "toggle is the inverse of `currentBool`, the user types nothing" shape SWP's own
+  `TOGGLE_FEE_LOCK` uses), `ATS_ADD_SECONDARY`, `ATS_REMOVE_SECONDARY` (`CC_` heavy),
+  `ATS_CONTROL` (all three booleans — `can-change-owner`/`syphoning`/`hibernate` — submitted as
+  one triple, matching the contract's own single-call shape rather than three separate buttons
+  pretending independence), and `ATS_ISSUE` (`C_Issue`, single-pool: every array param wrapped
+  to length 1). `executor` is `kind:"self"` throughout, NOT the `kind:"executor"`/`"pool"`
+  owner-lookup mechanism `poolOwnerSpecs.tsx` uses for SWP/AQP-POOL — deliberately, to avoid
+  depending on a lookup that may be hardcoded to those two modules; the owner console only ever
+  lists pairs the connected account already owns (`URH_OwnedAutostakePairs`), so `self` IS the
+  owner by construction, and the chain's own `UEV_ExecutorIsOwnerKonto` is the real guard either
+  way. `src/__tests__/ats-owner-specs.test.ts` (34 tests) pins every one against the live
+  registry, same pattern as `ats-pair-specs.test.ts`.
+- `src/routes/logged-in/ats-pairs/manager/PoolConsole.tsx` — the real per-pool owner console:
+  Royalties (per-RT balance + Withdraw, disabled when all-zero, matching the on-chain refusal),
+  Setup (three-checkbox Control form pre-filled from live state, Update Royalty, Update Syphon),
+  Reward Tokens (Add via a small text+checkbox form; Remove via a type-the-token-id-to-confirm
+  gate — a cheap inline version of AQP's `IrreversibleGate` pattern, not a full clone of that
+  component, since this pass needed only the one property it has: forcing the owner to name the
+  thing they're about to affect rather than just click "confirm"), Recovery Channels (three
+  on/off toggles + the Direct fee setter, with Hot Recovery's toggle disabled and reasoned when
+  no hot-RBT exists yet).
+- `src/routes/logged-in/ats-pairs/manager/CreatePool.tsx` — a real single-pool Issue form with
+  client-side hints mirroring the real `UEV_*` guards (reward-token ≠ reward-bearing-token,
+  neither may carry a reserved prefix, decimals 2–24) — hints only; the chain's own `enforce` is
+  the actual protection.
+- `OwnedPools.tsx` now mounts `PoolConsole` on entry instead of the Phase 1-3 stub; `index.tsx`
+  mounts `CreatePool` on the Manager "Create" view instead of its stub.
+- Verified: `tsc --noEmit` clean, `eslint` clean, `ats-owner-specs.test.ts` (34 tests) +
+  `spec-fields-are-fillable.test.ts` + `ariadne-coverage.test.ts` all pass, full `vitest run` —
+  **4551/4554 passing**; the same 3 pre-existing, unrelated failures as Phase 4 (AQP-DSA/
+  AQP-POOL registry drift — confirmed still isolated to those files, not ATS/VST), plus a
+  `vite build` success. **Note:** another process/agent was actively editing this same
+  OuronetUI repo concurrently during this session (`nav-data.ts` gained an unrelated Unity/
+  Cross-Chain nav reorg, `routes/index.tsx` changed around it) — confirmed none of it touched
+  the ATS-Pairs entries or routes this work added; re-verified after the fact.
+
+**What the final round shipped (2026-11-25, OuronetUI, uncommitted):**
+- **Client — the last two depositor ops**: `ATS_VESTED_COIL`/`ATS_VESTED_CURL` (new specs,
+  `atsPairSpecs.tsx`) wired into `PairDetail.tsx`'s Deposit / Chain-Into-Another-Pair sections,
+  gated correctly — `VestedCoil` on THIS pair's `coldRbtHasVestingLink`, `VestedCurl` on the
+  TARGET pair's (`VestedCurlAction` sub-component, its own `useAtsPairDetail` call, since that
+  is a different fact from `ats1`'s). `Redeem`/`Reverse` reuse `ortoOpSpecs.tsx`'s pre-existing
+  `OF_REDEEM`/`OF_REVERSE` (never duplicated) behind a new "My Hot-RBT Nonces" section —
+  `useAccountNonces`/`useHibernatedDisplay` (new hooks in `usePairReads.ts`, built on
+  `code.accountNonces`/`code.hibernatedDisplay` + `fromChain.hibernatedDisplay`, already present
+  in `chain.ts` since Phase 1) feed a `HotRbtNonceRow` per-nonce component showing the exact
+  decaying fee preview before the user picks a channel.
+- **Manager — 14 more owner ops**: `ATS_TOGGLE_PARAMETER_LOCK`/`ATS_TOGGLE_UPGRADE`/
+  `ATS_TOGGLE_ELITE` (autoBool, same shape as the Phase 6 recovery-channel switches),
+  `ATS_ROTATE_OWNERSHIP`, `ATS_ADD_HOT_RBT`, `ATS_UPDATE_PENDING_BRANDING`/`ATS_UPGRADE_BRANDING`,
+  `ATS_SET_HIBERNATION_FEES`, `ATS_SET_HOT_RECOVERY_FEE`, `ATS_SET_COLD_RECOVERY_DURATION`,
+  `ATS_CONTROL_COLD_RECOVERY_FEES`, `ATS_CONTROL_HOT_RECOVERY_FEE`, `ATS_SYPHON`, `ATS_KICKSTART`
+  — 24 owner specs total now in `atsOwnerSpecs.tsx`, all verified against the live registry.
+  **Correction from the earlier phase-table wording**: most of these were never actually
+  "matrix/array-shaped" — only `C_SetColdRecoveryFees` genuinely is (`fee-positions` +
+  `fee-thresholds:[decimal]` + a `fee-array:[[decimal]]` that must be shaped
+  `positions × (thresholds+1)`). `C_Syphon`'s `syphon-amounts` and `C_KickStart`'s `rt-amounts`
+  are flat arrays PARALLEL to `AtsPairDetail.rewardTokens`' own order — `PoolConsole.tsx` builds
+  them from one input per reward token, in that order, so there is no separate id column that
+  could drift out of alignment with the amounts. `Syphon`'s section only renders when
+  `detail.syphoning` is true; `Kick-Start`'s only when the index is `never-kickstarted`.
+- Verified: `tsc --noEmit` clean, `eslint` clean, `ats-pair-specs.test.ts` (10 tests, now loops
+  over every export rather than naming each spec) + `ats-owner-specs.test.ts` (76 tests, same
+  loop pattern) both pass, full `vitest run` — **4600/4603 passing** (the same 3 pre-existing,
+  unrelated AQP-DSA/AQP-POOL registry-drift failures as every prior round), `vite build` clean.
+
+**`C_SetColdRecoveryFees` is wired too** — the one genuine matrix in the whole surface
+(`fee-positions` + `fee-thresholds:[decimal]` + `fee-array:[[decimal]]` shaped
+`positions × (thresholds+1)`), collected via comma-separated text fields parsed to number
+arrays rather than a dynamic grid widget (honest about the shape, not a half-built spreadsheet
+control). With it, **every entrypoint in the ATS surface that makes sense as a UI action is now
+wired, on both the Client and Manager sides** — nothing deliberately deferred remains.
+
+**Self-review pass (2026-11-25), after declaring the feature complete**: re-checked `PoolConsole
+.tsx`'s gates against §1/§5's own preconditions rather than trusting the first pass, and found
+five real gaps — buttons that were clickable but would have refused on-chain with no client-side
+explanation:
+- `C_ControlColdRecoveryFees` / `C_SetColdRecoveryDuration` / `C_SetColdRecoveryFees` all require
+  Cold Recovery OFF; `C_ControlHotRecoveryFee` / `C_SetHotRecoveryFee` both require Hot Recovery
+  OFF. None of the five buttons were gated on this. Fixed, each with its own reason text.
+- `C_AddSecondary` / `CC_RemoveSecondary` both require ALL FOUR of parameter-lock + the three
+  recovery channels to be off, not just "obviously related" ones. Fixed, with a shared
+  `anyFlagOn` check and one reason shown once rather than repeated per button.
+- `C_ToggleParameterLock`'s disabled-formula was ONE-DIRECTIONAL: it correctly blocked Lock
+  when no recovery channel was active, but used the same expression for Unlock, which is always
+  `false` in that branch — so Unlock was NEVER disabled, even though turning it off requires ALL
+  THREE channels off first. Fixed with two distinct conditions, one per direction.
+- A stale reason string on the Elite Mode toggle still said "fee-matrix setter not wired yet"
+  after the fee-matrix setter was, in fact, wired two sections later in the same file. Fixed to
+  point at the real section name.
+
+The lesson carried forward: **"I wired every entrypoint" and "every entrypoint's preconditions
+are correctly gated" are different claims**, and only the second one is what stops a confusing
+on-chain refusal from reaching a real user.
+
+**A sixth, worse bug found in the same pass**: the Branding form had no pre-fill. `BRD::
+XE_UpdatePendingBranding` (what `C_UpdatePendingBranding` forwards to, confirmed by reading
+`08_ATS.pact:3083-3099` and `04_BRD.pact:495-...`) takes `logo`/`description`/`website`/`social`
+as the field's NEW value on every call — not a diff against what is already there. The form
+started every field blank and hardcoded `social: []`, so submitting a change to just the website
+would have silently BLANKED logo, description, and every existing social link. Fixed properly,
+not just patched:
+- New chain read `code.pendingBranding(entityId)` → `BRD::UR_Branding(entityId, true)` (the
+  PENDING row — confirmed `04_BRD.pact` exposes `UR_Branding`/`UR_Social`/etc. readers already,
+  nothing new needed chain-side), a `usePendingBranding` hook, and an `AtsPendingBranding`/
+  `AtsSocialLink` type pair in `types.ts`.
+- `PoolConsole.tsx` now fetches the pending row and pre-fills `logo`/`description`/`website`
+  from it exactly once (a `useRef` guard, not re-stomping the owner's typing on every refetch),
+  and the submit `supplied.social` maps `pendingBrd.social` straight through unchanged instead
+  of hardcoding `[]` — existing social links now survive an edit even with no editor built for
+  them yet. The submit button is disabled with "No changes to submit yet" when nothing differs
+  from the fetched row, rather than the old (also wrong) "disabled only when everything is
+  blank" check.
+- A social-link EDITOR (add/remove individual links) is still not built — reading and preserving
+  them was the correctness fix; editing them is a real feature gap, now a safe one instead of a
+  silently destructive one.
+
+Re-verified clean after all six fixes: `tsc --noEmit`, `eslint`, full `vitest run` (4604/4606 —
+same unrelated AQP-POOL/AQP-DSA registry-drift pattern, confirmed still external and unrelated),
+`vite build`.
+
 **Status note:** nothing above is committed. Per the working agreement, commits happen only when
 asked — this handoff records what is ON DISK and verified, not what is in git history.
 
@@ -322,10 +447,13 @@ their REPL suites, read in full once already.
 
 ## 8. Status
 
-**IN PROGRESS.** Phases 1-4 shipped (2026-11-24/25, see §4) — the Client catalogue, pair-detail
-screen, and 8 of 10 depositor actions are real and live at `/app/autostake-pairs`, nav enabled.
-Phases 5-7 (the per-pool owner console, Create Pool, Redeem/Reverse, VestedCoil/VestedCurl)
-remain. Update
-the table in §4 as they land, and close this file with a DONE banner (see
-`HANDOFF-aqp-collectable-staking-ui.md` for the convention) once Client + Manager are both fully
-live and reviewed by the owner.
+**FEATURE-COMPLETE, PENDING OWNER REVIEW.** Phases 1-7 all shipped (2026-11-24/25, see §4) —
+Client (catalogue, pair detail, all ten depositor actions) AND Manager (owned pools, Create
+Pool, a per-pool owner console covering all 25 owner ops, including the fee matrix) are live at
+`/app/autostake-pairs`, nav enabled, every round verified clean (`tsc`/`eslint`/full `vitest
+run`/`vite build`). Not committed. What hasn't happened yet: the owner has not looked at it on
+screen. Close this file with a DONE banner (see `HANDOFF-aqp-collectable-staking-ui.md` for the
+convention) once that review lands — real usage against a live/populated chain will surface UX
+gaps no amount of type-checking can (form polish, the fee-matrix text-field UX, branding's
+missing social-link editor, multi-step confirmation feel, etc.) — this handoff's job was to get
+every entrypoint wired and verified, not to be the last word on how it should look.

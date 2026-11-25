@@ -1593,7 +1593,7 @@
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-                    (ref-SCR:module{AcquisitionScoresV11} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
                     ;;PureV40: Step 14 now names the stake AMOUNT, so it needs the reader the
                     ;;Talos wrapper used to call on its behalf.
                     (ref-DPDC:module{DpdcV3} DPDC)

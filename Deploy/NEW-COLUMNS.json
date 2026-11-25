@@ -104,7 +104,15 @@
    "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
    "first_seen": "2026-11-24",
    "why": "added to a schema whose rows already existed on chain"
+  },
+  "FVT|RewardAggregate.dsa-unit-score": {
+   "field": "dsa-unit-score",
+   "schema": "FVT|RewardAggregate",
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
+   "first_seen": "2026-11-25",
+   "why": "added to a schema whose rows already existed on chain"
   }
  },
- "probed": "2026-11-24"
+ "probed": "2026-11-25"
 }

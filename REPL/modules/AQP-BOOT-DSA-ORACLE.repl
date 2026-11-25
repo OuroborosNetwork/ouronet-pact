@@ -123,12 +123,25 @@
                 false (AQP-FVT.UR_ExternalOracle))
             (expect "<<BOOT-O-06>> ...and the validity window to 90000s (25h)"
                 90000 (AQP-FVT.UR_OracleValidity))
-            ;;OFF does not INVENT capture. It bypasses the freshness gate and trusts the stored
-            ;;weight -- and the stored weight is still zero, because no oracle has reported.
-            ;;Worth pinning: "turn oracling off" is the obvious wrong fix for an agency that
-            ;;earns nothing, and it does not work.
-            (expect "<<BOOT-O-07>> OFF bypasses the gate but invents nothing -- still 0"
-                0.0 (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet))
+            ;;REWRITTEN FOR PureV41, AND THE OLD VERSION PINNED THE BUG AS A FEATURE. It read
+            ;;"OFF bypasses the gate but invents nothing -- still 0", with the note: *"turn
+            ;;oracling off is the obvious wrong fix for an agency that earns nothing, and it does
+            ;;not work."* Turning oracling off is now exactly the RIGHT answer, because OFF no
+            ;;longer trusts a stored weight nothing refreshes on a stake -- it DERIVES
+            ;;floor(Q / unit-score) from the score, every read.
+            ;;
+            ;;That old assertion is why the defect survived: it made "an agency with stake and no
+            ;;oracle captures 0" a thing the suite PROTECTED. Owner, on finding it on mainnet:
+            ;;"How the hell is Ancients Weight 0, when i have 19 nodes worth of quintesence?"
+            ;;
+            ;;ASSERTED AS THE RULE, NOT AS A NUMBER -- a literal would pass again if the
+            ;;derivation drifted to some other quantity of the same size.
+            (expect "<<BOOT-O-07>> OFF derives capture FROM THE SCORE, so a staked agency earns"
+                (floor (/ (RPS.URC_DelegationQuintessence anhd-triplet)
+                          (dec (RPS.UR_FVT|DsaUnitScore fvt-id))) 0)
+                (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet))
+            (expect "<<BOOT-O-07>> ...and it is NOT zero, which is the whole point of the round"
+                true (> (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet) 0.0))
             ]
         )
         (print (format "<(AQP-BOOT.C_Step13a ON 90000)> => \"{}\""
@@ -423,15 +436,28 @@
                 2.4 (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet))
             ]
         )
-        ;;And OFF reaches the same place by ignoring the timestamp entirely -- a different
-        ;;mechanism with the same observable, so both branches of URC_MemberEffectiveCapture
-        ;;are exercised against a NON-ZERO weight rather than against zero.
+        ;;AND OFF NO LONGER REACHES THE SAME PLACE -- PureV41, and the difference is the round.
+        ;;This used to assert that OFF and a wide-enough window agreed at 2.4: two mechanisms,
+        ;;one observable, both reading the STORED weight. OFF now derives from the score instead,
+        ;;so the two branches legitimately DISAGREE whenever the stored mirror has fallen behind
+        ;;the stake -- which was always, because nothing refreshed it on a stake.
+        ;;
+        ;;BOTH ARE STILL EXERCISED AGAINST A NON-ZERO WEIGHT, which was the original reason for
+        ;;this pair and is worth keeping: <<BOOT-O-29>> covers the stored-and-expiring branch at
+        ;;2.4, this one covers the derived branch.
         (print (format "<(AQP-BOOT.C_Step13a OFF 90000)> => \"{}\""
             [(AQP-BOOT.C_Step13a_ConfigureDsaOracleGlobals patron patron false 90000)]))
         (map print
             [
-            (expect "<<BOOT-O-30>> OFF at the ORIGINAL 25h window ⇒ still counts, gate bypassed"
-                2.4 (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet))
+            (expect "<<BOOT-O-30>> OFF ignores the window AND the stored weight -- it derives"
+                (floor (/ (RPS.URC_DelegationQuintessence anhd-triplet)
+                          (dec (RPS.UR_FVT|DsaUnitScore fvt-id))) 0)
+                (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet))
+            ;;THE TWO BRANCHES NOW ANSWER DIFFERENTLY, and saying so is the point: an assertion
+            ;;that only checked the formula would still pass if OFF had quietly gone on reading
+            ;;the mirror and the two happened to coincide.
+            (expect "<<BOOT-O-30>> ...and that is NOT the stored 2.4 the ON branch reports"
+                false (= 2.4 (AQP-FVT.URC_MemberEffectiveCapture fvt-id anhd-triplet)))
             ]
         )
         ;;==== TX-DSAO-04 · 03 · rotating the guard, and the old key losing its power ====
