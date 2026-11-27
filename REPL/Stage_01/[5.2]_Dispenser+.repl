@@ -140,11 +140,7 @@
             {
                 "key": "alice-key",
                 "caps":
-                    [
-                        (coin.TRANSFER "alice" KC2.KADN_NAME_a 100.0)    ;;<PK_DSP>  "k:78567097b68c98bf0c86a1938e60111a3bfc0ccadb858cc7f3630bc9da9dad99"
-                        (coin.TRANSFER "alice" KC2.KADN_NAME_b 100.0)    ;;<PK_CST>  "k:309a1052856018a954d9692560934a3b8bb6fd0f283ab6eee5fc192b61c119a7"
-                        (coin.TRANSFER "alice" KC2.KADN_NAME_c 100.0)    ;;<PK_DHV>  "k:1ca97db36aa87fd6fd7be81a263811469bf8b79d6b21ef3a215653bdcf7af55a"
-                    ]
+                    []
             }
         ]
     )
@@ -162,9 +158,9 @@
         (ref-coin::create-account KC2.KADN_NAME_b (read-keyset "KEY_STOA_Custodians"))
         (ref-coin::create-account KC2.KADN_NAME_c (read-keyset "KEY_STOA_DHVault"))
         ;;Fuel
-        (ref-coin::transfer "alice" KC2.KADN_NAME_a 100.0)
-        (ref-coin::transfer "alice" KC2.KADN_NAME_b 100.0)
-        (ref-coin::transfer "alice" KC2.KADN_NAME_c 100.0)
+        (ref-coin::C_Transmit "alice" KC2.KADN_NAME_a 100.0)
+        (ref-coin::C_Transmit "alice" KC2.KADN_NAME_b 100.0)
+        (ref-coin::C_Transmit "alice" KC2.KADN_NAME_c 100.0)
     )
 
     ;;3]Issue Standard and Smart Ouronet Accounts in Admin Mode (to not have to applies STOA Transfer Capabilities)

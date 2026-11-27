@@ -28,11 +28,11 @@
         (t:time (time "2026-01-01T00:00:00Z"))
         ;; A position with real, nonzero claims across 3 reward-token slots:
         ;; slot0=primal(10.0), slot1=to-be-removed(20.0), slot2=survivor(30.0)
-        (nonzero-awo:object{UtilityAtsV2.Awo} {"reward-tokens": [10.0, 20.0, 30.0], "cull-time": t})
+        (nonzero-awo:object{UtilityAtsV3.Awo} {"reward-tokens": [10.0, 20.0, 30.0], "cull-time": t})
         ;; A never-touched, all-zero position — the case that was silently skipped before the fix.
-        (zero-awo:object{UtilityAtsV2.Awo} {"reward-tokens": [0.0, 0.0, 0.0], "cull-time": t})
-        (reshaped-nonzero:object{UtilityAtsV2.Awo} (U|ATS.UC_ReshapeUnstakeObject nonzero-awo 1))
-        (reshaped-zero:object{UtilityAtsV2.Awo} (U|ATS.UC_ReshapeUnstakeObject zero-awo 1))
+        (zero-awo:object{UtilityAtsV3.Awo} {"reward-tokens": [0.0, 0.0, 0.0], "cull-time": t})
+        (reshaped-nonzero:object{UtilityAtsV3.Awo} (U|ATS.UC_ReshapeUnstakeObject nonzero-awo 1))
+        (reshaped-zero:object{UtilityAtsV3.Awo} (U|ATS.UC_ReshapeUnstakeObject zero-awo 1))
     )
     (map print
         [
@@ -79,7 +79,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV1} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (aoz:string KST.AOZT)
         (patron:string KST.ANHD)
         (p-k:string "PKOSON-98c486052a51")
@@ -95,8 +95,8 @@
 (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
-        (ref-ATS:module{AutostakeV2} ATS)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+        (ref-ATS:module{AutostakeV4} ATS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (patron:string KST.ANHD)
         (ps:string "PlebeicStrength-98c486052a51")
@@ -124,7 +124,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ps:string "PlebeicStrength-98c486052a51")
         (e-k:string "EKOSON-98c486052a51")
         (aoz:string KST.AOZT)
@@ -142,7 +142,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ps:string "PlebeicStrength-98c486052a51")
         (e-k:string "EKOSON-98c486052a51")
         (aoz:string KST.AOZT)
@@ -163,14 +163,14 @@
 (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
-        (ref-ATS:module{AutostakeV2} ATS)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+        (ref-ATS:module{AutostakeV4} ATS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (patron:string KST.ANHD)
         (ps:string "PlebeicStrength-98c486052a51")
         (p-k:string "PKOSON-98c486052a51")
         (a-k:string "AKOSON-98c486052a51")
-        (before-p0:[object{UtilityAtsV2.Awo}] (ref-ATS::UR_P0 ps patron))
+        (before-p0:[object{UtilityAtsV3.Awo}] (ref-ATS::UR_P0 ps patron))
         (rt-lst-after:[string] (ref-ATS::UR_RewardTokenList ps))
         (p-bal-before:decimal (ref-DPTF::UR_AccountSupply p-k patron))
         (a-bal-before:decimal (ref-DPTF::UR_AccountSupply a-k patron))
@@ -231,7 +231,7 @@
 (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (patron:string KST.ANHD)
         (dd-k:string "DDKOSON-98c486052a51")
     )
@@ -250,7 +250,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (aoz:string KST.AOZT)
         (dd-k:string "DDKOSON-98c486052a51")
     )
@@ -272,7 +272,7 @@
 (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (patron:string KST.ANHD)
         (ps:string "PlebeicStrength-98c486052a51")
     )
@@ -291,7 +291,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (aoz:string KST.AOZT)
         (ps:string "PlebeicStrength-98c486052a51")
     )
@@ -309,7 +309,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (aoz:string KST.AOZT)
         (ps:string "PlebeicStrength-98c486052a51")
     )
@@ -326,7 +326,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (aoz:string KST.AOZT)
         (ps:string "PlebeicStrength-98c486052a51")
     )
@@ -343,7 +343,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (aoz:string KST.AOZT)
         (ps:string "PlebeicStrength-98c486052a51")
     )
@@ -471,7 +471,7 @@
 (namespace "ouronet-ns")
 (let*
     (
-        (ref-ATSU:module{AutostakeUsageV1} ATSU)
+        (ref-ATSU:module{AutostakeUsageV5} ATSU)
         (aoz:string KST.AOZT)
         (ps:string "PlebeicStrength-98c486052a51")
         (ancienthodler:string KST.ANHD)
@@ -547,7 +547,7 @@
 (namespace "ouronet-ns")
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (aoz:string KST.AOZT)
         (patron:string KST.ANHD)
         (ps:string "PlebeicStrength-98c486052a51")
@@ -593,7 +593,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (aoz:string KST.AOZT)
         (ps:string "PlebeicStrength-98c486052a51")
         (p-k:string "PKOSON-98c486052a51")

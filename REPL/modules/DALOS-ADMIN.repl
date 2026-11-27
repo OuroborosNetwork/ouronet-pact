@@ -1065,6 +1065,129 @@
 
 ;;|| NEXT >
 ;;
+(begin-tx "DALOS-G2g -- form 1 may be the IGNIS donation")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== DALOS-G2g -- form 1 may be the IGNIS donation · 01 · namespace ==== 
+(print "--- [DALOS-G2g -- form 1 may be the IGNIS donation · 01 · namespace] ---")
+(namespace "ouronet-ns")
+(print "--- [DALOS-G2g . 01 . form 1 may be the IGNIS donation] ---")
+;;CASE 3 HAS TWO DOORS AT FORM 1: the IGNIS donation, or an exact ownership enforcement for the
+;;DALOS SC account. Separate transactions, because a capability acquired by test-capability stays
+;;granted for the rest of the tx -- the trap DALOS-G2a already records.
+;;
+;;THE FIRST TWO TOGETHER ARE THE POINT. The alternation was drafted twice as
+;;    (fold (or) false [ (enforce <is-donation> "..") (enforce <is-ownership> "..") ])
+;;and that CANNOT express "either": `enforce` RAISES and never returns false, and a list literal
+;;evaluates every element before `fold` sees any of it -- so the fold is an AND that aborts on the
+;;first mismatch, BOTH doors are refused, and case 3 dies silently behind the outer enforce-one's
+;;own message. Asserting the donation door alone passes under the broken version too.
+;;`enforce-one` is the construct for alternatives, and is what case 1 already uses.
+(env-sigs [{ "key": "PK_Emma", "caps": [] }])
+(env-chain-data { "gas-limit": 1000, "gas-price": 0.0000001 })
+(env-data {"exec-code": ["(namespace \"ouronet-ns\")" "(TS01-C1.DPTF|C_Transmute \"a\" \"b\" \"GAS\" 25.0)" "(let ((x 1)) x)"]})
+(map print
+    [
+        (expect "<<DALOS-G2g>> form 1 may be the IGNIS donation"
+            true (!= "" (format "{}" [(test-capability (DALOS.GAS_PAYER KST.EMMA 1000 0.0000001))])))
+    ]
+)
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "DALOS-G2h -- form 1 may be the whitelisted account's ownership enforcement")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== DALOS-G2h -- form 1 may be the whitelisted account's ownership enforcement · 01 · namespace ==== 
+(print "--- [DALOS-G2h -- form 1 may be the whitelisted account's ownership enforcement · 01 · namespace] ---")
+(namespace "ouronet-ns")
+(print "--- [DALOS-G2h . 01 . form 1 may be the whitelisted account's ownership enforcement] ---")
+;;DOOR TWO, SIGNED. The branch runs UEV_SmartAccOwn on the DALOS SC account, so this needs
+;;a key from ouronet-ns.dh_sc_dalos-keyset -- PK_AncientHodler here. <<DALOS-G2k>> is the
+;;same form with the wrong signer.
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(env-chain-data { "gas-limit": 1000, "gas-price": 0.0000001 })
+(env-data {"exec-code": ["(namespace \"ouronet-ns\")" "(DALOS.CAP_EnforceAccountOwnership \"Σ.W∇ЦwÏξБØnζΦψÕłěîбηжÛśTã∇țâĆã4ЬĚIŽȘØíÕlÛřбΩцμCšιÄиMkλ€УщшàфGřÞыÎäY8È₳BDÏÚmßOozBτòÊŸŹjПкцğ¥щóиś4h4ÑþююqςA9ÆúÛȚβжéÑψéУoЭπÄЩψďşõшżíZtZuψ4ѺËxЖψУÌбЧλüșěđΔjÈt0ΛŽZSÿΞЩŠ\")" "(let ((x 1)) x)"]})
+(map print
+    [
+        (expect "<<DALOS-G2h>> form 1 may be the whitelisted account's ownership enforcement"
+            true (!= "" (format "{}" [(test-capability (DALOS.GAS_PAYER KST.EMMA 1000 0.0000001))])))
+    ]
+)
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "DALOS-G2i -- a form 1 that is neither a payment nor a proof is refused")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== DALOS-G2i -- a form 1 that is neither a payment nor a proof is refused · 01 · namespace ==== 
+(print "--- [DALOS-G2i -- a form 1 that is neither a payment nor a proof is refused · 01 · namespace] ---")
+(namespace "ouronet-ns")
+(print "--- [DALOS-G2i . 01 . a form 1 that is neither a payment nor a proof is refused] ---")
+;;AND NOTHING ELSE. A bare let at form 1 would be a free sponsored transaction.
+(env-sigs [{ "key": "PK_Emma", "caps": [] }])
+(env-chain-data { "gas-limit": 1000, "gas-price": 0.0000001 })
+(env-data {"exec-code": ["(namespace \"ouronet-ns\")" "(let ((x 1)) x)" "(let ((x 1)) x)"]})
+(map print
+    [
+        (expect-failure "<<DALOS-G2i>> a form 1 that is neither a payment nor a proof is refused"
+            "Payable Modules / form count not satisfied"
+            (test-capability (DALOS.GAS_PAYER KST.EMMA 1000 0.0000001)))
+    ]
+)
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "DALOS-G2j -- a near-miss on the whitelisted account is refused")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== DALOS-G2j -- a near-miss on the whitelisted account is refused · 01 · namespace ==== 
+(print "--- [DALOS-G2j -- a near-miss on the whitelisted account is refused · 01 · namespace] ---")
+(namespace "ouronet-ns")
+(print "--- [DALOS-G2j . 01 . a near-miss on the whitelisted account is refused] ---")
+;;THE ACCOUNT IS COMPARED WHOLE, so a different account does not slip through on the
+;;function name alone.
+(env-sigs [{ "key": "PK_Emma", "caps": [] }])
+(env-chain-data { "gas-limit": 1000, "gas-price": 0.0000001 })
+(env-data {"exec-code": ["(namespace \"ouronet-ns\")" "(DALOS.CAP_EnforceAccountOwnership \"not-the-account\")" "(let ((x 1)) x)"]})
+(map print
+    [
+        (expect-failure "<<DALOS-G2j>> a near-miss on the whitelisted account is refused"
+            "Payable Modules / form count not satisfied"
+            (test-capability (DALOS.GAS_PAYER KST.EMMA 1000 0.0000001)))
+    ]
+)
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "DALOS-G2k -- the whitelist form is refused when the signer does not own the account")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== DALOS-G2k -- the whitelist form is refused when the signer does not own the account · 01 · namespace ==== 
+(print "--- [DALOS-G2k -- the whitelist form is refused when the signer does not own the account · 01 · namespace] ---")
+(namespace "ouronet-ns")
+(print "--- [DALOS-G2k . 01 . the whitelist form is refused when the signer does not own the account] ---")
+;;THE ASSERTION THAT PROVES THE SIGNATURE CHECK EXISTS. Form 1 is byte-for-byte what G2h
+;;sends and is funded; the ONLY difference is who signed. Without this the guard could be
+;;deleted and nothing would go red -- G2h signs correctly, and G2i/G2j are refused by the
+;;TEXT check alone. Verified by deleting the guard and watching only this go red.
+;;
+;;WHY A GUARD RATHER THAN TRUSTING THE TEXT: GAS_PAYER runs during BUY-GAS and inspects
+;;only the TEXT of exec-code, never the outcome, while gas IS charged on a failed
+;;transaction. Refusing inside GAS_PAYER costs the station nothing.
+(env-sigs [{ "key": "PK_Emma", "caps": [] }])
+(env-chain-data { "gas-limit": 1000, "gas-price": 0.0000001 })
+(env-data {"exec-code": ["(namespace \"ouronet-ns\")" "(DALOS.CAP_EnforceAccountOwnership \"Σ.W∇ЦwÏξБØnζΦψÕłěîбηжÛśTã∇țâĆã4ЬĚIŽȘØíÕlÛřбΩцμCšιÄиMkλ€УщшàфGřÞыÎäY8È₳BDÏÚmßOozBτòÊŸŹjПкцğ¥щóиś4h4ÑþююqςA9ÆúÛȚβжéÑψéУoЭπÄЩψďşõшżíZtZuψ4ѺËxЖψУÌбЧλüșěđΔjÈt0ΛŽZSÿΞЩŠ\")" "(let ((x 1)) x)"]})
+(map print
+    [
+        (expect-failure "<<DALOS-G2k>> the whitelist form is refused when the signer does not own the account"
+            "Payable Modules / form count not satisfied"
+            (test-capability (DALOS.GAS_PAYER KST.EMMA 1000 0.0000001)))
+    ]
+)
+(commit-tx)
+
+;;|| NEXT >
+;;
 (begin-tx "DALOS-I1 — INFO_DALOS|UpdateEliteAccount quote vs measured charge")
 (env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
 (namespace "ouronet-ns")

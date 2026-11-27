@@ -29,36 +29,11 @@
 ;;  Lifted from [6.1.4]_DPDC-NF TX-NF-001 · 01, where the same issue is paid for.
 ;;  The amounts are DERIVED (`URC_SplitSTOAPrices` over the live `dpnf` usage price)
 ;;  rather than written down, so a price change does not silently underfund this.
-(let
-    (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (owner:string KST.ANHD)
-        (dpnf-price:decimal (ref-DALOS::UR_UsagePrice "dpnf"))
-        (split-dpnf:[decimal] (ref-DALOS::URC_SplitSTOAPrices owner dpnf-price))
-        (t0:decimal (at 0 split-dpnf))
-        (t1:decimal (at 1 split-dpnf))
-        (t2:decimal (at 2 split-dpnf))
-        (t3:decimal (at 3 split-dpnf))
-    )
-    (env-sigs
-        [
-            { "key": "PK_AncientHodler", "caps": [] }
-            { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
-              "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" t2)
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" t0)
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" t3)
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" t1)
-                ]
-            }
-        ]
-    )
-)
+(env-sigs
+    [
+        { "key": "PK_AncientHodler", "caps": [] }
+        { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps": [] }
+    ])
 ;;==== ARW-SHAPE-00 · 02 · issue + mint with KNOWN field values ====
 (print "--- [ARW-SHAPE-00 · 02 · issue + mint] ---")
 ;;  Every non-URI field gets a value named HERE, so the assertions in ARW-SHAPE-01
@@ -365,36 +340,11 @@
 (namespace "ouronet-ns")
 ;;==== ARW-SHAPE-03 · 01 · env-sigs (STOA fee caps) ====
 (print "--- [ARW-SHAPE-03 · 01 · env-sigs (STOA fee caps)] ---")
-(let
-    (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (owner:string KST.ANHD)
-        (price:decimal (ref-DALOS::UR_UsagePrice "dpsf"))
-        (split:[decimal] (ref-DALOS::URC_SplitSTOAPrices owner price))
-        (t0:decimal (at 0 split))
-        (t1:decimal (at 1 split))
-        (t2:decimal (at 2 split))
-        (t3:decimal (at 3 split))
-    )
-    (env-sigs
-        [
-            { "key": "PK_AncientHodler", "caps": [] }
-            { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
-              "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" t2)
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" t0)
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" t3)
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" t1)
-                ]
-            }
-        ]
-    )
-)
+(env-sigs
+    [
+        { "key": "PK_AncientHodler", "caps": [] }
+        { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps": [] }
+    ])
 ;;==== ARW-SHAPE-03 · 02 · issue an SFT collection with a set-class ====
 (print "--- [ARW-SHAPE-03 · 02 · issue SFT ARWS] ---")
 (let

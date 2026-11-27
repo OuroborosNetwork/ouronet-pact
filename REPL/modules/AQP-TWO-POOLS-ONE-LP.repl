@@ -48,18 +48,11 @@
 (env-sigs
   [ { "key": "PK_AncientHodler", "caps": [] }
     { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps":
-        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-              "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-              "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-              "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-              "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+        [] } ])
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (vesta:string (U|DALOS.UDC_Makeid "VESTA"))
@@ -120,9 +113,9 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (a:string (U|DALOS.UDC_Makeid "SStoaLpPool"))
         (b:string (U|DALOS.UDC_Makeid "PoolBLpPool"))
@@ -172,7 +165,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (a:string (U|DALOS.UDC_Makeid "SStoaLpPool"))
@@ -216,7 +209,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (a:string (U|DALOS.UDC_Makeid "SStoaLpPool"))
@@ -270,8 +263,8 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-        (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
+        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-RPS:module{AcquisitionRewardPerShareV14} RPS)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (vesta:string (U|DALOS.UDC_Makeid "VESTA"))
         (fa:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))

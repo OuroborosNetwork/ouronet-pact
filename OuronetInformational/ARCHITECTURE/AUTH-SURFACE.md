@@ -6,9 +6,9 @@
 
 | metric | value |
 |---|---|
-| entrypoints scanned | 1281 |
-| reaching at least one ownership enforce | 933 |
-| reaching NONE | 348 |
+| entrypoints scanned | 1335 |
+| reaching at least one ownership enforce | 982 |
+| reaching NONE | 353 |
 
 ## Per entrypoint
 
@@ -149,6 +149,7 @@
 | `09_TFT` | `P|A_Add` | — |
 | `09_TFT` | `P|A_AddIMP` | — |
 | `09_TFT` | `P|A_Define` | — |
+| `09_TFT` | `P|A_DefineUnity` | — |
 | `09_TFT` | `P|A_RemoveIMP` | — |
 | `09_TFT` | `P|A_SetIMP` | — |
 | `10_ATSU` | `AA_RemoveSecondary` | `UR_Konto`, `account`, `account:string`, `executor`, `id`, `id:string`, `receiver`, `sender` |
@@ -172,8 +173,10 @@
 | `10_ATSU` | `P|A_RemoveIMP` | — |
 | `10_ATSU` | `P|A_SetIMP` | — |
 | `11_VST` | `C_Awake` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `receiver`, `sender` |
+| `11_VST` | `C_Bless` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
 | `11_VST` | `C_Brumate` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
 | `11_VST` | `C_Constrict` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
+| `11_VST` | `C_CreateBlessedLink` | `UR_Konto`, `account`, `account:string`, `dptf`, `id`, `id:string`, `main-dptf`, `secondary-dptf` |
 | `11_VST` | `C_CreateFrozenLink` | `UR_Konto`, `account`, `account:string`, `dptf`, `id`, `id:string`, `main-dptf`, `secondary-dptf` |
 | `11_VST` | `C_CreateHibernatingLink` | `UR_Konto`, `account`, `account:string`, `dptf`, `id`, `id:string`, `main-dptf`, `secondary-dpof` |
 | `11_VST` | `C_CreateReservationLink` | `UR_Konto`, `account`, `account:string`, `dptf`, `id`, `id:string`, `main-dptf`, `secondary-dptf` |
@@ -182,6 +185,7 @@
 | `11_VST` | `C_Freeze` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
 | `11_VST` | `C_Hibernate` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
 | `11_VST` | `C_Merge` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `merger`, `receiver`, `sender` |
+| `11_VST` | `C_RepurposeBlessed` | `UR_Konto`, `account`, `account:string`, `client`, `dptf`, `id`, `id:string`, `receiver`, `sender` |
 | `11_VST` | `C_RepurposeFrozen` | `UR_Konto`, `account`, `account:string`, `client`, `dptf`, `id`, `id:string`, `receiver`, `sender` |
 | `11_VST` | `C_RepurposeHibernating` | `UR_Konto`, `account`, `account:string`, `client`, `dptf`, `id`, `id:string`, `receiver`, `sender` |
 | `11_VST` | `C_RepurposeMerge` | `UR_Konto`, `account`, `account:string`, `client`, `dptf`, `id`, `id:string`, `receiver`, `sender` |
@@ -207,12 +211,15 @@
 | `11_VST` | `P|A_SetIMP` | — |
 | `12_LIQUID` | `A_MigrateLiquidFunds` | `account:string`, `executor` |
 | `12_LIQUID` | `C_UnwrapStoa` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `receiver`, `sender` |
+| `12_LIQUID` | `C_UnwrapUnity` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `receiver`, `sender` |
 | `12_LIQUID` | `C_UnwrapUrStoa` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `receiver`, `sender` |
 | `12_LIQUID` | `C_WrapStoa` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
+| `12_LIQUID` | `C_WrapUnity` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
 | `12_LIQUID` | `C_WrapUrStoa` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
 | `12_LIQUID` | `P|A_Add` | — |
 | `12_LIQUID` | `P|A_AddIMP` | — |
 | `12_LIQUID` | `P|A_Define` | — |
+| `12_LIQUID` | `P|A_DefineUnity` | — |
 | `12_LIQUID` | `P|A_RemoveIMP` | — |
 | `12_LIQUID` | `P|A_SetIMP` | — |
 | `13_OUROBOROS` | `C_Compress` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
@@ -470,8 +477,10 @@
 | `03_TS01-C2` | `ATS|HOT-RBT|C_UpdatePendingBranding` | `DALOS|SC_NAME`, `UR_Konto`, `UR_OwnerKonto`, `account:string`, `atspair`, `id`, `id:string`, `parent`, `patron` |
 | `03_TS01-C2` | `ATS|HOT-RBT|C_UpgradeBranding` | `UR_Konto`, `UR_OwnerKonto`, `account`, `account:string`, `atspair`, `client`, `entity-owner-account`, `id`, `id:string`, `parent`, `receiver`, `sender` |
 | `03_TS01-C2` | `LQD|C_UnwrapStoa` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_TS01-C2` | `LQD|C_UnwrapUnity` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_TS01-C2` | `LQD|C_UnwrapUrStoa` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_TS01-C2` | `LQD|C_WrapStoa` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_TS01-C2` | `LQD|C_WrapUnity` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_TS01-C2` | `LQD|C_WrapUrStoa` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_TS01-C2` | `ORBR|C_Compress` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
 | `03_TS01-C2` | `ORBR|C_Sublimate` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
@@ -483,6 +492,8 @@
 | `03_TS01-C2` | `P|A_RemoveIMP` | — |
 | `03_TS01-C2` | `P|A_SetIMP` | — |
 | `03_TS01-C2` | `VST|C_Awake` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_TS01-C2` | `VST|C_Bless` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_TS01-C2` | `VST|C_CreateBlessedLink` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `dptf`, `id`, `id:string`, `main-dptf`, `patron`, `receiver`, `secondary-dptf`, `sender` |
 | `03_TS01-C2` | `VST|C_CreateFrozenLink` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `dptf`, `id`, `id:string`, `main-dptf`, `patron`, `receiver`, `secondary-dptf`, `sender` |
 | `03_TS01-C2` | `VST|C_CreateHibernatingLink` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `dptf`, `id`, `id:string`, `main-dptf`, `patron`, `receiver`, `secondary-dpof`, `sender` |
 | `03_TS01-C2` | `VST|C_CreateReservationLink` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `dptf`, `id`, `id:string`, `main-dptf`, `patron`, `receiver`, `secondary-dptf`, `sender` |
@@ -491,6 +502,7 @@
 | `03_TS01-C2` | `VST|C_Freeze` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_TS01-C2` | `VST|C_Hibernate` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_TS01-C2` | `VST|C_Merge` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `merger`, `patron`, `receiver`, `sender` |
+| `03_TS01-C2` | `VST|C_RepurposeBlessed` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `dptf`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_TS01-C2` | `VST|C_RepurposeFrozen` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `dptf`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_TS01-C2` | `VST|C_RepurposeHibernating` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `dptf`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_TS01-C2` | `VST|C_RepurposeMerge` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `dptf`, `id`, `id:string`, `patron`, `receiver`, `sender` |
@@ -686,7 +698,13 @@
 | `10_DPDC-N` | `P|A_RemoveIMP` | — |
 | `10_DPDC-N` | `P|A_SetIMP` | — |
 | `11_EQUITY+` | `C_IssueShareholderCollection` | `UR_OwnerKonto`, `account`, `account:string`, `executor`, `id`, `id:string`, `owner-account`, `r-nft-create-account` |
+| `11_EQUITY+` | `C_IssueShares` | `UR_CreatorKonto`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `receiver`, `sender` |
 | `11_EQUITY+` | `C_MorphPackageShares` | `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `receiver`, `sender` |
+| `11_EQUITY+` | `C_RetireShares` | `UR_CreatorKonto`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `receiver`, `sender` |
+| `11_EQUITY+` | `C_RotateCompanyCreator` | `UR_CreatorKonto`, `account:string`, `id`, `id:string`, `new-creator` |
+| `11_EQUITY+` | `C_SetCompanyBranding` | `UR_CreatorKonto`, `UR_OwnerKonto`, `account:string`, `entity-id`, `id`, `id:string` |
+| `11_EQUITY+` | `C_TogglePauseShares` | `UR_CreatorKonto`, `UR_OwnerKonto`, `account:string`, `id`, `id:string` |
+| `11_EQUITY+` | `C_UpgradeCompanyBranding` | `UR_CreatorKonto`, `UR_OwnerKonto`, `account:string`, `entity-id`, `entity-owner-account`, `id`, `id:string` |
 | `11_EQUITY+` | `P|A_Add` | — |
 | `11_EQUITY+` | `P|A_AddIMP` | — |
 | `11_EQUITY+` | `P|A_Define` | — |
@@ -737,9 +755,11 @@
 | `02_SCORE` | `C_IssueTrueFungibleScore` | `account:string`, `owner-konto` |
 | `02_SCORE` | `C_LockScoreDrift` | `account:string`, `owner-konto` |
 | `02_SCORE` | `C_RotateOwnership` | `account:string`, `owner-now` |
+| `02_SCORE` | `C_SetSingleShareWeight` | `account:string`, `owner-konto` |
 | `02_SCORE` | `P|A_Add` | — |
 | `02_SCORE` | `P|A_AddIMP` | — |
 | `02_SCORE` | `P|A_Define` | — |
+| `02_SCORE` | `P|A_DefineUnity` | — |
 | `02_SCORE` | `P|A_RemoveIMP` | — |
 | `02_SCORE` | `P|A_SetIMP` | — |
 | `03_AQP` | `CC_FinalizeScoreRevoke` | `URC_AqpOwnerKonto`, `account:string`, `owner-konto`, `pool-id`, `pool-id:string` |
@@ -772,11 +792,13 @@
 | `05_FVT` | `CC_Inject` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `receiver`, `sender` |
 | `05_FVT` | `CC_InjectFinalize` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `receiver`, `sender` |
 | `05_FVT` | `CC_InjectStream` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `receiver`, `sender` |
+| `05_FVT` | `CC_LatchFarmTemplate` | `account:string`, `fvt-owner` |
 | `05_FVT` | `CC_LatchStreamEligible` | `account:string`, `owner-konto` |
 | `05_FVT` | `CC_OrtoFungibleStakeFlow` | `account:string`, `owner-id`, `owner-id:string`, `receiver`, `sender` |
 | `05_FVT` | `CC_ReassignCollectableStakeBeneficiary` | `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `owner`, `owner-id`, `owner-id:string`, `receiver`, `sender` |
 | `05_FVT` | `CC_ReassignOrtoStakeBeneficiary` | `account:string`, `owner`, `owner-id`, `owner-id:string`, `receiver`, `sender` |
 | `05_FVT` | `CC_ReassignTrueFungibleStakeBeneficiary` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `owner`, `owner-id`, `owner-id:string`, `receiver`, `sender` |
+| `05_FVT` | `CC_RecomputeMemberCounts` | — |
 | `05_FVT` | `CC_SweepBegin` | `UR_CreatorKonto`, `UR_OwnerKonto`, `account:string`, `anchor-id`, `anchor-id:string`, `ank-asset`, `dptf-id:string`, `id`, `id:string`, `owner` |
 | `05_FVT` | `CC_SweepRevokeAnchor` | `UR_CreatorKonto`, `UR_OwnerKonto`, `account:string`, `anchor-id`, `anchor-id:string`, `ank-asset`, `dptf-id:string`, `id`, `id:string`, `owner` |
 | `05_FVT` | `CC_TrueFungibleStakeFlow` | `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `owner-id`, `owner-id:string`, `receiver`, `sender` |
@@ -789,9 +811,13 @@
 | `05_FVT` | `CCp_UnstaleAll` | `account:string`, `ref-RPS::UR_FVT|OwnerKonto` |
 | `05_FVT` | `C_AddRewardLink` | `account:string`, `owner-konto` |
 | `05_FVT` | `C_AddScoreEntity` | `account:string`, `fvt-owner`, `owner-konto` |
+| `05_FVT` | `C_AdmitScoreEntity` | `account:string`, `fvt-owner`, `owner-konto` |
+| `05_FVT` | `C_ClearFarmTemplate` | `account:string`, `fvt-owner` |
 | `05_FVT` | `C_Control` | `account:string`, `owner-konto` |
 | `05_FVT` | `C_Issue` | `account:string`, `owner-konto` |
 | `05_FVT` | `C_IssueMultipletFamily` | `account:string`, `executor` |
+| `05_FVT` | `C_RegisterScoreEntity` | `account:string`, `executor`, `fvt-owner`, `owner-konto` |
+| `05_FVT` | `C_RejectScoreEntity` | `account:string`, `ref-RPS::UR_FVT|OwnerKonto` |
 | `05_FVT` | `C_RotateOwnership` | `account:string`, `owner-now` |
 | `05_FVT` | `C_SetCommonDenominator` | `account:string`, `owner-konto` |
 | `05_FVT` | `C_SetMinInjectAmount` | `account:string`, `owner-konto` |
@@ -800,6 +826,7 @@
 | `05_FVT` | `C_SetSplitMode` | `account:string`, `owner-konto` |
 | `05_FVT` | `C_ToggleRewardLink` | `account:string`, `owner-konto` |
 | `05_FVT` | `C_ToggleScoreEntityLink` | `account:string`, `owner-konto` |
+| `05_FVT` | `C_WithdrawScoreEntity` | `account:string`, `registrant` |
 | `05_FVT` | `P|A_Add` | — |
 | `05_FVT` | `P|A_AddIMP` | — |
 | `05_FVT` | `P|A_Define` | — |
@@ -830,10 +857,12 @@
 | `08_DSA` | `A_ToggleExternalOracle` | `account:string`, `executor` |
 | `08_DSA` | `C_AdmitAgency` | `account:string`, `operator`, `owner-konto` |
 | `08_DSA` | `C_BurnRoyalty` | `UR_Konto`, `account`, `account:string`, `client`, `fvt-owner`, `id`, `id:string`, `receiver`, `sender` |
+| `08_DSA` | `C_CloseAgency` | `account:string`, `operator` |
 | `08_DSA` | `C_DefineDelegationVault` | `account:string`, `fvt-owner` |
 | `08_DSA` | `C_FuelRoyalty` | `UR_Konto`, `account`, `account:string`, `client`, `fvt-owner`, `id`, `id:string`, `receiver`, `sender` |
 | `08_DSA` | `C_OracleWrite` | — |
 | `08_DSA` | `C_RecomputeCapture` | — |
+| `08_DSA` | `C_ReopenAgency` | `account:string`, `operator` |
 | `08_DSA` | `C_SetAgencyFee` | `account:string`, `fvt-owner` |
 | `08_DSA` | `C_SetOracleAuth` | `account:string`, `fvt-owner` |
 | `08_DSA` | `C_WithdrawRoyalty` | `UR_Konto`, `account`, `account:string`, `client`, `fvt-owner`, `id`, `id:string`, `receiver`, `sender` |
@@ -853,6 +882,8 @@
 | `01_TS02-C1` | `DPDC|C_BulkTransfer` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `executor`, `id`, `id:string`, `patron`, `sender` |
 | `01_TS02-C1` | `DPDC|C_MultiTransfer` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `executor`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `01_TS02-C1` | `DPSF|CC_Break` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `01_TS02-C1` | `DPSF|CC_IssueShares` | `DALOS|SC_NAME`, `UR_CreatorKonto`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `01_TS02-C1` | `DPSF|CC_RetireShares` | `DALOS|SC_NAME`, `UR_CreatorKonto`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `01_TS02-C1` | `DPSF|CC_WipeHeavy` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_AddQuantity` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_BulkTransfer` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `executor`, `id`, `id:string`, `patron`, `sender` |
@@ -873,11 +904,14 @@
 | `01_TS02-C1` | `DPSF|C_MoveCreateRole` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account:string`, `id`, `id:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_MoveRecreateRole` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account:string`, `id`, `id:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_MoveSetUriRole` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account:string`, `id`, `id:string`, `patron` |
+| `01_TS02-C1` | `DPSF|C_PauseCompany` | `DALOS|SC_NAME`, `UR_CreatorKonto`, `UR_OwnerKonto`, `account:string`, `id`, `id:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_RemoveNonceScore` | `DALOS|SC_NAME`, `account`, `account:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_RemoveSetNonceScore` | `DALOS|SC_NAME`, `account`, `account:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_RenameSet` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account:string`, `id`, `id:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_Repurpose` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_RepurposeFragments` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron` |
+| `01_TS02-C1` | `DPSF|C_RotateCompanyCreator` | `UR_CreatorKonto`, `account:string`, `id`, `id:string`, `new-creator` |
+| `01_TS02-C1` | `DPSF|C_SetCompanyBranding` | `DALOS|SC_NAME`, `UR_CreatorKonto`, `UR_OwnerKonto`, `account:string`, `entity-id`, `id`, `id:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_ToggleAddQuantityRole` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account:string`, `id`, `id:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_ToggleBurnRole` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account:string`, `id`, `id:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_ToggleExemptionRole` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account:string`, `id`, `id:string`, `patron` |
@@ -910,6 +944,7 @@
 | `01_TS02-C1` | `DPSF|C_UpdateSetNonceURI` | `DALOS|SC_NAME`, `account`, `account:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_UpdateSetNonces` | `DALOS|SC_NAME`, `account`, `account:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_UpgradeBranding` | `UR_Konto`, `UR_OwnerKonto`, `account`, `account:string`, `client`, `entity-id`, `entity-owner-account`, `id`, `id:string`, `receiver`, `sender` |
+| `01_TS02-C1` | `DPSF|C_UpgradeCompanyBranding` | `UR_CreatorKonto`, `UR_OwnerKonto`, `account:string`, `entity-id`, `entity-owner-account`, `id`, `id:string` |
 | `01_TS02-C1` | `DPSF|C_WipeClean` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_WipeDirty` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron` |
 | `01_TS02-C1` | `DPSF|C_WipeNonce` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron` |
@@ -994,8 +1029,11 @@
 | `04_TS02-C3` | `AQP-ANK|C_RevokeBoostClass` | `DALOS|SC_NAME`, `account:string`, `co`, `patron` |
 | `04_TS02-C3` | `AQP-DSA|A_SetOracleValidity` | `account:string`, `executor` |
 | `04_TS02-C3` | `AQP-DSA|A_ToggleExternalOracle` | `account:string`, `executor` |
+| `04_TS02-C3` | `AQP-DSA|CC_IssueAgency` | `DALOS|SC_NAME`, `URC_AqpOwnerKonto`, `UR_Konto`, `UR_OwnerKonto`, `account`, `account:string`, `client`, `id`, `id:string`, `operator`, `owner-id`, `owner-id:string`, `owner-konto`, `patron`, `pool-id`, `pool-id:string`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-DSA|CC_OpenAgency` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `operator`, `owner-id`, `owner-id:string`, `owner-konto`, `patron`, `receiver`, `sender` |
+| `04_TS02-C3` | `AQP-DSA|CC_ReopenAgency` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `operator`, `owner-id`, `owner-id:string`, `patron`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-DSA|C_BurnRoyalty` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `fvt-owner`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `04_TS02-C3` | `AQP-DSA|C_CloseAgency` | `DALOS|SC_NAME`, `account:string`, `operator`, `patron` |
 | `04_TS02-C3` | `AQP-DSA|C_DefineDelegationVault` | `DALOS|SC_NAME`, `account:string`, `fvt-owner`, `patron` |
 | `04_TS02-C3` | `AQP-DSA|C_FuelRoyalty` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `fvt-owner`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-DSA|C_OracleWrite` | `DALOS|SC_NAME`, `account:string`, `patron` |
@@ -1014,7 +1052,9 @@
 | `04_TS02-C3` | `AQP-FVT|CC_Inject` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|CC_InjectFinalize` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|CC_InjectStream` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `04_TS02-C3` | `AQP-FVT|CC_LatchFarmTemplate` | `DALOS|SC_NAME`, `account:string`, `fvt-owner`, `patron` |
 | `04_TS02-C3` | `AQP-FVT|CC_LatchStreamEligible` | `DALOS|SC_NAME`, `account:string`, `owner-konto`, `patron` |
+| `04_TS02-C3` | `AQP-FVT|CC_RecomputeMemberCounts` | `DALOS|SC_NAME`, `account:string`, `patron` |
 | `04_TS02-C3` | `AQP-FVT|CC_SweepBegin` | `UR_CreatorKonto`, `UR_Konto`, `UR_OwnerKonto`, `account`, `account:string`, `anchor-id`, `anchor-id:string`, `ank-asset`, `client`, `dptf-id:string`, `id`, `id:string`, `owner`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|CC_SweepRevokeAnchor` | `UR_CreatorKonto`, `UR_Konto`, `UR_OwnerKonto`, `account`, `account:string`, `anchor-id`, `anchor-id:string`, `ank-asset`, `client`, `dptf-id:string`, `id`, `id:string`, `owner`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|CC_UnstaleMyScores` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `executor`, `id`, `id:string`, `patron`, `receiver`, `sender` |
@@ -1024,10 +1064,14 @@
 | `04_TS02-C3` | `AQP-FVT|CCp_UnstaleAll` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|C_AddRewardLink` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `owner-konto`, `patron`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|C_AddScoreEntity` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `fvt-owner`, `id`, `id:string`, `owner-konto`, `patron`, `receiver`, `sender` |
+| `04_TS02-C3` | `AQP-FVT|C_AdmitScoreEntity` | `DALOS|SC_NAME`, `account:string`, `fvt-owner`, `owner-konto`, `patron` |
+| `04_TS02-C3` | `AQP-FVT|C_ClearFarmTemplate` | `DALOS|SC_NAME`, `account:string`, `fvt-owner`, `patron` |
 | `04_TS02-C3` | `AQP-FVT|C_Control` | `DALOS|SC_NAME`, `account:string`, `owner-konto`, `patron` |
 | `04_TS02-C3` | `AQP-FVT|C_Issue` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `owner-konto`, `patron`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|C_IssueGenericEarningVault` | `DALOS|SC_NAME`, `URC_AqpOwnerKonto`, `URC_AqpOwnerKontoFromClassAndAsset`, `UR_Konto`, `account`, `account:string`, `aqp-class`, `aqp-class:integer`, `client`, `fvt-owner`, `id`, `id:string`, `owner-konto`, `patron`, `pool-id`, `pool-id:string`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|C_IssueMultipletFamily` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `executor`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `04_TS02-C3` | `AQP-FVT|C_RegisterScoreEntity` | `DALOS|SC_NAME`, `account:string`, `executor`, `fvt-owner`, `owner-konto`, `patron` |
+| `04_TS02-C3` | `AQP-FVT|C_RejectScoreEntity` | `DALOS|SC_NAME`, `account:string`, `patron`, `ref-RPS::UR_FVT|OwnerKonto` |
 | `04_TS02-C3` | `AQP-FVT|C_RotateOwnership` | `DALOS|SC_NAME`, `account:string`, `owner-now`, `patron` |
 | `04_TS02-C3` | `AQP-FVT|C_SetCommonDenominator` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `owner-konto`, `patron`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-FVT|C_SetMinInjectAmount` | `DALOS|SC_NAME`, `account:string`, `owner-konto`, `patron` |
@@ -1036,6 +1080,7 @@
 | `04_TS02-C3` | `AQP-FVT|C_SetSplitMode` | `DALOS|SC_NAME`, `account:string`, `owner-konto`, `patron` |
 | `04_TS02-C3` | `AQP-FVT|C_ToggleRewardLink` | `DALOS|SC_NAME`, `account:string`, `owner-konto`, `patron` |
 | `04_TS02-C3` | `AQP-FVT|C_ToggleScoreEntityLink` | `DALOS|SC_NAME`, `account:string`, `owner-konto`, `patron` |
+| `04_TS02-C3` | `AQP-FVT|C_WithdrawScoreEntity` | `DALOS|SC_NAME`, `account:string`, `patron`, `registrant` |
 | `04_TS02-C3` | `AQP-POOL|AAp_BatchDrainCollectable` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
 | `04_TS02-C3` | `AQP-POOL|AAp_BatchDrainOrtoFungible` | `DALOS|SC_NAME`, `account:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto`, `sender` |
 | `04_TS02-C3` | `AQP-POOL|AAp_BatchDrainTrueFungible` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `pool-id`, `pool-id:string`, `ref-AQP::URC_AqpOwnerKonto` |
@@ -1075,6 +1120,7 @@
 | `04_TS02-C3` | `AQP-POOL|C_SyncSemiFungibleAnchors` | `DALOS|SC_NAME`, `account:string`, `patron` |
 | `04_TS02-C3` | `AQP-POOL|C_SyncTrueFungibleAnchors` | `DALOS|SC_NAME`, `account:string`, `patron` |
 | `04_TS02-C3` | `AQP-POOL|Cp_DrainScoreSlice` | `DALOS|SC_NAME`, `account:string`, `patron` |
+| `04_TS02-C3` | `AQP-SCR|A_MakeScoreCritical` | `account:string`, `executor` |
 | `04_TS02-C3` | `AQP-SCR|C_CombineTripletScoreModel` | `DALOS|SC_NAME`, `account:string`, `executor`, `patron` |
 | `04_TS02-C3` | `AQP-SCR|C_ControlScore` | `DALOS|SC_NAME`, `account:string`, `owner-konto`, `patron` |
 | `04_TS02-C3` | `AQP-SCR|C_CreateScoreBoostClassLink` | `DALOS|SC_NAME`, `account:string`, `owner-konto`, `patron` |
@@ -1093,11 +1139,13 @@
 | `04_TS02-C3` | `AQP-SCR|C_IssueTrueFungibleScore` | `DALOS|SC_NAME`, `account:string`, `owner-konto`, `patron` |
 | `04_TS02-C3` | `AQP-SCR|C_LockScoreDrift` | `DALOS|SC_NAME`, `account:string`, `owner-konto`, `patron` |
 | `04_TS02-C3` | `AQP-SCR|C_RotateScoreOwnership` | `DALOS|SC_NAME`, `account:string`, `owner-now`, `patron` |
+| `04_TS02-C3` | `AQP-SCR|C_SetSingleShareWeight` | `DALOS|SC_NAME`, `account:string`, `owner-konto`, `patron` |
 | `04_TS02-C3` | `MTX-AQP|2|CC_Inject` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
 | `04_TS02-C3` | `MTX-AQP|2|CC_SweepRevokeAnchor` | `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `receiver`, `sender` |
 | `04_TS02-C3` | `P|A_Add` | — |
 | `04_TS02-C3` | `P|A_AddIMP` | — |
 | `04_TS02-C3` | `P|A_Define` | — |
+| `04_TS02-C3` | `P|A_DefineUnity` | — |
 | `04_TS02-C3` | `P|A_RemoveIMP` | — |
 | `04_TS02-C3` | `P|A_SetIMP` | — |
 | `05_TS02-DPAD` | `A_DefinePrice` | `account:string`, `executor` |
@@ -1200,6 +1248,7 @@
 | `02_KBunnies` | `A_Step16` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron`, `r-nft-create-account` |
 | `02_KBunnies` | `C_Spawn` | `DALOS|SC_NAME`, `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `patron`, `r-nft-create-account` |
 | `04_AQP-BOOT` | `CC_Step14_OpenCustodiansAgency` | `DALOS|SC_NAME`, `URC_AqpOwnerKonto`, `UR_Konto`, `UR_OwnerKonto`, `account`, `account:string`, `client`, `id`, `id:string`, `operator`, `owner-id`, `owner-id:string`, `owner-konto`, `patron`, `pool-id`, `pool-id:string`, `receiver`, `sender` |
+| `04_AQP-BOOT` | `CC_Step20_SplitVestaEmission` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `04_AQP-BOOT` | `C_IssueGenericEarningVault` | `DALOS|SC_NAME`, `URC_AqpOwnerKonto`, `URC_AqpOwnerKontoFromClassAndAsset`, `UR_Konto`, `account`, `account:string`, `aqp-class`, `aqp-class:integer`, `client`, `fvt-owner`, `id`, `id:string`, `owner-konto`, `patron`, `pool-id`, `pool-id:string`, `receiver`, `sender` |
 | `04_AQP-BOOT` | `C_Step0_WireImcAndGovernor` | `DALOS|SC_NAME`, `account`, `account:string`, `patron` |
 | `04_AQP-BOOT` | `C_Step10_IssueMultipletFamily` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `executor`, `id`, `id:string`, `patron`, `receiver`, `sender` |
@@ -1207,6 +1256,14 @@
 | `04_AQP-BOOT` | `C_Step12_AddFvtRewardLinks` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `owner-konto`, `patron`, `receiver`, `sender` |
 | `04_AQP-BOOT` | `C_Step12b_AddLateFvtRewardLinks` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `owner-konto`, `patron`, `receiver`, `sender` |
 | `04_AQP-BOOT` | `C_Step13_CreateCustodiansVault` | `DALOS|SC_NAME`, `URC_AqpOwnerKontoFromClassAndAsset`, `UR_CreatorKonto`, `UR_Konto`, `UR_OwnerKonto`, `account`, `account:string`, `aqp-class`, `aqp-class:integer`, `at`, `client`, `executor`, `fvt-owner`, `id`, `id:string`, `owner-konto`, `patron`, `receiver`, `sender` |
+| `04_AQP-BOOT` | `C_Step13a_ConfigureDsaOracleGlobals` | `account:string`, `executor` |
+| `04_AQP-BOOT` | `C_Step13b_SetCustodiansOracleAuth` | `DALOS|SC_NAME`, `account:string`, `fvt-owner`, `patron` |
+| `04_AQP-BOOT` | `C_Step14b_WriteCustodiansOracle` | `DALOS|SC_NAME`, `account:string`, `patron` |
+| `04_AQP-BOOT` | `C_Step15_CreateVestaPoolAndScores` | `DALOS|SC_NAME`, `URC_AqpOwnerKonto`, `URC_AqpOwnerKontoFromClassAndAsset`, `UR_Konto`, `account`, `account:string`, `aqp-class`, `aqp-class:integer`, `client`, `id`, `id:string`, `owner-konto`, `patron`, `pool-id`, `pool-id:string`, `receiver`, `sender` |
+| `04_AQP-BOOT` | `C_Step16_CreateVestaVaults` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `fvt-owner`, `id`, `id:string`, `owner-konto`, `patron`, `receiver`, `sender` |
+| `04_AQP-BOOT` | `C_Step17_CreateUnityVault` | `DALOS|SC_NAME`, `URC_AqpOwnerKonto`, `URC_AqpOwnerKontoFromClassAndAsset`, `UR_Konto`, `account`, `account:string`, `aqp-class`, `aqp-class:integer`, `client`, `fvt-owner`, `id`, `id:string`, `owner-konto`, `patron`, `pool-id`, `pool-id:string`, `receiver`, `sender` |
+| `04_AQP-BOOT` | `C_Step18_CreateSilverStoaLpFarm` | `DALOS|SC_NAME`, `URC_AqpOwnerKonto`, `URC_AqpOwnerKontoFromClassAndAsset`, `UR_Konto`, `account`, `account:string`, `aqp-class`, `aqp-class:integer`, `client`, `fvt-owner`, `id`, `id:string`, `owner-konto`, `patron`, `pool-id`, `pool-id:string`, `receiver`, `sender` |
+| `04_AQP-BOOT` | `C_Step19_AddLegacyVestaLanes` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `owner-konto`, `patron`, `receiver`, `sender` |
 | `04_AQP-BOOT` | `C_Step1_CreateBunnySet` | — |
 | `04_AQP-BOOT` | `C_Step2_CreateSnakePowerAnchorClasses` | `DALOS|SC_NAME`, `UR_CreatorKonto`, `UR_Konto`, `UR_OwnerKonto`, `account`, `account:string`, `at`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `04_AQP-BOOT` | `C_Step3_CreateBoosterAnchorClasses` | `DALOS|SC_NAME`, `UR_CreatorKonto`, `UR_Konto`, `UR_OwnerKonto`, `account`, `account:string`, `at`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
@@ -1280,15 +1337,12 @@
 | `99_TS02-CPAD` | `SPARK|C_RedemAllSparks` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender`, `spark-id` |
 | `99_TS02-CPAD` | `SPARK|C_RedemFewSparks` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender`, `spark-id` |
 | `99_TS02-CPAD` | `STOAICO|C_Collect` | — |
-| `03_DSP+` | `AA_OuroMinterStageTwo` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
-| `03_DSP+` | `AA_OuroMinterStageTwo_InjectLeg` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
-| `03_DSP+` | `AA_OuroMinterStageTwo_InjectLegFinalize` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_DSP+` | `A_KosonMinterStageOne` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_DSP+` | `A_KosonMinterStageOne_1of3` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_DSP+` | `A_KosonMinterStageOne_2of3` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_DSP+` | `A_KosonMinterStageOne_3of3` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_DSP+` | `A_OuroMinterStageOne` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
-| `03_DSP+` | `A_OuroMinterStageTwo_Flat` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_DSP+` | `A_OuroMinterStageTwo_Mint` | `DALOS|SC_NAME`, `UR_Konto`, `account:string`, `client`, `id`, `id:string`, `patron` |
 | `03_DSP+` | `A_StoicismMinter` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron` |
 | `03_DSP+` | `P|A_Add` | — |
 | `03_DSP+` | `P|A_AddIMP` | — |

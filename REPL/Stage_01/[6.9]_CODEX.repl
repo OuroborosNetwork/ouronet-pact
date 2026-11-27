@@ -329,12 +329,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER patron-stoa stoa-cto (at 2 split-stoa))
-                    (coin.TRANSFER patron-stoa stoa-hov (at 0 split-stoa))
-                    (coin.TRANSFER patron-stoa stoa-ouroboros (at 3 split-stoa))
-                    (coin.TRANSFER patron-stoa stoa-dalos (at 1 split-stoa))
-                ]
+                []
             }
         ]
     )
@@ -552,12 +547,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER patron-stoa stoa-cto (at 2 split-stoa))
-                    (coin.TRANSFER patron-stoa stoa-hov (at 0 split-stoa))
-                    (coin.TRANSFER patron-stoa stoa-ouroboros (at 3 split-stoa))
-                    (coin.TRANSFER patron-stoa stoa-dalos (at 1 split-stoa))
-                ]
+                []
             }
         ]
     )

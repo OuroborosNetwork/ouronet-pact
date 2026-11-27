@@ -24,7 +24,7 @@
 
 (namespace "ouronet-ns")
 
-(interface AcquisitionSchemasV8
+(interface AcquisitionSchemasV9
 
     ;;<=========================================================================>
     ;;{1}  ANK   — anchors, boost classes, user boost
@@ -885,6 +885,78 @@
             \ A_SetOracleValidity (DSA module admin) via the FVT XE_ setters."
         external-oracle:bool
         oracle-validity:integer
+    )
+    (defschema FVT|MemberCounts
+        @doc "Key = <FVT-ID>. How many members are ENABLED, and how many are not. \
+            \ \
+            \ A COUNTER, NOT A SCAN: the admission gate runs under module-admin governance \
+            \ (AQP-BOOT wraps steps in GOV|AQP_BOOT_ADMIN) where Pact refuses a table scan -- \
+            \ measured, \"Operation disallowed in read-only or sys-only mode\". So it must be a \
+            \ POINT READ. And not `member-link-count`: that counts ROWS, and disabling never \
+            \ removes one, so it never decrements -- a farm whose first score was wrong could \
+            \ never take a second. \
+            \ \
+            \ TWO COUNTERS, NOT ONE, is what makes this mirror safe: enabled + disabled MUST \
+            \ equal member-link-count, which XI_AddScoreEntity maintains independently. That is a \
+            \ cross-check available as a point read, so the gate detects its own drift \
+            \ (URC_FvtMemberCountsCoherent) and FAILS CLOSED on it. Drift is also detectable, \
+            \ non-silent and recoverable (CC_RecomputeMemberCounts is permissionless and derives) \
+            \ -- three things the PureV37/V41/V42 mirrors were not. \
+            \ \
+            \ Maintained for every FVT class so the invariant is universal; only farms read it."
+        enabled-count:integer                                   ;;[M]
+        disabled-count:integer                                  ;;[M]
+        ;;Select Keys
+        fvt-id:string
+    )
+    (defschema FVT|FarmTemplate
+        @doc "Key = <FVT-ID>. The score shape every member of a LATCHED class-0 farm must match. \
+            \ A vault/treasury is single-user (admission enforces score-owner = fvt-owner); a FARM \
+            \ admits other people's pools, so a stranger's score definition is adversarial input \
+            \ and this makes admission a RULE rather than the owner's judgement. \
+            \ \
+            \ A POLICY LATCH, NOT A FIX FOR A SKEW -- measured (farm-mixed-scores <<FMS-9>>): two \
+            \ LP scores mismatched on precision, multipliers and boost class, equal stakes, \
+            \ collected EQUALLY. The farm split is denominated in STOA value, not score. \
+            \ \
+            \ VALUES ARE SNAPSHOTTED, NOT POINTED AT. `boost-class-link` is [..] and `deb-boost` \
+            \ is [.t] -- both can still move once on the exemplar, so a template that re-read it \
+            \ would silently change what the farm admits. `exemplar-id` is provenance only. \
+            \ \
+            \ ABSENT ON PURPOSE: the ASSET (every member stakes a different LP -- the opposite of \
+            \ DSA|Template), and `lp-denominator` (already enforced live against the farm's \
+            \ common-denominator; copying a live rule into a snapshot is the one-rule-many-copies \
+            \ trap). V1: a TRIPLET compares anchor-to-anchor, `boosted` compares presence."
+        ;; Provenance. DELIBERATELY NOT CONSULTED by UEV_ScoreEntityMatchesTemplate -- see the
+        ;; snapshot note above. It is here so a reader (and the UI) can say WHERE the template came
+        ;; from, which is a question the parameter values alone cannot answer.
+        exemplar-id:string                                      ;;[.]   the member the template was taken FROM
+        score-entity-type:integer                               ;;[.]   CT_SCORE_ENTITY_SCORE=1 | TRIPLET=3
+        precision:integer                                       ;;[.]
+        mx-frozen:decimal                                       ;;[.]
+        mx-sleeping:decimal                                     ;;[.]
+        mx-hibernated:decimal                                   ;;[.]
+        boosted:bool                                            ;;[.]   exemplar carried a boost-class link
+        deb-boost:bool                                          ;;[.]
+        ;;Select Keys
+        fvt-id:string
+    )
+    (defschema FVT|PendingMember
+        @doc "Key = <FVT-ID> | <Score-Entity-ID>. A score whose OWNER has offered it to a farm and \
+            \ which the FARM OWNER has not yet admitted. Two parties, two decisions; without this \
+            \ row both would have to sign one transaction. \
+            \ \
+            \ EVERY ADMISSION GATE RUNS AT REGISTRATION, so a row here is a standing claim that \
+            \ the gates passed WHEN IT WAS WRITTEN. Admission re-checks, because the farm may have \
+            \ been cleared and re-latched since. No row is written when the registrant IS the farm \
+            \ owner -- that path admits in the same transaction."
+        registrant:string                                       ;;[.]   the score owner who offered it
+        score-entity-type:integer                               ;;[.]   CT_SCORE_ENTITY_SCORE=1 | TRIPLET=3
+        swpair:string                                           ;;[.]   resolved at registration
+        ghost-weight:decimal                                    ;;[.]   resolved at registration
+        ;;Select Keys
+        fvt-id:string
+        score-entity-id:string
     )
     (defschema FVT|ScorePreNzFlag
         @doc "Pre-SCORE snapshot for one employed score."

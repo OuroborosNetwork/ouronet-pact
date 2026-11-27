@@ -53,10 +53,7 @@
       [ { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
         , "caps":
-          [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-            (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-            (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-            (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ])
+          [] } ])
     (AQP-BOOT.C_Step4_CreateCoreScores patron owner-konto))
 (env-sigs [])
 (commit-tx)
@@ -80,10 +77,7 @@
       [ { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
         , "caps":
-          [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-            (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-            (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-            (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ])
+          [] } ])
     (AQP-BOOT.C_Step5_CreateSubsidiaryScores patron owner-konto))
 (env-sigs [])
 (commit-tx)
@@ -104,10 +98,7 @@
   [ { "key": "PK_AncientHodler", "caps": [] }
     { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
     , "caps":
-      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+      [] } ])
 (print "--- [GT-01 - 01 - fragment + distribute] ---")
 ;;==== GT-01 - fragment + distribute silver custodian frags · 02 · let / invocation ==== ==========
 (print "--- [GT-01 - fragment + distribute silver custodian frags · 02 · let / invocation] ---")
@@ -142,10 +133,7 @@
   [ { "key": "PK_AncientHodler", "caps": [] }
     { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
     , "caps":
-      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+      [] } ])
 (print "--- [GT-02 - 01 - model + triplet + MULTIPLET vault + pool] ---")
 ;;==== GT-02 - model + triplet + MULTIPLET vault + pool · 02 · let / invocation ==== ==============
 (print "--- [GT-02 - model + triplet + MULTIPLET vault + pool · 02 · let / invocation] ---")
@@ -156,7 +144,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
     )
     (let
         (
@@ -223,8 +211,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (anhd:string KST.ANHD)
     )
     (let
@@ -306,8 +294,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (anhd:string KST.ANHD)
     )
     (let
@@ -367,10 +355,7 @@
   [ { "key": "PK_AncientHodler", "caps": [] }
     { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
     , "caps":
-      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+      [] } ])
 (print "--- [GT-03 - 01 - open agency] ---")
 ;;==== GT-03 - open agency (operator 1000, fee 100 per-mille) · 02 · let / invocation ==== ========
 (print "--- [GT-03 - open agency (operator 1000, fee 100 per-mille) · 02 · let / invocation] ---")
@@ -379,8 +364,8 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
     )
     (let
         (
@@ -440,7 +425,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-DSA:module{DsaV8} AQP-DSA)
     )
     (let*
@@ -506,10 +491,7 @@
     { "key": "gt-oracle-key", "caps": [] }
     { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
     , "caps":
-      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+      [] } ])
 (print "--- [GT-04 - 01 - delegators stake + oracle] ---")
 ;;==== GT-04 - delegators stake + oracle authorize + write · 02 · let / invocation ==== ===========
 (print "--- [GT-04 - delegators stake + oracle authorize + write · 02 · let / invocation] ---")
@@ -518,8 +500,8 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
     )
     (let
         (
@@ -591,7 +573,7 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (byta:string KST.BYTA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
     )
     (map print
         [
@@ -646,10 +628,7 @@
     { "key": "PK_Lumy", "caps": [] }
     { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
     , "caps":
-      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+      [] } ])
 (print "--- [GT-05 - 01 - set hetero split + inject + collect] ---")
 ;;==== GT-05 - hetero split all-OURO + inject + collect (fee 10%) · 02 · let / invocation ==== ====
 (print "--- [GT-05 - hetero split all-OURO + inject + collect (fee 10%) · 02 · let / invocation] ---")
@@ -658,10 +637,10 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
     )
     (let
         (
@@ -712,10 +691,7 @@
     { "key": "PK_Lumy", "caps": [] }
     { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
     , "caps":
-      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+      [] } ])
 (print "--- [GT-06 - 01 - reprice matrix to Auryn + inject + collect] ---")
 ;;==== GT-06 - reprice matrix to all-Auryn + inject + collect · 02 · let / invocation ==== ========
 (print "--- [GT-06 - reprice matrix to all-Auryn + inject + collect · 02 · let / invocation] ---")
@@ -725,9 +701,9 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
     )
     (let
         (
@@ -786,10 +762,7 @@
     { "key": "PK_Lumy", "caps": [] }
     { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
     , "caps":
-      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+      [] } ])
 (print "--- [GT-07 - 01 - fee reprice + inject + collect] ---")
 ;;==== GT-07 - fee -> 20% (O(1) reprice) + inject + collect (all-OURO) · 02 · let / invocation ==== 
 (print "--- [GT-07 - fee -> 20% (O(1) reprice) + inject + collect (all-OURO) · 02 · let / invocation] ---")
@@ -798,9 +771,9 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
     )
     (let
         (
@@ -846,8 +819,8 @@
 (print "--- [GT-08 - global GOV oracle switches (Talos) · 02 · let / invocation] ---")
 (let
     (
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
     )
     (ref-TS02-C3::AQP-DSA|A_SetOracleValidity KST.ANHD KST.ANHD 90000)
     (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle KST.ANHD KST.ANHD false)
@@ -881,8 +854,8 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ouro:string (DALOS.UR_OuroborosID))
@@ -1047,7 +1020,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Bronze"])))
         (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Silver"])))
@@ -1128,7 +1101,7 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Bronze"])))
         (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Silver"])))
         (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Golden"])))
@@ -1301,20 +1274,17 @@
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
 ;;GT-02's signer set VERBATIM, and the coin.TRANSFER grants are not decoration: `AQP-FVT|C_Issue`
-;;charges 100 STOA, and the STOA collector settles through `IGNIS.XB_MoveDalosFuel` -> `coin.transfer`
-;;out of the gas station. With only `PK_AncientHodler` signed, the issue died in coin.transfer's
+;;charges 100 STOA, and the STOA collector settles through `IGNIS.XB_MoveDalosFuel` -> `coin.C_Transmit`
+;;out of the gas station. With only `PK_AncientHodler` signed, the issue died in coin.C_Transmit's
 ;;guard -- six frames below anything this test is about.
 (env-sigs
   [ { "key": "PK_AncientHodler", "caps": [] }
     { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
     , "caps":
-      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+      [] } ])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (anhd:string KST.ANHD)
         (ouro:string (DALOS.UR_OuroborosID))
@@ -1360,6 +1330,24 @@
                 [true true]
                 [(RPS.UEV_AddRewardLinkContext flat ouro "PLAIN" "|")
                  (RPS.UEV_AddRewardLinkContext flat auryn "PLAIN" "|")])
+            ;;===== AND IT CANNOT BUY AN INERT LATCH ====================================
+            ;;A delegation vault IS class 0, so the farm-template latch used to admit it on that
+            ;;test alone -- succeed, charge, and write a template that UEV_FarmMembershipOk never
+            ;;reads, because that gate returns early on `dsa-family-id != BAR`. An inert latch is
+            ;;worse than a refused one: it reports protection that is not there.
+            ;;
+            ;;ATTRIBUTABLE BY MESSAGE, which is the only thing that can tell the new guard from
+            ;;the old behaviour. This vault has NO members, so before the guard existed the latch
+            ;;refused anyway -- at the enabled-member count, four checks later. Asserting the
+            ;;family message proves the family check is what ran. Delete the guard and this fails
+            ;;with "...EXACTLY ONE enabled member...", not with a pass.
+            (expect-failure "<<GT-12b>> a DELEGATION VAULT cannot latch a farm template"
+                "A delegation vault has its own template -- this is for ordinary farms"
+                (ref-TS02-C3::AQP-FVT|CC_LatchFarmTemplate anhd anhd flat))
+            ;;...and the same for the clear, which carries the same pair for the same reason.
+            (expect-failure "<<GT-12b>> ...nor clear one"
+                "A delegation vault has its own template -- this is for ordinary farms"
+                (ref-TS02-C3::AQP-FVT|C_ClearFarmTemplate anhd anhd flat))
         ]
     )
     ""
@@ -1393,14 +1381,7 @@
   [ { "key": "PK_AncientHodler", "caps": [] }
     { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
     , "caps":
-      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                       "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                       "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                       "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                       "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000.0) ] } ])
+      [] } ])
 (print "--- [GT-14 - 01 - a score the vault has not claimed yet] ---")
 ;;`UEV_AddScoreEntityScoreContext` is unprotected and directly callable, so the whole cost of these guards
 ;;is reaching them past four preceding enforces. This chain satisfies three of them already -- one owner
@@ -1415,8 +1396,8 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (fvt:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (ouro:string (DALOS.UR_OuroborosID))
         (pool:string "DHOuroLp-98c486052a51")
@@ -1526,14 +1507,7 @@
   [ { "key": "PK_AncientHodler", "caps": [] }
     { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
     , "caps":
-      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                       "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 5000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                       "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 5000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                       "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 5000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                       "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 5000.0) ] } ])
+      [] } ])
 (print "--- [GT-16 - 01 - a class-0 triplet must share one denominator] ---")
 ;;This chain's only triplet (GtAgencyBronze/Silver/Golden) is class 3, so every class-0 triplet rule was
 ;;unreachable. Four liquidity scores are issued here: three sharing OURO as their lp-denominator, and one
@@ -1541,8 +1515,8 @@
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (fvt:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (ouro:string (DALOS.UR_OuroborosID))
         (auryn:string (DALOS.UR_AurynID))
@@ -1741,10 +1715,7 @@
     { "key": "PK_Lumy", "caps": [] }
     { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
     , "caps":
-      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+      [] } ])
 (print "--- [GT-DOC1 - 01 - change the fee AFTER an inject, before the collect] ---")
 ;;DOC-CLAIM VERIFICATION (`_docclaims.py` G5). `08_DSA.pact` DSA|C>SET-AGENCY-FEE:
 ;;
@@ -1767,10 +1738,10 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (lumy:string KST.LUMY)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
     )
     (let
         (
@@ -1821,8 +1792,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
     )
     (let
         (
@@ -1860,8 +1831,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-RPS:module{AcquisitionRewardPerShareV14} RPS)
         (ref-SWP:module{SwapperV5} SWP)
         (ouro:string "OURO-98c486052a51")
     )
@@ -2012,9 +1983,9 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-15:module{OUiFifteenV2} O-UI-FIFTEEN)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
     )
     (let*
         (

@@ -80,12 +80,7 @@
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
           "caps":
-            [
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0)
-            ]
+            []
         }
     ]
 )
@@ -99,10 +94,10 @@
         (elite-id:string "ELITEAURYN-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjPool"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjFvt"))
@@ -156,12 +151,7 @@
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
           "caps":
-            [
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0)
-            ]
+            []
         }
     ]
 )
@@ -173,8 +163,8 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjFvt"))
     )
     (env-gas 0)
@@ -222,12 +212,7 @@
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
           "caps":
-            [
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0)
-            ]
+            []
         }
     ]
 )
@@ -239,8 +224,8 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjFvt"))
     )
     (env-gas 0)
@@ -276,12 +261,7 @@
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
           "caps":
-            [
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0)
-            ]
+            []
         }
     ]
 )
@@ -293,8 +273,8 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjFvt"))
     )
     (env-gas 0)
@@ -330,12 +310,7 @@
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
           "caps":
-            [
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0)
-            ]
+            []
         }
     ]
 )
@@ -347,8 +322,8 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjFvt"))
     )
     (env-gas 0)
@@ -385,12 +360,7 @@
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
           "caps":
-            [
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0)
-            ]
+            []
         }
     ]
 )
@@ -402,8 +372,8 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "ScaleInjFvt"))
         (g-pre:decimal (ref-FVT::UR_FVT-RG|CurrentRps fvt-id ouro-id))
     )

@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `f_euyR-J4pJ8WQkRwRkMkQNg6o7SjsjNf3CQ8SCRtV8` |
-| deployed size | 61,741 characters |
+| module hash | `hP_b1uot3pMJs5plfXtQI_m_HBSSIexREjexbTBK_D4` |
+| deployed size | 61,742 characters |
 | implements | `OuronetPolicyV2`, `DispenserV3` |
 | repository source | `2_CITIZEN/Stage_Z/03_DSP+.pact` |
 
@@ -44,7 +44,12 @@ _To be written._
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 12 | carries no StoicSyntax prefix | `CT_Namespace`, `GOV|CST1|SC_NAME`, `GOV|CST2|SC_NAME`, `GOV|CSTKey`, `GOV|CST|PBL`, `GOV|DSP-S2|PBL` …+6 |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **capabilities** on chain only: `DSP|STAGE-TWO-FLAT`, `DSP|STAGE-TWO-INJECT`, `DSP|STAGE-TWO-INJECT-FINALIZE`, `DSP|STAGE-TWO-MINTER`
+> - **capabilities** in the repository only: `DSP|STAGE-TWO-MINT`
+> - **functions** on chain only: `AA_OuroMinterStageTwo`, `AA_OuroMinterStageTwo_InjectLeg`, `AA_OuroMinterStageTwo_InjectLegFinalize`, `A_OuroMinterStageTwo_Flat`
+> - **functions** in the repository only: `A_OuroMinterStageTwo_Mint`
 
 **Capabilities** -- 13
 

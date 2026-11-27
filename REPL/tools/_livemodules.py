@@ -100,7 +100,16 @@ def repo_modules():
 SHAPES = {
     "schemas":      re.compile(r"\(defschema\s+([^\s)]+)", re.M),
     "tables":       re.compile(r"\(deftable\s+([^\s:)]+)", re.M),
-    "capabilities": re.compile(r"\(defcap\s+([^\s(]+)", re.M),
+    # `:` EXCLUDED, like the three below it -- added 2026-11-27. This one class was missing
+    # it, so a defcap with a RETURN TYPE was recorded under its annotated spelling:
+    # `(defcap GAS_PAYER:bool ...)` became the name "GAS_PAYER:bool". Harmless until a
+    # round shipped the module that has one -- PureV46 was the first to ship DALOS -- and
+    # then `_liveinterfaces.py --seal` refused a round that HAD landed, reporting
+    # `missing 1 declared name(s): GAS_PAYER`, because the round declares the bare name.
+    # A false refusal on a correct deploy is the worst shape this check can take: it
+    # teaches people to seal past it. Only ONE name in DALOS was affected; all 159
+    # functions were already read correctly, which is why it stayed hidden.
+    "capabilities": re.compile(r"\(defcap\s+([^\s:(]+)", re.M),
     "functions":    re.compile(r"\(defun\s+([^\s:(]+)", re.M),
     "pacts":        re.compile(r"\(defpact\s+([^\s:(]+)", re.M),
     "constants":    re.compile(r"\(defconst\s+([^\s:)]+)", re.M),
@@ -157,6 +166,13 @@ def probe():
         if prev.get("hash") == h and raw.get(name):
             reused += 1
             prev["repoPath"] = repo[name]
+            # SHAPES ARE RE-DERIVED ON A CACHE HIT, added 2026-11-27. The cache key is the module
+            # HASH, which is exact for the SOURCE -- but `shapes` is not source, it is a READING
+            # of source, and a reading can change without the source changing. When the `defcap`
+            # regex was fixed that day, every cached module kept its old shapes and the fix
+            # reached nothing: `--probe` reported "102 unchanged" and `--seal` went on refusing a
+            # round that had landed. Re-deriving costs one regex pass over text already in hand.
+            prev["shapes"] = shapes_of(raw[name])
             continue
         st, code = rpc(f'(at "code" (describe-module "{ns}.{name}"))')
         if st != "OK" or not isinstance(code, str):

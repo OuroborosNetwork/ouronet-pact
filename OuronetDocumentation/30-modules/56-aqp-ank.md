@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `JQL-_u2rHEuPHYS8cAa7w7Oyic-lx-JMnik1HLnEkKA` |
+| module hash | `NFR3fNmOsbOdh8idnOpHTmcBldgt1QJ2BtqR98j1rgw` |
 | deployed size | 129,132 characters |
 | implements | `OuronetPolicyV2`, `AcquisitionAnchorsV4` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact` |

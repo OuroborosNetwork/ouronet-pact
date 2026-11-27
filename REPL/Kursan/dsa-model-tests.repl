@@ -32,10 +32,7 @@
   [ { "key": "PK_AncientHodler", "caps": [] }
     { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
     , "caps":
-      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+      [] } ])
 (print "--- [DSA-MODEL-01 · 01 · define bronze/silver/gold single models + combine] ---")
 ;;==== DSA-MODEL-01 - define singles + combine triplet · 02 · let / invocation ==== ===============
 (print "--- [DSA-MODEL-01 - define singles + combine triplet · 02 · let / invocation] ---")
@@ -44,7 +41,7 @@
         (anhd:string KST.ANHD)
         (cust:string "CUSTODIANS-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
     )
     (let
         (
@@ -61,8 +58,8 @@
         (print (format "<(combine)> => \"{}\"" [(ref-TS02-C3::AQP-SCR|C_CombineTripletScoreModel anhd anhd "DsaCustModel" bronze-id silver-id gold-id)]))
         (let
             (
-                (bronze:object{AcquisitionSchemasV8.SCR|ScoreEntityModel} (AQP-SCORE.UR_SCR|ScoreEntityModel bronze-id))
-                (triplet:object{AcquisitionSchemasV8.SCR|ScoreEntityModel} (AQP-SCORE.UR_SCR|ScoreEntityModel model-id))
+                (bronze:object{AcquisitionSchemasV9.SCR|ScoreEntityModel} (AQP-SCORE.UR_SCR|ScoreEntityModel bronze-id))
+                (triplet:object{AcquisitionSchemasV9.SCR|ScoreEntityModel} (AQP-SCORE.UR_SCR|ScoreEntityModel model-id))
             )
             (map print
                 [
@@ -96,10 +93,7 @@
   [ { "key": "PK_AncientHodler", "caps": [] }
     { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
     , "caps":
-      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+      [] } ])
 (print "--- [DSA-MODEL-02 · 01 · duplicate + missing-sub-model rejected] ---")
 ;;==== DSA-MODEL-02 - guard rejections · 02 · let / invocation ==== ===============================
 (print "--- [DSA-MODEL-02 - guard rejections · 02 · let / invocation] ---")
@@ -107,7 +101,7 @@
     (
         (anhd:string KST.ANHD)
         (cust:string "CUSTODIANS-98c486052a51")
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
     )
     (map print
         [
@@ -141,10 +135,7 @@
   [ { "key": "PK_AncientHodler", "caps": [] }
     { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
     , "caps":
-      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+      [] } ])
 (print "--- [DSA-MODEL-03 · 01 · factory issues a conforming triplet for the operator] ---")
 ;;==== DSA-MODEL-03 - factory: issue a triplet score entity from the model · 02 · let / invocation ==== 
 (print "--- [DSA-MODEL-03 - factory: issue a triplet score entity from the model · 02 · let / invocation] ---")
@@ -152,8 +143,8 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
     )
     (let
         (

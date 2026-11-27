@@ -789,7 +789,9 @@
                     )
                     (if (> present-stoa-balance 0.0)
                         (with-capability (LIQUIDFUEL|C>ADMIN_FUEL)
-                            (install-capability (ref-coin::TRANSFER orb-stoa lq-stoa present-stoa-balance))
+                            ;;NO install-capability -- C_WrapStoa's native leg is unmanaged now,
+                            ;;and a stale install THROWS under an unscoped signer. The amount here
+                            ;;is a BALANCE, which is why the install existed at all.
                             (ref-IGNIS::UDC_ConcatenateOutputCumulators
                                 [
                                     (ref-LIQUID::C_WrapStoa patron orb-sc present-stoa-balance)

@@ -270,7 +270,10 @@ ACCEPTED_STALE_MODREFS = {
     "REPL/tools/_callarity.py":        {"AcquisitionScoresV2": "docstring: 'the alias is not the module name'"},
     "REPL/tools/_chaintxsim.py":       {"OuronetDalosV2": "docstring: names what was LIVE at the time, deliberately"},
     "REPL/tools/_deploybundle.py":     {"OuronetDalosV2": "round `why` prose, recording a past sweep",
-                                        "VestingV3": "round `why` prose, a worked example of a load failure"},
+                                        "VestingV3": "round `why` prose, a worked example of a load failure",
+                                        "DispenserV3": "round `why` prose, PureV48 stating its own cascade "
+                                                       "-- the reason must NOT quote the modref token "
+                                                       "itself, or this file flags its own registry"},
     "REPL/tools/_hardcodedids.py":     {"OuronetDalosV1": "docstring: describes the PRE-sweep live module"},
     "REPL/tools/_ignis_price_sheet.py":{"BrandingUsagePrimaryV2": "comment: 'an alias is NOT the module name'",
                                         "AcquisitionPoolsV2": "comment: alias-resolution example"},

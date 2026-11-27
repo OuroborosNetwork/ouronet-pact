@@ -19,20 +19,20 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `FneGdX33i3Xzf7SLRuYrNoDrbJz_k_07fOKUUhuLAJU` |
-| deployed size | 43,005 characters |
-| implements | `AcquisitionRewardCostsV2` |
+| module hash | `6mIgTc_hOmpYIf4Jaf2o1F54UELl5O9OoSY-Ms8_JcE` |
+| deployed size | 47,974 characters |
+| implements | `AcquisitionRewardCostsV4` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact` |
 
 **Capabilities** — 2
 
 `GOV`, `GOV|RPSC_ADMIN`
 
-**Functions** — 28, grouped by what their prefix promises
+**Functions** — 35, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
-| `URCi_` cost readers | 19 | returns what an operation will charge | `URCi_AddRewardLink`, `URCi_AddScoreEntity`, `URCi_BurnRoyaltyCustody`, `URCi_Collect`, `URCi_CollectFull`, `URCi_CollectableStakeFlow` …+13 |
+| `URCi_` cost readers | 26 | returns what an operation will charge | `URCi_AddRewardLink`, `URCi_AddScoreEntity`, `URCi_AdmitScoreEntity`, `URCi_BurnRoyaltyCustody`, `URCi_ClearFarmTemplate`, `URCi_Collect` …+20 |
 | `URC_` derived reads | 5 | read and derive; no enforce | `URC_CollectForcedFixIgnis`, `URC_CollectLadderPreview`, `URC_CollectTransferLegIgnis`, `URC_CollectXferIgnis`, `URC_HeterogeneousLaneRouteIgnis` |
 | `UDC_` constructors | 1 | named object constructors | `UDC_LadderPreview` |
 | *(unclassified)* | 3 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `GOV|Demiurgoi` |
@@ -43,11 +43,11 @@ _To be written._
 
 `GOV`, `GOV|RPSC_ADMIN`
 
-**Functions** -- 28, grouped by what the prefix promises
+**Functions** -- 35, grouped by what the prefix promises
 
-*Cost readers* (19) — price an operation; the exec path and the preview both call these
+*Cost readers* (26) — price an operation; the exec path and the preview both call these
 
-`URCi_AddRewardLink`, `URCi_AddScoreEntity`, `URCi_BurnRoyaltyCustody`, `URCi_Collect`, `URCi_CollectFull`, `URCi_CollectableStakeFlow`, `URCi_Control`, `URCi_FuelRoyaltyCustody`, `URCi_InjectFull`, `URCi_OrtoFungibleStakeFlow`, `URCi_RotateOwnership`, `URCi_SetCommonDenominator`, `URCi_SetMosaic`, `URCi_SetQualitySplit`, `URCi_SetSplitMode`, `URCi_ToggleRewardLink`, `URCi_ToggleScoreEntityLink`, `URCi_TrueFungibleStakeFlow`, `URCi_WithdrawRoyaltyCustody`
+`URCi_AddRewardLink`, `URCi_AddScoreEntity`, `URCi_AdmitScoreEntity`, `URCi_BurnRoyaltyCustody`, `URCi_ClearFarmTemplate`, `URCi_Collect`, `URCi_CollectFull`, `URCi_CollectableStakeFlow`, `URCi_Control`, `URCi_FuelRoyaltyCustody`, `URCi_InjectFull`, `URCi_LatchFarmTemplate`, `URCi_OrtoFungibleStakeFlow`, `URCi_RecomputeMemberCounts`, `URCi_RegisterScoreEntity`, `URCi_RejectScoreEntity`, `URCi_RotateOwnership`, `URCi_SetCommonDenominator`, `URCi_SetMosaic`, `URCi_SetQualitySplit`, `URCi_SetSplitMode`, `URCi_ToggleRewardLink`, `URCi_ToggleScoreEntityLink`, `URCi_TrueFungibleStakeFlow`, `URCi_WithdrawRoyaltyCustody`, `URCi_WithdrawScoreEntity`
 
 *Derived reads* (5) — read and compute; no enforce
 

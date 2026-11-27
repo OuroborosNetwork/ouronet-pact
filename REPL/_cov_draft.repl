@@ -16,7 +16,7 @@
 (namespace "ouronet-ns")
 (let
     (
-        (ref-DALOS:module{OuronetDalosV1} DALOS)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
         (aoz:string KST.AOZT)
         (split-kda:[decimal] (ref-DALOS::URC_SplitKDAPrices aoz (ref-DALOS::UR_UsagePrice "dpmf")))
     )
@@ -24,19 +24,14 @@
         [
             { "key": "PK_AOZ", "caps": [] }
             { "key": "95a59029029524ebb250b2fafe6826ff88bb59c527d661cba3279d09a51d3bdf", "caps":
-                [
-                    (coin.TRANSFER "k:95a59029029524ebb250b2fafe6826ff88bb59c527d661cba3279d09a51d3bdf" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-kda))
-                    (coin.TRANSFER "k:95a59029029524ebb250b2fafe6826ff88bb59c527d661cba3279d09a51d3bdf" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-kda))
-                    (coin.TRANSFER "k:95a59029029524ebb250b2fafe6826ff88bb59c527d661cba3279d09a51d3bdf" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-kda))
-                    (coin.TRANSFER "k:95a59029029524ebb250b2fafe6826ff88bb59c527d661cba3279d09a51d3bdf" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-kda))
-                ]
+                []
             }
         ]
     )
 )
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV1} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (aoz:string KST.AOZT)
         (ids:list
             (ref-TS01-C1::DPOF|C_Issue
@@ -57,7 +52,7 @@
 (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (patron:string KST.ANHD)
         (ps:string "PlebeicStrength-98c486052a51")
         (th-k:string "THKOSON-98c486052a51")
@@ -73,8 +68,8 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
-        (ref-DALOS:module{OuronetDalosV1} DALOS)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
         (aoz:string KST.AOZT)
         (patron:string KST.ANHD)
         (ps:string "PlebeicStrength-98c486052a51")
@@ -100,12 +95,7 @@
             [
                 { "key": "PK_AOZ", "caps": [] }
                 { "key": "95a59029029524ebb250b2fafe6826ff88bb59c527d661cba3279d09a51d3bdf", "caps":
-                    [
-                        (coin.TRANSFER "k:95a59029029524ebb250b2fafe6826ff88bb59c527d661cba3279d09a51d3bdf" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 blue-split))
-                        (coin.TRANSFER "k:95a59029029524ebb250b2fafe6826ff88bb59c527d661cba3279d09a51d3bdf" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 blue-split))
-                        (coin.TRANSFER "k:95a59029029524ebb250b2fafe6826ff88bb59c527d661cba3279d09a51d3bdf" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 blue-split))
-                        (coin.TRANSFER "k:95a59029029524ebb250b2fafe6826ff88bb59c527d661cba3279d09a51d3bdf" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 blue-split))
-                    ]
+                    []
                 }
             ]
         )
@@ -123,7 +113,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (aoz:string KST.AOZT)
         (patron:string KST.ANHD)
         (ps:string "PlebeicStrength-98c486052a51")
@@ -147,7 +137,7 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (aoz:string KST.AOZT)
         (patron:string KST.ANHD)
         (ps:string "PlebeicStrength-98c486052a51")
@@ -170,8 +160,8 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } { "key": "PK_AncientHodler", "caps": [] } ])
 (let
     (
-        (ref-TS01-A:module{TalosStageOne_AdminV1} TS01-A)
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (aoz:string KST.AOZT)
         (ancienthodler:string KST.ANHD)
         (ps:string "PlebeicStrength-98c486052a51")

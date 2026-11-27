@@ -76,12 +76,7 @@
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
           "caps":
-            [
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0)
-            ]
+            []
         }
     ]
 )
@@ -94,8 +89,8 @@
         (ouro-id:string "OURO-98c486052a51")
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (score-id:string (ref-U|DALOS::UDC_Makeid "StreamScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "StreamVault"))
@@ -149,7 +144,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid "StreamScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "StreamVault"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "StreamPool"))
@@ -162,10 +157,7 @@
     (env-sigs
         [ { "key": "PK_AncientHodler", "caps": [] }
           { "key": gs-key, "caps":
-            [ (coin.TRANSFER (concat ["k:" gs-key]) "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+            [] } ])
     (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible patron anhd anhd pool-id ouro-id 100.0)
     (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 86400)
     ;;==== T-STREAM-01 · 02 · @T0+12h: fund EMMA + EMMA stakes 100 (drip credits ANHD the h0-12 slice = 120) ====
@@ -175,10 +167,7 @@
         [ { "key": "PK_AncientHodler", "caps": [] }
           { "key": "PK_Emma", "caps": [] }
           { "key": gs-key, "caps":
-            [ (coin.TRANSFER (concat ["k:" gs-key]) "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+            [] } ])
     (if (< (ref-DPTF::UR_AccountSupply ouro-id emma) 100.0)
         (ref-TS01-C1::DPTF|C_Transfer patron anhd emma ouro-id 100.0 true) true)
     (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible patron emma emma pool-id ouro-id 100.0)
@@ -189,10 +178,7 @@
         [ { "key": "PK_AncientHodler", "caps": [] }
           { "key": "PK_Emma", "caps": [] }
           { "key": gs-key, "caps":
-            [ (coin.TRANSFER (concat ["k:" gs-key]) "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+            [] } ])
     ;;FUNCTION-COVERAGE (G6, Tier 1: RPS reward math). `RPS::URC_LiveClaimable` is the UI's read-only
     ;;projection of what a user would be paid RIGHT NOW, streams dripped in memory and nothing
     ;;written. It had never been called from any .repl, and neither had the two functions it is built
@@ -278,7 +264,7 @@
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid "StreamScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "StreamVault"))
         (t2:time (time "2026-12-01T00:00:00Z"))
@@ -292,10 +278,7 @@
     (env-sigs
         [ { "key": "PK_AncientHodler", "caps": [] }
           { "key": gs-key, "caps":
-            [ (coin.TRANSFER (concat ["k:" gs-key]) "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+            [] } ])
     (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 86400)
     ;;==== T-STREAM-02 · 02 · @t2+12h: clear A's first half, then add stream B 240/24h (now 2 overlapping) ====
     (print "--- [T-STREAM-02 · 02 · @t2+12h clear + stream B 240/24h] ---")
@@ -304,10 +287,7 @@
         [ { "key": "PK_AncientHodler", "caps": [] }
           { "key": "PK_Emma", "caps": [] }
           { "key": gs-key, "caps":
-            [ (coin.TRANSFER (concat ["k:" gs-key]) "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+            [] } ])
     (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)
     (ref-TS02-C3::AQP-FVT|CC_Collect emma emma fvt-id 1 score-id ouro-id)
     (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 86400)
@@ -348,7 +328,7 @@
         (ouro-id:string "OURO-98c486052a51")
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid "StreamScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "StreamVault"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "StreamPool"))
@@ -362,10 +342,7 @@
         [ { "key": "PK_AncientHodler", "caps": [] }
           { "key": "PK_Emma", "caps": [] }
           { "key": gs-key, "caps":
-            [ (coin.TRANSFER (concat ["k:" gs-key]) "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+            [] } ])
     (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)
     (ref-TS02-C3::AQP-FVT|CC_Collect emma emma fvt-id 1 score-id ouro-id)
     (expect "<<T-STREAM-03>> old streams drained (count 0)" 0 (AQP-FVT.UR_FVT-RG|StreamCount fvt-id ouro-id))
@@ -382,10 +359,7 @@
     (env-sigs
         [ { "key": "PK_AncientHodler", "caps": [] }
           { "key": gs-key, "caps":
-            [ (coin.TRANSFER (concat ["k:" gs-key]) "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+            [] } ])
     (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible patron anhd anhd pool-id ouro-id 100.0)
     (let ((zombie:decimal (AQP-FVT.UR_FVT-RG|ZombieRewards fvt-id ouro-id)))
         (map print
@@ -415,7 +389,7 @@
         (ouro-id:string "OURO-98c486052a51")
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "StreamVault"))
         (gs-key:string "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263")
     )
@@ -423,10 +397,7 @@
     (env-sigs
         [ { "key": "PK_AncientHodler", "caps": [] }
           { "key": gs-key, "caps":
-            [ (coin.TRANSFER (concat ["k:" gs-key]) "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+            [] } ])
     (map print
         [ (expect-failure "<<T-STREAM-04>> duration < 1h rejected" "FVT|Stream: duration must be 1h"
             (ref-TS02-C3::AQP-FVT|CC_InjectStream patron patron fvt-id ouro-id 240.0 1800))
@@ -482,7 +453,7 @@
         (ouro-id:string "OURO-98c486052a51")
         (ouro-owner:string (AQP-ANK.URC_AnchorableAssetOwner ouro-id [true true]))
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid "StreamScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "StreamVault"))
         (t5:time (time "2027-09-01T00:00:00Z"))
@@ -493,10 +464,7 @@
     (env-sigs
         [ { "key": "PK_AncientHodler", "caps": [] }
           { "key": gs-key, "caps":
-            [ (coin.TRANSFER (concat ["k:" gs-key]) "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-              (coin.TRANSFER (concat ["k:" gs-key]) "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+            [] } ])
     ;;==== baseline: collect with NO active stream (drip fast-returns) ====
     ;;
     ;;RESHAPED 2026-10-28. This block used to drain, then collect NOTHING, and measure that as
@@ -524,10 +492,7 @@
         (env-sigs
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": gs-key, "caps":
-                [ (coin.TRANSFER (concat ["k:" gs-key]) "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-                  (coin.TRANSFER (concat ["k:" gs-key]) "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-                  (coin.TRANSFER (concat ["k:" gs-key]) "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-                  (coin.TRANSFER (concat ["k:" gs-key]) "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+                [] } ])
         (print "--- [T-STREAM-05 · stream-active collect (drip)] ---")
         (env-gas 0)
         (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)
@@ -567,8 +532,8 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid "FarmStreamScore"))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "FarmStreamFvt"))
         (pool-id:string (ref-U|DALOS::UDC_Makeid "FarmStreamPool"))
@@ -583,10 +548,7 @@
         (env-sigs
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": gs-key, "caps":
-                [ (coin.TRANSFER (concat ["k:" gs-key]) "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-                  (coin.TRANSFER (concat ["k:" gs-key]) "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-                  (coin.TRANSFER (concat ["k:" gs-key]) "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-                  (coin.TRANSFER (concat ["k:" gs-key]) "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+                [] } ])
         ;; farm score is a class-0 LP score (lp-denominator = OURO full id, per README_HOWTO_FVT)
         (ref-TS02-C3::AQP-SCR|C_IssueLiquidityScore patron patron "FarmStreamScore" 12 ouro-id 1.0 1.0)
         (ref-TS02-C3::AQP-POOL|C_Issue patron (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 0 lp-id) "FarmStreamPool" lp-id 0)
@@ -609,10 +571,7 @@
         (env-sigs
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": gs-key, "caps":
-                [ (coin.TRANSFER (concat ["k:" gs-key]) "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-                  (coin.TRANSFER (concat ["k:" gs-key]) "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-                  (coin.TRANSFER (concat ["k:" gs-key]) "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-                  (coin.TRANSFER (concat ["k:" gs-key]) "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+                [] } ])
         (let ((anhd-pre:decimal (ref-DPTF::UR_AccountSupply ouro-id anhd)))
             (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)
             (let ((payout:decimal (- (ref-DPTF::UR_AccountSupply ouro-id anhd) anhd-pre)))

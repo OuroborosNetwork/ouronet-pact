@@ -333,12 +333,7 @@
     [   
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", 
-          "caps": [
-                    (coin.TRANSFER 
-                    "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI"
-                    "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    150.0)
-                  ]
+          "caps": []
         }
     ]
 )

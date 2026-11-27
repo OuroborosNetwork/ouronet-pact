@@ -349,14 +349,7 @@
     (env-sigs
         [
             ;;Inject 12 from Coca
-            { "key": "5825727fa44c23e1c7345e98922e811ace780618fd7a603d4bbad68d31cdcdba", "caps": 
-                [
-                    ;(coin.TRANSFER 
-                    ;    "k:5825727fa44c23e1c7345e98922e811ace780618fd7a603d4bbad68d31cdcdba" 
-                    ;    (coin.URV|KONTO) 
-                    ;    12.0
-                    ;)
-                ]
+            { "key": "5825727fa44c23e1c7345e98922e811ace780618fd7a603d4bbad68d31cdcdba", "caps": []
             }
         ]
     )

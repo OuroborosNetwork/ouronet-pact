@@ -24,7 +24,7 @@
 (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
 (let*
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV1} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (byta:string KST.ANHD)     ;; "attacker" - pays gas, controls nothing about `lumy`; the
                                    ;; identity doesn't matter, the bug is that NO relationship
                                    ;; to the target account is required at all

@@ -34,7 +34,7 @@
         (amount:decimal         100.0)
         (ref-U|DALOS:module{UtilityDalosV2}                 U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4}      DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13}    TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15}    TS02-C3)
         (pool-id:string         (ref-U|DALOS::UDC_Makeid "TfStakePool"))
         ;; 1) PREVIEW on pre-stake state
         (info                   (AQP-INFO.INFO_AQP-POOL|StakeTrueFungible
@@ -97,7 +97,7 @@
         (amount:decimal         50.0)
         (ref-U|DALOS:module{UtilityDalosV2}                 U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4}      DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13}    TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15}    TS02-C3)
         (pool-id:string         (ref-U|DALOS::UDC_Makeid "TfStakePool"))
         (info                   (AQP-INFO.INFO_AQP-POOL|UnstakeTrueFungible
                                     patron pool-id owner-id beneficiary-id ouro-id amount))
@@ -158,7 +158,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
@@ -172,16 +172,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart))
-                ]
+                []
             }
         ]
     )
@@ -221,7 +212,7 @@
         (ref-U|DALOS:module{UtilityDalosV2}                 U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4}      DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3}      DPOF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13}    TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15}    TS02-C3)
         (pool-id:string         (ref-U|DALOS::UDC_Makeid "InfoGtOfPool"))
         (stake-nonce:integer    (at 0 (ref-DPOF::URH_AccountNonces owner-id dpof-id)))
         (nonces:[integer]       [stake-nonce])
@@ -298,7 +289,7 @@
         (pool-name:string "InfoGtSfPool")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -311,16 +302,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart))
-                ]
+                []
             }
         ]
     )
@@ -356,7 +338,7 @@
         (ref-U|DALOS:module{UtilityDalosV2}                 U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4}      DPTF)
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13}    TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15}    TS02-C3)
         (pool-id:string         (ref-U|DALOS::UDC_Makeid "InfoGtSfPool"))
         (owned:[integer]        (ref-DPDC::URH_AccountNonces owner-id dpsf-id true))
         (stake-nonce:integer    (at 0 owned))
@@ -422,7 +404,7 @@
         (amount:decimal         100.0)
         (ref-U|DALOS:module{UtilityDalosV2}                 U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4}      DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13}    TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15}    TS02-C3)
         (pool-id:string         (ref-U|DALOS::UDC_Makeid "TfStakePool"))
     )
     ;; 1) Re-stake a fresh TF position so there is something to vacate (TfStakePool is restakeable).
@@ -437,7 +419,7 @@
         )
         (let
             (
-                (legs:[object{AcquisitionSchemasV8.VCT|VacateTfLeg}]
+                (legs:[object{AcquisitionSchemasV9.VCT|VacateTfLeg}]
                     (AQP-VCT.UC_TfLegsFromParallelArrays [owner-id] [beneficiary-id] [staked-bal]))
             )
         (let
@@ -487,18 +469,18 @@
         (gas-id:string          "GAS-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2}                 U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4}      DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13}    TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15}    TS02-C3)
         (pool-id:string         (ref-U|DALOS::UDC_Makeid "InfoGtOfPool"))
     )
     ;; PHASE-1 dirty-read scan: the exact lane plan the exec consumes, fed to BOTH INFO and exec.
     (let
         (
-            (lane:object{AcquisitionSchemasV8.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateOrtoFungiblePoolLegs pool-id)))
+            (lane:object{AcquisitionSchemasV9.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateOrtoFungiblePoolLegs pool-id)))
         )
         (let
             (
                 (dpof-id:string (at "asset-id" lane))
-                (legs:[object{AcquisitionSchemasV8.VCT|VacateNonceLeg}] (at "legs" lane))
+                (legs:[object{AcquisitionSchemasV9.VCT|VacateNonceLeg}] (at "legs" lane))
             )
             (let
                 (
@@ -512,9 +494,9 @@
                 (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateOrtoFungible)> => \"{}\""
                     [(ref-TS02-C3::AQP-POOL|CCp_BatchVacateOrtoFungible
                         patron pool-id dpof-id
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateNonceLeg}) (at "nonces" l)) legs))]))
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateNonceLeg}) (at "nonces" l)) legs))]))
                 (let ((post-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron)))
                     (print (format "<(post-gas)> = {} ; actual delta = {}" [post-gas (- pre-gas post-gas)]))
                     (map print
@@ -549,17 +531,17 @@
         (son:bool               true)
         (ref-U|DALOS:module{UtilityDalosV2}                 U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4}      DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13}    TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15}    TS02-C3)
         (pool-id:string         (ref-U|DALOS::UDC_Makeid "InfoGtSfPool"))
     )
     (let
         (
-            (lane:object{AcquisitionSchemasV8.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateCollectablesPoolLegs pool-id son)))
+            (lane:object{AcquisitionSchemasV9.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateCollectablesPoolLegs pool-id son)))
         )
         (let
             (
                 (dpsf-id:string (at "asset-id" lane))
-                (legs:[object{AcquisitionSchemasV8.VCT|VacateNonceLeg}] (at "legs" lane))
+                (legs:[object{AcquisitionSchemasV9.VCT|VacateNonceLeg}] (at "legs" lane))
             )
             (let
                 (
@@ -573,10 +555,10 @@
                 (print (format "<(TS02-C3.AQP-POOL|CCp_BatchVacateCollectables)> => \"{}\""
                     [(ref-TS02-C3::AQP-POOL|CCp_BatchVacateCollectables
                         patron pool-id dpsf-id son
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateNonceLeg}) (at "nonces" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateNonceLeg}) (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs))]))
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateNonceLeg}) (at "nonces" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateNonceLeg}) (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs))]))
                 (let ((post-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron)))
                     (print (format "<(post-gas)> = {} ; actual delta = {}" [post-gas (- pre-gas post-gas)]))
                     (map print
@@ -612,7 +594,7 @@
         (pool-name:string "InfoGtTfDrPool")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -622,14 +604,7 @@
         [ { "key": "PK_AncientHodler", "caps": [] }
           { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
             "caps":
-              [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart)) ] } ])
+              [] } ])
     (ref-TS02-C3::AQP-SCR|C_IssueTrueFungibleScore patron owner-konto score-name 12 1.0)
     (ref-TS02-C3::AQP-POOL|C_Issue patron (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 1 ouro-id) pool-name ouro-id 1)
     (ref-TS02-C3::AQP-POOL|C_AddScore patron (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id score-id)
@@ -657,7 +632,7 @@
     (
         (patron:string KST.ANHD) (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "InfoGtTfDrPool"))
     )
     (print (format "<(stake)> => \"{}\""
@@ -684,18 +659,18 @@
         (patron:string KST.ANHD) (gas-id:string "GAS-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "InfoGtTfDrPool"))
     )
     ;; PHASE-1 dirty-read scan: the exact TF lane plan, fed to BOTH INFO and exec.
     (let
         (
-            (lane:object{AcquisitionSchemasV8.VCT|VacateTfLane} (at 0 (AQP-VCT.URH_VacateTrueFungiblePoolLegs pool-id)))
+            (lane:object{AcquisitionSchemasV9.VCT|VacateTfLane} (at 0 (AQP-VCT.URH_VacateTrueFungiblePoolLegs pool-id)))
         )
         (let
             (
                 (dptf-id:string (at "asset-id" lane))
-                (legs:[object{AcquisitionSchemasV8.VCT|VacateTfLeg}] (at "legs" lane))
+                (legs:[object{AcquisitionSchemasV9.VCT|VacateTfLeg}] (at "legs" lane))
             )
             (let
                 (
@@ -708,9 +683,9 @@
                     [predicted (length legs) pre-gas]))
                 (print (format "<(TS02-C3.AQP-POOL|AAp_BatchDrainTrueFungible)> => \"{}\""
                     [(ref-TS02-C3::AQP-POOL|AAp_BatchDrainTrueFungible pool-id dptf-id
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateTfLeg}) (at "owner-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateTfLeg}) (at "beneficiary-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateTfLeg}) (at "balance" l)) legs))]))
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateTfLeg}) (at "owner-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateTfLeg}) (at "beneficiary-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateTfLeg}) (at "balance" l)) legs))]))
                 (let ((post-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron)))
                     (print (format "<(post-gas)> = {} ; actual delta = {}" [post-gas (- pre-gas post-gas)]))
                     (map print
@@ -750,7 +725,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -760,14 +735,7 @@
         [ { "key": "PK_AncientHodler", "caps": [] }
           { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
             "caps":
-              [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart)) ] } ])
+              [] } ])
     ;; reuse an owned MVST nonce (the OF vacate returned its nonce to the owner) — drain takes the full tracked position
     (ref-TS02-C3::AQP-SCR|C_IssueOrtoFungibleScore patron owner-konto score-name 12 1.0 1.0)
     (ref-TS02-C3::AQP-POOL|C_Issue patron (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 2 dpof-id) pool-name dpof-id 2)
@@ -797,7 +765,7 @@
         (patron:string KST.ANHD) (dpof-id:string "MVST-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "InfoGtOfDrPool"))
         (owned:[integer] (ref-DPOF::URH_AccountNonces patron dpof-id))
     )
@@ -828,14 +796,14 @@
         (patron:string KST.ANHD) (gas-id:string "GAS-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "InfoGtOfDrPool"))
     )
-    (let ((lane:object{AcquisitionSchemasV8.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateOrtoFungiblePoolLegs pool-id))))
+    (let ((lane:object{AcquisitionSchemasV9.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateOrtoFungiblePoolLegs pool-id))))
         (let
             (
                 (dpof-id:string (at "asset-id" lane))
-                (legs:[object{AcquisitionSchemasV8.VCT|VacateNonceLeg}] (at "legs" lane))
+                (legs:[object{AcquisitionSchemasV9.VCT|VacateNonceLeg}] (at "legs" lane))
             )
             (let
                 (
@@ -848,9 +816,9 @@
                     [predicted (length legs) pre-gas]))
                 (print (format "<(CCp_BatchDrainOrtoFungible)> => \"{}\""
                     [(ref-TS02-C3::AQP-POOL|AAp_BatchDrainOrtoFungible pool-id dpof-id
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateNonceLeg}) (at "nonces" l)) legs))]))
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateNonceLeg}) (at "nonces" l)) legs))]))
                 (let ((post-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron)))
                     (print (format "<(post-gas)> = {} ; actual delta = {}" [post-gas (- pre-gas post-gas)]))
                     (map print
@@ -888,7 +856,7 @@
         (score-name:string "InfoGtSfDrScore") (fvt-name:string "InfoGtSfDrVault") (pool-name:string "InfoGtSfDrPool")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -898,14 +866,7 @@
         [ { "key": "PK_AncientHodler", "caps": [] }
           { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
             "caps":
-              [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart)) ] } ])
+              [] } ])
     (ref-TS02-C3::AQP-SCR|C_IssueSemiFungibleScore patron owner-konto score-name 3 true)
     (ref-TS02-C3::AQP-POOL|C_Issue patron (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 3 dpsf-id) pool-name dpsf-id 3)
     (ref-TS02-C3::AQP-POOL|C_AddScore patron (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id score-id)
@@ -934,7 +895,7 @@
         (patron:string KST.ANHD) (dpsf-id:string "DHCD-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "InfoGtSfDrPool"))
         (owned:[integer] (ref-DPDC::URH_AccountNonces patron dpsf-id true))
     )
@@ -964,14 +925,14 @@
         (patron:string KST.ANHD) (gas-id:string "GAS-98c486052a51") (son:bool true)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "InfoGtSfDrPool"))
     )
-    (let ((lane:object{AcquisitionSchemasV8.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateCollectablesPoolLegs pool-id son))))
+    (let ((lane:object{AcquisitionSchemasV9.VCT|VacateNonceLane} (at 0 (AQP-VCT.URH_VacateCollectablesPoolLegs pool-id son))))
         (let
             (
                 (coll-id:string (at "asset-id" lane))
-                (legs:[object{AcquisitionSchemasV8.VCT|VacateNonceLeg}] (at "legs" lane))
+                (legs:[object{AcquisitionSchemasV9.VCT|VacateNonceLeg}] (at "legs" lane))
             )
             (let
                 (
@@ -984,10 +945,10 @@
                     [predicted (length legs) pre-gas]))
                 (print (format "<(CCp_BatchDrainCollectable)> => \"{}\""
                     [(ref-TS02-C3::AQP-POOL|AAp_BatchDrainCollectable pool-id coll-id son
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateNonceLeg}) (at "nonces" l)) legs)
-                        (map (lambda (l:object{AcquisitionSchemasV8.VCT|VacateNonceLeg})
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateNonceLeg}) (at "nonces" l)) legs)
+                        (map (lambda (l:object{AcquisitionSchemasV9.VCT|VacateNonceLeg})
                                 (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs))]))
                 (let ((post-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron)))
                     (print (format "<(post-gas)> = {} ; actual delta = {}" [post-gas (- pre-gas post-gas)]))
@@ -1027,7 +988,7 @@
         (score-name:string "InfoGtFvScore") (fvt-name:string "InfoGtFvVault") (pool-name:string "InfoGtFvPool")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -1037,14 +998,7 @@
         [ { "key": "PK_AncientHodler", "caps": [] }
           { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
             "caps":
-              [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart)) ] } ])
+              [] } ])
     (ref-TS02-C3::AQP-SCR|C_IssueTrueFungibleScore patron owner-konto score-name 12 1.0)
     (ref-TS02-C3::AQP-POOL|C_Issue patron (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 1 ouro-id) pool-name ouro-id 1)
     (ref-TS02-C3::AQP-POOL|C_AddScore patron (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id score-id)
@@ -1072,7 +1026,7 @@
     (
         (patron:string KST.ANHD) (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "InfoGtFvPool"))
     )
     (print (format "<(stake)> => \"{}\""
@@ -1099,16 +1053,16 @@
         (patron:string KST.ANHD) (gas-id:string "GAS-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "InfoGtFvPool"))
     )
     ;; PHASE-1 dirty-read scan fed to both INFO and exec. Class-1 (TF-family): the exec's
     ;; CC_FullVacate scans TF + OF satellite lanes ONLY (never collectables), so coll-lanes = [].
     (let
         (
-            (tf-lanes:[object{AcquisitionSchemasV8.VCT|VacateTfLane}] (AQP-VCT.URH_VacateTrueFungiblePoolLegs pool-id))
-            (of-lanes:[object{AcquisitionSchemasV8.VCT|VacateNonceLane}] (AQP-VCT.URH_VacateOrtoFungiblePoolLegs pool-id))
-            (coll-lanes:[object{AcquisitionSchemasV8.VCT|VacateNonceLane}] [])
+            (tf-lanes:[object{AcquisitionSchemasV9.VCT|VacateTfLane}] (AQP-VCT.URH_VacateTrueFungiblePoolLegs pool-id))
+            (of-lanes:[object{AcquisitionSchemasV9.VCT|VacateNonceLane}] (AQP-VCT.URH_VacateOrtoFungiblePoolLegs pool-id))
+            (coll-lanes:[object{AcquisitionSchemasV9.VCT|VacateNonceLane}] [])
         )
         (let
             (
@@ -1165,7 +1119,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -1235,7 +1189,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (patron:string KST.ANHD)
@@ -1314,7 +1268,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (patron:string KST.ANHD)
@@ -1388,9 +1342,9 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-VCT:module{AcquisitionVacateV10} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV11} AQP-VCT)
         (patron:string KST.ANHD)
         (pool-id:string "InfoGtSfDrPool-98c486052a51")
         (gas-id:string "GAS-98c486052a51")
@@ -1457,9 +1411,9 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-VCT:module{AcquisitionVacateV10} AQP-VCT)
+        (ref-VCT:module{AcquisitionVacateV11} AQP-VCT)
         (patron:string KST.ANHD)
         (pool-id:string "InfoGtTfDrPool-98c486052a51")
         (gas-id:string "GAS-98c486052a51")
@@ -1520,7 +1474,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
     )
-    ;;The STOA fee is a real coin.transfer split 10/20/30/40 across the four fee targets, so it needs
+    ;;The STOA fee is a real coin.C_Transmit split 10/20/30/40 across the four fee targets, so it needs
     ;;one managed `coin.TRANSFER` per leg, sized from the same split the collector uses.
     (let ((split-stoa:[decimal]
               (ref-DALOS::URC_SplitSTOAPrices KST.ANHD (ref-IGNIS::UC_StoaPrice "issue-pool"))))
@@ -1528,20 +1482,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -1596,7 +1543,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
     )
-    ;;The STOA fee is a real coin.transfer split 10/20/30/40 across the four fee targets, so it needs
+    ;;The STOA fee is a real coin.C_Transmit split 10/20/30/40 across the four fee targets, so it needs
     ;;one managed `coin.TRANSFER` per leg, sized from the same split the collector uses.
     (let ((split-stoa:[decimal]
               (ref-DALOS::URC_SplitSTOAPrices KST.ANHD (ref-IGNIS::UC_StoaPrice "issue-fvt"))))
@@ -1604,20 +1551,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -1675,7 +1615,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
     )
-    ;;The STOA fee is a real coin.transfer split 10/20/30/40 across the four fee targets, so it needs
+    ;;The STOA fee is a real coin.C_Transmit split 10/20/30/40 across the four fee targets, so it needs
     ;;one managed `coin.TRANSFER` per leg, sized from the same split the collector uses.
     (let ((split-stoa:[decimal]
               (ref-DALOS::URC_SplitSTOAPrices KST.ANHD (ref-IGNIS::UC_StoaPrice "issue-score"))))
@@ -1683,20 +1623,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -1757,7 +1690,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (patron:string KST.ANHD)
         (gas-id:string "GAS-98c486052a51")
@@ -1801,7 +1734,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (patron:string KST.ANHD)
         (gas-id:string "GAS-98c486052a51")
@@ -1863,7 +1796,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -1924,7 +1857,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (patron:string KST.ANHD)
         (dpsf-id:string "DHCD-98c486052a51")
@@ -1998,7 +1931,7 @@
 ;;groundtruth below NEEDS the latched state to survive.
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (patron:string KST.ANHD)
         (gas-id:string "GAS-98c486052a51")
@@ -2082,7 +2015,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -2141,7 +2074,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -2208,7 +2141,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPDC:module{DpdcV3} DPDC)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
@@ -2288,7 +2221,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -2350,22 +2283,15 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                      "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV14} RPS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
         (gas-id:string "GAS-98c486052a51")
@@ -2424,7 +2350,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -2471,7 +2397,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -2517,7 +2443,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -2568,7 +2494,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
     )
-    ;;The STOA fee is a real coin.transfer split 10/20/30/40 across the four fee targets, so it needs
+    ;;The STOA fee is a real coin.C_Transmit split 10/20/30/40 across the four fee targets, so it needs
     ;;one managed `coin.TRANSFER` per leg, sized from the same split the collector uses.
     (let ((split-stoa:[decimal]
               (ref-DALOS::URC_SplitSTOAPrices KST.ANHD (ref-IGNIS::UC_StoaPrice "issue-score"))))
@@ -2576,16 +2502,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -2635,7 +2558,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
     )
-    ;;The STOA fee is a real coin.transfer split 10/20/30/40 across the four fee targets, so it needs
+    ;;The STOA fee is a real coin.C_Transmit split 10/20/30/40 across the four fee targets, so it needs
     ;;one managed `coin.TRANSFER` per leg, sized from the same split the collector uses.
     (let ((split-stoa:[decimal]
               (ref-DALOS::URC_SplitSTOAPrices KST.ANHD (ref-IGNIS::UC_StoaPrice "issue-score"))))
@@ -2643,16 +2566,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -2705,7 +2625,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
     )
-    ;;The STOA fee is a real coin.transfer split 10/20/30/40 across the four fee targets, so it needs
+    ;;The STOA fee is a real coin.C_Transmit split 10/20/30/40 across the four fee targets, so it needs
     ;;one managed `coin.TRANSFER` per leg, sized from the same split the collector uses.
     (let ((split-stoa:[decimal]
               (ref-DALOS::URC_SplitSTOAPrices KST.ANHD (ref-IGNIS::UC_StoaPrice "issue-score"))))
@@ -2713,16 +2633,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
@@ -2773,7 +2690,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
@@ -2832,16 +2749,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
@@ -2898,7 +2812,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
@@ -2943,7 +2857,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
@@ -2996,7 +2910,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPDC:module{DpdcV3} DPDC)
@@ -3074,7 +2988,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-DPDC:module{DpdcV3} DPDC)
@@ -3149,7 +3063,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPDC:module{DpdcV3} DPDC)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
@@ -3215,7 +3129,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPDC:module{DpdcV3} DPDC)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
@@ -3290,7 +3204,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPDC:module{DpdcV3} DPDC)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
@@ -3357,7 +3271,7 @@
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
@@ -3420,19 +3334,16 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV14} RPS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
         (gas-id:string "GAS-98c486052a51")
@@ -3505,16 +3416,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
@@ -3584,16 +3492,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
@@ -3664,16 +3569,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
@@ -3747,16 +3649,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
@@ -3825,16 +3724,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
@@ -3904,16 +3800,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
@@ -3984,14 +3877,11 @@
     [ { "key": "PK_AncientHodler", "caps": [] }
       { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
       , "caps":
-        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ]
+        [] } ]
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (patron:string KST.ANHD)
     )
     (print (format "<(issue GtSeAddScoreVault, fvt-class 1)> => \"{}\""
@@ -4024,16 +3914,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
@@ -4108,16 +3995,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
@@ -4180,16 +4064,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
@@ -4259,16 +4140,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
@@ -4326,16 +4204,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
@@ -4402,16 +4277,13 @@
             [ { "key": "PK_AncientHodler", "caps": [] }
               { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
               , "caps":
-                [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                  (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa)) ] } ]
+                [] } ]
         )
     )
 )
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
@@ -4490,12 +4362,7 @@
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" ,
           "caps":
-            [
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0)
-            ]
+            []
         }
     ]
 )
@@ -4503,7 +4370,7 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (patron:string KST.ANHD)
         (t0:string "GTM0-98c486052a51")
@@ -4568,12 +4435,7 @@
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" ,
           "caps":
-            [
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0)
-            ]
+            []
         }
     ]
 )
@@ -4581,9 +4443,9 @@
     (
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV14} RPS)
         (patron:string KST.ANHD)
         (t0:string "GTM0-98c486052a51")
         (t1:string "GTM1-98c486052a51")

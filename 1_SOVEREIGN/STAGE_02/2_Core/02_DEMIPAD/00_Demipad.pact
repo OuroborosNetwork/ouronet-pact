@@ -831,8 +831,11 @@
         )
     )
     (defun UC_SlippageFactor:decimal (slippage:decimal)
-        @doc "Pure slippage multiplier: (1 + slippage/100). slippage is a percent (1.0 = 1%). Used to pad \
-            \ the signed coin.TRANSFER cap ceilings in URC_Acquire (Variant 1)."
+        @doc "Pure slippage multiplier: (1 + slippage/100). slippage is a percent (1.0 = 1%). \
+            \ Pads <max-cost>, which since 2026-11-28 is the ONLY ceiling on an acquisition -- \
+            \ it used to pad the per-leg coin.TRANSFER caps URC_Acquire described. NEGATIVE \
+            \ slippage shrinks it below cost and the buy can then only fail; left unguarded \
+            \ because a UC_ takes no enforce and promoting it to UCv_ bumps the interface."
         (+ 1.0 (/ slippage 100.0))
     )
     (defun UCv_ComputeDepositRoyalty:decimal (current-balance:decimal deposit-amount:decimal)
@@ -1073,51 +1076,17 @@
     )
     (defun URC_Acquire:[string]
         (buyer:string asset-id:string buy-amount-in-dollarz:decimal type:integer slippage:decimal)
-        @doc "Variant 1 (with slippage) — returns the coin.TRANSFER cap descriptions the UI must SIGN. \
-            \ Each leg is padded by (1 + slippage/100) so the signed managed cap is a ceiling with \
-            \ headroom: at execution the launchpad transfers the real (possibly-moved) price <= the \
-            \ padded cap, succeeding within tolerance and failing safely beyond it. Pass slippage 0.0 \
-            \ for exact caps. The buyer's on-chain cost ceiling is enforced separately by <max-cost> in \
-            \ C_Deposit; the UI sets max-cost = displayed-cost x (1 + slippage/100), slippage <= 50 by UI \
-            \ policy. The install-based, no-ceiling counterpart is CAP_Acquire (Variant 2, slippage off)."
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-                ;;
-                (buyer-stoa:string (ref-DALOS::UR_AccountStoa buyer))
-                (lq-stoa:string (ref-LIQUID::GOV|LIQUID|SC_STOA-NAME))
-                (prices:object{DemiourgosLaunchpadV3.DEMIPAD|Prices} (URC_Prices asset-id buy-amount-in-dollarz type))
-                (kp:integer (ref-U|CT::CT_STOA_PRECISION))
-                (f:decimal (UC_SlippageFactor slippage))
-                ;;Slippage-padded per-leg ceilings (floored to STOA precision so the signed caps are valid)
-                (a1:decimal (floor (* (at "amount-one" prices) f) kp))
-                (a2:decimal (floor (* (at "amount-two" prices) f) kp))
-                (a3:decimal (floor (* (at "amount-three" prices) f) kp))
-                (a4:decimal (floor (* (at "amount-four" prices) f) kp))
-                (non-env:decimal (floor (* (+ (at "coding-amount" prices) (at "remainder-amount" prices)) f) kp))
-                (env-amt:decimal (floor (* (at "enviroment-amount" prices) f) kp))
-                ;;
-                (s1:string (format "<(coin.TRANSFER \"{}\" \"{}\" {})>" [buyer-stoa (at "receiver-one" prices) a1]))
-                (s2:string (format "<(coin.TRANSFER \"{}\" \"{}\" {})>" [buyer-stoa (at "receiver-two" prices) a2]))
-                (s3:string (format "<(coin.TRANSFER \"{}\" \"{}\" {})>" [buyer-stoa (at "receiver-three" prices) a3]))
-                (s4:string (format "<(coin.TRANSFER \"{}\" \"{}\" {})>" [buyer-stoa (at "receiver-four" prices) a4]))
-            )
-            (if (= type 0)
-                [
-                    (format "<(coin.TRANSFER \"{}\" \"{}\" {})>" [buyer-stoa lq-stoa non-env])
-                    s1 s2 s3 s4
-                ]
-                (if (= type 1)
-                    [
-                        (format "<(coin.TRANSFER \"{}\" \"{}\" {})>" [lq-stoa buyer-stoa env-amt])
-                        s1 s2 s3 s4
-                    ]
-                    [s1 s2 s3 s4]
-                )
-            )
-        )
+        @doc "EMPTY since 2026-11-28, and kept rather than deleted (it is declared on this \
+            \ interface and on four citizen launchpad interfaces; removing it cascades). \
+            \ \
+            \ It returned the coin.TRANSFER cap descriptions a client had to SIGN, one per \
+            \ acquisition leg. Those legs are now coin's UNMANAGED C_Transmit, which reaches a \
+            \ bare enforce-guard on the buyer's stoa account -- so there is no managed cap to \
+            \ name, and a SCOPED signature listing one cannot satisfy that guard. Sign UNSCOPED \
+            \ and bound the spend with <max-cost>. Returning the old strings was not merely \
+            \ useless: OuronetUI signed exactly them and the buy was refused. \
+            \ See OuronetInformational/modules/stoa/native-movers.md."
+        []
     )
     (defun URCi_Deposit:object{IgnisCollectorV4.OutputCumulator}
         (donor:string asset-id:string amount-in-dollars:decimal type:integer direct-injection:bool)
@@ -1195,55 +1164,22 @@
     ;;{5.4}  Validate [UEV/CAP]
     (defun CAP_Acquire
         (buyer:string asset-id:string buy-amount-in-dollarz:decimal type:integer)
-        (let
-            (
-                (ref-coin:module{stoa-ns.fungible-v1} coin)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-LIQUID:module{StoaLiquidStakingV5} LIQUID)
-                ;;
-                (buyer-stoa:string (ref-DALOS::UR_AccountStoa buyer))
-                (lq-stoa:string (ref-LIQUID::GOV|LIQUID|SC_STOA-NAME))
-                (prices:object{DemiourgosLaunchpadV3.DEMIPAD|Prices} (URC_Prices asset-id buy-amount-in-dollarz type))
-                ;;
-
-                (r1:string (at "receiver-one" prices))
-                (r2:string (at "receiver-two" prices))
-                (r3:string (at "receiver-three" prices))
-                (r4:string (at "receiver-four" prices))
-                (a1:decimal (at "amount-one" prices))
-                (a2:decimal (at "amount-two" prices))
-                (a3:decimal (at "amount-three" prices))
-                (a4:decimal (at "amount-four" prices))
-                (enviroment:decimal (at "enviroment-amount" prices))
-                (coding:decimal (at "coding-amount" prices))
-                (remainder:decimal (at "remainder-amount" prices))
-            )
-            (if (= type 0)
-                (do
-                    (install-capability (ref-coin::TRANSFER buyer-stoa lq-stoa (+ coding remainder)))
-                    (install-capability (ref-coin::TRANSFER buyer-stoa r1 a1))
-                    (install-capability (ref-coin::TRANSFER buyer-stoa r2 a2))
-                    (install-capability (ref-coin::TRANSFER buyer-stoa r3 a3))
-                    (install-capability (ref-coin::TRANSFER buyer-stoa r4 a4))
-
-                )
-                (if (= type 1)
-                    (do
-                        (install-capability (ref-coin::TRANSFER lq-stoa buyer-stoa enviroment))
-                        (install-capability (ref-coin::TRANSFER buyer-stoa r1 a1))
-                        (install-capability (ref-coin::TRANSFER buyer-stoa r2 a2))
-                        (install-capability (ref-coin::TRANSFER buyer-stoa r3 a3))
-                        (install-capability (ref-coin::TRANSFER buyer-stoa r4 a4))
-                    )
-                    (do
-                        (install-capability (ref-coin::TRANSFER buyer-stoa r1 a1))
-                        (install-capability (ref-coin::TRANSFER buyer-stoa r2 a2))
-                        (install-capability (ref-coin::TRANSFER buyer-stoa r3 a3))
-                        (install-capability (ref-coin::TRANSFER buyer-stoa r4 a4))
-                    )
-                )
-            )
-        )
+        @doc "NO-OP since 2026-11-26, and KEPT rather than deleted. \
+            \ \
+            \ Its whole body was fourteen `install-capability (coin.TRANSFER ...)` forms, \
+            \ pre-installing the managed caps the native movers used to need. Those movers now \
+            \ use coin's UNMANAGED `C_Transmit`, so there is nothing to install -- and a STALE \
+            \ install is NOT harmless: measured 2026-11-26, installing an unsigned managed \
+            \ capability THROWS when the signer is unscoped, which is precisely the case the \
+            \ switch to transmit exists to enable. Leaving the body in would have broken every \
+            \ launchpad purchase made with a dynamic amount. \
+            \ \
+            \ WHY NOT DELETED: it is declared on `DemiourgosLaunchpadV3` and called by four \
+            \ citizen launchpad modules (Spark, Snakes, StoicPay, StoicIco). Removing it bumps \
+            \ the interface and churns all four for no functional gain. The signature stays, \
+            \ the work is gone. modules/stoa/native-movers.md"
+        [buyer asset-id buy-amount-in-dollarz type]
+        "CAP_Acquire is a no-op: the native movers are unmanaged"
     )
     (defun UEV_AssetFungibility (asset-id:string fungibility-to-check:[bool])
         (let
@@ -1418,15 +1354,17 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-coin:module{stoa-ns.fungible-v1} coin)
+                (ref-coin:module{stoa-ns.stoic-fungible-v1} coin)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 ;;
                 (donor-stoa:string (ref-DALOS::UR_AccountStoa donor))
             )
-            (ref-coin::transfer donor-stoa (at "receiver-one" prices)    (at "amount-one" prices))       ;;for GasStation
-            (ref-coin::transfer donor-stoa (at "receiver-two" prices)    (at "amount-two" prices))       ;;for HOV
-            (ref-coin::transfer donor-stoa (at "receiver-three" prices)  (at "amount-three" prices))     ;;for CTO
-            (ref-coin::transfer donor-stoa (at "receiver-four" prices)   (at "amount-four" prices))      ;;for LQ-St
+            ;;TRANSMIT x4: a donor had to sign FOUR managed caps with exact split amounts.
+            ;;Same X_TRANSFER, same DEBIT guard. modules/stoa/native-movers.md
+            (ref-coin::C_Transmit donor-stoa (at "receiver-one" prices)    (at "amount-one" prices))     ;;for GasStation
+            (ref-coin::C_Transmit donor-stoa (at "receiver-two" prices)    (at "amount-two" prices))     ;;for HOV
+            (ref-coin::C_Transmit donor-stoa (at "receiver-three" prices)  (at "amount-three" prices))   ;;for CTO
+            (ref-coin::C_Transmit donor-stoa (at "receiver-four" prices)   (at "amount-four" prices))    ;;for LQ-St
         )
     )
     ;;Protection: Class 2 — SECURE

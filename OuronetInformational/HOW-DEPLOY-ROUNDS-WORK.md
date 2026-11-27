@@ -71,6 +71,101 @@ from _authsurface import strip_code          # never re-implement comment stripp
 #    and FAIL on any n != latest[fam].  Repeat after every bump until the set is empty.
 ```
 
+**2b. THERE IS A SECOND CASCADE, INDEPENDENT OF INTERFACES, AND IT HAS NOTHING TO DO WITH
+SHAPES — added 2026-11-25 after PureV42 took `AQP-FVT|CC_Collect` down on mainnet.**
+
+Everything above selects modules by what they **declare**. A module can be broken by a round
+while declaring nothing at all.
+
+A cross-module call written in **dot notation** — `(RPS.UR_FVT|OwnerKonto fvt-id)`, rather than
+the `(ref-RPS::UR_FVT|OwnerKonto fvt-id)` modref `CLAUDE.md` mandates — **resolves to the callee
+at the CALLER's deploy time.** Redeploy the callee and the caller goes on executing the old copy.
+That copy then touches its own module's tables, Pact requires a superseded module hash to be
+`bless`ed before its code may do so, the tree contains **zero `bless` forms**, and the
+transaction aborts:
+
+```
+Execution aborted, hash not blessed for module: ouronet-ns.RPS
+  with hash N6hmCaeLxJbZfdbpwUayKJ30rCXo8XHkRXjamN7Pdjo
+```
+
+**So: redeploying M forces the redeployment of every module that dot-calls M.** Not every module
+that *calls* M — a modref resolves at CALL time and is immune. Only the dot-call sites.
+
+Two severities, and `_dotpin.py` distinguishes them: if M touches **its own tables** a pinned
+caller **aborts**, and if M does not, the pinned caller keeps working on the **old logic**,
+silently — which is worse to find and is how the 2026-10-02 incident presented.
+
+PureV42 shipped five modules and left behind AQP-RPSC (91 dot-call sites into RPS), AQP-VCT (72),
+AQP-DSA (31), MTX-AQP (13), AQP-INFO and AQP-BOOT. Every `URCi_` cost preview and every `INFO_`
+reader on the AQP surface aborted; `CC_Collect` reaches `AQP-RPSC::URCi_*` for its IGNIS
+cumulator, so the collect could not mine at all.
+
+**Why no step above finds it, and why `--diff` is actively reassuring.** The source of AQP-RPSC
+did not change. Its signature did not change. It names no bumped interface. `_livemodules.py
+--diff` reports it **identical to the chain** — and it *is* identical; it is also wired to a
+module that no longer exists at that hash. Step 1 says yes, step 2 says yes, and the module is
+broken.
+
+**THE REPO ALREADY KNEW ALL OF THIS, AND THAT IS THE MORE USEFUL LESSON.**
+`REPL/tools/_dotpin.py` has documented this failure — the mechanism, the two severities, the
+exact `hash not blessed` message, the fact that the tree blesses nothing — since **2026-10-02**,
+when a pinned `AQP-BOOT` → `KBN` edge wrote the wrong Arweave artwork on mainnet. It is in the
+gate. `--upgrade RPS` prints the seven affected modules **in those words**: *"These must be
+redeployed IN THE SAME ROUND, not eventually."*
+
+And the gate said `dot-pin: clean` on the commit that shipped the broken round, truthfully:
+`--check` asks whether every dot **edge** is **registered**, which it was. It never asked whether
+the round being built covered the closure, because nothing connected the registry to round
+planning — so the one tool that knew was wired to a question nobody asks while building a round.
+It was not run. **A tool that answers only the question it is wired to is silent at the moment it
+matters.**
+
+**V39 and V41 hid this rule by accident.** Both redeployed the whole AQP cluster — 17 and 16
+modules — so every pin was refreshed as a side effect of being broad. The trap is sprung by a
+round being *correctly narrow*, which is what the rest of this document tells you to aim for.
+
+**Close it to FIXPOINT too, and the fixpoint matters: two of PureV43's eight modules are second
+order.** Shipping AQP-RPSC to fix its RPS pin makes AQP-FVT's pin to AQP-RPSC stale; shipping
+AQP-FVT then makes AQP-EVCT's pin to AQP-FVT stale. A one-pass answer is 6 modules where the
+answer is 8, and a round that is one hop from correct is indistinguishable from correct until a
+call aborts weeks later.
+
+```bash
+python3 REPL/tools/_dotpin.py --upgrade RPS            # one hop: who breaks if RPS ships
+python3 REPL/tools/_dotpin.py --closure RPS,AQP-FVT    # the FIXPOINT, in deploy-chain order
+python3 REPL/tools/_dotpin.py --cover <round-name>     # does the round contain its own closure?
+```
+
+**`--cover` is the one to run, and it is the step that was missing.** It reads the round out of
+`_deploybundle.py`, computes the closure of what that round ships, and fails naming every module
+left behind. Run against PureV42 it reports *"ships 5 module(s); dot-pin closure needs 11"* and
+lists all six — which is the incident, reproduced from the artefact, after the fact.
+
+**ORDER IS LOAD-BEARING HERE IN A WAY IT IS NOT ELSEWHERE.** A module that lands *before* a round
+module it dot-calls pins the **pre-round** hash and is stale on arrival — and the deploy reports
+success. Deploy-chain order happens to satisfy every edge, because the deploy chain is itself
+dependency-ordered, but check it rather than relying on it; `--cover` asserts it.
+
+**TWO THINGS WILL CONCEAL THIS FROM YOU, and both are worth knowing before the next round.**
+
+- **A `/local` dirtyRead does not run the blessing check.** Measured against the same chain state
+  in the same minute: `(ouronet-ns.AQP-RPSC.URCi_Control "CustodiansVault-ps_bB-76OYCJ")` returns
+  **SUCCESS** at `preflight=false` and aborts at `preflight=true`. `preflight=false` is what
+  `_chainsim.py` uses, and what every simulate button and gas estimator in OuronetUI uses. **A
+  green simulation is not evidence against this failure.** Use `preflight=true` with a funded
+  `sender` to check a round's effect on CALLS; `_chainsim.py` still answers the different and
+  also-necessary question of whether the round COMPILES.
+- **A failed Pact transaction is charged its FULL declared gas limit.** The explorer read
+  `Gas Used / Limit = 214,317 / 214,317`, which reads like gas exhaustion and is simply what
+  *every* failure looks like. It carries **no information** about the cause. Two days went into
+  the gas model, which turned out to be exact to the gas, before anyone ran a preflight. When a
+  transaction fails with `used == limit`, get the error before forming a theory.
+
+**The permanent fix is not a deploy round.** It is converting the ~400 dot-call sites to `::`
+modrefs — which is what `CLAUDE.md`'s module-reference rule has always been for — and `_dotpin.py
+--check` already gates against new ones. Until then, every narrow round must run `--cover`.
+
 Measured on V14 after the fix: **98 interface families, zero current interfaces naming a
 superseded one**, and the only consumers still on an old version were two dead scratch files
 (`REPL/_cov_draft.repl`, `REPL/Kursan/[6.2.8]_AQP-STAKE-GAS.pact`) that nothing loads. The
@@ -435,6 +530,28 @@ Verify after regenerating — it is one command and it is unambiguous:
 ```bash
 grep -c "^(create-table" Deploy/1_Pure/<batch>_deploy.pact      # upgrade round -> 0
 ```
+
+## A hand `create-table` needs `acquire-module-admin`, not just the admin signature
+
+**Learned the hard way on 2026-11-25, sending V44.** `Deploy/PureV44/99_create_tables.pact`
+carried three `create-table` forms and the correct governance signature, and failed anyway. The
+owner found it: the file must begin with
+
+```pact
+(acquire-module-admin ouronet-ns.RPS)
+```
+
+In Pact 5 module admin is **not granted implicitly by holding the governance keyset** — it is
+acquired explicitly, once, and then holds for the rest of the transaction. **One acquire covers
+every table of that module**; it is per MODULE, not per table.
+
+Why this is worth a section rather than a line: **signing correctly and omitting the call fails
+exactly like not signing at all.** There is no separate message pointing at the missing acquire,
+so the natural reading of the failure is "wrong key" and the next hour goes into the keyset. It
+does not arise in a from-scratch round, because `Deploy/1_Pure/` creates the tables inside the
+same transaction that deploys the module, where admin is already held. It arises only in the
+case this document exists for: **a new table added to a module that is already live**, which is
+exactly when a hand transaction is required at all.
 
 ## MODULE-ONLY: when an interface is already live
 

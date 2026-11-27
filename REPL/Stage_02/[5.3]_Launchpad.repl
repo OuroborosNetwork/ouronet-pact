@@ -157,29 +157,7 @@
                 { "key": "PK_AncientHodler", "caps": [] }
                 { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" ,
                 "caps":
-                    [
-                        (coin.TRANSFER
-                            "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b"
-                            (at 2 split-stoa)
-                        )
-                        (coin.TRANSFER
-                            "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e"
-                            (at 0 split-stoa)
-                        )
-                        (coin.TRANSFER
-                            "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k"
-                            (at 3 split-stoa)
-                        )
-                        (coin.TRANSFER
-                            "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU"
-                            (at 1 split-stoa)
-
-                        )
-                    ]
+                    []
                 }
             ]
         )
@@ -247,29 +225,7 @@
                 { "key": "PK_AncientHodler", "caps": [] }
                 { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" ,
                 "caps":
-                    [
-                        (coin.TRANSFER
-                            "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b"
-                            (at 2 split-stoa)
-                        )
-                        (coin.TRANSFER
-                            "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e"
-                            (at 0 split-stoa)
-                        )
-                        (coin.TRANSFER
-                            "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k"
-                            (at 3 split-stoa)
-                        )
-                        (coin.TRANSFER
-                            "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU"
-                            (at 1 split-stoa)
-
-                        )
-                    ]
+                    []
                 }
             ]
         )
@@ -830,29 +786,7 @@
                 { "key": "PK_AncientHodler", "caps": [] }
                 { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" ,
                 "caps":
-                    [
-                        (coin.TRANSFER
-                            "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b"
-                            (at 2 split-stoa)
-                        )
-                        (coin.TRANSFER
-                            "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e"
-                            (at 0 split-stoa)
-                        )
-                        (coin.TRANSFER
-                            "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k"
-                            (at 3 split-stoa)
-                        )
-                        (coin.TRANSFER
-                            "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU"
-                            (at 1 split-stoa)
-
-                        )
-                    ]
+                    []
                 }
             ]
         )
@@ -1061,17 +995,7 @@
 (env-sigs
     [ { "key": "PK_AncientHodler", "caps": [] }
     , { "key": "PK_Emma", "caps": [] }
-    , { "key": "ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48", "caps":
-        ;;Granted at the EXACT split amounts, not a round ceiling. A managed cap caps the
-        ;;transfer, so exact grants make this signature block a second, independent statement
-        ;;of what the split must be: if the contract ever moves a different amount to any
-        ;;receiver, the capability itself refuses before any assertion below runs.
-        [ (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI" 95.0)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 0.5)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1.0)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1.5)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 2.0)
-        ] }
+    , { "key": "ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48", "caps": [] }
     ])
 ;;==== TX-DEP-01 · 02 · let / invocation ==== ======================================================
 (print "--- [TX-DEP-01 · 02 · let / invocation] ---")
@@ -1482,8 +1406,11 @@
 (print "=== TX-ACQ-02 — CUSTODIANS|C_Acquire ===================================")
 ;;==== TX-ACQ-02 · 01 · quote the sale the way a client must ==== ==================================
 (print "--- [TX-ACQ-02 · 01 · quote the sale the way a client must] ---")
-;; URC_Acquire is the documented client entry: it returns the coin.TRANSFER capability
-;; DESCRIPTIONS the UI must sign. Quote first, then sign exactly those, then submit.
+;; URC_Acquire used to be the documented client entry: it returned the coin.TRANSFER cap
+;; DESCRIPTIONS the UI had to sign. Since 2026-11-27 the acquire legs are coin's UNMANAGED
+;; C_Transmit, so there is nothing per-leg to sign and the quote is advisory only -- the
+;; buyer's bound is <max-cost>. URC_Acquire's body still formats coin.TRANSFER strings and
+;; is STALE; see modules/stoa/native-movers.md. Quote for the price, sign UNSCOPED, submit.
 ;;==== TX-ACQ-02 - CUSTODIANS|C_Acquire: the first citizen sale ever executed · 01 · let / invocation ==== 
 (print "--- [TX-ACQ-02 - CUSTODIANS|C_Acquire: the first citizen sale ever executed · 01 · let / invocation] ---")
 (let
@@ -1506,11 +1433,13 @@
                     (* unit 10.0) (at "pid" costs))
                 (expect "<<TX-ACQ-02>> the token leg is the dollar cost at the live STOA price"
                     (/ (at "pid" costs) stoa-price) (at "wstoa" costs))
-                ;;FINDING -- UNGUARDED NEGATIVE SLIPPAGE. URC_Acquire pads each signed cap by
-                ;;UC_SlippageFactor = (1 + slippage/100), and that helper has NO non-negative
-                ;;guard. A negative slippage therefore SHRINKS the ceilings below the true
-                ;;cost, so the transaction can only ever fail -- at the coin layer, with
-                ;;"Managed capability not installed", naming neither DEMIPAD nor slippage.
+                ;;FINDING -- UNGUARDED NEGATIVE SLIPPAGE. UC_SlippageFactor = (1 + slippage/100) has
+                ;;NO non-negative guard, so a negative slippage SHRINKS every ceiling it pads
+                ;;below the true cost and the transaction can only ever fail. RESTATED
+                ;;2026-11-27: it used to shrink the signed coin.TRANSFER caps and fail at the
+                ;;coin layer with "Managed capability not installed"; those caps are gone, so
+                ;;it now shrinks <max-cost> and fails in DEMIPAD's own ceiling check. The trap
+                ;;survived the round, only the error message changed.
                 ;;
                 ;;What makes this more than theoretical: the value most likely to be passed by
                 ;;mistake is -1.0, because that is the documented "slippage off" SENTINEL for
@@ -1536,12 +1465,7 @@
     [ { "key": "PK_AncientHodler", "caps": [] }
     , { "key": "PK_Emma", "caps": [] }
     , { "key": "ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48", "caps":
-        [ (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI" 142.5)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 0.75)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1.5)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 2.25)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 3.0)
-        ] }
+        [] }
     ])
 ;;FINDING -- THE CREATOR CANNOT BE THE PATRON. DPDC's collectable transfer pays an IGNIS
 ;;royalty from the PATRON to the collection's CREATOR. ANHD created DHOC, so with ANHD as
@@ -1587,22 +1511,19 @@
 (begin-tx "TX-ACQ-02b - CUSTODIANS|C_Acquire: the first citizen sale ever executed")
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
-;;==== TX-ACQ-02b · 01 · sign the quoted caps and buy ==== =========================================
-(print "--- [TX-ACQ-02b · 01 · sign the quoted caps and buy] ---")
-;;These five caps are exactly what URC_Acquire returns at slippage 0.0 for 10 fragments
-;;($15 = 150 wSTOA): the 142.5 non-environment leg plus the 0.75/1.5/2.25/3.0 environment
-;;split. Granted at the exact amounts, so the signature block independently restates the
-;;economics TX-DEP-01 measured.
+;;==== TX-ACQ-02b · 01 · sign unscoped and buy ==== ================================================
+(print "--- [TX-ACQ-02b · 01 · sign unscoped and buy] ---")
+;;UNSCOPED since 2026-11-27. This block used to grant the five caps URC_Acquire returns at
+;;slippage 0.0 for 10 fragments ($15 = 150 wSTOA) -- the 142.5 non-environment leg plus the
+;;0.75/1.5/2.25/3.0 environment split -- at exact amounts, so that it independently restated
+;;the economics TX-DEP-01 measured. The legs are unmanaged C_Transmit now, which reaches a
+;;bare enforce-guard, and a SCOPED signature does not satisfy one. So the restatement moved
+;;to TX-DEP-01's own assertions and these signers carry no clist at all.
 (env-sigs
     [ { "key": "PK_AncientHodler", "caps": [] }
     , { "key": "PK_Emma", "caps": [] }
     , { "key": "ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48", "caps":
-        [ (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI" 142.5)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 0.75)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1.5)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 2.25)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 3.0)
-        ] }
+        [] }
     ])
 (let
     (
@@ -1833,8 +1754,8 @@
         ""
     )
 )
-;;==== TX-ACQ-03b · 02 · sign the quoted caps and buy ==== =========================================
-(print "--- [TX-ACQ-03b · 02 · sign the quoted caps and buy] ---")
+;;==== TX-ACQ-03b · 02 · sign unscoped and buy ==== ================================================
+(print "--- [TX-ACQ-03b · 02 · sign unscoped and buy] ---")
 ;;$20 = 200 wSTOA. Royalty 15% = 30 (env 10, coding 20), remainder 170, non-environment 190.
 ;;Environment legs 10/20/30/40 of 10.0 = 1.0/2.0/3.0/4.0. Exact grants, as in TX-DEP-01.
 ;;==== TX-ACQ-03b - SNAKES|C_Acquire: buy two shares · 02 · env-sigs (caps) ==== ==================
@@ -1843,12 +1764,7 @@
     [ { "key": "PK_AncientHodler", "caps": [] }
     , { "key": "PK_Emma", "caps": [] }
     , { "key": "ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48", "caps":
-        [ (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI" 190.0)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1.0)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 2.0)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 3.0)
-        , (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 4.0)
-        ] }
+        [] }
     ])
 (let
     (
@@ -1991,18 +1907,7 @@
                 [ { "key": "PK_AncientHodler", "caps": [] }
                   { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
                     "caps":
-                      [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI" non-enviroment)
-                        (coin.TRANSFER "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI"
-                            "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" env-amount)
-                        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" a1)
-                        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" a2)
-                        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" a3)
-                        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                            "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" a4) ] } ])
+                      [] } ])
             (let
                 (
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)

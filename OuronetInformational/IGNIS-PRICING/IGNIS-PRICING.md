@@ -290,7 +290,26 @@ STOA; the constants-only conversion (65 table reads lifted); the `define-set` / 
 
 ## What is open
 
-**471** Talos client functions carry a price; **15** carry no row, and the sheet now says which:
+**478** Talos client functions carry a price; **15** carry no row, and the sheet now says which:
+*(2026-11-26, the pending queue's two EXITS: +2 — `AQP-FVT|C_RejectScoreEntity` (the farm owner
+declines) and `AQP-FVT|C_WithdrawScoreEntity` (the registrant takes the offer back). Both are
+**7.0 components on deter `usage` (1.0)**, the cheapest pair in the farm family, and both numbers
+are positioned rather than picked. COMPONENTS: each is one `XE_DropPending` — a single blanking
+write, no membership write, no counter bump, no scan — which is structurally `C_RotateOwnership`
+(7.0) and is `C_ClearFarmTemplate` (9.0) minus the two derived membership reads its defcap does
+and a rejection does not. DETERRENCE: they DELETE a row, and `add-score-entity` (500) was already
+paid once by the registrant at `C_RegisterScoreEntity`; charging it again to clear what that
+bought would price the tidy-up at a fifth of the registration and bill it to the party who never
+asked for the row. Precedent for a clearing op on `usage`: `AQP-POOL|C_FinalizeVacate`,
+`ATS|C_Cull`. The two are EQUAL to each other because they do identical work and differ only in
+which party is entitled — a cheaper exit would be the one callers reach for regardless.)*
+*(2026-11-25, farm templates: +5 — `AQP-FVT|CC_RecomputeMemberCounts`, `CC_LatchFarmTemplate`,
+`C_ClearFarmTemplate`, `C_RegisterScoreEntity` and `C_AdmitScoreEntity`. The latch/clear pair
+bills `fvt-split-setup`, register/admit bill `add-score-entity` — the SAME deter as the
+owner's own `C_AddScoreEntity`, because they are the same outcome reached by a different
+party and pricing them apart would charge two rates for one admission. The recompute gets a
+new `recompute-counts` deter at 150, half its DSA twin `recompute-capture`, because it is one
+scan and two integers rather than a quintessence re-derivation across a triplet.)*
 *(2026-10-25, V14 round: +2 — `AQP-SCR|C_LockScoreDrift` and `AQP-FVT|CC_LatchStreamEligible`,
 the drift-lock / stream-eligible latches.)*
 *(2026-10-30: +2 — the eviction surface became THREE shapes on an owner ruling, so the quartet
@@ -315,7 +334,7 @@ that a price classification driven by prose will move when prose moves, so a flo
 fixed charge should be confirmed against the cumulator rather than trusted.)*
 
 ```
-208 exact  ·  195 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  16 unpriced
+213 exact  ·  197 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  16 unpriced
 ```
 
 **NEW OP, 2026-11-21: `AQP-SCR|A_MakeScoreCritical`.** UNPRICED, which takes the tally from 15

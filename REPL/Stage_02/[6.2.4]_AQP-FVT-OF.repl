@@ -39,10 +39,10 @@
         (pool-name:string "OfStakePool")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -57,28 +57,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b"
-                        (at 2 split-smart)
-                    )
-                    (coin.TRANSFER
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e"
-                        (at 0 split-smart)
-                    )
-                    (coin.TRANSFER
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k"
-                        (at 3 split-smart)
-                    )
-                    (coin.TRANSFER
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU"
-                        (at 1 split-smart)
-                    )
-                ]
+                []
             }
         ]
     )
@@ -131,10 +110,10 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -229,10 +208,10 @@
         (pool-name:string "OfStakePool")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
@@ -312,9 +291,9 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
         (owned-nonces:[integer] (ref-DPOF::URH_AccountNonces owner-id dpof-id))
@@ -441,11 +420,11 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-VCT:module{AcquisitionVacateV10} AQP-VCT)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-VCT:module{AcquisitionVacateV11} AQP-VCT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -549,11 +528,11 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
-        (ref-VCT:module{AcquisitionVacateV10} AQP-VCT)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-VCT:module{AcquisitionVacateV11} AQP-VCT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -644,7 +623,7 @@
         (dpof-id:string "MVST-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "OfStakePool"))
         (owned:[integer] (ref-DPOF::URH_AccountNonces owner-id dpof-id))
@@ -719,10 +698,10 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-VCT:module{AcquisitionVacateV10} AQP-VCT)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-VCT:module{AcquisitionVacateV11} AQP-VCT)
         (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
         (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
         (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
@@ -743,12 +722,7 @@
                                 { "key": "PK_AncientHodler", "caps": [] }
                                 { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
                                   "caps":
-                                    [
-                                        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                                        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                                        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                                        (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart))
-                                    ]
+                                    []
                                 }
                             ]
                         )

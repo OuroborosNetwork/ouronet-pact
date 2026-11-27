@@ -18,7 +18,7 @@
 (namespace "ouronet-ns")
 (let
     (
-        (ref-DPOF:module{DemiourgosPactOrtoFungibleV1} DPOF)
+        (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         ;; A synthetic id whose 4th char is BAR ("|"), same shape the enforce checked, chosen
         ;; with a first-two that doesn't match "V|"/"Z|"/"H|" so it falls to URCv_Parent's
         ;; existing default branch (returns the id unchanged) without needing a real backing

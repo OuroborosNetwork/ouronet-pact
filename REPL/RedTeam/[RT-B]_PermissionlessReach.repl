@@ -228,9 +228,17 @@
             ;;NON-VACUITY, and the only arm that makes the two above mean anything: an otherwise
             ;;IDENTICAL call with an unbarred ticker gets PAST the charset guard and dies much
             ;;later, in STOA collection. Different guard, different message, later in the flow.
+            ;;
+            ;;THE MESSAGE CHANGED 2026-11-26 AND THE PROPERTY DID NOT. It was "Managed capability
+            ;;not installed" -- the old managed `coin.TRANSFER`. STOA now moves through coin's
+            ;;UNMANAGED `C_Transmit`, so the same call dies one step further in, on the SENDER'S
+            ;;GUARD instead of on a missing installation. That is still "past the charset guard,
+            ;;refused in STOA collection", which is all this arm has ever asserted -- and the new
+            ;;message is the better witness, because it names the check that actually protects
+            ;;the funds rather than a bookkeeping step. See modules/stoa/native-movers.md.
             (expect-failure
                 "<<RT-B-002d>> an unbarred ticker passes the charset guard and reaches STOA payment"
-                "Managed capability not installed"
+                "Keyset failure"
                 (ref-TS01-C1::DPTF|C_Issue KST.ANHD KST.ANHD
                     ["PlainThing"] ["PLN"] [12] [true] [true] [true] [false] [false] [true]))
             ;;The same protection, in a DIFFERENT issuance family -- DPOF builds its own all-false

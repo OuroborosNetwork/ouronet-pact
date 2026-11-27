@@ -1,4 +1,18 @@
-(interface DispenserV3
+;; net: v3   ·   dev: v4   ;; bumped 2026-11-27 -- OuroMinterStageTwo chained cronoton (see
+;; OuronetInformational/memories/2026-11-27-ouro-minter-stage-two-cronoton.md). The cronoton now
+;; drives Stage Two distribution directly against TS02-C3.AQP-FVT / TS01-C2.ATS, so DSP's own
+;; admin-gated inject wrappers (AA_OuroMinterStageTwo, AA_OuroMinterStageTwo_InjectLeg,
+;; AA_OuroMinterStageTwo_InjectLegFinalize) are retired from the public surface -- deploy v4 then
+;; set net: v4.
+;;
+;; REVISED same day, same v4 (not yet deployed, so edited in place rather than bumped again):
+;; owner ruling -- the DSP side must do ONLY mint + compute the split; EVERY distribution leg
+;; (treasury transfer, Auryndex fuel, the subsidiary coil, all five FVT injects) moves to the
+;; cronoton. A_OuroMinterStageTwo_Flat -> A_OuroMinterStageTwo_Mint; it no longer transfers,
+;; fuels or coils anything -- it mints the daily emission onto the dispenser and returns the
+;; split, full stop. The whole daily emission sits on the dispenser, undistributed, the instant
+;; this function returns; the cronoton takes it from there.
+(interface DispenserV4
 
 
 
@@ -56,12 +70,7 @@
     ;;  [A]
     ;;
     (defun A_OuroMinterStageOne:[decimal] ())
-    (defun AA_OuroMinterStageTwo:[decimal] (fvt-ids:[string]))
-    (defun A_OuroMinterStageTwo_Flat:[decimal] ())
-    (defun AA_OuroMinterStageTwo_InjectLeg:string
-        (fvt-id:string reward-dptf-id:string amount:decimal))
-    (defun AA_OuroMinterStageTwo_InjectLegFinalize:string
-        (fvt-id:string reward-dptf-id:string amount:decimal))
+    (defun A_OuroMinterStageTwo_Mint:[decimal] ())
     (defun A_KosonMinterStageOne ())
     (defun A_KosonMinterStageOne_1of3 ())
     (defun A_KosonMinterStageOne_2of3 ())
@@ -79,7 +88,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements DispenserV3)
+    (implements DispenserV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -286,10 +295,19 @@
     (defconst DSP-S2|SC_NAME                            (GOV|DSP-S2|SC_NAME))
     ;;
     ;; ===================== THE STAGE TWO EMISSION ACCOUNT =====================
-    ;; ONE LINE SWITCHES THE WHOLE EMISSION. Every leg of both Stage Two variants --
-    ;; the one-shot AA_OuroMinterStageTwo, the flat leg, and all four inject legs --
-    ;; reads S2-BUCKET|SC_NAME and nothing else, so the account moves in a single
-    ;; edit rather than in nine.
+    ;; ONE LINE SWITCHES THE WHOLE EMISSION. A_OuroMinterStageTwo_Mint reads
+    ;; S2-BUCKET|SC_NAME and nothing else, so the account moves in a single edit --
+    ;; on the DSP side. It no longer switches the WHOLE emission by itself (see next).
+    ;;
+    ;; RETIRED 2026-11-27 (DispenserV4), REVISED same day: the one-shot
+    ;; AA_OuroMinterStageTwo and the four AA_OuroMinterStageTwo_InjectLeg(Finalize)
+    ;; wrappers are gone, and so is A_OuroMinterStageTwo_Flat's internal treasury
+    ;; transfer / Auryndex fuel / subsidiary coil -- the OuroMinterStageTwo chained
+    ;; cronoton now calls TS01-C1.DPTF, TS01-C2.ATS and TS02-C3.AQP-FVT DIRECTLY for
+    ;; every bucket, so its hand-written pactCode carries this SAME literal glyph
+    ;; string (GOV|DSP-S2|SC_NAME) as its own `dispenser` binding, not just for the
+    ;; injects. If the bucket ever moves again, the cronoton's JSON must be
+    ;; re-authored too -- now in SEVEN places (mint caller aside), not four.
     ;;
     ;; FLIPPED 2026-09-23 to DSP-S2|SC_NAME, the dedicated Stage Two bucket. It was
     ;; DSP1|SC_NAME -- the shared standard dispenser -- until the bucket was issued.
@@ -299,8 +317,8 @@
     ;; holding OURO can send it to the dispenser today, and nothing refuses. That
     ;; does not corrupt the emission, because every leg is FED its amount rather
     ;; than deriving it. But it does corrupt URC_StageTwoResidual, which derives
-    ;; the four amounts from the balance -- and on a dedicated, unpollutable bucket
-    ;; that reader becomes exactly correct, which is what lets the parallel legs be
+    ;; the split from the balance -- and on a dedicated, unpollutable bucket that
+    ;; reader becomes exactly correct, which is what lets the cronoton's legs be
     ;; built from a dirty read with no stored state and no enforce.
     ;; ==========================================================================
     (defconst S2-BUCKET|SC_NAME                         DSP-S2|SC_NAME)
@@ -359,30 +377,17 @@
         (compose-capability (GOV|DSP_ADMIN))
         (compose-capability (P|DRG))
     )
-    ;; STAGE TWO -- one capability per operation, each composing DSP|S2-GOV and nothing wider,
-    ;; so the emission's authority stops at its own bucket and the explorer can tell the four
-    ;; operations apart. The inject caps carry their arguments, so the event names the vault.
-    (defcap DSP|STAGE-TWO-MINTER ()
-        @doc "The single-transaction Stage Two emission."
-        @event
-        (compose-capability (GOV|DSP_ADMIN))
-        (compose-capability (DSP|S2-GOV))
-    )
-    (defcap DSP|STAGE-TWO-FLAT ()
-        @doc "Phase 1 of the staged Stage Two emission -- mint, treasury, Auryndex fuel, coil. \
-            \ This event without four matching DSP|STAGE-TWO-INJECT is a half-finished run."
-        @event
-        (compose-capability (GOV|DSP_ADMIN))
-        (compose-capability (DSP|S2-GOV))
-    )
-    (defcap DSP|STAGE-TWO-INJECT (fvt-id:string reward-dptf-id:string amount:decimal)
-        @doc "One inject leg of the staged Stage Two emission."
-        @event
-        (compose-capability (GOV|DSP_ADMIN))
-        (compose-capability (DSP|S2-GOV))
-    )
-    (defcap DSP|STAGE-TWO-INJECT-FINALIZE (fvt-id:string reward-dptf-id:string amount:decimal)
-        @doc "The paginated tail of one inject leg, after CCp_InjectFixChunk left zero stale."
+    ;; STAGE TWO -- composes DSP|S2-GOV and nothing wider, so the emission's authority stops at
+    ;; its own bucket. RETIRED 2026-11-27 (DispenserV4): DSP|STAGE-TWO-MINTER (the one-shot),
+    ;; DSP|STAGE-TWO-INJECT and DSP|STAGE-TWO-INJECT-FINALIZE (the admin-gated inject-leg wrappers)
+    ;; are gone -- the OuroMinterStageTwo chained cronoton now calls TS02-C3.AQP-FVT's
+    ;; CC_Inject/CC_InjectFinalize DIRECTLY, under the gas station's gasless-ownership proof, not
+    ;; under GOV|DSP_ADMIN. See OuronetInformational/memories/2026-11-27-ouro-minter-stage-two-cronoton.md.
+    (defcap DSP|STAGE-TWO-MINT ()
+        @doc "Mints the daily Stage Two emission and returns the soft split -- THE SOLE Stage \
+            \ Two capability left in DSP. Nothing else moves: no transfer, no fuel, no coil, no \
+            \ inject. Every bucket (treasury transfer, Auryndex fuel, the subsidiary coil, all \
+            \ five FVT injects) is distributed by the OuroMinterStageTwo cronoton, not by DSP."
         @event
         (compose-capability (GOV|DSP_ADMIN))
         (compose-capability (DSP|S2-GOV))
@@ -455,28 +460,33 @@
     ;;
     (defun URHC_StageTwoPlan:object (fvt-ids:[string])
         @doc "PREFLIGHT for the Stage Two daily emission — read-only, call it via /local before \
-            \ spending anything. Answers the only question that matters on the day: does today's \
-            \ emission still fit in ONE transaction, or must it be run as the flat leg plus four \
-            \ parallel injects. \
+            \ spending anything. Answers the only question that matters on the day: how much \
+            \ staleness the five FVT inject legs (run by the OuroMinterStageTwo cronoton, not by \
+            \ DSP) will have to fix. \
             \ \
             \ HEAVY (URH): it runs <URH_FvtStalePresentUsers> once per vault, which is the same \
-            \ scan <CC_Inject> runs, so the count it returns is the exact set each inject would \
-            \ have to fix. Four heavy scans is why this is a preflight and not something to call \
-            \ inside a write path. \
+            \ scan <CC_Inject>/<CC_InjectFinalize> runs, so the count it returns is the exact set \
+            \ each inject would have to fix. Five heavy scans is why this is a preflight and not \
+            \ something to call inside a write path. \
+            \ \
+            \ fvt-ids, BY POSITION: [custodians snakes companyshares farm subsidiary]. \
             \ \
             \ RETURNS an object: \
-            \   daily             the emission <A_OuroMinterStageTwo_Flat> would mint \
-            \   split             the six shares, DESTINATION order, as UC_StageTwoEmissionSplit \
+            \   daily             the emission <A_OuroMinterStageTwo_Mint> would mint \
+            \   split             the seven shares, DESTINATION order, as UC_StageTwoEmissionSplit \
             \   subsidiary-auryn  the coil conversion at the CURRENT rate — INDICATIVE only, see below \
             \   stale             stale present users per vault, in the order fvt-ids was given \
             \   stale-total       their sum, which is what actually consumes the block \
             \   est-gas           S2-FIXED + S2-GAS-PER-STALE x stale-total \
             \   one-tx            est-gas < S2-ONE-TX-CEILING — a SEED for the UI, not a promise \
             \ \
-            \ WHY subsidiary-auryn IS INDICATIVE: the one-shot reads <URC_RBT> AFTER fuelling the \
-            \ Auryndex, and that fuel moves the pool's rate. Reading it here, before the fuel, \
-            \ gives a near value and not the value. The number to inject is the one \
-            \ <A_OuroMinterStageTwo_Flat> RETURNS, or <URC_StageTwoResidual> afterwards — never this one. \
+            \ WHY subsidiary-auryn IS INDICATIVE: DSP no longer fuels or coils at all -- the \
+            \ cronoton does, and its own ordering fuels the Auryndex BEFORE reading the rate to \
+            \ coil, exactly as the retired one-shot used to. This reader runs even earlier than \
+            \ that, before ANY of today's legs have touched the pool, so it is further still from \
+            \ the number that actually lands. The number to inject is whatever the cronoton's own \
+            \ live <URC_RBT> read returns at coil time, or <URC_StageTwoResidual>'s OURO share \
+            \ fed through the same conversion — never this preview. \
             \ \
             \ AND `one-tx` IS A SEED. The node gas meter is the real ceiling and the UI must \
             \ simulate; an oversized transaction aborts atomically. See STAGE-TWO-EMISSION.md."
@@ -486,7 +496,7 @@
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-ATS:module{AutostakeV4} ATS)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
                 ;;
                 (ouro:string (ref-DALOS::UR_OuroborosID))
                 (auryn:string (ref-DALOS::UR_AurynID))
@@ -495,8 +505,8 @@
                 (split:[decimal] (ref-U|DALOS::UC_StageTwoEmissionSplit daily op))
                 (auryndex:string (at 0 (ref-DPTF::UR_RewardBearingToken auryn)))
             )
-            (enforce (= (length fvt-ids) 4)
-                "Stage Two expects fvt-ids x4: [custodians shareholders farm subsidiary]")
+            (enforce (= (length fvt-ids) 5)
+                "Stage Two expects fvt-ids x5: [custodians snakes companyshares farm subsidiary]")
             (let
                 (
                     (stale:[integer]
@@ -509,7 +519,7 @@
                     )
                     {"daily"            : daily
                     ,"split"            : split
-                    ,"subsidiary-auryn" : (ref-ATS::URC_RBT auryndex ouro (at 5 split))
+                    ,"subsidiary-auryn" : (ref-ATS::URC_RBT auryndex ouro (at 6 split))
                     ,"stale"            : stale
                     ,"stale-total"      : stale-total
                     ,"est-gas"          : (+ S2-FIXED (* S2-GAS-PER-STALE stale-total))
@@ -521,52 +531,48 @@
     )
     ;;
     (defun URC_StageTwoResidual:[decimal] ()
-        @doc "RECOVERY reader for the parallel emission: the four inject amounts, derived from \
-            \ what the dispenser is actually HOLDING. \
+        @doc "RECOVERY reader for the Stage Two mint: the full eight-number return of \
+            \ <A_OuroMinterStageTwo_Mint>, re-derived from what the dispenser is actually \
+            \ HOLDING rather than from a lost response. \
             \ \
-            \ Use it when the UI has lost <A_OuroMinterStageTwo_Flat>'s return value — the \
-            \ transaction landed but the response did not — or to verify before injecting. It is \
-            \ the same idiom <A_KosonMinterStageOne_2of3> already uses: the dispenser balance IS \
-            \ the carried state, so nothing has to be stored between transactions. \
+            \ Use it when the UI (or the OuroMinterStageTwo cronoton's own yield-plumbing) has \
+            \ lost the mint's return value — the transaction landed but the response did not. It \
+            \ is the same idiom <A_KosonMinterStageOne_2of3> already uses: the dispenser balance \
+            \ IS the carried state, so nothing has to be stored between transactions. \
             \ \
-            \ After the flat leg the dispenser holds exactly 50% of the daily emission in OURO \
-            \ (custodians 20 + shareholders 10 + farm 20) and the coiled AURYN. So the three OURO \
-            \ shares are 40/20/40 OF THE RESIDUAL, exactly, and the subsidiary share is the whole \
-            \ AURYN balance. \
+            \ ONLY VALID BEFORE ANY DISTRIBUTION LEG HAS RUN. Immediately after the mint the \
+            \ dispenser holds EXACTLY the whole daily emission in OURO and nothing has been \
+            \ transferred, fuelled, coiled or injected -- so the dispenser's CURRENT OURO balance \
+            \ IS `daily`, and feeding it back through the exact same \
+            \ <UC_StageTwoEmissionSplit> formula the mint used reproduces the exact same split, \
+            \ because that formula is a pure function of the amount. The moment even ONE leg \
+            \ (the treasury transfer, the fuel, the coil, or any inject) has run, the balance no \
+            \ longer equals `daily` and this would compute a split of the REMAINDER, not of the \
+            \ original emission -- recover BEFORE distributing, not mid-run. \
             \ \
-            \ RETURNS [custodians shareholders farm subsidiary-auryn] — the first three in OURO, \
-            \ the fourth in AURYN. \
-            \ \
-            \ THE ONE RULE THIS DEPENDS ON: complete a run before starting the next. The ratios \
-            \ are self-correcting across a RETRY of the same run — 40/20/40 of double is still \
-            \ right — but running the flat leg for day two before day one's injects have landed \
-            \ puts two emissions in one residual and the split would mis-allocate between them. \
-            \ A dispenser that is not empty after a completed run is the alarm."
+            \ RETURNS [daily custodians treasury snakes companyshares farm autostake subsidiary] \
+            \ — identical shape to <A_OuroMinterStageTwo_Mint>, all in OURO (subsidiary here is \
+            \ still its OURO share; the cronoton coils it to AURYN itself, same as the mint never \
+            \ did)."
         (let
             (
+                (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
-                (auryn:string (ref-DALOS::UR_AurynID))
                 (dispenser:string S2-BUCKET|SC_NAME)
             )
             (let
                 (
                     (op:integer (ref-DPTF::UR_Decimals ouro))
                     (residual:decimal (ref-DPTF::UR_AccountSupply ouro dispenser))
-                    (auryn-held:decimal (ref-DPTF::UR_AccountSupply auryn dispenser))
                 )
                 (let
                     (
-                        (unit:decimal (floor (/ residual 5.0) op))
+                        (split:[decimal] (ref-U|DALOS::UC_StageTwoEmissionSplit residual op))
                     )
-                    ;;40/20/40 of the residual, with the LAST OURO share absorbing the rounding
-                    ;;remainder -- the same discipline UC_StageTwoEmissionSplit applies to the
-                    ;;emission itself, so nothing is left stranded on the dispenser.
-                    [(* 2.0 unit)
-                     unit
-                     (- residual (* 3.0 unit))
-                     auryn-held]
+                    [residual (at 0 split) (at 1 split) (at 2 split) (at 3 split)
+                     (at 4 split) (at 5 split) (at 6 split)]
                 )
             )
         )
@@ -690,171 +696,48 @@
         )
     )
     ;;
-    (defun AA_OuroMinterStageTwo:[decimal] (fvt-ids:[string])
-        @doc "Mints the Stage Two Daily OURO Emission — the full six-way split that replaces Stage \
-            \ One's 10/20/30/40. HEAVY (AA_): four CC_Inject legs, each of which scans the FVT's \
-            \ present users, so cost scales with staker count and NOT with a constant. The doubled \
-            \ prefix was not chosen — _heavy.py reported it: `DSP.A_OuroMinterStageTwo reaches \
-            \ RPS.URH_FvtEnabledScoreEntityIdsForFvt`. Stage One is a flat A_ at ~135k gas; this is \
-            \ structurally a different animal and is expected to cost far more. \
-            \ One's 10/20/30/40 once SFTs, NFTs and stake-pools exist. \
+    (defun A_OuroMinterStageTwo_Mint:[decimal] ()
+        @doc "THE ENTIRE transparent core of the Stage Two daily emission -- the ONLY function \
+            \ that mints OURO for Stage Two, and the ONLY thing DSP still does for it. Reads \
+            \ Max/Current OURO supply, computes the daily amount, mints it onto the dispenser, \
+            \ computes the soft split A..F (seven shares, C split into snakes+companyshares), and \
+            \ RETURNS [daily custodians treasury snakes companyshares farm autostake subsidiary] \
+            \ -- the daily for the record, then the split in CANONICAL DESTINATION ORDER, exactly \
+            \ as UC_StageTwoEmissionSplit defines it, all in OURO. \
             \ \
-            \ INPUT `fvt-ids` — FOUR ids, BY POSITION. They are passed rather than hardcoded because \
-            \ every AQP entity id carries the block hash of the transaction that minted it \
-            \ (U|DALOS::UDC_Makeid = <name>-<first 12 of prev-block-hash>), so they cannot be known \
-            \ when this module is written and cannot be recomputed afterwards. Everything this \
-            \ function CAN derive it does derive — OURO, Auryn, the Auryndex, the treasury and the \
-            \ dispenser all come from DALOS readers, exactly as Stage One does: \
-            \   [0] CustodiansVault        — the DSA delegation vault (AQP-BOOT Step 13) \
-            \   [1] CompanySharesTreasury  — shareholders (Step 8) \
-            \   [2] OuroLpFarm             — Ouroboros liquidity farming (Step 8) \
-            \   [3] SubsidiaryTreasury     — Demiourgos NFT staking (Step 8) \
+            \ DOES NOTHING ELSE. RENAMED from A_OuroMinterStageTwo_Flat 2026-11-27, same day as \
+            \ the rename FROM AA_OuroMinterStageTwo -- owner ruling: DSP must do ONLY the mint + \
+            \ the split math; EVERY distribution leg (the treasury transfer, the Auryndex fuel, \
+            \ the subsidiary coil, and all five FVT injects) is the OuroMinterStageTwo cronoton's \
+            \ job, called DIRECTLY against TS01-C1.DPTF / TS01-C2.ATS / TS02-C3.AQP-FVT under the \
+            \ gas station's gasless-ownership header -- see OuronetInformational/memories/ \
+            \ 2026-11-27-ouro-minter-stage-two-cronoton.md. DSP shrinks to the transparent math \
+            \ and the mint; the cronoton does ALL of the plumbing, not just the injects. \
             \ \
-            \ SPLIT of the whole daily emission: 20% Custodians · 10% Treasury · 10% Shareholders · \
-            \ 20% LP Farming · 20% Autostaking (Auryndex) · 20% Subsidiary. \
+            \ THE INSTANT THIS RETURNS, THE WHOLE DAILY EMISSION SITS ON THE DISPENSER, \
+            \ UNDISTRIBUTED. Nothing has been transferred, fuelled, coiled or injected yet -- that \
+            \ is the cronoton's next seven calls (one per bucket, F needing a coil first). If this \
+            \ return value is lost, <URC_StageTwoResidual> recovers the identical eight numbers \
+            \ from the dispenser's balance, PROVIDED no distribution leg has run yet (see its own \
+            \ doc for why that window matters). \
             \ \
-            \ THE SUBSIDIARY LEG IS COILED, not injected as OURO: SubsidiaryTreasury's reward link is \
-            \ AURYN (Step 12), so OURO cannot be injected into it at all. The 20% is coiled OURO→Auryn \
-            \ through the Auryndex and the Auryn is injected — the same idiom Stage One already uses \
-            \ to reach the Elite-Auryndex. \
+            \ TAKES NO ARGUMENTS, deliberately: nothing here touches an FVT, so no vault id is \
+            \ needed until the cronoton's own calls. \
             \ \
-            \ GASLESS, AND THE EMISSION SITS ON THE DISPENSER -- which it could not, until Band 3. \
-            \ IGNIS is waived for exactly one account: \
-            \ 02_IGNIS.pact XE_CollectIgnis reads `(= patron (DALOS::GOV|DALOS|SC_NAME))` and skips collection \
-            \ when true -- the owner-confirmed single hardcoded gasless payer, which is what \
-            \ GASLESS-PATRON binds to. Stage One can pass it as `patron` while the tokens move from \
-            \ the dispenser, because C_Mint / C_BulkTransfer / ATS|C_Fuel / ATS|C_Coil all take patron \
-            \ AND a separate source account. CC_Inject does NOT: it debits the patron itself \
-            \ (04_RPS.pact XI_FvtInjectCore -> C_Transfer token PATRON AQP|SC_NAME). So to inject \
-            \ gaslessly the emission had to be MINTED TO the gasless patron -- the dispenser could not \
-            \ hold it. Band 3 (2026-09-20) gave inject a named executor, so the roles separate the way \
-            \ every other leg here already did: GASLESS-PATRON pays, `dispenser` acts. The emission is \
-            \ back on the dispenser, where it belongs. \
-            \ \
-            \ GAS, MEASURED 2026-09-20: ~910k-970k, i.e. roughly HALF of a 2M block, against Stage \
-            \ One's ~135k. Seven times the cost for one transaction. \
-            \ \
-            \ AND THAT IS A FLOOR, NOT A CEILING. Four of the six legs are CC_Inject, the HEAVY \
-            \ enforced-fresh variant: each SCANS the FVT's present users and fixes every stale one, \
-            \ so cost scales with STAKER COUNT. The measurement above comes from a fixture with a \
-            \ handful of stakers. On a chain with real depth this transaction does not fit, and the \
-            \ two measurements taken minutes apart already differ by 6% (911,546 in the boot suite, \
-            \ 966,256 standalone) purely from chain state. \
-            \ \
-            \ RE-MEASURED 2026-09-20 after the patron/executor refactor converted 52 entrypoints: \
-            \ 911,547 -- ONE GAS more than before it. Read that for what it is. This function's \
-            \ path (C_Mint, C_BulkTransfer, CC_Inject x4, C_Coil) was already converted in Band 3; \
-            \ the Band 1 work that followed touched CONFIGURATION and ADMIN entrypoints the \
-            \ emission never calls. So the figure is a REGRESSION CHECK that nothing on the money \
-            \ path moved -- not evidence that adding an executor is free. \
-            \ \
-            \ The documented spike fallback is the MTX|n|C_Inject defpact -- and until 2026-09-20 \
-            \ that fallback was FICTION for this function: the defpact hardcoded `XB_FvtInject \
-            \ patron patron`, so it could only run when the gas payer was also the token source, \
-            \ which is precisely the shape this minter does NOT use. It now takes an `injector`, \
-            \ proven by <<TX-MTX-SPONSOR>>. Plan for the daily \
-            \ emission to become a SEQUENCE rather than one transaction before the Custodians vault \
-            \ has depth -- not after. Pinned by <<TX-BOOT-S2GAS>> as a BAND (fits a block / is not \
-            \ suspiciously cheap), because an exact pin would be noise at this variance and a \
-            \ cheaper emission is a BROKEN one, not an improvement. \
-            \ \
-            \ RETURNS [daily custodians treasury shareholders farm autostake subsidiary-auryn]."
-        (with-capability (DSP|STAGE-TWO-MINTER)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-ATS:module{AutostakeV4} ATS)
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-                    (ouro:string (ref-DALOS::UR_OuroborosID))
-                    (op:integer (ref-DPTF::UR_Decimals ouro))
-                    (daily:decimal (URC_DailyOURO))
-                    ;;
-                    (split:[decimal] (ref-U|DALOS::UC_StageTwoEmissionSplit daily op))
-                    (s2-custodians:decimal (at 0 split))
-                    (s2-treasury:decimal (at 1 split))
-                    (s2-shareholders:decimal (at 2 split))
-                    (s2-farm:decimal (at 3 split))
-                    (s2-autostake:decimal (at 4 split))
-                    (s2-subsidiary:decimal (at 5 split))
-                    ;;
-                    (treasury:string (ref-DALOS::GOV|DHV1|SC_NAME))
-                    (dispenser:string S2-BUCKET|SC_NAME)  ;;holds the emission; the EXECUTOR of every leg
-                    ;;
-                    (auryn:string (ref-DALOS::UR_AurynID))
-                    (auryndex:string (at 0 (ref-DPTF::UR_RewardBearingToken auryn)))
-                )
-                (enforce (= (length fvt-ids) 4)
-                    "Stage Two expects fvt-ids x4: [custodians shareholders farm subsidiary]")
-                ;;1. Mint the whole daily emission on the Dispenser
-                (ref-TS01-C1::DPTF|C_Mint GASLESS-PATRON dispenser ouro daily false)
-                ;;2. 10% to the Demiourgos Treasury, as pure OURO
-                (ref-TS01-C1::DPTF|C_BulkTransfer GASLESS-PATRON dispenser [treasury] ouro [s2-treasury])
-                ;;3. 20% into the Custodians vault. Injected as OURO; the multiplet ladder pays each
-                ;;   staker OURO, Auryn or Elite-Auryn according to their score quality.
-                (ref-TS02-C3::AQP-FVT|CC_Inject GASLESS-PATRON dispenser (at 0 fvt-ids) ouro s2-custodians)
-                ;;4. 10% to shareholders. Its reward link IS Ouroboros, so a direct OURO inject.
-                (ref-TS02-C3::AQP-FVT|CC_Inject GASLESS-PATRON dispenser (at 1 fvt-ids) ouro s2-shareholders)
-                ;;5. 20% into Ouroboros liquidity farming — OURO in, triplet rules out.
-                (ref-TS02-C3::AQP-FVT|CC_Inject GASLESS-PATRON dispenser (at 2 fvt-ids) ouro s2-farm)
-                ;;6. 20% fuels the Auryndex directly
-                (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser auryndex ouro s2-autostake)
-                ;;7. 20% coiled OURO->Auryn, then injected as AURYN into the Subsidiary treasury
-                (let
-                    (
-                        (subsidiary-auryn:decimal (ref-ATS::URC_RBT auryndex ouro s2-subsidiary))
-                    )
-                    (ref-TS01-C2::ATS|C_Coil GASLESS-PATRON dispenser auryndex ouro s2-subsidiary)
-                    (ref-TS02-C3::AQP-FVT|CC_Inject GASLESS-PATRON dispenser (at 3 fvt-ids) auryn subsidiary-auryn)
-                    [daily s2-custodians s2-treasury s2-shareholders s2-farm s2-autostake subsidiary-auryn]
-                )
-            )
-        )
-    )
-    ;;
-    (defun A_OuroMinterStageTwo_Flat:[decimal] ()
-        @doc "PHASE 1 of the PARALLEL Stage Two emission: every leg that does NOT scale. Mint the \
-            \ whole daily emission onto the dispenser, pay the Demiourgos treasury, fuel the \
-            \ Auryndex, and coil the subsidiary share OURO->AURYN. \
-            \ \
-            \ TAKES NO ARGUMENTS, deliberately: not one of these four legs touches an FVT, so the \
-            \ vault ids are not needed until the inject legs. Feeding ids to a function that \
-            \ cannot use them invites the day somebody feeds the WRONG ones and nothing complains. \
-            \ \
-            \ FLAT `A_`, not `AA_`: no heavy read is reachable from here. That is the entire point \
-            \ of the split -- A_OuroMinterStageOne has exactly this leg set and costs ~135k. \
-            \ \
-            \ AFTER IT, THE DISPENSER HOLDS exactly 50% of the daily emission in OURO (custodians \
-            \ 20 + shareholders 10 + farm 20) and the coiled AURYN, and nothing else is owed. Run \
-            \ the four inject legs next, IN ANY ORDER -- they are fed their amounts rather than \
-            \ chaining off each other, so they are order-independent and may be submitted in \
-            \ parallel. If this return value is lost, <URC_StageTwoResidual> recovers the four \
-            \ amounts from the dispenser's balances. \
+            \ FLAT `A_`, not `AA_`: no heavy read is reachable from here at all now. \
             \ \
             \ WHY THE SPLIT CANNOT RECOMPUTE ITSELF LATER: URC_DailyOURO reads the OURO SUPPLY, \
-            \ and leg 1 mints into that supply. A second transaction that recomputes the daily \
-            \ gets a smaller number and its shares no longer sum to what was minted. So the \
+            \ and the mint below changes that supply. A second transaction that recomputes the \
+            \ daily gets a smaller number and its shares no longer sum to what was minted. So the \
             \ emission is computed ONCE, here, and the dispenser's balance carries it -- the same \
-            \ idiom A_KosonMinterStageOne_2of3 uses, for the same reason. \
-            \ \
-            \ ORDER IS LOAD-BEARING inside this function: URC_RBT is read AFTER the Auryndex fuel \
-            \ and BEFORE the coil, exactly as the one-shot does, because the fuel moves the rate \
-            \ the conversion is quoted at. \
-            \ \
-            \ RETURNS [daily custodians shareholders farm subsidiary-auryn] -- the daily for the \
-            \ record, then the FOUR amounts the inject legs take, in vault order."
-        (with-capability (DSP|STAGE-TWO-FLAT)
+            \ idiom A_KosonMinterStageOne_2of3 uses, for the same reason."
+        (with-capability (DSP|STAGE-TWO-MINT)
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                    (ref-ATS:module{AutostakeV4} ATS)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ouro:string (ref-DALOS::UR_OuroborosID))
                     (op:integer (ref-DPTF::UR_Decimals ouro))
                     (daily:decimal (URC_DailyOURO))
@@ -862,87 +745,17 @@
                     (split:[decimal] (ref-U|DALOS::UC_StageTwoEmissionSplit daily op))
                     (s2-custodians:decimal (at 0 split))
                     (s2-treasury:decimal (at 1 split))
-                    (s2-shareholders:decimal (at 2 split))
-                    (s2-farm:decimal (at 3 split))
-                    (s2-autostake:decimal (at 4 split))
-                    (s2-subsidiary:decimal (at 5 split))
+                    (s2-snakes:decimal (at 2 split))
+                    (s2-companyshares:decimal (at 3 split))
+                    (s2-farm:decimal (at 4 split))
+                    (s2-autostake:decimal (at 5 split))
+                    (s2-subsidiary:decimal (at 6 split))
                     ;;
-                    (treasury:string (ref-DALOS::GOV|DHV1|SC_NAME))
                     (dispenser:string S2-BUCKET|SC_NAME)
-                    ;;
-                    (auryn:string (ref-DALOS::UR_AurynID))
-                    (auryndex:string (at 0 (ref-DPTF::UR_RewardBearingToken auryn)))
                 )
-                ;;1. Mint the whole daily emission on the Dispenser
+                ;;The whole daily emission, minted onto the dispenser. Nothing else moves here.
                 (ref-TS01-C1::DPTF|C_Mint GASLESS-PATRON dispenser ouro daily false)
-                ;;2. 10% to the Demiourgos Treasury, as pure OURO
-                (ref-TS01-C1::DPTF|C_BulkTransfer GASLESS-PATRON dispenser [treasury] ouro [s2-treasury])
-                ;;3. 20% fuels the Auryndex directly
-                (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser auryndex ouro s2-autostake)
-                ;;4. 20% coiled OURO->Auryn. The rate is read AFTER the fuel, as in the one-shot.
-                (let
-                    (
-                        (subsidiary-auryn:decimal (ref-ATS::URC_RBT auryndex ouro s2-subsidiary))
-                    )
-                    (ref-TS01-C2::ATS|C_Coil GASLESS-PATRON dispenser auryndex ouro s2-subsidiary)
-                    [daily s2-custodians s2-shareholders s2-farm subsidiary-auryn]
-                )
-            )
-        )
-    )
-    ;;
-    (defun AA_OuroMinterStageTwo_InjectLeg:string
-        (fvt-id:string reward-dptf-id:string amount:decimal)
-        @doc "PHASE 2 of the PARALLEL Stage Two emission: ONE inject leg, run four times. \
-            \ \
-            \ Call it once per vault with the amount <A_OuroMinterStageTwo_Flat> returned (or \
-            \ <URC_StageTwoResidual> recovered): custodians/shareholders/farm in OURO, subsidiary \
-            \ in AURYN. The four calls are ORDER-INDEPENDENT and may be submitted in parallel -- \
-            \ each is fed its amount rather than deriving it from what the previous leg left. \
-            \ \
-            \ The safety here is intrinsic rather than asserted: the dispenser cannot spend what \
-            \ it does not hold, so an over-stated amount ABORTS instead of mis-paying. \
-            \ \
-            \ HEAVY (AA_): AQP-FVT|CC_Inject is the enforced-fresh variant. It scans the FVT's \
-            \ present users and fixes every deb-stale one so the divisor is live before the money \
-            \ moves, which is exactly the work that scales and exactly why this leg was split out. \
-            \ When ONE vault's stale set alone will not fit a transaction, page \
-            \ AQP-FVT|CCp_InjectFixChunk until nothing is stale and finish with \
-            \ <AA_OuroMinterStageTwo_InjectLegFinalize>. \
-            \ \
-            \ GASLESS-PATRON pays, the dispenser acts."
-        (with-capability (DSP|STAGE-TWO-INJECT fvt-id reward-dptf-id amount)
-            (let
-                (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-                )
-                (ref-TS02-C3::AQP-FVT|CC_Inject
-                    GASLESS-PATRON S2-BUCKET|SC_NAME fvt-id reward-dptf-id amount)
-            )
-        )
-    )
-    ;;
-    (defun AA_OuroMinterStageTwo_InjectLegFinalize:string
-        (fvt-id:string reward-dptf-id:string amount:decimal)
-        @doc "PHASE 3 tail: the same leg as <AA_OuroMinterStageTwo_InjectLeg>, for a vault whose \
-            \ stale set did not fit one transaction. \
-            \ \
-            \ Run AQP-FVT|CCp_InjectFixChunk with a simulated chunk until the report says zero \
-            \ remain, THEN call this. AQP-FVT|CC_InjectFinalize enforces zero-stale at inject, so \
-            \ the outcome is identical to the single-transaction inject -- it is the same money \
-            \ into the same lane on the same fresh divisor, and if a page was missed it refuses \
-            \ rather than injecting on a stale one. \
-            \ \
-            \ The other two routes for the same situation are AQP-FVT|CCp_UnstaleAll (mass-unstale \
-            \ without injecting, then a now-light inject) and MTX-AQP|2|CC_Inject (the 2-step \
-            \ defpact). See STAGE-TWO-EMISSION.md for which to reach for."
-        (with-capability (DSP|STAGE-TWO-INJECT-FINALIZE fvt-id reward-dptf-id amount)
-            (let
-                (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-                )
-                (ref-TS02-C3::AQP-FVT|CC_InjectFinalize
-                    GASLESS-PATRON S2-BUCKET|SC_NAME fvt-id reward-dptf-id amount)
+                [daily s2-custodians s2-treasury s2-snakes s2-companyshares s2-farm s2-autostake s2-subsidiary]
             )
         )
     )

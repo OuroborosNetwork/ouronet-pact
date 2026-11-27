@@ -676,7 +676,11 @@
                     (lq-stoa:string LIQUID|SC_STOA-NAME)
                     (present-stoa-balance:decimal (ref-coin::get-balance lq-stoa))
                 )
-                (install-capability (ref-coin::TRANSFER lq-stoa migration-target-stoa-account present-stoa-balance))
+                ;;NO install-capability: XB_MoveDalosFuel moves through coin's UNMANAGED
+                ;;mover now, so there is no managed cap to install -- and a STALE install is not
+                ;;harmless. Measured 2026-11-26: installing an unsigned managed capability THROWS
+                ;;when the signer is unscoped, which is the exact case this change exists to
+                ;;enable. modules/stoa/native-movers.md
                 (ref-IGNIS::XB_MoveDalosFuel lq-stoa migration-target-stoa-account present-stoa-balance)
                 present-stoa-balance
             )
@@ -711,8 +715,11 @@
                             
                         )
                     )
-                    ;;(install-capability (ref-coin::TRANSFER lq-stoa stoa-patron amount))
-                    ;;Capability is added instead in the JavaCode
+                    ;;NO install-capability AND NO CAPABILITY IN THE CLIENT, since 2026-11-26.
+                    ;;This was `;;(install-capability (ref-coin::TRANSFER ...))` over the comment
+                    ;;"Capability is added instead in the JavaCode" -- both now obsolete:
+                    ;;XB_MoveDalosFuel moves through coin's UNMANAGED mover, so there is no
+                    ;;amount to install or to sign. See its note in 02_IGNIS.pact.
                     (ref-IGNIS::XB_MoveDalosFuel lq-stoa stoa-patron amount)
                     output
                 )
@@ -746,6 +753,9 @@
                             )
                         )
                     )
+                    ;;The direction that debits the USER: their signature still has to satisfy
+                    ;;their own guard, which is unchanged. What it no longer has to carry is
+                    ;;`coin.TRANSFER` scoped to an exact amount.
                     (ref-IGNIS::XB_MoveDalosFuel stoa-patron lq-stoa amount)
                     output
                 )
@@ -899,8 +909,9 @@
                             
                         )
                     )
-                    ;;(install-capability (ref-ur-coin::UR|TRANSFER lq-stoa stoa-patron amount))
-                    ;;Capability is added instead in the JavaCode - NOT NEEDED because TRANSMIT is used.
+                    ;;NO install-capability AND NO CAPABILITY IN THE CLIENT, since 2026-11-26.
+                    ;;C_UR|Transmit is coin's UNMANAGED mover: nothing to install, nothing to
+                    ;;sign. Same pair as C_UnwrapStoa above. See its note in 02_IGNIS.pact.
                     (ref-ur-coin::C_UR|Transmit lq-stoa stoa-patron amount)
                     output
                 )
@@ -942,7 +953,11 @@
                             )
                         )
                     )
-                    (ref-ur-coin::C_UR|Transfer stoa-patron lq-stoa amount)
+                    ;;C_UR|Transmit, not C_UR|Transfer, 2026-11-26 -- the two urStoa halves were
+                    ;;asymmetric and nothing recorded why. C_UnwrapUrStoa has always used the
+                    ;;unmanaged mover; this one made the IN direction need a managed capability
+                    ;;installed with an exact amount. Same X_UR|TRANSFER, same sender guard.
+                    (ref-ur-coin::C_UR|Transmit stoa-patron lq-stoa amount)
                     output
                 )
             )

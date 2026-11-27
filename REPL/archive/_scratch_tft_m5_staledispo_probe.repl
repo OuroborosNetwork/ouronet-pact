@@ -12,14 +12,14 @@
 (namespace "ouronet-ns")
 (let
     (
-        (ref-TFT:module{TrueFungibleTransferV1} TFT)
-        (ref-U|DPTF:module{UtilityDptfV1} U|DPTF)
-        (ref-DALOS:module{OuronetDalosV1} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV1} DPTF)
+        (ref-TFT:module{TrueFungibleTransferV4} TFT)
+        (ref-U|DPTF:module{UtilityDptfV2} U|DPTF)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (patron:string KST.ANHD)
         (ea-id:string (ref-DALOS::UR_EliteAurynID))
         (ouro-id:string (ref-DALOS::UR_OuroborosID))
-        (dispo-before:object{UtilityDptfV1.DispoData} (ref-TFT::UDC_GetDispoData patron))
+        (dispo-before:object{UtilityDptfV2.DispoData} (ref-TFT::UDC_GetDispoData patron))
     )
     (map print
         [

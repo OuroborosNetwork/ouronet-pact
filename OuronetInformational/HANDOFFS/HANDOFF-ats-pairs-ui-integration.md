@@ -573,3 +573,664 @@ gaps no amount of type-checking or unit testing can (form polish, the fee-matrix
 branding's missing social-link editor, multi-step confirmation feel, etc.) — this handoff's job
 was to get every entrypoint wired, correctly gated, and verified, not to be the last word on how
 it should look.
+
+---
+
+## 9. Phase 8 — Client UI redesign (2026-11-25, first owner look at the screen)
+
+Owner's first feedback, with screenshots: the Owner account string overflowed its box
+unshortened, and the two Client screens (`Catalogue.tsx`, `PairDetail.tsx`) were "flat" where
+AQP's own score-aggregator/pool screens use a tabbed, button-gated structure, and SWP's own
+pool list uses a table with a fixed seven-slot token row. Explicit instruction: *"The important
+tabs would be when entering the pool: Deposit tab, Recovery Tab, as first 2 most important
+tabs, and third is Properties."* Recovery must show *"all data, all active recovery channels,
+fees for each recovery type, etc, and open positions for each recovery channel."*
+
+**Shipped:**
+
+- **`AccountShort.tsx`** (new, `shared/`) — the owner's standing short-account spec (prefix,
+  3 yellow glyphs, `...`, 3 yellow glyphs, copy button), re-implemented locally rather than
+  importing AQP's `aqp/shared/ui.tsx` copy (2,395 lines, its own import graph — not worth
+  dragging in for one 20-line component; same reasoning `readUnwrap.ts` already documents for
+  why cross-feature reuse is a data/logic decision, not a UI-atom one). Wired into the
+  Properties tab's Owner row.
+- **`TokenLogo.tsx`** (new, `shared/`) — `TokenLogo`/`EmptyTokenSlot`, thin wrappers over the
+  already-shared `@/lib/tokenLogos.ts` (`logoFor`/`tickerOf`), matching `swp-pairs-proto.tsx`'s
+  own private `TokenLogo` rendering exactly (circle image, or coloured initials fallback — ATS
+  reward tokens are even MORE likely to have no known art than SWP's principal tokens, since any
+  DPTF an owner holds qualifies). Used by both `Catalogue.tsx`'s 7-slot row and `PairDetail`'s
+  Properties-tab reward-token list.
+- **`Catalogue.tsx`** rewritten — card-list → table, matching `PoolSelectorTable`'s column
+  shape: `#` / Pair ID (+ hibernating/hot-RBT/locked badges beneath) / 7 fixed reward-token
+  icon slots / Index / Royalty. No longer owns a `CoreZoneHeader` — that moved into
+  `PairDetail.tsx` itself (see below), so this file now just mounts `PairDetail` directly once
+  a pair is selected, the same division `AqpPage` → `PoolsTab` already uses. New required props:
+  `tab`/`onTab`, threaded through to `PairDetail`.
+- **`PairDetail.tsx`** restructured — now owns its OWN `CoreZoneHeader` (tier 5, "Entered
+  pair") with a tier-6 `TierRail` tab row of exactly three options, in the owner's stated
+  priority order: **Deposit, Recovery, Properties** — built the same `TAB_SPEC`-style way AQP's
+  `PoolsTab.tsx` builds its own tab row (an `AriadneTierRow` with per-option `infoReason`
+  tooltips, a `blurb`/`detail` pair for the whole row via `infoBlurb`/`infoDetail`). Old flat
+  grid of six boxed sections reorganised into the three tabs:
+  - **Deposit** = old Deposit section (RT picker, Coil/Constrict/Fuel, Vested Coil) + old
+    Chain Into Another Pair section (Curl/Brumate pickers, Vested Curl).
+  - **Recovery** = old Recovery Channels section (channel state + fees + Cold/Hot/Direct
+    buttons) + old My Position section (unbonding slots, Cull) + old My Hot-RBT Nonces
+    section (Redeem/Reverse) — everything recovery-related in one place, per the owner's
+    explicit instruction.
+  - **Properties** = old Overview section (owner via `AccountShort`, index, resident sum, rbt
+    supply, mode, royalty, syphon floor, parameter lock, elite mode, can-upgrade warning) + old
+    Reward Tokens section (now with a `TokenLogo` per row, up to 7, cold-RBT + vesting-link
+    badge).
+  New required props: `{pairId, tab, onTab, onBack}` (was `{pairId}` only) — `onBack` closes
+  back to the catalogue list, `tab`/`onTab` are now URL-backed (see next bullet), matching
+  Ariadne's "URL is the state" rule rather than local `useState`.
+- **`index.tsx`** (route owner) — added a `:tab` URL segment
+  (`/app/autostake-pairs/:side/:view/:pairId/:tab`, mirrored in `src/routes/index.tsx` next to
+  SWP's own identical `:side/:poolId/:tab/:sub` pattern), extended `useAtsRoute()`/`to()` to
+  parse and carry it (defaulting to `"deposit"` for a pair with no tab in the URL, and omitting
+  the tab segment entirely when no pair is entered), and threaded `tab`/`onTab` into the
+  `<Catalogue>` call site.
+
+**Test updates** (no new test FILES, both existing render-test files updated to the new
+signatures): `Catalogue.render.test.tsx`'s `PairDetail` stub now declares (and ignores) the
+`tab`/`onTab`/`onBack` props, and all 11 `render(<Catalogue .../>)` call sites gained
+`tab="deposit" onTab={() => {}}`. `PairDetail.render.test.tsx` gained a `Mounted` wrapper
+(`AriadneTrailProvider` + `CoreZoneBox depth={0}`, same convention `AnchorsTab.render.test.tsx`
+already uses for AQP's own entered-instance components) and every render call now picks the
+tab its assertions actually need — `tab="deposit"` for the Fuel-floor/Coil-Constrict/Chain-Into-
+Another-Pair tests (12 of 15), `tab="recovery"` for the three My-Hot-RBT-Nonces tests. No
+assertion text changed; the fixes being pinned (Fuel's floor, the missing live-index gate, the
+`ats2` candidate filters) are unchanged, just relocated under the right tab.
+
+**One regression, caught by the existing harness, not by hand**: `ariadne-coverage.test.ts`'s
+"every descent carries its own explanation" check — which scans every `CoreZoneHeader` call
+in the tree for a `detail` prop — failed on the new `PairDetail.tsx` call, which had `tiers`
+and `blurb`'s sibling `detail` was initially omitted. Fixed by adding a `detail`
+(`infoDetail({...})`) describing what being inside a pair means, same convention `PoolsTab.tsx`
+uses for AQP's own entered-pool header. A real example of why this repo's "generated/checked,
+not remembered" discipline (CLAUDE.md's whole running theme) extends to the frontend test
+suite too — nobody had to remember to add this, the suite refused to go green without it.
+
+Verified clean: `tsc --noEmit` (0 errors), `eslint` (0 warnings on the touched files),
+`vitest run` on `src/routes/logged-in/ats-pairs/` (6 files / 59 tests) and
+`src/lib/ats/` + `src/components/ariadne/__tests__/` (7 files / 128 tests, incl. the fixed
+`ariadne-coverage` check), all passing, and a full `vite build` (exits 0; the "chunks larger
+than 500kB" warning is pre-existing and unrelated to this feature).
+
+**Full-suite run: 4689/4694, 5 files failed — 4 pre-existing/external, 1 confirmed environmental
+flake, 0 caused by this phase.** The 3 registry-drift failures from §8 are unchanged
+(`dsa-specs.test.ts`/`aqp-consumer-specs.test.ts`/`module-members-exist.test.ts`, all tracing to
+the installed `@ouronet/talos-registry` package being stale against the Pact sources — now
+5 signatures out of sync, up from the single `CC_StakeSemiFungibleCollectable` one, because the
+concurrent session noted in §8 kept regenerating that shared file during this session). The 5th,
+new this run, is `changelog.test.tsx` timing out at the default 5000ms under full-suite
+parallel load — reran it in isolation and it passed clean, 5/5, in 165s wall-clock (the machine
+is loaded, not the test broken), and `git diff` confirms nothing in this phase touched that
+file or anything it imports. Zero failures trace to ATS-Pairs or Ariadne. Not committed.
+
+**Still open, not yet requested:** the owner's feedback was scoped to the Client screens shown
+in the two screenshots. The Manager console (`PoolConsole.tsx`) uses a similar flat
+Section/ActionBtn layout and may eventually want the same tabbed treatment, but that has not
+been asked for — do not start it without confirming scope first.
+
+---
+
+## 10. Phase 8b — the "button gate" pass (2026-11-25, same day, second screenshot round)
+
+Owner's follow-up, with two more screenshots (AQP's reward-lane COLLECT panel, and AQP's
+Properties-tab row list): the Deposit/Recovery tabs still had buttons "scattered in all the
+rectangles" rather than gathered into one button row (a "button gate") sitting above the data
+it acts on, matching AQP's COLLECT panel (`TokenActionBar` + info rows tagged T1/T2/T3 directly
+beneath it). Properties should be "every field... as it results from the pact code," mirroring
+AQP's flat `PropertiesPanel` row list exactly. Also: "we need to display the index with more
+precision."
+
+**Found first, before writing anything**: this app already has TWO pieces of established,
+shipped machinery that make almost all of this a wiring job rather than a new build —
+
+- **`TokenActionBar`** (`src/components/tokens/TokenActionBar.tsx`) IS the button gate — the
+  same component AQP's own COLLECT panel uses, a catalogued `ALL_TOKEN_ACTIONS` list rendered
+  as a row of square icon buttons, `availableActions` vs `visibleActions` giving the "shown and
+  refused, not hidden" behaviour for free. It already carried `coil`/`curl`/`constrict`/
+  `brumate`/`recover` entries — only `fuel`/`vested-coil`/`vested-curl` were missing, added
+  additively (new ids, new icons `Fuel`/`Hourglass`, zero existing call sites touched).
+- **`AurynRecoveryPapyrus`** (`src/components/cfm/AurynRecoveryPapyrus.tsx`) IS the "three
+  executions behind one frame" Cold/Hot/Direct/Cull modal the Recovery tab needed — already
+  generic over any `atsId` (not Auryn-specific despite the name), already uses the SAME
+  `TF_COLD_RECOVERY`/`TF_HOT_RECOVERY`/`TF_RECOVER`/`TF_CULL` specs this feature's own hand-
+  rolled dispatch was duplicating, already shows Cull's own open positions via
+  `AurynCullPositions`/`PositionCard`. Reusing it outright deleted an entire parallel
+  cold/hot/direct/cull `op`-dispatch branch from `PairDetail.tsx` rather than maintaining two.
+
+**Shipped:**
+
+- **Deposit tab** — one `TokenActionBar` ("DEPOSIT", up to 7 squares: Coil, Constrict, Curl,
+  Brumate, Vested Coil, Vested Curl — the owner's stated six — plus Fuel, additive since it's a
+  real already-shipped action the owner's count simply didn't mention). Below the gate, one
+  `GateEntry` row PER button, tagged to match (mirrors AQP's T1/T2/T3 tagging convention) —
+  Curl/Brumate/Vested Curl each carry their OWN inline target-pair selector, auto-resolved with
+  NO selector at all when exactly one valid target exists ("if only one exists, then one is
+  used and no selection should be needed," per the owner's own words). Dynamic per-state
+  disabled reasons flow through `TokenActionBar`'s `actionOverrides` (hover tooltip) AND the
+  always-visible `GateEntry` text (no-hover-needed), both sourced from the same conditions.
+- **Recovery tab** — one `TokenActionBar` ("RECOVER / CULL", single `recover` action) that opens
+  `AurynRecoveryPapyrus` for execution. Below it, three READ-ONLY spec blocks (Cold/Hot/Direct),
+  each showing its toggle state and fees — Cold Recovery gets a new `ColdFeeTable` (bracket ×
+  position read-only matrix from `coldRecoveryFeeThresholds`/`coldRecoveryFeeTable`, labelling
+  the all-zero case explicitly as "no fee configured" rather than looking broken) — then My
+  Position (now rendered with `PositionCard`, the SAME component the real Cull flow uses, not a
+  bespoke slot badge) and My Hot-RBT Nonces (unchanged — per-nonce Redeem/Reverse stay as their
+  own row actions, the same way AQP's own per-row "Details"/"Unstake" buttons sit outside its
+  gate).
+- **Properties tab** — rewritten as a flat labeled-row list (`w-44` dim label / `font-mono`
+  value) covering every `AtsPairDetail` field NOT already owned by the Recovery tab's own fee
+  blocks — pair id, owner (`AccountShort`), cold-RBT owner, index name/decimals/value (now at
+  the pair's own `indexDecimals` precision, not hardcoded), resident sum, rbt supply, hibernate,
+  royalty, syphon, syphoning, parameter lock, elite mode, can-upgrade, can-change-owner, peak
+  hibernate fee, hibernate decay, unlocks, cold-NFR, and all three VST link flags — plus the
+  Reward Tokens block, kept as its own labeled sub-section.
+- **Index precision fix** — `Catalogue.tsx`'s `IndexCell` hardcoded `.toFixed(6)`, ignoring the
+  row's own `indexDecimals` field entirely. Now `.toFixed(row.indexDecimals || 6)`, matching
+  what `PairDetail.tsx`'s own Properties row already did correctly.
+
+**Test updates**: `PairDetail.render.test.tsx` — the "Coil"/"Fuel"/"Constrict" button queries
+switched from `getByText(...).closest("button")` to `getByRole("button", {name:...})`, since
+each label now legitimately appears twice (the gate button + its own `GateEntry` tag) and only
+`getByRole` disambiguates the real `<button>`. Tests asserting a button was ABSENT on an
+inapplicable pool state were rewritten to assert DISABLED instead (buttons are always visible
+now, shown-and-refused). The single-candidate Curl/Brumate tests were rewritten for the new
+"no selector when exactly one target exists" behaviour. `Catalogue.render.test.tsx`'s index-
+precision test updated for the fixture's own `indexDecimals: 12` instead of the old hardcoded 6.
+
+**A real `tsc` error, caught by the suite's OWN `typecheck-actually-runs.test.ts`, not by my own
+manual `tsc --noEmit -p .` runs — which is the whole reason that test exists.** The root
+`tsconfig.json` is `"files": []` plus `references` (a solution file); `tsc --noEmit -p .` on it
+checks NOTHING and exits 0 instantly, which is exactly what it did for me, repeatedly, across
+this entire session, and every "clean typecheck" claim up to this point in the HANDOFF was a
+false negative for that reason. The REAL check is `tsc -p tsconfig.app.json --noEmit`. Running
+that surfaced `AtsOp`'s `{kind:"coil"|"constrict"} | {kind:"curl"|"brumate"} | ... |
+{kind:"redeem"|"reverse"}` discriminated union: a long ternary chain could not narrow the two
+multi-literal-`kind` members away by the time it reached the final `redeem`/`reverse` branches,
+so `op.nonce` was rejected on a type that still carried `coil`/`constrict`/`curl`/`brumate` as
+live possibilities. Fixed by splitting every member to exactly one literal `kind` each (nine
+members instead of six) — this sidesteps the ternary-narrowing limit entirely rather than
+working around it with an if/else chain, and is better type hygiene regardless (one member per
+real operation). Re-verified with the correct config: 0 errors.
+
+Verified clean: `tsc -p tsconfig.app.json --noEmit` (0 errors, the REAL check), `eslint` on
+every touched file (0 errors — pre-existing warning counts unchanged elsewhere), the full
+ats-pairs + ariadne + tokens test slice (97 tests) plus `typecheck-actually-runs.test.ts` itself,
+the two action-catalogue-scanning tests (`action-bar-ids.test.ts`,
+`pool-vacate-button-gate.test.tsx`, 27 tests) and the Papyrus parity tests (82 tests) all
+passing, and a clean `vite build`.
+
+**Full-suite result: 4691/4694, 3 files failed — all 3 the same pre-existing, confirmed-external
+registry-drift family from §8** (`dsa-specs.test.ts`/`aqp-consumer-specs.test.ts`/
+`module-members-exist.test.ts`, tracing to the installed `@ouronet/talos-registry` package being
+stale against the Pact sources — now 5 signatures out of sync). Zero failures trace to ATS-Pairs,
+Ariadne, or the typecheck fix above. Not committed.
+
+---
+
+## 11. Phase 8c — gate-entry squares + locked (not hidden) hop selectors (2026-11-25, third pass)
+
+Owner's third round, screenshot in hand: the deposit gate's per-entry TAG should be its own
+square button (reusing the SAME icon the gate button above it uses, from the same
+`ALL_TOKEN_ACTIONS` catalogue), double-width rather than a plain text pill, and coloured GREEN
+or RED for THIS pool's own availability (not just dim/bright). Separately: Curl/Brumate/Vested
+Curl's own target-pair selector was COLLAPSING into a plain sentence ("only one valid target...")
+when exactly one candidate existed — correction: keep showing the real `<select>`, just disabled
+and pre-locked onto that one candidate, for all three (Curl, Brumate, Vested Curl alike). Also
+asked, as a question rather than an instruction: why does Vested Coil show a target-account
+field pre-filled with the connected wallet's own address?
+
+**Shipped:**
+
+- **`GateSquare`** (new, local to `PairDetail.tsx`) — a 104×52 (double-width) replica of the
+  gate's own button, icon looked up from `ALL_TOKEN_ACTIONS` by the same `id` so the two can
+  never disagree about which icon an action uses, green (`#4ade80`) when available for this
+  pool right now, red (`#f87171`) when not. `GateEntry` now takes `{id, label, available}`
+  instead of a bare `tag: string` and renders this instead of the old text pill.
+- **Locked-not-hidden selectors** — `effectiveCurlAts2`/`effectiveBrumateAts2`/
+  `effectiveVestCurlAts2` (new) resolve to the single candidate when `candidates.length === 1`,
+  otherwise to the user's own picked state. The `<select>` for all three now ALWAYS renders once
+  at least one candidate exists, with `disabled={candidates.length === 1}` and its value locked
+  to that candidate — replacing the prior "collapse into a sentence, no selector at all" behaviour.
+- **Answered, not changed**: `target-account` on Vested Coil/Vested Curl is a REAL, separate
+  on-chain parameter — confirmed against `VST::C_Vest`'s body
+  (`ref-DPOF::C_Transfer patron VST|SC_NAME target-account dpof-id [nonce] true`): it is the
+  RECIPIENT of the resulting vested lock, which can legitimately differ from the depositor (a
+  "vest for someone else" gift case). Defaulting it to the connected wallet's own account is the
+  common case, but it stays editable rather than hiding a real chain parameter — documented
+  inline at the Vested Coil `GateEntry` now, left as-is pending the owner's confirmation.
+
+**Test updates**: the one `PairDetail.render.test.tsx` case pinning the single-Brumate-candidate
+shape was rewritten — it used to assert a sentence naming the candidate; now it asserts the sole
+`<select>` on screen (via `getByRole("combobox")`, unambiguous since this scenario renders
+exactly one) is both `disabled` and pre-valued to the candidate's id.
+
+Verified clean: `tsc -p tsconfig.app.json --noEmit` (0 errors), `eslint` on
+`src/routes/logged-in/ats-pairs/` (0 errors), the full ats-pairs suite (6 files / 59 tests) plus
+`ariadne-coverage.test.ts` + `typecheck-actually-runs.test.ts` (72 tests) all passing, and a
+clean `vite build`.
+
+---
+
+## 12. Phase 8d — fire only from the gate, real account field, "SYSTEM" capture (2026-11-25, fourth pass)
+
+Owner's fourth round: remove the per-row fire buttons entirely (Curl/Brumate/Vested Coil/
+Vested Curl's own "Curl"/"Vested Coil" etc. buttons below the gate) — the GATE button is now
+the only way to fire, reading whatever the row below it currently holds. And: the Vested Coil/
+Vested Curl target-account field should be the SAME reusable Ouronet-address control every
+other account field in the app uses — §StoicTag toggle, address-book picker — labelled
+"Target Account" (i.e. `varName="target-account"`, matching the real Pact param), with the
+RESOLVED address (never raw §tag text) captured as a locked `SYSTEM` row once the modal opens.
+Also asked, as a question: why does Vested Coil show an account field pre-filled with the
+connected wallet's own address? — answered in §11, unchanged here.
+
+**Shipped:**
+
+- **Row buttons removed.** `onDepositAction` (the gate's `onAction`) now resolves and fires
+  directly: Coil/Constrict/Fuel fire immediately as before; Curl/Brumate/Vested Coil/Vested Curl
+  now read `effectiveCurlAts2`/`effectiveBrumateAts2`/`resolvedVestTarget` (the row's own
+  current selection/input) and fire from THAT. Every GateEntry body below the gate is now pure
+  input — a `<select>` or an account field, never a button.
+- **`depositAvailable` now reflects READY-TO-FIRE, not just structurally possible.** Curl/
+  Brumate only count as available once a target is actually selected (or auto-locked, for the
+  single-candidate case) — previously they were "available" the moment ANY candidate existed,
+  which would have left the gate button green while still doing nothing on click (no row button
+  left to fall back on). Vested Curl additionally needs `vestCurlTargetDetail.coldRbtHasVestingLink`
+  (the SECOND pair's own vesting-link fact, hoisted from the now-removed `VestedCurlAction`
+  component up to the top-level component as a plain `useAtsPairDetail(effectiveVestCurlAts2)`
+  call, since the gate button's own availability needs it, not just the row).
+- **Real account field.** Both Vested Coil's and Vested Curl's target-account row now render
+  `StringEntryInput` (`@/components/cfm/inputs`) with `varName="target-account"`,
+  `addressBookType="ouronet"`, `allowStoicTag`, and the `stoic*` props from a hoisted
+  `useOuronetReceiver(vestTarget ?? account ?? "")` call — the EXACT pattern
+  `PoolsTab.tsx`'s own Stake flow already uses for its beneficiary field (same hook, same
+  input, same "resolve here, fire with the resolved value" split). `resolvedVestTarget`
+  (`vestRecv.resolvedAddress ?? account`) is what reaches `setOp(...).target`, which flows into
+  `supplied["target-account"]` — already declared `kind: "supplied"` in `atsPairSpecs.tsx`, so
+  it was ALREADY going to render as a locked `SYSTEM` row in the modal (confirmed by reading
+  `RegistryOpCFMModal.tsx`'s own `editableParams`/`isSupplied` logic: any param not in
+  `editableParams` — which `kind: "supplied"` fields never join — renders autonomous/SYSTEM).
+  The gap being closed was never "will it show as SYSTEM" (it already would), it was "is the
+  VALUE captured correct" (a resolved address, not a possibly-untouched §tag string).
+- **A real test-environment crash, caught before it shipped**: `@/components/cfm/inputs.tsx`
+  imports CodeMirror + the pact language grammar at module scope (for an unrelated JSON-field
+  editor in the same file) — the exact "CodeMirror-heavy file" the standalone `AccountShort`
+  component was split out to avoid dragging into vitest, earlier this project. Importing
+  `StringEntryInput` pulled the whole module graph in; fixed with a `vi.mock("@/components/cfm/
+  inputs", ...)` stub (a plain `<input>` wired to `value`/`onChange`) in
+  `PairDetail.render.test.tsx`, the same mitigation already applied to `RegistryOpCFMModal` and
+  `react-lottie` in that same file.
+
+Verified clean: `tsc -p tsconfig.app.json --noEmit` (0 errors), `eslint` on
+`src/routes/logged-in/ats-pairs/` (0 errors, 0 warnings), the full ats-pairs suite (6 files / 59
+tests, all passing after the new mock), and a clean `vite build`. Full suite: 4691/4694, 3 files
+failed — the same pre-existing confirmed-external registry-drift family from §8/§10, unchanged.
+
+**Follow-up, same day: Constrict was missing from the entry list entirely.** The Coil/Constrict
+GateEntry was still an either/or ternary (render Coil's row OR Constrict's row, never both) —
+a leftover from BEFORE the "shown and refused, never hidden" rule was applied everywhere else
+in this tab. The gate's own TOP bar already showed both squares correctly; only the explanatory
+row beneath was still hiding whichever one didn't apply. Fixed: both `GateEntry`s now always
+render, exactly like every other action in this tab — on a non-hibernating pool, Coil reads
+green/"fires directly" and Constrict reads red/"this pair is hibernating — Constrict is the
+shape here, not Coil" (and the reverse on a hibernating pool). Re-verified: `tsc`, `eslint`,
+the full ats-pairs suite (59/59, no test changes needed — the existing Coil/Constrict
+assertions already queried the gate's own buttons by role, not the row), and a clean build.
+
+---
+
+## 13. Phase 8e — the Recovery tab gets the same button-gate treatment (2026-11-25, fifth pass)
+
+Owner's next instruction, screenshot in hand: Recovery needed the same redesign Deposit
+already got. Two parts: (1) ONE button gate on top with all 4 recovery actions — Cold
+Recovery, Cull ("part of cold recovery"), Direct Recovery, Hot Recovery, in that order — as
+four SEPARATE buttons, not a shared picker; (2) rearrange the rectangles into two explicit
+"double-paged" rows: Cold Recovery beside My Position/Cull, then Direct Recovery beside Hot
+Recovery — replacing the previous 5-section `grid-cols-2` auto-flow, which (as the screenshot
+showed) let Cold Recovery's tall fee table push Hot Recovery up beside it instead of Direct
+Recovery, with My Position stranded in row 2 instead of beside Cold Recovery.
+
+**The key design decision**: `AurynRecoveryPapyrus` (the app's existing "three executions
+behind one frame" modal, reused rather than re-derived — see §10/Phase 8b) is BUILT to show
+Cold/Hot/Direct/Cull as one picker inside one frame — that is a deliberate owner ruling from
+2026-10-28 ("it's placed like this together... to make sense for the human"). Four separate
+gate buttons each committing to ONE outcome is a different shape than a picker. Rather than
+fork a second recovery modal, `AurynRecoveryPapyrus` gained one new, purely-additive prop:
+
+- **`decided?: "cold" | "hot" | "direct" | "cull"`** — forwarded straight into
+  `RegistryOpCFMModal`'s own `variants.decided`, a mechanism that ALREADY existed for exactly
+  this (a locked single-operation display instead of the Recover/Cull chooser). Omitted (every
+  existing caller), behavior is unchanged.
+  **The gap that had to be closed first, not just noticed**: `RegistryOpCFMModal`'s `decided`
+  branch does NOT re-check the variant's own `disabled` flag the way its picker branch does —
+  confirmed by reading the render code directly (`activeVariantId = variants.decided ?? ...`
+  feeds `spec` unconditionally). So a caller passing `decided="hot"` for a pool with Hot
+  Recovery toggled off would open on a call the chain refuses, with no on-screen reason at all.
+  Documented verbatim on the new prop, and closed the only way it safely can be: `PairDetail.tsx`'s
+  own gate computes `recoveryAvailable` from the SAME facts (`detail.toggleColdRecovery`/
+  `toggleDirectRecovery`/`toggleHotRecovery && hotRbt`) the Papyrus's own
+  `useRecoveryTogglesForPool` would read anyway, one render ahead — so `TokenActionBar`'s own
+  `disabled` guard on the `<button>` (confirmed: `onClick` is gated on `isAvailable` internally)
+  means `decided` is never actually passed for a genuinely-unavailable mode. Cull carries no
+  toggle at all (matching the Papyrus's own "Cull has no toggle" rule) so it is always offered
+  once a wallet is connected.
+
+**Shipped:**
+
+- **4 new `TokenActionBar` catalogue entries** (`cold-recovery`/`cull`/`direct-recovery`/
+  `hot-recovery`, additive, two new icon imports `Zap`/`Wheat`) — same pattern as the Deposit
+  tab's `fuel`/`vested-coil`/`vested-curl` additions.
+- **`recoveryOp` state** (`"cold"|"hot"|"direct"|"cull"|null`) replaces the old boolean
+  `recoveryOpen`; `onRecoveryAction` maps the clicked gate id to it; the mounted Papyrus now
+  passes `decided={recoveryOp}`.
+- **Two rectangles, not five auto-flowed sections.** Rectangle 1: Cold Recovery's specs (toggle,
+  positions, duration, fee redirection, the fee-bracket table) left, My Position (Cull) right —
+  same `PositionCard` list as before, just relocated and retitled "My Position (Cull)" to name
+  the relationship. Rectangle 2: Direct Recovery left, Hot Recovery right — My Hot-RBT Nonces
+  folded INTO the Hot Recovery panel (redeem/reverse are what Hot Recovery's own output is for),
+  rather than a fifth independent section.
+
+**Test coverage added**: a new `AurynRecoveryPapyrus` mock (surfaces its own `decided` prop as
+text, avoiding that component's real chain-read hooks) plus 6 new tests in
+`PairDetail.render.test.tsx` — all 4 gate buttons render with Cull always-available and the
+other 3 following their own toggles/hot-RBT fact; Hot Recovery's own "no hot-RBT" reason;
+clicking Cold opens the Papyrus locked to `"cold"`; clicking Cull opens it locked to `"cull"`
+(distinct from Cold); and the two rectangle-pairing assertions (Cold+My Position, Direct+Hot
+with nonces folded in).
+
+Verified clean: `tsc -p tsconfig.app.json --noEmit` (0 errors), `eslint` on every touched file
+(0 errors, same 4 pre-existing `TokenActionBar.tsx` warnings unchanged), the full ats-pairs
+suite (6 files / 65 tests, up from 59) plus `action-bar-ids.test.ts`/
+`pool-vacate-button-gate.test.tsx`/`multi-variant-ops.test.ts`/`papyrus-2-32-parity.test.tsx`
+(109 tests, confirming the new catalogue entries and the `AurynRecoveryPapyrus` prop addition
+disturbed nothing already scanning those surfaces), and a clean `vite build`. Full suite:
+4877/4879, 2 files failed — both the same pre-existing confirmed-external registry-drift
+family (the concurrent session's `@ouronet/talos-registry` churn, unchanged in kind from
+§8/§10/§12). Not committed.
+
+---
+
+## 14. Phase 8f — a real data bug, a real unit-mislabel, and Hot Recovery becomes a Descent II (2026-11-25, sixth pass)
+
+Owner's sixth round, three screenshots in hand (the Agora table with an overflowing index
+column, the real on-chain Cull page showing all 7 Auryndex positions free, and this screen
+showing one "Occupied" position with a NaN timer instead). Five asks, one of them a genuine
+correctness bug the owner caught by cross-checking against the real chain data:
+
+1. Catalogue: Royalty before the reward-token logos; stop the long index value overflowing
+   into Royalty.
+2. **"Auryndex recovery positions are all free ... yet here it appears with all position are
+   used. so something must be off."** — confirmed, two independent real bugs, both fixed.
+3. Direct Recovery and Hot Recovery each need their own rectangle (were sharing one, split
+   into columns).
+4. **"the duration of cold recovery, i dont think those are seconds, can you look up the code
+   what they really are."** — confirmed wrong; fixed.
+5. Short descriptors per recovery mode (Cold = waiting, Direct = instant, Hot = fee dissolves
+   the wait), and Hot Recovery becomes its own Descent II toward a redeemable hot-RBT list.
+
+**The real bug (#2), two independent causes, both in `src/lib/ats/chain.ts`:**
+
+- **Pact `time` values were never actually decoded** — `cullTime: String(r["cull-time"])`.
+  A `time`-typed field answers a `/local` read as an OBJECT (`{"time": "<ISO>"}` or
+  `{"int": secondsSincePactEpoch}`), never a bare string — confirmed against
+  `PositionCard.tsx`'s own already-correct `parsePactTime`, independently re-derived as
+  `pactTimeIso` here rather than imported across the `lib/`→`components/` boundary (same
+  direction rule `AddressHighlight`'s split documents). `String({...})` produces the literal
+  text `"[object Object]"`, which never matches the `NULLTIME`/`ANTITIME` sentinel's
+  `.startsWith(...)` check and feeds `new Date(...)` an Invalid Date downstream — exactly the
+  NaN timer and the "occupied" misread the owner spotted.
+- **`position.p0 ?? position.pSeven ?? []` picked the WRONG array on a fixed-slot pair.**
+  `code.myPosition` calls `UR_P0` AND `UR_P-Seven` unconditionally regardless of which mode
+  the pair is actually in, and read directly from `08_ATS.pact`: `UR_P0` on a fixed-slot
+  (1..7) pair never returns `[]` — it reads the ONE `P0` field the ledger row was seeded with
+  at account creation (`{reward-tokens: [0,...], cull-time: NULLTIME}`) and nothing else in
+  that mode ever writes it again, forever. A one-element array is not nullish, so `??` never
+  fell through to the real 7-entry `pSeven` data. Fixed: `myEntries = coldRecoveryPositions
+  === -1 ? (p0 ?? []) : (pSeven ?? [])`, the one authoritative switch this file already used
+  for every OTHER P0-vs-P-Seven decision, now also governing which array actually renders —
+  `positionFull`/`hasPosition` corrected to the same source.
+
+**The unit mislabel (#4):** `coldRecoveryDuration` was typed `[number, number]` and displayed
+as `"base {0}s + {1}s per extra position"` — invented on an earlier pass without reading the
+consuming function. Read `08_ATS.pact`'s `URC_CullColdRecoveryTime` directly: `c-duration` is
+the FULL Elite-tier-indexed wait schedule — `position = major==0 ? 0 : (major-1)×7 + minor`
+(the caller's OWN `DALOS` Elite tier, NOT the cold-recovery slot 1..7 and NOT the fee bracket),
+`(hours (at position crd))` — so the unit is **hours**, and the axis is **Elite tier**, a
+structurally unrelated dimension from the fee table's bracket × position. Fixed: the type is
+now `number[]` (the whole schedule), a new `ColdDurationTable` renders it (Elite-tier index →
+hours, ≈days), explicitly labelled as a DIFFERENT axis from `ColdFeeTable` rather than
+presented as a parallel view of the same data.
+
+**Hot Recovery as a Descent II** (ask #5's second half): added a `sub` URL segment one level
+deeper than `tab` (`/:pairId/:tab/:sub`, threaded through `index.tsx`'s route cascade,
+`useAtsRoute()`, `Catalogue.tsx`, exactly the same wiring pattern `tab` itself got in Phase
+8b/8c — same precedent, replicated one level deeper). Hot Recovery's flat-view panel now shows
+only its specs + a "View redeemable hot-RBT →" button; clicking it sets `sub="hot-recovery"`,
+which mounts a NESTED `CoreZoneHeader` (`coreZone={2}`, "Descent II") holding the full
+redeemable-nonce list — the exact fractal nesting `CoreZoneHeader.tsx`'s own doc already
+describes ("a nested `CoreZoneHeader` one level deeper, reporting to THIS box exactly the same
+way this one reports to the Agora"), just not previously exercised by this feature.
+
+Verified clean: `tsc -p tsconfig.app.json --noEmit` (0 errors), `eslint` on every touched file
+(0 errors, 0 new warnings), the full ats-pairs + ats chain + ariadne slice (12 files / 130
+tests, up from 65 — new coverage: 2 regression tests pinning the P0-vs-P-Seven fix with a
+reproduction of the exact reported scenario, 3 chain-decoder tests pinning the Pact `time`
+object decode and the full-array duration fix, plus Descent II navigation tests), and a clean
+`vite build`. Full suite: 4885/4887, 2 files failed — the same pre-existing confirmed-external
+registry-drift family, unchanged in kind from §8/§10/§12/§13. Not committed.
+
+---
+
+## 15. Phase 8g — Cold Recovery's two tables, re-shaped (2026-11-26, seventh pass)
+
+Owner's seventh round, two screenshots: Elite Account's own "Tier distribution" grid (rows
+ST1-ST7, columns Novice..Demiurg) as the model, and the Cold Recovery screen with red arrows
+drawn from each old fee-table "pos N" column down to the matching `Position #N` card in "My
+Position". Two asks:
+
+**(a) Fold the fee table into the position list, brackets as a shared header above.** The
+standalone bracket × position matrix (`ColdFeeTable`) is gone. Replaced by `BracketLegend`
+(the threshold amounts, shown ONCE above all 7 position cards — "above the positions the
+brackets") and `PositionFeeRow` (one per position card, reading that position's own COLUMN of
+the old matrix — `coldRecoveryFeeTable.map(row => row[i])` — left-to-right in the same order
+the legend lists the brackets, so a card's own fee row lines up with the legend rather than
+repeating the bracket labels on every card). An all-zero column says so explicitly rather than
+rendering an empty line.
+
+**(b) Map the duration schedule onto the SAME 7×7 Elite tier grid `EliteRichList.tsx`'s own
+"Tier distribution" table uses**, not a flat 50-row list. Confirmed the axis match is exact:
+`coldRecoveryDuration[i]` is indexed by `(major-1)×7+minor` (Phase 8f's own citation of
+`08_ATS.pact`'s `URC_CullColdRecoveryTime`), and `EliteRichList.tsx`'s own `CountGrid` already
+addresses its cells by that exact `major.minor` — `major` = CLASS (`ELITE_CLASS_NAMES`,
+imported rather than re-typed — Novice..Demiurg, columns) and `minor` = sub-tier (ST1-ST7,
+rows, authored `[7,6,5,4,3,2,1]` for ST7-top-to-ST1-bottom — copied verbatim rather than
+re-derived via `.reverse()`, matching the source exactly). `CountGrid` itself is a private,
+non-exported function (not a reusable component), so `ColdDurationGrid` re-patterns its exact
+CSS-grid structure and shading convention, swapping the `tierCounts` lookup for
+`coldRecoveryDuration[(major-1)*7+minor]` and the shading direction (here: SHORTER wait shades
+darker, since a shorter wait is the one worth reaching, the opposite sense from "more accounts
+shade darker"). No Indigent/Infidel split, unlike the reference table's own pre-tier chips —
+ATS's `major==0` is one case (`position=0`), captioned as a single "No Elite tier" baseline
+line rather than two chips that would imply a distinction this schedule doesn't make.
+
+**A second real bug, found while re-grounding the first one.** Re-running the full suite
+(rather than just the targeted slice) surfaced `amount-fields-show-capacity.test.ts` failing
+against 16 ATS fields across `atsOwnerSpecs.tsx`/`atsPairSpecs.tsx` that had never been
+classified as "spend" or "registered exception" — a pre-existing gap from earlier phases that
+a repo-wide coverage test (not touched by this feature) was already positioned to catch. While
+classifying `ATS_SET_COLD_RECOVERY_DURATION.base`/`growth`, their field labels read "Base
+(seconds)" / "Growth (seconds)" — and since Phase 8f already established that the STORED
+`c-duration` list is fed straight into Pact's `(hours h)`, the question of whether the OWNER's
+own input is also hours or gets converted somewhere needed answering, not assuming. Read
+`XI_SetCRD`/`UCv_MakeSoftIntervals`/`UCv_MakeHardIntervals` directly (`08_ATS.pact`,
+`09_U_ATS.pact`): pure integer addition, no `/3600` or `/86400` anywhere — `base`/`growth` flow
+unmodified into the stored list. **The Manager-side form was mislabeled "seconds" when the
+real unit is hours** — an owner typing `604800` meaning "a week" (as seconds) would have set a
+schedule roughly **3600× longer than intended** (~69 years instead of 7 days). Fixed: labels
+now read "(hours)", placeholders changed from `604800`/`86400` (second-scale examples) to
+`504`/`24` (hour-scale), with the citation recorded inline. The other 15 fields were genuinely
+not spends (rates, counts, vesting-schedule shape parameters) and are now registered in
+`NO_FIGURE_YET` with specific reasons, following that file's own established convention.
+
+Verified clean: `tsc -p tsconfig.app.json --noEmit` (0 errors), `eslint` (0 errors, 0
+warnings), the full ats-pairs + ats chain slice (74 tests) plus
+`amount-fields-show-capacity.test.ts` (8 tests, now passing) and `ats-owner-specs.test.ts`
+(161 tests total across the full run), and a clean `vite build`. Full suite: confirmed only
+the same pre-existing external failures remain (registry drift + one transient concurrent-
+session typecheck blip that re-ran clean moments later) — nothing from this feature.
+
+---
+
+## 16. Phase 8h — My Position becomes an actual table, matched to the Elite grid (2026-11-26, eighth pass)
+
+Owner's eighth round, with a hand sketch: "i was more hoping for similar sized tables ... for
+the positions, maybe a table." The `PositionCard` list + separate `BracketLegend`/
+`PositionFeeRow` from Phase 8g is replaced outright by `PositionTable` — one real `<table>`,
+row per position, column per fee bracket (header = the threshold, cell = that position's own
+fee at it, continuing Phase 8g's "read by position" shape, now as literal table cells rather
+than a legend + per-card row), and a FINAL column of up to 7 reward-token icons, per the
+sketch's own "Here up to 7 Reward Tokens" annotation:
+
+- **A genuinely-empty reward-token SLOT** (pair registers fewer than 7) renders `EmptyTokenSlot`
+  (dashed circle) — "nothing registered here."
+- **A registered token with nothing recoverable at that position** (slot is free/closed, or the
+  amount is 0) renders the real `TokenLogo`, dimmed to 30% opacity + greyscale — "disabled, as
+  in, there is nothing to recover," per the owner's own words.
+- **A registered token WITH something recoverable** renders at full opacity, and is wrapped in
+  `HintTip` — the app's own Radix-backed styled tooltip (dark panel, border, arrow) — showing
+  the EXACT amount on hover. "The amount ... is visible via hover ... made proper, not standard
+  mundane tooltip" — `HintTip` already exists precisely for this ("the app's own tooltip, not
+  the browser's," per its own doc), reused rather than reaching for a native `title=`.
+
+**The sketch's bottom annotation — "Totality of RT tokens Cull will bring" — is a new
+`CullTotals` block** beneath the table: per reward token, the sum across only the RIPE
+positions (a still-waiting position contributes nothing, since Cull does not touch it yet),
+with its own `TokenLogo` + the running total. Says "Nothing ripe yet" explicitly rather than
+a silent zero when no position has matured.
+
+**Sizing/alignment**: both tables now share the same `text-[10px]` scale, row heights, and
+header-row convention as `ColdDurationGrid` (Phase 8g's Elite-tier grid) — "we make the 2
+tables similar in size ... align them horizontally" — so the two 7-row tables read as a
+matched pair side by side, even though their ROWS address different things (Elite tier vs.
+cold-recovery position) and carry no row-for-row correspondence.
+
+**Test note**: a hover-content assertion had to be rewritten once it reached a real render —
+Radix `Tooltip.Content` is never mounted in jsdom without an actual pointer interaction (no
+fake-hover shortcut existed for it here), so "lit vs. dimmed" is asserted structurally (the
+icon wrapper's own `opacity` style, which IS always in the DOM) rather than by reading the
+tooltip's hover text.
+
+Verified clean: `tsc -p tsconfig.app.json --noEmit` (0 errors), `eslint` (0 errors, 0
+warnings), the full ats-pairs + ats chain slice (78 tests, up from 74 — 4 new tests covering
+the empty-slot-vs-dimmed-icon distinction, the ripe-only totals sum, and the "nothing ripe
+yet" caption), and a clean `vite build`. Full suite: 4967/4970, 3 files failed — the same pre-existing
+confirmed-external registry-drift family plus `ScriptsPane.test.tsx` (asserts on the literal
+contents of a Pact-repo REPL tool file the concurrent session is actively editing) — nothing
+from this feature. Not committed.
+
+---
+
+## 18. Phase 8i — Cull gets its own readiness gate, the two columns get closer in height (2026-11-26, ninth pass)
+
+Owner's ninth round, two asks against the same screen: "lets align the tables to the same
+height, and if the CULL is disabled, as in, there is nothing to Cull, so too has the button
+have to be as well."
+
+**Cull's own availability.** Unlike Cold/Direct/Hot Recovery, Cull has no on-chain toggle at
+all — it was therefore always offered once a wallet was connected, regardless of whether
+anything was actually ripe. New `hasRipePosition` (the SAME ripeness test `CullTotals` already
+used for its own "nothing ripe yet" caption, now computed once at the component level and
+shared) gates the gate button too: `recoveryAvailable` only includes `"cull"` when
+`myEntries.some(e => !isOpenSlot(e) && !isClosedSlot(e) && isRipe(e, nowMs))`, and the disabled
+reason reads "Nothing ripe yet — no position is ready to cull." — the exact words `CullTotals`
+already used, now also reachable from the gate button's own hover.
+
+**Column height.** The visible gap under "My Position (Cull)" came from the LEFT column
+("Cold Recovery") simply carrying more static informational rows (toggle/positions/fee-
+redirection + two caption paragraphs flanking its Elite-tier grid) than the right column had
+— not a row-height mismatch (both tables already used ~28px rows). Rather than trim the left
+column's genuinely useful captions, added a parallel short intro sentence above the Position
+table on the right (mirroring Cold Recovery's own "Cold means WAITING ..." opener), narrowing
+the gap with real content instead of padding, and wrapped that column in `flex flex-col` for
+the same structural shape as its sibling.
+
+**Test updates**: the Recovery-gate describe block's own fixtures used `coldRecoveryDuration`'s
+sibling field `coldRecoveryPositions` at its DEFAULT fixture value (`-1`, unlimited/P0 mode)
+while supplying `pSeven` test data — caught by the suite itself once the new ripeness-gated
+tests ran: with `coldRecoveryPositions: -1`, `myEntries` correctly reads `p0` (which those
+tests left empty), so the supplied `pSeven` fixture was silently never consulted. Fixed by
+setting `coldRecoveryPositions: 1` (fixed-slot mode) in the 3 affected tests — the same
+P0-vs-P-Seven mode rule from Phase 8f, this time caught in test fixtures rather than in the
+component itself.
+
+Verified clean: `tsc -p tsconfig.app.json --noEmit` (0 errors), `eslint` (0 errors, 0
+warnings), the full ats-pairs + ats chain slice (80 tests, up from 78 — 2 new tests pinning
+Cull's own disabled/enabled states), and a clean `vite build`. Full suite: 4974/4976, 2 files
+failed — `ScriptsPane.test.tsx` (unchanged, same external cause as before) and, NEW this run,
+`single-lockfile.test.ts` (package.json is externally modified mid-session — `git status`
+confirms it, untouched by this feature — consistent with the concurrent session bumping an
+`@ouronet/*` pin, which also explains why the long-standing `aqp-consumer-specs`/
+`module-members-exist` registry-drift failures from §8/§10/§12/§13/§15 are GONE this run: the
+same package bump that broke the lockfile pin likely fixed the registry signature it was
+drifting on). Nothing from this feature.
+
+---
+
+## 19. Phase 8j — the fee table's axes were ACTUALLY SWAPPED, and the two columns' tables get properly aligned (2026-11-26, tenth pass)
+
+Owner's tenth round, reading the live numbers rather than trusting the shape: three findings,
+one of them the most serious correctness bug found in this feature so far.
+
+**1. "the smaller promile is when the value is greater ... as the position increases the fee
+increases. so something is off here."** Confirmed, and it was worse than a display quirk: Phase
+8g's `feeTable.map(row => row[i])` had the matrix's axes BACKWARDS. Read `08_ATS.pact`'s
+`URCv_ColdRecoveryFee` directly rather than trust the Phase 8f-era assumption:
+`(at limit (at (- input-position 1) ats-fee-array))` — the OUTER array index is
+`input-position` (the cold-recovery POSITION, 1-7, confirmed 1-indexed and "first-opened slot"
+via `URC_WhichPosition`→`URCx_PSL`/`URCx_PosSt`), the INNER index is `limit` (the bracket).
+`feeTable.map(row => row[i])` treated the OUTER axis as bracket and extracted position `i`'s
+fees as a COLUMN across every bracket row — scrambling each position's real fee schedule
+across every OTHER position's. The fix is not a transpose, it's the absence of one:
+`feeTable[i]` is already position `i`'s own complete row. Separately confirmed (same function):
+`cold-recovery-positions === -1` (unlimited/P0 queue mode) uses `input-position = -1`, a
+sentinel that maps to row 0 UNCONDITIONALLY — every P0 entry reads the SAME row, never its own
+list index — so `PositionTable` gained a `unlimited` prop carrying that distinction, rather than
+assuming "P0 mode" and "fixed-slot mode" share one indexing rule.
+
+**2. "the intervals aren't properly specified, 50 is a number, not an interval. ... the
+columns are mangled, reward tokens designation sits above the last promile column."** Both
+symptoms traced to the SAME cause: `coldRecoveryFeeThresholds` has N entries but
+`coldRecoveryFeeTable` has N+1 BRACKETS per position (confirmed: `UEV_CRF|FeeArray` in
+`09_U_ATS.pact` enforces inner length `= l-ft + 1`) — bracket 0 is "below the first threshold,"
+the last bracket (index N) is "at or above the last threshold." The header row was rendering
+only `thresholds.length` `<th>`s against `thresholds.length + 1` data `<td>`s per row, so the
+LAST (unlabelled) fee column visually spilled into where "reward tokens" should have started.
+New `bracketLabel(thresholds, c)` renders real intervals — `< 50`, `50–100`, …, `≥ 800` — and
+the header loop now iterates `cols` (derived from the actual row length), not `thresholds`, so
+header and data columns can never mismatch again.
+
+**3. "arrange text ... such that the tables are sitting at the same horizontal level."** The
+Cold Recovery column's Toggle/Positions/Fee-redirection rows (three separate lines) sat ABOVE
+its Elite-tier grid, pushing the grid's own start well below where the Position table on the
+right began (which had only a short intro before its own table). Moved those three facts BELOW
+the grid as one compact inline row (`Toggle on · Positions 7 fixed slots · Fee redirection
+on`), folded into the existing "different axis" footer note — so both tables now start right
+after one short intro sentence each, the SAME structural shape Phase 8h's own styling already
+gave them (matching row heights, matching header convention).
+
+**Test updates**: the one test exercising the fee table's actual numbers needed real new
+fixture values (an N=1-threshold fixture can't express the real N+1-bracket shape, so the
+fixture itself grew to `[8.0, 9.0, 10.0]`/`[7.0, 8.0, 9.0]` against 2 thresholds), and its
+assertions now check for genuine interval strings (`"< 50"`, `"50–100"`, `"≥ 100"`) and each
+position's OWN un-transposed row rather than the old (backwards) column read.
+
+Verified clean: `tsc -p tsconfig.app.json --noEmit` (0 errors), `eslint` (0 errors, 0
+warnings), the full ats-pairs + ats chain slice (80 tests, same count — one test rewritten for
+the corrected axis/interval semantics rather than added), and a clean `vite build`. Full suite:
+5025/5027, 2 files failed — the same two external failures as the prior run (`ScriptsPane.test.ts`,
+`single-lockfile.test.ts`), unrelated to this feature. Not committed.

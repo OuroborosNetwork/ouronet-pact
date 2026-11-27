@@ -40,7 +40,7 @@
         (before-emma:decimal (DALOS.UR_TF_AccountSupply emma false))
         (before-zero:decimal (DALOS.UR_TF_AccountSupply zero-interactor false))
         (before-real:decimal (DALOS.UR_TF_AccountSupply real-interactor false))
-        (mixed-cumulator:object{IgnisCollectorV1.OutputCumulator}
+        (mixed-cumulator:object{IgnisCollectorV4.OutputCumulator}
             {
                 "cumulator-chain":
                     [

@@ -576,6 +576,10 @@
         ;;designed to be fanned out in batches, not fired one holder at a time.
         ,"backfill"          : 50.0
         ,"recompute-capture" : 300.0
+        ;;The farm-template twin of recompute-capture: permissionless, derives both member
+        ;;counters from the membership. Cheaper because it is one scan and two integers,
+        ;;where the capture recompute re-derives quintessence across a triplet.
+        ,"recompute-counts"  : 150.0
         ,"set-oracle-auth"   : 300.0
         ,"oracle-write"      : 200.0
         ,"royalty-dispose"   : 400.0
@@ -642,6 +646,8 @@
         ,"AQP-FVT|CC_InjectStream"                      : 5.0
         ,"AQP-FVT|CC_LatchStreamEligible"               : 23.0
         ,"AQP-FVT|CC_SweepBegin"                        : 19.0
+        ,"AQP-FVT|CC_LatchFarmTemplate"                 : 23.0
+        ,"AQP-FVT|CC_RecomputeMemberCounts"             : 17.0
         ,"AQP-FVT|CC_SweepRevokeAnchor"                 : 29.0
         ,"AQP-FVT|CC_UnstaleMyScores"                   : 11.0
         ,"AQP-FVT|CCp_InjectFixChunk"                   : 13.0
@@ -649,9 +655,27 @@
         ,"AQP-FVT|CCp_UnstaleAll"                       : 23.0
         ,"AQP-FVT|C_AddRewardLink"                      : 11.0
         ,"AQP-FVT|C_AddScoreEntity"                     : 39.0
+        ,"AQP-FVT|C_AdmitScoreEntity"                   : 39.0
+        ,"AQP-FVT|C_ClearFarmTemplate"                  : 9.0
         ,"AQP-FVT|C_Control"                            : 8.0
         ,"AQP-FVT|C_Issue"                              : 19.0
         ,"AQP-FVT|C_IssueMultipletFamily"               : 9.0
+        ,"AQP-FVT|C_RegisterScoreEntity"                : 39.0
+        ;;THE TWO CHEAPEST OPS IN THE FARM FAMILY, and 7.0 is positioned rather than guessed.
+        ;;Both are ONE XE_DropPending -- a single blanking write of a PendingMember row. No
+        ;;membership write, no counter bump, no scan, no derivation. Measured against the two
+        ;;neighbours that bracket them:
+        ;;  C_RotateOwnership      7.0  two gate reads + one DALOS ownership xcall + one
+        ;;                              single-row write.  STRUCTURALLY IDENTICAL -- so these
+        ;;                              sit at the same number rather than near it.
+        ;;  C_ClearFarmTemplate    9.0  the closest analogue, also one blanking write, but its
+        ;;                              defcap adds URC_FvtMemberCountsCoherent and
+        ;;                              URC_FvtEnabledMemberCount -- two DERIVED reads over the
+        ;;                              membership that a rejection does not perform. 9.0 - 2.0.
+        ;;EQUAL TO EACH OTHER ON PURPOSE: they are the only two exits from FVT|T|PendingMember
+        ;;and they do the same work; only the entitled party differs. Deterrence is `usage`
+        ;;(1.0) for both -- set at the URCi_ in 04b_RPSC.pact, where the reasoning is recorded.
+        ,"AQP-FVT|C_RejectScoreEntity"                  : 7.0
         ,"AQP-FVT|C_RotateOwnership"                    : 7.0
         ,"AQP-FVT|C_SetCommonDenominator"               : 10.0
         ,"AQP-FVT|C_SetMosaic"                          : 11.0
@@ -659,6 +683,7 @@
         ,"AQP-FVT|C_SetSplitMode"                       : 11.0
         ,"AQP-FVT|C_ToggleRewardLink"                   : 11.0
         ,"AQP-FVT|C_ToggleScoreEntityLink"              : 11.0
+        ,"AQP-FVT|C_WithdrawScoreEntity"                : 7.0
         ,"AQP-POOL|CC_FullVacate"                       : 97.0
         ,"AQP-POOL|CC_StakeNonFungibleCollectable"      : 39.0
         ,"AQP-POOL|CC_StakeOrtoFungible"                : 27.0
@@ -1914,6 +1939,12 @@
             )
         )
     )
+    ;;THE UNMANAGED MOVER, 2026-11-26. Was coin's `transfer`, whose TRANSFER cap is @managed:
+    ;;it has to be INSTALLED with an exact amount, so a caller computing its amount from a
+    ;;BALANCE has no number to sign. `coin.TRANSMIT` and `coin.TRANSFER` differ in exactly that
+    ;;one word -- both compose `X_TRANSFER`, whose `DEBIT` enforces
+    ;;`(enforce-guard (UR_Guard sender))`. THE SENDER IS STILL PROVEN; only the amount BOUND is
+    ;;given up. See modules/stoa/native-movers.md.
     ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XB_MoveDalosFuel (executor:string executee:string amount:decimal)
         @doc "Move native STOA fuel in a SINGLE PASS, from one account to another. A ZERO amount is a NO-OP, not a transfer: Stoa's coin \
@@ -1936,9 +1967,9 @@
         (if (> amount 0.0)
             (let
                 (
-                    (ref-coin:module{stoa-ns.fungible-v1} coin)
+                    (ref-coin:module{stoa-ns.stoic-fungible-v1} coin)
                 )
-                (ref-coin::transfer executor executee amount)
+                (ref-coin::C_Transmit executor executee amount)
             )
             "Zero STOA leg -- nothing transferred"
         )

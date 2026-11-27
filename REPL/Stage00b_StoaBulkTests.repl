@@ -171,7 +171,7 @@
     )
     (env-sigs
       [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74"
-        ,"caps": [(coin.TRANSMIT_BULK sender xmit-total)]}])
+        ,"caps": []}])
     (let
         ((xmit-result:string (coin.C_BulkTransmit sender xmit-receivers xmit-amounts)))
         (print (format "<(coin.C_BulkTransmit)> => \"{}\"" [xmit-result]))
@@ -322,7 +322,7 @@
     )
     (env-sigs
       [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74"
-        ,"caps": [(coin.TRANSMIT_BULK sender total)]}])
+        ,"caps": []}])
     (let
         ((result:string (coin.C_BulkTransmitAnew sender receivers guards amounts)))
         (print (format "<(coin.C_BulkTransmitAnew)> => \"{}\"" [result]))
@@ -370,7 +370,7 @@
     )
     (env-sigs
       [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74"
-        ,"caps": [(coin.TRANSMIT_BULK sender total)]}])
+        ,"caps": []}])
     (let
         ((result:string (coin.C_HybridBulkTransmit sender receivers guards amounts)))
         (print (format "<(coin.C_HybridBulkTransmit)> => \"{}\"" [result]))
@@ -502,7 +502,7 @@
     )
     (env-sigs
       [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74"
-        ,"caps": [(coin.TRANSMIT_BULK sender total)]}])
+        ,"caps": []}])
     (print (expect-failure
         (format "<<TX-BULK-10>> insufficient balance must fail" [])
                 "The amount of 15999806.0 is to great to debit from Account"

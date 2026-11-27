@@ -2,14 +2,15 @@
 ;; OURONET DEPLOY -- file 18 of 26
 ;; This is STEP 18 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-17 must have run first, including the init steps between deploys.
-;; 1 source file(s), 131,203 gas measured in the REPL gas model, 49,305 bytes
+;; 1 source file(s), 131,203 gas measured in the REPL gas model, 55,055 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact
 ;;
-;; TOTAL: 0 interface(s), 1 module(s), 0 table(s)
+;; TOTAL: 1 interface(s), 1 module(s), 0 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact
+;;      interface  AcquisitionRewardCostsV4
 ;;      module     AQP-RPSC
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
@@ -60,8 +61,54 @@
 ;; is reached by modref rather than by dot call.
 ;; ==============================================================================
 
-;; AcquisitionRewardCostsV2: already deployed and unchanged -- see LIVE_INTERFACES
+(interface AcquisitionRewardCostsV4
+    @doc "The cost-preview and client surface for the AQP reward engine: every URCi_* IGNIS \
+        \ reader, the collect ladder's cost mirrors and amount preview, and the stake-flow cost \
+        \ readers. Split out of AcquisitionRewardPerShareV4 on 2026-10-29 for deploy-size \
+        \ reasons recorded in the file header; the members are unchanged."
 
+    ;;{1}  CAP
+    ;;{2}  FUN
+    ;;{5.1}  Compute [UC/UCv]
+    ;;{5.2}  Read [UR]
+    ;;{5.3}  Read-Compute [URC/URCv]
+    (defun UDC_LadderPreview:object ( mode:string payout:decimal token-0-id:string token-0-amount:decimal token-1-id:string token-1-amount:decimal token-2-id:string token-2-amount:decimal ))
+    (defun URCi_RotateOwnership:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string))
+    (defun URCi_Control:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string))
+    (defun URCi_SetCommonDenominator:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_SetMosaic:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_SetSplitMode:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_AddScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_ClearFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_RegisterScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string registrant:string output:[string]))
+    (defun URCi_AdmitScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_RejectScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_WithdrawScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_ToggleScoreEntityLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_AddRewardLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_ToggleRewardLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_SetQualitySplit:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_InjectFull:decimal (op-key:string patron:string fvt-id:string reward-dptf-id:string amount:decimal))
+    (defun URCi_Collect:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun URCi_WithdrawRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string destination:string))
+    (defun URCi_BurnRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string))
+    (defun URCi_FuelRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string swpair:string))
+    (defun URC_CollectXferIgnis:decimal (id:string collector:string amount:decimal))
+    (defun URC_HeterogeneousLaneRouteIgnis:decimal (collector:string fvt-id:string reward-dptf-id:string mf-id:string amt-b:decimal amt-s:decimal amt-g:decimal prec:integer))
+    (defun URC_CollectLadderPreview:object (collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URC_CollectTransferLegIgnis:decimal (collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URC_CollectForcedFixIgnis:decimal (patron:string collector:string fvt-id:string reward-dptf-id:string))
+    (defun URCi_CollectFull:decimal (patron:string collector:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URCi_TrueFungibleStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool))
+    (defun URCi_OrtoFungibleStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer] direction:bool))
+    (defun URCi_CollectableStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string collectable-id:string son:bool nonces:[integer] nonce-amounts:[integer] direction:bool))
+    ;;{5.4}  Validate [UEV/CAP]
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;;{5.7}  User [A/C]
+)
 
 (module AQP-RPSC GOV
     @doc "AQP reward-engine COST and CLIENT surface. Reads RPS's state through its interface and \
@@ -70,7 +117,7 @@
 
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
-    (implements AcquisitionRewardCostsV2)
+    (implements AcquisitionRewardCostsV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -210,6 +257,91 @@
             )
             (r::UDC_ConstructOutputCumulator
                 (r::UC_IgnisPrice "AQP-FVT|C_AddScoreEntity" "add-score-entity")
+                (RPS.UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
+        ))
+    (defun URCi_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
+        @doc "PERMISSIONLESS repair, so the FVT OWNER is billed rather than the caller: a \
+            \ stranger fixing somebody's counters should not pay for the privilege, and the \
+            \ owner is the party whose farm is unblocked by it. Same reasoning as the DSA \
+            \ recompute."
+        (let
+            (
+                (r:module{IgnisCollectorV4} IGNIS)
+            )
+            (r::UDC_ConstructOutputCumulator
+                (r::UC_IgnisPrice "AQP-FVT|CC_RecomputeMemberCounts" "recompute-counts")
+                (RPS.UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
+        ))
+    (defun URCi_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
+        (let
+            (
+                (r:module{IgnisCollectorV4} IGNIS)
+            )
+            (r::UDC_ConstructOutputCumulator
+                (r::UC_IgnisPrice "AQP-FVT|CC_LatchFarmTemplate" "fvt-split-setup")
+                (RPS.UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
+        ))
+    (defun URCi_ClearFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
+        (let
+            (
+                (r:module{IgnisCollectorV4} IGNIS)
+            )
+            (r::UDC_ConstructOutputCumulator
+                (r::UC_IgnisPrice "AQP-FVT|C_ClearFarmTemplate" "fvt-split-setup")
+                (RPS.UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
+        ))
+    (defun URCi_RegisterScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string registrant:string output:[string])
+        @doc "THE REGISTRANT PAYS, not the farm owner -- a pool operator offering their score to somebody else's farm must not be able to bill that farm's owner for it. That is why this one takes an extra parameter where its three siblings read the owner off the FVT: the payer is genuinely different, so it is passed rather than derived."
+        (let
+            (
+                (r:module{IgnisCollectorV4} IGNIS)
+            )
+            (r::UDC_ConstructOutputCumulator
+                (r::UC_IgnisPrice "AQP-FVT|C_RegisterScoreEntity" "add-score-entity")
+                registrant (r::URC_IsVirtualGasZero) output)
+        ))
+    (defun URCi_AdmitScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
+        (let
+            (
+                (r:module{IgnisCollectorV4} IGNIS)
+            )
+            (r::UDC_ConstructOutputCumulator
+                (r::UC_IgnisPrice "AQP-FVT|C_AdmitScoreEntity" "add-score-entity")
+                (RPS.UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
+        ))
+    (defun URCi_RejectScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
+        @doc "DETERRENCE `usage` (1.0), NOT `add-score-entity` (500.0) -- and the pairing with \
+            \ C_AdmitScoreEntity's 39.0/add-score-entity is the point. Admission CREATES a \
+            \ member; a rejection DELETES a row, and deterrence exists to price creation. The \
+            \ queue's deterrence was already paid once, by the registrant, at \
+            \ C_RegisterScoreEntity -- charging it again to CLEAR what that bought would make \
+            \ the tidy-up a fifth of the registration and would charge it to the party who \
+            \ did not ask for the row. Precedent for a clearing op on `usage`: \
+            \ AQP-POOL|C_FinalizeVacate and ATS|C_Cull. \
+            \ \
+            \ FEE-SHARE INTERACTOR = the FVT owner, as for every other FVT op. The PAYER is the \
+            \ `patron` XE_CollectIgnis debits, not this account."
+        (let
+            (
+                (r:module{IgnisCollectorV4} IGNIS)
+            )
+            (r::UDC_ConstructOutputCumulator
+                (r::UC_IgnisPrice "AQP-FVT|C_RejectScoreEntity" "usage")
+                (RPS.UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
+        ))
+    (defun URCi_WithdrawScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
+        @doc "THE SAME PRICE AS THE REJECTION, DELIBERATELY. The two are the only exits from \
+            \ FVT|T|PendingMember and they do identical work -- one XE_DropPending, one \
+            \ blanking write, no membership write, no scan. Pricing them apart would make the \
+            \ cheaper exit the one callers reach for regardless of which of them is entitled \
+            \ to it, and only one party can take each. See URCi_RejectScoreEntity above for \
+            \ why the deterrence tier is `usage`."
+        (let
+            (
+                (r:module{IgnisCollectorV4} IGNIS)
+            )
+            (r::UDC_ConstructOutputCumulator
+                (r::UC_IgnisPrice "AQP-FVT|C_WithdrawScoreEntity" "usage")
                 (RPS.UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
         ))
     (defun URCi_ToggleScoreEntityLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
@@ -635,7 +767,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
                 ;;
                 (pool-id:string
                     (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)

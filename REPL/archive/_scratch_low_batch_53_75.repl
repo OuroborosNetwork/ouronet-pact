@@ -42,7 +42,7 @@
 (env-data {"ouronet-ns.dh_master-keyset": ["dh_master-keyset"]})
 (let
     (
-        (ref-DALOS:module{OuronetDalosV1} DALOS)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
     )
     (map print
         [

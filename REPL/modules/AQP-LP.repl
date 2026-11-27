@@ -53,7 +53,7 @@
 (let
     (
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (lp:string (at 0 (keys SWP.SWP|LP)))
         (sc:string "DhbVacateScore-98c486052a51")
         (pool:string "DhbVacatePool-98c486052a51")
@@ -122,14 +122,7 @@
     [ { "key": "PK_AncientHodler", "caps": [] }
       { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
       , "caps":
-        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000.0) ] } ])
+        [] } ])
 (print "--- [AQPLP-G2 · 01 · issuing the score the suite never had] ---")
 ;;`modules/AQP.repl` carries 37 scores and **none of them is class 0** (measured). Class 0 is the LP/farm
 ;;class, and several guards only have anything to say about it -- so they sat on the worklist reading as
@@ -142,9 +135,9 @@
 (print "--- [AQPLP-G2 — a CLASS-0 liquidity score, and the guards that needed one · 02 · let / invocation] ---")
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (env-module-admin SWP)
@@ -219,14 +212,7 @@
     [ { "key": "PK_AncientHodler", "caps": [] }
       { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
       , "caps":
-        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000.0) ] } ])
+        [] } ])
 (print "--- [AQPLP-G3 · 01 · a class-0 pool anchored on a real LP token] ---")
 ;;`UEV_AddScorePoolAndScore` has THREE enforces in sequence, and only the third says anything about
 ;;class 0:
@@ -241,9 +227,9 @@
 (print "--- [AQPLP-G3 — the class-0 pool rule, reached by building the pool the suite never had · 02 · let / invocation] ---")
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (env-module-admin SWP)
@@ -309,14 +295,7 @@
     [ { "key": "PK_AncientHodler", "caps": [] }
       { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
       , "caps":
-        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000.0) ] } ])
+        [] } ])
 (print "--- [AQPLP-G4 · 01 · freeze a real native LP, then stake-match it against a pool on that LP] ---")
 ;;THE BUG, REPRODUCED AND PINNED. Reported live, 2026-10-11, against a real frozen LP stake:
 ;;"Invalid dptf-id: leg does not match pool canonical asset". `URC_StakeTrueFungibleDptfMatchesPool`
@@ -334,10 +313,10 @@
         (ref-SWP:module{SwapperV5} SWP)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (env-module-admin SWP)
@@ -486,7 +465,7 @@
 ;;==== TX-MXHIB-01 · 01 · env-sigs (caps) ====
 (print "--- [TX-MXHIB-01 · 01 · env-sigs (caps)] ---")
 ;;THE STOA LEG IS WHY THIS BLOCK IS NOT JUST `PK_AncientHodler`. `C_CreateHibernatingLink` is
-;;STOA-priced (`XE_CollectStoa`, 100.0), and native STOA moves through `coin.transfer`, whose
+;;STOA-priced (`XE_CollectStoa`, 100.0), and native STOA moves through `coin.C_Transmit`, whose
 ;;`TRANSFER` is a MANAGED capability -- an unscoped signer does not install it. The four receivers
 ;;are the collection split's destinations; copied from `vst-harness.repl`, which is the only other
 ;;file that creates special links on OURO.
@@ -495,16 +474,7 @@
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
           "caps":
-            [
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-                (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0)
-            ]
+            []
         }
     ]
 )
@@ -521,8 +491,8 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         ;;
         (patron:string KST.ANHD)
@@ -676,14 +646,7 @@
     [ { "key": "PK_AncientHodler", "caps": [] }
       { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
       , "caps":
-        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000.0) ] } ])
+        [] } ])
 ;;==== AQPLP-G5 · 01 · bless a DPTF, then stake-match its B| leg against a class-1 pool ====
 (print "--- [AQPLP-G5 · 01 · bless a DPTF, then stake-match its B| leg against a class-1 pool] ---")
 (let
@@ -691,7 +654,7 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         ;;KST.ANHD'S OWN TOKEN, not a smart-account-owned one. `VST|C>LINK` composes
         ;;`DPTF::CAP_Owner` + `UEV_ExecutorIsKonto`, so the executor must BE the owner; BUSD is

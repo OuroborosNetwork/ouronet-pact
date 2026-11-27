@@ -22,7 +22,7 @@
 (namespace "ouronet-ns")
 (let
     (
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV1} DPTF)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (receiver:string KST.EMMA)
         (ea-id:string "ELITEAURYN-98c486052a51")
     )

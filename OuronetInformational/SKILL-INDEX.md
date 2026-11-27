@@ -13,7 +13,7 @@
 > Dated captures (`memories/`, `HANDOFFS/`, `kursan/`, `agents/`) are **records, not rules**,
 > and are excluded by directory. Generated artefacts are excluded so nobody edits them.
 
-**84 guidance documents.** Read [`SKILL.md`](SKILL.md) first — it gives the ORDER.
+**88 guidance documents.** Read [`SKILL.md`](SKILL.md) first — it gives the ORDER.
 This page gives the COVERAGE.
 
 ## Start here
@@ -133,8 +133,10 @@ This page gives the COVERAGE.
 | document | what it is for |
 |---|---|
 | [`entrypoint-surface.md`](modules/aqp/entrypoint-surface.md) | Coverage catalogue of every AQP user/admin entrypoint and its preview status. |
+| [`fvt-design-notes.md`](modules/aqp/fvt-design-notes.md) | 1SOVEREIGN/STAGE02/2Core/03AQP/05FVT.pact is the second-largest file in the tree, and on |
 | [`info-module-procedure.md`](modules/aqp/info-module-procedure.md) | Step-by-step methodology for building the INFO_ cost-preview counterpart of an entrypoint. |
 | [`recipe-cap-validation.md`](modules/aqp/recipe-cap-validation.md) | Each public C_ recipe owns exactly one master capability — how to structure that. |
+| [`rps-design-notes.md`](modules/aqp/rps-design-notes.md) | 1SOVEREIGN/STAGE02/2Core/03AQP/04RPS.pact is the largest file in the tree, and on |
 | [`score-links.md`](modules/aqp/score-links.md) | Follow ouronet-pact-enforce: 1 predicate → plain enforce; 2 → (and p q); 3+ → fold (and) true [...]. |
 | [`talos-orchestrator-events.md`](modules/aqp/talos-orchestrator-events.md) | See 1SOVEREIGN/STAGE02/2Core/03AQP/READMESTAKEPHASES.md. |
 | [`tft-vault-imc.md`](modules/aqp/tft-vault-imc.md) | A core module holds staked tokens on MODULE|SCNAME (smart DALOS account) and calls TFT::CTransfer from an XI / XE under a component cap (e.g. AQP|XE>T… |
@@ -183,3 +185,13 @@ This page gives the COVERAGE.
 | document | what it is for |
 |---|---|
 | [`README.md`](skills/README.md) | Migration table only — this folder moved into the organized tree; start at INDEX.md. |
+
+## Uncategorised
+
+*New directory not in `_skillindex.py`'s `GROUPS` — add it there so the heading
+says what the group is for.*
+
+| document | what it is for |
+|---|---|
+| [`modules/dalos/gas-station-notes.md`](modules/dalos/gas-station-notes.md) | Long-form notes relocated out of 01DALOS.pact on 2026-11-26. Read this before changing |
+| [`modules/stoa/native-movers.md`](modules/stoa/native-movers.md) | Why IGNIS.XBMoveDalosFuel and LIQUID.CWrapUrStoa call coin's transmit rather than its |

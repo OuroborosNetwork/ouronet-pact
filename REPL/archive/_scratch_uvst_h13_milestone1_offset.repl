@@ -18,7 +18,7 @@
 (env-chain-data { "block-time": (time "2026-08-27T00:00:00Z") })
 (let
     (
-        (ref-U|VST:module{UtilityVstV1} U|VST)
+        (ref-U|VST:module{UtilityVstV3} U|VST)
         (with-offset:[time] (ref-U|VST::UC_MakeVestingDateList 100000 500000 1))
         (no-offset:[time] (ref-U|VST::UC_MakeVestingDateList 0 500000 1))
     )

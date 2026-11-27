@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `CnkU7GoM2Lp6xFIUeFi6OVjRkzWgHT7BeeoKyL6mr6g` |
-| deployed size | 96,704 characters |
+| module hash | `tKuNB-rh0N289lSjQxZ-n-sBLU8Qp95t12SI555CBQw` |
+| deployed size | 99,185 characters |
 | implements | `OuronetPolicyV2`, `IgnisCollectorV4`, `OuronetInfoV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact` |
 

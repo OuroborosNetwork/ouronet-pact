@@ -27,8 +27,8 @@ by anything that prices an operation, because IGNIS is the unit those prices are
 
 | | |
 |---|---|
-| module hash | `PpyGwxKgKdtEaZKGpGXpI2Uspwi2fyHqHKiasUzF9qc` |
-| deployed size | 40,196 characters |
+| module hash | `sPv9WXcaN323FfA7NZgtYIPAWJouUrqm-2tXptgeGqE` |
+| deployed size | 40,369 characters |
 | implements | `OuronetPolicyV2`, `OuroborosV4` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/13_OUROBOROS.pact` |
 

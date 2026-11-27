@@ -85,7 +85,7 @@
 (print "--- [TX-CAL-002 · 01 · measure + compare to IG|WEIGHTS] ---")
 (let*
     (
-        (ref-IGNIS:module{IgnisCollectorV2} IGNIS)
+        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
         ;;WRITES
         (z0:string (env-gas 0))       (x1:string (IGCAL.W_S  "k1"))  (ws:integer (env-gas))
         (z1:string (env-gas 0))       (x2:string (IGCAL.W_M  "k1"))  (wm:integer (env-gas))

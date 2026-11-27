@@ -92,6 +92,146 @@ BLOODSHED = (
 )
 
 ROUNDS = {
+    "2026-11-v47-latch-scope-and-stale-reads": {
+        "why": "THREE CORRECTIONS THE V46 ROUND LEFT BEHIND, none of which changes a signature. "
+               "\n\n"
+               "ONE -- A DELEGATION VAULT COULD BUY AN INERT LATCH. "
+               "`FVT|C>LATCH-FARM-TEMPLATE` admitted on `fvt-class = 0` alone, while "
+               "`UEV_FarmMembershipOk` -- the only reader of a farm template -- returns EARLY on "
+               "`dsa-family-id != BAR`, because a delegation vault has its own template "
+               "(`DSA|Template`). A delegation vault IS class 0. So the latch succeeded, charged, "
+               "wrote a template, and nothing ever read it. An inert latch is worse than a refused "
+               "one: it reports protection that is not there. Both the latch and the clear now "
+               "carry the SAME PAIR of conditions the membership gate carries. "
+               "\n\n"
+               "MEASURED ON MAINNET, 2026-11-27, before the fix: of 14 live aggregators exactly "
+               "three are class 0 -- `OuroLpFarm` and `SilverStoaLpFarm` (both BAR, both already "
+               "latched) and `CustodiansVault` (family "
+               "`F|OURO-...|AURYN-...|ELITEAURYN-...`, UNLATCHED). So the one aggregator the old "
+               "gate would have let through was the delegation vault, and it was the only "
+               "class-0 row still latchable. Nothing was lost; the next latch would have been "
+               "the wrong one. "
+               "\n\n"
+               "THE TEST IS ATTRIBUTABLE BY MESSAGE, and it had to be. The grand-tour vault has "
+               "ZERO members, so the OLD code refused it anyway -- four checks later, at the "
+               "enabled-member count. A test asserting only that the latch fails would have "
+               "passed against the unfixed module and proved nothing. `Kursan/dsa-grand-tour.repl` "
+               "<<GT-12b>> asserts the FAMILY message; with the guard deleted it fails with "
+               "\"...ONE enabled member...\" instead. "
+               "\n\n"
+               "REACH, STATED HONESTLY: OuronetUI never offered this. `VaultsMgmt` derives "
+               "`isFarm` from `aggregatorKind(fvtClass, dsaFamilyId)`, so a delegated vault "
+               "renders no Latch button at all and `latchBlockedReason` refuses it anyway. The "
+               "gap was reachable only by calling the Talos entrypoint DIRECTLY, and the cost "
+               "fell on the caller (their own gas and IGNIS, for a write nothing reads). So this "
+               "is defence in depth on a public entrypoint, not a live exposure -- it rides a "
+               "round carrying two real fixes rather than justifying one of its own. "
+               "\n\n"
+               "TWO -- `DEMIPAD.URC_Acquire` WAS LYING, AND SOMETHING BELIEVED IT. It returned "
+               "`coin.TRANSFER` cap descriptions for the four donation legs, which V46 moved to "
+               "coin's UNMANAGED `C_Transmit`, and its @doc called them \"the cap descriptions "
+               "the UI must SIGN\". `OuronetUI/src/kadena/sparkBuy.ts` read it, parsed them and "
+               "attached them SCOPED -- and a scoped signature cannot satisfy the bare "
+               "`enforce-guard` that `C_Transmit -> X_TRANSFER -> DEBIT` reaches. "
+               "\n\n"
+               "IT BIT ONLY SEPARATED KEYS, and that is worse than biting everyone. `sparkBuy` "
+               "also passes an UNSCOPED `guardAccount`, and `SparkSale.tsx` sets "
+               "`guardKeyPairs = payerKeyPairs` when the payer key and the DALOS guard key "
+               "coincide -- the ordinary self-custody setup. There the unscoped signer carried "
+               "the stoa account's own key and satisfied the guard INCIDENTALLY, so the buy "
+               "worked. Only an account whose payer key DIFFERS from its guard key was refused: "
+               "invisible to anyone testing with one key, which is how it reached mainnet. "
+               "CORRECTED HERE after first being written up as \"every purchase refused\", "
+               "which the caller disproves. The read now returns "
+               "`[]`. Its SIGNATURE is kept (declared on `DemiourgosLaunchpadV3` and on four "
+               "citizen launchpad interfaces; deleting it cascades through all five). "
+               "\n\n"
+               "THREE -- the last `install-capability` tombstone, in `C_UnwrapUrStoa`, and "
+               "`UC_SlippageFactor`'s @doc, which still described padding caps that no longer "
+               "exist. `UC_SlippageFactor` does NOT gain the non-negative guard that "
+               "`[5.3]_Launchpad.repl` reports as a finding: a `UC_` takes no `enforce`, so the "
+               "guard means `UCv_`, which bumps `DemiourgosLaunchpadV3` and churns five modules. "
+               "With the per-leg caps gone a negative slippage shrinks `max-cost` and the buy "
+               "merely FAILS rather than under-authorising, so the trap is a UX one and the UI "
+               "already clamps it to [0, 50]. Recorded, not bought. "
+               "\n\n"
+               "NO INTERFACE BUMPS. Nothing's arity or name moved; the three modules ship as "
+               "modules.",
+        "interfaces": [],
+        "also": [
+            "1_SOVEREIGN/STAGE_01/2_Core/12_LIQUID.pact",
+            "1_SOVEREIGN/STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact",
+            "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
+        ],
+        "new": [],
+        "extra": [],
+        "init": [],
+        "excluded": {
+            # REGISTERED 2026-11-27, and it had been unaccounted since PureV42. The coverage
+            # check reported it as NEITHER PLANNED NOR EXCLUDED on every round since, which is
+            # the one state this map exists to forbid -- an absent module is indistinguishable
+            # from a forgotten one. It is LIVE (`OUiFifteenV2`, signatures match, bytes
+            # identical to the tree), so it was neither; nothing was pending for it.
+            "2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact":
+                "LIVE as OUiFifteenV2, but in NO DEPLOY CHAIN -- deployed by hand, like "
+                "13_O-UI-THIRTEEN and 14_O-UI-FOURTEEN. AppReads load from "
+                "REPL/modules/APPREADS-OuronetUI.repl, which the planner does not glob.",
+        },
+    },
+    "2026-11-v46-unmanaged-native-movers": {
+        "why": "OURONET STOPS MOVING NATIVE STOA WITH A MANAGED CAPABILITY. "
+               "\n\n"
+               "`coin.TRANSMIT` and `coin.TRANSFER` differ in exactly one word -- `@managed` -- "
+               "and both compose the same `X_TRANSFER`, whose `DEBIT` enforces "
+               "`(enforce-guard (UR_Guard sender))`. So the SENDER IS STILL PROVEN; what is "
+               "given up is the amount BOUND. That bound is what made the old path unusable "
+               "for a caller whose amount is COMPUTED: a managed capability must be installed "
+               "with a number, and `(get-balance ...)` has no number at signing time. "
+               "`12_LIQUID.pact` carried the scar -- a commented-out "
+               "`(install-capability (ref-coin::TRANSFER lq-stoa stoa-patron amount))` above "
+               "the line `;;Capability is added instead in the JavaCode`. "
+               "\n\n"
+               "IT IS NOT ONLY WRAP/UNWRAP. `XB_MoveDalosFuel` is the bottom of the STOA "
+               "COLLECTION path -- `XB_CollectStoaFull` -> `XB_CollectDalosFuel` -> four moves "
+               "fanning a patron's payment out to the demiurgoi -- so every STOA-priced "
+               "operation needed FOUR signed `coin.TRANSFER` caps at exact split amounts. "
+               "Changing the one mover removes all of them. "
+               "\n\n"
+               "ALL 17 `install-capability` FORMS ARE DELETED, AND THAT IS NOT TIDYING. "
+               "Measured 2026-11-26: installing an UNSIGNED managed capability THROWS when the "
+               "signer is unscoped -- which is precisely the case this change enables. Left in "
+               "place they would have broken every launchpad purchase made with a dynamic "
+               "amount. `DEMIPAD.CAP_Acquire` existed only to pre-install them and is now a "
+               "no-op; its SIGNATURE is kept because it is declared on `DemiourgosLaunchpadV3` "
+               "and called by four citizen launchpad modules, so deleting it would bump the "
+               "interface and churn all four for no functional gain. "
+               "\n\n"
+               "NOT CHANGED: Unity wrap/unwrap, which never touches `coin` (it routes through "
+               "`stoa-ns.UNITY`'s own deposit/release entrypoints, and that module's own doc "
+               "says an ordinary transfer is the WRONG instrument there); and the DPTF legs, "
+               "which have no managed capability and no transmit variant at all. "
+               "\n\n"
+               "NO INTERFACE BUMPS. No signature moved -- `XB_MoveDalosFuel` keeps its "
+               "`(executor, executee, amount)` shape -- so `IgnisCollectorV4` does not bump and "
+               "its 52 consumers are untouched. The five modules ship as modules. "
+               "\n\n"
+               "THE UI MUST FLIP AT THE SAME MOMENT. There is NO signature that works on both "
+               "sides: a scoped `coin.TRANSFER` works before and fails after; an unscoped "
+               "signature fails before and works after. Measured, not assumed. "
+               "See `OuronetInformational/modules/stoa/native-movers.md`.",
+        "interfaces": [],
+        "also": [
+            "1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact",
+            "1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact",
+            "1_SOVEREIGN/STAGE_01/2_Core/12_LIQUID.pact",
+            "1_SOVEREIGN/STAGE_01/2_Core/13_OUROBOROS.pact",
+            "1_SOVEREIGN/STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact",
+        ],
+        "new": [],
+        "extra": [],
+        "init": [],
+        "excluded": {},
+    },
     "2026-11-v28-blessed": {
         "why": "THE BLESSED SPECIAL TRUE-FUNGIBLE -- `B|`. A fourth special variant beside "
                "Frozen, Reserved and Sleeping, built to the owner's spec of 2026-11-18 and "
@@ -2881,6 +3021,71 @@ ROUNDS["2026-11-v42-the-other-three-readers"] = {
     "excluded": dict(ROUNDS["2026-11-v41-capture-is-derived"]["excluded"]),
 }
 
+ROUNDS["2026-11-v43-dsp-mint-only-stage-two"] = {
+    "why": "THE OURO STAGE TWO EMISSION IS MOVING ONTO A CHAINED CRONOTON "
+           "(`OuroMinterStageTwo`, built the same shape as the hub's `StoicismRewardFlow`), and "
+           "the one-shot / inject-wrapper orchestration DSP carried for it predates that engine "
+           "and is now dead weight sitting in front of it. "
+           "\n\n"
+           "RETIRED: `AA_OuroMinterStageTwo` (the admin-gated one-shot that minted AND "
+           "distributed all six buckets itself) and its two inject-leg wrappers "
+           "(`AA_OuroMinterStageTwo_InjectLeg` / `_InjectLegFinalize`), plus the three "
+           "capabilities behind them (`DSP|STAGE-TWO-MINTER`, `DSP|STAGE-TWO-INJECT`, "
+           "`DSP|STAGE-TWO-INJECT-FINALIZE`). Confirmed nothing else calls them -- only "
+           "`Deploy/` history and REPL tests did. "
+           "\n\n"
+           "OWNER RULING, same session: the DSP side must do ONLY the mint and the split math; "
+           "EVERY distribution leg (the treasury transfer, the Auryndex fuel, the subsidiary "
+           "coil, and all five FVT injects) is the cronoton's job, called directly against "
+           "TS01-C1.DPTF / TS01-C2.ATS / TS02-C3.AQP-FVT under the gas station's "
+           "gasless-ownership header -- not wrapped by DSP, which would otherwise force the "
+           "cronoton to carry `GOV|DSP_ADMIN` as a signer on every leg instead of only the mint. "
+           "So `A_OuroMinterStageTwo_Flat` (the surviving half of the old split design, which "
+           "still settled B/E/F internally) is RENAMED to `A_OuroMinterStageTwo_Mint` and cut "
+           "down to: read Max/Current OURO supply, compute the daily amount, mint it onto the "
+           "dedicated Stage Two bucket, compute the soft split, and RETURN all seven shares. "
+           "Nothing else moves. The whole daily emission sits on the dispenser, undistributed, "
+           "the instant it returns. "
+           "\n\n"
+           "THE SPLIT ITSELF GAINED A BUCKET. The old 10% \"shareholders\" share (paid wholly to "
+           "CompanySharesTreasury) is now two 5% shares (Snakes + CompanySharesTreasury) -- "
+           "`UC_StageTwoEmissionSplit` (`08_U_DALOS.pact`) returns SEVEN shares for six buckets "
+           "now, snakes = floor(half the 10% unit) and companyshares = the unit minus snakes, so "
+           "the pair sums to EXACTLY one 10% unit regardless of how the half-unit floors -- the "
+           "overall zero-dust invariant (A..F sums to the minted amount exactly) is untouched. "
+           "`U|DALOS`'s OWN interface (`UtilityDalosV2`) is unchanged -- same `[decimal]` return "
+           "type either way -- so this is a body-only logic change `_livemodules.py --diff` "
+           "cannot see by shape; it ships here because the function BEHAVES differently, not "
+           "because its signature does. "
+           "\n\n"
+           "CASCADE: `DispenserV3 -> V4` (DSP is the sole implementer; nothing else in the live "
+           "tree names `module{DispenserV3}` or `object{DispenserV3...}`, so there is no further "
+           "interface cascade). `_dotpin.py --upgrade DSP` and `--upgrade \"U|DALOS\"` both "
+           "report no dot-caller, so no second-order dot-pin redeploy is forced either. "
+           "\n\n"
+           "VERIFIED: `REPL/Stage_02/[6.2.9]_AQP-BOOT-FULL.repl` rewritten for the new shape "
+           "(mint-only + direct distribution, the 7-way split, the new SnakesTreasury OURO "
+           "reward lane) and green under `AQP-comprehensive.repl`; `Z.repl` green. The cronoton "
+           "JSON itself lives in the hub, not this repo: `OuronetInformational/memories/"
+           "2026-11-27-ouro-minter-stage-two-cronoton.md`. "
+           "\n\n"
+           "NOT VERIFIED FROM THIS CHECKOUT, AND SAY SO BEFORE SENDING: this sandbox has no "
+           "network path to StoaChain (`_liveinventory.py`'s own docstring: \"there is no "
+           "network from the build environment\"), so the mandatory live-chain steps in "
+           "`HOW-DEPLOY-ROUNDS-WORK.md`'s checklist -- polling EVERY declared interface "
+           "(`DispenserV3`/`V4`) against `describe-module` rather than trusting the cached "
+           "`Deploy/LIVE-MODULES.json` snapshot, and the whole-round replay "
+           "(`_livesandbox.py --round`) against LIVE source -- were not run here. The cache says "
+           "`DispenserV3` is live (confirmed 2026-11-27, the day PureV47 sealed), which is "
+           "consistent with this round targeting V4, but that is a cached read, not a poll.",
+    "interfaces": ["DispenserV4"],
+    "also": [],
+    "new": [],
+    "extra": [("1_SOVEREIGN/STAGE_01/1_Utilities/08_U_DALOS.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v42-the-other-three-readers"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -3841,6 +4046,26 @@ LIVE_INTERFACES = {
     # abort the transaction and deploy nothing. This is the "co-hosted interface comes along for
     # the ride" case the rest of this registry was written for, arriving for the fourth time.
     "TalosStageOne_ClientTwoV6": "dec9d4ed2122143995ae7ac8d41e567d",
+
+    # PureV46, 2026-11-26. Both are CO-HOSTED in files this round ships and NEITHER changed:
+    # `OuronetInfoV4` sits beside IGNIS in `02_IGNIS.pact`, `StoaLiquidStakingV5` beside LIQUID
+    # in `12_LIQUID.pact`. Verified both ways before pinning, as this registry's own discipline
+    # requires: `describe-module` against the chain is byte-identical to the tree block (3,223 B
+    # and 4,849 B respectively). Without the pin the round re-emits them and Pact aborts the
+    # whole transaction -- the trap V45 hit with `AcquisitionRewardPerShareV14`.
+    "OuronetInfoV4":       "1841e6808b05d1bce423fadce3c98e39",
+    "StoaLiquidStakingV5": "b55ce792d3dc7159b4235d01317114e0",
+
+    # PureV47, 2026-11-27. CO-HOSTED beside the FVT module in `05_FVT.pact`, and UNCHANGED --
+    # the round adds a `dsa-family-id` enforce inside two defcaps, which no interface declares.
+    # Verified both ways before pinning, as this registry's discipline requires:
+    # `(at "code" (describe-module "ouronet-ns.AcquisitionFarmsVaultsTreasuriesV10"))` is 19,175
+    # bytes and BYTE-IDENTICAL to the tree block, not one character different. Caught by
+    # `_liveinterfaces.py --check` against the assembled round, which is the only thing that
+    # looks -- the gate is offline and cannot. Unpinned, transaction 02 aborts and deploys
+    # NOTHING, which is the trap V45 hit with `AcquisitionRewardPerShareV14` and V26 hit with
+    # `AcquisitionAnchorsV3`. Third time for this exact shape; the check is why it is cheap now.
+    "AcquisitionFarmsVaultsTreasuriesV10": "982b3012d7cb696c117ba26420fb5c06",
 
     "AgeOfZalmoxis": "a7345a4600ed8d83367a54714bab362d",   # unchanged since 21fa54f
 

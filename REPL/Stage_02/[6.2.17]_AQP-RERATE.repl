@@ -33,7 +33,7 @@
 ;;every holder's multiplier.
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
     )
     (map print
         [
@@ -71,7 +71,7 @@
 ;;before dividing: a per-month step computed first would never land on the ceiling.
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
     )
     (map print
         [
@@ -109,7 +109,7 @@
 ;;than two independent implementations free to drift: same inputs, same answers, both directions.
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
     )
     (map print
         [
@@ -147,14 +147,7 @@
     [ { "key": "PK_AncientHodler", "caps": [] }
       { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
       , "caps":
-        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+        [] } ])
 ;;==== TX-RERATE-02 · 02 · sleep 100 OURO for 25 YEARS and 100 for ONE MONTH ====
 (print "--- [TX-RERATE-02 · 02 · sleep 100 OURO for 25 YEARS and 100 for ONE MONTH] ---")
 ;;THE DECISIVE FIXTURE. Two batches of the SAME token and the SAME amount, differing only in how
@@ -203,7 +196,7 @@
 (print "--- [TX-RERATE-03 · 01 · per-nonce multipliers, read off the chain] ---")
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
@@ -268,7 +261,7 @@
 (print "--- [TX-RERATE-03 · 02 · the LEG delta: Σ(amount × own mx), and the 400.0 it is not] ---")
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
@@ -348,7 +341,7 @@
 ;;floor four times and land one unit in the last place lower.
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
@@ -436,7 +429,7 @@
 (print "--- [TX-RERATE-04 · 02 · the frozen leg, and the native leg that is never multiplied] ---")
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let*
@@ -575,8 +568,8 @@
 ;;accumulator where nothing can later tell it from a real one.
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let*
@@ -632,14 +625,7 @@
     [ { "key": "PK_AncientHodler", "caps": [] }
       { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
       , "caps":
-        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+        [] } ])
 ;;==== TX-RERATE-06 · 02 · issue a correctly-denominated class-0 score and EMPLOY it ====
 (print "--- [TX-RERATE-06 · 02 · issue a correctly-denominated class-0 score and EMPLOY it] ---")
 ;;`LpProbeScore` exists to be REFUSED -- its denominator is OURO, which is not in the pool's pair.
@@ -651,7 +637,7 @@
 (let
     (
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let*
@@ -721,8 +707,8 @@
 ;;running first: it proves the path is wired without depending on a weight being right.
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let*
@@ -762,8 +748,8 @@
 ;;computes 0.0. Batching the deltas before the writes would break all three at once.
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let*
@@ -813,14 +799,7 @@
     [ { "key": "PK_AncientHodler", "caps": [] }
       { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
       , "caps":
-        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+        [] } ])
 ;;==== TX-RERATE-08 · 02 · stand up a vault, stake into it, check the three maintained figures ====
 (print "--- [TX-RERATE-08 · 02 · stand up a vault, stake into it, check the three maintained figures] ---")
 ;;THE FIXTURE EVERYTHING BELOW NEEDS, and the reason it is a class-1 VAULT rather than the class-0
@@ -838,8 +817,8 @@
 ;;(pinned equal in TX-RERATE-04), so what is proven here holds for an LP pool too.
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
     )
@@ -904,14 +883,7 @@
     [ { "key": "PK_AncientHodler", "caps": [] }
       { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
       , "caps":
-        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+        [] } ])
 ;;==== TX-RERATE-09 · 02 · the gap the owner asked about, measured ====
 (print "--- [TX-RERATE-09 · 02 · the gap the owner asked about, measured] ---")
 ;;THE EXACT SCENARIO THE OWNER POSED: "bunnies have a single score ... I decide later to add a new
@@ -922,9 +894,9 @@
 ;;instant the pool is mis-scored, and the pool freezes until a sweep fixes it.
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let*
@@ -991,20 +963,13 @@
     [ { "key": "PK_AncientHodler", "caps": [] }
       { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
       , "caps":
-        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+        [] } ])
 ;;==== TX-RERATE-10 · 02 · one slice moves a NON-ZERO delta and the pool reopens ====
 (print "--- [TX-RERATE-10 · 02 · one slice moves a NON-ZERO delta and the pool reopens] ---")
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let*
@@ -1082,14 +1047,7 @@
     [ { "key": "PK_AncientHodler", "caps": [] }
       { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
       , "caps":
-        [ (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-          (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                         "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0) ] } ])
+        [] } ])
 ;;==== TX-RERATE-11 · 02 · the one-shot revoke refuses, and why that was a dead end ====
 (print "--- [TX-RERATE-11 · 02 · the one-shot revoke refuses, and why that was a dead end] ---")
 ;;`C_RevokeScore` demands ZERO TOTALS, and it is right to: cutting the link over live weight
@@ -1099,8 +1057,8 @@
 ;;That is the gap the three phases close: the requirement becomes a GOAL, not a precondition.
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let*
@@ -1127,8 +1085,8 @@
 (print "--- [TX-RERATE-11 · 03 · PHASE 1: unslot, and the marker that needs no new column] ---")
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let*
@@ -1176,8 +1134,8 @@
 (print "--- [TX-RERATE-11 · 04 · PHASE 2 + 3: drain, finalize, release] ---")
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
     )
     (let*
@@ -1282,8 +1240,8 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         ;;
         (patron:string KST.ANHD)
@@ -1438,8 +1396,8 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         ;;
         (patron:string KST.ANHD)

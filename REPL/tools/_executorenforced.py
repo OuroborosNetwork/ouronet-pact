@@ -203,6 +203,19 @@ INDIRECT = {
     # -- a real cross-module forward that FORWARDED still cannot match, because the executor
     # lands in slot 2 of the callee (behind an op-key) rather than the executor slot it scans.
     "05_FVT.pact::C_RotateOwnership":  "CAP_EnforceAccountOwnership owner-now",
+    # RE-ADDED 2026-11-26 after it was lost: the entry was uncommitted when a `git checkout --
+    # REPL/` (reverting unrelated fixture work) took the whole directory back to HEAD. The gate
+    # caught the absence immediately, which is the system working -- but it is worth recording
+    # that `REPL/tools/` is inside `REPL/`, so a blanket checkout of fixtures also reverts the
+    # tooling that judges them.
+    #
+    # The route itself: FVT|C>WITHDRAW-SCORE-ENTITY reads the STORED registrant off the pending
+    # row, enforces `(= executor registrant)`, and then runs CAP_EnforceAccountOwnership on that
+    # registrant -- so the executor is proven both equal to a value the caller cannot choose and
+    # owned by whoever signed. Same shape as SCR|C>ISSUE-TRIPLET, which the matcher also cannot
+    # see directly. Its sibling C_RejectScoreEntity needs no entry: it is owner-gated and passes
+    # DIRECT.
+    "05_FVT.pact::C_WithdrawScoreEntity": "CAP_EnforceAccountOwnership registrant",
     # 03_AQP (2026-10-09). The SCR|C>ISSUE-TRIPLET shape, across a module boundary this time.
     # AQP|C>UPDATE-SCORE-MULTIPLIERS binds (= executor (ref-SCR::UR_SCR|ScoreOwnerKonto score-id))
     # and the CALLEE's capability -- SCR|C>UPDATE-MULTIPLIERS -- runs CAP_EnforceAccountOwnership

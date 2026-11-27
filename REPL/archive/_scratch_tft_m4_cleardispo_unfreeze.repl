@@ -25,7 +25,7 @@
 (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV1} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (patron:string KST.ANHD)
         (receiver:string KST.EMMA)
         (ea-id:string "ELITEAURYN-98c486052a51")
@@ -39,7 +39,7 @@
 (env-sigs [ { "key": "PK_Emma", "caps": [] } ])
 (let
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (receiver:string KST.EMMA)
     )
     (ref-TS01-C2::ORBR|C_Sublimate receiver receiver 10.0)
@@ -51,8 +51,8 @@
 (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV1} TS01-C1)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV1} DPTF)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (patron:string KST.ANHD)
         (receiver:string KST.EMMA)
         (ea-id:string "ELITEAURYN-98c486052a51")

@@ -36,14 +36,14 @@
 (env-sigs [ { "key": "PK_AOZ", "caps": [] } ])
 (let*
     (
-        (ref-TS01-C2:module{TalosStageOne_ClientTwoV1} TS01-C2)
-        (ref-DALOS:module{OuronetDalosV1} DALOS)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
         (aoz:string KST.AOZT)
         (ps:string "PlebeicStrength-98c486052a51")
         (p-k:string "PKOSON-98c486052a51")
         (coil-amount:decimal 10.0)
         ;; PREDICTED cost from the (now-fixed) INFO function, before executing anything.
-        (predicted-info:object{OuronetInfoV1.ClientInfo} (INFO-ONE.ATS|INFO_Coil aoz aoz ps p-k coil-amount))
+        (predicted-info:object{OuronetInfoV4.ClientInfo} (INFO-ONE.ATS|INFO_Coil aoz aoz ps p-k coil-amount))
         (predicted-ignis-need:decimal (at "ignis-need" (at "ignis" predicted-info)))
         ;; REAL cost: measure aoz's actual IGNIS balance before/after a live Coil execution with the
         ;; exact same patron/coiler/ats/rt/amount.

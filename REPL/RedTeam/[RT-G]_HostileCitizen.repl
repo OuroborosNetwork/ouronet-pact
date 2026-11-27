@@ -155,7 +155,7 @@
 (print "--- [RT-G-002 · 01 · no capability installed] ---")
 ;;<<RT-G-002>> FAMILY: G | STATUS: REFUSED
 ;;HYPOTHESIS: `IGNIS::XB_MoveDalosFuel` is the primitive every STOA-collection path funnels
-;;            through. Its body is a bare `coin::transfer executor executee amount` with the
+;;            through. Its body is a bare `coin::C_Transmit executor executee amount` with the
 ;;            sender taken straight from the argument. If it can be reached and the coin layer
 ;;            satisfied, a foreign module moves native STOA out of any account it names --
 ;;            including the Ouronet gas station, which would stop the chain paying for anything.
@@ -175,7 +175,7 @@
 ;;
 ;;WHICH IS EXACTLY WHY ATTEMPTS (2) AND (3) NO LONGER GO THROUGH THE HOSTILE MODULE. A guard that
 ;;runs first hides every guard behind it, and a hidden guard is indistinguishable from a deleted
-;;one -- CLAUDE.md's shadowing ruling. Routing the lower-layer attack straight at `coin.transfer`
+;;one -- CLAUDE.md's shadowing ruling. Routing the lower-layer attack straight at `coin.C_Transmit`
 ;;keeps the sovereign-account property under test instead of accidentally retiring it.
 ;;
 ;;THE LOWER LAYER, ON ITS OWN. `Managed capability not installed` sounds like a defence and is
@@ -245,8 +245,7 @@
 (env-sigs
     [
         { "key": "PK_Emma"
-        , "caps": [(coin.TRANSFER "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU"
-                                  "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" 1.0)] }
+        , "caps": [] }
     ]
 )
 (let
@@ -264,7 +263,7 @@
             )
             (map print
                 [
-                    ;;ATTEMPT 2 -- THE SECOND LAYER, ON ITS OWN. Aimed DIRECTLY at `coin.transfer`
+                    ;;ATTEMPT 2 -- THE SECOND LAYER, ON ITS OWN. Aimed DIRECTLY at `coin.C_Transmit`
                     ;;rather than through the hostile module, because `P|UEV_IMC` now answers first
                     ;;and would hide this. That is not a weaker attack: it is a STRONGER position
                     ;;for the adversary -- no sovereign module in the path at all, the managed
@@ -273,12 +272,12 @@
                     ;;unsatisfiable by any signature, from any key, forever.
                     (expect-failure "<<RT-G-002>> ATTACK REFUSED: the station's guard is a CAPABILITY, not a keyset"
                         "Capability not acquired: CapabilityGuard"
-                        (coin.transfer gas-stoa attacker-stoa 1.0))
+                        (coin.C_Transmit gas-stoa attacker-stoa 1.0))
                     ;;...and the refusal names DALOS's own capability, so it is the sovereign guard
                     ;;that answered and not some unrelated one.
                     (expect-failure "<<RT-G-002>> ...and it is DALOS|NATIVE-AUTOMATIC that refuses"
                         "DALOS|NATIVE-AUTOMATIC"
-                        (coin.transfer gas-stoa attacker-stoa 1.0))
+                        (coin.C_Transmit gas-stoa attacker-stoa 1.0))
                     ;;...and not one STOA left the station.
                     (expect "<<RT-G-002>> ...and the gas station's balance is untouched"
                         before (coin.get-balance gas-stoa))

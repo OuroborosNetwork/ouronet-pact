@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `0OQwTUWcgBY2uUW_FSReJA-DVn6WU3ylEoL0UxEuhOg` |
+| module hash | `_NGx-eehHMgfU54HaxW5cka0WkcN7Y8H6tRjXCvGLNw` |
 | deployed size | 334,899 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionScoresV12` |
+| implements | `OuronetPolicyV2`, `AcquisitionScoresV13` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact` |
 
 **Tables it owns** — 13

@@ -3,17 +3,17 @@
 > **This page is GENERATED.** Edit `REPL/tools/_docsref.py`, never this file — the
 > gate regenerates it and diffs the result. It carries no prose for that reason.
 
-Every client entrypoint Ouronet exposes — **456** of them — with the preview
+Every client entrypoint Ouronet exposes — **463** of them — with the preview
 that prices it and whether the gas station pays for it.
 
 **Bind preview arguments by NAME, never by position.** A preview's parameter list
-differs from its entrypoint's in **437**
+differs from its entrypoint's in **440**
 cases. Positional binding does not fail — the values are mostly strings, so a wrong
 mapping type-checks and returns a confident price for a different question.
 
 | sponsorship | entrypoints |
 |---|---:|
-| fully sponsored | 438 |
+| fully sponsored | 445 |
 | step-0-only | 10 |
 | not sponsored | 8 |
 
@@ -427,7 +427,9 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-FVT|CC_Inject` | `AQP-INFO.INFO_AQP-FVT|Inject` | yes |
 | `AQP-FVT|CC_InjectFinalize` | `AQP-INFO.INFO_AQP-FVT|InjectFinalize` | yes |
 | `AQP-FVT|CC_InjectStream` | `AQP-INFO.INFO_AQP-FVT|InjectStream` | yes |
+| `AQP-FVT|CC_LatchFarmTemplate` | `AQP-INFO.INFO_AQP-FVT|LatchFarmTemplate` | yes |
 | `AQP-FVT|CC_LatchStreamEligible` | `AQP-INFO.INFO_AQP-FVT|LatchStreamEligible` | yes |
+| `AQP-FVT|CC_RecomputeMemberCounts` | `AQP-INFO.INFO_AQP-FVT|RecomputeMemberCounts` | yes |
 | `AQP-FVT|CC_SweepBegin` | `AQP-INFO.INFO_AQP-FVT|SweepBegin` | yes |
 | `AQP-FVT|CC_SweepRevokeAnchor` | `AQP-INFO.INFO_AQP-FVT|SweepRevokeAnchor` | yes |
 | `AQP-FVT|CC_UnstaleMyScores` | `AQP-INFO.INFO_AQP-FVT|UnstaleMyScores` | yes |
@@ -437,10 +439,14 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-FVT|CCp_UnstaleAll` | `AQP-INFO.INFO_AQP-FVT|UnstaleAll` | yes |
 | `AQP-FVT|C_AddRewardLink` | `AQP-INFO.INFO_AQP-FVT|AddRewardLink` | yes |
 | `AQP-FVT|C_AddScoreEntity` | `AQP-INFO.INFO_AQP-FVT|AddScoreEntity` | yes |
+| `AQP-FVT|C_AdmitScoreEntity` | `AQP-INFO.INFO_AQP-FVT|AdmitScoreEntity` | yes |
+| `AQP-FVT|C_ClearFarmTemplate` | `AQP-INFO.INFO_AQP-FVT|ClearFarmTemplate` | yes |
 | `AQP-FVT|C_Control` | `AQP-INFO.INFO_AQP-FVT|Control` | yes |
 | `AQP-FVT|C_Issue` | `AQP-INFO.INFO_AQP-FVT|Issue` | yes |
 | `AQP-FVT|C_IssueGenericEarningVault` | `AQP-INFO.INFO_AQP-FVT|IssueGenericEarningVault` | yes |
 | `AQP-FVT|C_IssueMultipletFamily` | `AQP-INFO.INFO_AQP-FVT|IssueMultipletFamily` | yes |
+| `AQP-FVT|C_RegisterScoreEntity` | `AQP-INFO.INFO_AQP-FVT|RegisterScoreEntity` | yes |
+| `AQP-FVT|C_RejectScoreEntity` | `AQP-INFO.INFO_AQP-FVT|RejectScoreEntity` | yes |
 | `AQP-FVT|C_RotateOwnership` | `AQP-INFO.INFO_AQP-FVT|RotateOwnership` | yes |
 | `AQP-FVT|C_SetCommonDenominator` | `AQP-INFO.INFO_AQP-FVT|SetCommonDenominator` | yes |
 | `AQP-FVT|C_SetMinInjectAmount` | `AQP-INFO.INFO_AQP-FVT|SetMinInjectAmount` | yes |
@@ -449,6 +455,7 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-FVT|C_SetSplitMode` | `AQP-INFO.INFO_AQP-FVT|SetSplitMode` | yes |
 | `AQP-FVT|C_ToggleRewardLink` | `AQP-INFO.INFO_AQP-FVT|ToggleRewardLink` | yes |
 | `AQP-FVT|C_ToggleScoreEntityLink` | `AQP-INFO.INFO_AQP-FVT|ToggleScoreEntityLink` | yes |
+| `AQP-FVT|C_WithdrawScoreEntity` | `AQP-INFO.INFO_AQP-FVT|WithdrawScoreEntity` | yes |
 | `AQP-POOL|CC_FinalizeScoreRevoke` | `AQP-INFO.INFO_AQP-POOL|FinalizeScoreRevoke` | yes |
 | `AQP-POOL|CC_FullVacate` | `AQP-INFO.INFO_AQP-POOL|FullVacate` | yes |
 | `AQP-POOL|CC_ReassignCollectableStakeBeneficiary` | `AQP-INFO.INFO_AQP-POOL|ReassignCollectableStakeBeneficiary` | yes |

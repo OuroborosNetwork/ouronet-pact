@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 6 of 26
 ;; This is STEP 6 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-5 must have run first, including the init steps between deploys.
-;; 4 source file(s), 340,873 gas measured in the REPL gas model, 308,004 bytes
+;; 4 source file(s), 340,873 gas measured in the REPL gas model, 309,506 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/11_VST.pact
@@ -10,14 +10,13 @@
 ;;   1_SOVEREIGN/STAGE_01/2_Core/13_OUROBOROS.pact
 ;;   1_SOVEREIGN/STAGE_01/2_Core/14_SWPT.pact
 ;;
-;; TOTAL: 2 interface(s), 4 module(s), 11 table(s)
+;; TOTAL: 1 interface(s), 4 module(s), 11 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/11_VST.pact
 ;;      module     VST
 ;;      table      P|T
 ;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_01/2_Core/12_LIQUID.pact
-;;      interface  StoaLiquidStakingV5
 ;;      module     LIQUID
 ;;      table      P|T
 ;;      table      P|MT
@@ -2782,104 +2781,8 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_01/0_Interfaces/02_Core.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface StoaLiquidStakingV5
-    @doc "Exposes the functions needed for Stoa Liquid Staking, Wrap and Unwrap STOA \
-        \ as well as their URSTOA Counterparts"
+;; StoaLiquidStakingV5: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-    ;;
-    (defun GOV|LIQUID|SC_STOA-NAME ())
-    (defun GOV|LIQUID|GUARD ())
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    ;;  [UR]
-    ;;
-    (defun UR_IzOuronetAccountRegisteredForUrstoaHoldings:bool (ouronet-account:string))
-    (defun URCi_UnwrapStoa:object{IgnisCollectorV4.OutputCumulator} (unwrapper:string amount:decimal))
-    (defun URCi_WrapStoa:object{IgnisCollectorV4.OutputCumulator} (wrapper:string amount:decimal))
-    ;;THE UNITY PAIR, ADDED IN V5. `C_WrapUnity` / `C_UnwrapUnity` shipped in PureV31 WITHOUT
-    ;;these, which made them the first entrypoints in the system to be priced and unquotable:
-    ;;an `INFO_` reader for a wrap is `OI|UDC_DynamicIgnisCost` over `LIQUID::URCi_<op>`, so
-    ;;with no `URCi_` there was no preview to write, and OuronetUI skipped both.
-    (defun URCi_WrapUnity:object{IgnisCollectorV4.OutputCumulator} (wrapper:string amount:decimal))
-    (defun URCi_UnwrapUnity:object{IgnisCollectorV4.OutputCumulator} (unwrapper:string amount:decimal))
-    (defun URCi_UnwrapUrStoa:object{IgnisCollectorV4.OutputCumulator} (unwrapper:string amount:decimal))
-    (defun URCi_WrapUrStoa:object{IgnisCollectorV4.OutputCumulator} (wrapper:string amount:decimal))
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
-    ;;  [UEV]
-    ;;
-    (defun UEV_IzLiquidStakingLive ())
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;  [A]
-    ;;
-    (defun A_MigrateLiquidFunds:decimal (patron:string executor:string migration-target-stoa-account:string))
-    ;;
-    ;;  [C]
-    ;;
-    (defun C_UnwrapStoa:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
-    (defun C_WrapStoa:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
-    ;;
-    ;;#13H fix: C_RegisterOuronetAccountForUrstoaHoldings removed (2026-08-27) - it took a
-    ;;caller-supplied <guard> for an arbitrary <ouronet-account> with no ownership check
-    ;;(account-hijacking risk). Account creation for wrapping/unwrapping UrStoa is instead
-    ;;handled by UI-constructed Pact code using the real signer's own (read-keyset "ks"), the
-    ;;same established pattern already used for native Stoa unwrap - see
-    ;;OuronetInformational/memories/2026-08-27-urstoa-account-creation-is-ui-constructed.md.
-    (defun C_UnwrapUrStoa:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
-    (defun C_WrapUrStoa:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
-
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun UEV_Amount (amount:decimal))
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun C_UnwrapUnity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
-    (defun C_WrapUnity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string amount:decimal))
-)
 ;;
 (module LIQUID GOV
     @doc "LIQUID — the Stoa liquid-staking core, implementing StoaLiquidStakingV2. It wraps \
@@ -3455,7 +3358,11 @@
                     (lq-stoa:string LIQUID|SC_STOA-NAME)
                     (present-stoa-balance:decimal (ref-coin::get-balance lq-stoa))
                 )
-                (install-capability (ref-coin::TRANSFER lq-stoa migration-target-stoa-account present-stoa-balance))
+                ;;NO install-capability: XB_MoveDalosFuel moves through coin's UNMANAGED
+                ;;mover now, so there is no managed cap to install -- and a STALE install is not
+                ;;harmless. Measured 2026-11-26: installing an unsigned managed capability THROWS
+                ;;when the signer is unscoped, which is the exact case this change exists to
+                ;;enable. modules/stoa/native-movers.md
                 (ref-IGNIS::XB_MoveDalosFuel lq-stoa migration-target-stoa-account present-stoa-balance)
                 present-stoa-balance
             )
@@ -3490,8 +3397,11 @@
                             
                         )
                     )
-                    ;;(install-capability (ref-coin::TRANSFER lq-stoa stoa-patron amount))
-                    ;;Capability is added instead in the JavaCode
+                    ;;NO install-capability AND NO CAPABILITY IN THE CLIENT, since 2026-11-26.
+                    ;;This was `;;(install-capability (ref-coin::TRANSFER ...))` over the comment
+                    ;;"Capability is added instead in the JavaCode" -- both now obsolete:
+                    ;;XB_MoveDalosFuel moves through coin's UNMANAGED mover, so there is no
+                    ;;amount to install or to sign. See its note in 02_IGNIS.pact.
                     (ref-IGNIS::XB_MoveDalosFuel lq-stoa stoa-patron amount)
                     output
                 )
@@ -3525,6 +3435,9 @@
                             )
                         )
                     )
+                    ;;The direction that debits the USER: their signature still has to satisfy
+                    ;;their own guard, which is unchanged. What it no longer has to carry is
+                    ;;`coin.TRANSFER` scoped to an exact amount.
                     (ref-IGNIS::XB_MoveDalosFuel stoa-patron lq-stoa amount)
                     output
                 )
@@ -3678,8 +3591,9 @@
                             
                         )
                     )
-                    ;;(install-capability (ref-ur-coin::UR|TRANSFER lq-stoa stoa-patron amount))
-                    ;;Capability is added instead in the JavaCode - NOT NEEDED because TRANSMIT is used.
+                    ;;NO install-capability AND NO CAPABILITY IN THE CLIENT, since 2026-11-26.
+                    ;;C_UR|Transmit is coin's UNMANAGED mover: nothing to install, nothing to
+                    ;;sign. Same pair as C_UnwrapStoa above. See its note in 02_IGNIS.pact.
                     (ref-ur-coin::C_UR|Transmit lq-stoa stoa-patron amount)
                     output
                 )
@@ -3721,7 +3635,11 @@
                             )
                         )
                     )
-                    (ref-ur-coin::C_UR|Transfer stoa-patron lq-stoa amount)
+                    ;;C_UR|Transmit, not C_UR|Transfer, 2026-11-26 -- the two urStoa halves were
+                    ;;asymmetric and nothing recorded why. C_UnwrapUrStoa has always used the
+                    ;;unmanaged mover; this one made the IN direction need a managed capability
+                    ;;installed with an exact amount. Same X_UR|TRANSFER, same sender guard.
+                    (ref-ur-coin::C_UR|Transmit stoa-patron lq-stoa amount)
                     output
                 )
             )
@@ -4462,7 +4380,9 @@
                     )
                     (if (> present-stoa-balance 0.0)
                         (with-capability (LIQUIDFUEL|C>ADMIN_FUEL)
-                            (install-capability (ref-coin::TRANSFER orb-stoa lq-stoa present-stoa-balance))
+                            ;;NO install-capability -- C_WrapStoa's native leg is unmanaged now,
+                            ;;and a stale install THROWS under an unscoped signer. The amount here
+                            ;;is a BALANCE, which is why the install existed at all.
                             (ref-IGNIS::UDC_ConcatenateOutputCumulators
                                 [
                                     (ref-LIQUID::C_WrapStoa patron orb-sc present-stoa-balance)

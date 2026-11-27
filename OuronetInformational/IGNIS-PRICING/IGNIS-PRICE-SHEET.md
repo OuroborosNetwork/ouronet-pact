@@ -81,10 +81,14 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 |----------------|---------|------|------:|-----:|----------:|------------------|
 | `C_AddRewardLink` | `C_AddRewardLink` | SETUP | **511** | — | $5.11 | deter:add-reward-link 500 + components:AQP-FVT|C_AddRewardLink 11 |
 | `C_AddScoreEntity` | `C_AddScoreEntity` | SETUP | **539** | — | $5.39 | deter:add-score-entity 500 + components:AQP-FVT|C_AddScoreEntity 39 |
+| `C_AdmitScoreEntity` | `C_AdmitScoreEntity` | SETUP | **539** | — | $5.39 | deter:add-score-entity 500 + components:AQP-FVT|C_AdmitScoreEntity 39 |
+| `C_ClearFarmTemplate` | `C_ClearFarmTemplate` | SETUP | **109** | — | $1.09 | deter:fvt-split-setup 100 + components:AQP-FVT|C_ClearFarmTemplate 9 |
 | `C_Control` | `C_Control` | SETUP | **13** | — | $0.13 | deter:setup 5 + components:AQP-FVT|C_Control 8 |
 | `C_Issue` | `C_Issue` | ISSUE | **1019** | 100 | $10.19 | deter:issue-fvt 1000 + components:AQP-FVT|C_Issue 19 | STOA: stoa:issue-fvt 100 |
 | `C_IssueGenericEarningVault` | `C_IssueTrueFungibleScore` ×6 | ISSUE | **1028** | 100 | $10.28 | deter:issue-score 1000 + components:AQP-SCR|C_IssueTrueFungibleScore 28 | STOA: stoa:issue-score 100 |
 | `C_IssueMultipletFamily` | `C_IssueMultipletFamily` | ISSUE | **509** | — | $5.09 | deter:issue-multiplet 500 + components:AQP-FVT|C_IssueMultipletFamily 9 |
+| `C_RegisterScoreEntity` | `C_RegisterScoreEntity` | SETUP | **539** | — | $5.39 | deter:add-score-entity 500 + components:AQP-FVT|C_RegisterScoreEntity 39 |
+| `C_RejectScoreEntity` | `C_RejectScoreEntity` | USAGE | **8** | — | $0.08 | deter:usage 1 + components:AQP-FVT|C_RejectScoreEntity 7 |
 | `C_RotateOwnership` | `C_RotateOwnership` | AUTH | **17** | — | $0.17 | deter:auth 10 + components:AQP-FVT|C_RotateOwnership 7 |
 | `C_SetCommonDenominator` | `C_SetCommonDenominator` | SETUP | **110** | — | $1.10 | deter:fvt-split-setup 100 + components:AQP-FVT|C_SetCommonDenominator 10 |
 | `C_SetMinInjectAmount` | `C_SetMinInjectAmount` | USAGE | **61** | — | $0.61 | deter:fvt-link-toggle 50 + components:AQP-FVT|C_ToggleRewardLink 11 |
@@ -93,12 +97,15 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 | `C_SetSplitMode` | `C_SetSplitMode` | SETUP | **111** | — | $1.11 | deter:fvt-split-setup 100 + components:AQP-FVT|C_SetSplitMode 11 |
 | `C_ToggleRewardLink` | `C_ToggleRewardLink` | SETUP | **61** | — | $0.61 | deter:fvt-link-toggle 50 + components:AQP-FVT|C_ToggleRewardLink 11 |
 | `C_ToggleScoreEntityLink` | `C_ToggleScoreEntityLink` | SETUP | **61** | — | $0.61 | deter:fvt-link-toggle 50 + components:AQP-FVT|C_ToggleScoreEntityLink 11 |
+| `C_WithdrawScoreEntity` | `C_WithdrawScoreEntity` | USAGE | **8** | — | $0.08 | deter:usage 1 + components:AQP-FVT|C_WithdrawScoreEntity 7 |
 | `CC_ClearPoolSweep` | `CC_ClearPoolSweep` | USAGE | **≥ 55** | — | COMPLEX | heavy / parallel-slice op; legs: deter:backfill 50 + components:AQP-FVT|CC_ClearPoolSweep 5 |
 | `CC_Collect` | `CC_Collect` | USAGE | **≥ 57** | — | COMPLEX | heavy / parallel-slice op; legs: deter:aqp-collect 0 + components:AQP-FVT|CC_Collect 57 |
 | `CC_Inject` | `CC_Inject` | USAGE | **≥ 0** | — | COMPLEX | heavy / parallel-slice op; legs: deter:aqp-inject 0 |
 | `CC_InjectFinalize` | `CC_InjectFinalize` | USAGE | **≥ 0** | — | COMPLEX | heavy / parallel-slice op; legs: deter:aqp-inject 0 |
 | `CC_InjectStream` | `CC_InjectStream` | USAGE | **≥ 0** | — | COMPLEX | heavy / parallel-slice op; legs: deter:aqp-inject 0 |
+| `CC_LatchFarmTemplate` | `CC_LatchFarmTemplate` | SETUP | **≥ 123** | — | COMPLEX | heavy / parallel-slice op; legs: deter:fvt-split-setup 100 + components:AQP-FVT|CC_LatchFarmTemplate 23 |
 | `CC_LatchStreamEligible` | `CC_LatchStreamEligible` | SETUP | **≥ 28** | — | COMPLEX | heavy / parallel-slice op; legs: deter:setup 5 + components:AQP-FVT|CC_LatchStreamEligible 23 |
+| `CC_RecomputeMemberCounts` | `CC_RecomputeMemberCounts` | SETUP | **≥ 167** | — | COMPLEX | heavy / parallel-slice op; legs: deter:recompute-counts 150 + components:AQP-FVT|CC_RecomputeMemberCounts 17 |
 | `CC_SweepBegin` | `CC_SweepBegin` | USAGE | **0** | — | free | free by design — Talos wrapper collects no IGNIS and no STOA |
 | `CC_SweepRevokeAnchor` | `CC_SweepRevokeAnchor` | USAGE | **0** | — | free | core op returns an empty cumulator — charges nothing |
 | `CC_UnstaleMyScores` | `CC_UnstaleMyScores` | USAGE | **≥ 61** | — | COMPLEX | heavy / parallel-slice op; legs: deter:unstale 50 + components:AQP-FVT|CC_UnstaleMyScores 11 |
@@ -683,7 +690,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 | P\|A_SetIMP | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 
 ---
-208 simple (exact price) · 195 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 16 unpriced · 471 Talos client functions
+213 simple (exact price) · 197 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 16 unpriced · 478 Talos client functions
 
 `×N` on a core op = the wrapper drives N priced core ops in a FIXED composition (still exactly knowable).
 

@@ -14,7 +14,7 @@
 ;;     ("Interface cannot be upgraded"); this cost round V1 its tx 11 and tx 21;
 ;;   · a `(create-table …)` left in an upgrade -- re-creating a live table aborts the whole
 ;;     transaction; 16_deploy carried one until someone loaded it by hand;
-;;   · a module compiled against `module{AcquisitionScoresV1}` meeting an AQP-SCORE that now
+;;   · a module compiled against `module{AcquisitionScoresV13}` meeting an AQP-SCORE that now
 ;;     implements only V2 -- which is this round's whole reason for being nineteen modules.
 ;;
 ;; THE THIRD IS WHY THIS FILE LOADS ALL EIGHT RATHER THAN SAMPLING. The interface bump lands in

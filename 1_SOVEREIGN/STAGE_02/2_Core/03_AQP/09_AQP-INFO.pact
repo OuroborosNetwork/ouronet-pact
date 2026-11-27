@@ -629,7 +629,7 @@
             \ + RPS + anchor + score-delta + book + checkpoint); no STOA. Cost reconstructed byte-for-byte."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -648,7 +648,7 @@
             \ reversed (vault→owner); no STOA. Cost reconstructed byte-for-byte."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -667,7 +667,7 @@
             \ + class-matched score-delta + book + checkpoint); no STOA. Reconstructed byte-for-byte."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -685,7 +685,7 @@
         @doc "Cost preview for AQP-POOL|CC_UnstakeOrtoFungible. Same legs as OF stake; no STOA. Reconstructed byte-for-byte."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -709,7 +709,7 @@
             \ checkpoint -- so the quote is exact, not a stand-in. No STOA."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -826,7 +826,7 @@
             \ (transfer + tracker×|nonces| + rollup×|nonces| + RPS + flat anchor + class-3 score-delta + book + checkpoint); no STOA."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -846,7 +846,7 @@
             \ nonce-amounts is caller-supplied (the staked quantities — owner no longer holds them). No STOA."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -865,7 +865,7 @@
             \ (transfer + tracker×|nonces| + rollup×|nonces| + RPS + flat anchor + class-4 score-delta + book + checkpoint); no STOA."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -885,7 +885,7 @@
             \ nonce-amounts is caller-supplied (the staked quantities — owner no longer holds them). No STOA."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -900,7 +900,7 @@
     )
     ;;<---- vacate lifecycle (fixed-cost endpoints) ---->
     (defun INFO_AQP-POOL|BatchVacateTrueFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV8.VCT|VacateTfLeg}])
+        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV9.VCT|VacateTfLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchVacateTrueFungible. Multi-leg IGNIS (per-leg \
             \ tracker-zero + per-beneficiary unwind + one bulk transfer); no STOA. Fed the same \
             \ dirty-read <legs> slice the exec is fed."
@@ -919,7 +919,7 @@
         )
     )
     (defun INFO_AQP-POOL|BatchVacateOrtoFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV8.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV9.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchVacateOrtoFungible. Multi-leg IGNIS (bulk DPOF \
             \ transfer + per-nonce tracker + per-beneficiary score unwind); no STOA. Fed the same \
             \ dirty-read nonce <legs> slice the exec is fed."
@@ -938,7 +938,7 @@
         )
     )
     (defun INFO_AQP-POOL|BatchVacateCollectables:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV8.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV9.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchVacateCollectables (son=DPSF true / DPNF false). \
             \ Multi-leg IGNIS (bulk transfer + per-nonce tracker + rollup + flat anchor + per- \
             \ beneficiary class-matched score unwind); no STOA. Fed the dirty-read nonce <legs>."
@@ -957,7 +957,7 @@
         )
     )
     (defun INFO_AQP-POOL|BatchDrainTrueFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV8.VCT|VacateTfLeg}])
+        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV9.VCT|VacateTfLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchDrainTrueFungible. Score-free drain: per-leg \
             \ tracker-zero + rollup, settle-on-last-drain only for beneficiaries fully drained \
             \ this round (live UserUnn), then one bulk transfer; no STOA. Fed the dirty-read legs."
@@ -976,7 +976,7 @@
         )
     )
     (defun INFO_AQP-POOL|BatchDrainOrtoFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV8.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV9.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchDrainOrtoFungible. Score-free drain: bulk DPOF \
             \ transfer + per-nonce tracker + settle-on-last-drain (no anchor); no STOA. Fed the legs."
         (let
@@ -994,7 +994,7 @@
         )
     )
     (defun INFO_AQP-POOL|BatchDrainCollectable:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV8.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV9.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchDrainCollectable (son=DPSF true / DPNF false). \
             \ Score-free drain: bulk transfer + per-leg tracker + rollup + flat anchor + settle- \
             \ on-last-drain; no STOA. Fed the dirty-read nonce <legs>."
@@ -1094,9 +1094,9 @@
     )
     (defun INFO_AQP-POOL|FullVacate:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string
-         tf-lanes:[object{AcquisitionSchemasV8.VCT|VacateTfLane}]
-         of-lanes:[object{AcquisitionSchemasV8.VCT|VacateNonceLane}]
-         coll-lanes:[object{AcquisitionSchemasV8.VCT|VacateNonceLane}]
+         tf-lanes:[object{AcquisitionSchemasV9.VCT|VacateTfLane}]
+         of-lanes:[object{AcquisitionSchemasV9.VCT|VacateNonceLane}]
+         coll-lanes:[object{AcquisitionSchemasV9.VCT|VacateNonceLane}]
          coll-son:bool)
         @doc "Cost preview for AQP-POOL|CC_FullVacate — the single-tx whole-pool vacate. Sums the \
             \ per-asset vacate cost across every dirty-read lane (TF + OF satellites + collectables); \
@@ -1280,7 +1280,7 @@
         @doc "Cost preview for AQP-FVT|C_RotateOwnership. IGNIS 'ignis|medium'; no STOA."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1296,7 +1296,7 @@
         @doc "Cost preview for AQP-FVT|C_Control. IGNIS 'ignis|medium'; no STOA."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1312,7 +1312,7 @@
         @doc "Cost preview for AQP-FVT|C_SetCommonDenominator. IGNIS GAS|SET-COMMON-DENOMINATOR; no STOA."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1328,7 +1328,7 @@
         @doc "Cost preview for AQP-FVT|C_SetMosaic. IGNIS GAS|SET-MOSAIC; no STOA."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1339,13 +1339,221 @@
                 [])
         )
     )
+    (defun INFO_AQP-FVT|RecomputeMemberCounts:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string)
+        @doc "Cost preview for AQP-FVT|CC_RecomputeMemberCounts. PERMISSIONLESS -- anyone may \
+            \ call it; the FVT OWNER is billed, because a stranger fixing somebody's counters \
+            \ should not pay for the privilege."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Recompute a farm's enabled/disabled member counters from its membership."
+                 "Executes via TS02-C3.AQP-FVT|CC_RecomputeMemberCounts. Permissionless."]
+                [(format "FVT {} counters: {} enabled / {} disabled, {} links -- coherent: {}."
+                    [fvt-id (RPS.URC_FvtEnabledMemberCount fvt-id)
+                     (at "disabled-count" (RPS.UR_FVT-MC|Counts fvt-id))
+                     (RPS.UR_FVT|MemberLinkCount fvt-id)
+                     (RPS.URC_FvtMemberCountsCoherent fvt-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_RecomputeMemberCounts fvt-id [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|LatchFarmTemplate:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string)
+        @doc "Cost preview for AQP-FVT|CC_LatchFarmTemplate. Reports what the template WOULD be \
+            \ pinned to, so the owner sees the shape before committing the farm to it."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Pin a farm's score template from its ONE enabled member."
+                 "From here the farm admits, and re-enables, only scores of that shape. The ASSET is NOT pinned -- every member stakes a different LP."
+                 "Reversible only via C_ClearFarmTemplate, which needs every member disabled first."]
+                [(format "Farm {}: latched={} enabled-members={}. Template would be taken from the single enabled member."
+                    [fvt-id (RPS.URC_FvtIzLatched fvt-id) (RPS.URC_FvtEnabledMemberCount fvt-id)])
+                 ;;THE BOOST WARNING, and it exists because the alternative is a SILENT TRAP.
+                 ;;`boosted` is part of the template, so latching on an exemplar that carries a
+                 ;;boost-class link makes the farm admit only BOOSTED scores -- and a pool
+                 ;;operator cannot simply issue one: `C_IssueLiquidityScore` has no boost
+                 ;;parameter, the link is made afterwards against a class SOMEBODY ELSE owns.
+                 ;;A farm owner latching their own boosted score would therefore close the farm
+                 ;;to the very strangers it was opened for, and nothing on chain would say so.
+                 ;;Measured (farm-mixed-scores <<FMS-9>>): boost moves WITHIN-member staker
+                 ;;distribution and never the between-member split, so this is a comparability
+                 ;;choice rather than a safety one -- which is exactly why the owner should be
+                 ;;told at the moment of the decision instead of discovering it later.
+                 (if (RPS.URC_FvtIzLatched fvt-id)
+                     "Already latched -- clear the template first, which needs every member disabled."
+                     (let
+                         (
+                             (m:[string] (RPS.URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                         )
+                         (if (!= (length m) 1)
+                             "Latching takes the template from the farm's ONE enabled member: add exactly one first."
+                             (if (at "boosted"
+                                     (RPS.URC_ScoreEntityTemplateFields
+                                         (RPS.UR_FVT-SEL|ScoreEntityType fvt-id (at 0 m)) (at 0 m)))
+                                 "WARNING: this exemplar carries a BOOST CLASS, so the farm will admit only BOOSTED scores. A pool operator cannot issue one -- C_IssueLiquidityScore has no boost parameter, and the link is made against a boost class somebody else owns. Latch on an unboosted exemplar if this farm is meant to take other people's pools."
+                                 "This exemplar is unboosted, so any operator holding a matching LP score can register with this farm."))))]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_LatchFarmTemplate fvt-id [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|ClearFarmTemplate:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string)
+        @doc "Cost preview for AQP-FVT|C_ClearFarmTemplate. Reports whether the farm is empty \
+            \ enough to clear, since that is the condition most likely to refuse."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Return a farm to unlatched, so a different exemplar can be pinned."
+                 "Requires EVERY member disabled: clearing under live members would leave them admitted against a template that no longer exists."]
+                [(format "Farm {}: latched={} exemplar={} enabled-members={} (must be 0 to clear)."
+                    [fvt-id (RPS.URC_FvtIzLatched fvt-id) (RPS.UR_FVT-TPL|ExemplarId fvt-id)
+                     (RPS.URC_FvtEnabledMemberCount fvt-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_ClearFarmTemplate fvt-id [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|RegisterScoreEntity:object{OuronetInfoV4.ClientInfo}
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
+        @doc "Cost preview for AQP-FVT|C_RegisterScoreEntity. Says WHICH of the two outcomes the \
+            \ caller will get -- admitted now, or pending -- because that is decided by whether \
+            \ the registrant is the farm owner and is the thing a caller most needs to know."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            ;;SHORTENED ACCOUNT (StoicSyntax §7.22): an Ouronet account is ~60 characters and
+            ;;runs off the edge of every panel that shows it. `enforce` messages are exempt --
+            ;;there the full account IS the point -- but a client-facing preview is not.
+            (let
+                (
+                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Offer a score you OWN to a FARM."
+                 "If you ARE the farm owner it is admitted in this same transaction; otherwise it becomes a PENDING registration the owner accepts with C_AdmitScoreEntity."
+                 "Every admission gate runs HERE either way, so a pending row is already known to be admissible."]
+                [(format "Farm {} (latched={}): registering {} as {} -> {}."
+                    [fvt-id (RPS.URC_FvtIzLatched fvt-id) score-entity-id sa
+                     (if (= executor (RPS.UR_FVT|OwnerKonto fvt-id))
+                         "ADMITTED IMMEDIATELY (you own this farm)"
+                         "PENDING the farm owner's admission")])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_RegisterScoreEntity fvt-id executor [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+            )
+        )
+    )
+    (defun INFO_AQP-FVT|AdmitScoreEntity:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string score-entity-id:string)
+        @doc "Cost preview for AQP-FVT|C_AdmitScoreEntity. Reports who registered it, since the \
+            \ farm owner is accepting somebody else's score and that is the decision being made."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: As the FARM OWNER, accept a standing registration."
+                 "The gates re-run: between register and admit the score can have been linked elsewhere, or the farm re-latched."]
+                [(format "Farm {}: admitting {} registered by {}."
+                    [fvt-id score-entity-id (RPS.UR_FVT-PND|Registrant fvt-id score-entity-id)])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_AdmitScoreEntity fvt-id [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-FVT|RejectScoreEntity:object{OuronetInfoV4.ClientInfo}
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+        @doc "Cost preview for AQP-FVT|C_RejectScoreEntity. Reports whether a row is actually \
+            \ THERE to decline, because \"no standing registration\" is the only way this \
+            \ refuses -- no admission gate runs on a rejection, so nothing else can turn it \
+            \ away. Takes `executor` where INFO_AQP-FVT|AdmitScoreEntity does not: the panel \
+            \ that offers reject and withdraw side by side needs to say which of the two the \
+            \ signed-in account is entitled to, and that is decided by who it is."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            ;;SHORTENED ACCOUNTS (StoicSyntax §7.22): an Ouronet account is ~60 characters and
+            ;;runs off the edge of every panel that shows it. `enforce` messages are exempt --
+            ;;there the full account IS the point -- but a client-facing preview is not.
+            (let
+                (
+                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                    (sr:string (ref-I|OURONET::OI|UC_ShortAccount
+                                   (RPS.UR_FVT-PND|Registrant fvt-id score-entity-id)))
+                )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: As the FARM OWNER, decline a standing registration and drop the pending row."
+                 "NO admission gate runs: a rejection clears a row that grants nothing, and a registration that has since STOPPED qualifying is exactly the one most worth clearing."
+                 "This is not a ban -- there is no deny-list, and the registrant may apply again at their own cost."]
+                [(format "Farm {}: declining {} (registered by {}); pending={}. Declined by {}."
+                    [fvt-id score-entity-id sr
+                     (RPS.URC_FvtPendingExists fvt-id score-entity-id) sa])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_RejectScoreEntity fvt-id [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+            )
+        )
+    )
+    (defun INFO_AQP-FVT|WithdrawScoreEntity:object{OuronetInfoV4.ClientInfo}
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+        @doc "Cost preview for AQP-FVT|C_WithdrawScoreEntity. Reports whether THIS executor is \
+            \ the stored registrant, which is the whole gate: the row records who OFFERED the \
+            \ score, not who owns it now, so a score that changed hands leaves the new owner \
+            \ unable to withdraw and the original registrant still able to. That distinction \
+            \ is invisible from the outside, so the preview states it."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            ;;SHORTENED ACCOUNTS (StoicSyntax §7.22) -- see INFO_AQP-FVT|RejectScoreEntity above.
+            (let
+                (
+                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount executor))
+                    (sr:string (ref-I|OURONET::OI|UC_ShortAccount
+                                   (RPS.UR_FVT-PND|Registrant fvt-id score-entity-id)))
+                )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: As the REGISTRANT, withdraw your own standing registration."
+                 "Without this a registration could only be cleared by a farm owner who may never answer -- and the row keeps the pair blocked, so you could not re-register the same score on the same farm."
+                 "Only the account that REGISTERED the score may withdraw it, even if the score has since changed hands."]
+                [(format "Farm {}: withdrawing {} offered by {}; pending={}, you are {} -- {}."
+                    [fvt-id score-entity-id sr
+                     (RPS.URC_FvtPendingExists fvt-id score-entity-id) sa
+                     (if (= executor (RPS.UR_FVT-PND|Registrant fvt-id score-entity-id))
+                         "the registrant, so this will be accepted"
+                         "NOT the registrant, so this will be refused")])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_WithdrawScoreEntity fvt-id [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+            )
+        )
+    )
     (defun INFO_AQP-FVT|SetSplitMode:object{OuronetInfoV4.ClientInfo}
         (patron:string fvt-id:string split-mode:string)
         @doc "Cost preview for AQP-FVT|C_SetSplitMode. IGNIS GAS|SET-SPLIT-MODE; no STOA. Reports the farm's current \
             \ reward-split mode alongside the requested one."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1372,7 +1580,7 @@
             \ do."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1408,7 +1616,7 @@
         @doc "Cost preview for AQP-FVT|C_AddScoreEntity. IGNIS GAS|ADD-SCORE-ENTITY; no STOA."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1424,7 +1632,7 @@
         @doc "Cost preview for AQP-FVT|C_ToggleScoreEntityLink. IGNIS GAS|TOGGLE-SCORE-ENTITY-LINK; no STOA."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1478,7 +1686,7 @@
         @doc "Cost preview for AQP-FVT|C_AddRewardLink. IGNIS GAS|ADD-REWARD-LINK; no STOA."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1494,7 +1702,7 @@
         @doc "Cost preview for AQP-FVT|C_ToggleRewardLink. IGNIS GAS|TOGGLE-REWARD-LINK; no STOA."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1510,7 +1718,7 @@
         @doc "Cost preview for AQP-FVT|C_SetQualitySplit. IGNIS GAS|SET-QUALITY-SPLIT; no STOA."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1526,7 +1734,7 @@
         @doc "Cost preview for AQP-FVT|CC_InjectStream. IGNIS GAS|INJECT; STOA none (custody transfer)."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1552,7 +1760,7 @@
         @doc "Cost preview for AQP-FVT|CC_Inject (enforced-fresh single-tx inject). IGNIS GAS|INJECT; STOA none."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1576,7 +1784,7 @@
         @doc "Cost preview for AQP-FVT|CC_InjectFinalize. IGNIS GAS|INJECT; STOA none."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1660,7 +1868,7 @@
             \ which is what AQP-FVT|CC_Collect credits."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -1964,7 +2172,7 @@
         @doc "Cost preview for MTX-AQP|2|CC_Inject (2-step enforced-fresh inject). IGNIS GAS|INJECT (inner XB_FvtInject); STOA none."
         (let
             (
-                (ref-RPSC:module{AcquisitionRewardCostsV2} AQP-RPSC)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo

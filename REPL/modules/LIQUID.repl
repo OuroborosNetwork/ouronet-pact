@@ -37,9 +37,7 @@
     [
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
-          "caps": [ (coin.TRANSFER
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI" 5000.0) ]
+          "caps": []
         }
     ]
 )
@@ -115,8 +113,7 @@
     [
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
-          "caps": [ (coin.TRANSFER "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI"
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" 2000.0) ]
+          "caps": []
         }
     ]
 )
@@ -154,13 +151,24 @@
     )
     ""
 )
-(print "--- [LQD-02 · 02 · the signed escrow cap is a hard ceiling] ---")
-;; The cap signed above was for exactly 2000.0 and LQD-02 * 01 consumed all of it. A further
-;; unwrap of even 1.0 in the same transaction is refused by the MANAGED capability, not by any
-;; Ouronet guard. So the amount a client signs for is the real per-transaction unwrap limit --
-;; sign too little and the call fails with a coin-level message that names no Ouronet concept.
-;; (In a transaction that signs nothing at all, the same call dies on "Managed capability not
-;; installed" instead -- that is what LIQUID.pact:516's commented-out install would have avoided.)
+(print "--- [LQD-02 · 02 · there is no signed ceiling any more -- the guard is what protects] ---")
+;; CHANGED 2026-11-26, DELIBERATELY, AND THIS BLOCK IS THE RECORD OF WHAT WAS TRADED.
+;;
+;; It used to assert the opposite: the cap signed above was for exactly 2000.0, LQD-02 * 01
+;; consumed all of it, and a further unwrap of even 1.0 was refused by the MANAGED capability
+;; with "STOA TRANSFER exceeded for balance". That made the signed amount the real
+;; per-transaction unwrap limit.
+;;
+;; The native movers now use coin's UNMANAGED `C_Transmit`, so there is NO ceiling: a signer
+;; authorises the sender's guard and the contract spends what it computes. That is the whole
+;; cost of the change (modules/stoa/native-movers.md) and it is asserted here rather than
+;; quietly dropped -- a test that is deleted because a property went away leaves nobody able to
+;; see that it went away.
+;;
+;; WHAT STILL PROTECTS is the SENDER'S GUARD, and that is the second assertion. `TRANSMIT` and
+;; `TRANSFER` both compose `X_TRANSFER` -> `DEBIT` -> `(enforce-guard (UR_Guard sender))`. If
+;; that ever stops being true the first assertion below still passes and only the second fails,
+;; which is exactly why both are here.
 (let
     (
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
@@ -168,13 +176,31 @@
     )
     (map print
         [
-            (expect-failure "<<LQD-02>> FINDING: unwrapping past the signed cap is refused by coin, not by Ouronet"
-                "STOA TRANSFER exceeded for balance"
+            (expect "<<LQD-02>> past the old signed ceiling now SUCCEEDS -- the bound is gone by design"
+                "Succesfully Unwrapped 1.0 STOA on Account Ѻ.éXø...Ìàî"
                 (ref-TS01-C2::LQD|C_UnwrapStoa patron patron 1.0))
         ]
     )
     ""
 )
+;;==== LQD-02 · 02b · and WITHOUT the sender's signature it is still refused ==== ================
+(print "--- [LQD-02 · 02b · and WITHOUT the sender's signature it is still refused] ---")
+(env-sigs [{ "key": "PK_Emma", "caps": [] }])
+(let
+    (
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+        (patron:string KST.ANHD)
+    )
+    (map print
+        [
+            (expect-failure "<<LQD-02>> the unmanaged mover still proves the SENDER -- a wrong signer is refused"
+                "Keyset failure"
+                (ref-TS01-C2::LQD|C_UnwrapStoa patron patron 1.0))
+        ]
+    )
+    ""
+)
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
 (print "--- [LQD-02 · 03 · you cannot unwrap what you do not hold] ---")
 (let
     (
@@ -310,17 +336,21 @@
                 [
                     (expect "<<LQD-03>> the escrow holds the STOA backing the wrapped supply"
                         true (> escrow0 0.0))
-                    ;; The escrow is FULLY backing, and here slightly OVER-collateralised: it
-                    ;; holds exactly 1.0 native STOA more than the wrapped supply, a surplus
-                    ;; present from the boot chain and untouched by wrap/unwrap (both move the
-                    ;; two sides by the same amount). So the invariant that actually holds is
-                    ;; ">= ", not "= ". Asserting equality here would encode a model the chain
-                    ;; does not follow; asserting the surplus EXACTLY is what makes a future
-                    ;; leak -- in either direction -- fail this test.
+                    ;; The escrow FULLY backs the wrapped supply. The invariant that holds is
+                    ;; ">= ", and the surplus is asserted EXACTLY, because that is what makes a
+                    ;; future leak -- in either direction -- fail this test.
+                    ;;
+                    ;; SURPLUS 1.0 -> 0.0, 2026-11-26, and the reason is upstream rather than
+                    ;; here. That 1.0 was never a boot-chain artefact: it was the unwrap LQD-02
+                    ;; attempted and the MANAGED capability refused, leaving the STOA in escrow.
+                    ;; With the unmanaged mover that unwrap now succeeds, so the 1.0 leaves and
+                    ;; the escrow is exactly collateralised. The comment that called it "present
+                    ;; from the boot chain and untouched by wrap/unwrap" was wrong about where it
+                    ;; came from, which is why it survived a change that removed its cause.
                     (expect "<<LQD-03>> INVARIANT: the escrow fully backs the wrapped supply"
                         true (>= escrow0 wrapped0))
-                    (expect "<<LQD-03>> ...with a 1.0 surplus carried over from the boot chain"
-                        1.0 (- escrow0 wrapped0))
+                    (expect "<<LQD-03>> ...with no surplus: escrow is exactly the wrapped supply"
+                        0.0 (- escrow0 wrapped0))
                     (expect "<<LQD-03>> GAP is OFF before we arm the migration" false (ref-DALOS::UR_GAP))
                 ]
             )
@@ -504,12 +534,7 @@
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
           "caps":
-          [ ;;the wrap leg in setup: patron -> escrow
-            (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI" 100.0)
-            ;;the unwrap leg being measured: escrow -> patron
-            (coin.TRANSFER "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI"
-                "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" 100.0) ] }
+          [] }
     ]
 )
 (let
@@ -565,7 +590,7 @@
     [
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
-          "caps": [ (coin.UR|TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI" 1.0) ] }
+          "caps": [] }
     ]
 )
 (let
@@ -617,9 +642,7 @@
     [
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
-          "caps": [ (coin.UR|TRANSFER
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI" 1.0) ] }
+          "caps": [] }
     ]
 )
 (let

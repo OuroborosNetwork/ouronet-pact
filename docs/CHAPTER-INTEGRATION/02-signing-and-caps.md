@@ -31,8 +31,8 @@ consumer never has to infer it from a name.
 
 ## 1. The standard transaction shape
 
-448 of the 456 client entrypoints are **gas-sponsored**: the Ouronet gas station pays the
-Kadena-level gas, and the user pays only IGNIS. Every one of those 448 uses the same capability:
+455 of the 463 client entrypoints are **gas-sponsored**: the Ouronet gas station pays the
+Kadena-level gas, and the user pays only IGNIS. Every one of those 455 uses the same capability:
 
 ```
 ouronet-ns.DALOS.GAS_PAYER
@@ -75,19 +75,19 @@ do not assume the gas station covers it.
 
 ## 2. Whose ownership is actually enforced
 
-The registry resolves this for **416 of 456** entrypoints. The remaining 40 reach an ownership
+The registry resolves this for **423 of 463** entrypoints. The remaining 40 reach an ownership
 check deeper in the call tree whose subject is named for a callee's parameter rather than the
 entrypoint's — mapping those back needs argument threading, so they are **listed rather than
 guessed**. Treat an unresolved entry as "read the contract", not as "no ownership required".
 
 Two things a client must not flatten:
 
-**`ALWAYS` versus `CONDITIONAL`.** 200 requirements always bind; 411 are reached inside an `if`
+**`ALWAYS` versus `CONDITIONAL`.** 202 requirements always bind; 418 are reached inside an `if`
 and bind on one path only. A conditional requirement presented as mandatory makes a UI demand a
 signature the operation may not need.
 
-**`parameter` versus `reader`.** 441 requirements name an account the caller passes directly;
-170 name one the contract *looks up* — a pool's owner, a token's issuer. The second kind cannot
+**`parameter` versus `reader`.** 449 requirements name an account the caller passes directly;
+171 name one the contract *looks up* — a pool's owner, a token's issuer. The second kind cannot
 be known from the form the user filled in. It has to be read first.
 
 That second case is the one that bites. Several operations are performed **by the issuer, on

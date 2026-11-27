@@ -1104,12 +1104,7 @@
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
           "caps":
-            [
-                (coin.TRANSFER
-                "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI"
-                1.0)
-            ]
+            []
         }
     ]
 )
@@ -1150,8 +1145,7 @@
 (env-sigs
     [
         { "key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74",
-          "caps": [ (coin.UR|TRANSFER "stoa-foundation"
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" 250000.0) ] }
+          "caps": [] }
     ]
 )
 ;;==== TX-11a [4.1.11a] - Setup UrStoa · 02 · liquid UR account + patron UrStoa fuel ==== =========
@@ -1167,7 +1161,7 @@
     ;; create the liquid smart account's UrStoa account (WrapUrStoa transfers UrStoa into it)
     (ref-ur-coin::C_UR|CreateAccount (LIQUID.GOV|LIQUID|SC_STOA-NAME) (LIQUID.GOV|LIQUID|GUARD))
     ;; fuel the patron's attached Stoa address with UrStoa from the genesis foundation
-    (ref-ur-coin::C_UR|TransferAnew "stoa-foundation" (ref-DALOS::UR_AccountStoa patron) (read-keyset "ur-sp-ks") 250000.0)
+    (ref-ur-coin::C_UR|TransmitAnew "stoa-foundation" (ref-DALOS::UR_AccountStoa patron) (read-keyset "ur-sp-ks") 250000.0)
 )
 (commit-tx)
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
@@ -1187,8 +1181,7 @@
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
           ;; WrapUrStoa moves UrStoa from the patron's Stoa addr to the liquid SC's Stoa addr
-          "caps": [ (coin.UR|TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI" 1.0) ] }
+          "caps": [] }
     ]
 )
 ;;==== TX-11b [4.1.11b] - Wrap UrStoa · 02 · WrapUrStoa + UnwrapUrStoa ==== =======================
@@ -1481,28 +1474,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" ,
               "caps":
-                [
-                    (coin.TRANSFER
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b"
-                        (at 2 split-stoa)
-                    )
-                    (coin.TRANSFER
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e"
-                        (at 0 split-stoa)
-                    )
-                    (coin.TRANSFER
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k"
-                        (at 3 split-stoa)
-                    )
-                    (coin.TRANSFER
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                        "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU"
-                        (at 1 split-stoa)
-                    )
-                ]
+                []
             }
         ]
     )
@@ -1758,41 +1730,7 @@
             ;{ "key": "PK_Emma", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", 
               "caps": 
-                [
-                    ;;for C_WrapStoa
-                    (coin.TRANSFER 
-                    "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" 
-                    "c:ZNfuj3iZI83n7MUSKGuoXoSxFg1cyMxCzB3szUHVvrI"
-                    stoa-wrap-amount)
-                    ;;
-                    ;;
-                    ;;
-                    ;;Satisfying Enviroment in C_Acquire
-                    ;;<amount-one> to <receiver-one>
-                    (coin.TRANSFER 
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" 
-                        "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU"
-                        (at 1 split-stoa)
-                    )
-                    ;;<amount-two> to <receiver-two>
-                    (coin.TRANSFER 
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" 
-                        "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e"
-                        (at 0 split-stoa)
-                    )
-                    ;;<amount-three> to <receiver-three>
-                    (coin.TRANSFER 
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" 
-                        "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b"
-                        (at 2 split-stoa)
-                    )
-                    ;;<amount-four> to <receiver-four>
-                    (coin.TRANSFER 
-                        "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" 
-                        "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k"
-                        (at 3 split-stoa)
-                    )
-                ]
+                []
             }
         ]
     )

@@ -1,0 +1,612 @@
+;;<=========================================================================>
+;;|| FILE  REPL/Kursan/farm-mixed-scores.repl
+;;||
+;;|| Legend:  <<FT-n>>  the FARM TEMPLATE lifecycle, end to end
+;;||
+;;|| Source:  1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact   UEV_FarmMembershipOk,
+;;||                                                           CC_LatchFarmTemplate,
+;;||                                                           C_ClearFarmTemplate
+;;||          1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact   FVT|T|FarmTemplate,
+;;||                                                           FVT|T|MemberCounts,
+;;||                                                           URC_ScoreEntityTemplateFields
+;;||
+;;|| WHAT A FARM TEMPLATE IS FOR. A vault or treasury is single-user -- admission enforces
+;;|| `score-owner = fvt-owner`, so the only person who can put a score in owns the thing. A FARM
+;;|| is meant to admit OTHER people's pools, so a stranger's score DEFINITION becomes adversarial
+;;|| input. The template makes admission a RULE instead of the farm owner's judgement.
+;;||
+;;|| IT IS A POLICY LATCH, NOT A FIX FOR A SKEW, and that distinction is load-bearing for anyone
+;;|| deciding later whether to keep it. This file's PREVIOUS incarnation measured exactly that
+;;|| question -- two LP scores mismatched on precision, multipliers and boost class, equal
+;;|| stakes, injected -- and they collected EQUALLY (170500.0 each), because a farm's
+;;|| between-member split is denominated in STOA value and not in score. So a stranger cannot
+;;|| skew the split by choosing a bigger multiplier; what the template buys is COMPARABILITY,
+;;|| not arithmetic safety. That measurement is recorded in
+;;|| OuronetInformational/HANDOFFS/HANDOFF-farm-score-templates.md and is NO LONGER REPRODUCIBLE
+;;|| HERE, because the rule below makes the state it measured unreachable -- which is the honest
+;;|| reason this file was rewritten rather than extended.
+;;||
+;;|| THE RULES UNDER TEST, in the owner's words:
+;;||
+;;||   "with one score added, latching must happen ... without this further scores can't be
+;;||    added"                                                        <<FT-6>>
+;;||   "if the score is wrong it can be disabled, meaning zero scores are added; adding now
+;;||    another score should be seen as the first one again"          <<FT-7>> <<FT-9>>
+;;||   "the disabled score cannot be re-enabled if it doesn't fit the latched template"
+;;||                                                                  <<FT-12>> <<FT-17>>
+;;||   "exemplar can be changed, but only when no scores are in or all scores are disabled"
+;;||                                                                  <<FT-14>> <<FT-15>> <<FT-16>>
+;;||
+;;|| AND THE MIRROR, WHICH IS THE PART MOST ABLE TO GO WRONG SILENTLY. The gate needs the ENABLED
+;;|| member count as a POINT READ -- a `select` is refused on the admission path, which runs
+;;|| under module-admin governance (AQP-BOOT wraps its steps in GOV|AQP_BOOT_ADMIN) where Pact
+;;|| puts the database in read-only mode. So the count is STORED, and a stored number that must
+;;|| track a derived truth is the exact shape that cost PureV37, V41 and V42.
+;;||
+;;|| Three things make it survivable, and each is asserted here rather than asserted in prose:
+;;||   <<FT-1>> <<FT-2>>   it FAILS CLOSED when it cannot be proven -- an uninitialised farm
+;;||                       REFUSES admission instead of reading 0 as "no members"
+;;||   <<FT-3>>            the repair is PERMISSIONLESS and DERIVES, so a drifted farm is
+;;||                       recoverable by anyone and the fix does not trust the broken value
+;;||   <<FT-4>> <<FT-8>>   the counter is compared to THE SCAN IT STANDS IN FOR, after every
+;;||                       <<FT-18>>  membership change. This is the assertion the earlier
+;;||                       mirrors never had.
+;;||
+;;|| REPL tests: <<FT-1>> .. <<FT-28>>
+;;<=========================================================================>
+
+(load "../modules/AQP-BOOT-VESTA.repl")
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-FT-COUNTERS - the counters are maintained from the first membership write")
+;;====  TX-FT-COUNTERS · 01 · boot leaves them correct, and coherent  ====
+(print "--- [TX-FT-COUNTERS · 01 · boot leaves them correct, and coherent] ---")
+(namespace "ouronet-ns")
+;;WHAT THIS BLOCK CAN AND CANNOT SHOW, stated because the gap matters.
+;;
+;;`FVT|T|MemberCounts` is a MIRROR, and the property that makes it survivable is that the gate
+;;FAILS CLOSED when it cannot be proven -- an FVT whose counters were never initialised reads
+;;0/0 against a non-zero member-link-count, the invariant fails, and admission REFUSES instead
+;;of reading the 0 as "no members yet".
+;;
+;;THAT STATE CANNOT BE REACHED FROM A FROM-SCRATCH FIXTURE, and the first version of this block
+;;asserted it anyway and failed -- it expected [0 0 1 false] and got [1 0 1 true]. Of course it
+;;did: every FVT here is BUILT by AQP-BOOT with the counter code already in place, so the
+;;counters are maintained from the very first membership write. The uninitialised state is a
+;;MAINNET-ONLY condition -- the window between the round landing and
+;;`AQP-FVT|CC_RecomputeMemberCounts` running on each live FVT.
+;;
+;;So this block proves the POSITIVE half (they are maintained, and they cohere) and the
+;;fail-closed half is attempted separately in TX-FT-FAILCLOSED at the end of this file.
+;;Recording the limit rather than deleting the claim: the deploy round's README carries the
+;;backfill step, and that step is the other half of this guarantee.
+(let
+    (
+        (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+    )
+    (map print
+      [ (expect "<<FT-1>> boot maintains the counters from the first membership write"
+            [1 0 1 true]
+            [ (RPS.URC_FvtEnabledMemberCount farm)
+              (at "disabled-count" (RPS.UR_FVT-MC|Counts farm))
+              (RPS.UR_FVT|MemberLinkCount farm)
+              (RPS.URC_FvtMemberCountsCoherent farm) ])
+        ;;THE DELEGATION PATH BUMPS THEM TOO, which is not obvious: an agency enters through
+        ;;`XE_AdmitDelegationMember`, bypassing FVT admission entirely -- but that function
+        ;;calls `XI_AddScoreEntity`, so the counters move there as well and the invariant is
+        ;;universal rather than farm-only. Asserted on the Custodians vault, a class-0 FVT whose
+        ;;members are agencies.
+        (expect "<<FT-2>> a DELEGATION vault's counters cohere as well -- the invariant is universal"
+            true
+            (RPS.URC_FvtMemberCountsCoherent (U|DALOS.UDC_Makeid "CustodiansVault")))
+      ]))
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-FT-RECOMPUTE - the permissionless repair initialises them")
+;;====  TX-FT-RECOMPUTE · 01 · anyone may run it  ====
+(print "--- [TX-FT-RECOMPUTE · 01 · anyone may run it] ---")
+(namespace "ouronet-ns")
+(env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
+(let
+    (
+        (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+    )
+    (TS02-C3.AQP-FVT|CC_RecomputeMemberCounts KST.ANHD farm)
+    (map print
+      [ (expect "<<FT-3>> the repair derives 1 enabled / 0 disabled, and they cohere"
+            [1 0 true]
+            [ (RPS.URC_FvtEnabledMemberCount farm)
+              (at "disabled-count" (RPS.UR_FVT-MC|Counts farm))
+              (RPS.URC_FvtMemberCountsCoherent farm) ])
+        ;;THE COUNTER AGAINST THE TRUTH. This is the assertion the earlier mirrors never had:
+        ;;the stored number compared to the scan it is standing in for. It runs again after
+        ;;every membership change below.
+        (expect "<<FT-4>> the counter EQUALS the scan it stands in for"
+            (length (RPS.URH_FvtEnabledScoreEntityIdsForFvt farm))
+            (RPS.URC_FvtEnabledMemberCount farm))
+      ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-FT-FIRST - one member, unlatched: a second is refused")
+;;====  TX-FT-FIRST · 01 · build a MISMATCHED second score, then be refused  ====
+(print "--- [TX-FT-FIRST · 01 · build a MISMATCHED second score, then be refused] ---")
+(namespace "ouronet-ns")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps":
+        [] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
+        (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+        (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
+    )
+    (let
+        (
+            (denom:string (AQP-FVT.UR_FVT|CommonDenominator farm))
+            (pool-owner:string (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 0 lp))
+        )
+        ;;MISMATCHED ON EVERY UNGATED KNOB: precision 12 vs the boot score's 6, multipliers
+        ;;1.0/1.0 vs 2.998/1.999, and no boost class where SStoaLpPower carries StoaBooster.
+        (ref-TS::AQP-SCR|C_IssueLiquidityScore patron patron "MixedLpPower" 12 denom 1.0 1.0)
+        (ref-TS::AQP-POOL|C_Issue patron pool-owner "MixedLpPool" lp 0)
+        (ref-TS::AQP-POOL|C_AddScore patron pool-owner (U|DALOS.UDC_Makeid "MixedLpPool") mixed)
+        (map print
+          [ (expect "<<FT-5>> the farm is NOT latched yet"
+                [false "|"]
+                [ (RPS.URC_FvtIzLatched farm) (RPS.UR_FVT-TPL|ExemplarId farm) ])
+            ;;THE RULE THAT FORCES THE LATCH. One enabled member and no template: a second is
+            ;;refused. Without this the template could be skipped forever by never latching,
+            ;;and the whole feature would be advisory.
+            (expect-failure "<<FT-6>> a second score on an UNLATCHED farm is refused"
+                "latch the template before adding a second score"
+                (ref-TS::AQP-FVT|C_AddScoreEntity patron
+                    (AQP-FVT.UR_FVT|OwnerKonto farm) farm 1 mixed))
+          ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-FT-ESCAPE - disabling the lone member makes the next one 'the first again'")
+;;====  TX-FT-ESCAPE · 01 · the owner's escape hatch for a wrong first pick  ====
+(print "--- [TX-FT-ESCAPE · 01 · the owner's escape hatch for a wrong first pick] ---")
+(namespace "ouronet-ns")
+(env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+        (sstoa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
+        (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
+    )
+    ;;OWNER RULING: "if the score is wrong it can be disabled, meaning zero scores are added.
+    ;;Adding now another score should be seen as the first one again."
+    (ref-TS::AQP-FVT|C_ToggleScoreEntityLink patron
+        (AQP-FVT.UR_FVT|OwnerKonto farm) farm 1 sstoa false)
+    (map print
+      [ ;;THE COUNTER MOVED BOTH WAYS -- which `member-link-count` cannot do, and which is the
+        ;;entire reason FVT|T|MemberCounts exists.
+        (expect "<<FT-7>> disabling moves enabled DOWN and disabled UP; link count unchanged"
+            [0 1 1 true]
+            [ (RPS.URC_FvtEnabledMemberCount farm)
+              (at "disabled-count" (RPS.UR_FVT-MC|Counts farm))
+              (RPS.UR_FVT|MemberLinkCount farm)
+              (RPS.URC_FvtMemberCountsCoherent farm) ])
+        (expect "<<FT-8>> counter still EQUALS the scan"
+            (length (RPS.URH_FvtEnabledScoreEntityIdsForFvt farm))
+            (RPS.URC_FvtEnabledMemberCount farm))
+      ])
+    ;;...and now the mismatched score IS admissible, because it is the first one again.
+    (ref-TS::AQP-FVT|C_AddScoreEntity patron (AQP-FVT.UR_FVT|OwnerKonto farm) farm 1 mixed)
+    (map print
+      [ (expect "<<FT-9>> the next score is admitted -- it IS the first one again"
+            [1 1 2 true]
+            [ (RPS.URC_FvtEnabledMemberCount farm)
+              (at "disabled-count" (RPS.UR_FVT-MC|Counts farm))
+              (RPS.UR_FVT|MemberLinkCount farm)
+              (RPS.URC_FvtMemberCountsCoherent farm) ])
+      ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-FT-LATCH - latch on the survivor, then the shape is law")
+;;====  TX-FT-LATCH · 01 · latch, and refuse what does not match  ====
+(print "--- [TX-FT-LATCH · 01 · latch, and refuse what does not match] ---")
+(namespace "ouronet-ns")
+(env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+        (sstoa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
+        (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
+    )
+    (ref-TS::AQP-FVT|CC_LatchFarmTemplate patron (AQP-FVT.UR_FVT|OwnerKonto farm) farm)
+    (map print
+      [ (expect "<<FT-10>> the template is pinned FROM the one enabled member"
+            [true mixed]
+            [ (RPS.URC_FvtIzLatched farm) (RPS.UR_FVT-TPL|ExemplarId farm) ])
+        ;;THE SNAPSHOT MATCHES WHAT THE EXEMPLAR IS -- the two sides of the rule agree because
+        ;;ONE function derives both. If the latch and the check ever used separate copies of
+        ;;"the shape of a score", this is the assertion that would catch it.
+        (expect "<<FT-11>> the stored template equals the exemplar's derived shape"
+            (RPS.URC_ScoreEntityTemplateFields 1 mixed)
+            (RPS.URC_FarmTemplateFields farm))
+        ;;THE RULE HE ASKED FOR: a disabled member that does not fit cannot come back.
+        (expect-failure "<<FT-12>> the disabled non-conforming member cannot be RE-ENABLED"
+            "does not match the one this farm was latched to"
+            (ref-TS::AQP-FVT|C_ToggleScoreEntityLink patron
+                (AQP-FVT.UR_FVT|OwnerKonto farm) farm 1 sstoa true))
+        ;;AND LATCHING TWICE IS REFUSED -- changing a template under live members is the thing
+        ;;C_ClearFarmTemplate exists to make deliberate.
+        (expect-failure "<<FT-13>> a latched farm cannot be re-latched"
+            "already latched"
+            (ref-TS::AQP-FVT|CC_LatchFarmTemplate patron (AQP-FVT.UR_FVT|OwnerKonto farm) farm))
+        ;;CLEARING WHILE A MEMBER IS ENABLED IS REFUSED.
+        (expect-failure "<<FT-14>> clearing is refused while a member is enabled"
+            "Disable every member before clearing the template"
+            (ref-TS::AQP-FVT|C_ClearFarmTemplate patron (AQP-FVT.UR_FVT|OwnerKonto farm) farm))
+      ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-FT-CLEAR - empty the farm, clear, and the exemplar can change")
+;;====  TX-FT-CLEAR · 01 · owner ruling: changeable only when nothing is enabled  ====
+(print "--- [TX-FT-CLEAR · 01 · owner ruling: changeable only when nothing is enabled] ---")
+(namespace "ouronet-ns")
+(env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+        (sstoa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
+        (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
+    )
+    (ref-TS::AQP-FVT|C_ToggleScoreEntityLink patron
+        (AQP-FVT.UR_FVT|OwnerKonto farm) farm 1 mixed false)
+    (ref-TS::AQP-FVT|C_ClearFarmTemplate patron (AQP-FVT.UR_FVT|OwnerKonto farm) farm)
+    (map print
+      [ (expect "<<FT-15>> nothing enabled, template cleared, counters still cohere"
+            [0 2 2 false true]
+            [ (RPS.URC_FvtEnabledMemberCount farm)
+              (at "disabled-count" (RPS.UR_FVT-MC|Counts farm))
+              (RPS.UR_FVT|MemberLinkCount farm)
+              (RPS.URC_FvtIzLatched farm)
+              (RPS.URC_FvtMemberCountsCoherent farm) ])
+      ])
+    ;;THE ORIGINAL MEMBER CAN NOW COME BACK -- unlatched, and it is the first again.
+    (ref-TS::AQP-FVT|C_ToggleScoreEntityLink patron
+        (AQP-FVT.UR_FVT|OwnerKonto farm) farm 1 sstoa true)
+    (ref-TS::AQP-FVT|CC_LatchFarmTemplate patron (AQP-FVT.UR_FVT|OwnerKonto farm) farm)
+    (map print
+      [ (expect "<<FT-16>> re-enabled under no template, then latched on the NEW exemplar"
+            [true sstoa 1]
+            [ (RPS.URC_FvtIzLatched farm)
+              (RPS.UR_FVT-TPL|ExemplarId farm)
+              (RPS.URC_FvtEnabledMemberCount farm) ])
+        ;;AND THE EXEMPLAR REALLY CHANGED -- the template now refuses what it previously was.
+        (expect-failure "<<FT-17>> the previous exemplar no longer fits the new template"
+            "does not match the one this farm was latched to"
+            (ref-TS::AQP-FVT|C_ToggleScoreEntityLink patron
+                (AQP-FVT.UR_FVT|OwnerKonto farm) farm 1 mixed true))
+        (expect "<<FT-18>> counter still EQUALS the scan, after six membership changes"
+            (length (RPS.URH_FvtEnabledScoreEntityIdsForFvt farm))
+            (RPS.URC_FvtEnabledMemberCount farm))
+      ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-FT-FAILCLOSED - how small is the drift surface, really?")
+;;====  TX-FT-FAILCLOSED · 01 · the counters cannot be corrupted from outside RPS  ====
+(print "--- [TX-FT-FAILCLOSED · 01 · the counters cannot be corrupted from outside RPS] ---")
+(namespace "ouronet-ns")
+;;THE PROPERTY THAT MAKES A MIRROR ACCEPTABLE is that the gate FAILS CLOSED when the counters
+;;cannot be proven. That branch is unreachable from a from-scratch fixture -- every FVT here is
+;;built with the counter code already running, so they are never uninitialised (TX-FT-COUNTERS
+;;says so and says why). It is a MAINNET-ONLY state: the window between the round landing and
+;;AQP-FVT|CC_RecomputeMemberCounts running on each live FVT.
+;;
+;;THIS BLOCK ASKED WHETHER DRIFT COULD BE FORCED INSTEAD, and the answer is the useful part:
+;;it CANNOT, and that bounds the risk far better than a simulated corruption would have.
+;;Writing FVT|T|MemberCounts from REPL top level is refused with "Module admin necessary for
+;;operation but has not been acquired: ouronet-ns.RPS" -- the table is module-scoped, so the
+;;ONLY way its value can move is through RPS's own code.
+;;
+;;Inside RPS there is exactly ONE writer, `XI_BumpMemberCounts`, reached from exactly TWO
+;;sites: `XI_AddScoreEntity` (on the same line as the member-link-count bump it must agree
+;;with) and `XI_ToggleScoreEntityLink` (behind the `changed` guard). So the drift surface is
+;;two call sites in one module, not "anything that touches membership" -- which is the real
+;;difference from the PureV41/V42 capture mirror, whose value was derived in four places and
+;;written from several.
+;;
+;;WHAT IS THEREFORE STILL UNPROVEN, stated plainly rather than implied away: the fail-closed
+;;BRANCH itself has no test. It is exercised on mainnet during the backfill window, and the
+;;deploy round's README carries the recompute step that closes it. If that step is ever
+;;dropped, nothing here will notice.
+(let
+    (
+        (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+    )
+    (map print
+      [ (expect-failure "<<FT-19>> the counters cannot be written from outside RPS at all"
+            "Module admin necessary for operation"
+            (update RPS.FVT|T|MemberCounts farm
+                { "enabled-count" : 99, "disabled-count" : 99 }))
+        (expect "<<FT-20>> ...so they still cohere after the attempt"
+            true
+            (RPS.URC_FvtMemberCountsCoherent farm))
+      ]))
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-FT-FOREIGN - a POOL OPERATOR offers their score to somebody else's farm")
+;;====  TX-FT-FOREIGN · 01 · the two-party flow this whole feature exists for  ====
+(print "--- [TX-FT-FOREIGN · 01 · the two-party flow this whole feature exists for] ---")
+(namespace "ouronet-ns")
+;;EVERYTHING ABOVE IS THE OWNER'S OWN LIFECYCLE. This block is the point of the feature: a
+;;STRANGER brings their own LP pool to a farm they do not own. Until here, not one assertion
+;;had exercised C_RegisterScoreEntity or C_AdmitScoreEntity at all.
+;;
+;;THE ASSERTION THAT MATTERS MOST IS <<FT-25>>: the registrant CANNOT admit their own
+;;registration. C_RegisterScoreEntity branches on `executor = fvt-owner` to decide whether to
+;;admit immediately or write a pending row, and if that branch were the security boundary a
+;;stranger would only need to reach it. It is NOT the boundary -- each branch acquires a
+;;capability that authorises its own path unconditionally -- and <<FT-25>> is what proves the
+;;difference between those two designs.
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "PK_Emma", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps":
+        [] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
+        (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+        (emma-score:string (U|DALOS.UDC_Makeid "EmmaLpPower"))
+    )
+    (let
+        (
+            (denom:string (AQP-FVT.UR_FVT|CommonDenominator farm))
+            (pool-owner:string (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 0 lp))
+            (owner:string (AQP-FVT.UR_FVT|OwnerKonto farm))
+        )
+        ;;FIRST, RE-LATCH THE FARM ON AN UNBOOSTED EXEMPLAR -- and the reason is a finding,
+        ;;not housekeeping.
+        ;;
+        ;;<<FT-16>> left the farm latched on SStoaLpPower, which carries a StoaBooster link, so
+        ;;`boosted` is TRUE in its template. `C_IssueLiquidityScore` has no boost parameter --
+        ;;a boost link is made afterwards by `C_CreateScoreBoostClassLink`, against a boost
+        ;;class somebody else owns. So a farm latched on a BOOSTED exemplar can only ever admit
+        ;;BOOSTED scores, which means every pool operator would first have to obtain a
+        ;;boost-class link from its owner. That is a hard barrier for exactly the people this
+        ;;feature exists for.
+        ;;
+        ;;The first version of this block did not notice, built Emma an unboosted score from
+        ;;the template's OTHER fields, and <<FT-22>> failed with the template refusal instead
+        ;;of the ownership one -- which is how the barrier was found.
+        ;;
+        ;;It is PINNED as <<FT-21b>> below rather than worked around silently, because whether
+        ;;`boosted` belongs in the template at all is a policy question: PHASE 0 MEASURED that
+        ;;boost moves WITHIN-member staker distribution and never the between-member split
+        ;;(farm-mixed-scores, previous incarnation, <<FMS-9>>), so including it buys
+        ;;comparability and costs reachability. Pending that decision, a farm meant for
+        ;;strangers latches on an unboosted exemplar -- which is what this does.
+        (ref-TS::AQP-FVT|C_ToggleScoreEntityLink patron owner farm 1
+            (U|DALOS.UDC_Makeid "SStoaLpPower") false)
+        (ref-TS::AQP-FVT|C_ClearFarmTemplate patron owner farm)
+        (ref-TS::AQP-FVT|C_ToggleScoreEntityLink patron owner farm 1
+            (U|DALOS.UDC_Makeid "MixedLpPower") true)
+        (ref-TS::AQP-FVT|CC_LatchFarmTemplate patron owner farm)
+        (map print
+          [ (expect "<<FT-21b>> a BOOSTED exemplar makes `boosted` part of the template"
+                [false true]
+                [ (at "boosted" (RPS.URC_FarmTemplateFields farm))
+                  (at "boosted" (RPS.URC_ScoreEntityTemplateFields 1
+                      (U|DALOS.UDC_Makeid "SStoaLpPower"))) ])
+          ])
+        ;;EMMA'S OWN SCORE, shaped to MATCH the farm's template -- read from the template
+        ;;rather than retyped, so this stays true if the fixture's numbers move.
+        (ref-TS::AQP-SCR|C_IssueLiquidityScore patron KST.EMMA "EmmaLpPower"
+            (at "precision" (RPS.URC_FarmTemplateFields farm))
+            denom
+            (at "mx-frozen" (RPS.URC_FarmTemplateFields farm))
+            (at "mx-sleeping" (RPS.URC_FarmTemplateFields farm)))
+        (ref-TS::AQP-POOL|C_Issue patron pool-owner "EmmaLpPool" lp 0)
+        (ref-TS::AQP-POOL|C_AddScore patron pool-owner
+            (U|DALOS.UDC_Makeid "EmmaLpPool") emma-score)
+        (map print
+          [ (expect "<<FT-21>> Emma owns her score; the farm is somebody else's"
+                [true false]
+                [ (= (AQP-SCORE.UR_SCR|ScoreOwnerKonto emma-score) KST.EMMA)
+                  (= KST.EMMA owner) ])
+            ;;A STRANGER CANNOT USE THE OWNER'S DOOR -- C_AddScoreEntity still requires the
+            ;;executor to BE the FVT owner, which is what makes the register path necessary
+            ;;rather than merely convenient.
+            (expect-failure "<<FT-22>> a stranger cannot use the owner's direct add"
+                "is not the owner of FVT"
+                (ref-TS::AQP-FVT|C_AddScoreEntity patron KST.EMMA farm 1 emma-score))
+          ])
+        ;;EMMA REGISTERS. Every admission gate runs HERE, so what lands is already admissible.
+        (ref-TS::AQP-FVT|C_RegisterScoreEntity patron KST.EMMA farm 1 emma-score)
+        (map print
+          [ (expect "<<FT-23>> it is PENDING, not a member -- and the counters did not move"
+                [true KST.EMMA 1]
+                [ (RPS.URC_FvtPendingExists farm emma-score)
+                  (RPS.UR_FVT-PND|Registrant farm emma-score)
+                  (RPS.URC_FvtEnabledMemberCount farm) ])
+            (expect "<<FT-24>> a pending score holds no FVT link yet"
+                "|"
+                (AQP-SCORE.UR_SCR|ScoreFvtLink emma-score))
+            ;;THE ONE THAT MATTERS. The registrant cannot approve themselves.
+            (expect-failure "<<FT-25>> the REGISTRANT cannot admit their own registration"
+                "is not the owner of FVT"
+                (ref-TS::AQP-FVT|C_AdmitScoreEntity patron KST.EMMA farm emma-score))
+          ])
+        ;;THE FARM OWNER ACCEPTS.
+        (ref-TS::AQP-FVT|C_AdmitScoreEntity patron owner farm emma-score)
+        (map print
+            ;;disabled-count is 1, not 0: this block DISABLED SStoaLpPower in order to re-latch
+            ;;on an unboosted exemplar, and a disabled member KEEPS its row. That is the whole
+            ;;reason there are two counters rather than one, so the number is corrected here
+            ;;rather than the assertion being loosened.
+          [ (expect "<<FT-26>> admitted: a member, the pending row cleared, counters moved"
+                [false 2 1 true]
+                [ (RPS.URC_FvtPendingExists farm emma-score)
+                  (RPS.URC_FvtEnabledMemberCount farm)
+                  (at "disabled-count" (RPS.UR_FVT-MC|Counts farm))
+                  (RPS.URC_FvtMemberCountsCoherent farm) ])
+            (expect "<<FT-27>> counter still EQUALS the scan, with a foreign member in"
+                (length (RPS.URH_FvtEnabledScoreEntityIdsForFvt farm))
+                (RPS.URC_FvtEnabledMemberCount farm))
+            ;;AND THE TEMPLATE STILL GOVERNS the foreign path: Emma's score was admitted
+            ;;BECAUSE it matches, not because registration bypasses the shape rule.
+            (expect "<<FT-28>> the foreign member matches the farm's template"
+                (RPS.URC_FarmTemplateFields farm)
+                (RPS.URC_ScoreEntityTemplateFields 1 emma-score))
+          ])))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-FT-EXITS - the two ways a standing registration LEAVES the queue")
+;;====  TX-FT-EXITS · 01 · reject and withdraw  ====
+(print "--- [TX-FT-EXITS · 01 · reject and withdraw] ---")
+(namespace "ouronet-ns")
+;;THE DEFECT THIS BLOCK EXISTS FOR IS A MISSING TEST, which is why it is worth saying plainly.
+;;
+;;PureV44 shipped `FVT|T|PendingMember` and `XE_DropPending`, and wired that drop to EXACTLY ONE
+;;caller -- inside admit. So the queue had one exit and it was acceptance. A registration the
+;;farm owner did not want sat there forever; the registrant could not take it back either, and
+;;could not re-register, because `URC_FvtPendingExists` stays true and
+;;`FVT|C>REGISTER-SCORE-ENTITY` refuses a duplicate.
+;;
+;;NONE OF THE 29 EXISTING ASSERTIONS COULD SEE IT. Every one of them asks "does admission
+;;work?" -- and admission worked. Not one asked "what REMOVES a registration?", so the suite
+;;was green on a queue that could only be entered. The owner found it by asking whether the
+;;pending table was needed at all (2026-11-26); the table is needed, for the reasons on
+;;`FVT|C>REGISTER-SCORE-ENTITY`, but a one-way queue is a one-way door wearing a queue's name.
+;;
+;;So these four assertions are the test that was missing, not an extension of the five that
+;;were there.
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "PK_Emma", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps":
+        [] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
+        (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+        (second:string (U|DALOS.UDC_Makeid "EmmaLpPower2"))
+    )
+    (let
+        (
+            (denom:string (AQP-FVT.UR_FVT|CommonDenominator farm))
+            (owner:string (AQP-FVT.UR_FVT|OwnerKonto farm))
+            (pool-owner:string (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 0 lp))
+        )
+        ;;A SECOND SCORE FOR EMMA, shaped from the template exactly as the first was -- the one
+        ;;from TX-FT-FOREIGN is already ADMITTED, so it can no longer be registered.
+        (ref-TS::AQP-SCR|C_IssueLiquidityScore patron KST.EMMA "EmmaLpPower2"
+            (at "precision" (RPS.URC_FarmTemplateFields farm))
+            denom
+            (at "mx-frozen" (RPS.URC_FarmTemplateFields farm))
+            (at "mx-sleeping" (RPS.URC_FarmTemplateFields farm)))
+        ;;REUSE THE POOL TX-FT-FOREIGN ALREADY ISSUED rather than opening a second one.
+        ;;`AQP|C>ISSUE-POOL` gates on the owner of the canonical ASSET -- the LP token -- which
+        ;;is not Emma, so issuing is the pool-owner's act and has nothing to do with this test.
+        ;;What the registration path needs is only that the score IS pool-linked.
+        (ref-TS::AQP-POOL|C_AddScore patron pool-owner
+            (U|DALOS.UDC_Makeid "EmmaLpPool") second)
+        (ref-TS::AQP-FVT|C_RegisterScoreEntity patron KST.EMMA farm 1 second)
+        (map print
+          [ (expect "<<FT-29>> a second registration stands pending"
+                [true KST.EMMA]
+                [ (RPS.URC_FvtPendingExists farm second)
+                  (RPS.UR_FVT-PND|Registrant farm second) ])
+            ;;ONLY THE OWNER DECLINES. A stranger who could reject would be able to clear every
+            ;;competing application to a farm they do not own.
+            (expect-failure "<<FT-30>> a stranger cannot reject a registration"
+                "is not the owner of FVT"
+                (ref-TS::AQP-FVT|C_RejectScoreEntity patron KST.EMMA farm second))
+            ;;NOR MAY A NON-REGISTRANT WITHDRAW -- including the FARM OWNER, who has `reject`
+            ;;for that and whose signature must not be able to impersonate a withdrawal.
+            (expect-failure "<<FT-31>> only the registrant may withdraw -- not even the owner"
+                "Only the account that registered this score may withdraw it"
+                (ref-TS::AQP-FVT|C_WithdrawScoreEntity patron owner farm second))
+          ])
+        ;;EMMA TAKES IT BACK.
+        (ref-TS::AQP-FVT|C_WithdrawScoreEntity patron KST.EMMA farm second)
+        (map print
+            ;;NO LITERAL FOR THE COUNT. The first draft asserted `1` and received `2` --
+            ;;TX-FT-FOREIGN admitted Emma's FIRST score, so the farm legitimately carries two
+            ;;enabled members by now. A magic number here would have to be re-derived by hand
+            ;;every time an earlier block admits one more, and would fail for a reason that has
+            ;;nothing to do with withdrawal. The PROPERTY is that the counter still equals the
+            ;;scan -- the same derive-vs-mirror check <<FT-18>> and <<FT-27>> make -- which is
+            ;;exactly the claim "no membership moved", and it survives any fixture growth.
+          [ (expect "<<FT-32>> withdrawn: the row is gone and no membership moved"
+                [false true "|"]
+                [ (RPS.URC_FvtPendingExists farm second)
+                  (= (RPS.URC_FvtEnabledMemberCount farm)
+                     (length (RPS.URH_FvtEnabledScoreEntityIdsForFvt farm)))
+                  (AQP-SCORE.UR_SCR|ScoreFvtLink second) ])
+          ])
+        ;;AND SHE MAY APPLY AGAIN -- a withdrawal is not a ban, and neither is a rejection.
+        ;;There is no deny-list by design: one would need an unbounded table nobody can clear.
+        ;;What stops a resubmission loop is that each attempt costs the REGISTRANT the IGNIS.
+        (ref-TS::AQP-FVT|C_RegisterScoreEntity patron KST.EMMA farm 1 second)
+        (ref-TS::AQP-FVT|C_RejectScoreEntity patron owner farm second)
+        (map print
+          [ (expect "<<FT-33>> rejected: the row is gone, and re-registering is still allowed"
+                [false true]
+                [ (RPS.URC_FvtPendingExists farm second)
+                  (let ((ignore:string (ref-TS::AQP-FVT|C_RegisterScoreEntity
+                            patron KST.EMMA farm 1 second)))
+                      (RPS.URC_FvtPendingExists farm second)) ])
+          ])
+    ))
+(env-sigs [])
+(commit-tx)

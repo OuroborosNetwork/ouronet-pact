@@ -2,15 +2,15 @@
 ;; OURONET DEPLOY -- file 17 of 26
 ;; This is STEP 17 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-16 must have run first, including the init steps between deploys.
-;; 1 source file(s), 339,389 gas measured in the REPL gas model, 358,441 bytes
+;; 1 source file(s), 339,389 gas measured in the REPL gas model, 357,540 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact
 ;;
-;; TOTAL: 1 interface(s), 1 module(s), 16 table(s)
+;; TOTAL: 1 interface(s), 1 module(s), 19 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact
-;;      interface  AcquisitionRewardPerShareV13
+;;      interface  AcquisitionRewardPerShareV14
 ;;      module     RPS
 ;;      table      P|T
 ;;      table      P|MT
@@ -28,6 +28,9 @@
 ;;      table      FVT|T|AgencyFee
 ;;      table      FVT|T|QualitySplit
 ;;      table      FVT|T|DsaOracleConfig
+;;      table      FVT|T|MemberCounts
+;;      table      FVT|T|FarmTemplate
+;;      table      FVT|T|PendingMember
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
 ;; and the `ouronet-ns` namespace, which the first line sets.
@@ -39,7 +42,7 @@
 ;; net: v1   ·   dev: v2   ;; AcquisitionRewardPerShare V4 -> V5 (2026-10-29): 14 declarations
 ;; REMOVED -- the cost/client surface moved to AQP-RPSC (04b_RPSC.pact) to free deploy
 ;; bytes for the AQP|SC_NAME reward ladder. See that file's header for the seam.
-(interface AcquisitionRewardPerShareV13
+(interface AcquisitionRewardPerShareV14
     @doc "RPS reward-per-share ledger interface (extracted from AQP-FVT, #75). Per-field \
         \ global/member/user/stream + member-vault + forced-fix readers, the SECURE-composed \
         \ IMC-gated XE_ writer entrypoints FVT drives, and the royalty-custody XE_/URCi that \
@@ -114,6 +117,25 @@
     (defun XE_SyncFvtPresence:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string distinct-fvts:[string] direction:bool))
     (defun XE_ToggleRewardLink:string (fvt-id:string reward-dptf-id:string enabled:bool))
     (defun XE_ToggleScoreEntityLink:string (fvt-id:string score-entity-id:string enabled:bool))
+    ;;FARM TEMPLATES (class-0). Write halves; every gate is in AQP-FVT.
+    (defun XE_RecomputeMemberCounts:string (fvt-id:string))
+    (defun UR_FVT-MC|Counts:object{AcquisitionSchemasV9.FVT|MemberCounts} (fvt-id:string))
+    (defun URC_FvtEnabledMemberCount:integer (fvt-id:string))
+    (defun URC_FvtMemberCountsCoherent:bool (fvt-id:string))
+    (defun XE_LatchFarmTemplate:string (fvt-id:string score-entity-type:integer score-entity-id:string))
+    (defun XE_ClearFarmTemplate:string (fvt-id:string))
+    (defun XE_RegisterPending:string (fvt-id:string score-entity-id:string registrant:string score-entity-type:integer swpair:string ghost-weight:decimal))
+    (defun XE_DropPending:string (fvt-id:string score-entity-id:string))
+    (defun UCk_FarmPending:string (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-TPL|Template:object{AcquisitionSchemasV9.FVT|FarmTemplate} (fvt-id:string))
+    (defun UR_FVT-TPL|ExemplarId:string (fvt-id:string))
+    (defun URC_FvtIzLatched:bool (fvt-id:string))
+    (defun UR_FVT-PND|Pending:object{AcquisitionSchemasV9.FVT|PendingMember} (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-PND|Registrant:string (fvt-id:string score-entity-id:string))
+    (defun URC_FvtPendingExists:bool (fvt-id:string score-entity-id:string))
+    (defun URH_FvtPendingIdsForFvt:[string] (fvt-id:string))
+    (defun URC_ScoreEntityTemplateFields:object (score-entity-type:integer score-entity-id:string))
+    (defun URC_FarmTemplateFields:object (fvt-id:string))
     (defun XE_TransferRewardDptfFromVault:object{IgnisCollectorV4.OutputCumulator} (patron:string collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
 
     ;;<=========================================================================>
@@ -123,8 +145,8 @@
     ;;<=========================================================================>
     (defun XE_AdmitDelegationMember:string (fvt-id:string triplet-id:string operator:string))
     (defun XE_BankScorePendingRewards:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string plan:object))
-    (defun XE_BookStakeUnclaimedCounts:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV8.FVT|StakeSettleBundle}))
-    (defun XE_CheckpointStakeRps:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV8.FVT|StakeSettleBundle}))
+    (defun XE_BookStakeUnclaimedCounts:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV9.FVT|StakeSettleBundle}))
+    (defun XE_CheckpointStakeRps:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV9.FVT|StakeSettleBundle}))
     (defun XE_FvtFixUserChunk:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string reward-dptf-id:string users:[string]))
     (defun XE_SetExternalOracle:string (on:bool))
     (defun XE_SetMemberCapture:string (fvt-id:string score-entity-id:string capture-units:decimal capture-weight:decimal oracle-ts:time))
@@ -132,12 +154,12 @@
     (defun XE_SetDsaVaultPins:string (fvt-id:string dsa-family-id:string dsa-unit-score:integer))
     (defun XE_SetOracleValidity:string (seconds:integer))
     (defun XE_SweepSyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string fvt-id:string score-entity-id:string))
-    (defun XE_FvtRewardAggregate:string (fvt-id:string row:object{AcquisitionSchemasV8.FVT|RewardAggregate}))
-    (defun XE_RpsGlobal:string (fvt-id:string dptf-id:string row:object{AcquisitionSchemasV8.FVT|RPS|Global}))
-    (defun XE_ScoreEntityLink:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV8.FVT|ScoreEntityLink}))
-    (defun XE_RpsPreScore:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV8.FVT|StakeSettleBundle}))
-    (defun XE_SyncFvtTotalDebMirrors:object{IgnisCollectorV4.OutputCumulator} (pre-member-debs:[object{AcquisitionSchemasV8.FVT|MemberPreDeb}]))
-    (defun XE_SyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string settle-plans:[object{AcquisitionSchemasV8.FVT|SettleScorePlan}]))
+    (defun XE_FvtRewardAggregate:string (fvt-id:string row:object{AcquisitionSchemasV9.FVT|RewardAggregate}))
+    (defun XE_RpsGlobal:string (fvt-id:string dptf-id:string row:object{AcquisitionSchemasV9.FVT|RPS|Global}))
+    (defun XE_ScoreEntityLink:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV9.FVT|ScoreEntityLink}))
+    (defun XE_RpsPreScore:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV9.FVT|StakeSettleBundle}))
+    (defun XE_SyncFvtTotalDebMirrors:object{IgnisCollectorV4.OutputCumulator} (pre-member-debs:[object{AcquisitionSchemasV9.FVT|MemberPreDeb}]))
+    (defun XE_SyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string settle-plans:[object{AcquisitionSchemasV9.FVT|SettleScorePlan}]))
     (defun UC_ComputeInjectGainedRps:decimal (reward-amount:decimal denominator:decimal))
     (defun UC_GasPrice:decimal (full-price:decimal trigger:bool))
     (defun UC_PerMilleRow:bool (row:[integer]))
@@ -213,52 +235,26 @@
 )
 
 
-;; ==============================================================================
-;; THIS MODULE SHOULD HAVE BEEN CALLED `AQP-RPS`, AND NO LONGER CAN BE.
-;;
-;; It is the ONE member of the ten-module AQP family without the family prefix:
-;;   AQP-ANK  AQP-SCORE  AQP-POOL  AQP-FVT  AQP-VCT  AQP-DSA  AQP-INFO
-;;   AQP-RPSC  MTX-AQP  ...  and `RPS`.
-;; The name was a mistake at issue, and it is now permanent. Recorded here rather
-;; than left for the next reader to notice and wonder whether it is fixable.
-;;
-;; WHY IT CANNOT BE FIXED. A Pact module's name IS its identity, and `deftable`
-;; binds storage to it: redeploying as `AQP-RPS` would create EMPTY tables beside
-;; the live ones. Modules cannot be deleted in Pact, so `RPS` would persist either
-;; way. There is no database-level rename — this is consensus state, with no
-;; administrative channel to rewrite a module name.
-;;
-;; WHY MIGRATING IS WORSE THAN IT SOUNDS. Copying the rows out needs a
-;; cross-module `keys`/`select`, which Pact admin-gates on the OWNING module —
-;; `_conformance.py`'s `cross-module-scan` rule records the consequence: it
-;; "aborts with `Module admin necessary for operation but has not been acquired`
-;; for every caller on every chain -- there is no signer who can satisfy it". So
-;; the exporters would have to be added INSIDE this module (one more RPS deploy),
-;; every consumer re-pointed, and `RPS` would remain on chain forever as a dead
-;; shell. A great deal of risk against a live reward ledger, for a prefix.
-;;
-;; THE PRECEDENT IS ALREADY IN THIS TREE. DPMF was retired by ARCHIVE MODE rather
-;; than replacement, for exactly this reason — see StoicSyntax-Prefixes.md §7.21
-;; and CLAUDE.md: "a deployed module cannot be removed in Pact, so the live copy
-;; stays as it is". Keep the readers, drop the writers, bump the interface; the
-;; name survives regardless.
-;;
-;; OWNER RULING, 2026-10-29: leave it. The sibling split out of it on the same day
-;; carries the CORRECT name, `AQP-RPSC` (04b_RPSC.pact), so the family convention
-;; is right from here on and this file is the single documented exception.
-;; ==============================================================================
+;;==============================================================================
+;;THIS MODULE SHOULD HAVE BEEN CALLED `AQP-RPS`, AND NO LONGER CAN BE. It is the one member of
+;;the ten-module AQP family without the family prefix. A Pact module's name IS its identity and
+;;`deftable` binds storage to it, so there is no rename and no safe migration. Owner ruling,
+;;2026-10-29: leave it. The sibling split out of it the same day carries the correct name,
+;;`AQP-RPSC`, so the convention is right from here on and this file is the documented exception.
+;;Full note: rps-design-notes.md 4
+;;==============================================================================
 (module RPS GOV
-    @doc "Reward-per-share (RPS) ledger/accountant extracted from AQP-FVT (task #75). \
-        \ NAME: should have been AQP-RPS -- see the block above for why it cannot be. \
-        \ Owns the RPS global/member/user/stream tables, member vaults, member-user \
-        \ weight mirror, forced-fix counts and royalty custody, plus the settle / inject / \
-        \ drip / deb-fix math. Leaf module: FVT drives it via XE_ entrypoints; structure \
-        \ fields are arg-passed so RPS reads no FVT table."
+    @doc "Recompute both counters from the membership and write them. THE SCAN IS LEGAL HERE \
+            \ and illegal in the admission gate: this runs at the top of its own client function, \
+            \ not under another module's capability, so the database is not in the read-only mode \
+            \ GOV|AQP_BOOT_ADMIN imposes. Backfill AND repair: every FVT predating this table \
+            \ reads 0/0 and the gate refuses until this has run. It DERIVES rather than adjusts, \
+            \ so its result does not depend on the counters having been right before."
 
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     (implements OuronetPolicyV2)
-    (implements AcquisitionRewardPerShareV13)
+    (implements AcquisitionRewardPerShareV14)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -551,20 +547,26 @@
     ;;{S}  SCHEMAS
     ;;<=========================================================================>
     ;;{T}  TABLES
-    (deftable FVT|T|RPS|Global:{AcquisitionSchemasV8.FVT|RPS|Global})
-    (deftable FVT|T|RPS|Member:{AcquisitionSchemasV8.FVT|RPS|Member})
-    (deftable FVT|T|RPS|User:{AcquisitionSchemasV8.FVT|RPS|User})
-    (deftable FVT|T|RPS|Stream:{AcquisitionSchemasV8.FVT|RPS|Stream})
-    (deftable FVT|T|MemberVault:{AcquisitionSchemasV8.FVT|MemberVault})
-    (deftable FVT|T|MemberUserWeight:{AcquisitionSchemasV8.FVT|MemberUserWeight})
-    (deftable FVT|T|ForcedFixCount:{AcquisitionSchemasV8.FVT|ForcedFixCount})
-    (deftable FVT|T|RewardAggregate:{AcquisitionSchemasV8.FVT|RewardAggregate})
-    (deftable FVT|T|ScoreEntityLink:{AcquisitionSchemasV8.FVT|ScoreEntityLink})
-    (deftable FVT|T|MultipletFamily:{AcquisitionSchemasV8.FVT|MultipletFamily})
-    (deftable FVT|T|UserPresence:{AcquisitionSchemasV8.FVT|UserPresence})
-    (deftable FVT|T|AgencyFee:{AcquisitionSchemasV8.FVT|AgencyFee})
-    (deftable FVT|T|QualitySplit:{AcquisitionSchemasV8.FVT|QualitySplit})
-    (deftable FVT|T|DsaOracleConfig:{AcquisitionSchemasV8.FVT|DsaOracleConfig})
+    (deftable FVT|T|RPS|Global:{AcquisitionSchemasV9.FVT|RPS|Global})
+    (deftable FVT|T|RPS|Member:{AcquisitionSchemasV9.FVT|RPS|Member})
+    (deftable FVT|T|RPS|User:{AcquisitionSchemasV9.FVT|RPS|User})
+    (deftable FVT|T|RPS|Stream:{AcquisitionSchemasV9.FVT|RPS|Stream})
+    (deftable FVT|T|MemberVault:{AcquisitionSchemasV9.FVT|MemberVault})
+    (deftable FVT|T|MemberUserWeight:{AcquisitionSchemasV9.FVT|MemberUserWeight})
+    (deftable FVT|T|ForcedFixCount:{AcquisitionSchemasV9.FVT|ForcedFixCount})
+    (deftable FVT|T|RewardAggregate:{AcquisitionSchemasV9.FVT|RewardAggregate})
+    (deftable FVT|T|ScoreEntityLink:{AcquisitionSchemasV9.FVT|ScoreEntityLink})
+    (deftable FVT|T|MultipletFamily:{AcquisitionSchemasV9.FVT|MultipletFamily})
+    (deftable FVT|T|UserPresence:{AcquisitionSchemasV9.FVT|UserPresence})
+    (deftable FVT|T|AgencyFee:{AcquisitionSchemasV9.FVT|AgencyFee})
+    (deftable FVT|T|QualitySplit:{AcquisitionSchemasV9.FVT|QualitySplit})
+    (deftable FVT|T|DsaOracleConfig:{AcquisitionSchemasV9.FVT|DsaOracleConfig})
+    ;; FARM TEMPLATES (class-0 only). Two NEW tables -- they need `(create-table ...)` in a
+    ;; hand transaction after the round, because `_deploybundle.py` strips create-table for a
+    ;; module that already exists on chain and RPS does. See Deploy/PureVnn/README.md.
+    (deftable FVT|T|MemberCounts:{AcquisitionSchemasV9.FVT|MemberCounts})
+    (deftable FVT|T|FarmTemplate:{AcquisitionSchemasV9.FVT|FarmTemplate})
+    (deftable FVT|T|PendingMember:{AcquisitionSchemasV9.FVT|PendingMember})
     ;;<=========================================================================>
     ;;{5}  FUNCTIONS
     (defcap FVT|XE>SWEEP-FIX (fvt-id:string)
@@ -573,20 +575,11 @@
         (compose-capability (SECURE))
     )
 
-    ;;NINE FVT|C>* defcaps were REMOVED here on 2026-09-10 (281 lines): ADD-REWARD-LINK,
-    ;;COLLECTABLE-STAKE-FLOW, ISSUE-FVT, ORTO-FUNGIBLE-STAKE-FLOW, SET-QUALITY-SPLIT,
-    ;;SET-SPLIT-MODE, TOGGLE-REWARD-LINK, TOGGLE-SCORE-ENTITY-LINK, TRUE-FUNGIBLE-STAKE-FLOW.
-    ;;
-    ;;They were duplicates left behind when those caps moved to AQP-FVT. A Pact capability is
-    ;;MODULE-SCOPED -- (with-capability (X ...)) binds the X of the CALLING module -- so RPS's
-    ;;copies could never be acquired: FVT defines and acquires its own, and nothing in RPS ever
-    ;;touched these. They also held 19 enforce sites that no input could reach, which inflated
-    ;;the P3.3 guard-pinning worklist with impossible work.
-    ;;
-    ;;Checked before removal: never acquired in RPS by with/require/compose-capability,
-    ;;create-capability-guard, install-capability or emit-event; RPS's interface declares no
-    ;;defcaps, so nothing obliged them to exist; and the only .repl mentions are COMMENTS that
-    ;;cite 05_FVT.pact as their source.
+    ;;NINE FVT|C>* defcaps were REMOVED here on 2026-09-10 (281 lines). They were duplicates left
+    ;;behind when those caps moved to AQP-FVT, and a Pact capability is MODULE-SCOPED -- RPS's
+    ;;copies could never be acquired. Do not re-add one here on the strength of seeing FVT acquire
+    ;;it; the name it binds is the CALLING module's.
+    ;;Full note: rps-design-notes.md 12
 
 
 
@@ -601,22 +594,18 @@
             \ + the operator's account ownership, and SKIPS the LP-farm rules (swpair/lp-denominator/ghost-weight) \
             \ — a delegation member does not use ghost-tvl. Isolated from C_AddScoreEntity's admission (never \
             \ weakened). Composes SECURE for the XE_CreateFvtLink + XI_AddScoreEntity writes."
-        ;;SHADOWED-GUARD FIX: the existence check used to sit BELOW the let. Three of those
-        ;;bindings (TripletBronze/Silver/GoldenScoreId) are HARD reads of SCR|T|Triplet keyed by
-        ;;<triplet-id>, and Pact evaluates let bindings before the body -- so a triplet that does
-        ;;not exist aborted on "row not found" and this enforce was unreachable for EVERY input.
-        ;;URC_TripletExists is deliberately a with-default-read so it can answer for a missing
-        ;;row; it just never got the chance. Hoisted above the let so it can do its job.
-        ;;THE MESSAGE STILL SAYS "Triplet", and deliberately: `dsa-grand-tour` <<GT-03>> pins
-        ;;this sentence, and PureV39 widened WHAT is accepted without changing what is refused --
-        ;;an id naming neither a triplet nor a score is the same mistake it always was. Rewording
-        ;;it would have turned a widening into a test change, which is the shape of an
-        ;;accidentally-weakened guard.
-        (let ((ref-SCR:module{AcquisitionScoresV12} AQP-SCORE))
+        ;;SHADOWED-GUARD FIX: this existence check must stay ABOVE the let. Three of those bindings are
+        ;;HARD reads of SCR|T|Triplet, and Pact evaluates let bindings before the body -- below the let,
+        ;;a missing triplet aborts on "row not found" and this enforce is unreachable for EVERY input.
+        ;;THE MESSAGE STILL SAYS "Triplet", deliberately: `dsa-grand-tour` <<GT-03>> pins this sentence,
+        ;;and PureV39 widened what is ACCEPTED without changing what is refused. Rewording it would turn
+        ;;a widening into a test change, which is the shape of an accidentally-weakened guard.
+        ;;Full note: rps-design-notes.md 13
+        (let ((ref-SCR:module{AcquisitionScoresV13} AQP-SCORE))
             (enforce (ref-SCR::URC_ScoreEntityExists triplet-id) "Triplet must be issued in AQP-SCORE"))
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 ;;===> SHAPE-AGNOSTIC SINCE PureV39. These two bindings used to be five, three of
                 ;;     them bronze/silver/golden reads, and they made this capability admit
@@ -658,7 +647,7 @@
 
 
 
-    (defun UDC_FVT|ScoreEntityLink:object{AcquisitionSchemasV8.FVT|ScoreEntityLink}
+    (defun UDC_FVT|ScoreEntityLink:object{AcquisitionSchemasV9.FVT|ScoreEntityLink}
         (
             score-entity-type:integer
             earning-user-count:integer
@@ -673,7 +662,7 @@
             fvt-id:string
             score-entity-id:string
         )
-        @doc "Core constructor for object{AcquisitionSchemasV8.FVT|ScoreEntityLink}. DSA fields (delegation / capture-units / \
+        @doc "Core constructor for object{AcquisitionSchemasV9.FVT|ScoreEntityLink}. DSA fields (delegation / capture-units / \
             \ capture-weight / oracle-ts) pass through faithfully — a normal member passes \
             \ false / 0.0 / 0.0 / STREAM_EPOCH; DSA passes an agency's live capture."
         {"score-entity-type"        : score-entity-type
@@ -690,7 +679,7 @@
         ,"score-entity-id"          : score-entity-id}
     )
 
-    (defun UDC_FVT|RPS|Global:object{AcquisitionSchemasV8.FVT|RPS|Global}
+    (defun UDC_FVT|RPS|Global:object{AcquisitionSchemasV9.FVT|RPS|Global}
         (
             reward-enabled:bool
             current-rps:decimal
@@ -709,7 +698,7 @@
             fvt-id:string
             dptf-id:string
         )
-        @doc "Core constructor for object{AcquisitionSchemasV8.FVT|RPS|Global}. Stream-ledger fields (stream-count / \
+        @doc "Core constructor for object{AcquisitionSchemasV9.FVT|RPS|Global}. Stream-ledger fields (stream-count / \
             \ stream-last-release / stream-unreleased) + the DSA royalty-rewards pool pass through faithfully; \
             \ true inserts seed them 0 / STREAM_EPOCH / 0.0 / 0.0 (a fresh lane has no stream, no royalty)."
         {"reward-enabled"       : reward-enabled
@@ -730,7 +719,7 @@
         ,"dptf-id"              : dptf-id}
     )
 
-    (defun UDC_FVT|RPS|Stream:object{AcquisitionSchemasV8.FVT|RPS|Stream}
+    (defun UDC_FVT|RPS|Stream:object{AcquisitionSchemasV9.FVT|RPS|Stream}
         (
             rate:decimal
             finish:time
@@ -740,7 +729,7 @@
             dptf-id:string
             position:integer
         )
-        @doc "Core constructor for object{AcquisitionSchemasV8.FVT|RPS|Stream} — one active linear-release stream position."
+        @doc "Core constructor for object{AcquisitionSchemasV9.FVT|RPS|Stream} — one active linear-release stream position."
         {"rate"             : rate
         ,"finish"           : finish
         ,"amount"           : amount
@@ -750,7 +739,7 @@
         ,"position"         : position}
     )
 
-    (defun UDC_FVT|MultipletFamily:object{AcquisitionSchemasV8.FVT|MultipletFamily}
+    (defun UDC_FVT|MultipletFamily:object{AcquisitionSchemasV9.FVT|MultipletFamily}
         (
             token-0-id:string
             token-1-id:string
@@ -761,7 +750,7 @@
             active:bool
             multiplet-family-id:string
         )
-        @doc "Core constructor for object{AcquisitionSchemasV8.FVT|MultipletFamily}."
+        @doc "Core constructor for object{AcquisitionSchemasV9.FVT|MultipletFamily}."
         {"token-0-id"           : token-0-id
         ,"token-1-id"           : token-1-id
         ,"token-2-id"           : token-2-id
@@ -772,7 +761,7 @@
         ,"multiplet-family-id"  : multiplet-family-id}
     )
 
-    (defun UDC_FVT|RPS|Member:object{AcquisitionSchemasV8.FVT|RPS|Member}
+    (defun UDC_FVT|RPS|Member:object{AcquisitionSchemasV9.FVT|RPS|Member}
         (
             last-farm-rps-g:decimal
             member-deb-rps:decimal
@@ -781,7 +770,7 @@
             score-entity-id:string
             dptf-id:string
         )
-        @doc "Core constructor for object{AcquisitionSchemasV8.FVT|RPS|Member}."
+        @doc "Core constructor for object{AcquisitionSchemasV9.FVT|RPS|Member}."
         {"last-farm-rps-g"          : last-farm-rps-g
         ,"member-deb-rps"           : member-deb-rps
         ,"pending-member-rewards"   : pending-member-rewards
@@ -790,7 +779,7 @@
         ,"dptf-id"                  : dptf-id}
     )
 
-    (defun UDC_FVT|RPS|User:object{AcquisitionSchemasV8.FVT|RPS|User}
+    (defun UDC_FVT|RPS|User:object{AcquisitionSchemasV9.FVT|RPS|User}
         (
             last-rps:decimal
             pending-rewards:decimal
@@ -799,7 +788,7 @@
             score-entity-id:string
             dptf-id:string
         )
-        @doc "Core constructor for object{AcquisitionSchemasV8.FVT|RPS|User}."
+        @doc "Core constructor for object{AcquisitionSchemasV9.FVT|RPS|User}."
         {"last-rps"         : last-rps
         ,"pending-rewards"  : pending-rewards
         ,"user-id"          : user-id
@@ -808,38 +797,38 @@
         ,"dptf-id"          : dptf-id}
     )
 
-    (defun UDC_FVT|SettleFvtRewards:object{AcquisitionSchemasV8.FVT|SettleFvtRewards}
+    (defun UDC_FVT|SettleFvtRewards:object{AcquisitionSchemasV9.FVT|SettleFvtRewards}
         (fvt-id:string reward-dptf-ids:[string])
-        @doc "Constructor for object{AcquisitionSchemasV8.FVT|SettleFvtRewards} — one URH_FVT|SettleFvtRewardBundle entry."
+        @doc "Constructor for object{AcquisitionSchemasV9.FVT|SettleFvtRewards} — one URH_FVT|SettleFvtRewardBundle entry."
         {"fvt-id"           : fvt-id
         ,"reward-dptf-ids"  : reward-dptf-ids}
     )
 
-    (defun UDC_FVT|SettleScorePlan:object{AcquisitionSchemasV8.FVT|SettleScorePlan}
+    (defun UDC_FVT|SettleScorePlan:object{AcquisitionSchemasV9.FVT|SettleScorePlan}
         (score-entity-type:integer score-entity-id:string fvt-id:string reward-dptf-ids:[string])
-        @doc "Constructor for object{AcquisitionSchemasV8.FVT|SettleScorePlan} — one URC_SettleScorePlanRows entry."
+        @doc "Constructor for object{AcquisitionSchemasV9.FVT|SettleScorePlan} — one URC_SettleScorePlanRows entry."
         {"score-entity-type" : score-entity-type
         ,"score-entity-id"   : score-entity-id
         ,"fvt-id"            : fvt-id
         ,"reward-dptf-ids"   : reward-dptf-ids}
     )
 
-    (defun UDC_FVT|ScorePreNzFlag:object{AcquisitionSchemasV8.FVT|ScorePreNzFlag}
+    (defun UDC_FVT|ScorePreNzFlag:object{AcquisitionSchemasV9.FVT|ScorePreNzFlag}
         (score-id:string was-nz:bool)
-        @doc "Constructor for object{AcquisitionSchemasV8.FVT|ScorePreNzFlag} — pre-SCORE nz snapshot for one employed score."
+        @doc "Constructor for object{AcquisitionSchemasV9.FVT|ScorePreNzFlag} — pre-SCORE nz snapshot for one employed score."
         {"score-id" : score-id
         ,"was-nz"   : was-nz}
     )
 
-    (defun UDC_FVT|StakeSettleBundle:object{AcquisitionSchemasV8.FVT|StakeSettleBundle}
+    (defun UDC_FVT|StakeSettleBundle:object{AcquisitionSchemasV9.FVT|StakeSettleBundle}
         (
             settle-scores:[string]
             distinct-fvts:[string]
-            settle-plans:[object{AcquisitionSchemasV8.FVT|SettleScorePlan}]
-            pre-nz-flags:[object{AcquisitionSchemasV8.FVT|ScorePreNzFlag}]
-            pre-member-debs:[object{AcquisitionSchemasV8.FVT|MemberPreDeb}]
+            settle-plans:[object{AcquisitionSchemasV9.FVT|SettleScorePlan}]
+            pre-nz-flags:[object{AcquisitionSchemasV9.FVT|ScorePreNzFlag}]
+            pre-member-debs:[object{AcquisitionSchemasV9.FVT|MemberPreDeb}]
         )
-        @doc "Constructor for object{AcquisitionSchemasV8.FVT|StakeSettleBundle} — shared phase 2.1 / 2.35 / 2.4 settle scope."
+        @doc "Constructor for object{AcquisitionSchemasV9.FVT|StakeSettleBundle} — shared phase 2.1 / 2.35 / 2.4 settle scope."
         {"settle-scores"    : settle-scores
         ,"distinct-fvts"    : distinct-fvts
         ,"settle-plans"     : settle-plans
@@ -849,6 +838,11 @@
 
     (defun UCk_ScoreEntityLink:string (fvt-id:string score-entity-id:string)
         @doc "Composite key for FVT|T|ScoreEntityLink: fvt-id | score-entity-id."
+        (concat [fvt-id BAR score-entity-id])
+    )
+
+    (defun UCk_FarmPending:string (fvt-id:string score-entity-id:string)
+        @doc "Composite key for FVT|T|PendingMember: fvt-id | score-entity-id."
         (concat [fvt-id BAR score-entity-id])
     )
 
@@ -946,18 +940,10 @@
             \ \
             \ THE TIER-1 HALF OF THE S1 RESTORE: `unclaimed-count := earning-user-count + this`. \
             \ \
-            \ KEY-TESTED BECAUSE THE FIELD IS NEWER THAN THE ROWS. It was added 2026-11-09 to a \
-            \ schema whose 52 rows already exist on chain, and a pre-existing row carries no such \
-            \ FIELD. NOTHING DEFAULTS ONE: `with-default-read` defaults an absent ROW, and `try` \
-            \ does NOT catch the failure either -- both MEASURED, not assumed, after this exact \
-            \ mistake in `coin.UR_URV|VaultDormantCount` aborted every coinbase on chain 0 and \
-            \ froze the braid for sixteen hours on 2026-11-09. The only form that survives is \
-            \ reading the row as an OBJECT and testing `contains` before `at`. 0 is also the \
-            \ correct pre-migration VALUE. The guard is NOT a substitute for \
-            \ the one-shot repair that RAN ON 2026-11-10 and was then REMOVED from this module \
-            \ (a migration cannot be un-deployed, only left as dead surface, so it was deleted in \
-            \ the round that followed). The guard stays because the COLUMN stays absent on any row \
-            \ written before that date and never touched since."
+            \ KEY-TESTED: the column is NEWER THAN THE ROWS, and nothing defaults an \
+            \ absent FIELD -- not `with-default-read`, not `try`. Read the row as an \
+            \ OBJECT and test `contains`. 0 is the correct pre-migration value. Full \
+            \ note: rps-design-notes.md 14"
         ;;READ THE ROW, THEN TEST FOR THE KEY. Do not bind it, do not `at` it, do not `try` it.
         (let
             (
@@ -1026,18 +1012,10 @@
             \ times for ONE leg. Restoring `unclaimed-count` from such a sum sets it ABOVE the \
             \ collectable legs, the sweep never reaches 1, and the dust accrues exactly as before. \
             \ \
-            \ KEY-TESTED BECAUSE THE FIELD IS NEWER THAN THE ROWS. It was added 2026-11-09 to a \
-            \ schema whose 52 rows already exist on chain, and a pre-existing row carries no such \
-            \ FIELD. NOTHING DEFAULTS ONE: `with-default-read` defaults an absent ROW, and `try` \
-            \ does NOT catch the failure either -- both MEASURED, not assumed, after this exact \
-            \ mistake in `coin.UR_URV|VaultDormantCount` aborted every coinbase on chain 0 and \
-            \ froze the braid for sixteen hours on 2026-11-09. The only form that survives is \
-            \ reading the row as an OBJECT and testing `contains` before `at`. 0 is also the \
-            \ correct pre-migration VALUE. The guard is NOT a substitute for \
-            \ the one-shot repair that RAN ON 2026-11-10 and was then REMOVED from this module \
-            \ (a migration cannot be un-deployed, only left as dead surface, so it was deleted in \
-            \ the round that followed). The guard stays because the COLUMN stays absent on any row \
-            \ written before that date and never touched since."
+            \ KEY-TESTED: the column is NEWER THAN THE ROWS, and nothing defaults an \
+            \ absent FIELD -- not `with-default-read`, not `try`. Read the row as an \
+            \ OBJECT and test `contains`. 0 is the correct pre-migration value. Full \
+            \ note: rps-design-notes.md 14"
         ;;READ THE ROW, THEN TEST FOR THE KEY. Do not bind it, do not `at` it, do not `try` it.
         ;;The column list is dropped on purpose: naming an absent column in one aborts too.
         (let
@@ -1066,29 +1044,14 @@
     )
 
     (defun UR_FVT|DsaFamilyId:string (fvt-id:string)
-        @doc "THE DSA LANE PIN (PureV39): the multiplet family every reward lane on this \
-            \ delegation vault must use, or BAR when this is not a delegation vault. \
-            \ \
-            \ `(try {} (read ...))` + `contains`, WHICH IS THE ONLY IDIOM THAT WORKS HERE, and \
-            \ the first spelling of this reader used `with-default-read` with a comment claiming \
-            \ the default was \"the whole point\". IT WAS WRONG IN THE WORST AVAILABLE WAY: \
-            \ `with-default-read` defaults an absent ROW, and the fourteen live \
-            \ FVT|T|RewardAggregate rows EXIST -- it is the BINDING of a column they lack that \
-            \ raises. So the reader would not have answered BAR for them; it would have ABORTED. \
-            \ \
-            \ WHAT THAT WOULD HAVE COST. The only caller is `UEV_AddRewardLinkContext`, which \
-            \ runs on EVERY `C_AddRewardLink` -- so between deploying this round and running the \
-            \ backfill, adding a reward lane to ANY aggregator would have failed, including the \
-            \ thirteen that have nothing to do with delegation. The window is as long as the \
-            \ operator takes to send one more transaction, and nothing in the round would have \
-            \ said so. \
-            \ \
-            \ `_newcolumnsafety.py`'s own docstring is the authority and names all three traps: \
-            \ `with-default-read` does not help, `(try 0 (at \"f\" row))` does not catch it, \
-            \ and neither does `(try 0 (with-default-read ...))`. Only reading the row as an \
-            \ OBJECT and testing `contains` before `at` survives -- and `try {}` covers the \
-            \ absent ROW at the same time. The identical form sits three functions above this \
-            \ one, on this same table, for `earning-leg-count`."
+        @doc "THE DSA LANE PIN (PureV39): the multiplet family every reward lane on this delegation vault \
+            \ must use, or BAR when this is not a delegation vault. \
+            \ `(try {} (read ...))` + `contains` IS THE ONLY IDIOM THAT WORKS HERE. `with-default-read` \
+            \ defaults an absent ROW, and the live FVT|T|RewardAggregate rows EXIST -- it is BINDING a \
+            \ column they lack that raises, so that spelling would have ABORTED rather than answered BAR. \
+            \ Its only caller runs on EVERY C_AddRewardLink, so between the round and the backfill, adding a \
+            \ lane to ANY aggregator would have failed. See `_newcolumnsafety.py` for all three traps. \
+            \ Full note: rps-design-notes.md 19"
         (let
             (
                 (row:object (try {} (read FVT|T|RewardAggregate fvt-id)))
@@ -1132,7 +1095,7 @@
             \ `dsa-two-agencies` <<2A-45>> asserts they are equal on a live agency."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
             )
             (fold (+) 0.0
                 (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreTotalBaseScore sid))
@@ -1152,7 +1115,7 @@
     )
 
 
-    (defun UR_FVT-SEL|ScoreEntityLink:object{AcquisitionSchemasV8.FVT|ScoreEntityLink} (fvt-id:string score-entity-id:string)
+    (defun UR_FVT-SEL|ScoreEntityLink:object{AcquisitionSchemasV9.FVT|ScoreEntityLink} (fvt-id:string score-entity-id:string)
         @doc "Reads ScoreEntityLink row; absent rows read as disabled with farm sentinels via default object."
         ;;ONE read, THEN test for the key -- and the `earning-user-count` BIND that used to sit in
         ;;this `with-default-read` is why this matters more here than anywhere else. A default
@@ -1196,18 +1159,10 @@
             \ because weight is not per reward token, which is why it lives on the link row rather \
             \ than on the per-lane mini-vault. \
             \ \
-            \ KEY-TESTED BECAUSE THE FIELD IS NEWER THAN THE ROWS. It was added 2026-11-09 to a \
-            \ schema whose 52 rows already exist on chain, and a pre-existing row carries no such \
-            \ FIELD. NOTHING DEFAULTS ONE: `with-default-read` defaults an absent ROW, and `try` \
-            \ does NOT catch the failure either -- both MEASURED, not assumed, after this exact \
-            \ mistake in `coin.UR_URV|VaultDormantCount` aborted every coinbase on chain 0 and \
-            \ froze the braid for sixteen hours on 2026-11-09. The only form that survives is \
-            \ reading the row as an OBJECT and testing `contains` before `at`. 0 is also the \
-            \ correct pre-migration VALUE. The guard is NOT a substitute for \
-            \ the one-shot repair that RAN ON 2026-11-10 and was then REMOVED from this module \
-            \ (a migration cannot be un-deployed, only left as dead surface, so it was deleted in \
-            \ the round that followed). The guard stays because the COLUMN stays absent on any row \
-            \ written before that date and never touched since."
+            \ KEY-TESTED: the column is NEWER THAN THE ROWS, and nothing defaults an \
+            \ absent FIELD -- not `with-default-read`, not `try`. Read the row as an \
+            \ OBJECT and test `contains`. 0 is the correct pre-migration value. Full \
+            \ note: rps-design-notes.md 14"
         ;;READ THE ROW, THEN TEST FOR THE KEY. Reads the TABLE rather than going through
         ;;`UR_FVT-SEL|ScoreEntityLink`, so this guard stands on its own.
         (let
@@ -1276,7 +1231,7 @@
         (at "score-entity-id" (UR_FVT-SEL|ScoreEntityLink fvt-id score-entity-id))
     )
 
-    (defun UR_FVT-RG|RpsGlobal:object{AcquisitionSchemasV8.FVT|RPS|Global} (fvt-id:string dptf-id:string)
+    (defun UR_FVT-RG|RpsGlobal:object{AcquisitionSchemasV9.FVT|RPS|Global} (fvt-id:string dptf-id:string)
         @doc "Reads global RPS row for one reward token; absent rows read as disabled with zeroed rps fields."
         ;;ONE read, THEN test for the key. Same defect as `UR_FVT-SEL|ScoreEntityLink`: the
         ;;`dormant-claim-count` bind that used to sit here aborted on all 11 pre-existing lane
@@ -1347,18 +1302,10 @@
             \ every stake-side count and is still owed, which is exactly the case the canonical \
             \ `coin` vault removed its `nzs` reset for. \
             \ \
-            \ KEY-TESTED BECAUSE THE FIELD IS NEWER THAN THE ROWS. It was added 2026-11-09 to a \
-            \ schema whose 52 rows already exist on chain, and a pre-existing row carries no such \
-            \ FIELD. NOTHING DEFAULTS ONE: `with-default-read` defaults an absent ROW, and `try` \
-            \ does NOT catch the failure either -- both MEASURED, not assumed, after this exact \
-            \ mistake in `coin.UR_URV|VaultDormantCount` aborted every coinbase on chain 0 and \
-            \ froze the braid for sixteen hours on 2026-11-09. The only form that survives is \
-            \ reading the row as an OBJECT and testing `contains` before `at`. 0 is also the \
-            \ correct pre-migration VALUE. The guard is NOT a substitute for \
-            \ the one-shot repair that RAN ON 2026-11-10 and was then REMOVED from this module \
-            \ (a migration cannot be un-deployed, only left as dead surface, so it was deleted in \
-            \ the round that followed). The guard stays because the COLUMN stays absent on any row \
-            \ written before that date and never touched since."
+            \ KEY-TESTED: the column is NEWER THAN THE ROWS, and nothing defaults an \
+            \ absent FIELD -- not `with-default-read`, not `try`. Read the row as an \
+            \ OBJECT and test `contains`. 0 is the correct pre-migration value. Full \
+            \ note: rps-design-notes.md 14"
         ;;READ THE ROW, THEN TEST FOR THE KEY. Reads the TABLE rather than going through
         ;;`UR_FVT-RG|RpsGlobal`, so this guard stands on its own.
         (let
@@ -1421,12 +1368,12 @@
         (at "royalty-rewards" (UR_FVT-RG|RpsGlobal fvt-id dptf-id))
     )
 
-    (defun UR_FVT-RS|Stream:object{AcquisitionSchemasV8.FVT|RPS|Stream} (fvt-id:string dptf-id:string position:integer)
+    (defun UR_FVT-RS|Stream:object{AcquisitionSchemasV9.FVT|RPS|Stream} (fvt-id:string dptf-id:string position:integer)
         @doc "Reads one FVT|T|RPS|Stream row (an active stream position). Positions 1..stream-count always exist."
         (read FVT|T|RPS|Stream (UCk_RpsStream fvt-id dptf-id position))
     )
 
-    (defun UR_FVT-MF|MultipletFamily:object{AcquisitionSchemasV8.FVT|MultipletFamily} (multiplet-family-id:string)
+    (defun UR_FVT-MF|MultipletFamily:object{AcquisitionSchemasV9.FVT|MultipletFamily} (multiplet-family-id:string)
         @doc "Reads full MultipletFamily row."
         (read FVT|T|MultipletFamily multiplet-family-id)
     )
@@ -1471,7 +1418,7 @@
         (at "multiplet-family-id" (read FVT|T|MultipletFamily multiplet-family-id ["multiplet-family-id"]))
     )
 
-    (defun UR_FVT-RM|RpsMember:object{AcquisitionSchemasV8.FVT|RPS|Member} (fvt-id:string score-entity-id:string dptf-id:string)
+    (defun UR_FVT-RM|RpsMember:object{AcquisitionSchemasV9.FVT|RPS|Member} (fvt-id:string score-entity-id:string dptf-id:string)
         @doc "Reads member-score RPS row; absent rows read as zero g_i / L_i / pending-member-rewards."
         (with-default-read FVT|T|RPS|Member (UCk_RpsMember fvt-id score-entity-id dptf-id)
             (UDC_FVT|RPS|Member 0.0 0.0 0.0 fvt-id score-entity-id dptf-id)
@@ -1515,7 +1462,7 @@
         (at "dptf-id" (UR_FVT-RM|RpsMember fvt-id score-entity-id dptf-id))
     )
 
-    (defun UR_FVT-RU|RpsUser:object{AcquisitionSchemasV8.FVT|RPS|User}
+    (defun UR_FVT-RU|RpsUser:object{AcquisitionSchemasV9.FVT|RPS|User}
         (user-id:string fvt-id:string score-entity-id:string dptf-id:string)
         @doc "Reads user RPS row; absent rows read as zero pending and zero last-rps checkpoint."
         (with-default-read FVT|T|RPS|User (UCk_RpsUser user-id fvt-id score-entity-id dptf-id)
@@ -1662,7 +1609,7 @@
         (let
             (
                 (ref-SWP:module{SwapperV5} SWP)
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
                 ;;
                 (staked-amount:decimal
                     (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
@@ -1702,39 +1649,209 @@
             {"oracle-validity" : DSA_ORACLE_TTL} {"oracle-validity" := v} v)
     )
 
+    ;;====  FVT|T|MemberCounts  ====
+    (defun UR_FVT-MC|Counts:object{AcquisitionSchemasV9.FVT|MemberCounts} (fvt-id:string)
+        @doc "Enabled/disabled member counts. A never-written FVT default-reads 0/0, which is \
+            \ CORRECT for an FVT with no members and WRONG for the live ones that already have \
+            \ some -- which is exactly what URC_FvtMemberCountsCoherent detects and what \
+            \ CC_RecomputeMemberCounts repairs. The default is deliberately not clever: a \
+            \ guessed-high default would be indistinguishable from a real count."
+        (with-default-read FVT|T|MemberCounts fvt-id
+            { "enabled-count" : 0, "disabled-count" : 0, "fvt-id" : fvt-id }
+            { "enabled-count" := e, "disabled-count" := d, "fvt-id" := f }
+            { "enabled-count" : e, "disabled-count" : d, "fvt-id" : f })
+    )
+
+    (defun URC_FvtEnabledMemberCount:integer (fvt-id:string)
+        @doc "How many members are ENABLED. THE POINT READ the farm-template gate runs instead \
+            \ of a scan -- see FVT|MemberCounts for why a scan is not available there. \
+            \ Meaningful only when URC_FvtMemberCountsCoherent is true; callers must check."
+        (at "enabled-count" (UR_FVT-MC|Counts fvt-id))
+    )
+
+    (defun URC_FvtMemberCountsCoherent:bool (fvt-id:string)
+        @doc "enabled + disabled = member-link-count. \
+            \ \
+            \ THE MIRROR CHECKING ITSELF, with a point read and no scan. `member-link-count` is \
+            \ maintained independently by XI_AddScoreEntity, so agreement between it and the \
+            \ two counters is evidence they have tracked every membership change. Disagreement \
+            \ means either they were never initialised (every FVT that predates this table) or \
+            \ they have drifted, and the caller cannot tell which -- nor does it need to, \
+            \ because the answer is the same: refuse, and run CC_RecomputeMemberCounts. \
+            \ \
+            \ It cannot prove the counters right -- a +1/-1 pair of compensating errors would \
+            \ pass -- and that is worth stating rather than overselling. What it rules out is \
+            \ the realistic failure: a write path that forgot to bump one of them."
+        (let
+            (
+                (c:object{AcquisitionSchemasV9.FVT|MemberCounts} (UR_FVT-MC|Counts fvt-id))
+            )
+            (= (+ (at "enabled-count" c) (at "disabled-count" c))
+               (UR_FVT|MemberLinkCount fvt-id))
+        )
+    )
+
+    ;;====  FVT|T|FarmTemplate  ====
+    ;;A NEW TABLE, so an absent row is the honest default and `with-default-read` is CORRECT
+    ;;here -- it defaults an absent ROW, which is exactly what an unlatched farm is. The
+    ;;`(try {} (read ...))` + `contains` idiom that PureV39/V41/V42 had to retrofit is for an
+    ;;absent FIELD on a row that already exists, which cannot arise on a table nothing has
+    ;;ever written. Stated because the two look alike and the wrong one aborts on live rows.
+    (defun UR_FVT-TPL|Template:object{AcquisitionSchemasV9.FVT|FarmTemplate} (fvt-id:string)
+        @doc "The whole template row. BAR exemplar-id = this farm is NOT latched."
+        (with-default-read FVT|T|FarmTemplate fvt-id
+            { "exemplar-id"       : BAR, "score-entity-type" : 0
+            , "precision"         : 0,   "mx-frozen"         : 0.0
+            , "mx-sleeping"       : 0.0, "mx-hibernated"     : 0.0
+            , "boosted"           : false, "deb-boost"       : false
+            , "fvt-id"            : fvt-id }
+            { "exemplar-id"       := a, "score-entity-type" := b
+            , "precision"         := c, "mx-frozen"         := d
+            , "mx-sleeping"       := e, "mx-hibernated"     := f
+            , "boosted"           := g, "deb-boost"         := h
+            , "fvt-id"            := i }
+            { "exemplar-id"       : a, "score-entity-type"  : b
+            , "precision"         : c, "mx-frozen"          : d
+            , "mx-sleeping"       : e, "mx-hibernated"      : f
+            , "boosted"           : g, "deb-boost"          : h
+            , "fvt-id"            : i })
+    )
+
+    (defun UR_FVT-TPL|ExemplarId:string (fvt-id:string)
+        @doc "The member this farm's template was taken FROM, or BAR when unlatched. PROVENANCE \
+            \ ONLY -- `UEV_ScoreEntityMatchesTemplate` does NOT read it, because two of the \
+            \ exemplar's fields can still move after the latch (`boost-class-link` is [..], \
+            \ `deb-boost` is [.t]) and a template that re-read them would change meaning."
+        (at "exemplar-id" (UR_FVT-TPL|Template fvt-id))
+    )
+
+    (defun URC_FvtIzLatched:bool (fvt-id:string)
+        @doc "Is this farm's template pinned? ONE definition of latched, in one place -- the \
+            \ admission gate, the re-enable gate, the latch itself and the clear all ask THIS."
+        (!= (UR_FVT-TPL|ExemplarId fvt-id) BAR)
+    )
+
+    ;;====  FVT|T|PendingMember  ====
+    (defun UR_FVT-PND|Pending:object{AcquisitionSchemasV9.FVT|PendingMember}
+        (fvt-id:string score-entity-id:string)
+        @doc "A registration awaiting the farm owner's decision. BAR registrant = no such row."
+        (with-default-read FVT|T|PendingMember (UCk_FarmPending fvt-id score-entity-id)
+            { "registrant"        : BAR, "score-entity-type" : 0
+            , "swpair"            : BAR, "ghost-weight"      : 0.0
+            , "fvt-id"            : fvt-id, "score-entity-id" : score-entity-id }
+            { "registrant"        := a, "score-entity-type" := b
+            , "swpair"            := c, "ghost-weight"      := d
+            , "fvt-id"            := e, "score-entity-id"   := f }
+            { "registrant"        : a, "score-entity-type"  : b
+            , "swpair"            : c, "ghost-weight"       : d
+            , "fvt-id"            : e, "score-entity-id"    : f })
+    )
+
+    (defun UR_FVT-PND|Registrant:string (fvt-id:string score-entity-id:string)
+        @doc "Who offered this score to this farm, or BAR when nothing is pending."
+        (at "registrant" (UR_FVT-PND|Pending fvt-id score-entity-id))
+    )
+
+    (defun URC_FvtPendingExists:bool (fvt-id:string score-entity-id:string)
+        @doc "Is there a standing registration for this pair?"
+        (!= (UR_FVT-PND|Registrant fvt-id score-entity-id) BAR)
+    )
+
+    ;;====  THE TEMPLATE RULE -- derived in ONE place  ====
+    ;;ONE FUNCTION DEFINES "THE SHAPE OF A SCORE", and both sides call it: the LATCH snapshots
+    ;;what it returns, and the CHECK compares against what it returns. That is deliberate and it
+    ;;is the whole structural point of this block.
+    ;;
+    ;;This subsystem has paid three times for the opposite -- one quantity with several readers,
+    ;;each carrying its own copy of the rule. V37 fixed the capture reader that was DISPLAYED,
+    ;;V41 the one that was the NUMERATOR, V42 the DENOMINATOR, the IDEAL and a hand copy in a
+    ;;read module. A template whose "what gets latched" and "what gets accepted" were written out
+    ;;twice would be the same defect with a new name, and it would present as a farm that
+    ;;refuses a score identical to its own exemplar.
+    (defun URC_ScoreEntityTemplateFields:object
+        (score-entity-type:integer score-entity-id:string)
+        @doc "The comparable shape of a score-entity: the fields a latched farm requires its \
+            \ members to share. \
+            \ \
+            \ ANCHOR TO ANCHOR for a triplet (silver -- URC_ScoreEntityAnchorId), not rung by \
+            \ rung. `SCR|C>ISSUE-TRIPLET` already forces one owner and one score-class across \
+            \ the three, and per-rung divergence cannot reach the between-member split, which is \
+            \ denominated in STOA value rather than in score -- MEASURED, farm-mixed-scores \
+            \ <<FMS-9>>. Rung-level comparison is therefore a v1 omission with a reason, not an \
+            \ oversight. \
+            \ \
+            \ `boosted` is PRESENCE, not identity: two operators legitimately carry different \
+            \ boost classes, and requiring the same one would make the template un-satisfiable \
+            \ by anybody but the exemplar's owner. \
+            \ \
+            \ NO ASSET AND NO lp-denominator. The asset is free BY DESIGN -- every member stakes \
+            \ a different LP, which is the entire difference from DSA|Template, where every \
+            \ agency stakes the SAME one. `lp-denominator` is already enforced LIVE against the \
+            \ farm's common-denominator by UEV_AddScoreEntityScoreContext, and copying a live \
+            \ rule into a snapshot is the trap named above."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+            )
+            (let
+                (
+                    (anchor:string
+                        (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
+                            (ref-SCR::URC_ScoreEntityAnchorId score-entity-id)
+                            score-entity-id))
+                )
+                { "score-entity-type" : score-entity-type
+                , "precision"         : (ref-SCR::UR_SCR|ScorePrecision anchor)
+                , "mx-frozen"         : (ref-SCR::UR_SCR|ScoreMxFrozen anchor)
+                , "mx-sleeping"       : (ref-SCR::UR_SCR|ScoreMxSleeping anchor)
+                , "mx-hibernated"     : (ref-SCR::UR_SCR|ScoreMxHibernated anchor)
+                , "boosted"           : (!= (ref-SCR::UR_SCR|ScoreBoostClassLink anchor) BAR)
+                , "deb-boost"         : (ref-SCR::UR_SCR|ScoreDebBoost anchor)
+                }
+            )
+        )
+    )
+
+    (defun URC_FarmTemplateFields:object (fvt-id:string)
+        @doc "The STORED template in the same shape URC_ScoreEntityTemplateFields returns, so the \
+            \ two can be compared whole. Projected field by field rather than returned raw \
+            \ because the row also carries `exemplar-id` and `fvt-id`, which are provenance and \
+            \ must NOT take part in the comparison."
+        (let
+            (
+                (t:object{AcquisitionSchemasV9.FVT|FarmTemplate} (UR_FVT-TPL|Template fvt-id))
+            )
+            { "score-entity-type" : (at "score-entity-type" t)
+            , "precision"         : (at "precision" t)
+            , "mx-frozen"         : (at "mx-frozen" t)
+            , "mx-sleeping"       : (at "mx-sleeping" t)
+            , "mx-hibernated"     : (at "mx-hibernated" t)
+            , "boosted"           : (at "boosted" t)
+            , "deb-boost"         : (at "deb-boost" t)
+            }
+        )
+    )
+
+    (defun URH_FvtPendingIdsForFvt:[string] (fvt-id:string)
+        @doc "Every score-entity awaiting admission to <fvt-id>. HEAVY -- a `select` over the \
+            \ pending table. For the farm owner's queue and nothing on a hot path."
+        (map (lambda (r:object{AcquisitionSchemasV9.FVT|PendingMember}) (at "score-entity-id" r))
+            (select FVT|T|PendingMember (where "fvt-id" (= fvt-id))))
+    )
+
     (defun URC_MemberEffectiveCapture:decimal (fvt-id:string score-entity-id:string)
         @doc "DSA agency inject NUMERATOR. \
-            \ \
-            \   external-oracle OFF  LIVE: floor(Q / unit-score), at full uptime. Nothing stored \
-            \                        is read, so a stake earns from the moment it lands. \
-            \   external-oracle ON   the member's stored, uptime-adjusted capture-weight, ZEROED \
-            \                        when this member's last oracle write has expired (now − \
-            \                        oracle-ts > the global oracle-validity, default 25h). A \
-            \                        default oracle-ts is always stale, so no entry ⇒ 0. \
-            \ \
-            \ THE OFF BRANCH USED TO READ THE STORED WEIGHT, AND THAT WAS THE BUG. Its own doc \
-            \ said \"stored weight trusted\" -- trusted, but written by nothing on the stake \
-            \ path. `XE_SetMemberCapture` has exactly one caller (`XI_ApplyCapture`), which has \
-            \ exactly two (`C_OracleWrite`, `C_RecomputeCapture`). Neither is a stake. \
-            \ Meanwhile `URC_CaptureUnits`'s @doc claimed capture was \"refreshed on a stake, an \
-            \ unstake or an oracle write\" -- a documented behaviour with no implementation. \
-            \ \
-            \ FOUND ON MAINNET 2026-11-25, the only configuration that exposes it: a vault with \
-            \ the oracle OFF and no reporter at all. `AncientHoldings` held 384,562 quintessence \
-            \ = 19 live units, stored capture-weight 0, and a 10 OURO injection divided by zero \
-            \ weight and went ENTIRELY to the lane's escrow. Nothing failed; nobody earned. \
-            \ \
-            \ WHY LIVE RATHER THAN MORE WRITERS. Wiring the stake path would make the doc true \
-            \ and leave the shape intact -- a mirror of a moving quantity, correct until the \
-            \ next path nobody wires. Deriving removes the class. Owner ruling 2026-11-25: \
-            \ \"if the oracle is off the number of units is given by the score\", and \
-            \ \"everything should work without\" a recompute. \
-            \ \
-            \ THE ON BRANCH STILL READS THE STORED WEIGHT, and must: it is capped by the \
-            \ attested `nodes` and scaled by the attested `uptime`, both of which live in \
-            \ DSA|Agency four modules forward and reach this row only through an oracle write. \
-            \ That path refreshes itself by definition -- a reporter writing daily -- and the \
-            \ expiry above already zeroes a member whose reporter has gone quiet."
+            \   external-oracle OFF  LIVE: floor(Q / unit-score), at full uptime. Nothing stored is read, \
+            \                        so a stake earns from the moment it lands. \
+            \   external-oracle ON   the member's stored, uptime-adjusted capture-weight, ZEROED when this \
+            \                        member's last oracle write has expired (now - oracle-ts > the global \
+            \                        oracle-validity, default 25h). A default oracle-ts is always stale, so \
+            \                        no entry => 0. \
+            \ THE OFF BRANCH MUST NOT READ THE STORED WEIGHT. It did, and nothing on the stake path writes \
+            \ it: found on mainnet 2026-11-25, a 10 OURO injection divided by zero weight and went entirely \
+            \ to escrow. Nothing failed; nobody earned. Deriving removes the class of defect rather than \
+            \ adding another writer. \
+            \ Full note: rps-design-notes.md 17"
         (let
             (
                 (unit:integer (UR_FVT|DsaUnitScore fvt-id))
@@ -1758,30 +1875,16 @@
     )
 
     (defun URC_MemberEffectiveCaptureUnits:decimal (fvt-id:string score-entity-id:string)
-        @doc "A delegation member's IDEAL capacity in whole units -- the inject DENOMINATOR's \
-            \ contribution, and the `ideal-i` the uptime shortfall is measured against. \
-            \ \
-            \   external-oracle OFF  LIVE: floor(Q / unit-score). Identical to the numerator, so \
-            \                        the shortfall is 0 and nothing routes to royalty -- correct, \
-            \                        because with no reporter there is no uptime claim to fall \
-            \                        short of. \
-            \   external-oracle ON   the STORED capture-units: the attested capacity, against \
-            \                        which the uptime-adjusted weight may fall short. \
-            \ \
-            \ WHY THIS EXISTS, AND IT IS PureV41's OWN MISS. V41 made the NUMERATOR \
-            \ (`URC_MemberEffectiveCapture`) derive with the oracle off, and left two further \
-            \ readers of the same stale mirror untouched: `URC_FarmInjectDenominatorFresh` -- \
-            \ which has FRESH in its name and was not -- and `ideal-i` in the split. \
-            \ \
-            \ MEASURED ON MAINNET AFTER V41 SHIPPED: numerator 19, DENOMINATOR 0. \
-            \ `XI_DistributeInjectAmount` takes its ESCROW branch on `denominator > 0`, so every \
-            \ injection still escrowed -- 22 OURO held against an agency the chain now agreed \
-            \ was worth 19 units. The second site was worse and silent: with `ideal-i` 0 against \
-            \ `w-i` 19, `royalty-i = amount * (ideal-i - w-i) / S` is NEGATIVE. \
-            \ \
-            \ ONE QUANTITY HAD FOUR READERS, each carrying its own copy of the rule, and fixing \
-            \ one is what V41 did. The repair is one function per question -- this for the \
-            \ ideal, `URC_MemberEffectiveCapture` for the weight -- and every caller asking."
+        @doc "A delegation member's IDEAL capacity in whole units -- the inject DENOMINATOR's contribution, \
+            \ and the `ideal-i` the uptime shortfall is measured against. \
+            \   external-oracle OFF  LIVE: floor(Q / unit-score). Identical to the numerator, so the \
+            \                        shortfall is 0 and nothing routes to royalty -- correct, because with \
+            \                        no reporter there is no uptime claim to fall short of. \
+            \   external-oracle ON   the STORED capture-units: the attested capacity. \
+            \ ONE QUANTITY HAD FOUR READERS, each with its own copy of the rule, and PureV41 fixed one -- \
+            \ leaving numerator 19 against DENOMINATOR 0 on mainnet, which escrowed every injection and made \
+            \ `royalty-i` NEGATIVE at the second site. One function per question; every caller asks. \
+            \ Full note: rps-design-notes.md 18"
         (let
             (
                 (unit:integer (UR_FVT|DsaUnitScore fvt-id))
@@ -1830,7 +1933,7 @@
         @doc "Vault/treasury Tier-2 member weight: score total-deb or sum of triplet score totals."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (let
@@ -1888,7 +1991,7 @@
             \ weight, and it equals URC_TripletUserDebSum by construction — same basis as the non-true path."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
                 (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
                 (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
                 (golden-id:string (ref-SCR::UR_SCR|TripletGoldenScoreId triplet-id))
@@ -1916,7 +2019,7 @@
             \ its own aqpool-link. Matches the non-true divisor (Σ of the 3 scores' total-deb) → conservation."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
                 (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
                 (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
                 (golden-id:string (ref-SCR::UR_SCR|TripletGoldenScoreId triplet-id))
@@ -1943,7 +2046,7 @@
             \ to pay anyone, which is why no admin correction tx is needed to recover the zeroed snapshots."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (URC_TripletUserDebSum user-id score-entity-id)
@@ -1960,7 +2063,7 @@
             \ singular members (BAR for triplets, whose branch ignores it)."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
             )
             (fold (or) false
                 (map
@@ -1986,7 +2089,7 @@
         @doc "Map employed SCR score-id to score-entity-type + score-entity-id for RPS banking."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
             )
             (if (ref-SCR::UR_SCR|ScoreTriplet score-id)
                 {"score-entity-type" : CT_SCORE_ENTITY_TRIPLET
@@ -2033,7 +2136,7 @@
         @doc "True when employed score maps to enabled ScoreEntityLink on issued FVT with ≥1 reward DPTF."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
                 (entity:object (URC_ResolveEmployedScoreEntity score-id))
                 (fvt-id:string (ref-SCR::UR_SCR|ScoreFvtLink score-id))
                 (score-entity-id:string (at "score-entity-id" entity))
@@ -2071,7 +2174,7 @@
         @doc "Employed scores that run phase 2.1 settle — fvt-link≠BAR and parent ScoreEntityLink enabled."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
             )
             (filter
                 (lambda (score-id:string)
@@ -2099,7 +2202,7 @@
         @doc "Internal: distinct SCR|ScoreFvtLink values for settle-scores — one FVT entity counted once for IGNIS and settle scope."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
             )
             (distinct
                 ;; map: settle-eligible scores → SCR fvt-link (dedupe for URD bundle scope)
@@ -2114,12 +2217,12 @@
     )
 
     (defun URC_FvtRewardDptfIdsFromBundle:[string]
-        (fvt-id:string fvt-reward-bundle:[object{AcquisitionSchemasV8.FVT|SettleFvtRewards}])
+        (fvt-id:string fvt-reward-bundle:[object{AcquisitionSchemasV9.FVT|SettleFvtRewards}])
         @doc "Internal: cheap bundle lookup (filter ≤7 rows) on URH_FVT|SettleFvtRewardBundle — avoids repeat select when scores share FVT."
         (at "reward-dptf-ids"
             (at 0
                 (filter
-                    (lambda (row:object{AcquisitionSchemasV8.FVT|SettleFvtRewards})
+                    (lambda (row:object{AcquisitionSchemasV9.FVT|SettleFvtRewards})
                         (= (at "fvt-id" row) fvt-id)
                     )
                     fvt-reward-bundle
@@ -2196,47 +2299,13 @@
                 (gc:integer (UR_FVT-RG|UnclaimedCount fvt-id reward-dptf-id))
                 (deb-user:decimal (URC_ScoreEntityUserWeight patron fvt-id pool-id score-entity-type score-entity-id))
             )
-            ;;DEFECT FIXED 2026-09-14 (owner ruling, after the STOAICO GS-06 twin was found).
-            ;;Both sweep branches used to test ONLY a counter -- `gc` (global unclaimed-count) and
-            ;;`mc` (member unclaimed-count) -- and return a WHOLE-VAULT figure. Those counters are
-            ;;properties of the VAULT and of the MEMBER; neither says anything about the CALLER.
-            ;;`deb-user` was bound directly above and used only in the else-branch, so the one value
-            ;;that identifies the caller was discarded on exactly the two branches that pay out most.
-            ;;
-            ;;MEASURED, not reasoned about. Driving [6.4]_AQP-TRIPLET-COLLECT to the wind-down where
-            ;;ANHD is the sole real claimant (deb 10.0) and EMMA has fully exited (deb 0.0):
-            ;;
-            ;;    gc=1   emma-claimable = anhd-claimable   <- the reader could not tell them apart
-            ;;    EMMA (exited, deb=0) collected the sweep and the vault went to 0
-            ;;    ANHD  (the rightful sole claimant)       gained 0.0
-            ;;
-            ;;WORSE THAN THE STOAICO TWIN. There, a `last-collected-round` stamp written in another
-            ;;function made the wrong number unreachable as theft, so only the preview was wrong.
-            ;;Here there is NO such stamp: `UEV_CollectContext` checks pool/FVT/link/ownership and
-            ;;never that the caller is a staker, holds a claim, or has already collected. And
-            ;;`gc == 1` is a NORMAL END-OF-LIFE STATE, not an attack precondition.
-            ;;
-            ;;THE GUARD WAS `deb-user > 0` UNTIL 2026-11-09, AND ITS REASONING EXPIRED WITH S1.
-            ;;It was justified above as the predicate the collect path itself uses -- "
-            ;;XI_1|BookCollectUnclaimed removes a caller from the claimant set exactly when its deb
-            ;;reaches 0, so still-in-the-set is deb > 0". That is no longer true: under S1 a collect
-            ;;retires a leg whenever it ZEROED A CLAIM, staked or not. Carrying the old guard forward
-            ;;would recreate the reader-vs-writer disagreement it was written to end -- this time in
-            ;;the other direction, BLOCKING a legitimate last claimant.
-            ;;
-            ;;IT WAS ALSO WRONG IN BOTH DIRECTIONS UNDER THE NEW MEANING:
-            ;;  - too NARROW -- a DORMANT leg (unstaked, still owed, or a toggled-off member) has
-            ;;    deb 0 and can legitimately be the last leg owed on the lane. The old guard refuses
-            ;;    it, so the remainder stays stranded exactly in the wind-down the sweep exists for.
-            ;;  - not what the EMMA incident actually needed. The theft there was an exited account
-            ;;    with NOTHING OWED collecting the sweep. What makes that safe is not "has stake", it
-            ;;    is "is owed something".
-            ;;
-            ;;SO THE GUARD IS THE CALLER'S OWN CLAIMABLE. It is stricter than `deb-user > 0` where
-            ;;that mattered -- EMMA's own claimable was 0, so she is still refused -- and admits the
-            ;;dormant last claimant that the old guard wrongly excluded. It is also the figure this
-            ;;function is already computing, so reader and writer agree by construction rather than
-            ;;by a cross-reference that can go stale, which is how this guard came to need rewriting.
+            ;;THE GUARD IS THE CALLER'S OWN CLAIMABLE, and it has been wrong twice in opposite directions.
+            ;;Both sweep branches once tested ONLY a counter -- `gc`, `mc` -- which are properties of the
+            ;;VAULT and of the MEMBER and say nothing about the CALLER: an exited account collected another
+            ;;account's sweep. The replacement `deb-user > 0` was then too NARROW under S1, refusing a
+            ;;dormant last claimant that is legitimately owed. The claimable is the figure this function
+            ;;already computes, so reader and writer agree by construction rather than by cross-reference.
+            ;;Full note: rps-design-notes.md 2
             (let
                 (
                     (own:decimal
@@ -2275,7 +2344,7 @@
                         (lambda (acc:decimal idx:integer)
                             (let*
                                 (
-                                    (s:object{AcquisitionSchemasV8.FVT|RPS|Stream} (UR_FVT-RS|Stream fvt-id dptf-id idx))
+                                    (s:object{AcquisitionSchemasV9.FVT|RPS|Stream} (UR_FVT-RS|Stream fvt-id dptf-id idx))
                                     (remaining:decimal (- (at "amount" s) (at "released" s)))
                                     (rel:decimal
                                         (if (>= now (at "finish" s))
@@ -2354,7 +2423,7 @@
                                 (lambda (acc:object idx:integer)
                                     (let
                                         (
-                                            (s:object{AcquisitionSchemasV8.FVT|RPS|Stream} (UR_FVT-RS|Stream fvt-id dptf-id idx))
+                                            (s:object{AcquisitionSchemasV9.FVT|RPS|Stream} (UR_FVT-RS|Stream fvt-id dptf-id idx))
                                         )
                                         {
                                         "rate"
@@ -2389,12 +2458,12 @@
                 ))
         ))
 
-    (defun URC_SettleScorePlanRows:[object{AcquisitionSchemasV8.FVT|SettleScorePlan}]
-        (settle-scores:[string] fvt-reward-bundle:[object{AcquisitionSchemasV8.FVT|SettleFvtRewards}])
+    (defun URC_SettleScorePlanRows:[object{AcquisitionSchemasV9.FVT|SettleScorePlan}]
+        (settle-scores:[string] fvt-reward-bundle:[object{AcquisitionSchemasV9.FVT|SettleFvtRewards}])
         @doc "Distinct score-entity settle plans — triplet members collapse to one triplet-id plan."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
                 (entity-ids:[string]
                     (distinct
                         (map
@@ -2435,7 +2504,7 @@
         @doc "Internal: true when SCR|T|UserScore base, boosted, or deb is > 0 for (beneficiary, pool, score)."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
             )
             (fold (or) false
                 [
@@ -2448,11 +2517,11 @@
     )
 
     (defun URC_PreScoreWasNonZeroForScore:bool
-        (pre-nz-flags:[object{AcquisitionSchemasV8.FVT|ScorePreNzFlag}] score-id:string)
+        (pre-nz-flags:[object{AcquisitionSchemasV9.FVT|ScorePreNzFlag}] score-id:string)
         @doc "Internal: lookup was-nz from pre-SCORE snapshot for one score-id."
         (fold (or) false
             (map
-                (lambda (flag:object{AcquisitionSchemasV8.FVT|ScorePreNzFlag})
+                (lambda (flag:object{AcquisitionSchemasV9.FVT|ScorePreNzFlag})
                     (if (= (at "score-id" flag) score-id)
                         (at "was-nz" flag)
                         false
@@ -2463,11 +2532,11 @@
         )
     )
 
-    (defun URC_SettlePlanEmployedScoreIds:[string] (plan:object{AcquisitionSchemasV8.FVT|SettleScorePlan})
+    (defun URC_SettlePlanEmployedScoreIds:[string] (plan:object{AcquisitionSchemasV9.FVT|SettleScorePlan})
         @doc "Employed SCR score-ids for nz/unclaimed probes — triplet plans expand to bronze/silver/golden."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
                 (entity-type:integer (at "score-entity-type" plan))
                 (entity-id:string (at "score-entity-id" plan))
             )
@@ -2482,7 +2551,7 @@
         )
     )
 
-    (defun URC_BuildPreScoreNzFlags:[object{AcquisitionSchemasV8.FVT|ScorePreNzFlag}]
+    (defun URC_BuildPreScoreNzFlags:[object{AcquisitionSchemasV9.FVT|ScorePreNzFlag}]
         (beneficiary-id:string pool-id:string settle-scores:[string])
         @doc "Pre-SCORE nz snapshot per employed score-id."
         (map
@@ -2498,12 +2567,12 @@
             beneficiary-id:string
             fvt-id:string
             reward-dptf-id:string
-            plans:[object{AcquisitionSchemasV8.FVT|SettleScorePlan}]
+            plans:[object{AcquisitionSchemasV9.FVT|SettleScorePlan}]
         )
         @doc "Internal: true when user has pending-rewards > 0 on any employed score for (fvt, reward-dptf)."
         (fold (or) false
             (map
-                (lambda (plan:object{AcquisitionSchemasV8.FVT|SettleScorePlan})
+                (lambda (plan:object{AcquisitionSchemasV9.FVT|SettleScorePlan})
                     (> (UR_FVT-RU|PendingRewards beneficiary-id fvt-id (at "score-entity-id" plan) reward-dptf-id) 0.0)
                 )
                 plans
@@ -2569,7 +2638,7 @@
             \ never refresh. The exemption is therefore gone and ALL members are deb-based."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
                 (triplet:bool (= score-entity-type CT_SCORE_ENTITY_TRIPLET))
             )
             (if triplet
@@ -2620,7 +2689,7 @@
             \ both fold the SAME URH_FvtPresentUsers, so they agree by construction."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
             )
             (fold (+) 0
                 (map
@@ -2689,7 +2758,7 @@
         )
     )
 
-    (defun URH_FVT|SettleFvtRewardBundle:[object{AcquisitionSchemasV8.FVT|SettleFvtRewards}] (distinct-fvts:[string])
+    (defun URH_FVT|SettleFvtRewardBundle:[object{AcquisitionSchemasV9.FVT|SettleFvtRewards}] (distinct-fvts:[string])
         @doc "Expensive read: ONE select on FVT|T|RPS|Global for all distinct-fvts, then group to SettleFvtRewards rows. \
             \ Not N× URH_FVT-RG|EnabledRewardRows — single table pass per C_*StakeFlow."
         (let
@@ -2706,7 +2775,7 @@
                     )
                 )
             )
-            ;; map: distinct FVT entities → object{AcquisitionSchemasV8.FVT|SettleFvtRewards} (filter flat-rows; no second select)
+            ;; map: distinct FVT entities → object{AcquisitionSchemasV9.FVT|SettleFvtRewards} (filter flat-rows; no second select)
             (map
                 (lambda (fvt-id:string)
                     (UDC_FVT|SettleFvtRewards fvt-id
@@ -2743,7 +2812,7 @@
         )
     )
 
-    (defun URHC_BuildInjectScorePlans:[object{AcquisitionSchemasV8.FVT|SettleScorePlan}] (fvt-id:string)
+    (defun URHC_BuildInjectScorePlans:[object{AcquisitionSchemasV9.FVT|SettleScorePlan}] (fvt-id:string)
         @doc "Enabled ScoreEntityLinks on FVT × enabled reward dptf-ids — ghost TVL lazy-sync scope."
         (let
             (
@@ -2775,16 +2844,16 @@
                 (employed-ids:[string] (ref-AQP::URC_PoolActiveScoreIds pool-id))
                 (settle-scores:[string] (URC_SettleEligibleEmployedScores employed-ids))
                 (distinct-fvts:[string] (URC_SettleDistinctFvtLinks settle-scores))
-                (fvt-reward-bundle:[object{AcquisitionSchemasV8.FVT|SettleFvtRewards}] (URH_FVT|SettleFvtRewardBundle distinct-fvts))
-                (settle-plans:[object{AcquisitionSchemasV8.FVT|SettleScorePlan}] (URC_SettleScorePlanRows settle-scores fvt-reward-bundle))
-                (pre-nz-flags:[object{AcquisitionSchemasV8.FVT|ScorePreNzFlag}]
+                (fvt-reward-bundle:[object{AcquisitionSchemasV9.FVT|SettleFvtRewards}] (URH_FVT|SettleFvtRewardBundle distinct-fvts))
+                (settle-plans:[object{AcquisitionSchemasV9.FVT|SettleScorePlan}] (URC_SettleScorePlanRows settle-scores fvt-reward-bundle))
+                (pre-nz-flags:[object{AcquisitionSchemasV9.FVT|ScorePreNzFlag}]
                     (URC_BuildPreScoreNzFlags beneficiary-id pool-id settle-scores)
                 )
                 ;; M2/#11: pre-SCORE live deb-weight per settled member, so phase 4.6 can delta the vault
                 ;; total-deb mirror over only the touched members (no scan).
-                (pre-member-debs:[object{AcquisitionSchemasV8.FVT|MemberPreDeb}]
+                (pre-member-debs:[object{AcquisitionSchemasV9.FVT|MemberPreDeb}]
                     (map
-                        (lambda (plan:object{AcquisitionSchemasV8.FVT|SettleScorePlan})
+                        (lambda (plan:object{AcquisitionSchemasV9.FVT|SettleScorePlan})
                             {"fvt-id"            : (at "fvt-id" plan)
                             ,"score-entity-type" : (at "score-entity-type" plan)
                             ,"score-entity-id"   : (at "score-entity-id" plan)
@@ -2943,53 +3012,15 @@
                     "PLAIN reward requires reward-kind PLAIN and multiplet-family-id BAR"
                 )
             )
-            ;;===> THE PIN RUNS AFTER THE KIND DISPATCH, NOT BEFORE IT. Placed first -- which is
-            ;;     where it reads best, next to the row-existence check -- it SHADOWED the BAR
-            ;;     message above: a MULTIPLET_BASE lane with family BAR on a pinned vault was
-            ;;     answered "must use the family the vault was defined with" instead of
-            ;;     "requires a MultipletFamily id, not BAR". `dsa-grand-tour` <<GT-12>> pins that
-            ;;     sentence BY NAME, and it exists to pin a REPAIR -- the 2026-09-12 hoist, whose
-            ;;     whole point was that this input gets a sentence rather than a table key. A new
-            ;;     guard that re-buries it would have undone the fix while reporting a refusal.
-            ;;     Moving mine later costs nothing: the transaction aborts either way, and both
-            ;;     messages stay reachable.
-;;===> THE DSA LANE PIN (PureV39). A delegation vault's lanes are scoped to ONE
-            ;;     multiplet family, fixed by the vault manager when the vault is defined.
-            ;;
-            ;;     OWNER RULING, 2026-11-24: "No, not derived from the first opened agency, but
-            ;;     rather it is something the vault manager defines. he defines what asset what
-            ;;     pool what score family ... that pool, aka the agencies, will have."
-            ;;
-            ;;     WHY IT MATTERS, in his words: "If we mix different scores, then the DSA logic
-            ;;     and vision is busted." A delegation vault's agencies are competing offers of
-            ;;     ONE thing -- same asset, same score template, same ladder -- which is what
-            ;;     makes a delegator's choice between operators a choice about the OPERATOR. Two
-            ;;     lanes on two families would make two agencies on one vault incomparable, and
-            ;;     the quality split that pays their rungs would mean different things for each.
-            ;;
-            ;;     BAR MEANS UNPINNED, which is every ordinary aggregator and every row written
-            ;;     before PureV39 -- so this enforce is invisible to all of them and costs one
-            ;;     defaulting read. The pin is only ever set by C_DefineDelegationVault.
-            ;;
-            ;;     AND IT BINDS LADDER LANES ONLY. OWNER REQUIREMENT, 2026-11-24: "we need to make
-            ;;     sure a single reward lane can also be added, for example i want to inject vesta
-            ;;     to the custodians, it would be split across the whole total of the score,
-            ;;     regardless of its quality."
-            ;;
-            ;;     THE FIRST SPELLING OF THIS GUARD REFUSED EXACTLY THAT, and it would have
-            ;;     shipped. It read `(or (= pin BAR) (= multiplet-family-id pin))`. A PLAIN lane
-            ;;     carries `multiplet-family-id` BAR BY ENFORCEMENT -- the else-branch below
-            ;;     demands it -- so on a DEFINED delegation vault, pin `F|OURO|AURYN|ELITEAURYN`,
-            ;;     both disjuncts are false and a VESTA lane aborted. The pin exists to stop two
-            ;;     LADDERS disagreeing about which ladder the vault pays on; a lane with no ladder
-            ;;     cannot disagree with one, and refusing it removed the ONLY way to pay a
-            ;;     delegation vault flat across the whole score.
-            ;;
-            ;;     KEYED ON PLAIN, NOT ON `family = BAR`, so the default for any future reward kind
-            ;;     is PINNED. The two are equivalent today -- PLAIN <=> family BAR, both directions
-            ;;     enforced below -- and they stop being equivalent the moment a third kind carries
-            ;;     a family. Then `family = BAR` lets it escape the pin silently, which is the
-            ;;     expensive answer; being refused until someone rules is the cheap one.
+            ;;THE DSA LANE PIN (PureV39). A delegation vault's lanes are scoped to ONE multiplet family,
+            ;;fixed by the vault manager at C_DefineDelegationVault. BAR means UNPINNED -- every ordinary
+            ;;aggregator and every row written before V39 -- so the guard is silent for them.
+            ;;IT BINDS LADDER LANES ONLY, keyed on PLAIN rather than on `family = BAR`, so the default for
+            ;;any future reward kind is PINNED. A flat VESTA lane on a pinned vault must still be addable.
+            ;;IT RUNS AFTER THE KIND DISPATCH, NOT BEFORE: placed first it SHADOWS the BAR message above,
+            ;;which `dsa-grand-tour` <<GT-12>> pins BY NAME. Moving it later costs nothing -- the
+            ;;transaction aborts either way and both messages stay reachable.
+            ;;Full note: rps-design-notes.md 1
             (let ((pin:string (UR_FVT|DsaFamilyId fvt-id)))
                 (enforce
                     (fold (or) false
@@ -3063,7 +3094,7 @@
     )
 
     (defun WI_FvtRewardAggregate:string
-        (fvt-id:string row:object{AcquisitionSchemasV8.FVT|RewardAggregate})
+        (fvt-id:string row:object{AcquisitionSchemasV9.FVT|RewardAggregate})
         @doc "Insert FVT|T|RewardAggregate row (issue only) — reward aggregates (#75 B' Stage 1)."
         (require-capability (SECURE))
         (insert FVT|T|RewardAggregate fvt-id row)
@@ -3152,7 +3183,7 @@
     )
 
     (defun WI_ScoreEntityLink:string
-        (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV8.FVT|ScoreEntityLink})
+        (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV9.FVT|ScoreEntityLink})
         @doc "Insert FVT|T|ScoreEntityLink full row (C_AddScoreEntity admission)."
         (require-capability (SECURE))
         (insert FVT|T|ScoreEntityLink (UCk_ScoreEntityLink fvt-id score-entity-id) row)
@@ -3163,6 +3194,92 @@
         @doc "Update enabled on FVT|T|ScoreEntityLink."
         (require-capability (SECURE))
         (update FVT|T|ScoreEntityLink (UCk_ScoreEntityLink fvt-id score-entity-id) {"enabled": enabled})
+    )
+
+    (defun WU_MemberCounts:string (fvt-id:string enabled-count:integer disabled-count:integer)
+        @doc "Set both member counters. `write`, not `update`: the row does not exist for any FVT \
+            \ predating this table, and the first membership change after the upgrade must \
+            \ create it rather than abort."
+        (require-capability (SECURE))
+        (write FVT|T|MemberCounts fvt-id
+            { "enabled-count" : enabled-count
+            , "disabled-count" : disabled-count
+            , "fvt-id" : fvt-id })
+    )
+
+    ;;Protection: Class 2 — SECURE
+    (defun XI_BumpMemberCounts:string (fvt-id:string d-enabled:integer d-disabled:integer)
+        @doc "Move both counters by a delta each. ONE function for every site that changes \
+            \ membership or enablement, so the pair can only ever be moved together."
+        (require-capability (SECURE))
+        (let
+            (
+                (c:object{AcquisitionSchemasV9.FVT|MemberCounts} (UR_FVT-MC|Counts fvt-id))
+            )
+            (WU_MemberCounts fvt-id
+                (+ (at "enabled-count" c) d-enabled)
+                (+ (at "disabled-count" c) d-disabled))
+        )
+    )
+
+    (defun WU_FarmTemplate:string
+        (fvt-id:string row:object{AcquisitionSchemasV9.FVT|FarmTemplate})
+        @doc "Write the farm template (CC_LatchFarmTemplate). `write`, NOT `insert`: the first \
+            \ version used insert and argued a row could only exist if the gate was bypassed. \
+            \ False -- C_ClearFarmTemplate BLANKS the row (Pact cannot delete), so a cleared farm \
+            \ still has one, and re-latching died on \"Value already found while in Insert mode\". \
+            \ The invariant is `exemplar-id = BAR`, not \"no row\"."
+        (require-capability (SECURE))
+        (write FVT|T|FarmTemplate fvt-id row)
+    )
+
+    (defun WU_FarmTemplate|Clear:string (fvt-id:string)
+        @doc "Return the farm to unlatched. BLANKED TO THE SENTINEL, NOT DELETED, because Pact \
+            \ cannot delete a row -- so \"unlatched\" has two representations (no row, or \
+            \ exemplar-id BAR) which UR_FVT-TPL|Template unifies into one. That unification is \
+            \ why URC_FvtIzLatched is a named function rather than an inline comparison."
+        (require-capability (SECURE))
+        (with-read FVT|T|FarmTemplate fvt-id { "fvt-id" := f }
+            (write FVT|T|FarmTemplate fvt-id
+                { "exemplar-id"       : BAR, "score-entity-type" : 0
+                , "precision"         : 0,   "mx-frozen"         : 0.0
+                , "mx-sleeping"       : 0.0, "mx-hibernated"     : 0.0
+                , "boosted"           : false, "deb-boost"       : false
+                , "fvt-id"            : f }))
+    )
+
+    (defun WU_PendingMember:string
+        (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV9.FVT|PendingMember})
+        @doc "Write a pending registration (C_RegisterScoreEntity, stranger branch). \
+            \ \
+            \ `write`, NOT `insert`, AND THE SAME MISTAKE WAS MADE TWICE. This shipped with \
+            \ `insert`, on the false premise that a key is written once. Pact CANNOT DELETE A \
+            \ ROW, so `WU_PendingMember|Clear` blanks to the BAR sentinel and the key \
+            \ SURVIVES -- so re-registering a score that was once rejected or withdrawn died \
+            \ on *Value already found while in Insert mode*. \
+            \ \
+            \ ITS SIBLING `WU_FarmTemplate` HAD THE IDENTICAL BUG, found and fixed the same \
+            \ way during PureV44: clear blanks, re-latch died on insert. That one was caught \
+            \ because a test re-latched. This one survived V44 because nothing ever dropped a \
+            \ pending row -- V44 wired the only drop to the admit path, and an admitted score \
+            \ can never be re-registered, so the collision was UNREACHABLE. The insert bug and \
+            \ the missing exit were one omission wearing two faces. \
+            \ \
+            \ Found 2026-11-26 by `farm-mixed-scores` <<FT-33>>, the first assertion that ever \
+            \ rejected a registration and then re-registered it."
+        (require-capability (SECURE))
+        (write FVT|T|PendingMember (UCk_FarmPending fvt-id score-entity-id) row)
+    )
+
+    (defun WU_PendingMember|Clear:string (fvt-id:string score-entity-id:string)
+        @doc "Clear a pending registration -- on admission, or on the registrant withdrawing it. \
+            \ Blanked to the BAR sentinel rather than deleted (Pact has no row delete), which \
+            \ `URC_FvtPendingExists` reads as absent exactly like a row that never existed."
+        (require-capability (SECURE))
+        (write FVT|T|PendingMember (UCk_FarmPending fvt-id score-entity-id)
+            { "registrant"        : BAR, "score-entity-type" : 0
+            , "swpair"            : BAR, "ghost-weight"      : 0.0
+            , "fvt-id"            : fvt-id, "score-entity-id" : score-entity-id })
     )
 
     (defun WU_ScoreEntityLink|GhostTvlWeight:string
@@ -3271,14 +3388,14 @@
     )
 
     (defun WI_MultipletFamily:string
-        (multiplet-family-id:string row:object{AcquisitionSchemasV8.FVT|MultipletFamily})
+        (multiplet-family-id:string row:object{AcquisitionSchemasV9.FVT|MultipletFamily})
         @doc "Insert FVT|T|MultipletFamily full row (C_IssueMultipletFamily only)."
         (require-capability (SECURE))
         (insert FVT|T|MultipletFamily multiplet-family-id row)
     )
 
     (defun WI_RpsGlobal:string
-        (fvt-id:string dptf-id:string row:object{AcquisitionSchemasV8.FVT|RPS|Global})
+        (fvt-id:string dptf-id:string row:object{AcquisitionSchemasV9.FVT|RPS|Global})
         @doc "Insert FVT|T|RPS|Global full row (C_AddRewardLink admission)."
         (require-capability (SECURE))
         (insert FVT|T|RPS|Global (UCk_RpsGlobal fvt-id dptf-id) row)
@@ -3401,28 +3518,28 @@
     )
 
     (defun WW_RpsStream:string
-        (fvt-id:string dptf-id:string position:integer row:object{AcquisitionSchemasV8.FVT|RPS|Stream})
+        (fvt-id:string dptf-id:string position:integer row:object{AcquisitionSchemasV9.FVT|RPS|Stream})
         @doc "Upsert a FVT|T|RPS|Stream row (add-stream + drip compaction rewrite; overwrites a stale pruned slot)."
         (require-capability (SECURE))
         (write FVT|T|RPS|Stream (UCk_RpsStream fvt-id dptf-id position) row)
     )
 
     (defun WI_RpsMember:string
-        (fvt-id:string score-entity-id:string dptf-id:string row:object{AcquisitionSchemasV8.FVT|RPS|Member})
+        (fvt-id:string score-entity-id:string dptf-id:string row:object{AcquisitionSchemasV9.FVT|RPS|Member})
         @doc "Insert FVT|T|RPS|Member full row (phase 2.1 ensure path)."
         (require-capability (SECURE))
         (insert FVT|T|RPS|Member (UCk_RpsMember fvt-id score-entity-id dptf-id) row)
     )
 
     (defun WW_RpsMember:string
-        (fvt-id:string score-entity-id:string dptf-id:string row:object{AcquisitionSchemasV8.FVT|RPS|Member})
+        (fvt-id:string score-entity-id:string dptf-id:string row:object{AcquisitionSchemasV9.FVT|RPS|Member})
         @doc "Upsert full FVT|T|RPS|Member row (Tier-2 settle paths)."
         (require-capability (SECURE))
         (write FVT|T|RPS|Member (UCk_RpsMember fvt-id score-entity-id dptf-id) row)
     )
 
     (defun WI_RpsUser:string
-        (user-id:string fvt-id:string score-entity-id:string dptf-id:string row:object{AcquisitionSchemasV8.FVT|RPS|User})
+        (user-id:string fvt-id:string score-entity-id:string dptf-id:string row:object{AcquisitionSchemasV9.FVT|RPS|User})
         @doc "Insert FVT|T|RPS|User full row (phase 2.1 ensure path)."
         (require-capability (SECURE))
         (insert FVT|T|RPS|User (UCk_RpsUser user-id fvt-id score-entity-id dptf-id) row)
@@ -3497,19 +3614,23 @@
     )
 
     ;;Protection: Class 1 — Innate protection offered by WI_ScoreEntityLink,
-    ;;Protection:          WU_Fvt|MemberLinkCount, WU_Fvt|MembershipMode,
-    ;;Protection:          WU_Fvt|TotalGhostTvlWeight, WU_Fvt|TotalDebScore
+    ;;Protection:          WU_Fvt|MemberLinkCount, XI_BumpMemberCounts,
+    ;;Protection:          WU_Fvt|MembershipMode, WU_Fvt|TotalGhostTvlWeight,
+    ;;Protection:          WU_Fvt|TotalDebScore
     (defun XI_AddScoreEntity:string
         (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal)
         @doc "Under SECURE: insert enabled ScoreEntityLink; farm adds W_i to S; lock membership-mode when non-mosaic."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
             )
             (WI_ScoreEntityLink fvt-id score-entity-id
                 (UDC_FVT|ScoreEntityLink score-entity-type 0 true swpair ghost-weight 0.0 false 0.0 0.0 STREAM_EPOCH fvt-id score-entity-id)
             )
             (WU_Fvt|MemberLinkCount fvt-id (+ (UR_FVT|MemberLinkCount fvt-id) 1))
+            ;; The enabled counter moves on the same line as the link count, so the
+            ;; invariant cannot be broken by adding a member and forgetting the counters.
+            (XI_BumpMemberCounts fvt-id 1 0)
             (if (and (not (UR_FVT|Mosaic fvt-id)) (= (UR_FVT|MembershipMode fvt-id) CT_MEMBERSHIP_MODE_BAR))
                 (WU_Fvt|MembershipMode fvt-id
                     (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
@@ -3528,9 +3649,65 @@
         )
     )
 
+    ;;Protection: Class 2 — SECURE
+    (defun XI_LatchFarmTemplate:string
+        (fvt-id:string score-entity-type:integer score-entity-id:string)
+        @doc "Under SECURE: snapshot <score-entity-id>'s shape as this farm's template. SNAPSHOT, \
+            \ NOT A POINTER -- `exemplar-id` is provenance and is never read back, because two \
+            \ of the exemplar's fields can still move after this runs."
+        (require-capability (SECURE))
+        (let
+            (
+                (f:object (URC_ScoreEntityTemplateFields score-entity-type score-entity-id))
+            )
+            (WU_FarmTemplate fvt-id
+                { "exemplar-id"       : score-entity-id
+                , "score-entity-type" : (at "score-entity-type" f)
+                , "precision"         : (at "precision" f)
+                , "mx-frozen"         : (at "mx-frozen" f)
+                , "mx-sleeping"       : (at "mx-sleeping" f)
+                , "mx-hibernated"     : (at "mx-hibernated" f)
+                , "boosted"           : (at "boosted" f)
+                , "deb-boost"         : (at "deb-boost" f)
+                , "fvt-id"            : fvt-id })
+        )
+    )
+
+    ;;Protection: Class 2 — SECURE
+    (defun XI_ClearFarmTemplate:string (fvt-id:string)
+        @doc "Under SECURE: return the farm to unlatched."
+        (require-capability (SECURE))
+        (WU_FarmTemplate|Clear fvt-id)
+    )
+
+    ;;Protection: Class 2 — SECURE
+    (defun XI_RegisterPending:string
+        (fvt-id:string score-entity-id:string registrant:string
+         score-entity-type:integer swpair:string ghost-weight:decimal)
+        @doc "Under SECURE: record a score its owner has offered to this farm. `swpair` and \
+            \ `ghost-weight` are carried because they were RESOLVED at registration and the \
+            \ admission write must use the same pair the gate validated."
+        (require-capability (SECURE))
+        (WU_PendingMember fvt-id score-entity-id
+            { "registrant"        : registrant
+            , "score-entity-type" : score-entity-type
+            , "swpair"            : swpair
+            , "ghost-weight"      : ghost-weight
+            , "fvt-id"            : fvt-id
+            , "score-entity-id"   : score-entity-id })
+    )
+
+    ;;Protection: Class 2 — SECURE
+    (defun XI_DropPending:string (fvt-id:string score-entity-id:string)
+        @doc "Under SECURE: clear a registration, on admission or on withdrawal."
+        (require-capability (SECURE))
+        (WU_PendingMember|Clear fvt-id score-entity-id)
+    )
+
     ;;Protection: Class 1 — Innate protection offered by WU_ScoreEntityLink|Enabled,
-    ;;Protection:          WU_Fvt|TotalGhostTvlWeight, WU_Fvt|TotalDebScore,
-    ;;Protection:          WU_RpsGlobal|DormantClaimCount, WU_Fvt|EarningLegCount
+    ;;Protection:          XI_BumpMemberCounts, WU_Fvt|TotalGhostTvlWeight,
+    ;;Protection:          WU_Fvt|TotalDebScore, WU_RpsGlobal|DormantClaimCount,
+    ;;Protection:          WU_Fvt|EarningLegCount
     (defun XI_ToggleScoreEntityLink:string
         (fvt-id:string score-entity-id:string enabled:bool)
         @doc "Under SECURE (FVT|C>TOGGLE-SCORE-ENTITY-LINK): flip enabled; farm adjusts S by ±W_i on change."
@@ -3563,6 +3740,13 @@
                 )
             )
             (WU_ScoreEntityLink|Enabled fvt-id score-entity-id enabled)
+            ;; Counters move with the flag, guarded by `changed`: a no-op toggle must not
+            ;; move them, or re-disabling an already-disabled member drives enabled negative.
+            (if changed
+                (if enabled
+                    (XI_BumpMemberCounts fvt-id 1 -1)
+                    (XI_BumpMemberCounts fvt-id -1 1))
+                "unchanged")
             (if (!= delta 0.0)
                 (WU_Fvt|TotalGhostTvlWeight fvt-id (+ (UR_FVT|TotalGhostTvlWeight fvt-id) delta))
                 fvt-id
@@ -3572,28 +3756,16 @@
                 fvt-id
             )
             ;;===>S1 T8 / T9 (2026-11-09)=== move this member's legs between EARNING and DORMANT.
-            ;;
-            ;;WHY A TOGGLE HAS TO TOUCH THESE COUNTERS AT ALL. A disabled member earns nothing from
-            ;;new injections (`settle-scores` filters on `enabled`) but -- since F3 -- can still
-            ;;COLLECT what it already accrued. So its legs are OWED-BUT-NOT-EARNING, which is
-            ;;exactly `dormant`. Leave them in `earning-leg-count` and the accrual restore counts
-            ;;legs that receive nothing: the count reads HIGH, never reaches 1, and the sweep stops
-            ;;firing. Leave them out of BOTH and it reads LOW: `= 1` fires while the disabled
-            ;;member is still owed, and the sweeper takes its rewards. That second one costs
-            ;;somebody money, which is why neither "do nothing" option is available.
-            ;;
-            ;;IT MOVES THE WHOLE EARNING-USER COUNT, NOT ONLY THE OWED ONES, AND THAT IS DELIBERATE.
-            ;;Counting only the owed legs would need, per user, whether their claimable on this
-            ;;member is positive -- a scan over the FVT's present users, on what is otherwise a
-            ;;point-write admin op. The wholesale move OVERCOUNTS `dormant` by the users who happen
-            ;;to be owed nothing, so the restored count can read high and the sweep can STALL while
-            ;;a member is disabled. That degrades to dust RETAINED, never dust misallocated -- the
-            ;;safe direction -- it is bounded to the abnormal state, and T9 reverses it exactly on
-            ;;re-enable.
-            ;;
-            ;;PER LANE, because `dormant-claim-count` is per (fvt, reward-token) while the earning
-            ;;count is not: a member's users earn on every enabled lane, so disabling it makes them
-            ;;dormant on every one. The loop is over LANES (a handful), never over users.
+            ;;A disabled member earns nothing from new injections but can still COLLECT what it accrued --
+            ;;owed-but-not-earning, which is exactly `dormant`. Leaving the legs in `earning-leg-count`
+            ;;reads HIGH and the sweep never fires; leaving them out of BOTH reads LOW and the sweeper takes
+            ;;a disabled member's rewards. Neither do-nothing option is available.
+            ;;IT MOVES THE WHOLE EARNING-USER COUNT, not only the owed ones, to avoid a per-user scan on a
+            ;;point-write admin op. That OVERCOUNTS `dormant` and can STALL the sweep -- dust RETAINED, not
+            ;;dust misallocated, bounded to the abnormal state, and T9 reverses it exactly on re-enable.
+            ;;PER LANE, because `dormant-claim-count` is per (fvt, reward-token) and the earning count is
+            ;;not. The loop is over LANES (a handful), never over users.
+            ;;Full note: rps-design-notes.md 6
             (if changed
                 (let
                     (
@@ -3809,33 +3981,14 @@
                                         (
                                             (rbt1-id:string (at "rbt-id" h-all))
                                             (rbt1-ladder:decimal (- (at "rbt-amount" h-all) rbt1-keep))
-                                            ;;THE LADDER COILS AS AQP|SC_NAME, 2026-10-29. It coiled as <collector>,
-                                            ;;which worked only because a self-collect is signed BY the collector: a
-                                            ;;coil's first leg transfers OUT of the coiler, so C_Transfer enforces its
-                                            ;;ownership. Reward EVICTION has no such signature -- the FVT owner
-                                            ;;triggers it for somebody else -- so this ladder was reachable by the
-                                            ;;beneficiary alone. ATSU::XB_Coil splits funder from recipient and the AQP
-                                            ;;remote-governor guard satisfies AQP|SC_NAME, so ONE core now serves both
-                                            ;;collect and evict. A second ladder would be a FOURTH copy of this
-                                            ;;arithmetic -- see AQP-RPSC::URC_CollectLadderPreview on why that is the hazard.
-                                            ;;MODULE-QUALIFIED 2026-10-29: that reader moved out of
-                                            ;;this module in the RPSC split, so the bare name now
-                                            ;;points at nothing a reader of THIS file can find.
-                                            ;;
-                                            ;;AMOUNTS ARE IDENTICAL: rbt-amount is a pure function of
-                                            ;;(ats, rt, amount) and XE_UpdateRUR takes no account, so nothing
-                                            ;;per-account depends on who coiled. Only the endpoints move, at a cost of
-                                            ;;ONE extra transfer leg -- hop 1 must land at AQP|SC_NAME because its
-                                            ;;output is SPLIT (keep-share to the collector, ladder-share coiled on),
-                                            ;;and the keep-share then needs its own transfer.
-                                            ;;
-                                            ;;THE SKIP BRANCHES CARRY THE WHOLE PAYOUT. The pre-fund used to send
-                                            ;;<payout> unconditionally, so a precision-skipped hop silently left the
-                                            ;;collector holding that portion as token-0. Sending only <amt-b> breaks
-                                            ;;that, so each skip is now explicit: no hop 1 => the collector takes the
-                                            ;;whole payout as token-0; no hop 2 => ALL of rbt1, not the keep-share.
-                                            ;;Getting this wrong short-pays a beneficiary by exactly the amount a
-                                            ;;rounding skip was meant to preserve.
+                                            ;;THE LADDER COILS AS AQP|SC_NAME, 2026-10-29. It coiled as <collector>, which worked only
+                                            ;;because a self-collect is signed BY the collector; reward EVICTION has no such signature, so
+                                            ;;the ladder was reachable by the beneficiary alone. ONE core now serves collect and evict.
+                                            ;;AMOUNTS ARE IDENTICAL -- only the endpoints move, at a cost of one extra transfer leg.
+                                            ;;THE SKIP BRANCHES CARRY THE WHOLE PAYOUT: no hop 1 => the collector takes the whole payout as
+                                            ;;token-0; no hop 2 => ALL of rbt1, not the keep-share. Getting this wrong short-pays a
+                                            ;;beneficiary by exactly the amount a rounding skip was meant to preserve.
+                                            ;;Full note: rps-design-notes.md 3
                                             (hop1:bool (> (at "rbt-amount" h-all) 0.0))
                                             (hop2:bool
                                                 (and (> rbt1-ladder 0.0)
@@ -3879,71 +4032,38 @@
          reward-dptf-id:string payout:decimal)
         @doc "PHASE 3.1 collect — coin step 3 · XI_URV|UpdateUnclaimedCount false when user-supply=0; \
             \ FVT adapt: deb-score=0 on this score."
-        ;; SECURE: granted by XI_2|BumpRpsGlobalUnclaimed (underlying W_).
-        ;;IDEMPOTENCY FIX 2026-09-14. This decremented on `deb == 0` ALONE, with no check that the
-        ;;caller was ever IN the claimant set -- so any account whose weight is 0 could decrement
-        ;;the counter for somebody else, once per call, for the price of gas.
-        ;;
-        ;;WHY IT WAS REACHABLE HERE AND NOT IN THE MODEL. These phases are a port of the Stoa `coin`
-        ;;UrStoa vault -- the comments still name the steps ("coin step 3"). In `coin`, step 1 is
-        ;;`C_Transmit`, which routes through `X_TRANSFER` -> `UEV_Amount "Transfer requires a
-        ;;positive amount"`, so a caller with nothing to collect ABORTS before step 3 is reached.
-        ;;The port made its step 1 SKIP on a zero payout instead of aborting
-        ;;(`(if (<= payout 0.0) (UC_EmptyOc) ...)`), and with the abort gone the decrement became
-        ;;reachable by anyone. One divergence from the model, three steps away from its consequence.
-        ;;
-        ;;THE GUARD: a caller is in the claimant set iff it still has weight, OR it has unsettled
-        ;;pending. That is exactly the rule the STAKE path already uses to LEAVE the set --
-        ;;XI_1|BookUnclaimedForFvtRewardLine decrements on `was-claimant AND (not is-claimant) AND
-        ;;(not any-pending)`, deliberately keeping a fully-unstaked user counted while pending
-        ;;remains so that this collect can retire them. So:
+        ;;SECURE: granted by XI_2|BumpRpsGlobalUnclaimed (underlying W_).
+        ;;IDEMPOTENCY GUARD. A caller is in the claimant set iff it still has weight, OR it has
+        ;;unsettled pending -- the same rule the STAKE path uses to LEAVE the set, so reader and writer
+        ;;agree on who is counted:
         ;;   deb == 0 AND pending  > 0  -> unstaked with a live claim; retire them now   (decrement)
         ;;   deb == 0 AND pending == 0  -> already retired at unstake, or never counted   (no-op)
-        ;;Reader and writer now agree on who is counted, the same correction GS-07 made to P|UR_IMP.
-        ;;
-        ;;ORDERING: CC_Collect calls this in PHASE 3, which used to run AFTER the PHASE 2 pending
-        ;;reset -- by which point `pending` is 0 for everyone and the two cases above are
-        ;;indistinguishable. PHASE 3 is now sequenced BEFORE PHASE 2; the two touch disjoint state
-        ;;(counters vs pending-rewards) so the swap is observationally inert for every other caller.
+        ;;Without it, any zero-weight account could decrement the counter for somebody else.
+        ;;ORDERING IS LOAD-BEARING: PHASE 3 runs BEFORE the PHASE 2 pending reset, after which
+        ;;`pending` is 0 for everyone and the two cases above are indistinguishable. The two phases
+        ;;touch disjoint state, so the swap is observationally inert for every other caller.
+        ;;Full note: rps-design-notes.md 5
         (let
             (
                 (deb:decimal (URC_ScoreEntityUserWeight patron fvt-id pool-id score-entity-type score-entity-id))
-                ;;THE PAYOUT IS PASSED IN, AND BOTH ALTERNATIVES WERE TRIED AND MEASURED WRONG.
-                ;;
-                ;;`pending-rewards` (the first attempt) is only the BANKED part of a claim; a
-                ;;staker's accrual lives in the RPS delta until collect settles it, so the field
-                ;;reads 0 for the common case -- a still-staked holder collecting accrued rewards.
-                ;;Measured: the first collector was paid 3.5 and the count stayed at 2.
-                ;;
-                ;;RE-READING `URC_CollectClaimableRewards` here (the second attempt) is wrong for a
-                ;;subtler reason: PHASE 5 runs BEFORE this phase and has ALREADY decremented
-                ;;available-rewards, so for the LAST claimant -- the one that just swept the lane --
-                ;;the re-read returns 0 and the retirement silently does not fire. Measured: the
-                ;;sweep paid out correctly and the count stopped at 1 instead of 0.
-                ;;
-                ;;So the condition must be the figure PHASE 5 ITSELF used, threaded from the caller.
-                ;;That is also the only version that cannot drift from what was actually paid.
+                ;;THE PAYOUT IS PASSED IN, AND BOTH ALTERNATIVES WERE TRIED AND MEASURED WRONG. `pending-rewards`
+                ;;is only the BANKED part of a claim, so it reads 0 for a still-staked holder. Re-reading
+                ;;`URC_CollectClaimableRewards` is wrong for a subtler reason: PHASE 5 has already decremented
+                ;;available-rewards, so for the LAST claimant the re-read returns 0 and the retirement silently
+                ;;does not fire. The condition must be the figure PHASE 5 ITSELF used, threaded from the caller
+                ;;-- also the only version that cannot drift from what was actually paid.
+                ;;Full note: rps-design-notes.md 10
             )
-            ;;S1 (2026-11-09): A COLLECT NOW RETIRES THE LEG WHENEVER IT ZEROED A CLAIM.
-            ;;
-            ;;THE OLD CONDITION WAS `deb == 0 AND pending > 0` -- i.e. retire only an account that
-            ;;had already UNSTAKED. A still-staked account that collected to zero was never retired,
-            ;;which is the whole of S1: the count only ever fell at an unstake, so on a live
-            ;;aggregator it never reached 1 and the last-claimant dust sweep was unreachable.
-            ;;
-            ;;THE NEW CONDITION IS `pending > 0` ALONE -- this leg had something to collect, and the
-            ;;collect has now taken it, so it is no longer a leg with a positive claimable. It is
-            ;;restored at the next accrual by `XI_2|RestoreUnclaimedFromCounts`, which counts it
-            ;;through `earning-leg-count` if it is still staked.
-            ;;
-            ;;AND A DORMANT LEG IS RETIRED FROM BOTH COUNTERS (T4). `deb == 0` means this leg earns
-            ;;nothing at the next accrual, so it was counted in `dormant-claim-count`; leaving it
-            ;;there would hold the restored figure permanently high and make `= 1` unreachable all
-            ;;over again -- the defect, one counter over.
-            ;;
-            ;;ORDERING IS UNCHANGED AND STILL LOAD-BEARING: this runs in PHASE 3, BEFORE the PHASE 2
-            ;;pending reset, because afterwards `pending` is 0 for everyone and no condition here
-            ;;could distinguish a leg that had a claim from one that never did.
+            ;;S1 (2026-11-09): A COLLECT RETIRES THE LEG WHENEVER IT ZEROED A CLAIM, staked or not.
+            ;;THE CONDITION IS `pending > 0` ALONE. It was `deb == 0 AND pending > 0` -- retire only an
+            ;;account that had already UNSTAKED -- so a still-staked account that collected to zero was
+            ;;never retired and the dust sweep was unreachable. It is restored at the next accrual by
+            ;;`XI_2|RestoreUnclaimedFromCounts` if it is still staked.
+            ;;A DORMANT LEG IS RETIRED FROM BOTH COUNTERS (T4): `deb == 0` means it earns nothing next
+            ;;accrual, so leaving it in `dormant-claim-count` holds the restored figure permanently high.
+            ;;ORDERING IS LOAD-BEARING: PHASE 3, BEFORE the PHASE 2 pending reset, after which no condition
+            ;;here could distinguish a leg that had a claim from one that never did.
+            ;;Full note: rps-design-notes.md 8
             (if (> payout 0.0)
                 (do
                     ;;T3: the leg no longer has a positive claimable.
@@ -3967,14 +4087,14 @@
 
     ;;Protection: Class 1 — Innate protection offered by WU_Fvt|TotalDebScore
     (defun XI_SyncFvtTotalDebMirrors:object{IgnisCollectorV4.OutputCumulator}
-        (pre-member-debs:[object{AcquisitionSchemasV8.FVT|MemberPreDeb}])
+        (pre-member-debs:[object{AcquisitionSchemasV9.FVT|MemberPreDeb}])
         @doc "After SCORE phase 4 (M2/#11): INCREMENTALLY update each touched vault/treasury member's FVT \
             \ total-deb-score mirror by (new live deb-weight − pre-SCORE deb-weight). No `keys` scan — only the \
             \ members settled this tx are touched (bounded). Farm members are skipped (ghost-tvl / split-at-inject). \
             \ Sequential map accumulates correctly when several members share one FVT."
         ;; SECURE: granted by WU_Fvt|TotalDebScore (underlying W_).
         (map
-            (lambda (m:object{AcquisitionSchemasV8.FVT|MemberPreDeb})
+            (lambda (m:object{AcquisitionSchemasV9.FVT|MemberPreDeb})
                 (let
                     (
                         (fvt-id:string (at "fvt-id" m))
@@ -4002,7 +4122,7 @@
     ;;Protection: Class 1 — Innate protection offered by WU_ScoreEntityLink|TotalLaneWeight,
     ;;Protection:          WW_MemberUserWeight
     (defun XI_SyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string settle-plans:[object{AcquisitionSchemasV8.FVT|SettleScorePlan}])
+        (beneficiary-id:string settle-plans:[object{AcquisitionSchemasV9.FVT|SettleScorePlan}])
         @doc "Phase 4.6 — after SCORE: for each TRUE-triplet member (any FVT class) the staker touched, \
             \ re-snapshot the user's Level-1 weight (live w-user) and adjust ScoreEntityLink.total-lane-weight \
             \ by (new − old). Mirrors the read-old-at-2.3 / write-after-SCORE ordering XI_SyncFvtTotalDebMirrors \
@@ -4013,10 +4133,10 @@
         ;; SECURE: granted by WU_ScoreEntityLink|TotalLaneWeight / WW_MemberUserWeight (underlying W_).
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
             )
             (map
-                (lambda (plan:object{AcquisitionSchemasV8.FVT|SettleScorePlan})
+                (lambda (plan:object{AcquisitionSchemasV9.FVT|SettleScorePlan})
                     (let
                         (
                             (fvt-id:string (at "fvt-id" plan))
@@ -4098,7 +4218,7 @@
 
     ;;Protection: Class 1 — Innate protection offered by XI_ReleaseStream
     (defun XI_RpsPreScore:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV8.FVT|StakeSettleBundle})
+        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV9.FVT|StakeSettleBundle})
         @doc "RPS prelude orchestrator — ghost TVL sync, ensure rows, bank pending at OLD deb (UrStoa UpdatePendingRewards block)."
         ;; SECURE: granted by XI_1|SyncFarmGhostTvlForEmployedScores / XI_1|EnsureScoreRewardRows / XI_1|BankScorePendingRewards (underlying W_).
         (let
@@ -4108,20 +4228,20 @@
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                 (settle-scores:[string] (at "settle-scores" settle-bundle))
                 (distinct-fvts:[string] (at "distinct-fvts" settle-bundle))
-                (settle-plans:[object{AcquisitionSchemasV8.FVT|SettleScorePlan}] (at "settle-plans" settle-bundle))
+                (settle-plans:[object{AcquisitionSchemasV9.FVT|SettleScorePlan}] (at "settle-plans" settle-bundle))
             )
             ;; PHASE 2.0 — DRIP every affected reward lane FIRST (checkpoint) so the ghost-TVL / Tier-2 settle and
             ;; the per-user banking below run against the now-current index (streamed rewards vest up to `now`).
             ;; Uses the plans' own reward-dptf-ids (no extra scan); a lane shared by two plans is dripped twice —
             ;; the 2nd drip is a no-op (elapsed 0). No-op entirely when no lane on the plan carries a live stream.
             (map
-                (lambda (plan:object{AcquisitionSchemasV8.FVT|SettleScorePlan})
+                (lambda (plan:object{AcquisitionSchemasV9.FVT|SettleScorePlan})
                     (map (lambda (reward-dptf-id:string) (XI_ReleaseStream (at "fvt-id" plan) reward-dptf-id))
                          (at "reward-dptf-ids" plan)))
                 settle-plans)
             (XI_1|SyncFarmGhostTvlForEmployedScores settle-plans)
             (map
-                (lambda (plan:object{AcquisitionSchemasV8.FVT|SettleScorePlan})
+                (lambda (plan:object{AcquisitionSchemasV9.FVT|SettleScorePlan})
                     (do
                         (XI_1|EnsureScoreRewardRows beneficiary-id plan)
                         (XI_1|BankScorePendingRewards beneficiary-id pool-id plan)
@@ -4140,7 +4260,7 @@
 
     ;;Protection: Class 1 — Innate protection offered by XI_2|EnsureRpsMemberRow
     (defun XI_1|EnsureScoreRewardRows
-        (beneficiary-id:string plan:object{AcquisitionSchemasV8.FVT|SettleScorePlan})
+        (beneficiary-id:string plan:object{AcquisitionSchemasV9.FVT|SettleScorePlan})
         @doc "Phase 2.2 — UrStoa ≡ insert UrStoaVaultUser when account absent (IzAccount false)."
         ;; SECURE: granted by XI_2|EnsureRpsMemberRow (underlying W_).
         (let
@@ -4168,7 +4288,7 @@
     ;;Protection: Class 1 — Innate protection offered by XI_2|SettleMemberTier2,
     ;;Protection:          XI_2|BankUserTier1Pending
     (defun XI_1|BankScorePendingRewards
-        (beneficiary-id:string pool-id:string plan:object{AcquisitionSchemasV8.FVT|SettleScorePlan})
+        (beneficiary-id:string pool-id:string plan:object{AcquisitionSchemasV9.FVT|SettleScorePlan})
         @doc "Phase 2.3 — UrStoa ≡ XI_URV|UpdatePendingRewards (bank at OLD deb × ΔL_i)."
         ;; SECURE: granted by XI_2|SettleMemberTier2 / XI_2|BankUserTier1Pending (underlying W_).
         (let
@@ -4196,8 +4316,8 @@
     ;;Protection: Class 1 — Innate protection offered by WU_ScoreEntityLink|GhostTvlWeight,
     ;;Protection:          WU_Fvt|TotalGhostTvlWeight
     (defun XI_1|SyncFarmGhostTvlForEmployedScores:object{IgnisCollectorV4.OutputCumulator}
-        (score-plans:[object{AcquisitionSchemasV8.FVT|SettleScorePlan}])
-        @doc "Core ghost-TVL sync (phase 2.1 / inject / collect): SWP→FVT reconcile per object{AcquisitionSchemasV8.FVT|SettleScorePlan}. \
+        (score-plans:[object{AcquisitionSchemasV9.FVT|SettleScorePlan}])
+        @doc "Core ghost-TVL sync (phase 2.1 / inject / collect): SWP→FVT reconcile per object{AcquisitionSchemasV9.FVT|SettleScorePlan}. \
             \ Caller builds plans once with reward-dptf-ids from a single URH_FVT|SettleFvtRewardBundle — no URD in child XI. \
             \ Per row: read SWP::UR_StoaValue via swpair; if W_live ≠ W_cached settle Tier-2 at old W_i, \
             \ write ghost-tvl-weight, adjust FVT|T.total-ghost-tvl-weight. \
@@ -4209,7 +4329,7 @@
             )
             ;; map: employed score plans (farm ghost-TVL reconcile per score × FVT link)
             (map
-                (lambda (plan:object{AcquisitionSchemasV8.FVT|SettleScorePlan})
+                (lambda (plan:object{AcquisitionSchemasV9.FVT|SettleScorePlan})
                     (let
                         (
                             (score-entity-type:integer (at "score-entity-type" plan))
@@ -4526,7 +4646,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
                 (triplet:bool (= score-entity-type CT_SCORE_ENTITY_TRIPLET))
                 (bronze-id:string (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletBronzeScoreId score-entity-id) score-entity-id))
                 (silver-id:string (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id) score-entity-id))
@@ -4537,7 +4657,7 @@
             (if (URC_FvtMemberDebNeedsFix fvt-id user-id score-entity-type score-entity-id)
                 (let
                     (
-                        (pre-member-debs:[object{AcquisitionSchemasV8.FVT|MemberPreDeb}]
+                        (pre-member-debs:[object{AcquisitionSchemasV9.FVT|MemberPreDeb}]
                             [ {"fvt-id"            : fvt-id
                               ,"score-entity-type" : score-entity-type
                               ,"score-entity-id"   : score-entity-id
@@ -4603,7 +4723,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (triplet:bool (= score-entity-type CT_SCORE_ENTITY_TRIPLET))
                 (triplet-true:bool (and (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletTrueTriplet score-entity-id)))
@@ -4628,7 +4748,7 @@
             ;; swept class's boost part stale in the very rows the weight is read from. One path for everyone.
             (let
                 (
-                    (pre-member-debs:[object{AcquisitionSchemasV8.FVT|MemberPreDeb}]
+                    (pre-member-debs:[object{AcquisitionSchemasV9.FVT|MemberPreDeb}]
                         [ {"fvt-id"            : fvt-id
                           ,"score-entity-type" : score-entity-type
                           ,"score-entity-id"   : score-entity-id
@@ -4797,7 +4917,7 @@
                                 (lambda (acc:object idx:integer)
                                     (let*
                                         (
-                                            (s:object{AcquisitionSchemasV8.FVT|RPS|Stream} (UR_FVT-RS|Stream fvt-id reward-dptf-id idx))
+                                            (s:object{AcquisitionSchemasV9.FVT|RPS|Stream} (UR_FVT-RS|Stream fvt-id reward-dptf-id idx))
                                             (remaining:decimal (- (at "amount" s) (at "released" s)))
                                             (finished:bool (>= now (at "finish" s)))
                                             (rel:decimal
@@ -4825,24 +4945,20 @@
                             )
                         )
                         (total:decimal (at "total" walk))
-                        (survivors:[object{AcquisitionSchemasV8.FVT|RPS|Stream}] (at "keep" walk))
+                        (survivors:[object{AcquisitionSchemasV9.FVT|RPS|Stream}] (at "keep" walk))
                         (k:integer (length survivors))
                     )
                     ;; 1. distribute the released slice (also flushes escrowed zombie; zero-weight interval → zombie)
                     (if (> total 0.0) (XI_DistributeInjectAmount fvt-id reward-dptf-id total) (UC_EmptyOc))
-                    ;; 1b. RESTORE unclaimed-count · S1 T2, 2026-11-09
-                    ;;
-                    ;;T2 IS THE TRANSITION THAT IS EASIEST TO MISS, and missing it is the dangerous
-                    ;;direction. A streamed lane's claimables go positive as the CLOCK moves -- there
-                    ;;is no injection at all. Restoring only at inject (T1) would leave such a lane
-                    ;;reading LOW, so `= 1` fires while other legs are owed and the sweeper takes
-                    ;;their rewards. Any implementation of S1 that handles only T1 is wrong.
-                    ;;
-                    ;;GUARDED ON `total > 0.0` FOR THE SAME REASON THE DISTRIBUTE IS: a drip that
-                    ;;released nothing made no claimable positive, so there is nothing to restore and
-                    ;;rewriting the count would only overwrite a figure the collects have been
-                    ;;correctly decrementing. `XI_ReleaseStream` is called at the TOP of inject and
-                    ;;of collect, so this runs often and must be inert when it has no work.
+                    ;;1b. RESTORE unclaimed-count · S1 T2.
+                    ;;T2 IS THE TRANSITION EASIEST TO MISS, and missing it is the dangerous direction: a streamed
+                    ;;lane's claimables go positive as the CLOCK moves, with no injection at all. Restore only at
+                    ;;inject (T1) and such a lane reads LOW, so `= 1` fires while other legs are owed and the
+                    ;;sweeper takes their rewards. Any implementation of S1 that handles only T1 is wrong.
+                    ;;GUARDED ON `total > 0.0`, like the distribute: a drip that released nothing made no claimable
+                    ;;positive. `XI_ReleaseStream` is called at the top of inject AND of collect, so this runs often
+                    ;;and must be inert when it has no work.
+                    ;;Full note: rps-design-notes.md 11
                     (if (> total 0.0) (XI_2|RestoreUnclaimedFromCounts fvt-id reward-dptf-id) (UC_EmptyOc))
                     ;; 2. rewrite survivors compacted to positions 1..k (position field re-stamped)
                     (if (> k 0)
@@ -4850,7 +4966,7 @@
                             (lambda (i:integer)
                                 (let
                                     (
-                                        (r:object{AcquisitionSchemasV8.FVT|RPS|Stream} (at i survivors))
+                                        (r:object{AcquisitionSchemasV9.FVT|RPS|Stream} (at i survivors))
                                     )
                                     (WW_RpsStream fvt-id reward-dptf-id (+ i 1)
                                         (UDC_FVT|RPS|Stream (at "rate" r) (at "finish" r) (at "amount" r)
@@ -4902,29 +5018,16 @@
                     ;; (divisor > 0 → farm split-at-inject / vault G bump, available-rewards += R_eff, zombie→0) and
                     ;; the ESCROW-on-empty case (divisor 0 → hold `amount` as zombie, kept out of the M1 sweep).
                     (XI_DistributeInjectAmount fvt-id reward-dptf-id amount)
-                    ;;===>PHASE 4.1=== RESTORE unclaimed-count · S1, 2026-11-09
-                    ;;
-                    ;;THIS SLOT WAS A COMMENT FOR AS LONG AS IT EXISTED -- "Do not reset
-                    ;;unclaimed-count · UrStoa comment-only slot" -- inherited from the canonical
-                    ;;`coin` vault, where the reset WAS removed, and removed CORRECTLY: it reset to
-                    ;;`nzs`, and `nzs` cannot see an account that unstaked while still owed, so the
-                    ;;count read LOW, `= 1` fired while someone else was owed, and the sweeper took
-                    ;;their rewards. coin's live source states that reasoning twice.
-                    ;;
-                    ;;WHAT WAS LOST IN INHERITING THE CONCLUSION WITHOUT THE REASON: with NO restore
-                    ;;at all, `unclaimed-count` only ever falls at an unstake, so on a live
-                    ;;aggregator it never reaches 1 and the dust sweep is unreachable. Measured on
-                    ;;mainnet 2026-11-08: the count exceeded the positive-claimable leg count on ALL
-                    ;;ELEVEN live lanes, and three lanes held a balance with ZERO collectable legs.
-                    ;;
-                    ;;THE RESTORE IS SAFE BECAUSE IT DOES NOT USE A STAKE-SIDE COUNT. It is
-                    ;;`earning-leg-count + dormant-claim-count`, and the dormant half is exactly the
-                    ;;set `nzs` was blind to. Two point reads and one write -- O(1), so inject stays
-                    ;;agnostic to the number of legs.
-                    ;;
-                    ;;AFTER PHASE 2+3, NOT BEFORE: the distribute is what makes the claimables
-                    ;;positive, so the count being restored has to describe the state that phase
-                    ;;left behind.
+                    ;;===>PHASE 4.1=== RESTORE unclaimed-count from `earning-leg-count + dormant-claim-count`.
+                    ;;This slot was a comment for as long as it existed, inherited from the `coin` vault where the
+                    ;;reset was removed CORRECTLY -- it reset to `nzs`, which cannot see an account that unstaked
+                    ;;while still owed. Inheriting the conclusion without the reason cost the sweep entirely: with
+                    ;;NO restore the count only falls at an unstake, so on a live aggregator it never reaches 1.
+                    ;;Measured on mainnet 2026-11-08, it exceeded the positive-claimable leg count on ALL ELEVEN
+                    ;;live lanes. The dormant half is exactly the set `nzs` was blind to. Two point reads and one
+                    ;;write -- O(1), so inject stays agnostic to the number of legs.
+                    ;;AFTER PHASE 2+3, NOT BEFORE: the distribute is what makes the claimables positive.
+                    ;;Full note: rps-design-notes.md 7
                     (XI_2|RestoreUnclaimedFromCounts fvt-id reward-dptf-id)
                     (URCi_Inject op-key fvt-id [fvt-id reward-dptf-id (format "{}" [amount])])
                 ]
@@ -5032,7 +5135,7 @@
                 (lambda (acc:object sid:string)
                     (let
                         (
-                            (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                            (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
                             (seen-before:integer (at "seen" acc))
                             (fvt:string (ref-SCR::UR_SCR|ScoreFvtLink sid))
                             (member:string
@@ -5133,42 +5236,17 @@
     ;;Protection: Class 1 — Innate protection offered by WU_RpsGlobal|UnclaimedCount
     (defun XI_2|RestoreUnclaimedFromCounts:object{IgnisCollectorV4.OutputCumulator}
         (fvt-id:string reward-dptf-id:string)
-        @doc "ACCRUAL (T1 inject · T2 stream release): reset this lane's `unclaimed-count` to the \
-            \ number of legs that now have a positive claimable -- `earning-leg-count + \
-            \ dormant-claim-count`. \
-            \ \
-            \ THIS IS THE PHASE THE PORT LEFT AS A COMMENT. The inject core carries a named slot, \
-            \ `PHASE 4.1 -- Do not reset unclaimed-count`, inherited from the canonical `coin` vault \
-            \ where the reset was REMOVED because it reset to `nzs` -- and `nzs` cannot see an \
-            \ account that unstaked while still owed, so the count read LOW and the sweeper took \
-            \ another account's rewards. That reasoning is correct and is why this does NOT reset to \
-            \ a stake-side count: the dormant legs are counted separately and ADDED back. \
-            \ \
-            \ O(1), WHICH IS THE WHOLE REASON THE SECOND COUNTER EXISTS. Inject must not scale with \
-            \ the number of legs -- two point reads and one write, no walk. \
-            \ \
-            \ T2 IS NOT OPTIONAL. A streamed lane's claimables go positive as the clock moves, with \
-            \ no injection at all; restoring only at inject would leave such a lane reading LOW and \
-            \ fire `= 1` while other legs are owed. \
-            \ \
-            \ THE APPROXIMATION, STATED: a staker whose share FLOORS to zero is counted here and \
-            \ will never collect, so the count can stall above 1 and the sweep not fire. That \
-            \ degrades to dust RETAINED, never dust misallocated -- the same state as before this \
-            \ change, and strictly safer than the alternative of reading low. \
-            \ \
-            \ AND IT REFUSES TO RESTORE A ZERO OVER A POSITIVE STORED COUNT, which is what makes \
-            \ this phase safe on a row the 2026-11-10 repair never reached. Both counters read 0 on \
-            \ a row that predates them -- correctly, because the guarded readers default rather \
-            \ than abort -- so an unguarded restore would write 0 over a lane whose legs are still \
-            \ owed, and the next collect would see a count below 1 and sweep the WHOLE lane to one \
-            \ account. That is the one irreversible direction. Skipping the write instead leaves \
-            \ the stored (over-)count in place: the sweep stalls, dust is retained, and the figure \
-            \ corrects itself the moment the migration runs or any leg stakes. \
-            \ \
-            \ THE CASE IT GIVES UP IS EMPTY: `restored = 0` means no leg earns and no leg is owed, \
-            \ so there is no claimant the count could mis-pay. Such a lane's residue is reached by \
-            \ the whole-aggregator evict, which zeroes each lane exactly. The deploy ORDER is \
-            \ therefore no longer load-bearing for correctness -- only for how long the dust sits."
+        @doc "ACCRUAL (T1 inject · T2 stream release): reset this lane's `unclaimed-count` to the number of \
+            \ legs that now have a positive claimable -- `earning-leg-count + dormant-claim-count`. \
+            \ O(1), WHICH IS WHY THE SECOND COUNTER EXISTS: two point reads and one write, so inject does \
+            \ not scale with the number of legs. T2 IS NOT OPTIONAL -- a streamed lane's claimables go \
+            \ positive with no injection at all. \
+            \ AND IT REFUSES TO RESTORE A ZERO OVER A POSITIVE STORED COUNT. Both counters read 0 on a row \
+            \ that predates them, so an unguarded restore would write 0 over a lane whose legs are still \
+            \ owed and the next collect would sweep the WHOLE lane to one account -- the one irreversible \
+            \ direction. Skipping leaves the stored over-count: the sweep stalls, dust is RETAINED, and the \
+            \ figure corrects itself at the next stake. \
+            \ Full note: rps-design-notes.md 16"
         ;; SECURE: granted by WU_RpsGlobal|UnclaimedCount (underlying W_).
         ;;RETURNS AN EMPTY CUMULATOR, not the writer's string: this runs as a PHASE inside the
         ;;inject and drip cumulator chains, which are typed `[object{OutputCumulator}]`. It bills
@@ -5246,8 +5324,8 @@
             pool-id:string
             fvt-id:string
             reward-dptf-id:string
-            plans:[object{AcquisitionSchemasV8.FVT|SettleScorePlan}]
-            pre-nz-flags:[object{AcquisitionSchemasV8.FVT|ScorePreNzFlag}]
+            plans:[object{AcquisitionSchemasV9.FVT|SettleScorePlan}]
+            pre-nz-flags:[object{AcquisitionSchemasV9.FVT|ScorePreNzFlag}]
         )
         @doc "Internal (phase 2.35 · depth 1]): one (fvt, reward-dptf) unclaimed transition — OR was/is across pool employed scores on that fvt."
         ;; SECURE: granted by XI_2|BumpRpsGlobalUnclaimed (underlying W_).
@@ -5256,7 +5334,7 @@
                 (was-claimant:bool
                     (fold (or) false
                         (map
-                            (lambda (plan:object{AcquisitionSchemasV8.FVT|SettleScorePlan})
+                            (lambda (plan:object{AcquisitionSchemasV9.FVT|SettleScorePlan})
                                 (fold (or) false
                                     (map
                                         (lambda (score-id:string)
@@ -5273,7 +5351,7 @@
                 (is-claimant:bool
                     (fold (or) false
                         (map
-                            (lambda (plan:object{AcquisitionSchemasV8.FVT|SettleScorePlan})
+                            (lambda (plan:object{AcquisitionSchemasV9.FVT|SettleScorePlan})
                                 (fold (or) false
                                     (map
                                         (lambda (score-id:string)
@@ -5291,24 +5369,15 @@
                     (URC_StakeAnyPendingOnFvtRewardLine beneficiary-id fvt-id reward-dptf-id plans)
                 )
             )
-            ;;S1 (2026-11-09): THE EARNING COUNT MOVES HERE, and `unclaimed-count` NO LONGER DOES.
-            ;;
-            ;;WHY THE OLD RULE COULD NOT WORK. `unclaimed-count` was incremented when an account
-            ;;became a claimant and decremented when it stopped being one -- so a STILL-STAKED
-            ;;account that collected to zero was never retired. On a live aggregator the count
-            ;;therefore never reached 1 and the last-claimant dust sweep was unreachable. Measured
-            ;;on mainnet: the count exceeded the positive-claimable leg count on ALL ELEVEN lanes.
-            ;;
-            ;;WHAT MOVES NOW. This site maintains `earning-leg-count` -- the `(user, member)` legs
-            ;;that will RECEIVE a share of the next accrual -- and, when a leg leaves with a live
-            ;;claim, moves it into `dormant-claim-count`. `unclaimed-count` itself is RESTORED at
-            ;;accrual from `earning + dormant` and DECREMENTED at collect; see
-            ;;`XI_1|BookCollectUnclaimed` and `XI_2|RestoreUnclaimedFromCounts`.
-            ;;
-            ;;T7 (stake) DELIBERATELY DOES NOT TOUCH `unclaimed-count`. Staking grants future
-            ;;accrual, not a present claim -- the new staker's claimable is 0 until the next inject
-            ;;or stream release. Counting it now would hold the count above the number of legs that
-            ;;can actually be collected and make `= 1` unreachable again, which is the defect.
+            ;;S1 (2026-11-09): THIS SITE MAINTAINS `earning-leg-count` -- the (user, member) legs that will
+            ;;RECEIVE a share of the next accrual -- and moves a leg into `dormant-claim-count` when it
+            ;;leaves with a live claim. `unclaimed-count` is RESTORED at accrual from `earning + dormant`
+            ;;and DECREMENTED at collect; see XI_1|BookCollectUnclaimed, XI_2|RestoreUnclaimedFromCounts.
+            ;;T7 (stake) DELIBERATELY DOES NOT TOUCH `unclaimed-count`. Staking grants future accrual, not a
+            ;;present claim -- the new staker's claimable is 0 until the next inject or stream release.
+            ;;Counting it now holds the count above the collectable leg count and makes `= 1` unreachable,
+            ;;which is the defect this whole scheme exists to repair.
+            ;;Full note: rps-design-notes.md 9
             (if (and (not was-claimant) is-claimant)
                 ;;T7: a new earning leg. No claim yet.
                 (XI_2|BumpFvtEarningLegs fvt-id true)
@@ -5334,7 +5403,7 @@
             ;; #10 Tier-1: the SAME claimant transition, but per MEMBER (plan), drives that member's mini-vault
             ;; unclaimed-count — so the member sweep knows when its last user is collecting.
             (map
-                (lambda (plan:object{AcquisitionSchemasV8.FVT|SettleScorePlan})
+                (lambda (plan:object{AcquisitionSchemasV9.FVT|SettleScorePlan})
                     (let
                         (
                             (m-entity:string (at "score-entity-id" plan))
@@ -5374,7 +5443,7 @@
 
     ;;Protection: Class 1 — Innate protection offered by XI_1|BookUnclaimedForFvtRewardLine
     (defun XI_BookStakeUnclaimedCounts:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV8.FVT|StakeSettleBundle})
+        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV9.FVT|StakeSettleBundle})
         @doc "Internal (C_*StakeFlow phase 2.35 · depth 0]): RPS|Global unclaimed-count after SCORE (UrStoa XI_URV|UpdateUnclaimedCount). \
             \ Once per (fvt-id, reward-dptf-id) per tx — OR was/is claimant across employed scores on that fvt in this pool. \
             \ Decrement only when user leaves claimant set and has no pending on that reward line. \
@@ -5386,17 +5455,17 @@
                 ;;
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                 (distinct-fvts:[string] (at "distinct-fvts" settle-bundle))
-                (settle-plans:[object{AcquisitionSchemasV8.FVT|SettleScorePlan}] (at "settle-plans" settle-bundle))
-                (pre-nz-flags:[object{AcquisitionSchemasV8.FVT|ScorePreNzFlag}] (at "pre-nz-flags" settle-bundle))
+                (settle-plans:[object{AcquisitionSchemasV9.FVT|SettleScorePlan}] (at "settle-plans" settle-bundle))
+                (pre-nz-flags:[object{AcquisitionSchemasV9.FVT|ScorePreNzFlag}] (at "pre-nz-flags" settle-bundle))
             )
             ;; map: distinct FVT entities — one unclaimed pass per fvt × enabled reward lines
             (map
                 (lambda (fvt-id:string)
                     (let
                         (
-                            (plans:[object{AcquisitionSchemasV8.FVT|SettleScorePlan}]
+                            (plans:[object{AcquisitionSchemasV9.FVT|SettleScorePlan}]
                                 (filter
-                                    (lambda (plan:object{AcquisitionSchemasV8.FVT|SettleScorePlan})
+                                    (lambda (plan:object{AcquisitionSchemasV9.FVT|SettleScorePlan})
                                         (= (at "fvt-id" plan) fvt-id)
                                     )
                                     settle-plans
@@ -5427,7 +5496,7 @@
 
     ;;Protection: Class 1 — Innate protection offered by WU_RpsUser|LastRps
     (defun XI_CheckpointStakeRps:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV8.FVT|StakeSettleBundle})
+        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV9.FVT|StakeSettleBundle})
         @doc "Internal (C_*StakeFlow phase 2.4 · depth 0]): advance last-rps to NEW L_i after SCORE deb mutation (UrStoa XI_URV|UpdateUserRPS). \
             \ settle-bundle from URHC_BuildStakeSettleBundle (same scope as phase 2.1; no second URD). \
             \ Only existing FVT|T|RPS|User rows are updated. \
@@ -5438,11 +5507,11 @@
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 ;;
                 (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-                (checkpoint-plans:[object{AcquisitionSchemasV8.FVT|SettleScorePlan}] (at "settle-plans" settle-bundle))
+                (checkpoint-plans:[object{AcquisitionSchemasV9.FVT|SettleScorePlan}] (at "settle-plans" settle-bundle))
             )
             ;; map: employed score plans (same scope as phase 2.1 settle)
             (map
-                (lambda (plan:object{AcquisitionSchemasV8.FVT|SettleScorePlan})
+                (lambda (plan:object{AcquisitionSchemasV9.FVT|SettleScorePlan})
                     (let
                         (
                             (fvt-id:string (at "fvt-id" plan))
@@ -5479,21 +5548,15 @@
     (defun XI_1|HeterogeneousLaneRoute:object{IgnisCollectorV4.OutputCumulator}
         (patron:string collector:string fvt-id:string reward-dptf-id:string mf-id:string amt-b:decimal amt-s:decimal amt-g:decimal prec:integer)
         @doc "Heterogeneous MULTIPLET_BASE collect: split EACH lane amount across the 3 ladder tokens per the \
-            \ FVT|QualitySplit matrix (per-mille rows), aggregate the 3 tokens, then pay the WHOLE payout out \
-            \ to the collector in ONE token-0 transfer and ladder it with Coil(total-t1+total-t2) on ats-01 \
-            \ followed by Coil(remainder) on ats-12. A Curl is a double Coil, so Coil/Coil reaches the same \
-            \ place as the old Coil/Curl while buying one fewer token-0 hop, one fewer mint and one fewer \
-            \ CoilData derivation. The token-1 KEPT by the collector is still derived from total-t1 alone, so \
-            \ it is the pre-merge figure bit for bit; total-t2 is the dust-free remainder and carries the \
-            \ merge rounding. \
-            \ TAKES BOTH patron AND collector, since 2026-10-26. It used to take one parameter NAMED \
-            \ `patron` and was CALLED with `collector`, then used that single value as the IGNIS payer \
-            \ AND the payout recipient -- so a SPONSORED collect in heterogeneous mode billed the \
-            \ collector for their own gas, while the cost mirror (which receives the real patron) \
-            \ disagreed about who paid. The HOMOGENEOUS sibling always kept the two distinct; this is \
-            \ now consistent with it. Unreachable on mainnet at the time of the fix -- FVT|T|QualitySplit \
-            \ holds zero rows, so every live lane is HOMOGENEOUS -- and reachable the first time any FVT \
-            \ owner calls C_SetQualitySplit. require SECURE."
+            \ FVT|QualitySplit matrix (per-mille rows), aggregate the 3 tokens, then pay the WHOLE payout to \
+            \ the collector in ONE token-0 transfer and ladder it with Coil(total-t1+total-t2) on ats-01 then \
+            \ Coil(remainder) on ats-12. A Curl is a double Coil, so Coil/Coil reaches the same place for one \
+            \ fewer token-0 hop, mint and CoilData derivation. The token-1 KEPT by the collector is still \
+            \ derived from total-t1 alone, so it is the pre-merge figure bit for bit. \
+            \ TAKES BOTH patron AND collector, and they are not interchangeable: one parameter used as both \
+            \ the IGNIS payer and the payout recipient billed a sponsored collector for their own gas. \
+            \ require SECURE. \
+            \ Full note: rps-design-notes.md 20"
         (require-capability (SECURE))
         (let
             (
@@ -5760,7 +5823,7 @@
         (with-capability (FVT|XE>ADMIT-DELEGATION fvt-id triplet-id operator)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
                 )
                 ;;===> ONE CALL AND A DERIVED TYPE, both PureV39. This was three literal
                 ;;     XE_CreateFvtLink calls and a hardcoded CT_SCORE_ENTITY_TRIPLET -- and the
@@ -5890,26 +5953,13 @@
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
     (defun XE_BookStakeUnclaimedCounts:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV8.FVT|StakeSettleBundle})
+        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV9.FVT|StakeSettleBundle})
         @doc "Forward (stake/unstake/collect flow): book the beneficiary's unclaimed-reward counts for \
             \ <pool-id> from <settle-bundle> so later collects settle the correct outstanding units. P|UEV_IMC + RPS|XE>WRITE. \
             \ \
-            \ MERGED 2026-11-09 FROM TWO LIVE DUPLICATES. A second copy of this function existed as \
-            \ `XE_XI_BookStakeUnclaimedCounts` -- both declared in the interface, both reached: this one from VCT by \
-            \ DOT-CALL, that one from FVT by MODREF, 6 and 5 call sites. They were FUNCTIONALLY \
-            \ IDENTICAL: same inner `XI_`, same authority, because `RPS|XE>WRITE` and `SECURE` \
-            \ grant the same thing -- that defcap only `compose-capability`s SECURE. What differed \
-            \ was cosmetic: an untyped `settle-bundle` here against the schema-typed one there. \
-            \ \
-            \ THE SURVIVOR TAKES THE STRONGER SHAPE -- the typed parameter, which matches the inner \
-            \ function's own signature, so a malformed bundle is refused at the module boundary \
-            \ rather than one call deeper. Nothing is relaxed: every caller already had to satisfy \
-            \ that schema or the call would have failed inside. \
-            \ \
-            \ WHY IT SURVIVED SO LONG -- a NON-CANONICAL PREFIX HID IT. `XE_XI_` has no form in the \
-            \ canon, so the compound name read as a different KIND of thing rather than as a second \
-            \ copy of this one. It surfaced only when the prefix sweep tried to rename it and \
-            \ COLLIDED with this name. See FINDINGS-2026-11-08.md F8."
+            \ MERGED 2026-11-09 from two live duplicates (`XE_XI_` twin, functionally \
+            \ identical). The survivor takes the TYPED `settle-bundle`, so a malformed \
+            \ one is refused at the module boundary. Full note: rps-design-notes.md 15"
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_BookStakeUnclaimedCounts beneficiary-id pool-id settle-bundle)
@@ -5919,26 +5969,13 @@
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
     (defun XE_CheckpointStakeRps:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV8.FVT|StakeSettleBundle})
+        (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV9.FVT|StakeSettleBundle})
         @doc "Forward (stake/unstake/collect flow): checkpoint the beneficiary's reward-per-share (RPS) baseline \
             \ for <pool-id> from <settle-bundle> so subsequent accrual is measured from the new stake state. P|UEV_IMC + RPS|XE>WRITE. \
             \ \
-            \ MERGED 2026-11-09 FROM TWO LIVE DUPLICATES. A second copy of this function existed as \
-            \ `XE_XI_CheckpointStakeRps` -- both declared in the interface, both reached: this one from VCT by \
-            \ DOT-CALL, that one from FVT by MODREF, 6 and 5 call sites. They were FUNCTIONALLY \
-            \ IDENTICAL: same inner `XI_`, same authority, because `RPS|XE>WRITE` and `SECURE` \
-            \ grant the same thing -- that defcap only `compose-capability`s SECURE. What differed \
-            \ was cosmetic: an untyped `settle-bundle` here against the schema-typed one there. \
-            \ \
-            \ THE SURVIVOR TAKES THE STRONGER SHAPE -- the typed parameter, which matches the inner \
-            \ function's own signature, so a malformed bundle is refused at the module boundary \
-            \ rather than one call deeper. Nothing is relaxed: every caller already had to satisfy \
-            \ that schema or the call would have failed inside. \
-            \ \
-            \ WHY IT SURVIVED SO LONG -- a NON-CANONICAL PREFIX HID IT. `XE_XI_` has no form in the \
-            \ canon, so the compound name read as a different KIND of thing rather than as a second \
-            \ copy of this one. It surfaced only when the prefix sweep tried to rename it and \
-            \ COLLIDED with this name. See FINDINGS-2026-11-08.md F8."
+            \ MERGED 2026-11-09 from two live duplicates (`XE_XI_` twin, functionally \
+            \ identical). The survivor takes the TYPED `settle-bundle`, so a malformed \
+            \ one is refused at the module boundary. Full note: rps-design-notes.md 15"
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_CheckpointStakeRps beneficiary-id pool-id settle-bundle)
@@ -5947,7 +5984,7 @@
     ;;{5-XE}  FORWARD ENTRYPOINTS (writer wrappers for FVT)
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
-    (defun XE_FvtRewardAggregate:string (fvt-id:string row:object{AcquisitionSchemasV8.FVT|RewardAggregate})
+    (defun XE_FvtRewardAggregate:string (fvt-id:string row:object{AcquisitionSchemasV9.FVT|RewardAggregate})
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WI_FvtRewardAggregate fvt-id row)
@@ -5963,7 +6000,7 @@
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
-    (defun XE_RpsGlobal:string (fvt-id:string dptf-id:string row:object{AcquisitionSchemasV8.FVT|RPS|Global})
+    (defun XE_RpsGlobal:string (fvt-id:string dptf-id:string row:object{AcquisitionSchemasV9.FVT|RPS|Global})
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WI_RpsGlobal fvt-id dptf-id row)
@@ -5971,7 +6008,7 @@
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
-    (defun XE_ScoreEntityLink:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV8.FVT|ScoreEntityLink})
+    (defun XE_ScoreEntityLink:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV9.FVT|ScoreEntityLink})
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (WI_ScoreEntityLink fvt-id score-entity-id row)
@@ -6150,7 +6187,7 @@
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
-    (defun XE_RpsPreScore:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV8.FVT|StakeSettleBundle})
+    (defun XE_RpsPreScore:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV9.FVT|StakeSettleBundle})
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_RpsPreScore beneficiary-id pool-id settle-bundle)
@@ -6182,7 +6219,7 @@
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
-    (defun XE_SyncFvtTotalDebMirrors:object{IgnisCollectorV4.OutputCumulator} (pre-member-debs:[object{AcquisitionSchemasV8.FVT|MemberPreDeb}])
+    (defun XE_SyncFvtTotalDebMirrors:object{IgnisCollectorV4.OutputCumulator} (pre-member-debs:[object{AcquisitionSchemasV9.FVT|MemberPreDeb}])
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_SyncFvtTotalDebMirrors pre-member-debs)
@@ -6190,7 +6227,7 @@
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
-    (defun XE_SyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string settle-plans:[object{AcquisitionSchemasV8.FVT|SettleScorePlan}])
+    (defun XE_SyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string settle-plans:[object{AcquisitionSchemasV9.FVT|SettleScorePlan}])
         (P|UEV_IMC)
         (with-capability (RPS|XE>WRITE)
             (XI_SyncTripletLaneWeights beneficiary-id settle-plans)
@@ -6212,6 +6249,74 @@
             (XI_ToggleScoreEntityLink fvt-id score-entity-id enabled)
         )
     )
+    ;;FARM TEMPLATES. Every gate lives in AQP-FVT, where the rest of admission lives; these five
+    ;;are the write halves and carry no `enforce` of their own by design (StoicSyntax: an XE_
+    ;;body after UEV_IMC is writes only).
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
+    (defun XE_RecomputeMemberCounts:string (fvt-id:string)
+        @doc "Recompute both counters from the membership itself and write them. \
+            \ \
+            \ THE SCAN IS LEGAL HERE and illegal in the admission gate, which is the asymmetry \
+            \ this whole design turns on: this runs at the top of its own client function, not \
+            \ underneath another module's capability, so the database is not in the read-only \
+            \ mode that AQP-BOOT's `GOV|AQP_BOOT_ADMIN` imposes. `CC_LatchStreamEligible` scans \
+            \ from the same position and has been green in the gate for weeks. \
+            \ \
+            \ IT IS THE BACKFILL AND THE REPAIR, both. Every FVT that predates this table reads \
+            \ 0/0 against a non-zero member-link-count, so the coherence check fails and the \
+            \ farm gate refuses until this has run -- fail-closed rather than trusting a number \
+            \ it can prove wrong. Running it once per FVT after the round IS the backfill. \
+            \ Running it later is the repair if anything ever drifts. And because it DERIVES \
+            \ rather than adjusts, its result does not depend on the counters having been right \
+            \ before -- which is what makes a drifted mirror recoverable instead of fatal."
+        (P|UEV_IMC)
+        (with-capability (RPS|XE>WRITE)
+            (let
+                (
+                    (enabled:integer (length (URH_FvtEnabledScoreEntityIdsForFvt fvt-id)))
+                )
+                (WU_MemberCounts fvt-id enabled
+                    (- (UR_FVT|MemberLinkCount fvt-id) enabled))
+            )
+        )
+    )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
+    (defun XE_LatchFarmTemplate:string
+        (fvt-id:string score-entity-type:integer score-entity-id:string)
+        (P|UEV_IMC)
+        (with-capability (RPS|XE>WRITE)
+            (XI_LatchFarmTemplate fvt-id score-entity-type score-entity-id)
+        )
+    )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
+    (defun XE_ClearFarmTemplate:string (fvt-id:string)
+        (P|UEV_IMC)
+        (with-capability (RPS|XE>WRITE)
+            (XI_ClearFarmTemplate fvt-id)
+        )
+    )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
+    (defun XE_RegisterPending:string
+        (fvt-id:string score-entity-id:string registrant:string
+         score-entity-type:integer swpair:string ghost-weight:decimal)
+        (P|UEV_IMC)
+        (with-capability (RPS|XE>WRITE)
+            (XI_RegisterPending fvt-id score-entity-id registrant
+                score-entity-type swpair ghost-weight)
+        )
+    )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
+    (defun XE_DropPending:string (fvt-id:string score-entity-id:string)
+        (P|UEV_IMC)
+        (with-capability (RPS|XE>WRITE)
+            (XI_DropPending fvt-id score-entity-id)
+        )
+    )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
     (defun XE_TransferRewardDptfFromVault:object{IgnisCollectorV4.OutputCumulator} (patron:string collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
@@ -6222,7 +6327,28 @@
     )
 )
 
-;; --- tables for 04_RPS.pact (16 defined) ---
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+;;NEW TABLES, 2026-11-25. ACTIVE here because every .pact is self-contained and the REPL
+;;builds from scratch. ON CHAIN THEY NEED A HAND TRANSACTION: _deploybundle strips create-table
+;;for a module that already exists, so the round's upgrade will NOT create these and the first
+;;template read would abort with "Table ... not found". Same slot PureV41 used for its backfill.
+
+;; --- tables for 04_RPS.pact (19 defined) ---
 ;; UPGRADE MODE: this module is assumed already deployed, so its
 ;; tables already exist and (create-table) would ABORT the whole
 ;; transaction. They are listed here, commented, for reference.
@@ -6243,4 +6369,7 @@
 ;; (create-table FVT|T|AgencyFee)
 ;; (create-table FVT|T|QualitySplit)
 ;; (create-table FVT|T|DsaOracleConfig)
+;; (create-table FVT|T|MemberCounts)
+;; (create-table FVT|T|FarmTemplate)
+;; (create-table FVT|T|PendingMember)
 

@@ -20,8 +20,8 @@
 (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
 (let
     (
-        (ref-TS01-C4:module{TalosStageOne_ClientFourV7} TS01-C4)
-        (ref-PYTHIA:module{PythiaV4} PYTHIA)
+        (ref-TS01-C4:module{TalosStageOne_ClientFourV10} TS01-C4)
+        (ref-PYTHIA:module{PythiaV7} PYTHIA)
         (deploy-before:decimal (ref-PYTHIA::UR_DeployPrice))
         (rename-before:decimal (ref-PYTHIA::UR_RenamePrice))
     )

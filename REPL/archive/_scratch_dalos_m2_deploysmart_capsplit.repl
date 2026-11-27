@@ -24,9 +24,9 @@
 (let
     (
         (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV1} TS01-C1)
-        (ref-U|CT:module{OuronetConstantsV1} U|CT)
-        (ref-DALOS:module{OuronetDalosV1} DALOS)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-U|CT:module{OuronetConstantsV2} U|CT)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
         (nsuse:string (ref-U|CT::CT_NS_USE))
         (ah-key (+ nsuse ".dh_ah-keyset"))
@@ -60,36 +60,15 @@
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" ,
           "caps":
-            [
-                (coin.TRANSFER
-                    "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e"
-                    10.0
-                )
-                (coin.TRANSFER
-                    "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b"
-                    10.0
-                )
-                (coin.TRANSFER
-                    "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k"
-                    10.0
-                )
-                (coin.TRANSFER
-                    "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
-                    "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU"
-                    10.0
-                )
-            ]
+            []
         }
     ]
 )
 (let
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV1} TS01-C1)
-        (ref-U|CT:module{OuronetConstantsV1} U|CT)
-        (ref-DALOS:module{OuronetDalosV1} DALOS)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-U|CT:module{OuronetConstantsV2} U|CT)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
         (patron:string KST.ANHD)
         (nsuse:string (ref-U|CT::CT_NS_USE))
         (ah-key (+ nsuse ".dh_ah-keyset"))

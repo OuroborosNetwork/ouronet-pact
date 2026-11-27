@@ -511,12 +511,29 @@
                     ;;reason: the transmute itself is ignis-free and the station pays the STOA, so
                     ;;without a floor a 0.001 transmute would be a free sponsored transaction,
                     ;;repeatable until the station drained.
+                    ;;
                     (enforce
                         (fold (and) true
                             [
                                 (enforce (>= n 3) "Three+ lines only for namespace+donation+let pattern")
                                 (enforce (= "(namespace \"ouronet-ns\")" (at 0 exec-lines)) "Namespace entry must be (namespace \"ouronet-ns\")")
-                                (enforce (= "(TS01-C1.DPTF|C_Transmute" (take 25 (at 1 exec-lines))) "Second form must be the Talos IGNIS donation TS01-C1.DPTF|C_Transmute")
+                                ;;TWO DOORS: pay, or prove who you are (signature, not text).
+                                ;;`enforce-one` NOT `fold (or)`: enforce raises, so a fold-or over
+                                ;;enforces is an AND that refuses BOTH doors. Inner `fold (and)`
+                                ;;keeps the guard from being shadowed. The guard sits HERE because
+                                ;;buy-gas failures cost the station nothing; body failures do not.
+                                ;;modules/dalos/gas-station-notes.md 1-4 · G2g G2h G2k
+                                (enforce-one "Second form must be the IGNIS donation, or the whitelisted account's ownership enforcement"
+                                    [
+                                        (enforce (= "(TS01-C1.DPTF|C_Transmute" (take 25 (at 1 exec-lines))) "Second form must be the Talos IGNIS donation TS01-C1.DPTF|C_Transmute")
+                                        (fold (and) true
+                                            [
+                                                (UEV_SmartAccOwn (GOV|DALOS|SC_NAME))
+                                                (enforce (= (format "(DALOS.CAP_EnforceAccountOwnership \"{}\")" [(GOV|DALOS|SC_NAME)]) (at 1 exec-lines)) "Second form can be a DALOS Account ownership enforcement")
+                                            ]
+                                        )
+                                    ]
+                                )
                                 (enforce (= "(let" (take 4 (at 2 exec-lines))) "Third form must start with (let")
                             ]
                         )
@@ -1914,12 +1931,14 @@
         (with-capability (GOV|MIGRATE migration-target-stoa-account)
             (let
                 (
-                    (ref-coin:module{stoa-ns.fungible-v1} coin)    
+                    (ref-coin:module{stoa-ns.stoic-fungible-v1} coin)
                     (dalos-stoa:string DALOS|SC_STOA-NAME)
                     (present-stoa-balance:decimal (ref-coin::get-balance dalos-stoa))
                 )
-                (install-capability (ref-coin::TRANSFER dalos-stoa migration-target-stoa-account present-stoa-balance))
-                (ref-coin::transfer dalos-stoa migration-target-stoa-account present-stoa-balance)
+                ;;TRANSMIT, so no install-capability: the amount is a BALANCE, which is the case
+                ;;a managed capability cannot express. Same X_TRANSFER, same DEBIT guard.
+                ;;modules/stoa/native-movers.md
+                (ref-coin::C_Transmit dalos-stoa migration-target-stoa-account present-stoa-balance)
                 present-stoa-balance
             )
         )

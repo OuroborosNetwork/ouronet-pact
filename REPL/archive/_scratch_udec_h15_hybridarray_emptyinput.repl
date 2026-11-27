@@ -14,7 +14,7 @@
 (namespace "ouronet-ns")
 (let
     (
-        (ref-U|DEC:module{OuronetDecimalsV1} U|DEC)
+        (ref-U|DEC:module{OuronetDecimalsV2} U|DEC)
     )
     (map print
         [

@@ -25,7 +25,7 @@
 (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
 (let*
     (
-        (ref-TS01-C1:module{TalosStageOne_ClientOneV1} TS01-C1)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (patron:string KST.ANHD)
         (emma:string KST.EMMA)
         (ea-id:string (DALOS.UR_EliteAurynID))

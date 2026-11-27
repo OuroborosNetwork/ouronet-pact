@@ -822,39 +822,27 @@ def fee_caps(usage):
     Factored out when ARW-SHAPE-03 needed the same thing for `dpsf`: the SFT twin
     first tried to invent a simpler cap naming a constant that does not exist, which
     cost a whole-file load failure.
+
+    NO CAPABILITIES SINCE 2026-11-26, and the `let` that derived the split amounts went
+    with them. `IGNIS.XB_MoveDalosFuel` now moves native STOA through coin's UNMANAGED
+    `C_Transmit`, which needs the sender's GUARD and no installed amount -- so an
+    UNSCOPED signature is both necessary and sufficient. A signature scoped to
+    `coin.TRANSFER` is now strictly worse than none: scoping grants only what is listed,
+    so it would NOT satisfy the guard and the collection would die in `coin.DEBIT`.
+    See `OuronetInformational/modules/stoa/native-movers.md`.
+
+    THIS FUNCTION IS WHY THE GENERATED FILE MUST NOT BE HAND-EDITED. `[6.1.10]` is
+    emitted by this tool, so an edit there is erased the next time the gate runs it --
+    which is exactly how a fixed fixture came back broken three times during that
+    migration before anyone looked at where it came from.
     """
     k = "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
     return [
-        "(let",
-        "    (",
-        "        (ref-DALOS:module{OuronetDalosV3} DALOS)",
-        "        (owner:string KST.ANHD)",
-        '        (price:decimal (ref-DALOS::UR_UsagePrice "%s"))' % usage,
-        "        (split:[decimal] (ref-DALOS::URC_SplitSTOAPrices owner price))",
-        "        (t0:decimal (at 0 split))",
-        "        (t1:decimal (at 1 split))",
-        "        (t2:decimal (at 2 split))",
-        "        (t3:decimal (at 3 split))",
-        "    )",
-        "    (env-sigs",
-        "        [",
-        '            { "key": "PK_AncientHodler", "caps": [] }',
-        '            { "key": "%s",' % k,
-        '              "caps":',
-        "                [",
-        '                    (coin.TRANSFER "k:%s"' % k,
-        '                        "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" t2)',
-        '                    (coin.TRANSFER "k:%s"' % k,
-        '                        "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" t0)',
-        '                    (coin.TRANSFER "k:%s"' % k,
-        '                        "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" t3)',
-        '                    (coin.TRANSFER "k:%s"' % k,
-        '                        "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" t1)',
-        "                ]",
-        "            }",
-        "        ]",
-        "    )",
-        ")",
+        "(env-sigs",
+        "    [",
+        '        { "key": "PK_AncientHodler", "caps": [] }',
+        '        { "key": "%s", "caps": [] }' % k,
+        "    ])",
     ]
 
 
@@ -942,36 +930,12 @@ def selftest_repl():
     A(";;  Lifted from [6.1.4]_DPDC-NF TX-NF-001 · 01, where the same issue is paid for.")
     A(";;  The amounts are DERIVED (`URC_SplitSTOAPrices` over the live `dpnf` usage price)")
     A(";;  rather than written down, so a price change does not silently underfund this.")
-    A('(let')
-    A('    (')
-    A('        (ref-DALOS:module{OuronetDalosV3} DALOS)')
-    A('        (owner:string KST.ANHD)')
-    A('        (dpnf-price:decimal (ref-DALOS::UR_UsagePrice "dpnf"))')
-    A('        (split-dpnf:[decimal] (ref-DALOS::URC_SplitSTOAPrices owner dpnf-price))')
-    A('        (t0:decimal (at 0 split-dpnf))')
-    A('        (t1:decimal (at 1 split-dpnf))')
-    A('        (t2:decimal (at 2 split-dpnf))')
-    A('        (t3:decimal (at 3 split-dpnf))')
-    A('    )')
-    A('    (env-sigs')
-    A('        [')
-    A('            { "key": "PK_AncientHodler", "caps": [] }')
-    A('            { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",')
-    A('              "caps":')
-    A('                [')
-    A('                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"')
-    A('                        "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" t2)')
-    A('                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"')
-    A('                        "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" t0)')
-    A('                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"')
-    A('                        "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" t3)')
-    A('                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"')
-    A('                        "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" t1)')
-    A('                ]')
-    A('            }')
-    A('        ]')
-    A('    )')
-    A(')')
+    # NOT A SECOND COPY ANY MORE: this inline block was a hand-duplicated `fee_caps`,
+    # and it survived the 2026-11-26 unmanaged-mover migration because only the
+    # FUNCTION was updated -- so the generator emitted one fixture whose two signature
+    # blocks disagreed. Two copies of one rule is exactly what this repo keeps paying
+    # for; routed through the function so there is one.
+    for _l in fee_caps("dpnf"): A(_l)
     A(";;==== ARW-SHAPE-00 · 02 · issue + mint with KNOWN field values ====")
     A('(print "--- [ARW-SHAPE-00 · 02 · issue + mint] ---")')
     A(";;  Every non-URI field gets a value named HERE, so the assertions in ARW-SHAPE-01")

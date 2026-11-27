@@ -89,12 +89,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa))
-                ]
+                []
             }
         ]
     )
@@ -131,12 +126,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa))
-                ]
+                []
             }
         ]
     )
@@ -219,12 +209,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart))
-                ]
+                []
             }
         ]
     )
@@ -252,7 +237,7 @@
         (patron:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-SWP:module{SwapperV5} SWP)
         (split-smart:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (* 8.0 (ref-DALOS::UR_UsagePrice "smart")))
@@ -277,12 +262,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart))
-                ]
+                []
             }
         ]
     )
@@ -336,7 +316,7 @@
         (patron:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (split-smart:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (* 6.0 (ref-DALOS::UR_UsagePrice "smart")))
         )
@@ -355,12 +335,7 @@
             { "key": "PK_Lumy", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart))
-                ]
+                []
             }
         ]
     )
@@ -420,12 +395,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart))
-                ]
+                []
             }
         ]
     )
@@ -515,12 +485,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart))
-                ]
+                []
             }
         ]
     )
@@ -559,12 +524,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart))
-                ]
+                []
             }
         ]
     )
@@ -589,7 +549,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
         (farm-id:string
             (let ((fid:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm")))
                 (if (try false (= (ref-FVT::UR_FVT|FvtClass fid) 0)) fid "skipped")
@@ -614,12 +574,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart))
-                ]
+                []
             }
         ]
     )
@@ -662,12 +617,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart))
-                ]
+                []
             }
         ]
     )
@@ -739,12 +689,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart))
-                ]
+                []
             }
         ]
     )
@@ -894,21 +839,11 @@
             ;;point of that probe is that it must fail at the RIGHT enforce.
             { "key": "ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48",
               "caps":
-                [
-                    (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" 1000000.0)
-                    (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" 1000000.0)
-                    (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" 1000000.0)
-                    (coin.TRANSFER "k:ecaeae048b6e4b1d4cd9b5ba41041b39e05ac3a7b32f495a12823cb1c5ad0f48" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" 1000000.0)
-                ]
+                []
             }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart))
-                ]
+                []
             }
         ]
     )
@@ -1203,25 +1138,78 @@
 (rollback-tx)
 (env-sigs [])
 
+(begin-tx "TX-BOOT-12c - REPL-fixture-only: OURO reward link on SnakesTreasury")
+(print "")
+(print "=== TX-BOOT-12c — SnakesTreasury gains an OURO reward lane (fixture scaffolding) =====")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;ADDED 2026-11-27 with the OuroMinterStageTwo chained cronoton. CORRECTED same day: owner
+;;confirms all five vaults (including SnakesTreasury) are ALREADY online on mainnet with
+;;whatever reward links the new 20/10/5/5/20/20/20 split needs -- the cronoton only injects,
+;;nothing further needs setting up there. This step is NOT a live-chain prerequisite.
+;;
+;;It stays here because THIS REPL FILE builds its own fresh fixture from scratch via the
+;;AQP-BOOT steps, and TX-BOOT-12 above (mirroring the historical Deploy/3_Assets/12_step12.pact)
+;;only wires SnakesTreasury to AURYN in that from-scratch world -- so this fixture's own
+;;SnakesTreasury needs the same OURO link added for <<TX-BOOT-S2MOVE>>'s OURO inject into it to
+;;succeed inside THIS isolated REPL. It is scaffolding for the test environment catching up to
+;;mainnet's already-correct state, not a statement about what mainnet needs.
+;;
+;;Mirrors TX-BOOT-12's own call shape exactly (same function, same `false`/`bar` args, same
+;;executor derivation), swapping only the reward token: AURYN -> OURO.
+(env-sigs
+    [
+        { "key": "PK_AncientHodler", "caps": [] }
+        { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+          "caps": []
+        }
+    ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-U|CT:module{OuronetConstantsV2} U|CT)
+        (snakes-treasury-id:string (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
+        (ouro:string (ref-DALOS::UR_OuroborosID))
+    )
+    (print (format "<(C_AddRewardLink Snakes<-OURO)> => \"{}\""
+        [(ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (AQP-FVT.UR_FVT|OwnerKonto snakes-treasury-id)
+            snakes-treasury-id ouro false (ref-U|CT::CT_BAR))]))
+    (map print
+        [
+        (expect "<<TX-BOOT-12c>> SnakesTreasury now carries TWO reward tokens (auryn + ouro)"
+            2 (RPS.UR_FVT|EnabledRewardCount snakes-treasury-id))
+        ]
+    )
+    ""
+)
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;|| ================================================================================
 (begin-tx "TX-BOOT-S2GAS - the Stage Two daily emission, and what it costs")
 (print "")
-(print "=== TX-BOOT-S2GAS — AA_OuroMinterStageTwo gas =================================")
+(print "=== TX-BOOT-S2GAS — A_OuroMinterStageTwo_Mint + ALL distribution, direct, gas =====")
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
-;;ADDED 2026-09-20. The question that opened this whole line of work was "how much does the Stage
-;;Two emission cost, and does it fit?" -- and it could not be answered until three things landed:
-;;DSP moved to Stage 2 (it referenced TS02-C3 and would not compile in Stage 1), Band 3 gave inject
-;;a named executor (so the dispenser can hold the emission while the gasless patron pays), and the
-;;Custodians vault existed to inject into.
+;;ADDED 2026-09-20, REWRITTEN 2026-11-27, REWRITTEN AGAIN same day. The question that opened this
+;;whole line of work was "how much does the Stage Two emission cost, and does it fit in ONE
+;;transaction?" -- the exact question the OuroMinterStageTwo cronoton's single-tx-first variant
+;;needs answered (handoff 4.6: "measure the single-tx gas early"). Owner ruling, same day as the
+;;first rewrite: DSP does ONLY the mint + the split math now -- A_OuroMinterStageTwo_Mint (renamed
+;;from _Flat) no longer transfers, fuels or coils anything. EVERY bucket is distributed here,
+;;DIRECTLY against TS01-C1.DPTF / TS01-C2.ATS / TS02-C3.AQP-FVT, exactly as the cronoton's own
+;;pactCode will.
 ;;
-;;MEASURED: ~966k gas, about 48% of a 2M block, against Stage One's ~135k. Seven times the cost,
-;;and half a block for ONE transaction.
-;;
-;;THE ASSERTION IS A BAND, NOT A NUMBER, and deliberately so. Four of the six legs are CC_Inject,
-;;the HEAVY enforced-fresh variant: each scans the FVT's present users and fixes every stale one, so
-;;the cost scales with STAKER COUNT. This fixture has a handful. The figure here is a FLOOR, not a
-;;ceiling, and on a busy chain this transaction does not fit -- which is what the AA_ prefix says
-;;and why MTX|n|C_Inject exists as the documented spike fallback.
+;;THE ASSERTION IS A BAND, NOT A NUMBER, and deliberately so. Four of the five inject legs are
+;;CC_Inject, the HEAVY enforced-fresh variant: each scans the FVT's present users and fixes every
+;;stale one, so the cost scales with STAKER COUNT. This fixture has a handful. The figure here is
+;;a FLOOR, not a ceiling -- on a busy chain this transaction may not fit, which is exactly the
+;;4.6 decision point (single-tx-first vs. the chained fallback).
 ;;   upper bound  fits one block at all
 ;;   lower bound  catches a regression that silently SKIPS legs -- a cheaper emission is a broken
 ;;                one, and without a floor that reads as an improvement
@@ -1233,21 +1221,56 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ouro:string (ref-DALOS::UR_OuroborosID))
+        (auryn:string (ref-DALOS::UR_AurynID))
+        (treasury:string (ref-DALOS::GOV|DHV1|SC_NAME))
+        (gasless:string DSP.GASLESS-PATRON)
+        (dispenser:string DSP.S2-BUCKET|SC_NAME)
+        (f-cust:string (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
+        (f-snak:string (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
+        (f-shar:string (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
+        (f-farm:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
+        (f-subs:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
     )
     (env-gas 0)
-    (print (format "<(AA_OuroMinterStageTwo)> => {}"
-        [(DSP.AA_OuroMinterStageTwo
-            [(ref-U|DALOS::UDC_Makeid "CustodiansVault")
-             (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury")
-             (ref-U|DALOS::UDC_Makeid "OuroLpFarm")
-             (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury")])]))
+    (let
+        (
+            (minted:[decimal] (DSP.A_OuroMinterStageTwo_Mint))
+        )
+        (print (format "<(A_OuroMinterStageTwo_Mint)> => {}" [minted]))
+        (print (format "<(treasury transfer)> => \"{}\""
+            [(TS01-C1.DPTF|C_BulkTransfer gasless dispenser [treasury] ouro [(at 2 minted)])]))
+        (print (format "<(inject custodians)> => \"{}\""
+            [(TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-cust ouro (at 1 minted))]))
+        (print (format "<(inject snakes)> => \"{}\""
+            [(TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-snak ouro (at 3 minted))]))
+        (print (format "<(inject companyshares)> => \"{}\""
+            [(TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-shar ouro (at 4 minted))]))
+        (print (format "<(inject farm)> => \"{}\""
+            [(TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-farm ouro (at 5 minted))]))
+        (print (format "<(fuel Auryndex)> => \"{}\""
+            [(TS01-C2.ATS|C_Fuel gasless dispenser
+                (at 0 (ref-DPTF::UR_RewardBearingToken auryn)) ouro (at 6 minted))]))
+        (let
+            (
+                (auryndex:string (at 0 (ref-DPTF::UR_RewardBearingToken auryn)))
+                (subsidiary-auryn:decimal (ATS.URC_RBT (at 0 (ref-DPTF::UR_RewardBearingToken auryn)) ouro (at 7 minted)))
+            )
+            (print (format "<(coil subsidiary share -> {} AURYN)>" [subsidiary-auryn]))
+            (TS01-C2.ATS|C_Coil gasless dispenser auryndex ouro (at 7 minted))
+            (print (format "<(inject subsidiary)> => \"{}\""
+                [(TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-subs auryn subsidiary-auryn)]))
+        )
+    )
     (let ((g:integer (env-gas)))
-        (print (format ">>>>>>> STAGE TWO EMISSION COSTS {} GAS <<<<<<<" [g]))
+        (print (format ">>>>>>> STAGE TWO EMISSION (MINT + ALL 7 DISTRIBUTION LEGS) COSTS {} GAS <<<<<<<" [g]))
         (map print
             [
             (expect "<<TX-BOOT-S2GAS>> the Stage Two emission fits inside one 2M block"
                 true (< g 2000000))
-            (expect "<<TX-BOOT-S2GAS>> ...and it is NOT suspiciously cheap (all six legs ran)"
+            (expect "<<TX-BOOT-S2GAS>> ...and it is NOT suspiciously cheap (all seven legs ran)"
                 true (> g 500000))
             ]
         )
@@ -1262,33 +1285,38 @@
 ;;|| ================================================================================
 (begin-tx "TX-BOOT-S2MOVE - the Stage Two emission moves the RIGHT money to the RIGHT places")
 (print "")
-(print "=== TX-BOOT-S2MOVE — AA_OuroMinterStageTwo balance deltas ======================")
+(print "=== TX-BOOT-S2MOVE — Mint + ALL 7 distribution legs, direct, balance deltas ====")
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
-;;ADDED 2026-09-23, and it should have existed from the start.
+;;ADDED 2026-09-23, REWRITTEN 2026-11-27 for the 7-way split, REWRITTEN AGAIN same day: owner
+;;ruling moved the treasury transfer / Auryndex fuel / subsidiary coil OUT of DSP entirely --
+;;A_OuroMinterStageTwo_Mint (renamed from _Flat) now ONLY mints and returns the split. Every one
+;;of the seven distribution legs below is called DIRECTLY here, exactly as the cronoton's own
+;;pactCode will, against TS01-C1.DPTF / TS01-C2.ATS / TS02-C3.AQP-FVT.
 ;;
 ;;<<TX-BOOT-S2GAS>> above proves the emission RUNS and FITS. It asserts two gas bounds and
-;;NOTHING ELSE -- not the six shares, not one destination balance, not the coil conversion, not
+;;NOTHING ELSE -- not the seven shares, not one destination balance, not the coil conversion, not
 ;;the returned list. A regression that moved the right TOTAL to the WRONG PLACE passes it
 ;;silently, and so does one that skips a destination while some other leg absorbs the remainder.
 ;;"It fits in a block" is not "it works".
 ;;
-;;So this block reads all seven observables BEFORE the call and again AFTER, inside one
-;;transaction (`let*` binds in order, so the call sequences the two reads), and pins every leg to
-;;the share the function itself returned. Rolled back, like its sibling, so the boot state the
-;;later fixtures depend on is untouched.
+;;So this block reads all eight observables BEFORE the calls and again AFTER, inside one
+;;transaction (`let*` binds in order, so the calls sequence the two reads), and pins every leg to
+;;the share the mint itself returned. Rolled back, like its sibling, so the boot state the later
+;;fixtures depend on is untouched.
 ;;
-;;THE SEVEN DESTINATIONS, and the reader that sees each one:
+;;THE EIGHT DESTINATIONS, and the reader that sees each one -- ALL DIRECT now, none inside DSP:
 ;;  1 treasury OURO      DPTF::UR_AccountSupply                  <- C_BulkTransfer
 ;;  2 custodians vault   AQP-FVT::UR_FVT-RG|AvailableRewards     <- CC_Inject  (OURO)
-;;  3 shareholders       AQP-FVT::UR_FVT-RG|AvailableRewards     <- CC_Inject  (OURO)
-;;  4 LP farm            AQP-FVT::UR_FVT-RG|AvailableRewards     <- CC_Inject  (OURO)
-;;  5 Auryndex           ATS::UR_SingleRewardTokenRUR ... 1      <- ATS|C_Fuel
-;;  6 subsidiary         AQP-FVT::UR_FVT-RG|AvailableRewards     <- CC_Inject  (AURYN)
-;;  7 dispenser          DPTF::UR_AccountSupply, BOTH tokens     <- must end where it started
+;;  3 snakes treasury    AQP-FVT::UR_FVT-RG|AvailableRewards     <- CC_Inject  (OURO)
+;;  4 companyshares      AQP-FVT::UR_FVT-RG|AvailableRewards     <- CC_Inject  (OURO)
+;;  5 LP farm            AQP-FVT::UR_FVT-RG|AvailableRewards     <- CC_Inject  (OURO)
+;;  6 Auryndex           ATS::UR_SingleRewardTokenRUR ... 1      <- ATS|C_Fuel
+;;  7 subsidiary         AQP-FVT::UR_FVT-RG|AvailableRewards     <- CC_Inject  (AURYN)
+;;  8 dispenser          DPTF::UR_AccountSupply, BOTH tokens     <- must end where it started
 ;;RUR index 1 is not a guess: ATSU::C_Fuel calls (ATS::XE_UpdateRUR ats reward-token 1 true amount).
 ;;
-;;Destination 7 is the one that catches a SKIPPED leg. Every other assertion is a credit, and a
+;;Destination 8 is the one that catches a SKIPPED leg. Every other assertion is a credit, and a
 ;;credit that never happened is invisible unless you also ask where the money stayed.
 ;;
 ;;WHY THE FVT LANES ARE READ AS (available + zombie) AND NOT available ALONE. Written after the
@@ -1300,7 +1328,7 @@
 ;;    (WU_RpsGlobal|ZombieRewards fvt-id reward-dptf-id (+ zombie amount))
 ;;
 ;;When a vault has no ELIGIBLE stakers at inject time the share is escrowed, held in custody, and
-;;released to the next flush that has a denominator. In this fixture all four vaults are in that
+;;released to the next flush that has a denominator. In this fixture all five vaults are in that
 ;;state, so `available` is exactly the wrong counter and `available + zombie` is the invariant that
 ;;holds in BOTH branches. Asserting the sum is also the stronger test: it pins the escrow
 ;;behaviour, so a regression that dropped the escrow instead of parking it would now fail here.
@@ -1319,15 +1347,17 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
         ;;
         (ouro:string        (ref-DALOS::UR_OuroborosID))
         (auryn:string       (ref-DALOS::UR_AurynID))
         (auryndex:string    (at 0 (ref-DPTF::UR_RewardBearingToken auryn)))
         (treasury:string    (ref-DALOS::GOV|DHV1|SC_NAME))
+        (gasless:string     DSP.GASLESS-PATRON)
         (dispenser:string   DSP.S2-BUCKET|SC_NAME)
         ;;
         (f-cust:string      (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
+        (f-snak:string      (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
         (f-shar:string      (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
         (f-farm:string      (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
         (f-subs:string      (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
@@ -1338,6 +1368,8 @@
         (b-disp-a:decimal   (ref-DPTF::UR_AccountSupply auryn dispenser))
         (b-cust:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-cust ouro)
                                    (ref-FVT::UR_FVT-RG|ZombieRewards f-cust ouro)))
+        (b-snak:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-snak ouro)
+                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-snak ouro)))
         (b-shar:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-shar ouro)
                                    (ref-FVT::UR_FVT-RG|ZombieRewards f-shar ouro)))
         (b-farm:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-farm ouro)
@@ -1345,16 +1377,26 @@
         (b-subs:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-subs auryn)
                                    (ref-FVT::UR_FVT-RG|ZombieRewards f-subs auryn)))
         (b-adex:decimal     (ref-ATS::UR_SingleRewardTokenRUR auryndex ouro 1))
-        ;;THE CALL
-        (r:[decimal]        (DSP.AA_OuroMinterStageTwo [f-cust f-shar f-farm f-subs]))
-        ;;what the function SAYS it did
-        (daily:decimal      (at 0 r))
-        (s-cust:decimal     (at 1 r))
-        (s-treas:decimal    (at 2 r))
-        (s-shar:decimal     (at 3 r))
-        (s-farm:decimal     (at 4 r))
-        (s-auto:decimal     (at 5 r))
-        (s-subs:decimal     (at 6 r))
+        ;;THE CALLS -- the mint (now JUST the mint + split), then ALL SEVEN legs, direct
+        (minted:[decimal]   (DSP.A_OuroMinterStageTwo_Mint))
+        (daily:decimal      (at 0 minted))
+        (s-cust:decimal     (at 1 minted))
+        (s-treas:decimal    (at 2 minted))
+        (s-snak:decimal     (at 3 minted))
+        (s-shar:decimal     (at 4 minted))
+        (s-farm:decimal     (at 5 minted))
+        (s-auto:decimal     (at 6 minted))
+        (s-subs-ouro:decimal (at 7 minted))
+        (i0:string          (TS01-C1.DPTF|C_BulkTransfer gasless dispenser [treasury] ouro [s-treas]))
+        (i1:string          (TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-cust ouro s-cust))
+        (i2:string          (TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-snak ouro s-snak))
+        (i3:string          (TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-shar ouro s-shar))
+        (i4:string          (TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-farm ouro s-farm))
+        (i5:string          (TS01-C2.ATS|C_Fuel gasless dispenser auryndex ouro s-auto))
+        ;;the coil rate is read AFTER the fuel, because the fuel moves the pool's rate
+        (s-subs-auryn:decimal (ref-ATS::URC_RBT auryndex ouro s-subs-ouro))
+        (i6:string          (TS01-C2.ATS|C_Coil gasless dispenser auryndex ouro s-subs-ouro))
+        (i7:string          (TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-subs auryn s-subs-auryn))
         ;;AFTER
         (a-supply:decimal   (ref-DPTF::UR_Supply ouro))
         (a-treasury:decimal (ref-DPTF::UR_AccountSupply ouro treasury))
@@ -1362,6 +1404,8 @@
         (a-disp-a:decimal   (ref-DPTF::UR_AccountSupply auryn dispenser))
         (a-cust:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-cust ouro)
                                    (ref-FVT::UR_FVT-RG|ZombieRewards f-cust ouro)))
+        (a-snak:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-snak ouro)
+                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-snak ouro)))
         (a-shar:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-shar ouro)
                                    (ref-FVT::UR_FVT-RG|ZombieRewards f-shar ouro)))
         (a-farm:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-farm ouro)
@@ -1374,39 +1418,42 @@
         (op:integer         (ref-DPTF::UR_Decimals ouro))
         (split:[decimal]    (ref-U|DALOS::UC_StageTwoEmissionSplit daily op))
     )
-    (print (format "   daily={} | cust={} treas={} shar={} farm={} auto={} subs-auryn={}"
-        [daily s-cust s-treas s-shar s-farm s-auto s-subs]))
+    (print (format "   daily={} | cust={} treas={} snak={} shar={} farm={} auto={} subs-ouro={} subs-auryn={}"
+        [daily s-cust s-treas s-snak s-shar s-farm s-auto s-subs-ouro s-subs-auryn]))
     (map print
         [
         ;;--- the arithmetic, against the RULE and not against itself
-        (expect "<<TX-BOOT-S2MOVE>> the six shares sum to the daily emission -- nothing minted-but-unassigned"
+        (expect "<<TX-BOOT-S2MOVE>> the seven shares sum to the daily emission -- nothing minted-but-unassigned"
             daily (fold (+) 0.0 split))
-        (expect "<<TX-BOOT-S2MOVE>> the reported shares ARE the canonical split, in destination order"
-            [(at 0 split) (at 1 split) (at 2 split) (at 3 split) (at 4 split)]
-            [s-cust s-treas s-shar s-farm s-auto])
+        (expect "<<TX-BOOT-S2MOVE>> the mint's return IS [daily] ++ the canonical split, exactly"
+            [s-cust s-treas s-snak s-shar s-farm s-auto s-subs-ouro] split)
         (expect "<<TX-BOOT-S2MOVE>> the mint increased OURO total supply by exactly the daily"
             daily (- a-supply b-supply))
-        ;;--- the six destinations
+        ;;--- the seven destinations
         (expect "<<TX-BOOT-S2MOVE>> [1] the Demiourgos treasury received its 10% in OURO"
             s-treas (- a-treasury b-treasury))
         (expect "<<TX-BOOT-S2MOVE>> [2] the Custodians vault credited the whole share (available + escrowed)"
             s-cust (- a-cust b-cust))
-        (expect "<<TX-BOOT-S2MOVE>> [3] the shareholders treasury credited the whole share (available + escrowed)"
+        (expect "<<TX-BOOT-S2MOVE>> [3] SnakesTreasury credited the whole 5% share (available + escrowed)"
+            s-snak (- a-snak b-snak))
+        (expect "<<TX-BOOT-S2MOVE>> [4] CompanySharesTreasury credited the whole 5% share (available + escrowed)"
             s-shar (- a-shar b-shar))
-        (expect "<<TX-BOOT-S2MOVE>> [4] the OURO LP farm credited the whole share (available + escrowed)"
+        (expect "<<TX-BOOT-S2MOVE>> ...and snakes + companyshares sum to the old 10% shareholders share"
+            s-treas (+ s-snak s-shar))
+        (expect "<<TX-BOOT-S2MOVE>> [5] the OURO LP farm credited the whole share (available + escrowed)"
             s-farm (- a-farm b-farm))
-        (expect "<<TX-BOOT-S2MOVE>> [5] the Auryndex RUR grew by the fuel AND the coil (both are OURO in)"
-            (+ s-auto (at 5 split)) (- a-adex b-adex))
-        (expect "<<TX-BOOT-S2MOVE>> [6] the Subsidiary treasury credited the whole share (available + escrowed)"
-            s-subs (- a-subs b-subs))
+        (expect "<<TX-BOOT-S2MOVE>> [6] the Auryndex RUR grew by the fuel AND the coil (both are OURO in)"
+            (+ s-auto s-subs-ouro) (- a-adex b-adex))
+        (expect "<<TX-BOOT-S2MOVE>> [7] the Subsidiary treasury credited the whole share (available + escrowed)"
+            s-subs-auryn (- a-subs b-subs))
         ;;--- and the one that catches a leg that never ran
-        (expect "<<TX-BOOT-S2MOVE>> [7] the dispenser kept NO OURO -- every leg spent what it was given"
+        (expect "<<TX-BOOT-S2MOVE>> [8] the dispenser kept NO OURO -- every leg spent what it was given"
             b-disp-o a-disp-o)
-        (expect "<<TX-BOOT-S2MOVE>> [7] the dispenser kept NO AURYN -- the coil was fully injected"
+        (expect "<<TX-BOOT-S2MOVE>> [8] the dispenser kept NO AURYN -- the coil was fully injected"
             b-disp-a a-disp-a)
         ;;--- and the subsidiary really is a CONVERSION, not a pass-through of the OURO share
         (expect "<<TX-BOOT-S2MOVE>> the subsidiary leg is AURYN, not the raw OURO 20% share"
-            false (= s-subs s-auto))
+            false (= s-subs-auryn s-subs-ouro))
         ]
     )
     ""
@@ -1417,29 +1464,19 @@
 ;;|| NEXT >
 ;;||
 ;;|| ================================================================================
-(begin-tx "TX-BOOT-S2PARA - the PARALLEL emission lands exactly where the one-shot lands")
+(begin-tx "TX-BOOT-S2PARA - URC_StageTwoResidual agrees with the mint's own return, pre-distribution")
 (print "")
-(print "=== TX-BOOT-S2PARA — flat leg + four injects == AA_OuroMinterStageTwo ==========")
+(print "=== TX-BOOT-S2PARA — recovery reader vs. authoritative return value ===========")
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
-;;ADDED 2026-09-23 with the parallel emission itself.
-;;
-;;THE CLAIM THIS PINS: A_OuroMinterStageTwo_Flat followed by four
-;;AA_OuroMinterStageTwo_InjectLeg calls produces the SAME outcome as the one-shot
-;;AA_OuroMinterStageTwo. Not a similar outcome -- the same seven destination deltas, asserted
-;;against the same canonical split, in a fixture starting from the same state as its sibling
-;;<<TX-BOOT-S2MOVE>> (both roll back, so both see identical chain state and compute an identical
-;;`daily`).
-;;
-;;A fallback nobody has compared against the thing it replaces is not a fallback, it is a second
-;;implementation of the same rules -- and two implementations of a split that must sum to exactly
-;;the minted amount is precisely the shape that drifts. This block is what stops that.
-;;
-;;IT ALSO PINS THE RECOVERY PATH. URC_StageTwoResidual derives the four inject amounts from the
-;;dispenser's BALANCES rather than from the flat leg's return value, for the day the transaction
-;;lands and the response is lost. If its arithmetic (40/20/40 of the OURO residual + the whole
-;;AURYN balance) ever stopped agreeing with what the flat leg actually left behind, the operator
-;;would inject the wrong amounts with no way to notice. Asserted here against the return value.
+;;ADDED 2026-09-23 with the parallel emission itself. REWRITTEN 2026-11-27 TWICE: first for the
+;;7-way split, then again when the one-shot was retired, then again when B/E/F-coil moved OUT of
+;;DSP entirely (owner ruling) -- URC_StageTwoResidual no longer recovers a PARTIAL residual (the
+;;old 40/10/10/40-of-50%-plus-AURYN shape), because DSP no longer does ANY partial distribution.
+;;It now recovers the FULL eight-number mint return, valid ONLY in the window between the mint
+;;and the first distribution leg -- see its own @doc for why. This block proves that window is
+;;real: call the mint, read the recovery reader IMMEDIATELY (before touching treasury, any FVT,
+;;or the Auryndex), and check it reproduces the mint's own return exactly.
 (env-sigs
     [   { "key": "PK_AOZ", "caps": [] }
         { "key": "PK_AncientHodler", "caps": [] }
@@ -1447,103 +1484,30 @@
     ])
 (let*
     (
-        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-ATS:module{AutostakeV4} ATS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
         ;;
         (ouro:string        (ref-DALOS::UR_OuroborosID))
-        (auryn:string       (ref-DALOS::UR_AurynID))
-        (auryndex:string    (at 0 (ref-DPTF::UR_RewardBearingToken auryn)))
-        (treasury:string    (ref-DALOS::GOV|DHV1|SC_NAME))
         (dispenser:string   DSP.S2-BUCKET|SC_NAME)
-        ;;
-        (f-cust:string      (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
-        (f-shar:string      (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
-        (f-farm:string      (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
-        (f-subs:string      (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         ;;BEFORE
-        (b-supply:decimal   (ref-DPTF::UR_Supply ouro))
-        (b-treasury:decimal (ref-DPTF::UR_AccountSupply ouro treasury))
         (b-disp-o:decimal   (ref-DPTF::UR_AccountSupply ouro dispenser))
-        (b-disp-a:decimal   (ref-DPTF::UR_AccountSupply auryn dispenser))
-        (b-cust:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-cust ouro)
-                               (ref-FVT::UR_FVT-RG|ZombieRewards f-cust ouro)))
-        (b-shar:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-shar ouro)
-                               (ref-FVT::UR_FVT-RG|ZombieRewards f-shar ouro)))
-        (b-farm:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-farm ouro)
-                               (ref-FVT::UR_FVT-RG|ZombieRewards f-farm ouro)))
-        (b-subs:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-subs auryn)
-                               (ref-FVT::UR_FVT-RG|ZombieRewards f-subs auryn)))
-        (b-adex:decimal     (ref-ATS::UR_SingleRewardTokenRUR auryndex ouro 1))
-        ;;PHASE 1 -- the flat leg, no vault ids
-        (flat:[decimal]     (DSP.A_OuroMinterStageTwo_Flat))
-        (daily:decimal      (at 0 flat))
-        (q-cust:decimal     (at 1 flat))
-        (q-shar:decimal     (at 2 flat))
-        (q-farm:decimal     (at 3 flat))
-        (q-subs:decimal     (at 4 flat))
-        ;;what the dispenser is holding between the phases -- the carried state
+        ;;THE CALL -- the mint, no vault ids, no distribution
+        (minted:[decimal]   (DSP.A_OuroMinterStageTwo_Mint))
+        (daily:decimal      (at 0 minted))
+        ;;what the dispenser is holding right after the mint -- the carried state
         (m-disp-o:decimal   (ref-DPTF::UR_AccountSupply ouro dispenser))
-        (m-disp-a:decimal   (ref-DPTF::UR_AccountSupply auryn dispenser))
         (recovered:[decimal] (DSP.URC_StageTwoResidual))
-        ;;PHASE 2 -- four injects, fed their amounts, order-independent
-        (i1:string          (DSP.AA_OuroMinterStageTwo_InjectLeg f-cust ouro q-cust))
-        (i2:string          (DSP.AA_OuroMinterStageTwo_InjectLeg f-shar ouro q-shar))
-        (i3:string          (DSP.AA_OuroMinterStageTwo_InjectLeg f-farm ouro q-farm))
-        (i4:string          (DSP.AA_OuroMinterStageTwo_InjectLeg f-subs auryn q-subs))
-        ;;AFTER
-        (a-supply:decimal   (ref-DPTF::UR_Supply ouro))
-        (a-treasury:decimal (ref-DPTF::UR_AccountSupply ouro treasury))
-        (a-disp-o:decimal   (ref-DPTF::UR_AccountSupply ouro dispenser))
-        (a-disp-a:decimal   (ref-DPTF::UR_AccountSupply auryn dispenser))
-        (a-cust:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-cust ouro)
-                               (ref-FVT::UR_FVT-RG|ZombieRewards f-cust ouro)))
-        (a-shar:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-shar ouro)
-                               (ref-FVT::UR_FVT-RG|ZombieRewards f-shar ouro)))
-        (a-farm:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-farm ouro)
-                               (ref-FVT::UR_FVT-RG|ZombieRewards f-farm ouro)))
-        (a-subs:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-subs auryn)
-                               (ref-FVT::UR_FVT-RG|ZombieRewards f-subs auryn)))
-        (a-adex:decimal     (ref-ATS::UR_SingleRewardTokenRUR auryndex ouro 1))
-        ;;the canonical split, recomputed from the daily the flat leg reported
-        (op:integer         (ref-DPTF::UR_Decimals ouro))
-        (split:[decimal]    (ref-U|DALOS::UC_StageTwoEmissionSplit daily op))
     )
-    (print (format "   flat => daily={} cust={} shar={} farm={} subs-auryn={}"
-        [daily q-cust q-shar q-farm q-subs]))
+    (print (format "   minted => {}" [minted]))
+    (print (format "   recovered => {}" [recovered]))
     (map print
         [
-        ;;--- phase 1 left exactly what phase 2 needs, and nothing else
-        (expect "<<TX-BOOT-S2PARA>> the flat leg's three OURO amounts ARE the canonical shares"
-            [(at 0 split) (at 2 split) (at 3 split)] [q-cust q-shar q-farm])
-        (expect "<<TX-BOOT-S2PARA>> after the flat leg the dispenser holds exactly the 3 OURO shares"
-            (+ (+ q-cust q-shar) q-farm) (- m-disp-o b-disp-o))
-        (expect "<<TX-BOOT-S2PARA>> ...and exactly the coiled AURYN, nothing more"
-            q-subs (- m-disp-a b-disp-a))
-        ;;--- the recovery path agrees with the return value it stands in for
-        (expect "<<TX-BOOT-S2PARA>> URC_StageTwoResidual recovers the SAME four amounts from balances"
-            [q-cust q-shar q-farm q-subs] recovered)
-        ;;--- and the whole run lands where the one-shot lands
-        (expect "<<TX-BOOT-S2PARA>> the mint increased OURO total supply by exactly the daily"
-            daily (- a-supply b-supply))
-        (expect "<<TX-BOOT-S2PARA>> [1] treasury, same as the one-shot"
-            (at 1 split) (- a-treasury b-treasury))
-        (expect "<<TX-BOOT-S2PARA>> [2] Custodians vault, same as the one-shot"
-            (at 0 split) (- a-cust b-cust))
-        (expect "<<TX-BOOT-S2PARA>> [3] shareholders treasury, same as the one-shot"
-            (at 2 split) (- a-shar b-shar))
-        (expect "<<TX-BOOT-S2PARA>> [4] OURO LP farm, same as the one-shot"
-            (at 3 split) (- a-farm b-farm))
-        (expect "<<TX-BOOT-S2PARA>> [5] Auryndex RUR took the fuel AND the coil, same as the one-shot"
-            (+ (at 4 split) (at 5 split)) (- a-adex b-adex))
-        (expect "<<TX-BOOT-S2PARA>> [6] Subsidiary treasury got the coiled AURYN, same as the one-shot"
-            q-subs (- a-subs b-subs))
-        (expect "<<TX-BOOT-S2PARA>> [7] the dispenser is empty of OURO when the run completes"
-            b-disp-o a-disp-o)
-        (expect "<<TX-BOOT-S2PARA>> [7] the dispenser is empty of AURYN when the run completes"
-            b-disp-a a-disp-a)
+        ;;--- the mint left the WHOLE daily on the dispenser, nothing distributed yet
+        (expect "<<TX-BOOT-S2PARA>> right after the mint the dispenser holds exactly `daily`"
+            daily (- m-disp-o b-disp-o))
+        ;;--- the recovery path agrees with the return value it stands in for, number for number
+        (expect "<<TX-BOOT-S2PARA>> URC_StageTwoResidual recovers the SAME eight numbers, pre-distribution"
+            minted recovered)
         ]
     )
     ""
@@ -1568,9 +1532,9 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV8} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
         (members:[string] (ref-FVT::URH_FvtEnabledScoreEntityIdsForFvt farm-id))
         (m:string (at 0 members))
@@ -1634,8 +1598,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
-        (ref-SCR:module{AcquisitionScoresV12} AQP-SCORE)
+        (ref-RPS:module{AcquisitionRewardPerShareV14} RPS)
+        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
     )
     (let
         (
@@ -1759,7 +1723,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV13} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV14} RPS)
     )
     (let
         (
@@ -1819,12 +1783,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-smart))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-smart))
-                ]
+                []
             }
         ]
     )
@@ -2428,7 +2387,7 @@
         ;;FUNDED SIGS, lifted from TX-BOOT-02. Issuing a score / pool / FVT costs STOA, and the
         ;;patron needs KDA fuel granted IN THIS TRANSACTION -- `env-sigs` does not carry across
         ;;one. The first version of this block used a bare `env-sigs [{key, caps: []}]` and died
-        ;;inside `coin.transfer` in `IGNIS.XB_MoveDalosFuel`, which reads as an IGNIS defect and
+        ;;inside `coin.C_Transmit` in `IGNIS.XB_MoveDalosFuel`, which reads as an IGNIS defect and
         ;;is a missing signature. x12 covers the three scores, the pool, the three FVTs, the
         ;;three admissions and the three reward links with room to spare.
         (split-stoa:[decimal]
@@ -2447,12 +2406,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa))
-                ]
+                []
             }
         ]
     )
@@ -2461,7 +2415,7 @@
 (print "--- [TX-BOOT-14 · 02 · mint the three stand-in scores] ---")
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV13} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
         (owner:string KST.ANHD)
@@ -2532,7 +2486,7 @@
         ;;FUNDED SIGS, lifted from TX-BOOT-02. Issuing a score / pool / FVT costs STOA, and the
         ;;patron needs KDA fuel granted IN THIS TRANSACTION -- `env-sigs` does not carry across
         ;;one. The first version of this block used a bare `env-sigs [{key, caps: []}]` and died
-        ;;inside `coin.transfer` in `IGNIS.XB_MoveDalosFuel`, which reads as an IGNIS defect and
+        ;;inside `coin.C_Transmit` in `IGNIS.XB_MoveDalosFuel`, which reads as an IGNIS defect and
         ;;is a missing signature. x12 covers the three scores, the pool, the three FVTs, the
         ;;three admissions and the three reward links with room to spare.
         (split-stoa:[decimal]
@@ -2551,12 +2505,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa))
-                ]
+                []
             }
         ]
     )
@@ -2620,7 +2569,7 @@
         ;;FUNDED SIGS, lifted from TX-BOOT-02. Issuing a score / pool / FVT costs STOA, and the
         ;;patron needs KDA fuel granted IN THIS TRANSACTION -- `env-sigs` does not carry across
         ;;one. The first version of this block used a bare `env-sigs [{key, caps: []}]` and died
-        ;;inside `coin.transfer` in `IGNIS.XB_MoveDalosFuel`, which reads as an IGNIS defect and
+        ;;inside `coin.C_Transmit` in `IGNIS.XB_MoveDalosFuel`, which reads as an IGNIS defect and
         ;;is a missing signature. x12 covers the three scores, the pool, the three FVTs, the
         ;;three admissions and the three reward links with room to spare.
         (split-stoa:[decimal]
@@ -2639,12 +2588,7 @@
             { "key": "PK_AncientHodler", "caps": [] }
             { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
               "caps":
-                [
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:50d6c59b21e5e6e55baecaa75a1007de37576bde12d8230dc82459cc01b9484b" (at 2 split-stoa))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "k:0cb30c0121ff919266121a99ff9359871818932211df94dae4137c29bc0e8f7e" (at 0 split-stoa))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:XM-pkmuB5XUQlp87ZYSbfKt8qzmHY6O2EHAzMRVBt3k" (at 3 split-stoa))
-                    (coin.TRANSFER "k:6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263" "c:iQQFWj6gWtpGEzhM_O5ekW1QtnQQy55R8BRPGhj_0FU" (at 1 split-stoa))
-                ]
+                []
             }
         ]
     )

@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `rvbYrKh8mbYfbp2PEppfQevfMq05Do8dxItmfHzO7L4` |
-| deployed size | 38,846 characters |
+| module hash | `MRkpqa1WF1273e5JAtWRMcAhkniPeqVtnn4wONZI7WU` |
+| deployed size | 40,096 characters |
 | implements | `OuronetPolicyV2`, `StoaLiquidStakingV5` |
 | repository source | `1_SOVEREIGN/STAGE_01/2_Core/12_LIQUID.pact` |
 

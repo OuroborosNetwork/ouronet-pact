@@ -280,21 +280,30 @@
     )
     (defun UC_StageTwoEmissionSplit:[decimal] (input:decimal ip:integer)
         @doc "Stage Two daily OURO emission split, in DESTINATION ORDER: \
-            \ [custodians-20 treasury-10 shareholders-10 liquidity-farm-20 autostake-20 subsidiary-20]. \
-            \ Mirrors UC_TenTwentyThirtyFourtySplit exactly: every share is derived from ONE floored \
-            \ 10% unit, and the LAST share absorbs the rounding remainder so the parts always sum to \
-            \ `input` with nothing minted-but-unassigned. Sums to 100%: 20+10+10+20+20+20."
+            \ [custodians-20 treasury-10 snakes-5 companyshares-5 liquidity-farm-20 autostake-20 \
+            \ subsidiary-20]. SEVEN shares for SIX buckets: shareholders (bucket C, 10%) is split \
+            \ into two EQUAL-5% FVT destinations rather than returned as one 10% share, because \
+            \ its two targets (SnakesTreasury / CompanySharesTreasury) are separate accounts. \
+            \ \
+            \ Mirrors UC_TenTwentyThirtyFourtySplit's discipline exactly: every share is derived \
+            \ from ONE floored 10% unit `u`. snakes is a second floor (half of `u`) and \
+            \ companyshares is `u - snakes`, so those two sum to EXACTLY `u` with zero dust BETWEEN \
+            \ them regardless of how `u` floors — the pair behaves as one 10% share for the overall \
+            \ invariant. subsidiary absorbs whatever `input` does not evenly divide into 10% units, \
+            \ so the parts always sum to `input` with nothing minted-but-unassigned. \
+            \ Sums to 100%: 20+10+(5+5)+20+20+20."
         (let
             (
                 (u:decimal (floor (* 0.1 input) ip))           ;;one 10% unit, floored once
                 (v20a:decimal (* 2.0 u))                       ;;custodians
                 (v10a:decimal u)                               ;;demiourgos treasury
-                (v10b:decimal u)                               ;;shareholders
+                (snakes:decimal (floor (* 0.5 u) ip))          ;;snakes — half of the 10% unit
+                (companyshares:decimal (- u snakes))           ;;companyshares — absorbs the half-unit dust
                 (v20b:decimal (* 2.0 u))                       ;;ouroboros liquidity farming
                 (v20c:decimal (* 2.0 u))                       ;;autostaking — auryndex fuel
                 (v20d:decimal (- input (fold (+) 0.0 [(* 2.0 u) u u (* 2.0 u) (* 2.0 u)])))
             )
-            [v20a v10a v10b v20b v20c v20d]
+            [v20a v10a snakes companyshares v20b v20c v20d]
         )
     )
     (defun UC_DirectFilterId:[string] (listoflists:[[string]] account:string)

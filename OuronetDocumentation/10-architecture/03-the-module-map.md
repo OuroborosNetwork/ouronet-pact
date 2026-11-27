@@ -15,7 +15,7 @@ arrange.
   interface and no module.
 - **fn / cap** — counts of `defun` and `defcap` **forms** in the module body. A function declared in
   an interface and defined in the module is counted once here (the interface half is excluded),
-  which is why these sum lower than the tree-wide 9,755 on the front page. Different question,
+  which is why these sum lower than the tree-wide 9,853 on the front page. Different question,
   different number, both stated.
 - **sch/tbl** — `defschema` and `deftable` forms in the file.
 - **`@doc`** — the module author's own first clause, truncated. It is orientation, not a
@@ -38,7 +38,7 @@ is*; that section answers *what it does and why*.
 <!-- @generated:module-map -- do not edit; run REPL/tools/_docsmodules.py --write -->
 ### Utilities
 
-13 file(s) · 13 module(s) · 15 interface(s) · 5,146 lines
+13 file(s) · 13 module(s) · 15 interface(s) · 5,155 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -49,7 +49,7 @@ is*; that section answers *what it does and why*.
 | `U|LST` | `STAGE_01/1_Utilities/05_U_LST.pact` | 269 | 16 | 2 | 0/0 | List and string processing library (implements StringProcessorV2). |
 | `U|INT` | `STAGE_01/1_Utilities/06_U_INT.pact` | 250 | 9 | 2 | 2/0 | Integer-list utilities (implements OuronetIntegersV2). |
 | `U|DEC` | `STAGE_01/1_Utilities/07_U_DEC.pact` | 213 | 6 | 2 | 0/0 | Decimal math helpers (implements OuronetDecimalsV2). |
-| `U|DALOS` | `STAGE_01/1_Utilities/08_U_DALOS.pact` | 675 | 22 | 2 | 0/0 | DALOS glyph/format utility (implements UtilityDalosV2 and UtilityDalosGlyphsV3). |
+| `U|DALOS` | `STAGE_01/1_Utilities/08_U_DALOS.pact` | 684 | 22 | 2 | 0/0 | DALOS glyph/format utility (implements UtilityDalosV2 and UtilityDalosGlyphsV3). |
 | `U|ATS` | `STAGE_01/1_Utilities/09_U_ATS.pact` | 764 | 24 | 2 | 1/0 | Autostake (ATS/ATSU) utility library (implements UtilityAtsV3). |
 | `U|DPTF` | `STAGE_01/1_Utilities/10_U_DPTF.pact` | 242 | 7 | 2 | 1/0 | DPTF fungible-token utility library (implements UtilityDptfV2). |
 | `U|VST` | `STAGE_01/1_Utilities/11_U_VST.pact` | 259 | 13 | 2 | 0/0 | Vesting (VST) utility library (implements UtilityVstV3). |
@@ -58,13 +58,13 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 1
 
-22 file(s) · 22 module(s) · 29 interface(s) · 43,576 lines
+22 file(s) · 22 module(s) · 29 interface(s) · 43,643 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
 | `DPMF` | `STAGE_01/2_Core/00_DPMF.pact` | 902 | 53 | 3 | 5/5 | DPMF — the legacy MetaFungible token core, implementing DemiourgosPactMetaFungibleV8. |
-| `DALOS` | `STAGE_01/2_Core/01_DALOS.pact` | 2,194 | 159 | 22 | 10/7 | DALOS — the sovereign identity, executor and ledger core of Ouronet. |
-| `IGNIS` | `STAGE_01/2_Core/02_IGNIS.pact` | 2,134 | 78 | 12 | 7/2 | IGNIS — the virtual-chain gas collector, implementing IgnisCollectorV3 and OuronetInfoV2. |
+| `DALOS` | `STAGE_01/2_Core/01_DALOS.pact` | 2,213 | 159 | 22 | 10/7 | DALOS — the sovereign identity, executor and ledger core of Ouronet. |
+| `IGNIS` | `STAGE_01/2_Core/02_IGNIS.pact` | 2,165 | 78 | 12 | 7/2 | IGNIS — the virtual-chain gas collector, implementing IgnisCollectorV3 and OuronetInfoV2. |
 | `BRD` | `STAGE_01/2_Core/04_BRD.pact` | 656 | 34 | 7 | 3/3 | BRD — the branding core for all Ouronet entities (DPTF, DPOF, ATS pairs, SWP pairs and future ones), implementing BrandingV2. |
 | `DPTF` | `STAGE_01/2_Core/05_DPTF.pact` | 3,539 | 207 | 40 | 2/5 | DPTF — the True-Fungible token core, implementing DemiourgosPactTrueFungibleV2 and the primary branding interface. |
 | `DPOF` | `STAGE_01/2_Core/06_DPOF.pact` | 3,487 | 197 | 39 | 7/6 | DPOF — the OrtoFungible token core, the modern successor to DPMF for metadata-rich, NFT-like fungibles; |
@@ -73,8 +73,8 @@ is*; that section answers *what it does and why*.
 | `TFT` | `STAGE_01/2_Core/09_TFT.pact` | 2,149 | 74 | 26 | 1/2 | TFT — the True-Fungible transfer core, the movement layer over DPTF, implementing TrueFungibleTransferV2. |
 | `ATSU` | `STAGE_01/2_Core/10_ATSU.pact` | 2,494 | 55 | 27 | 0/2 | ATSU — the Autostake usage core, performing the token-moving operations on ATS pools; |
 | `VST` | `STAGE_01/2_Core/11_VST.pact` | 2,874 | 88 | 46 | 2/2 | VST — the vesting/lockup core that mints special DPTF/DPOF derivative tokens; |
-| `LIQUID` | `STAGE_01/2_Core/12_LIQUID.pact` | 954 | 33 | 16 | 0/2 | LIQUID — the Stoa liquid-staking core, implementing StoaLiquidStakingV2. |
-| `OUROBOROS` | `STAGE_01/2_Core/13_OUROBOROS.pact` | 927 | 31 | 14 | 0/2 | OUROBOROS — the OURO token / exchange core at the top of the Stage 1 stack, implementing OuroborosV2. |
+| `LIQUID` | `STAGE_01/2_Core/12_LIQUID.pact` | 969 | 33 | 16 | 0/2 | LIQUID — the Stoa liquid-staking core, implementing StoaLiquidStakingV2. |
+| `OUROBOROS` | `STAGE_01/2_Core/13_OUROBOROS.pact` | 929 | 31 | 14 | 0/2 | OUROBOROS — the OURO token / exchange core at the top of the Stage 1 stack, implementing OuroborosV2. |
 | `SWPT` | `STAGE_01/2_Core/14_SWPT.pact` | 1,376 | 45 | 4 | 5/5 | SWPT (SwapTracerV3) is the swap-graph tracer for the SWP liquidity-pool family. |
 | `SWP` | `STAGE_01/2_Core/15_SWP.pact` | 2,463 | 130 | 29 | 7/7 | SWP (SwapperV4) is the core swapper/liquidity-pool module holding all per-pool state in SWP\|Pairs (owner, weights, token supplies, fees, amplifier, ST… |
 | `SWPI` | `STAGE_01/2_Core/16_SWPI.pact` | 2,890 | 77 | 9 | 1/2 | SWPI (SwapperIssueV4) handles SWP pool issuance and the swap-math/pricing engine. |
@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-24 file(s) · 23 module(s) · 24 interface(s) · 51,999 lines
+24 file(s) · 23 module(s) · 24 interface(s) · 52,593 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -102,23 +102,23 @@ is*; that section answers *what it does and why*.
 | `DPDC-F` | `STAGE_02/2_Core/01_DPDC/09_DPDC-F.pact` | 677 | 22 | 10 | 0/2 | DPDC-F is the Fragments module of the DPDC collectables family, handling fractionalization of class-0 collectable nonces into fragment pieces in units… |
 | `DPDC-N` | `STAGE_02/2_Core/01_DPDC/10_DPDC-N.pact` | 944 | 35 | 15 | 0/2 | DPDC-N is the DPDC-family module for updating the mutable metadata of existing NFT/SFT nonces (and set-classes). |
 | `EQUITY` | `STAGE_02/2_Core/01_DPDC/11_EQUITY+.pact` | 1,521 | 53 | 14 | 0/2 | EQUITY implements OuronetPolicyV2 and EquityV5 to create and manage Shareholder DPSF (SFT) collections representing company equity, where nonce 1 is t… |
-| `DEMIPAD` | `STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact` | 1,830 | 90 | 24 | 5/4 | Demiourgos Launchpad, is a permissioned Launchpad operated by Demiourgos.Holdings allowing the Company to sell Assets (DPTFs, DPMFs, DPSFs and DPNFs)… |
-| *AcquisitionSchemasV8* | `STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact` | 1,117 | 0 | 0 | 64/0 | DPSF custody: staked balance per pool, collection, owner, beneficiary, nonce. |
+| `DEMIPAD` | `STAGE_02/2_Core/02_DEMIPAD/00_Demipad.pact` | 1,768 | 90 | 24 | 5/4 | Demiourgos Launchpad, is a permissioned Launchpad operated by Demiourgos.Holdings allowing the Company to sell Assets (DPTFs, DPMFs, DPSFs and DPNFs)… |
+| *AcquisitionSchemasV9* | `STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact` | 1,189 | 0 | 0 | 67/0 | DPSF custody: staked balance per pool, collection, owner, beneficiary, nonce. |
 | `AQP-ANK` | `STAGE_02/2_Core/03_AQP/01_ANK.pact` | 2,692 | 126 | 21 | 0/8 | Sovereign anchor module for AQP. |
 | `AQP-SCORE` | `STAGE_02/2_Core/03_AQP/02_SCORE.pact` | 6,155 | 272 | 41 | 1/13 | AQP-SCORE — sovereign acquisition scoring for AQP pools. |
 | `AQP-POOL` | `STAGE_02/2_Core/03_AQP/03_AQP.pact` | 5,131 | 259 | 24 | 0/13 | Sovereign acquisition-pool module. |
-| `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 6,202 | 342 | 10 | 0/16 | Reward-per-share (RPS) ledger/accountant extracted from AQP-FVT (task #75). |
-| `AQP-RPSC` | `STAGE_02/2_Core/03_AQP/04b_RPSC.pact` | 766 | 28 | 2 | 0/0 | AQP reward-engine COST and CLIENT surface. |
-| `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 5,641 | 186 | 40 | 0/5 | Large sovereign reward-accounting module for AQP farms (class 0), vaults (1) and treasuries (2). |
+| `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 6,311 | 370 | 10 | 0/19 | Recompute both counters from the membership and write them. |
+| `AQP-RPSC` | `STAGE_02/2_Core/03_AQP/04b_RPSC.pact` | 858 | 35 | 2 | 0/0 | AQP reward-engine COST and CLIENT surface. |
+| `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 5,816 | 198 | 47 | 0/5 | THE FARM TEMPLATE GATE -- one predicate, called from every client function that can put a member into a farm: C_AddScoreEntity, C_RegisterScoreEntity,… |
 | `AQP-VCT` | `STAGE_02/2_Core/03_AQP/06_VCT.pact` | 3,826 | 144 | 15 | 0/2 | Sovereign vacate module that unwinds an AQP pool by returning every staked position to owners. |
 | `MTX-AQP` | `STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact` | 596 | 16 | 9 | 0/2 | Holds all AQP multi-transaction (defpact) flows. |
 | `AQP-DSA` | `STAGE_02/2_Core/03_AQP/08_DSA.pact` | 1,712 | 78 | 18 | 0/6 | Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm settle. |
 | `AQP-EVCT` | `STAGE_02/2_Core/03_AQP/08b_EVCT.pact` | 1,015 | 30 | 8 | 0/2 | Reward eviction for an AQP FVT: the owner collects on behalf of every staker carrying a positive claimable. |
-| `AQP-INFO` | `STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` | 2,169 | 112 | 2 | 0/0 | Read-only pre-execution cost-preview module for the AQP family. |
+| `AQP-INFO` | `STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` | 2,377 | 119 | 2 | 0/0 | Read-only pre-execution cost-preview module for the AQP family. |
 
 ### Talos
 
-11 file(s) · 11 module(s) · 11 interface(s) · 15,447 lines
+11 file(s) · 11 module(s) · 11 interface(s) · 15,584 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -130,7 +130,7 @@ is*; that section answers *what it does and why*.
 | `TS01-C4` | `STAGE_01/3_Talos/06_TS01-C4.pact` | 566 | 25 | 5 | 0/2 | TALOS Client Module for Stage 1 — CODEX + PYTHIA (Apollo keys + Pyth ledger flush). |
 | `TS02-C1` | `STAGE_02/3_Talos/01_TS02-C1.pact` | 1,882 | 83 | 5 | 0/2 | TALOS Stage 2 Client Functiones Part 1 - SFT Functions |
 | `TS02-C2` | `STAGE_02/3_Talos/02_TS02-C2.pact` | 1,499 | 71 | 5 | 0/2 | TALOS Stage 2 Client Functiones Part 2 - NFT Functions |
-| `TS02-C3` | `STAGE_02/3_Talos/04_TS02-C3.pact` | 4,193 | 137 | 30 | 0/2 | TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions |
+| `TS02-C3` | `STAGE_02/3_Talos/04_TS02-C3.pact` | 4,330 | 144 | 30 | 0/2 | TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions |
 | `TS02-DPAD` | `STAGE_02/3_Talos/05_TS02-DPAD.pact` | 580 | 25 | 5 | 0/2 | TALOS Stage 2 Demiourgos Launchpad SOVEREIGN Functions |
 | `TS02-CPAD` | `7_Launchpad/99_TS02-CPAD.pact` | 375 | 18 | 5 | 0/2 | TALOS Stage 2 CITIZEN Launchpad User Functions (Spark/Snakes/Custodians/StoicPay/StoicIco) |
 
@@ -160,7 +160,7 @@ is*; that section answers *what it does and why*.
 
 ### Citizen
 
-18 file(s) · 19 module(s) · 8 interface(s) · 11,875 lines
+18 file(s) · 19 module(s) · 8 interface(s) · 11,688 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -181,7 +181,7 @@ is*; that section answers *what it does and why*.
 | `STOAICO` | `7_Launchpad/5_StoicIco/05_STOAICO.pact` | 1,197 | 68 | 14 | 2/4 | Registers <policy-guard> as a trusted inter-module caller of this module. |
 | `DPL-UR` | `Stage_Z/01_DPL-UR.pact` | 157 | 3 | 2 | 0/0 | — |
 | `EXPLORER` | `Stage_Z/02_EXPLORER.pact` | 198 | 7 | 2 | 0/0 | Token amount display helper (aligned with DPL-UR). |
-| `DSP` | `Stage_Z/03_DSP+.pact` | 1,145 | 37 | 13 | 0/2 | Dispenser Remote Governor Capability |
+| `DSP` | `Stage_Z/03_DSP+.pact` | 958 | 34 | 10 | 0/2 | Dispenser Remote Governor Capability |
 
 ### Interface holders (no module)
 
@@ -202,10 +202,10 @@ is*; that section answers *what it does and why*.
 | files | 110 |
 | module forms | 104 |
 | interface forms | 103 |
-| lines | 139,456 |
-| `defun` forms | 5,973 |
-| `defcap` forms | 1049 |
-| schemas / tables | 208 / 235 |
+| lines | 140,076 |
+| `defun` forms | 6,031 |
+| `defcap` forms | 1053 |
+| schemas / tables | 211 / 238 |
 <!-- @end:module-map -->
 
 ---
@@ -236,9 +236,9 @@ identical to a regex.)
 
 | figure | front page | this page | why |
 |---|---|---|---|
-| `defun` forms | 9,755 | **5,929** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,746** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
-| `defcap` forms | 1,050 | **1,049** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 139,456 | **139,456** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 139,456. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `139,456 + 73 = 139,456`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
+| `defun` forms | 9,853 | **6,031** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,822** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
+| `defcap` forms | 1,054 | **1,053** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
+| lines | 140,076 | **140,076** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 140,164. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `139,456 + 73 = 139,456`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
 
 The line-count case is the instructive one. Counting a final unterminated line *as a line* is
 arguably more correct, and it was the wrong choice: it put a 73-line discrepancy between two

@@ -16,7 +16,7 @@ over live state — tier discounts, fee toggles, per-pool settings, route length
 concatenation that exists nowhere outside its reader.
 
 So the only honest way to show a cost is to **ask the chain**, through the `INFO_` reader paired
-with the operation. The registry carries **466** of them, paired with **453 of the 456** client
+with the operation. The registry carries **473** of them, paired with **460 of the 463** client
 entrypoints.
 
 **THREE ARE UNPAIRED, and a client must handle that rather than assume a preview exists.** They
@@ -56,8 +56,8 @@ SEE will hide anything misnamed, and it will hide it silently.
 
 ## 1. The hazard that dominates everything else
 
-**437 of the 453 entrypoints have a preview whose parameter list differs from their own.**
-Only 16 match. Different names, different order, different arity.
+**440 of the 460 entrypoints have a preview whose parameter list differs from their own.**
+Only 20 match. Different names, different order, different arity.
 
 A live example — the two are not close:
 

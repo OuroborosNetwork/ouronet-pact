@@ -44,6 +44,11 @@ os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KURSAN = [
     # The seven verify-finding harnesses, re-included 2026-09-11 after the two G3 causes were fixed
     # (see the note in EXCLUDED below). Each verified to load standalone before being added here.
+    # RE-ADDED 2026-11-26 -- lost to a blanket `git checkout -- REPL/` while reverting
+    # fixture work; `REPL/tools/` is inside `REPL/`, so the checkout took the gate with it.
+    # The orphan check is what caught it: the suite was "written, passing, executed by
+    # NOTHING", which is the exact state that check exists to refuse.
+    "Kursan/farm-mixed-scores.repl",
     "Kursan/_verify_finding_DPDC-F-S_47L-51L_empty_definition_guards.repl",
     "Kursan/_verify_finding_DPDC-I_33M_makeid_same_block_collision.repl",
     "Kursan/_verify_finding_DPDC-S_30M_enable-frag-active-gate.repl",
