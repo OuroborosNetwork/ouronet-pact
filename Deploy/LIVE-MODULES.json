@@ -5171,27 +5171,34 @@
   },
   "DSP": {
    "deployed": true,
-   "hash": "hP_b1uot3pMJs5plfXtQI_m_HBSSIexREjexbTBK_D4",
+   "hash": "XPQHsAHO0pMj8bD9CegccZC28tyCuISyrPtWIjX7DdQ",
    "repoPath": "2_CITIZEN/Stage_Z/03_DSP+.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.DispenserV3"
+    "ouronet-ns.DispenserV4"
    ],
-   "chars": 61742,
+   "chars": 87495,
    "shapes": {
-    "schemas": [],
+    "schemas": [
+     "EmissionLeg|Schema",
+     "OuroEmission|CursorSchema",
+     "OuroEmission|Schema"
+    ],
     "tables": [
+     "OuroEmission",
+     "OuroEmission|Cursor",
      "P|MT",
      "P|T"
     ],
     "capabilities": [
      "DSP|GOV",
+     "DSP|OURO-EMISSION",
      "DSP|S2-GOV",
      "DSP|STAGE-ONE-MINTER",
-     "DSP|STAGE-TWO-FLAT",
-     "DSP|STAGE-TWO-INJECT",
-     "DSP|STAGE-TWO-INJECT-FINALIZE",
-     "DSP|STAGE-TWO-MINTER",
+     "DSP|STAGE-TWO-FLOW",
+     "DSP|STAGE-TWO-MINT",
+     "DSP|STAGE-TWO-SETTLE",
+     "DSP|STOICISM-FLOW",
      "DSP|STOICISM-MINTER",
      "GOV",
      "GOV|DSP_ADMIN",
@@ -5200,16 +5207,17 @@
      "SECURE"
     ],
     "functions": [
-     "AA_OuroMinterStageTwo",
-     "AA_OuroMinterStageTwo_InjectLeg",
-     "AA_OuroMinterStageTwo_InjectLegFinalize",
+     "AA_OuroMinterStageTwoFullFlow",
+     "AA_OuroMinterStageTwoLeg",
+     "AA_StoicismFullRewardFlow",
      "A_KosonMinterStageOne",
      "A_KosonMinterStageOne_1of3",
      "A_KosonMinterStageOne_2of3",
      "A_KosonMinterStageOne_3of3",
      "A_OuroMinterStageOne",
-     "A_OuroMinterStageTwo_Flat",
+     "A_OuroMinterStageTwo_Mint",
      "A_StoicismMinter",
+     "A_StoicismRewardFlowStepOne",
      "CT_Namespace",
      "GOV|CST1|SC_NAME",
      "GOV|CST2|SC_NAME",
@@ -5231,12 +5239,30 @@
      "P|UEV_IMC",
      "P|UR",
      "P|UR_IMP",
+     "UC_DailyOuroEmission",
+     "UC_EmissionDay",
+     "UC_EmissionDayFirstBlock",
      "UC_KosonicAutostakeSplit",
+     "UC_OuroCeiling",
+     "UC_StageTwoEmission",
+     "UDC_EmissionLeg",
+     "UDC_EmissionLegs",
      "URC_DailyKOSON",
      "URC_DailyOURO",
      "URC_Gassless",
-     "URC_StageTwoResidual",
-     "URHC_StageTwoPlan"
+     "URC_OuroEmissionDue",
+     "URC_OuroEmissionFirstUnsettled",
+     "URC_OuroEmissionLastMinted",
+     "URC_OuroEmissionLastSettled",
+     "URC_OuroEmissionLegExecuted",
+     "URC_OuroEmissionOutstanding",
+     "URC_OuroEmissionSettled",
+     "URCv_OuroEmissionRange",
+     "UR_OuroEmissionDay",
+     "UR_OuroEmissionLeg",
+     "UR_OuroEmissionLegs",
+     "XI_MarkOuroEmissionLeg",
+     "XI_RecordOuroEmission"
     ],
     "pacts": [],
     "constants": [
@@ -5251,14 +5277,26 @@
      "DSP|PBL",
      "DSP|SC_KEY",
      "DSP|SC_STOA-NAME",
+     "EMISSION-LEG|AUTOSTAKE",
+     "EMISSION-LEG|COMPANYSHARES",
+     "EMISSION-LEG|COUNT",
+     "EMISSION-LEG|CUSTODIANS",
+     "EMISSION-LEG|FARM",
+     "EMISSION-LEG|SNAKES",
+     "EMISSION-LEG|SUBSIDIARY",
+     "EMISSION-LEG|TREASURY",
      "GASLESS-PATRON",
      "GOV|MD_DSP",
      "GOV|SC_DSP",
+     "OURO|EMISSION-BLOCKS-PER-DAY",
+     "OURO|EMISSION-CEILING-PER-BLOCK",
+     "OURO|EMISSION-GENESIS-BLOCK",
+     "OURO|EMISSION-SPEED",
+     "OURO|MAX-SUPPLY",
+     "OURO|STAGE-TWO-SPEED",
      "P|I",
      "S2-BUCKET|SC_NAME",
-     "S2-FIXED",
-     "S2-GAS-PER-STALE",
-     "S2-ONE-TX-CEILING"
+     "STOICISM|DRAIN-SOURCE"
     ]
    }
   },
@@ -9570,13 +9608,13 @@
   },
   "U|DALOS": {
    "deployed": true,
-   "hash": "BJFkS-BFMSL_gSnUunOJq8WuWl7JQhh8sODNRLVrkKI",
+   "hash": "AMd-Q4dWXEFpE-7g3F5bgqQzgJR2MhRnuqtDJwnUSaA",
    "repoPath": "1_SOVEREIGN/STAGE_01/1_Utilities/08_U_DALOS.pact",
    "interfaces": [
     "ouronet-ns.UtilityDalosV2",
     "ouronet-ns.UtilityDalosGlyphsV3"
    ],
-   "chars": 22186,
+   "chars": 22965,
    "shapes": {
     "schemas": [],
     "tables": [],

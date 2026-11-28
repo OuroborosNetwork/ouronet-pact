@@ -15,7 +15,7 @@ arrange.
   interface and no module.
 - **fn / cap** — counts of `defun` and `defcap` **forms** in the module body. A function declared in
   an interface and defined in the module is counted once here (the interface half is excluded),
-  which is why these sum lower than the tree-wide 9,853 on the front page. Different question,
+  which is why these sum lower than the tree-wide 9,892 on the front page. Different question,
   different number, both stated.
 - **sch/tbl** — `defschema` and `deftable` forms in the file.
 - **`@doc`** — the module author's own first clause, truncated. It is orientation, not a
@@ -160,7 +160,7 @@ is*; that section answers *what it does and why*.
 
 ### Citizen
 
-18 file(s) · 19 module(s) · 8 interface(s) · 11,688 lines
+18 file(s) · 19 module(s) · 8 interface(s) · 12,480 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -181,7 +181,7 @@ is*; that section answers *what it does and why*.
 | `STOAICO` | `7_Launchpad/5_StoicIco/05_STOAICO.pact` | 1,197 | 68 | 14 | 2/4 | Registers <policy-guard> as a trusted inter-module caller of this module. |
 | `DPL-UR` | `Stage_Z/01_DPL-UR.pact` | 157 | 3 | 2 | 0/0 | — |
 | `EXPLORER` | `Stage_Z/02_EXPLORER.pact` | 198 | 7 | 2 | 0/0 | Token amount display helper (aligned with DPL-UR). |
-| `DSP` | `Stage_Z/03_DSP+.pact` | 958 | 34 | 10 | 0/2 | Dispenser Remote Governor Capability |
+| `DSP` | `Stage_Z/03_DSP+.pact` | 1,750 | 58 | 14 | 3/4 | Dispenser Remote Governor Capability |
 
 ### Interface holders (no module)
 
@@ -202,10 +202,10 @@ is*; that section answers *what it does and why*.
 | files | 110 |
 | module forms | 104 |
 | interface forms | 103 |
-| lines | 140,076 |
-| `defun` forms | 6,031 |
-| `defcap` forms | 1053 |
-| schemas / tables | 211 / 238 |
+| lines | 140,868 |
+| `defun` forms | 6,055 |
+| `defcap` forms | 1057 |
+| schemas / tables | 214 / 240 |
 <!-- @end:module-map -->
 
 ---
@@ -236,9 +236,9 @@ identical to a regex.)
 
 | figure | front page | this page | why |
 |---|---|---|---|
-| `defun` forms | 9,853 | **6,031** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,822** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
-| `defcap` forms | 1,054 | **1,053** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 140,076 | **140,076** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 140,164. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `139,456 + 73 = 139,456`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
+| `defun` forms | 9,892 | **6,031** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,822** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
+| `defcap` forms | 1,058 | **1,053** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
+| lines | 140,868 | **140,868** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives 140,164. This page used to do that, which put a 73-line discrepancy between two generated figures in the same folder. It was changed to match the documented command. (The old text here also carried the arithmetic `139,456 + 73 = 139,456`, which is simply wrong in both direction and value — a number that was never re-derived after the figures moved.) |
 
 The line-count case is the instructive one. Counting a final unterminated line *as a line* is
 arguably more correct, and it was the wrong choice: it put a 73-line discrepancy between two

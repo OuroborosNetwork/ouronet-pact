@@ -13,17 +13,17 @@ Counts are of definitions in the tree, interface declarations included.
 
 | prefix | uses | what it promises |
 |---|---:|---|
-| `UR_` | 1,590 | reads one row or field by key |
+| `UR_` | 1,593 | reads one row or field by key |
 | `C_` | 1,478 | client entry — builds the bill; reachable only through Talos |
-| `URC_` | 865 | reads and derives; no `enforce` |
+| `URC_` | 876 | reads and derives; no `enforce` |
 | `UEV_` | 709 | reads and `enforce`s; failure aborts the transaction |
 | `INFO_` | 675 | operation preview returning a client-facing cost and description |
 | `URCi_` | 668 | **cost reader** — the single source both billing and the preview call |
-| `A_` | 570 | admin-key mutation |
-| `UC_` | 545 | pure compute on arguments only — no table reads, no `enforce` |
-| `XI_` | 418 | internal write, this module only, under a capability |
+| `A_` | 574 | admin-key mutation |
+| `UC_` | 555 | pure compute on arguments only — no table reads, no `enforce` |
+| `XI_` | 420 | internal write, this module only, under a capability |
 | `XE_` | 378 | entry point for other modules only |
-| `UDC_` | 350 | data construction — a named constructor for an object |
+| `UDC_` | 352 | data construction — a named constructor for an object |
 | `CT_` | 281 | a constant, exposed as a function |
 | `URH_` | 193 | **scan** — walks a table. Off the execution path; cost grows with data |
 | `GOV|` | 163 | governance — keysets and protocol constants |
@@ -35,15 +35,15 @@ Counts are of definitions in the tree, interface declarations included.
 | `SC_` | 52 | smart-contract account name — a constant, exposed as a function |
 | `CCp_` | 50 | client recipe that reaches a scan |
 | `CAP_` | 43 | account-ownership enforcement |
-| `URHC_` | 42 | scan and derive. Off the execution path |
-| `URCv_` | 37 | `URC_` with an intrinsic guard |
-| `UCv_` | 34 | `UC_` whose `enforce` is intrinsic to its own computation |
+| `URHC_` | 40 | scan and derive. Off the execution path |
+| `URCv_` | 38 | `URC_` with an intrinsic guard |
+| `UCv_` | 36 | `UC_` whose `enforce` is intrinsic to its own computation |
 | `WW_` | 28 | write — upsert |
 | `URCx_` | 27 | `URC_` auxiliary |
 | `AU_` | 22 | admin utility |
+| `AA_` | 21 | admin mutation that reaches a **scan** |
 | `WI_` | 21 | write — insert |
 | `UCx_` | 15 | pure-compute auxiliary — a helper factored out of a `UC_` |
-| `AA_` | 15 | admin mutation that reaches a **scan** |
 | `Cp_` | 14 | client multi-transaction recipe, no scan |
 | `XBv_` | 10 | `XB_` with an intrinsic guard |
 | `UDCx_` | 9 | constructor auxiliary |

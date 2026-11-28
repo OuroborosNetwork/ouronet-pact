@@ -1,6 +1,6 @@
 # Tables, per module
 
-**Mode: `upgrade`.** 242 tables are defined across the modules in this plan.
+**Mode: `upgrade`.** 244 tables are defined across the modules in this plan.
 
 `(create-table X)` **fails if X already exists**, and which tables exist is a property of the chain that this repository cannot determine (see the note at the top of `REPL/tools/_deploybundle.py`). So ask the chain.
 
@@ -312,6 +312,8 @@ It returns a row per table that exists and errors on the first that does not, so
 ;; 2_CITIZEN/Stage_Z/03_DSP+.pact
 (try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
 (try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
+(try "MISSING OuroEmission" (let ((x (describe-table OuroEmission))) "OuroEmission"))
+(try "MISSING OuroEmission|Cursor" (let ((x (describe-table OuroEmission|Cursor))) "OuroEmission|Cursor"))
 ```
 
 ## Inventory
@@ -404,4 +406,4 @@ It returns a row per table that exists and errors on the first that does not, so
 | `01_INFO-TWO.pact` | *none* |
 | `02_KBunnies.pact` | *none* |
 | `04_AQP-BOOT.pact` | *none* |
-| `03_DSP+.pact` | `P|T`, `P|MT` |
+| `03_DSP+.pact` | `P|T`, `P|MT`, `OuroEmission`, `OuroEmission|Cursor` |

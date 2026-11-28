@@ -12,7 +12,7 @@
 ;; fuels or coils anything -- it mints the daily emission onto the dispenser and returns the
 ;; split, full stop. The whole daily emission sits on the dispenser, undistributed, the instant
 ;; this function returns; the cronoton takes it from there.
-(interface DispenserV4
+(interface DispenserV5
 
 
 
@@ -54,13 +54,31 @@
     ;;  [UC]
     ;;
     (defun UC_KosonicAutostakeSplit:[decimal] (input:decimal ip:integer))
+    (defun UC_OuroCeiling:decimal (block-height:integer))
+    (defun UC_EmissionDay:integer (block-height:integer))
+    (defun UC_EmissionDayFirstBlock:integer (day:integer))
+    (defun UCv_EmissionLegIndex:integer (leg:integer))
+    (defun UC_DailyOuroEmission:decimal (supply-ceiling:decimal current-ouro-supply:decimal ip:integer))
+    (defun UC_StageTwoEmission:[decimal] (current-ouro-supply:decimal ip:integer))
+    ;;
+    ;;  [UR/URC]  -- the emission ledger
+    ;;
+    ;;UR_OuroEmissionDay and URCv_OuroEmissionRange are MODULE-ONLY, not declared here: both
+    ;;return object{OuroEmission|Schema}, and that schema is defined in the MODULE. An
+    ;;interface loads before the module's schemas exist, so naming it here cannot resolve
+    ;;(CLAUDE.md, "Interface object-return rule" -- the same reason AQP-ANK and AQP-SCORE keep
+    ;;their row-returning readers out of their interfaces).
+    (defun URC_OuroEmissionLastMinted:integer ())
+    (defun URC_OuroEmissionDue:integer ())
+    (defun URC_OuroEmissionLegExecuted:bool (day:integer leg:integer))
+    (defun URC_OuroEmissionSettled:bool (day:integer))
+    (defun URC_OuroEmissionLastSettled:integer ())
+    (defun URC_OuroEmissionFirstUnsettled:integer ())
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     ;;
     ;;  [URC]
     ;;
     (defun URC_DailyOURO ())
-    (defun URHC_StageTwoPlan:object (fvt-ids:[string]))
-    (defun URC_StageTwoResidual:[decimal] ())
     (defun URC_DailyKOSON (iz-game-live:bool))
     ;;{5.4}  Validate [UEV/CAP]
     ;;{5.5}  Write [W]
@@ -71,10 +89,15 @@
     ;;
     (defun A_OuroMinterStageOne:[decimal] ())
     (defun A_OuroMinterStageTwo_Mint:[decimal] ())
+    (defun A_OuroMinterStageTwoStepZero:string ())
     (defun A_KosonMinterStageOne ())
     (defun A_KosonMinterStageOne_1of3 ())
     (defun A_KosonMinterStageOne_2of3 ())
     (defun A_KosonMinterStageOne_3of3 ())
+    (defun AA_OuroMinterStageTwoLeg:string (day:integer leg:integer))
+    (defun AA_OuroMinterStageTwoFullFlow:string ())
+    (defun A_StoicismRewardFlowStepOne:decimal ())
+    (defun AA_StoicismFullRewardFlow:string (fvt-id:string))
 
 )
 (module DSP GOV
@@ -88,7 +111,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements DispenserV4)
+    (implements DispenserV5)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -129,14 +152,20 @@
     (defun GOV|CST1|SC_NAME ()                          (at 0 ["Ѻ.Щę7ãŽÓλ4ěПîЭđЮЫAďбQOχnиИДχѺNŽł6ПžιéИąĞuπЙůÞ1ęrПΔżæÍžăζàïαŮŘDzΘ€ЦBGÝŁЭЭςșúÜđŻõËŻκΩÎzŁÇÉΠмłÔÝÖθσ7₱в£μŻzéΘÚĂИüyćťξюWc2И7кςαTnÿЩE3MVTÀεPβafÖôoъBσÂбýжõÞ7ßzŁŞε0âłXâÃЛ"]))
     (defun GOV|DSP2|SC_NAME ()                          (+ "Σ" (drop 1 (GOV|DSP1|SC_NAME))))
     ;; STAGE TWO DISPENSING BUCKET -- OuroStageTwoDispensingBucket.
-    ;; PLACEHOLDER. Issue the account with Deploy/2_Init/00_MANUAL_issue-s2-bucket.pact,
-    ;; then paste the same Σ. string here. Flags: false / false / true.
-    (defun GOV|DSP-S2|SC_NAME ()                        (at 0 ["Σ.i₿čУÕнЩťÛБoÛțmbюØДбgΣÞvhÉDτĞШU€ΛρÉycÇŒιЫWвфÓìÙõЙȚcąÅγXμSЛdăœρΣЫœąЛз4ěìvŹ₱OßeЛåγЬÿ5цůăÑœдżÛöÃŁτTĆĚŤйO9лцìŒUμvŤxBãĘΠÒÁõЪЖÌțȚeв¢jþψHtΣŹõÒqúΠğďßżpш2t3Şëχμι3DciüÏγλM"]))
+    ;; LIVE. Confirmed against mainnet 2026-11-27: the account exists, is a smart account, and
+    ;; its properties read [sc=true, payable-as-sc=false, payable-by-sc=false, payable-by-method
+    ;; =true] -- the false/false/true this line used to ask for. Guarded by a plain keys-all
+    ;; keyset (60bb2846...), NOT a keyset-ref like DSP1, so a real key can sign for it; that is
+    ;; the key every OuroMinterStageTwo leg needs as a signer. OURO balance 0, as expected
+    ;; before the first fire.
+    ;; This block previously read "PLACEHOLDER ... issue the account with
+    ;; Deploy/2_Init/00_MANUAL_issue-s2-bucket.pact" -- that file does not exist in this repo,
+    ;; and the account had already been issued, so the instruction described work that was both
+    ;; impossible to follow and already done.
     (defun GOV|CST2|SC_NAME ()                          (+ "Σ" (drop 1 (GOV|CST1|SC_NAME))))
     ;;
     ;;  [PBLs]
-    ;; PLACEHOLDER -- the Stage Two bucket's public key, pasted at issuance.
-    (defun GOV|DSP-S2|PBL ()                            (at 0 ["9G.Gj8lvMrcDLeieLBirwoqbGtgMlfxrC2840e62L93EfEyDuu8EsqxbMor9ofbK3B8Myv5Kgu3x4HhnukLFdHz8t4B604CEGayHseybKkvixzgvmk3LMpx5gM1yjxliprnnKfk7eyrzn5lrcHBwLvtcd7iM9sj2L85f6va68gns6hd3F5qzeABiKFiJ6vtpDxhGAeLwAov11BgMlbE9uHLv5eife0cathf0zhM25lmlbt6HpGL1wLgCIw035n9Bv7cocz5yF0Ent5os2v8fkJf7hsil7Lnon7FBvq6C9xu0fF641xDBMMC227AgdhLhDHB35t6dibw5tgmHdEiqhweiIlGj3eqMG3vrDBkin2oxDBLrcLjaiGdpLoLB7g5gHt0D2CJDIjzxn93hbF31sbux5B6Iin2K6CJgeo4cyu4a96xEpbE3yGG9mva7r48q4xtu652gm7EunHx58D2pI49b4KiEatxm0cdq1f5xpmqJt1IayBoiBAgwJcIrJC02yCzF1LxguMxcuwuo7i3gd3iHEuslC0gyGvxKCdm5L6pF9F04vhd05AJb3glLzk"]))
+    ;; LIVE -- the Stage Two bucket's public key, pasted at issuance and confirmed 2026-11-27.
     (defun GOV|DSP|PBL ()                               (at 0 ["9G.o0n0iHmGhkch5aEqr0wcpEKpuqgGt5uvFapDLb94GwCbJvBga5H4xrFAx41CbMMH0M7AHmqFnrafceFmaHBfjsH51ggCxJmu5DMpK4jGg0rpogpD26r4yiykAIkaqDz61sHGewpxl1tly780ahKxbEB7uD8FlvA1nGppsttz3AhIhbxlhJ3BpI3Hehf5tCM6bfqF9o6ryb3bErqJwEDJmMGFC9HEeDiLKAtMgqaajzK2b0yg2sE0lJMp2K8I6sjfwnyhyL5vnycpMpeCgagdlnbMMMaA9trHLx4FxLym6KqCFAxCFwFHohfbcolG3u5wGo06M1fMBKpC64Mgm4584tH93Hpmop4tLpD7157GLo7mejJk8ryrA229K07D2hbhtanzCgdtjziBs9yqvHLq78EFEsD1fpEeD0pMhJeLEMEsqu8zf816cLErk4aDC22GnsC9774C59iaLFKkzKzh11xnAEalcpGcLf7aecGBHu5IABIGq8sEFa9Ahi5inermzrys3HcLpz2degMmAEy8hKsI83zvaCta8Ksimgn3qmv4r4jocMsIAwDeEfzE"]))
     (defun GOV|CST|PBL ()                               (at 0 ["9H.abeq3vvcwJp9gl2Kdt5xb7djJwdB35bCgkIaF3r0k38kBF6La1M6ci0ma2e5exMehsmwe1x3d6EpsIjxv95hAvc3uJweirnitcAAryxn9HaHJ1f0ya36BDfsrfaIBL4moIF3B8glb5pDBhta7pyxigEdt13ccEIKtCdyC6krMhB5iyqfEyB70zf5tjqn2xpDDzg9nA7auzzjxxtwLH80Lmdp4wAEcnqprGishhMLLefMnzDv9dFyM0n31fAcziHogCIM4kktFgydhHah7hmJurs3xCrGrs5qAEtjid0zioLHM58l8wogL2j0L9LIH21wI4lD1BlKq4445nos849CEzcm3DC9t67IH1r63pkgc9xFEGr8K6H3CCfg9aqDcApxaDuEomaKjEj6ft71gtEwbEJJmrAzfDolHrFfubcertjF2rE2wMywhv7HqIoHMCKEznMFCy2C6eyGyh1mIMeKJDDhwqIDIA5a2wvtt0HedKxmgDldafrrGdn5yDGHMexLFCrGv9aG50G82zIlE5z7cksfplf5taeiz8vlydDKmLaCcMgA7ne77hsbGHuu"]))
 
@@ -149,7 +178,17 @@
     ;;
     (deftable P|T:{OuronetPolicyV2.P|S})
     (deftable P|MT:{OuronetPolicyV2.P|MS})
-    ;;{P4}  capabilities
+    ;;
+    ;; --- The daily OURO emission ledger. See {3.1} for the mechanism. -------------------
+    ;; APPEND-ONLY AND NEVER UPDATED: one row per day, written once, keyed by the day number
+    ;; as a string. That is why it costs nothing -- the usual driver of Pact table growth is a
+    ;; hot row rewritten thousands of times, and this is the opposite. ~199 bytes per row,
+    ;; 365 rows a year, about 8 MB after a century.
+    ;;
+    ;; EVERY ROW IS INDEPENDENTLY RE-DERIVABLE, which is the reason <supply-before> and
+    ;; <ceiling> are stored rather than just the amount:
+    ;;     amount == (floor (/ (- ceiling supply-before) OURO|EMISSION-SPEED) ip)
+    ;; A record nobody can recompute is a claim, not a record.
     (defcap P|DSP|CALLER ()
         true
     )
@@ -292,6 +331,123 @@
     (defconst DSP|SC_KEY                                (GOV|DSPKey))
     (defconst DSP1|SC_NAME                              (GOV|DSP1|SC_NAME))
     (defconst DSP2|SC_NAME                              (GOV|DSP2|SC_NAME))
+    (defconst DSP|PBL                                   (GOV|DSP|PBL))
+    ;;
+    ;;  Custodians
+    (defconst CST|SC_KEY                                (GOV|CSTKey))
+    (defconst CST1|SC_NAME                              (GOV|CST1|SC_NAME))
+    (defconst CST2|SC_NAME                              (GOV|CST2|SC_NAME))
+    (defconst CST|PBL                                   (GOV|CST|PBL))
+    (defconst GASLESS-PATRON                            (URC_Gassless))
+    ;;
+    ;; --- StoicismRewardFlow: the two values that CANNOT be derived on chain ---
+    ;; Everything else the flow needs is read, not stored: the dispenser is DSP1|SC_NAME, its
+    ;; stoa address comes from UR_AccountStoa, the wrapped id from UR_WrappedStoaID, and the
+    ;; vault owner from UR_FVT|OwnerKonto. This one has no reader behind it: the drain source
+    ;; is an ordinary Kadena account with no Ouronet record.
+    ;;
+    ;; THE VAULT ID IS NOT HERE, DELIBERATELY. It is a MakeId output -- never derivable, only
+    ;; measured -- so as a literal it would be correct for one issuance and stale for every one
+    ;; after, and it would make AA_StoicismFullRewardFlow UNTESTABLE, because a mainnet id does
+    ;; not exist in any fixture. It is a PARAMETER instead; the caller supplies it.
+    ;; --- The Stage Two emission curve, as CONSTANTS rather than literals in a function body ---
+    ;; These two numbers ARE the monetary policy: daily = (MAX - current) / SPEED. They were
+    ;; inline in URC_DailyOURO's `let`, where nothing could read them and no test could name
+    ;; them. Surfaced here so the curve is inspectable without reading the function that applies
+    ;; it -- UC_StageTwoEmission is the one place that applies it.
+    ;; --- DAILY OURO EMISSION, block-driven from block 800,000 ---------------------------
+    ;;   ceiling(b) = BASE                             b <  GENESIS
+    ;;              = BASE + PER-BLOCK * (b - GENESIS) b >= GENESIS      (continuous at GENESIS)
+    ;;   daily      = floor((ceiling - supply) / SPEED, ip)
+    ;;   day N      = blocks [GENESIS + (N-1)*2880 , GENESIS + N*2880 - 1]
+    ;;
+    ;; Ceiling growth is 288/day, so emission settles at 288/day on a 2,880,000 gap -- but with
+    ;; a 19-YEAR half-life: 743.8 today, ~604 at 10y, ~300 at 100y. Not a floor you reach soon.
+    ;; OURO supply also moves via IGNIS burns/mints; the rising ceiling is what stops those
+    ;; dragging emission down.
+    ;;
+    ;; A recorded day is a silent no-op. A missed day is caught up at the current block with
+    ;; on-time:false, and catch-up stops at the current day -- recover a stalled cronoton, never
+    ;; run ahead. Below GENESIS nothing mints at all. Drift between wall-clock firing and block
+    ;; brackets only ever DELAYS a day; the schedule is here, the cronoton is a dumb 6-hourly
+    ;; trigger and its miss path must stay cheap.
+    (defcap DSP|GOV ()
+        @doc "Governor Capability for the Dispenser Smart DALOS Account"
+        true
+    )
+    (defcap SECURE ()
+        true
+    )
+    ;;{C2}  Simple
+    ;;{C3}  Composed
+    (defun CT_Namespace ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_NS_USE)
+        )
+    )
+    ;;{5.2}  Compute [UC]
+    ;;
+    (defun URC_Gassless ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|DALOS|SC_NAME)
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;
+    ;;  [OuroMinter SubModule]
+    ;;<=========================================================================>
+    ;;SCHEMAS-TABLES-CONSTANTS
+    ;;{1}
+    (defschema EmissionLeg|Schema
+        @doc "ONE distribution obligation of one day's emission, in its FINAL form. \
+            \ \
+            \ `amount` IS NEVER RE-DERIVED DOWNSTREAM. The mint computes it once, after any \
+            \ coil, and the settling leg pays exactly this. That is what makes a leg settled \
+            \ hours or days late deliver what was actually owed rather than what the index \
+            \ happens to say at settlement time. \
+            \ \
+            \ `target` is read ACCORDING TO `kind`: inject -> an FVT id, transfer -> an \
+            \ Ouronet account, fuel -> an autostake pool id. One schema for all three because \
+            \ the healing scan has to iterate them as a single list."
+        kind:string                 ;;"inject" | "transfer" | "fuel"
+        rt-id:string                ;;the token ACTUALLY delivered (OURO, or AURYN post-coil)
+        amount:decimal              ;;FINAL amount, denominated in rt-id
+        target:string               ;;fvt-id / account / ats-id, by kind
+        executed:bool)              ;;settled, written in the SAME tx as the move
+    (defschema OuroEmission|Schema
+        @doc "One day's OURO Stage Two emission, as executed."
+        day:integer                 ;;the day number -- also the row key
+        block-height:integer        ;;the block the mint actually executed at
+        ceiling:decimal             ;;the ceiling in force at that block
+        supply-before:decimal       ;;OURO supply read immediately before minting
+        amount:decimal              ;;what was minted, in OURO, before any coil
+        on-time:bool                ;;minted inside its own bracket, or caught up late
+        legs:[object{EmissionLeg|Schema}])  ;;the qualitative split -- see EMISSION-LEG-* consts
+    (defschema OuroEmission|CursorSchema
+        @doc "Two gapless high-water marks: the highest day MINTED, and the highest day \
+            \ fully DISTRIBUTED. They are not the same number, and the gap between them is \
+            \ the outstanding debt -- see the DISTRIBUTION LEDGER note below."
+        last-minted-day:integer
+        last-settled-day:integer)
+    ;;{2}
+    (deftable OuroEmission:{OuroEmission|Schema})
+    ;;
+    ;; THE CURSOR, and why it is a separate one-row table rather than a scan. Days are minted
+    ;; in STRICT ASCENDING ORDER with no gaps -- the catch-up always takes the LOWEST unminted
+    ;; day -- so "what is due" is exactly "last minted + 1". Deriving that from
+    ;; `(keys OuroEmission)` would be a full-table scan whose cost grows every day, and would
+    ;; make the no-op path (three firings in four) the most expensive read in the module by
+    ;; year three. A point read on one row is O(1) forever.
+    (deftable OuroEmission|Cursor:{OuroEmission|CursorSchema})
+    ;;{P4}  capabilities
+    ;;{3}
     (defconst DSP-S2|SC_NAME                            (GOV|DSP-S2|SC_NAME))
     ;;
     ;; ===================== THE STAGE TWO EMISSION ACCOUNT =====================
@@ -316,73 +472,117 @@
     ;; transferability matrix makes Normal -> Normal unconditional -- so anyone
     ;; holding OURO can send it to the dispenser today, and nothing refuses. That
     ;; does not corrupt the emission, because every leg is FED its amount rather
-    ;; than deriving it. But it does corrupt URC_StageTwoResidual, which derives
+    ;; than deriving it.
     ;; the split from the balance -- and on a dedicated, unpollutable bucket that
     ;; reader becomes exactly correct, which is what lets the cronoton's legs be
     ;; built from a dirty read with no stored state and no enforce.
     ;; ==========================================================================
     (defconst S2-BUCKET|SC_NAME                         DSP-S2|SC_NAME)
-    (defconst DSP|PBL                                   (GOV|DSP|PBL))
+    (defconst OURO|EMISSION-GENESIS-BLOCK:integer 800000)
+    (defconst OURO|EMISSION-BLOCKS-PER-DAY:integer 2880)
+    (defconst OURO|EMISSION-CEILING-PER-BLOCK:decimal 0.1)
+    (defconst OURO|MAX-SUPPLY:decimal 10000000.0)
+    (defconst OURO|EMISSION-SPEED:decimal 10000.0)
+    ;;Kept under its old name as well: URC_DailyKOSON and the Stage One path still read it.
+    (defconst OURO|STAGE-TWO-SPEED:decimal 10000.0)
     ;;
-    ;;  Custodians
-    (defconst CST|SC_KEY                                (GOV|CSTKey))
-    (defconst CST1|SC_NAME                              (GOV|CST1|SC_NAME))
-    (defconst CST2|SC_NAME                              (GOV|CST2|SC_NAME))
-    (defconst CST|PBL                                   (GOV|CST|PBL))
-    (defconst GASLESS-PATRON                            (URC_Gassless))
+    ;; ======================= THE DISTRIBUTION LEDGER ==========================
+    ;; THE MINT AND THE DISTRIBUTION ARE SEPARATE FACTS, AND THE ROW RECORDS BOTH.
+    ;; Written 2026-11-28 after the owner asked what happens when the chained
+    ;; cronoton mints in step zero and then DIES at an inject. The answer, before
+    ;; this ledger existed, was: the OURO stayed on the dispenser, the cursor said
+    ;; the day was minted, `due` became day+1, and the chain NEVER CAME BACK. The
+    ;; loss was silent and permanent, and nothing in the module could even report
+    ;; that it had happened.
     ;;
-    ;; --- Stage Two emission sizing (URHC_StageTwoPlan's SEED, not the optimizer) ---
-    ;; MEASURED, not chosen. REPL/Stage_02/[6.2.9] <<TX-BOOT-S2GAS>> puts the whole one-shot at
-    ;; 911,546 - 966,256 gas on a fixture with a handful of stakers, and REPL/Kursan/AQP-scale-inject
-    ;; puts ONE enforced-fresh inject leg at gas(n) = 199,096 + 5,189*n over its stale set. Four
-    ;; inject legs plus mint/bulk-transfer/fuel/coil reconcile to the observed floor.
-    (defconst S2-FIXED:integer 950000
-        "The flat part of the emission: 4 x ~199k inject fixed cost + ~150k for mint, bulk \
-       \ transfer, Auryndex fuel and the subsidiary coil. Taken at the TOP of the measured \
-       \ band, because a preflight that UNDER-estimates sends the operator into a \
-       \ transaction that aborts.")
-    (defconst S2-GAS-PER-STALE:integer 6500
-        "Per deb-stale staker, summed ACROSS ALL FOUR VAULTS -- they share one block. The \
-       \ measured slope is 5,189; this carries the same ~25% margin AQP-FVT's \
-       \ INJECT-FIX-GAS-PER-USER does, and is deliberately the SAME number, so the two \
-       \ cannot quietly disagree about the cost of the same fix.")
-    (defconst S2-ONE-TX-CEILING:integer 1600000
-        "Recommend the one-shot below this, the parallel form above it. NOT 2,000,000: the \
-       \ node gas meter is the real ceiling, chain state moved the measured figure by 6% \
-       \ between two runs minutes apart, and a 20% reserve is what keeps a recommendation \
-       \ from being a coin flip.")
+    ;; ALL SEVEN LEGS ARE SEPARATE TRANSACTIONS. An earlier design fused the treasury
+    ;; transfer and the Auryndex fuel into the mint tx so they could not be left
+    ;; outstanding; owner ruling 2026-11-28 made every leg its own cronoton step, so
+    ;; all seven are ledgered and all seven can be healed. The mint now performs only
+    ;; the mint and the two coils.
+    ;;
+    ;; THE SEVEN LEGS, NUMBERED 1..7 IN SETTLEMENT ORDER. These numbers are the
+    ;; cronoton's contract with the module: each step names the leg it settles, and
+    ;; the explorer prints that number, so leg N must be the Nth thing that happens.
+    ;;
+    ;; RENUMBERED 2026-11-28 (owner ruling), and the reason is observability, not
+    ;; taste. They used to be 0..6 in ROW order, with the treasury transfer at 1 while
+    ;; being settled sixth -- so a healthy run printed `leg 0, 2, 3, 4, 5, 1, 6` and
+    ;; nobody could read the sequence. Row order is now settlement order and the two
+    ;; can no longer disagree: five injects, then the transfer, then the FUEL LAST
+    ;; (see the fuel ruling below).
+    ;;
+    ;; 1-BASED, so a leg number is never confused with a list index. Pact lists are
+    ;; 0-indexed, and UCv_EmissionLegIndex is the ONE place that converts -- it also
+    ;; bounds-checks, which `(at leg ...)` never did: an out-of-range leg used to die
+    ;; on a raw index error instead of saying what was wrong.
+    (defconst EMISSION-LEG|CUSTODIANS:integer 1)
+    (defconst EMISSION-LEG|SNAKES:integer 2)
+    (defconst EMISSION-LEG|COMPANYSHARES:integer 3)
+    (defconst EMISSION-LEG|FARM:integer 4)
+    (defconst EMISSION-LEG|SUBSIDIARY:integer 5)
+    (defconst EMISSION-LEG|TREASURY:integer 6)
+    (defconst EMISSION-LEG|AUTOSTAKE:integer 7)
+    (defconst EMISSION-LEG|COUNT:integer 7)
+    ;;
+    ;; ===================== COIL AT MINT, FUEL LAST =====================
+    ;; OWNER RULING 2026-11-28. Two decisions that look like ordering trivia and are not.
+    ;;
+    ;; COIL AT MINT: two legs are paid in AURYN -- Snakes (no, it has both lanes, this is a
+    ;; policy choice) and Subsidiary (which has NO OURO lane at all, so it could never be
+    ;; anything else). Both are coiled in the MINT transaction, so the AURYN amount is fixed
+    ;; at one defined moment. Coiling at settlement time instead would mean a leg paid late
+    ;; converts at a drifted index and silently under-delivers.
+    ;;
+    ;; FUEL LAST: coiling BEFORE the fuel converts at the lower pre-fuel index, so the AURYN
+    ;; legs receive MORE AURYN, and the fuel then raises the index for everyone holding it --
+    ;; including the two vaults just paid. THAT IS THE INTENDED OUTCOME: the fuel is a
+    ;; distribution to EVERY AURYN holder and a vault paid in AURYN is one of them. An earlier
+    ;; draft argued the reverse, that this is a windfall to be avoided by fuelling first; that
+    ;; assumed the right answer is "the vault receives exactly its OURO-value", which is an
+    ;; assumption and not a derivation. Overruled, deliberately.
+    ;; ==========================================================================
+    ;;
     ;;{3.2}  schemas
     ;;{3.3}  tables
 
     ;;<=========================================================================>
     ;;{4}  CAPABILITIES
     ;;{C1}  Trivial [bronze]
-    (defcap DSP|GOV ()
-        @doc "Governor Capability for the Dispenser Smart DALOS Account"
-        true
-    )
+    ;;<==========>
+    ;;CAPABILITIES
     (defcap DSP|S2-GOV ()
         @doc "Governor Capability for the Stage Two Dispensing Bucket Smart DALOS Account. \
             \ Composed only from this module -- a governor guard is an ownership proof."
         true
     )
     ;;
-    (defcap SECURE ()
+    (defcap DSP|OURO-EMISSION
+        (day:integer block-height:integer supply-ceiling:decimal
+         supply-before:decimal amount:decimal on-time:bool)
+        @doc "One day's emission, announced. StoaExplorer indexes transaction events \
+            \ already, so this needs no polling. Carries supply-before and the ceiling as \
+            \ well as the amount, so an indexer can re-derive every row rather than trust \
+            \ it. The TABLE stays authoritative; this is the read path."
+        @event
         true
     )
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    (defcap DSP|STAGE-ONE-MINTER ()
+    (defcap DSP|STAGE-TWO-SETTLE (day:integer leg:integer)
+        @doc "Gates ONE distribution leg of ONE day's emission. Carries the day and the leg \
+            \ so the event names exactly which debt was paid -- the explorer record of a \
+            \ settlement is this event, and a settlement with no event is indistinguishable \
+            \ from one that never ran. No new signer: the same DSP admin the mint needs."
         @event
         (compose-capability (GOV|DSP_ADMIN))
-        (compose-capability (P|DRG))
+        (compose-capability (DSP|S2-GOV))
     )
-    ;; STAGE TWO -- composes DSP|S2-GOV and nothing wider, so the emission's authority stops at
-    ;; its own bucket. RETIRED 2026-11-27 (DispenserV4): DSP|STAGE-TWO-MINTER (the one-shot),
-    ;; DSP|STAGE-TWO-INJECT and DSP|STAGE-TWO-INJECT-FINALIZE (the admin-gated inject-leg wrappers)
-    ;; are gone -- the OuroMinterStageTwo chained cronoton now calls TS02-C3.AQP-FVT's
-    ;; CC_Inject/CC_InjectFinalize DIRECTLY, under the gas station's gasless-ownership proof, not
-    ;; under GOV|DSP_ADMIN. See OuronetInformational/memories/2026-11-27-ouro-minter-stage-two-cronoton.md.
+    (defcap DSP|STAGE-TWO-FLOW ()
+        @doc "Gates the OuroMinterStageTwo legs DSP performs. Its own capability so the \
+            \ mint stays callable alone. No new signer: the mint always needed DSP admin."
+        @event
+        (compose-capability (GOV|DSP_ADMIN))
+        (compose-capability (DSP|S2-GOV))
+    )
     (defcap DSP|STAGE-TWO-MINT ()
         @doc "Mints the daily Stage Two emission and returns the soft split -- THE SOLE Stage \
             \ Two capability left in DSP. Nothing else moves: no transfer, no fuel, no coil, no \
@@ -392,259 +592,338 @@
         (compose-capability (GOV|DSP_ADMIN))
         (compose-capability (DSP|S2-GOV))
     )
-    (defcap DSP|STOICISM-MINTER (stoicism-amounts:[decimal] stoicism-targets:[string])
-        @event
-        (compose-capability (GOV|DSP_ADMIN))
-        (let
-            (
-                (l1:integer (length stoicism-amounts))
-                (l2:integer (length stoicism-targets))
-            )
-            (enforce (= l1 l2) "Length of stoicism-amounts and stoicism-targets must be the same")
-        )
-        (compose-capability (P|DRG))
-    )
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    (defun CT_Namespace ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_NS_USE)
+    ;;<=======>
+    ;;FUNCTIONS
+    (defun GOV|DSP-S2|SC_NAME ()                        (at 0 ["Σ.i₿čУÕнЩťÛБoÛțmbюØДбgΣÞvhÉDτĞШU€ΛρÉycÇŒιЫWвфÓìÙõЙȚcąÅγXμSЛdăœρΣЫœąЛз4ěìvŹ₱OßeЛåγЬÿ5цůăÑœдżÛöÃŁτTĆĚŤйO9лцìŒUμvŤxBãĘΠÒÁõЪЖÌțȚeв¢jþψHtΣŹõÒqúΠğďßżpш2t3Şëχμι3DciüÏγλM"]))
+    (defun GOV|DSP-S2|PBL ()                            (at 0 ["9G.Gj8lvMrcDLeieLBirwoqbGtgMlfxrC2840e62L93EfEyDuu8EsqxbMor9ofbK3B8Myv5Kgu3x4HhnukLFdHz8t4B604CEGayHseybKkvixzgvmk3LMpx5gM1yjxliprnnKfk7eyrzn5lrcHBwLvtcd7iM9sj2L85f6va68gns6hd3F5qzeABiKFiJ6vtpDxhGAeLwAov11BgMlbE9uHLv5eife0cathf0zhM25lmlbt6HpGL1wLgCIw035n9Bv7cocz5yF0Ent5os2v8fkJf7hsil7Lnon7FBvq6C9xu0fF641xDBMMC227AgdhLhDHB35t6dibw5tgmHdEiqhweiIlGj3eqMG3vrDBkin2oxDBLrcLjaiGdpLoLB7g5gHt0D2CJDIjzxn93hbF31sbux5B6Iin2K6CJgeo4cyu4a96xEpbE3yGG9mva7r48q4xtu652gm7EunHx58D2pI49b4KiEatxm0cdq1f5xpmqJt1IayBoiBAgwJcIrJC02yCzF1LxguMxcuwuo7i3gd3iHEuslC0gyGvxKCdm5L6pF9F04vhd05AJb3glLzk"]))
+    (defun UC_OuroCeiling:decimal (block-height:integer)
+        @doc "The OURO supply ceiling in force at <block-height>. FIXED below the emission \
+            \ genesis block, RISING by OURO|EMISSION-CEILING-PER-BLOCK every block from there. \
+            \ \
+            \ CONTINUOUS AT THE BOUNDARY by construction: at exactly GENESIS the rising branch \
+            \ adds zero, so the ceiling on the switchover block equals the one the day before. \
+            \ The scheme changes without the number jumping. \
+            \ \
+            \ PURE, so the whole curve can be checked against any block height -- past, future \
+            \ or hypothetical -- with no transaction and no table."
+        (if (< block-height OURO|EMISSION-GENESIS-BLOCK)
+            OURO|MAX-SUPPLY
+            (+ OURO|MAX-SUPPLY
+               (* OURO|EMISSION-CEILING-PER-BLOCK
+                  (dec (- block-height OURO|EMISSION-GENESIS-BLOCK))))
         )
     )
-    ;;{5.2}  Compute [UC]
-    ;;
-    (defun UC_KosonicAutostakeSplit:[decimal] (input:decimal ip:integer)
-        (let
-            (
-                (one:decimal 0.0625)
-                (ps:decimal (floor (* one input) ip))
-                (cc:decimal (* ps 2.0))
-                (pp:decimal (floor (* ps 2.5) ip))
-                (tt:decimal (* ps 3.0))
-                (sv:decimal (floor (* ps 3.5) ip))
-                (aa:decimal (- input (fold (+) 0.0 [ps cc pp tt sv])))
-            )
-            [ps cc pp tt sv aa]
+    (defun UC_EmissionDay:integer (block-height:integer)
+        @doc "Which emission day <block-height> falls in. 1 on the genesis block, and 0 for \
+            \ anything before it -- 0 is the sentinel for 'the block-driven scheme has not \
+            \ started', not a day number, and every caller tests for it."
+        (if (< block-height OURO|EMISSION-GENESIS-BLOCK)
+            0
+            (+ 1 (/ (- block-height OURO|EMISSION-GENESIS-BLOCK) OURO|EMISSION-BLOCKS-PER-DAY))
         )
     )
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    (defun URC_Gassless ()
+    (defun UC_EmissionDayFirstBlock:integer (day:integer)
+        @doc "The first block of <day>'s bracket. The inverse of UC_EmissionDay, so a reader \
+            \ can show the window a day covers without re-deriving the arithmetic."
+        (+ OURO|EMISSION-GENESIS-BLOCK (* (- day 1) OURO|EMISSION-BLOCKS-PER-DAY))
+    )
+    (defun UCv_EmissionLegIndex:integer (leg:integer)
+        @doc "The 0-based list position of leg <leg>. The ONE place a 1..7 leg NUMBER \
+            \ becomes a `legs` list INDEX, so the two can never drift apart. \
+            \ \
+            \ `v` BECAUSE THE GUARD IS THE COMPUTATION'S OWN DOMAIN, not a business rule: \
+            \ there is no 0th leg and no 8th, and subtracting one from either would \
+            \ silently address the wrong obligation. Before this existed `(at leg ...)` \
+            \ took the number raw and an out-of-range leg died on Pact's index error, \
+            \ which names neither the leg nor the day."
+        (enforce (and (>= leg 1) (<= leg EMISSION-LEG|COUNT))
+            (format "Emission leg must be 1..{}, got {}" [EMISSION-LEG|COUNT leg]))
+        (- leg 1)
+    )
+    (defun UC_DailyOuroEmission:decimal (supply-ceiling:decimal current-ouro-supply:decimal ip:integer)
+        @doc "TODAY'S EMISSION, and nothing else: (ceiling - supply) / SPEED, floored to the \
+            \ token's precision. \
+            \ \
+            \ SEPARATED FROM THE SPLIT ON PURPOSE. The curve and the distribution change for \
+            \ different reasons and on different timescales -- this one is being replaced \
+            \ right now while the split is untouched -- so they are two functions and the \
+            \ split lives in ONE place, U|DALOS::UC_StageTwoEmissionSplit, which already \
+            \ returns all seven final shares. Nothing splits anything twice. \
+            \ \
+            \ `supply-ceiling`, not `ceiling`: `ceiling` is a Pact NATIVE and shadowing it is a \
+            \ load error. TAKES THE CEILING RATHER THAN READING A BLOCK, so the formula is checkable \
+            \ against any (ceiling, supply) pair. Compose it with UC_OuroCeiling to ask what \
+            \ a given block height would mint."
+        (floor (/ (- supply-ceiling current-ouro-supply) OURO|EMISSION-SPEED) ip)
+    )
+    (defun UC_StageTwoEmission:[decimal] (current-ouro-supply:decimal ip:integer)
+        @doc "The whole Stage Two computation at the CURRENT block: the daily and its seven \
+            \ shares, [daily custodians treasury snakes companyshares farm autostake \
+            \ subsidiary]. A convenience over UC_OuroCeiling + UC_DailyOuroEmission + the \
+            \ U|DALOS split, kept because callers want one call and the mint wants the pieces. \
+            \ \
+            \ NOT PURE IN THE BLOCK -- it reads chain-data for the height. The arithmetic \
+            \ underneath is pure and separately callable; this only saves the caller a step."
+        (let
+            (
+                (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                (daily:decimal
+                    (UC_DailyOuroEmission
+                        (UC_OuroCeiling (at "block-height" (chain-data)))
+                        current-ouro-supply ip))
+            )
+            (+ [daily] (ref-U|DALOS::UC_StageTwoEmissionSplit daily ip))
+        )
+    )
+    (defun UDC_EmissionLeg:object{EmissionLeg|Schema}
+        (kind:string rt-id:string amount:decimal target:string)
+        @doc "One unsettled distribution obligation. Always executed:false -- a leg is only \
+            \ ever constructed by the mint, and the mint settles none of them."
+        { "kind"     : kind
+        , "rt-id"    : rt-id
+        , "amount"   : amount
+        , "target"   : target
+        , "executed" : false }
+    )
+    (defun UDC_EmissionLegs:[object{EmissionLeg|Schema}]
+        (ouro:string auryn:string auryndex:string emission:[decimal]
+         snakes-auryn:decimal subs-auryn:decimal)
+        @doc "THE QUALITATIVE SPLIT -- the seven legs in their FINAL tokens and amounts, built \
+            \ once by the mint. `emission` is the quantitative split, all in OURO, as \
+            \ [daily custodians treasury snakes companyshares farm autostake subsidiary]; the \
+            \ two AURYN figures are what the mint's coils actually produced from indices 3 \
+            \ and 7. \
+            \ \
+            \ ORDER IS THE EMISSION-LEG|* CONSTANTS, 1..7, AND IT IS THE SETTLEMENT ORDER: \
+            \ the five injects, then the transfer, then the FUEL LAST. Row order and \
+            \ settlement order were different until 2026-11-28 and the explorer printed the \
+            \ row numbers, so a correct run looked scrambled. They are the same list now. \
+            \ \
+            \ FVT IDS AND THE TREASURY ACCOUNT ARE PARAMETERS OF THE ROW, NOT CONSTANTS HERE \
+            \ -- they are read from DALOS/U|DALOS by the mint, so no mainnet id is baked in."
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
             )
-            (ref-DALOS::GOV|DALOS|SC_NAME)
+            ;;1..7 -- the SAME order the cronoton settles them in. `emission` keeps its own
+            ;;canonical shape, so the indices into it are deliberately NOT 1..7.
+            [ (UDC_EmissionLeg "inject"   ouro  (at 1 emission)
+                  (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
+              (UDC_EmissionLeg "inject"   auryn snakes-auryn
+                  (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
+              (UDC_EmissionLeg "inject"   ouro  (at 4 emission)
+                  (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
+              (UDC_EmissionLeg "inject"   ouro  (at 5 emission)
+                  (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
+              (UDC_EmissionLeg "inject"   auryn subs-auryn
+                  (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
+              (UDC_EmissionLeg "transfer" ouro  (at 2 emission)
+                  (ref-DALOS::GOV|DHV1|SC_NAME))
+              (UDC_EmissionLeg "fuel"     ouro  (at 6 emission) auryndex)
+            ]
         )
+    )
+    (defun UR_OuroEmissionDay:object{OuroEmission|Schema} (day:integer)
+        @doc "One day's emission record. POINT READ -- O(1), and the only shape of read this \
+            \ ledger offers by default. Fails if the day was never minted; use \
+            \ URC_OuroEmissionLastMinted to know how far the record goes."
+        (read OuroEmission (int-to-str 10 day))
+    )
+    (defun URC_OuroEmissionLastMinted:integer ()
+        @doc "The highest day already minted, 0 before the first emission. ONE ROW, so the \
+            \ no-op path stays cheap no matter how long the ledger grows."
+        (with-default-read OuroEmission|Cursor "cursor"
+            { "last-minted-day" : 0 }
+            { "last-minted-day" := d }
+            d
+        )
+    )
+    (defun URC_OuroEmissionDue:integer ()
+        @doc "The day a mint would settle right now, or 0 if nothing is due. \
+            \ \
+            \ CALL THIS BEFORE FIRING. The cronoton triggers every 6 hours and three of four \
+            \ firings have nothing to do; a hub that checks this first skips them. It is an \
+            \ OPTIMISATION ONLY -- the mint re-derives the same answer and no-ops on its own, \
+            \ so a bug out here cannot mint twice or skip a day. That is the point of putting \
+            \ the schedule on chain: the off-chain side is never required to be correct."
+        (let
+            (
+                (today:integer (UC_EmissionDay (at "block-height" (chain-data))))
+                (next:integer (+ 1 (URC_OuroEmissionLastMinted)))
+            )
+            (if (and (> today 0) (<= next today)) next 0)
+        )
+    )
+    (defun UR_OuroEmissionLegs:[object{EmissionLeg|Schema}] (day:integer)
+        @doc "The seven distribution obligations of one day, in row order."
+        (at "legs" (UR_OuroEmissionDay day))
+    )
+    (defun UR_OuroEmissionLeg:object{EmissionLeg|Schema} (day:integer leg:integer)
+        @doc "ONE leg of one day, by its EMISSION-LEG|* NUMBER (1..7, settlement order). \
+            \ Goes through UCv_EmissionLegIndex rather than indexing on the number, which \
+            \ is what keeps the 1-based contract in exactly one place."
+        (at (UCv_EmissionLegIndex leg) (UR_OuroEmissionLegs day))
+    )
+    (defun URC_OuroEmissionLegExecuted:bool (day:integer leg:integer)
+        @doc "Has this leg already been settled? The question every leg step asks first."
+        (at "executed" (UR_OuroEmissionLeg day leg))
+    )
+    (defun URC_OuroEmissionOutstanding:[object{EmissionLeg|Schema}] (day:integer)
+        @doc "The legs of this day that are STILL OWED. \
+            \ THE ANSWER TO 'what did this emission fail to deliver'. Empty means the day is \
+            \ fully distributed. One expression over a LIST, which is the whole reason the \
+            \ legs are a list and not seven named fields -- VestaMinter will add legs and \
+            \ this reader will not change."
+        (filter
+            (lambda (l:object{EmissionLeg|Schema}) (not (at "executed" l)))
+            (UR_OuroEmissionLegs day))
+    )
+    (defun URC_OuroEmissionSettled:bool (day:integer)
+        @doc "True when every leg of this day has been settled."
+        (= 0 (length (URC_OuroEmissionOutstanding day)))
+    )
+    (defun URC_OuroEmissionLastSettled:integer ()
+        @doc "The highest day whose distribution is COMPLETE. 0 before the first one. \
+            \ Gapless by construction -- XI_MarkOuroEmissionLeg only advances it to \
+            \ last-settled + 1 -- so it is a high-water mark and not merely the newest."
+        (with-default-read OuroEmission|Cursor "cursor"
+            { "last-settled-day" : 0 }
+            { "last-settled-day" := d }
+            d
+        )
+    )
+    (defun URC_OuroEmissionFirstUnsettled:integer ()
+        @doc "The OLDEST day that is minted but not fully distributed, or 0 when there is \
+            \ no outstanding debt at all. \
+            \ \
+            \ THIS IS WHAT THE CRONOTON'S DISTRIBUTION STEPS CALL. Oldest-first is \
+            \ deliberate: it drains a backlog in order rather than stranding the earliest \
+            \ failure forever, and because every leg re-derives its share from the day's \
+            \ recorded `amount`, a leg settled hours or days late still pays exactly what \
+            \ that day's split said it should."
+        (let
+            (
+                (next:integer (+ 1 (URC_OuroEmissionLastSettled)))
+            )
+            (if (> next (URC_OuroEmissionLastMinted)) 0 next)
+        )
+    )
+    (defun URCv_OuroEmissionRange:[object{OuroEmission|Schema}] (from-day:integer to-day:integer)
+        @doc "The records for an INCLUSIVE, BOUNDED span of days. \
+            \ \
+            \ `URCv_`, not `URC_`: it enforces, and the two guards below are intrinsic to its \
+            \ own computation -- a span is not a span if its end precedes its start, and the \
+            \ cap is what makes 'bounded' true rather than merely intended. That is the `v` \
+            \ role; a business rule would belong in a UEV_ or a defcap instead. \
+            \ \
+            \ BOUNDED BY CONSTRUCTION, AND DELIBERATELY SO: it walks the day numbers it was \
+            \ given and point-reads each, so its cost is the span the caller asked for and \
+            \ never the size of the table. There is NO keys/select reader here on purpose -- \
+            \ one convenience scan would quietly become the most expensive call in the module \
+            \ around year three, and nothing would flag it until a page timed out. A full \
+            \ history belongs in the explorer's index, fed by DSP|OURO-EMISSION, not in a scan. \
+            \ \
+            \ Capped at 366 days a call, so a careless caller cannot turn it into one anyway. \
+            \ Days past the ledger's end are skipped rather than failing the whole read."
+        (enforce (>= to-day from-day) "Range end must not precede its start")
+        (enforce (<= (- to-day from-day) 365) "Emission range is capped at 366 days per call")
+        (let
+            (
+                (last:integer (URC_OuroEmissionLastMinted))
+            )
+            (map (lambda (d:integer) (UR_OuroEmissionDay d))
+                (filter (lambda (d:integer) (and (>= d 1) (<= d last)))
+                    (enumerate from-day to-day)))
+        )
+    )
+    ;;Protection: Class 3 — Custom: DSP|STAGE-TWO-MINT
+    (defun XI_RecordOuroEmission
+        (day:integer block-height:integer supply-ceiling:decimal
+         supply-before:decimal amount:decimal on-time:bool
+         legs:[object{EmissionLeg|Schema}])
+        @doc "Write one day's emission record and advance the cursor. INSERT, never update: a \
+            \ day is settled once and the row is the proof it happened -- an update would mean \
+            \ a day could be rewritten, which is exactly what the idempotence rests on."
+        (require-capability (DSP|STAGE-TWO-MINT))
+        (insert OuroEmission (int-to-str 10 day)
+            { "day"           : day
+            , "block-height"  : block-height
+            , "ceiling"       : supply-ceiling
+            , "supply-before" : supply-before
+            , "amount"        : amount
+            , "on-time"       : on-time
+            ;;THE QUALITATIVE SPLIT, already coiled. Nothing is distributed yet -- every leg
+            ;;carries executed:false and is settled by its own later transaction.
+            , "legs"          : legs })
+        (write OuroEmission|Cursor "cursor"
+            { "last-minted-day"  : day
+            ;;PRESERVED, never reset: the settled mark is the distribution's business and
+            ;;a mint must not disturb it. Writing 0 here would forget an outstanding debt.
+            , "last-settled-day" : (URC_OuroEmissionLastSettled) })
+    )
+
+    ;;Protection: Class 3 — Custom: DSP|STAGE-TWO-SETTLE
+    (defun XI_MarkOuroEmissionLeg (day:integer leg:integer)
+        @doc "Record that one leg of one day's emission has been PAID, and advance the \
+            \ settled high-water mark if that completed the day. \
+            \ \
+            \ CALLED IN THE SAME TRANSACTION AS THE PAYMENT, by AA_OuroMinterStageTwoLeg \
+            \ and only by it. That co-location is the whole safety property: a mark \
+            \ without a payment is impossible because the payment is the form before it, \
+            \ and a payment without a mark is impossible because they commit together. \
+            \ \
+            \ THE CURSOR ADVANCES ONLY TO last-settled + 1, so the mark stays GAPLESS. \
+            \ Settling day 9 while day 7 is still owed must not make day 7 unreachable, \
+            \ and URC_OuroEmissionFirstUnsettled depends on there being no holes."
+        (require-capability (DSP|STAGE-TWO-SETTLE day leg))
+        ;;Rewrite the list with THIS leg flipped. `update` replaces a list field wholesale,
+        ;;so this maps over seven in-memory objects -- it is not a table scan.
+        (update OuroEmission (int-to-str 10 day)
+            { "legs" :
+                (map
+                    (lambda (i:integer)
+                        (let
+                            (
+                                (l:object{EmissionLeg|Schema} (UR_OuroEmissionLeg day i))
+                            )
+                            (if (= i leg) (+ { "executed" : true } l) l)
+                        ))
+                    ;;1..COUNT, not 0..COUNT-1: `i` is a leg NUMBER here, the same thing
+                    ;;`leg` is, and UR_OuroEmissionLeg converts. `enumerate` ascends, so
+                    ;;the rebuilt list keeps its order.
+                    (enumerate 1 EMISSION-LEG|COUNT)) })
+        (write OuroEmission|Cursor "cursor"
+            { "last-minted-day"  : (URC_OuroEmissionLastMinted)
+            ;;Reads the row written one form above, so `settled` already counts this leg.
+            , "last-settled-day" :
+                (if (and (URC_OuroEmissionSettled day)
+                         (= day (+ 1 (URC_OuroEmissionLastSettled))))
+                    day
+                    (URC_OuroEmissionLastSettled)) })
     )
     (defun URC_DailyOURO ()
+        @doc "Today's Stage Two emission, read from live supply. The CURVE itself is not here: \
+            \ this reads the two facts and hands them to UC_StageTwoEmission, which is the one \
+            \ place the formula lives and the only one that can be called without a table. \
+            \ Returns the daily alone; UC_StageTwoEmission returns the daily AND its split."
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ouro:string (ref-DALOS::UR_OuroborosID))
-                (current-ouro-supply:decimal (ref-DPTF::UR_Supply ouro))
-                (op:integer (ref-DPTF::UR_Decimals ouro))
-                (maximum-theorethical-supply:decimal 10000000.0)
-                (speed:decimal 10000.0)
             )
-            (floor (/ (- maximum-theorethical-supply current-ouro-supply) speed) op)
+            (at 0 (UC_StageTwoEmission (ref-DPTF::UR_Supply ouro) (ref-DPTF::UR_Decimals ouro)))
         )
     )
     ;;
-    (defun URHC_StageTwoPlan:object (fvt-ids:[string])
-        @doc "PREFLIGHT for the Stage Two daily emission — read-only, call it via /local before \
-            \ spending anything. Answers the only question that matters on the day: how much \
-            \ staleness the five FVT inject legs (run by the OuroMinterStageTwo cronoton, not by \
-            \ DSP) will have to fix. \
-            \ \
-            \ HEAVY (URH): it runs <URH_FvtStalePresentUsers> once per vault, which is the same \
-            \ scan <CC_Inject>/<CC_InjectFinalize> runs, so the count it returns is the exact set \
-            \ each inject would have to fix. Five heavy scans is why this is a preflight and not \
-            \ something to call inside a write path. \
-            \ \
-            \ fvt-ids, BY POSITION: [custodians snakes companyshares farm subsidiary]. \
-            \ \
-            \ RETURNS an object: \
-            \   daily             the emission <A_OuroMinterStageTwo_Mint> would mint \
-            \   split             the seven shares, DESTINATION order, as UC_StageTwoEmissionSplit \
-            \   subsidiary-auryn  the coil conversion at the CURRENT rate — INDICATIVE only, see below \
-            \   stale             stale present users per vault, in the order fvt-ids was given \
-            \   stale-total       their sum, which is what actually consumes the block \
-            \   est-gas           S2-FIXED + S2-GAS-PER-STALE x stale-total \
-            \   one-tx            est-gas < S2-ONE-TX-CEILING — a SEED for the UI, not a promise \
-            \ \
-            \ WHY subsidiary-auryn IS INDICATIVE: DSP no longer fuels or coils at all -- the \
-            \ cronoton does, and its own ordering fuels the Auryndex BEFORE reading the rate to \
-            \ coil, exactly as the retired one-shot used to. This reader runs even earlier than \
-            \ that, before ANY of today's legs have touched the pool, so it is further still from \
-            \ the number that actually lands. The number to inject is whatever the cronoton's own \
-            \ live <URC_RBT> read returns at coil time, or <URC_StageTwoResidual>'s OURO share \
-            \ fed through the same conversion — never this preview. \
-            \ \
-            \ AND `one-tx` IS A SEED. The node gas meter is the real ceiling and the UI must \
-            \ simulate; an oversized transaction aborts atomically. See STAGE-TWO-EMISSION.md."
-        (let
-            (
-                (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-ATS:module{AutostakeV4} ATS)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
-                ;;
-                (ouro:string (ref-DALOS::UR_OuroborosID))
-                (auryn:string (ref-DALOS::UR_AurynID))
-                (op:integer (ref-DPTF::UR_Decimals ouro))
-                (daily:decimal (URC_DailyOURO))
-                (split:[decimal] (ref-U|DALOS::UC_StageTwoEmissionSplit daily op))
-                (auryndex:string (at 0 (ref-DPTF::UR_RewardBearingToken auryn)))
-            )
-            (enforce (= (length fvt-ids) 5)
-                "Stage Two expects fvt-ids x5: [custodians snakes companyshares farm subsidiary]")
-            (let
-                (
-                    (stale:[integer]
-                        (map (lambda (f:string) (length (ref-FVT::URH_FvtStalePresentUsers f)))
-                            fvt-ids))
-                )
-                (let
-                    (
-                        (stale-total:integer (fold (+) 0 stale))
-                    )
-                    {"daily"            : daily
-                    ,"split"            : split
-                    ,"subsidiary-auryn" : (ref-ATS::URC_RBT auryndex ouro (at 6 split))
-                    ,"stale"            : stale
-                    ,"stale-total"      : stale-total
-                    ,"est-gas"          : (+ S2-FIXED (* S2-GAS-PER-STALE stale-total))
-                    ,"one-tx"           : (< (+ S2-FIXED (* S2-GAS-PER-STALE stale-total))
-                                             S2-ONE-TX-CEILING)}
-                )
-            )
-        )
-    )
-    ;;
-    (defun URC_StageTwoResidual:[decimal] ()
-        @doc "RECOVERY reader for the Stage Two mint: the full eight-number return of \
-            \ <A_OuroMinterStageTwo_Mint>, re-derived from what the dispenser is actually \
-            \ HOLDING rather than from a lost response. \
-            \ \
-            \ Use it when the UI (or the OuroMinterStageTwo cronoton's own yield-plumbing) has \
-            \ lost the mint's return value — the transaction landed but the response did not. It \
-            \ is the same idiom <A_KosonMinterStageOne_2of3> already uses: the dispenser balance \
-            \ IS the carried state, so nothing has to be stored between transactions. \
-            \ \
-            \ ONLY VALID BEFORE ANY DISTRIBUTION LEG HAS RUN. Immediately after the mint the \
-            \ dispenser holds EXACTLY the whole daily emission in OURO and nothing has been \
-            \ transferred, fuelled, coiled or injected -- so the dispenser's CURRENT OURO balance \
-            \ IS `daily`, and feeding it back through the exact same \
-            \ <UC_StageTwoEmissionSplit> formula the mint used reproduces the exact same split, \
-            \ because that formula is a pure function of the amount. The moment even ONE leg \
-            \ (the treasury transfer, the fuel, the coil, or any inject) has run, the balance no \
-            \ longer equals `daily` and this would compute a split of the REMAINDER, not of the \
-            \ original emission -- recover BEFORE distributing, not mid-run. \
-            \ \
-            \ RETURNS [daily custodians treasury snakes companyshares farm autostake subsidiary] \
-            \ — identical shape to <A_OuroMinterStageTwo_Mint>, all in OURO (subsidiary here is \
-            \ still its OURO share; the cronoton coils it to AURYN itself, same as the mint never \
-            \ did)."
-        (let
-            (
-                (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ouro:string (ref-DALOS::UR_OuroborosID))
-                (dispenser:string S2-BUCKET|SC_NAME)
-            )
-            (let
-                (
-                    (op:integer (ref-DPTF::UR_Decimals ouro))
-                    (residual:decimal (ref-DPTF::UR_AccountSupply ouro dispenser))
-                )
-                (let
-                    (
-                        (split:[decimal] (ref-U|DALOS::UC_StageTwoEmissionSplit residual op))
-                    )
-                    [residual (at 0 split) (at 1 split) (at 2 split) (at 3 split)
-                     (at 4 split) (at 5 split) (at 6 split)]
-                )
-            )
-        )
-    )
-    ;;
-    (defun URC_DailyKOSON (iz-game-live:bool)
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-AOZ:module{AgeOfZalmoxis} AOZ)
-                ;;
-                (PrimordialKosonID:string       (ref-AOZ::UR_PrimalTrueFungible 1))
-                (op0:integer                    (ref-DPTF::UR_Decimals PrimordialKosonID))
-                ;;
-                (EsothericKosonID:string        (ref-AOZ::UR_PrimalTrueFungible 2))
-                (current-EK-supply:decimal      (ref-DPTF::UR_Supply EsothericKosonID))
-                (op1:integer                    (ref-DPTF::UR_Decimals EsothericKosonID))
-                ;;
-                (AncientKosonID:string          (ref-AOZ::UR_PrimalTrueFungible 3))
-                (current-AK-supply:decimal      (ref-DPTF::UR_Supply AncientKosonID))
-                (op2:integer                    (ref-DPTF::UR_Decimals AncientKosonID))
-                ;;
-                (esoteric-mts:decimal 16180339.887498948482045868343656)
-                (esoteric-speed:decimal 7000.0)
-                (ancient-mts:decimal 31415926.535897932384626433832795)
-                (ancient-speed:decimal 8000.0)
-                ;;
-                (esoteric:decimal (floor (/ (- esoteric-mts current-EK-supply) esoteric-speed) op1))
-                (ancient:decimal (floor (/ (- ancient-mts current-AK-supply) ancient-speed) op2))
-                (primordial:decimal
-                    (if iz-game-live
-                        (floor (/ (+ esoteric ancient) 5.0) op0)
-                        (floor (/ esoteric 5.0) op0)
-                    )
-                )
-            )
-            (if iz-game-live
-                [primordial esoteric ancient]
-                [primordial esoteric]
-            )
-        )
-    )
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    (defun A_StoicismMinter (stoicism-amounts:[decimal] stoicism-targets:[string])
-        (with-capability (DSP|STOICISM-MINTER stoicism-amounts stoicism-targets)
-            (let
-                (
-                    (stoicism-id:string "STOICISM-hCNmIIxczuBs")
-                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-                    (dispenser:string DSP1|SC_NAME)
-                    (total-stoicism-amount:decimal (fold (+) 0.0 stoicism-amounts))
-                    (l1:integer (length stoicism-amounts))
-                    (l2:integer (length stoicism-targets))
-                    (iz-empty:bool (and (= l1 0) (= l2 0)))
-                )
-                (if iz-empty
-                    "No stoicism to mint or distribute"
-                    [
-                      ;;Mints Stoicism
-                      (ref-TS01-C1::DPTF|C_Mint GASLESS-PATRON dispenser stoicism-id total-stoicism-amount false)
-                      ;;Moves Stoicism to Targets
-                      (ref-TS01-C1::DPTF|C_BulkTransfer GASLESS-PATRON dispenser stoicism-targets stoicism-id stoicism-amounts)
-                    ]
-                )
-            )
-        )
-    )
-    ;;
+    ;;URHC_StageTwoPlan REMOVED 2026-11-28 (DispenserV4). It was the pre-flight that sized the
+    ;;one-shot before chained cronotons existed -- five heavy URH scans to answer "single-tx or
+    ;;chained today?". Measured before deleting: NOTHING called it. Not a REPL, not the UI, not
+    ;;either cronoton; only its own definition and doc mentions. An uncalled heavy reader is a
+    ;;standing invitation to call it, so it goes rather than waits. The gas constants it fed
+    ;;URC_StageTwoResidual REMOVED 2026-11-28: the OuroEmission row now records the amount,
+    ;;which is a better recovery source than a balance valid only pre-distribution.
     (defun A_OuroMinterStageOne:[decimal] ()
         @doc "Mints the Stage One Daily OURO Emission"
         (with-capability (DSP|STAGE-ONE-MINTER)
@@ -717,7 +996,7 @@
             \ THE INSTANT THIS RETURNS, THE WHOLE DAILY EMISSION SITS ON THE DISPENSER, \
             \ UNDISTRIBUTED. Nothing has been transferred, fuelled, coiled or injected yet -- that \
             \ is the cronoton's next seven calls (one per bucket, F needing a coil first). If this \
-            \ return value is lost, <URC_StageTwoResidual> recovers the identical eight numbers \
+            \ return value is lost, the OuroEmission row for the day carries the same numbers. \
             \ from the dispenser's balance, PROVIDED no distribution leg has run yet (see its own \
             \ doc for why that window matters). \
             \ \
@@ -734,31 +1013,543 @@
         (with-capability (DSP|STAGE-TWO-MINT)
             (let
                 (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                    (ref-ATS:module{AutostakeV4} ATS)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ouro:string (ref-DALOS::UR_OuroborosID))
-                    (op:integer (ref-DPTF::UR_Decimals ouro))
-                    (daily:decimal (URC_DailyOURO))
-                    ;;
-                    (split:[decimal] (ref-U|DALOS::UC_StageTwoEmissionSplit daily op))
-                    (s2-custodians:decimal (at 0 split))
-                    (s2-treasury:decimal (at 1 split))
-                    (s2-snakes:decimal (at 2 split))
-                    (s2-companyshares:decimal (at 3 split))
-                    (s2-farm:decimal (at 4 split))
-                    (s2-autostake:decimal (at 5 split))
-                    (s2-subsidiary:decimal (at 6 split))
-                    ;;
                     (dispenser:string S2-BUCKET|SC_NAME)
+                    ;;Cheap first: the miss path is 3 firings in 4, so it must not read supply.
+                    (bh:integer (at "block-height" (chain-data)))
                 )
-                ;;The whole daily emission, minted onto the dispenser. Nothing else moves here.
-                (ref-TS01-C1::DPTF|C_Mint GASLESS-PATRON dispenser ouro daily false)
-                [daily s2-custodians s2-treasury s2-snakes s2-companyshares s2-farm s2-autostake s2-subsidiary]
+                (let
+                    (
+                        (today:integer (UC_EmissionDay bh))
+                    )
+                    ;;BEFORE GENESIS: out before touching a table. Two reasons. An unguarded
+                    ;;mint here would fire on EVERY trigger (4 a day, no day to record, no row
+                    ;;to stop it); and reading the cursor first would make the ledger a
+                    ;;DEPENDENCY of every pre-genesis firing -- a missing table is not a
+                    ;;catchable error, so the whole tx would abort. Nothing is read until the
+                    ;;scheme is live.
+                    (if (< today 1)
+                        []
+                        (let
+                            (
+                                (due:integer (+ 1 (URC_OuroEmissionLastMinted)))
+                            )
+                            (if (> due today)
+                                ;;Silent, not a refusal: a refusal paints the cronoton red for working.
+                                []
+                                (let
+                                    (
+                                        (supply-ceiling:decimal (UC_OuroCeiling bh))
+                                        (supply-before:decimal (ref-DPTF::UR_Supply ouro))
+                                        (ip:integer (ref-DPTF::UR_Decimals ouro))
+                                    )
+                                    (let
+                                        (
+                                            (daily:decimal
+                                                (UC_DailyOuroEmission supply-ceiling supply-before ip))
+                                        )
+                                        (let
+                                            (
+                                                (emission:[decimal]
+                                                    (+ [daily]
+                                                       (ref-U|DALOS::UC_StageTwoEmissionSplit daily ip)))
+                                            )
+                                            ;;1]The whole daily emission, minted onto the dispenser.
+                                            (ref-TS01-C1::DPTF|C_Mint
+                                                GASLESS-PATRON dispenser ouro daily false)
+                                            ;;2]COIL the two AURYN-destined shares, HERE, so the
+                                            ;;AURYN amount is fixed at one defined moment. A leg
+                                            ;;settled days later then delivers exactly what was
+                                            ;;owed instead of whatever the index has drifted to.
+                                            ;;The fuel is NOT performed here -- it is the last
+                                            ;;leg, so these coils convert at the PRE-fuel index
+                                            ;;and the two vaults ride the fuel like any other
+                                            ;;AURYN holder. Both deliberate: see the COIL AT
+                                            ;;MINT / FUEL LAST note in the constants block.
+                                            (let
+                                                (
+                                                    (auryn:string (ref-DALOS::UR_AurynID))
+                                                    (snakes-ouro:decimal (at 3 emission))
+                                                    (subs-ouro:decimal (at 7 emission))
+                                                )
+                                                (let
+                                                    (
+                                                        (auryndex:string
+                                                            (at 0 (ref-DPTF::UR_RewardBearingToken auryn)))
+                                                    )
+                                                    (let
+                                                        (
+                                                            (snakes-auryn:decimal
+                                                                (ref-ATS::URC_RBT auryndex ouro snakes-ouro))
+                                                            (subs-auryn:decimal
+                                                                (ref-ATS::URC_RBT auryndex ouro subs-ouro))
+                                                        )
+                                                        (ref-TS01-C2::ATS|C_Coil GASLESS-PATRON
+                                                            dispenser auryndex ouro snakes-ouro)
+                                                        (ref-TS01-C2::ATS|C_Coil GASLESS-PATRON
+                                                            dispenser auryndex ouro subs-ouro)
+                                                        ;;3]Row + the SEVEN legs, in their final
+                                                        ;;tokens and final amounts. Reached only
+                                                        ;;when today >= 1, so the day always applies.
+                                                        (XI_RecordOuroEmission
+                                                            due bh supply-ceiling supply-before daily
+                                                            (= due today)
+                                                            (UDC_EmissionLegs
+                                                                ouro auryn auryndex emission
+                                                                snakes-auryn subs-auryn))
+                                                        (emit-event (DSP|OURO-EMISSION
+                                                            due bh supply-ceiling supply-before daily
+                                                            (= due today)))
+                                                        emission
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
             )
         )
     )
+    (defun A_OuroMinterStageTwoStepZero:string ()
+        @doc "STEP 0 OF THE CRONOTON: run the mint, and SAY WHAT HAPPENED. \
+            \ \
+            \ A THIN REPORTER OVER A_OuroMinterStageTwo_Mint, which it calls and does not \
+            \ copy. The mint returns [daily + the split] because that list IS the \
+            \ transparent math and the REPL asserts on it; an explorer reader needs a \
+            \ sentence. Rather than make one function serve both badly, the math core keeps \
+            \ its machine return and this one formats it. \
+            \ \
+            \ WHY IT EXISTS AT ALL. Three firings in four are no-ops, and until now all \
+            \ three printed `[]`. That is indistinguishable from a broken step, and it hides \
+            \ the one distinction that matters when something IS wrong: a no-op because the \
+            \ scheme has not started yet is a different fact from a no-op because today is \
+            \ already minted. The first says WAIT; the second says WORKING. It also reports \
+            \ what is still OWED, so a day that minted but failed to distribute shows up on \
+            \ the explorer at the next firing instead of only in a reader nobody runs. \
+            \ \
+            \ THE MISS PATH STAYS CHEAP: the pre-genesis branch touches no table, exactly \
+            \ as the mint itself does, and returns before calling it."
+        (let
+            (
+                (bh:integer (at "block-height" (chain-data)))
+            )
+            (let
+                (
+                    (today:integer (UC_EmissionDay bh))
+                )
+                (if (< today 1)
+                    (format
+                        "OuroMinterStageTwo no-op -- the daily emission has not started:\
+                        \ block {} of {}, {} block(s) to genesis. Nothing is minted or\
+                        \ distributed before then."
+                        [bh OURO|EMISSION-GENESIS-BLOCK (- OURO|EMISSION-GENESIS-BLOCK bh)])
+                    (let
+                        (
+                            (minted:[decimal] (A_OuroMinterStageTwo_Mint))
+                        )
+                        (let
+                            (
+                                (day:integer (URC_OuroEmissionLastMinted))
+                            )
+                            (let
+                                (
+                                    (owed:integer
+                                        (length (URC_OuroEmissionOutstanding day)))
+                                )
+                                (if (= 0 (length minted))
+                                    (format
+                                        "OuroMinterStageTwo no-op -- day {} is already minted;\
+                                        \ {} of {} leg(s) still owed."
+                                        [day owed EMISSION-LEG|COUNT])
+                                    (format
+                                        "OuroMinterStageTwo day {} MINTED {} OURO --\
+                                        \ {} leg(s) written, none settled yet."
+                                        [day (at 0 minted) owed])
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        )
+    )
+    (defun AA_OuroMinterStageTwoLeg:string (day:integer leg:integer)
+        @doc "Settle ONE leg of ONE day's emission, and mark it settled, in ONE transaction. \
+            \ The unit of distribution, the unit of recovery, and one chained cronoton step. \
+            \ \
+            \ DISPATCHES ON THE LEG'S OWN `kind`: inject / transfer / fuel. The cronoton names \
+            \ a POSITION (EMISSION-LEG|*) and nothing else -- the token, the amount and the \
+            \ destination all come from the row the mint wrote, so the JSON carries no amount, \
+            \ no token id and no vault id that could drift from what was actually minted. \
+            \ \
+            \ THE AMOUNT IS NEVER RE-DERIVED. It was fixed at mint, AFTER any coil, which is \
+            \ what lets a leg settled hours or days late deliver exactly what was owed. \
+            \ \
+            \ IDEMPOTENT AND SILENT. An already-settled leg, or a `day` of 0, returns a \
+            \ sentence and writes nothing. There is NO skip in the cronoton engine, so every \
+            \ step fires on every run; a settled leg no-ops rather than refusing, because a \
+            \ refusal paints a working cronoton red. \
+            \ \
+            \ INJECTS USE CC_Inject, NEVER CC_InjectFinalize. Finalize refuses on ANY \
+            \ staleness, so a user going stale between the preceding unstall step and this one \
+            \ would abort the leg. CC_Inject repairs inline and is immune. The unstall step is \
+            \ a gas optimisation; this is the correctness backstop. \
+            \ \
+            \ AA_: CC_Inject is a heavy scan."
+        (if (or (< day 1)
+                (or (> day (URC_OuroEmissionLastMinted))
+                    (URC_OuroEmissionLegExecuted day leg)))
+            (format
+                "OuroMinterStageTwo leg no-op -- leg {} of day {} is already settled or not due"
+                [leg day])
+            (with-capability (DSP|STAGE-TWO-SETTLE day leg)
+                (let
+                    (
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+                        ;;
+                        (dispenser:string S2-BUCKET|SC_NAME)
+                        (l:object{EmissionLeg|Schema} (UR_OuroEmissionLeg day leg))
+                    )
+                    (let
+                        (
+                            (kind:string (at "kind" l))
+                            (rt:string (at "rt-id" l))
+                            (amount:decimal (at "amount" l))
+                            (target:string (at "target" l))
+                        )
+                        ;;1]MOVE IT, by kind.
+                        (cond
+                            ((= kind "inject")
+                                (ref-TS02-C3::AQP-FVT|CC_Inject
+                                    GASLESS-PATRON dispenser target rt amount))
+                            ((= kind "transfer")
+                                (ref-TS01-C1::DPTF|C_BulkTransfer
+                                    GASLESS-PATRON dispenser [target] rt [amount]))
+                            ((= kind "fuel")
+                                (ref-TS01-C2::ATS|C_Fuel
+                                    GASLESS-PATRON dispenser target rt amount))
+                            (format "Unknown emission leg kind {}" [kind]))
+                        ;;2]MARK IT. Same transaction as the move -- they commit or revert
+                        ;;together, so the ledger cannot drift from the money.
+                        (XI_MarkOuroEmissionLeg day leg)
+                        (format
+                            "OuroMinterStageTwo day {} leg {} ({}) settled -- {} {} to {}{}"
+                            [day leg kind amount rt target
+                             (if (URC_OuroEmissionSettled day)
+                                 " (day now FULLY distributed)"
+                                 (format " ({} leg(s) still owed)"
+                                     [(length (URC_OuroEmissionOutstanding day))]))])
+                    )
+                )
+            )
+        )
+    )
+
+    (defun AA_OuroMinterStageTwoFullFlow:string ()
+        @doc "The whole Stage Two emission in ONE transaction: mint (with its coils), then \
+            \ every leg, in the cronoton's settlement order -- injects, then the transfer, \
+            \ then the FUEL LAST. Calls A_OuroMinterStageTwo_Mint and \
+            \ AA_OuroMinterStageTwoLeg and copies neither, so the single-tx and chained \
+            \ variants run the SAME code and cannot drift. \
+            \ \
+            \ TAKES NO ARGUMENTS NOW. Every vault id lives in the row the mint wrote. \
+            \ \
+            \ EXPECTED TO BE REFUSED FOR GAS ON A MINT DAY, and that is fine: khronoton's \
+            \ try-single-tx-first treats a gas refusal as 'does not fit' and falls through to \
+            \ the chain with no fire recorded. On a NO-OP day it is tiny, fits, fires, and the \
+            \ thirteen-step chain never runs -- which is three firings in four. \
+            \ \
+            \ AA_: CC_Inject is a heavy scan, reached five times."
+        (let
+            (
+                (m:[decimal] (A_OuroMinterStageTwo_Mint))
+            )
+            (if (= 0 (length m))
+                ;;THE SAME TWO CASES STEP 0 REPORTS, worded identically -- the single-tx and
+                ;;chained variants must never describe one state in two ways.
+                (if (< (UC_EmissionDay (at "block-height" (chain-data))) 1)
+                    (format
+                        "OuroMinterStageTwo no-op -- the daily emission has not started:\
+                        \ block {} of {}, {} block(s) to genesis. Nothing is minted or\
+                        \ distributed before then."
+                        [(at "block-height" (chain-data))
+                         OURO|EMISSION-GENESIS-BLOCK
+                         (- OURO|EMISSION-GENESIS-BLOCK (at "block-height" (chain-data)))])
+                    (format
+                        "OuroMinterStageTwo no-op -- day {} is already minted;\
+                        \ {} of {} leg(s) still owed."
+                        [(URC_OuroEmissionLastMinted)
+                         (length (URC_OuroEmissionOutstanding (URC_OuroEmissionLastMinted)))
+                         EMISSION-LEG|COUNT]))
+                (let
+                    (
+                        (day:integer (URC_OuroEmissionLastMinted))
+                    )
+                    ;;SETTLEMENT ORDER, not row order: the four OURO injects, the AURYN
+                    ;;inject, the treasury transfer, and the fuel LAST.
+                    (map
+                        (lambda (leg:integer) (AA_OuroMinterStageTwoLeg day leg))
+                        [ EMISSION-LEG|CUSTODIANS
+                          EMISSION-LEG|SNAKES
+                          EMISSION-LEG|COMPANYSHARES
+                          EMISSION-LEG|FARM
+                          EMISSION-LEG|SUBSIDIARY
+                          EMISSION-LEG|TREASURY
+                          EMISSION-LEG|AUTOSTAKE ])
+                    (format
+                        "OuroMinterStageTwo day {} complete -- {} OURO minted, {} leg(s) \
+                        \ outstanding"
+                        [day (at 0 m) (length (URC_OuroEmissionOutstanding day))])
+                )
+            )
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;
+    ;;  [StoicismMinter SubModule]
+    ;;<=========================================================================>
+    ;;{3}
+    (defconst STOICISM|DRAIN-SOURCE:string
+        "k:1b440c72007c81f3b2659067d61f95035c53a60dc2ae7a5ea8979d6b6d9fa009")
+
+    ;;
+    ;; --- Stage Two emission sizing (URHC_StageTwoPlan's SEED, not the optimizer) ---
+    ;; MEASURED, then EXTRAPOLATED BY ONE LEG -- and the difference matters, so it is stated.
+    ;; REPL/Stage_02/[6.2.9] <<TX-BOOT-S2GAS>> puts the whole one-shot at 911,546 - 966,256 gas on
+    ;; a fixture with a handful of stakers, and REPL/Kursan/AQP-scale-inject puts ONE
+    ;; enforced-fresh inject leg at gas(n) = 199,096 + 5,189*n over its stale set. That
+    ;; measurement was taken against the FOUR-inject shape. The 7-way split added a fifth
+    ;; (SnakesTreasury), so the fifth leg's ~199k is CARRIED OVER from the per-leg figure rather
+    ;; than observed in a whole-tx run. Re-measure <<TX-BOOT-S2GAS>> against the five-inject
+    ;; fixture and replace this paragraph with the observed band.
+    ;;
+    ;; LIVE SIZING, read from mainnet 2026-11-27: the five vaults hold 4 / 11 / 11 / 27 / 28 =
+    ;; 81 present users and ZERO stale right now. Worst case -- every present user stale in one
+    ;; run -- is 1,150,000 + 6,500 x 81 = 1,676,500, which clears the node's 2,000,000 but sits
+    ;; ~1,676,500 gas worst case (every present user stale): clears 2,000,000, but ~49 more
+    ;; users of growth puts it through. Chained is the durable path for an unattended job.
+    ;;<==========>
+    ;;CAPABILITIES
+    (defcap DSP|STOICISM-FLOW ()
+        @doc "Gates the StoicismRewardFlow legs. Composes GOV|DSP_ADMIN and nothing wider, \
+            \ and adds no authority -- every leg underneath still proves itself. Free for \
+            \ the cronoton: c2ccc05f... already signs all three legs."
+        @event
+        (compose-capability (GOV|DSP_ADMIN))
+    )
+    (defcap DSP|STOICISM-MINTER (stoicism-amounts:[decimal] stoicism-targets:[string])
+        @event
+        (compose-capability (GOV|DSP_ADMIN))
+        (let
+            (
+                (l1:integer (length stoicism-amounts))
+                (l2:integer (length stoicism-targets))
+            )
+            (enforce (= l1 l2) "Length of stoicism-amounts and stoicism-targets must be the same")
+        )
+        (compose-capability (P|DRG))
+    )
+    ;;{C4}  Ownership [gold]
+
+    ;;<=========================================================================>
+    ;;{5}  FUNCTIONS
+    ;;{5.1}  Construct [CT/UDC]
+    ;;<=======>
+    ;;FUNCTIONS
+    (defun A_StoicismMinter (stoicism-amounts:[decimal] stoicism-targets:[string])
+        (with-capability (DSP|STOICISM-MINTER stoicism-amounts stoicism-targets)
+            (let
+                (
+                    (stoicism-id:string "STOICISM-hCNmIIxczuBs")
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (dispenser:string DSP1|SC_NAME)
+                    (total-stoicism-amount:decimal (fold (+) 0.0 stoicism-amounts))
+                    (l1:integer (length stoicism-amounts))
+                    (l2:integer (length stoicism-targets))
+                    (iz-empty:bool (and (= l1 0) (= l2 0)))
+                )
+                (if iz-empty
+                    "No stoicism to mint or distribute"
+                    [
+                      ;;Mints Stoicism
+                      (ref-TS01-C1::DPTF|C_Mint GASLESS-PATRON dispenser stoicism-id total-stoicism-amount false)
+                      ;;Moves Stoicism to Targets
+                      (ref-TS01-C1::DPTF|C_BulkTransfer GASLESS-PATRON dispenser stoicism-targets stoicism-id stoicism-amounts)
+                    ]
+                )
+            )
+        )
+    )
+    ;;
+    (defun A_StoicismRewardFlowStepOne:decimal ()
+        @doc "Step one of StoicismRewardFlow: drain the source account's whole native \
+            \ Stoa balance to the dispenser, wrap it to WStoa. Returns the amount. \
+            \ Named so the explorer identifies the flow instead of an anonymous let. \
+            \ Returns a DECIMAL -- the cronoton formats the string for its own carry."
+        (with-capability (DSP|STOICISM-FLOW)
+            (let
+                (
+                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-coin:module{stoa-ns.stoic-fungible-v1} coin)
+                    (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                    ;;
+                    (dispenser:string DSP1|SC_NAME)
+                )
+                (let
+                    (
+                        (receiver:string (ref-DALOS::UR_AccountStoa dispenser))
+                        (amount:decimal (ref-coin::UR_Balance STOICISM|DRAIN-SOURCE))
+                    )
+                    ;;NOTHING TO DRAIN IS A NO-OP, NOT A REFUSAL. The source is filled
+                    ;;once a day and this flow can run more often, so an empty balance is
+                    ;;a NORMAL state, not an error -- and `C_Transmit` refuses a zero
+                    ;;amount outright, which killed the whole run and paid nobody. A
+                    ;;refusal also paints a working cronoton red, the same reason
+                    ;;AA_OuroMinterStageTwoLeg no-ops on an already-settled leg.
+                    (if (<= amount 0.0)
+                        0.0
+                        (let
+                            (
+                                ;;Bound because Pact 5 refuses `(let () ...)`; the value is
+                                ;;the transmit's own and is not used again.
+                                (drained (ref-coin::C_Transmit
+                                    STOICISM|DRAIN-SOURCE receiver amount))
+                            )
+                            ;;1]Drained. 2]Wrap exactly that amount to WStoa on the dispenser.
+                            (ref-TS01-C2::LQD|C_WrapStoa GASLESS-PATRON dispenser amount)
+                            amount
+                        )
+                    )
+                )
+            )
+        )
+    )
+    (defun AA_StoicismFullRewardFlow:string (fvt-id:string)
+        @doc "The whole StoicismRewardFlow in one tx: step one, inject, evict. \
+            \ CALLS step one rather than copying it, so the chained and single-tx forms \
+            \ cannot drift. The vault is a PARAMETER (a MakeId id as a literal is stale \
+            \ after one issuance and untestable); its owner is READ, not pasted. \
+            \ AA_: CC_FullEvictRewards is a heavy scan."
+        (with-capability (DSP|STOICISM-FLOW)
+            (let
+                (
+                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+                    ;;
+                    (dispenser:string DSP1|SC_NAME)
+                    ;;1+2]Drain and wrap -- the SAME function the chained step one runs.
+                    (amount:decimal (A_StoicismRewardFlowStepOne))
+                )
+                ;;3]Inject the wrapped amount -- ONLY if there was one. An inject of 0.0
+                ;;refuses, so on an empty-source run this step is skipped rather than
+                ;;failing the flow.
+                (if (<= amount 0.0)
+                    0.0
+                    (ref-TS02-C3::AQP-FVT|CC_InjectFinalize GASLESS-PATRON dispenser
+                        fvt-id (ref-DALOS::UR_WrappedStoaID) amount))
+                ;;4]Evict ANYWAY -- the FVT OWNER is the executor here, not the dispenser.
+                ;;Eviction pays out rewards ALREADY accrued and does not depend on this
+                ;;run having injected anything, so skipping it on an empty-source run
+                ;;would withhold money that is owed for reasons unrelated to the drain.
+                (ref-TS02-C3::AQP-EVCT|CC_FullEvictRewards GASLESS-PATRON
+                    (ref-FVT::UR_FVT|OwnerKonto fvt-id) fvt-id)
+                (if (<= amount 0.0)
+                    "StoicismRewardFlow no-op -- the drain source is empty; nothing wrapped or injected, rewards still evicted"
+                    (format "StoicismRewardFlow complete -- drained, wrapped, injected and evicted {} WStoa" [amount]))
+            )
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;
+    ;;  [KosonMinter SubModule]
+    ;;<=========================================================================>
+    ;;<==========>
+    ;;CAPABILITIES
+    (defcap DSP|STAGE-ONE-MINTER ()
+        @event
+        (compose-capability (GOV|DSP_ADMIN))
+        (compose-capability (P|DRG))
+    )
+    ;; STAGE TWO -- composes DSP|S2-GOV and nothing wider, so the emission's authority stops at
+    ;; its own bucket. RETIRED 2026-11-27 (DispenserV4): DSP|STAGE-TWO-MINTER (the one-shot),
+    ;; DSP|STAGE-TWO-INJECT and DSP|STAGE-TWO-INJECT-FINALIZE (the admin-gated inject-leg wrappers)
+    ;; are gone -- the OuroMinterStageTwo chained cronoton now calls TS02-C3.AQP-FVT's
+    ;; CC_Inject/CC_InjectFinalize DIRECTLY, under the gas station's gasless-ownership proof, not
+    ;; under GOV|DSP_ADMIN. See OuronetInformational/memories/2026-11-27-ouro-minter-stage-two-cronoton.md.
+    ;;<=======>
+    ;;FUNCTIONS
+    (defun UC_KosonicAutostakeSplit:[decimal] (input:decimal ip:integer)
+        (let
+            (
+                (one:decimal 0.0625)
+                (ps:decimal (floor (* one input) ip))
+                (cc:decimal (* ps 2.0))
+                (pp:decimal (floor (* ps 2.5) ip))
+                (tt:decimal (* ps 3.0))
+                (sv:decimal (floor (* ps 3.5) ip))
+                (aa:decimal (- input (fold (+) 0.0 [ps cc pp tt sv])))
+            )
+            [ps cc pp tt sv aa]
+        )
+    )
+    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
+    ;;
+    (defun URC_DailyKOSON (iz-game-live:bool)
+        (let
+            (
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-AOZ:module{AgeOfZalmoxis} AOZ)
+                ;;
+                (PrimordialKosonID:string       (ref-AOZ::UR_PrimalTrueFungible 1))
+                (op0:integer                    (ref-DPTF::UR_Decimals PrimordialKosonID))
+                ;;
+                (EsothericKosonID:string        (ref-AOZ::UR_PrimalTrueFungible 2))
+                (current-EK-supply:decimal      (ref-DPTF::UR_Supply EsothericKosonID))
+                (op1:integer                    (ref-DPTF::UR_Decimals EsothericKosonID))
+                ;;
+                (AncientKosonID:string          (ref-AOZ::UR_PrimalTrueFungible 3))
+                (current-AK-supply:decimal      (ref-DPTF::UR_Supply AncientKosonID))
+                (op2:integer                    (ref-DPTF::UR_Decimals AncientKosonID))
+                ;;
+                (esoteric-mts:decimal 16180339.887498948482045868343656)
+                (esoteric-speed:decimal 7000.0)
+                (ancient-mts:decimal 31415926.535897932384626433832795)
+                (ancient-speed:decimal 8000.0)
+                ;;
+                (esoteric:decimal (floor (/ (- esoteric-mts current-EK-supply) esoteric-speed) op1))
+                (ancient:decimal (floor (/ (- ancient-mts current-AK-supply) ancient-speed) op2))
+                (primordial:decimal
+                    (if iz-game-live
+                        (floor (/ (+ esoteric ancient) 5.0) op0)
+                        (floor (/ esoteric 5.0) op0)
+                    )
+                )
+            )
+            (if iz-game-live
+                [primordial esoteric ancient]
+                [primordial esoteric]
+            )
+        )
+    )
+    ;;{5.4}  Validate [UEV/CAP]
+    ;;{5.5}  Write [W]
+    ;;{5.6}  Aux/X
+    ;;{5.7}  User [A/C]
     ;;
     (defun A_KosonMinterStageOne ()
         @doc "Executes the daily Koson Emission, in a single Tx"
@@ -954,6 +1745,7 @@
 
 )
 
-
 (create-table P|T)
 (create-table P|MT)
+(create-table OuroEmission)
+(create-table OuroEmission|Cursor)

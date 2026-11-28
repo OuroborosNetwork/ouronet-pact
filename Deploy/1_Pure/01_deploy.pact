@@ -20,7 +20,7 @@
 ;;   1_SOVEREIGN/STAGE_01/1_Utilities/07_U_DEC.pact
 ;;   1_SOVEREIGN/STAGE_01/1_Utilities/08_U_DALOS.pact
 ;;
-;; TOTAL: 15 interface(s), 9 module(s), 11 table(s)
+;; TOTAL: 13 interface(s), 9 module(s), 11 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact
 ;;      interface  StoaPolicyV1
@@ -68,8 +68,6 @@
 ;;      interface  OuronetDecimalsV2
 ;;      module     U|DEC
 ;;   -- 1_SOVEREIGN/STAGE_01/1_Utilities/08_U_DALOS.pact
-;;      interface  UtilityDalosGlyphsV3
-;;      interface  UtilityDalosV2
 ;;      module     U|DALOS
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
@@ -5934,123 +5932,12 @@
 
 ;; ===== 1_SOVEREIGN/STAGE_01/1_Utilities/08_U_DALOS.pact ============
 ;; net: v2   ·   dev: v3   ;; bumped by the StoicSyntax refactor — deploy v3 then set net: v3
-(interface UtilityDalosGlyphsV3
-    @doc "Interface for DALOS glyph/account-format helpers implemented by U|DALOS. Declares \
-        \ StoicTag name checks and account-string validators for DALOS accounts and Apollo \
-        \ accounts, plus a multi-char DALOS-charset verifier. Separated from UtilityDalosV2 \
-        \ as the glyph-validation half of the DALOS utility surface."
+;; UtilityDalosGlyphsV3: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    (defun UC_IzStoicTagName:bool (name:string))
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    (defun GLYPH|UEV_DalosAccountCheck (account:string))
-    (defun GLYPH|UEV_DalosAccount (account:string))
-    (defun GLYPH|UEV_ApolloAccountCheck (account:string smart:bool))
-    (defun GLYPH|UEV_ApolloAccount (account:string smart:bool))
-    (defun GLYPH|UEV_MsDc:bool (multi-s:string))
-    (defun UEV_StoicTagName (name:string))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
-)
 
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface UtilityDalosV2
-    @doc "Exported Utility Functions for the DALOS Module"
+;; UtilityDalosV2: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
-    (defun UDC_Makeid:string (ticker:string))
-    (defun UDC_MakeMVXNonce:string (nonce:integer))
-    ;;{5.2}  Compute [UC]
-    ;;
-    (defun UC_TenTwentyThirtyFourtySplit:[decimal] (input:decimal ip:integer))
-    (defun UC_StageTwoEmissionSplit:[decimal] (input:decimal ip:integer))
-    (defun UC_DirectFilterId:[string] (listoflists:[[string]] account:string))
-    (defun UC_InverseFilterId:[string] (listoflists:[[string]] account:string))
-    (defun UC_ConcatWithBar:string (input:[string]))
-    ;;
-    (defun UC_GasCost (base-cost:decimal major:integer minor:integer native:bool))
-    (defun UC_GasDiscount (major:integer minor:integer native:bool))
-    (defun UC_IzCharacterANC:bool (c:string capital:bool iz-special:bool))
-    (defun UC_IzStringANC:bool (s:string capital:bool iz-special:bool))
-    (defun UCv_NewRoleList (current-lst:[string] account:string direction:bool))
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
-    (defun UEV_Decimals:bool (decimals:integer))
-    (defun UEV_Fee (fee:decimal))
-    (defun UEV_NameOrTicker:bool (name-ticker:string name-or-ticker:bool iz-special:bool))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
-)
 
 (module U|DALOS GOV
     @doc "DALOS glyph/format utility (implements UtilityDalosV2 and UtilityDalosGlyphsV3). \

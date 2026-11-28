@@ -19,71 +19,79 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `hP_b1uot3pMJs5plfXtQI_m_HBSSIexREjexbTBK_D4` |
-| deployed size | 61,742 characters |
-| implements | `OuronetPolicyV2`, `DispenserV3` |
+| module hash | `XPQHsAHO0pMj8bD9CegccZC28tyCuISyrPtWIjX7DdQ` |
+| deployed size | 87,495 characters |
+| implements | `OuronetPolicyV2`, `DispenserV4` |
 | repository source | `2_CITIZEN/Stage_Z/03_DSP+.pact` |
 
-**Tables it owns** — 2
+**Tables it owns** — 4
 
-`P|MT`, `P|T`
+`OuroEmission`, `OuroEmission|Cursor`, `P|MT`, `P|T`
 
-**Capabilities** — 13
+**Schemas** — 3
 
-`DSP|GOV`, `DSP|S2-GOV`, `DSP|STAGE-ONE-MINTER`, `DSP|STAGE-TWO-FLAT`, `DSP|STAGE-TWO-INJECT`, `DSP|STAGE-TWO-INJECT-FINALIZE`, `DSP|STAGE-TWO-MINTER`, `DSP|STOICISM-MINTER`, `GOV`, `GOV|DSP_ADMIN`, `P|DRG`, `P|DSP|CALLER`, `SECURE`
+`EmissionLeg|Schema`, `OuroEmission|CursorSchema`, `OuroEmission|Schema`
 
-**Functions** — 37, grouped by what their prefix promises
+**Capabilities** — 14
+
+`DSP|GOV`, `DSP|OURO-EMISSION`, `DSP|S2-GOV`, `DSP|STAGE-ONE-MINTER`, `DSP|STAGE-TWO-FLOW`, `DSP|STAGE-TWO-MINT`, `DSP|STAGE-TWO-SETTLE`, `DSP|STOICISM-FLOW`, `DSP|STOICISM-MINTER`, `GOV`, `GOV|DSP_ADMIN`, `P|DRG`, `P|DSP|CALLER`, `SECURE`
+
+**Functions** — 56, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
-| `URHC_` heavy derived reads | 1 | a scan, then derivation | `URHC_StageTwoPlan` |
-| `URC_` derived reads | 4 | read and derive; no enforce | `URC_DailyKOSON`, `URC_DailyOURO`, `URC_Gassless`, `URC_StageTwoResidual` |
-| `UC_` pure compute | 1 | arguments only -- no reads, no enforce | `UC_KosonicAutostakeSplit` |
-| `AA_` admin (heavy) | 3 | admin key; reaches a scan somewhere in its tree | `AA_OuroMinterStageTwo`, `AA_OuroMinterStageTwo_InjectLeg`, `AA_OuroMinterStageTwo_InjectLegFinalize` |
-| `A_` admin | 7 | admin-key mutations | `A_KosonMinterStageOne`, `A_KosonMinterStageOne_1of3`, `A_KosonMinterStageOne_2of3`, `A_KosonMinterStageOne_3of3`, `A_OuroMinterStageOne`, `A_OuroMinterStageTwo_Flat` …+1 |
+| `URCv_` derived reads (validating) | 1 | read + derive, with an intrinsic guard | `URCv_OuroEmissionRange` |
+| `URC_` derived reads | 10 | read and derive; no enforce | `URC_DailyKOSON`, `URC_DailyOURO`, `URC_Gassless`, `URC_OuroEmissionDue`, `URC_OuroEmissionFirstUnsettled`, `URC_OuroEmissionLastMinted` …+4 |
+| `UDC_` constructors | 2 | named object constructors | `UDC_EmissionLeg`, `UDC_EmissionLegs` |
+| `UC_` pure compute | 6 | arguments only -- no reads, no enforce | `UC_DailyOuroEmission`, `UC_EmissionDay`, `UC_EmissionDayFirstBlock`, `UC_KosonicAutostakeSplit`, `UC_OuroCeiling`, `UC_StageTwoEmission` |
+| `UR_` readers | 3 | table reads; no enforce, no writes | `UR_OuroEmissionDay`, `UR_OuroEmissionLeg`, `UR_OuroEmissionLegs` |
+| `XI_` protected (internal) | 2 | this module only | `XI_MarkOuroEmissionLeg`, `XI_RecordOuroEmission` |
+| `AA_` admin (heavy) | 3 | admin key; reaches a scan somewhere in its tree | `AA_OuroMinterStageTwoFullFlow`, `AA_OuroMinterStageTwoLeg`, `AA_StoicismFullRewardFlow` |
+| `A_` admin | 8 | admin-key mutations | `A_KosonMinterStageOne`, `A_KosonMinterStageOne_1of3`, `A_KosonMinterStageOne_2of3`, `A_KosonMinterStageOne_3of3`, `A_OuroMinterStageOne`, `A_OuroMinterStageTwo_Mint` …+2 |
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 12 | carries no StoicSyntax prefix | `CT_Namespace`, `GOV|CST1|SC_NAME`, `GOV|CST2|SC_NAME`, `GOV|CSTKey`, `GOV|CST|PBL`, `GOV|DSP-S2|PBL` …+6 |
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
-> - **capabilities** on chain only: `DSP|STAGE-TWO-FLAT`, `DSP|STAGE-TWO-INJECT`, `DSP|STAGE-TWO-INJECT-FINALIZE`, `DSP|STAGE-TWO-MINTER`
-> - **capabilities** in the repository only: `DSP|STAGE-TWO-MINT`
-> - **functions** on chain only: `AA_OuroMinterStageTwo`, `AA_OuroMinterStageTwo_InjectLeg`, `AA_OuroMinterStageTwo_InjectLegFinalize`, `A_OuroMinterStageTwo_Flat`
-> - **functions** in the repository only: `A_OuroMinterStageTwo_Mint`
+> - **functions** in the repository only: `A_OuroMinterStageTwoStepZero`, `UCv_EmissionLegIndex`
 
-**Capabilities** -- 13
+**Capabilities** -- 14
 
-`DSP|GOV`, `DSP|S2-GOV`, `DSP|STAGE-ONE-MINTER`, `DSP|STAGE-TWO-FLAT`, `DSP|STAGE-TWO-INJECT`, `DSP|STAGE-TWO-INJECT-FINALIZE`, `DSP|STAGE-TWO-MINTER`, `DSP|STOICISM-MINTER`, `GOV`, `GOV|DSP_ADMIN`, `P|DRG`, `P|DSP|CALLER`, `SECURE`
+`DSP|GOV`, `DSP|OURO-EMISSION`, `DSP|S2-GOV`, `DSP|STAGE-ONE-MINTER`, `DSP|STAGE-TWO-FLOW`, `DSP|STAGE-TWO-MINT`, `DSP|STAGE-TWO-SETTLE`, `DSP|STOICISM-FLOW`, `DSP|STOICISM-MINTER`, `GOV`, `GOV|DSP_ADMIN`, `P|DRG`, `P|DSP|CALLER`, `SECURE`
 
-**Functions** -- 37, grouped by what the prefix promises
+**Functions** -- 56, grouped by what the prefix promises
 
-*Heavy derived reads* (1) — scan and derive -- OFF the execution path
+*Derived reads* (10) — read and compute; no enforce
 
-`URHC_StageTwoPlan`
+`URC_DailyKOSON`, `URC_DailyOURO`, `URC_Gassless`, `URC_OuroEmissionDue`, `URC_OuroEmissionFirstUnsettled`, `URC_OuroEmissionLastMinted`, `URC_OuroEmissionLastSettled`, `URC_OuroEmissionLegExecuted`, `URC_OuroEmissionOutstanding`, `URC_OuroEmissionSettled`
 
-*Derived reads* (4) — read and compute; no enforce
+*Point reads* (4) — one row or field by key
 
-`URC_DailyKOSON`, `URC_DailyOURO`, `URC_Gassless`, `URC_StageTwoResidual`
-
-*Point reads* (1) — one row or field by key
-
-`P|UR_IMP`
+`P|UR_IMP`, `UR_OuroEmissionDay`, `UR_OuroEmissionLeg`, `UR_OuroEmissionLegs`
 
 *Validators* (1) — read and enforce; failure aborts
 
 `P|UEV_IMC`
 
-*Pure compute* (1) — arguments only; no reads, no enforce
+*Constructors* (2) — build objects
 
-`UC_KosonicAutostakeSplit`
+`UDC_EmissionLeg`, `UDC_EmissionLegs`
+
+*Pure compute* (6) — arguments only; no reads, no enforce
+
+`UC_DailyOuroEmission`, `UC_EmissionDay`, `UC_EmissionDayFirstBlock`, `UC_KosonicAutostakeSplit`, `UC_OuroCeiling`, `UC_StageTwoEmission`
 
 *Admin (heavy)* (3) — admin mutation reaching a heavy read
 
-`AA_OuroMinterStageTwo`, `AA_OuroMinterStageTwo_InjectLeg`, `AA_OuroMinterStageTwo_InjectLegFinalize`
+`AA_OuroMinterStageTwoFullFlow`, `AA_OuroMinterStageTwoLeg`, `AA_StoicismFullRewardFlow`
 
-*Admin* (12) — admin-key mutations
+*Admin* (13) — admin-key mutations
 
-`A_KosonMinterStageOne`, `A_KosonMinterStageOne_1of3`, `A_KosonMinterStageOne_2of3`, `A_KosonMinterStageOne_3of3`, `A_OuroMinterStageOne`, `A_OuroMinterStageTwo_Flat`, `A_StoicismMinter`, `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`
+`A_KosonMinterStageOne`, `A_KosonMinterStageOne_1of3`, `A_KosonMinterStageOne_2of3`, `A_KosonMinterStageOne_3of3`, `A_OuroMinterStageOne`, `A_OuroMinterStageTwo_Mint`, `A_StoicismMinter`, `A_StoicismRewardFlowStepOne`, `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`
+
+*Internal writes* (2) — this module only; writes under a capability
+
+`XI_MarkOuroEmissionLeg`, `XI_RecordOuroEmission`
 
 *Policy* (2) — inter-module authorisation
 
@@ -93,9 +101,9 @@ _To be written._
 
 `GOV|CST1|SC_NAME`, `GOV|CST2|SC_NAME`, `GOV|CSTKey`, `GOV|CST|PBL`, `GOV|DSP-S2|PBL`, `GOV|DSP-S2|SC_NAME`, `GOV|DSP1|SC_NAME`, `GOV|DSP2|SC_NAME`, `GOV|DSPKey`, `GOV|DSP|PBL`, `GOV|Demiurgoi`
 
-*Unclassified* (1) — no known prefix -- worth asking why
+*Unclassified* (2) — no known prefix -- worth asking why
 
-`CT_Namespace`
+`CT_Namespace`, `URCv_OuroEmissionRange`
 <!-- @end:module-page:DSP -->
 
 ## Traps

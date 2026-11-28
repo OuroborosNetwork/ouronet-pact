@@ -3021,7 +3021,7 @@ ROUNDS["2026-11-v42-the-other-three-readers"] = {
     "excluded": dict(ROUNDS["2026-11-v41-capture-is-derived"]["excluded"]),
 }
 
-ROUNDS["2026-11-v43-dsp-mint-only-stage-two"] = {
+ROUNDS["2026-11-v48-dsp-mint-only-stage-two"] = {
     "why": "THE OURO STAGE TWO EMISSION IS MOVING ONTO A CHAINED CRONOTON "
            "(`OuroMinterStageTwo`, built the same shape as the hub's `StoicismRewardFlow`), and "
            "the one-shot / inject-wrapper orchestration DSP carried for it predates that engine "
@@ -3063,6 +3063,62 @@ ROUNDS["2026-11-v43-dsp-mint-only-stage-two"] = {
            "interface cascade). `_dotpin.py --upgrade DSP` and `--upgrade \"U|DALOS\"` both "
            "report no dot-caller, so no second-order dot-pin redeploy is forced either. "
            "\n\n"
+           "THE ROUND GREW AFTER THAT WAS WRITTEN, and everything above still holds -- what "
+           "follows was added on 2026-11-28, before the round was ever sent. "
+           "\n\n"
+           "1] THE EMISSION CURVE BECOMES BLOCK-DRIVEN. The ceiling was a fixed 10,000,000, so "
+           "emission decayed toward nothing. From block 800,000 it RISES by 0.1 OURO per block "
+           "-- continuous at the boundary, since the rising branch adds zero on the genesis "
+           "block itself. That does not hold emission flat; it sets an asymptote, and a distant "
+           "one: ceiling growth is 288/day, emission settles where the daily mint equals it "
+           "(a 2,880,000 gap, 288/day) and reaches it with a NINETEEN-YEAR half-life -- 743.8 "
+           "today, ~727 at one year, ~604 at ten, ~300 at a hundred. Anyone reading \"floor of "
+           "288\" should read \"asymptote approached over a century\". It matters because OURO "
+           "supply also moves via IGNIS burns and mints; the rising ceiling is what stops those "
+           "dragging emission down with them. "
+           "\n\n"
+           "2] THE MINT BECOMES IDEMPOTENT AND BLOCK-SCHEDULED. Days are 2,880-block brackets "
+           "from 800,000. A day already recorded is a SILENT no-op (not a refusal -- a refusal "
+           "would paint the cronoton red three times in four for working correctly); a missed "
+           "day is caught up at the current block and flagged `on-time: false`; and catch-up "
+           "stops dead at the current day, so a stalled cronoton can be recovered but never run "
+           "ahead. Drift between wall-clock firing and block brackets is therefore TOLERATED "
+           "rather than corrected: it can only ever delay a day, never lose one. The schedule "
+           "lives on chain; the cronoton fires every 6 hours and is deliberately dumb. "
+           "\n\n"
+           "3] A NEW LEDGER, AND IT NEARLY SHIPPED UNCREATED. `OuroEmission` (one append-only "
+           "row per day) plus `OuroEmission|Cursor` (one row, the highest day minted -- a point "
+           "read, so the no-op path cannot become a table scan that grows forever). Upgrade "
+           "mode commented out ALL FOUR of DSP's create-tables, which is correct for P|T/P|MT "
+           "and fatal for the two new ones; `_livetables.py --check` caught it. The planner has "
+           "no per-TABLE lever, only a per-FILE one that would re-emit all four and abort, so "
+           "the two ship as `Deploy/2_Init/02_MANUAL_create-ouro-emission-tables.pact` and are "
+           "queued in that tool's SHIPPING registry. ORDER IS LOAD-BEARING: module, then that "
+           "file, then the first mint. "
+           "\n\n"
+           "4] `DSP|OURO-EMISSION`, an evented capability carrying day / block / ceiling / "
+           "supply-before / amount / on-time. StoaExplorer already ingests transaction events, "
+           "so this needs no polling and no extra reads, and because `supply-before` and the "
+           "ceiling travel WITH the amount, every row can be re-derived by the indexer rather "
+           "than trusted. The table stays authoritative; the event is the read path. "
+           "\n\n"
+           "5] THE DISTRIBUTION ENGINE. The mint mints, COILS the two AURYN-destined shares "
+           "(Snakes 5%, Subsidiary 20%) so their amounts are fixed at one defined moment, and "
+           "writes the day's SEVEN legs as a list of `EmissionLeg|Schema` -- kind, token, "
+           "final amount, target, executed. `AA_OuroMinterStageTwoLeg (day, leg)` then settles "
+           "ONE leg and ticks it IN THE SAME TRANSACTION, dispatching on the leg's own kind "
+           "(inject / transfer / fuel). The cronoton names only a POSITION, so no amount, "
+           "token or vault id lives in the JSON. The FUEL IS THE LAST LEG, deliberately: the "
+           "coils run at the pre-fuel index and the two AURYN vaults ride the fuel like any "
+           "other holder. `AA_OuroMinterStageTwoFullFlow` is the same legs in one transaction, "
+           "expected to be refused for gas on a mint day and to fit on a no-op day. Orchestrators "
+           "are named so the explorer shows them instead of an anonymous sponsored `let`: "
+           "`A_StoicismRewardFlowStepOne` / `AA_StoicismFullRewardFlow` for the other cronoton. "
+           "\n\n"
+           "6] `URHC_StageTwoPlan` REMOVED. Measured first: nothing called it -- not a REPL, "
+           "not the UI, not either cronoton. It was the pre-chained-cronoton sizing preflight, "
+           "and an uncalled five-scan heavy reader is an invitation rather than an asset. "
+           "\n\n"
            "VERIFIED: `REPL/Stage_02/[6.2.9]_AQP-BOOT-FULL.repl` rewritten for the new shape "
            "(mint-only + direct distribution, the 7-way split, the new SnakesTreasury OURO "
            "reward lane) and green under `AQP-comprehensive.repl`; `Z.repl` green. The cronoton "
@@ -3082,6 +3138,68 @@ ROUNDS["2026-11-v43-dsp-mint-only-stage-two"] = {
     "also": [],
     "new": [],
     "extra": [("1_SOVEREIGN/STAGE_01/1_Utilities/08_U_DALOS.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v42-the-other-three-readers"]["excluded"]),
+}
+
+ROUNDS["2026-11-v49-leg-numbering-and-noop-sentences"] = {
+    "why": "THREE CORRECTIONS TO WHAT V48 SHIPPED, all of them about a cronoton being "
+           "READABLE or SURVIVABLE rather than about what it moves. No economics change: the "
+           "split, the ceiling, the coil-at-mint and fuel-last rulings are all untouched, and "
+           "the money a leg delivers is byte-for-byte what V48 computes. "
+           "\n\n"
+           "1] THE LEGS ARE RENUMBERED 1..7 IN SETTLEMENT ORDER. They were 0..6 in ROW order, "
+           "with the treasury transfer sitting at position 1 while being settled sixth -- so a "
+           "perfectly healthy run printed `leg 0, 2, 3, 4, 5, 1, 6` on the explorer and the "
+           "sequence could not be read. Row order IS settlement order now: five injects, the "
+           "transfer, then the FUEL LAST. `UCv_EmissionLegIndex` is the one place a leg NUMBER "
+           "becomes a list INDEX, and it bounds-checks, which `(at leg ...)` never did -- an "
+           "out-of-range leg used to die on Pact's raw index error naming neither the leg nor "
+           "the day. OWNER RULING 2026-11-28. "
+           "\n\n"
+           "2] THE NO-OP SAYS WHICH NO-OP IT IS. Three firings in four mint nothing and all "
+           "three returned `[]`, which on an explorer is indistinguishable from a broken step "
+           "-- and it hid the one distinction that matters when something IS wrong: a no-op "
+           "because the scheme has not started (block < 800,000) is a different fact from a "
+           "no-op because today is already minted. The first says WAIT, the second says "
+           "WORKING. `A_OuroMinterStageTwoStepZero` is a thin REPORTER over the unchanged "
+           "`A_OuroMinterStageTwo_Mint` -- the math core keeps its machine return because that "
+           "list IS the transparent arithmetic and the REPL asserts on it. It also prints what "
+           "is still OWED, so a day that minted but failed to distribute surfaces at the next "
+           "firing instead of only in a reader nobody runs. The single-tx full flow was given "
+           "the IDENTICAL two sentences, pinned by assertion, because two variants describing "
+           "one state differently is how an operator learns to distrust both. "
+           "\n\n"
+           "3] AN EMPTY STOICISM DRAIN SOURCE IS A NO-OP, NOT A DEAD RUN. The source is filled "
+           "once a day and the flow can run more often, so a zero balance is a NORMAL state; "
+           "`coin.C_Transmit` refuses a zero amount outright, so every firing between fills "
+           "aborted the run and paid nobody. `A_StoicismRewardFlowStepOne` now returns 0.0 and "
+           "moves nothing, and `AA_StoicismFullRewardFlow` skips the inject -- but STILL "
+           "EVICTS, because eviction pays out rewards already accrued and does not depend on "
+           "this run having drained anything. The guard is on the BALANCE, not on the account: "
+           "a MISSING source still fails loudly, since that is a misconfiguration and must not "
+           "be swallowed by the same branch. "
+           "\n\n"
+           "COVERAGE: the Stoicism flow had NO REPL ASSERTIONS AT ALL before this round -- not "
+           "one, anywhere in the tree -- which is why the first thing to go wrong with it in "
+           "production was the case nobody had run. `TX-BOOT-STOICZERO` is new; `TX-BOOT-S2NOOP` "
+           "gained the two sentences and the single-tx/chained equivalence; `TX-BOOT-S2EMIT`'s "
+           "kind-order assertion now pins settlement order, and `TX-BOOT-S2LEDGER`'s bounds "
+           "case moved to COUNT+1 and gained leg 0 -- the old form tested `COUNT`, which became "
+           "a VALID leg the moment the numbering changed and would have passed for the wrong "
+           "reason. "
+           "\n\n"
+           "CASCADE: `DispenserV4 -> V5` (DSP is the sole implementer; a grep for modrefs "
+           "naming the superseded version finds nothing in the tree outside `Deploy/` history "
+           "and two REPL modrefs, both bumped -- and the literal is deliberately NOT written "
+           "out here, because `_genmodrefs.py` scans generator SOURCE for it and a superseded "
+           "name quoted in prose is indistinguishable from one a generator would emit). `08_U_DALOS.pact` is NOT in this round -- V48 deployed it and nothing "
+           "here touches `UC_StageTwoEmissionSplit`; the leg list was reordered in DSP's own "
+           "`UDC_EmissionLegs`, not in the split.",
+    "interfaces": ["DispenserV5"],
+    "also": [],
+    "new": [],
+    "extra": [],
     "init": [],
     "excluded": dict(ROUNDS["2026-11-v42-the-other-three-readers"]["excluded"]),
 }
@@ -3529,6 +3647,13 @@ def check_report():
             # one the pipeline does not mention. Named MANUAL so it cannot be mistaken for
             # generated output, and listed by name rather than by pattern -- a pattern would
             # silently re-open the hole this rule exists to close.
+            # RETIRED 2026-11-28. The two manual steps that lived here -- the Snakes OURO
+            # reward lane and the emission table creation -- MOVED INTO `Deploy/PureV48/`.
+            # Everything a round needs now ships in the round's own folder, which is what the
+            # manifest's own out-of-sequence section already assumed: "a manual step that is
+            # not IN the round folder does not get listed, which is the same thing as saying it
+            # is not part of the round." Deploy/2_Init keeps only the applied steps of earlier
+            # rounds; nothing new is filed there.
             "25_deploy.pact",
             "00_MANUAL_probe-dashboard.pact"}
     # a file in Deploy/1_Pure or 2_Init that the generator no longer produces
@@ -4066,6 +4191,24 @@ LIVE_INTERFACES = {
     # NOTHING, which is the trap V45 hit with `AcquisitionRewardPerShareV14` and V26 hit with
     # `AcquisitionAnchorsV3`. Third time for this exact shape; the check is why it is cheap now.
     "AcquisitionFarmsVaultsTreasuriesV10": "982b3012d7cb696c117ba26420fb5c06",
+
+    # PureV48, 2026-11-27. BOTH are CO-HOSTED beside the U|DALOS module in `08_U_DALOS.pact`,
+    # which that round ships as `extra` for a BODY-ONLY change to `UC_StageTwoEmissionSplit`.
+    # Neither interface moves -- same `[decimal]` return either way.
+    #
+    # THESE WERE MISSING AND THE EMITTED ROUND HAD BEEN HAND-EDITED INSTEAD. `Deploy/PureV48/
+    # 01_deploy.pact` had both interface blocks deleted by hand, with a comment explaining why;
+    # the generator knew nothing about it, so the file's own header still listed them under
+    # "What it DEPLOYS" while the body did not contain them. The next regeneration would have
+    # put them back and transaction 01 would abort on `Interface cannot be upgraded` -- taking
+    # DSP down with it, since both modules share the transaction. A hand-edit to a GENERATED
+    # artefact is not a fix; it is a fix that survives exactly until someone runs the generator.
+    #
+    # Verified both ways before pinning, as this registry's discipline requires:
+    # `(at "code" (describe-module ...))` is byte-identical to the tree block, 1,966 B and
+    # 2,330 B respectively.
+    "UtilityDalosGlyphsV3": "cab78eea59c6970eb7f40d06681be12d",
+    "UtilityDalosV2":       "139b703e181bc5c136641a6c9c48c32b",
 
     "AgeOfZalmoxis": "a7345a4600ed8d83367a54714bab362d",   # unchanged since 21fa54f
 

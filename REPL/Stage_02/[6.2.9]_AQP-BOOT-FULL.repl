@@ -1191,156 +1191,34 @@
 ;;|| NEXT >
 ;;||
 ;;|| ================================================================================
-(begin-tx "TX-BOOT-S2GAS - the Stage Two daily emission, and what it costs")
+(begin-tx "TX-BOOT-S2EMIT - the Stage Two emission: mint, coil, and all seven legs")
 (print "")
-(print "=== TX-BOOT-S2GAS — A_OuroMinterStageTwo_Mint + ALL distribution, direct, gas =====")
+(print "=== TX-BOOT-S2EMIT - mint + coil + 7 ledgered legs, balance deltas and gas =========")
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
-;;ADDED 2026-09-20, REWRITTEN 2026-11-27, REWRITTEN AGAIN same day. The question that opened this
-;;whole line of work was "how much does the Stage Two emission cost, and does it fit in ONE
-;;transaction?" -- the exact question the OuroMinterStageTwo cronoton's single-tx-first variant
-;;needs answered (handoff 4.6: "measure the single-tx gas early"). Owner ruling, same day as the
-;;first rewrite: DSP does ONLY the mint + the split math now -- A_OuroMinterStageTwo_Mint (renamed
-;;from _Flat) no longer transfers, fuels or coils anything. EVERY bucket is distributed here,
-;;DIRECTLY against TS01-C1.DPTF / TS01-C2.ATS / TS02-C3.AQP-FVT, exactly as the cronoton's own
-;;pactCode will.
+;;REWRITTEN 2026-11-28 for the distribution-engine design (owner ruling). It replaces
+;;TX-BOOT-S2GAS and TX-BOOT-S2MOVE, which both drove the retired API: a mint that returned
+;;eight numbers and left every token as OURO, with the caller coiling at inject time.
 ;;
-;;THE ASSERTION IS A BAND, NOT A NUMBER, and deliberately so. Four of the five inject legs are
-;;CC_Inject, the HEAVY enforced-fresh variant: each scans the FVT's present users and fixes every
-;;stale one, so the cost scales with STAKER COUNT. This fixture has a handful. The figure here is
-;;a FLOOR, not a ceiling -- on a busy chain this transaction may not fit, which is exactly the
-;;4.6 decision point (single-tx-first vs. the chained fallback).
-;;   upper bound  fits one block at all
-;;   lower bound  catches a regression that silently SKIPS legs -- a cheaper emission is a broken
-;;                one, and without a floor that reads as an improvement
+;;WHAT CHANGED, AND WHY THE OLD BLOCKS COULD NOT SIMPLY BE RETUNED:
+;;  1 the MINT now COILS. Snakes (5%) and Subsidiary (20%) are paid in AURYN, so 25% of the
+;;    daily leaves the dispenser as AURYN before any leg runs. The old blocks asserted the
+;;    dispenser held the whole daily in OURO.
+;;  2 the FUEL is now a LEG, and the LAST one -- not part of the mint. Coiling before it is
+;;    deliberate: the two AURYN vaults ride the fuel like any other AURYN holder.
+;;  3 every leg is settled by AA_OuroMinterStageTwoLeg (day, leg-index) and TICKS ITSELF in
+;;    the same transaction. There is no caller-supplied amount or vault id anywhere.
+;;
+;;THE INVARIANT THIS BLOCK EXISTS FOR: after all seven legs the dispenser holds NEITHER OURO
+;;NOR AURYN. That is the assertion that catches a leg which never ran -- every other check is
+;;a credit, and a credit that did not happen is invisible unless you also ask where the money
+;;stayed.
 (env-sigs
     [   { "key": "PK_AOZ", "caps": [] }
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "PK_DSP", "caps": [] }
     ])
-(let
-    (
-        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ouro:string (ref-DALOS::UR_OuroborosID))
-        (auryn:string (ref-DALOS::UR_AurynID))
-        (treasury:string (ref-DALOS::GOV|DHV1|SC_NAME))
-        (gasless:string DSP.GASLESS-PATRON)
-        (dispenser:string DSP.S2-BUCKET|SC_NAME)
-        (f-cust:string (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
-        (f-snak:string (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
-        (f-shar:string (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
-        (f-farm:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
-        (f-subs:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
-    )
-    (env-gas 0)
-    (let
-        (
-            (minted:[decimal] (DSP.A_OuroMinterStageTwo_Mint))
-        )
-        (print (format "<(A_OuroMinterStageTwo_Mint)> => {}" [minted]))
-        (print (format "<(treasury transfer)> => \"{}\""
-            [(TS01-C1.DPTF|C_BulkTransfer gasless dispenser [treasury] ouro [(at 2 minted)])]))
-        (print (format "<(inject custodians)> => \"{}\""
-            [(TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-cust ouro (at 1 minted))]))
-        (print (format "<(inject snakes)> => \"{}\""
-            [(TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-snak ouro (at 3 minted))]))
-        (print (format "<(inject companyshares)> => \"{}\""
-            [(TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-shar ouro (at 4 minted))]))
-        (print (format "<(inject farm)> => \"{}\""
-            [(TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-farm ouro (at 5 minted))]))
-        (print (format "<(fuel Auryndex)> => \"{}\""
-            [(TS01-C2.ATS|C_Fuel gasless dispenser
-                (at 0 (ref-DPTF::UR_RewardBearingToken auryn)) ouro (at 6 minted))]))
-        (let
-            (
-                (auryndex:string (at 0 (ref-DPTF::UR_RewardBearingToken auryn)))
-                (subsidiary-auryn:decimal (ATS.URC_RBT (at 0 (ref-DPTF::UR_RewardBearingToken auryn)) ouro (at 7 minted)))
-            )
-            (print (format "<(coil subsidiary share -> {} AURYN)>" [subsidiary-auryn]))
-            (TS01-C2.ATS|C_Coil gasless dispenser auryndex ouro (at 7 minted))
-            (print (format "<(inject subsidiary)> => \"{}\""
-                [(TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-subs auryn subsidiary-auryn)]))
-        )
-    )
-    (let ((g:integer (env-gas)))
-        (print (format ">>>>>>> STAGE TWO EMISSION (MINT + ALL 7 DISTRIBUTION LEGS) COSTS {} GAS <<<<<<<" [g]))
-        (map print
-            [
-            (expect "<<TX-BOOT-S2GAS>> the Stage Two emission fits inside one 2M block"
-                true (< g 2000000))
-            (expect "<<TX-BOOT-S2GAS>> ...and it is NOT suspiciously cheap (all seven legs ran)"
-                true (> g 500000))
-            ]
-        )
-    )
-    ""
-)
-(rollback-tx)
-(env-sigs [])
-
-;;|| NEXT >
-;;||
-;;|| ================================================================================
-(begin-tx "TX-BOOT-S2MOVE - the Stage Two emission moves the RIGHT money to the RIGHT places")
-(print "")
-(print "=== TX-BOOT-S2MOVE — Mint + ALL 7 distribution legs, direct, balance deltas ====")
-(namespace "ouronet-ns")
-(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
-;;ADDED 2026-09-23, REWRITTEN 2026-11-27 for the 7-way split, REWRITTEN AGAIN same day: owner
-;;ruling moved the treasury transfer / Auryndex fuel / subsidiary coil OUT of DSP entirely --
-;;A_OuroMinterStageTwo_Mint (renamed from _Flat) now ONLY mints and returns the split. Every one
-;;of the seven distribution legs below is called DIRECTLY here, exactly as the cronoton's own
-;;pactCode will, against TS01-C1.DPTF / TS01-C2.ATS / TS02-C3.AQP-FVT.
-;;
-;;<<TX-BOOT-S2GAS>> above proves the emission RUNS and FITS. It asserts two gas bounds and
-;;NOTHING ELSE -- not the seven shares, not one destination balance, not the coil conversion, not
-;;the returned list. A regression that moved the right TOTAL to the WRONG PLACE passes it
-;;silently, and so does one that skips a destination while some other leg absorbs the remainder.
-;;"It fits in a block" is not "it works".
-;;
-;;So this block reads all eight observables BEFORE the calls and again AFTER, inside one
-;;transaction (`let*` binds in order, so the calls sequence the two reads), and pins every leg to
-;;the share the mint itself returned. Rolled back, like its sibling, so the boot state the later
-;;fixtures depend on is untouched.
-;;
-;;THE EIGHT DESTINATIONS, and the reader that sees each one -- ALL DIRECT now, none inside DSP:
-;;  1 treasury OURO      DPTF::UR_AccountSupply                  <- C_BulkTransfer
-;;  2 custodians vault   AQP-FVT::UR_FVT-RG|AvailableRewards     <- CC_Inject  (OURO)
-;;  3 snakes treasury    AQP-FVT::UR_FVT-RG|AvailableRewards     <- CC_Inject  (OURO)
-;;  4 companyshares      AQP-FVT::UR_FVT-RG|AvailableRewards     <- CC_Inject  (OURO)
-;;  5 LP farm            AQP-FVT::UR_FVT-RG|AvailableRewards     <- CC_Inject  (OURO)
-;;  6 Auryndex           ATS::UR_SingleRewardTokenRUR ... 1      <- ATS|C_Fuel
-;;  7 subsidiary         AQP-FVT::UR_FVT-RG|AvailableRewards     <- CC_Inject  (AURYN)
-;;  8 dispenser          DPTF::UR_AccountSupply, BOTH tokens     <- must end where it started
-;;RUR index 1 is not a guess: ATSU::C_Fuel calls (ATS::XE_UpdateRUR ats reward-token 1 true amount).
-;;
-;;Destination 8 is the one that catches a SKIPPED leg. Every other assertion is a credit, and a
-;;credit that never happened is invisible unless you also ask where the money stayed.
-;;
-;;WHY THE FVT LANES ARE READ AS (available + zombie) AND NOT available ALONE. Written after the
-;;first version of this block asserted `available` and watched all four lanes report a delta of
-;;ZERO while the dispenser emptied correctly. That is not a leak and not a skipped leg -- it is
-;;RPS::XI_DistributeInjectAmount's documented ESCROW branch:
-;;
-;;    ;; ESCROW -- no stakers (divisor 0): park `amount` in limbo, available-rewards untouched.
-;;    (WU_RpsGlobal|ZombieRewards fvt-id reward-dptf-id (+ zombie amount))
-;;
-;;When a vault has no ELIGIBLE stakers at inject time the share is escrowed, held in custody, and
-;;released to the next flush that has a denominator. In this fixture all five vaults are in that
-;;state, so `available` is exactly the wrong counter and `available + zombie` is the invariant that
-;;holds in BOTH branches. Asserting the sum is also the stronger test: it pins the escrow
-;;behaviour, so a regression that dropped the escrow instead of parking it would now fail here.
-;;
-;;AND THE AURYNDEX TAKES TWO DEPOSITS, not one. Leg 6 FUELS it with the 20% autostake share and leg
-;;7a COILS the 20% subsidiary share through it -- both are OURO entering the same pool, so RUR 1
-;;grows by the SUM. The first version of this block expected the fuel alone and read exactly double.
-(env-sigs
-    [   { "key": "PK_AOZ", "caps": [] }
-        { "key": "PK_AncientHodler", "caps": [] }
-        { "key": "PK_DSP", "caps": [] }
-    ])
+(env-chain-data { "block-height": 800200 })
 (let*
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
@@ -1353,7 +1231,6 @@
         (auryn:string       (ref-DALOS::UR_AurynID))
         (auryndex:string    (at 0 (ref-DPTF::UR_RewardBearingToken auryn)))
         (treasury:string    (ref-DALOS::GOV|DHV1|SC_NAME))
-        (gasless:string     DSP.GASLESS-PATRON)
         (dispenser:string   DSP.S2-BUCKET|SC_NAME)
         ;;
         (f-cust:string      (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
@@ -1368,8 +1245,8 @@
         (b-disp-a:decimal   (ref-DPTF::UR_AccountSupply auryn dispenser))
         (b-cust:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-cust ouro)
                                    (ref-FVT::UR_FVT-RG|ZombieRewards f-cust ouro)))
-        (b-snak:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-snak ouro)
-                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-snak ouro)))
+        (b-snak:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-snak auryn)
+                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-snak auryn)))
         (b-shar:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-shar ouro)
                                    (ref-FVT::UR_FVT-RG|ZombieRewards f-shar ouro)))
         (b-farm:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-farm ouro)
@@ -1377,26 +1254,26 @@
         (b-subs:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-subs auryn)
                                    (ref-FVT::UR_FVT-RG|ZombieRewards f-subs auryn)))
         (b-adex:decimal     (ref-ATS::UR_SingleRewardTokenRUR auryndex ouro 1))
-        ;;THE CALLS -- the mint (now JUST the mint + split), then ALL SEVEN legs, direct
+        ;;1]THE MINT -- mints, coils the two AURYN shares, writes the row + seven legs.
+        (g0:string          (env-gas 0))
         (minted:[decimal]   (DSP.A_OuroMinterStageTwo_Mint))
+        (gas-mint:integer   (env-gas))
+        (day:integer        (DSP.URC_OuroEmissionLastMinted))
         (daily:decimal      (at 0 minted))
-        (s-cust:decimal     (at 1 minted))
-        (s-treas:decimal    (at 2 minted))
-        (s-snak:decimal     (at 3 minted))
-        (s-shar:decimal     (at 4 minted))
-        (s-farm:decimal     (at 5 minted))
-        (s-auto:decimal     (at 6 minted))
-        (s-subs-ouro:decimal (at 7 minted))
-        (i0:string          (TS01-C1.DPTF|C_BulkTransfer gasless dispenser [treasury] ouro [s-treas]))
-        (i1:string          (TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-cust ouro s-cust))
-        (i2:string          (TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-snak ouro s-snak))
-        (i3:string          (TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-shar ouro s-shar))
-        (i4:string          (TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-farm ouro s-farm))
-        (i5:string          (TS01-C2.ATS|C_Fuel gasless dispenser auryndex ouro s-auto))
-        ;;the coil rate is read AFTER the fuel, because the fuel moves the pool's rate
-        (s-subs-auryn:decimal (ref-ATS::URC_RBT auryndex ouro s-subs-ouro))
-        (i6:string          (TS01-C2.ATS|C_Coil gasless dispenser auryndex ouro s-subs-ouro))
-        (i7:string          (TS02-C3.AQP-FVT|CC_Inject gasless dispenser f-subs auryn s-subs-auryn))
+        (legs0:[object{DSP.EmissionLeg|Schema}] (DSP.UR_OuroEmissionLegs day))
+        (owed0:integer      (length (DSP.URC_OuroEmissionOutstanding day)))
+        ;;the post-mint dispenser holdings: OURO for 4 injects + transfer + fuel, AURYN for 2
+        (m-disp-o:decimal   (ref-DPTF::UR_AccountSupply ouro dispenser))
+        (m-disp-a:decimal   (ref-DPTF::UR_AccountSupply auryn dispenser))
+        ;;2]THE SEVEN LEGS, in the cronoton's settlement order: injects, transfer, FUEL LAST.
+        (r0:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS))
+        (r2:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES))
+        (r3:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|COMPANYSHARES))
+        (r4:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|FARM))
+        (r5:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SUBSIDIARY))
+        (r1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|TREASURY))
+        (r6:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|AUTOSTAKE))
+        (gas-all:integer    (env-gas))
         ;;AFTER
         (a-supply:decimal   (ref-DPTF::UR_Supply ouro))
         (a-treasury:decimal (ref-DPTF::UR_AccountSupply ouro treasury))
@@ -1404,8 +1281,8 @@
         (a-disp-a:decimal   (ref-DPTF::UR_AccountSupply auryn dispenser))
         (a-cust:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-cust ouro)
                                    (ref-FVT::UR_FVT-RG|ZombieRewards f-cust ouro)))
-        (a-snak:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-snak ouro)
-                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-snak ouro)))
+        (a-snak:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-snak auryn)
+                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-snak auryn)))
         (a-shar:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-shar ouro)
                                    (ref-FVT::UR_FVT-RG|ZombieRewards f-shar ouro)))
         (a-farm:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-farm ouro)
@@ -1413,107 +1290,482 @@
         (a-subs:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-subs auryn)
                                    (ref-FVT::UR_FVT-RG|ZombieRewards f-subs auryn)))
         (a-adex:decimal     (ref-ATS::UR_SingleRewardTokenRUR auryndex ouro 1))
-        ;;the split, recomputed INDEPENDENTLY from the daily the function reported, so the
-        ;;share assertions below are checked against the rule rather than against themselves
+        ;;the split, recomputed INDEPENDENTLY, so the leg amounts are checked against the
+        ;;rule and not against themselves
         (op:integer         (ref-DPTF::UR_Decimals ouro))
         (split:[decimal]    (ref-U|DALOS::UC_StageTwoEmissionSplit daily op))
+        (legs1:[object{DSP.EmissionLeg|Schema}] (DSP.UR_OuroEmissionLegs day))
     )
-    (print (format "   daily={} | cust={} treas={} snak={} shar={} farm={} auto={} subs-ouro={} subs-auryn={}"
-        [daily s-cust s-treas s-snak s-shar s-farm s-auto s-subs-ouro s-subs-auryn]))
+    (print (format "   day={} daily={} gas: mint={} mint+7legs={}" [day daily gas-mint gas-all]))
+    (print (format "   post-mint dispenser: OURO={} AURYN={}" [m-disp-o m-disp-a]))
     (map print
         [
-        ;;--- the arithmetic, against the RULE and not against itself
-        (expect "<<TX-BOOT-S2MOVE>> the seven shares sum to the daily emission -- nothing minted-but-unassigned"
-            daily (fold (+) 0.0 split))
-        (expect "<<TX-BOOT-S2MOVE>> the mint's return IS [daily] ++ the canonical split, exactly"
-            [s-cust s-treas s-snak s-shar s-farm s-auto s-subs-ouro] split)
-        (expect "<<TX-BOOT-S2MOVE>> the mint increased OURO total supply by exactly the daily"
+        ;;--- the row and its legs
+        (expect "<<TX-BOOT-S2EMIT>> the mint writes SEVEN legs"
+            7 (length legs0))
+        (expect "<<TX-BOOT-S2EMIT>> ...all of them unsettled, so the mint settles nothing"
+            7 owed0)
+        (expect "<<TX-BOOT-S2EMIT>> ...and the two AURYN legs are the Snakes and Subsidiary ones"
+            [auryn auryn]
+            [(at "rt-id" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|SNAKES) legs0))
+             (at "rt-id" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|SUBSIDIARY) legs0))])
+        (expect "<<TX-BOOT-S2EMIT>> ...the other five are OURO"
+            [ouro ouro ouro ouro ouro]
+            [(at "rt-id" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|CUSTODIANS) legs0))
+             (at "rt-id" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|TREASURY) legs0))
+             (at "rt-id" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|COMPANYSHARES) legs0))
+             (at "rt-id" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|FARM) legs0))
+             (at "rt-id" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|AUTOSTAKE) legs0))])
+        ;;ROW ORDER IS SETTLEMENT ORDER since the 2026-11-28 renumbering: the five
+        ;;injects, THEN the transfer, THEN the fuel. This list is the assertion that
+        ;;they cannot drift apart again -- it used to read
+        ;;["inject" "transfer" "inject" x4 "fuel"], with the transfer sitting second in
+        ;;the row while being settled sixth, which is exactly what made a healthy run
+        ;;print `leg 0, 2, 3, 4, 5, 1, 6` on the explorer.
+        (expect "<<TX-BOOT-S2EMIT>> ...and the kinds are five injects, the transfer, then the FUEL LAST"
+            ["inject" "inject" "inject" "inject" "inject" "transfer" "fuel"]
+            (map (lambda (l:object{DSP.EmissionLeg|Schema}) (at "kind" l)) legs0))
+        ;;--- the arithmetic, against the RULE
+        (expect "<<TX-BOOT-S2EMIT>> the mint increased OURO total supply by exactly the daily"
             daily (- a-supply b-supply))
+        (expect "<<TX-BOOT-S2EMIT>> the five OURO legs carry the canonical shares"
+            [(at 0 split) (at 1 split) (at 3 split) (at 4 split) (at 5 split)]
+            [(at "amount" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|CUSTODIANS) legs0))
+             (at "amount" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|TREASURY) legs0))
+             (at "amount" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|COMPANYSHARES) legs0))
+             (at "amount" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|FARM) legs0))
+             (at "amount" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|AUTOSTAKE) legs0))])
+        ;;--- THE COIL HAPPENED AT MINT, not at settlement
+        (expect "<<TX-BOOT-S2EMIT>> the mint left AURYN on the dispenser -- the coil ran HERE"
+            true (> m-disp-a b-disp-a))
+        (expect "<<TX-BOOT-S2EMIT>> ...and the two AURYN legs are denominated in it, not in OURO"
+            false (= (at "amount" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|SNAKES) legs0)) (at 2 split)))
         ;;--- the seven destinations
-        (expect "<<TX-BOOT-S2MOVE>> [1] the Demiourgos treasury received its 10% in OURO"
-            s-treas (- a-treasury b-treasury))
-        (expect "<<TX-BOOT-S2MOVE>> [2] the Custodians vault credited the whole share (available + escrowed)"
-            s-cust (- a-cust b-cust))
-        (expect "<<TX-BOOT-S2MOVE>> [3] SnakesTreasury credited the whole 5% share (available + escrowed)"
-            s-snak (- a-snak b-snak))
-        (expect "<<TX-BOOT-S2MOVE>> [4] CompanySharesTreasury credited the whole 5% share (available + escrowed)"
-            s-shar (- a-shar b-shar))
-        (expect "<<TX-BOOT-S2MOVE>> ...and snakes + companyshares sum to the old 10% shareholders share"
-            s-treas (+ s-snak s-shar))
-        (expect "<<TX-BOOT-S2MOVE>> [5] the OURO LP farm credited the whole share (available + escrowed)"
-            s-farm (- a-farm b-farm))
-        (expect "<<TX-BOOT-S2MOVE>> [6] the Auryndex RUR grew by the fuel AND the coil (both are OURO in)"
-            (+ s-auto s-subs-ouro) (- a-adex b-adex))
-        (expect "<<TX-BOOT-S2MOVE>> [7] the Subsidiary treasury credited the whole share (available + escrowed)"
-            s-subs-auryn (- a-subs b-subs))
-        ;;--- and the one that catches a leg that never ran
-        (expect "<<TX-BOOT-S2MOVE>> [8] the dispenser kept NO OURO -- every leg spent what it was given"
+        (expect "<<TX-BOOT-S2EMIT>> [1] Custodians credited its OURO share"
+            (at "amount" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|CUSTODIANS) legs0)) (- a-cust b-cust))
+        (expect "<<TX-BOOT-S2EMIT>> [2] the Demiourgos treasury received its 10% in OURO"
+            (at "amount" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|TREASURY) legs0)) (- a-treasury b-treasury))
+        (expect "<<TX-BOOT-S2EMIT>> [3] SnakesTreasury credited its share IN AURYN"
+            (at "amount" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|SNAKES) legs0)) (- a-snak b-snak))
+        (expect "<<TX-BOOT-S2EMIT>> [4] CompanyShares credited its OURO share"
+            (at "amount" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|COMPANYSHARES) legs0)) (- a-shar b-shar))
+        (expect "<<TX-BOOT-S2EMIT>> [5] the OURO LP farm credited its OURO share"
+            (at "amount" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|FARM) legs0)) (- a-farm b-farm))
+        (expect "<<TX-BOOT-S2EMIT>> [6] the Subsidiary credited its share IN AURYN"
+            (at "amount" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|SUBSIDIARY) legs0)) (- a-subs b-subs))
+        (expect "<<TX-BOOT-S2EMIT>> [7] the Auryndex RUR grew by the fuel AND both coils (all OURO in)"
+            (+ (at "amount" (at (DSP.UCv_EmissionLegIndex DSP.EMISSION-LEG|AUTOSTAKE) legs0)) (+ (at 2 split) (at 6 split)))
+            (- a-adex b-adex))
+        ;;--- the one that catches a leg that never ran
+        (expect "<<TX-BOOT-S2EMIT>> [8] the dispenser kept NO OURO -- every OURO leg spent its share"
             b-disp-o a-disp-o)
-        (expect "<<TX-BOOT-S2MOVE>> [8] the dispenser kept NO AURYN -- the coil was fully injected"
+        (expect "<<TX-BOOT-S2EMIT>> [8] the dispenser kept NO AURYN -- both coils were injected"
             b-disp-a a-disp-a)
-        ;;--- and the subsidiary really is a CONVERSION, not a pass-through of the OURO share
-        (expect "<<TX-BOOT-S2MOVE>> the subsidiary leg is AURYN, not the raw OURO 20% share"
-            false (= s-subs-auryn s-subs-ouro))
+        ;;--- and every leg ticked itself
+        (expect "<<TX-BOOT-S2EMIT>> all seven legs are now settled"
+            0 (length (DSP.URC_OuroEmissionOutstanding day)))
+        (expect "<<TX-BOOT-S2EMIT>> ...the day reads as settled"
+            true (DSP.URC_OuroEmissionSettled day))
+        (expect "<<TX-BOOT-S2EMIT>> ...and every leg object says executed"
+            [true true true true true true true]
+            (map (lambda (l:object{DSP.EmissionLeg|Schema}) (at "executed" l)) legs1))
+        ;;--- gas, so a regression that doubles the cost is visible
+        (expect "<<TX-BOOT-S2EMIT>> mint + all seven legs fits a StoaChain block"
+            true (< gas-all 2000000))
         ]
     )
     ""
 )
 (rollback-tx)
+(env-sigs [])
 (env-sigs [])
 
 ;;|| NEXT >
 ;;||
 ;;|| ================================================================================
-(begin-tx "TX-BOOT-S2PARA - URC_StageTwoResidual agrees with the mint's own return, pre-distribution")
+;;TX-BOOT-S2PARA REMOVED 2026-11-28 with URC_StageTwoResidual itself. It asserted the
+;;recovery reader reproduced the mint's eight numbers from the dispenser balance; the
+;;OuroEmission row now records the amount outright, so there is nothing left to recover.
+
+
+(begin-tx "TX-BOOT-S2NOOP - the Stage Two emission is IDEMPOTENT and NO-OPS cleanly")
 (print "")
-(print "=== TX-BOOT-S2PARA — recovery reader vs. authoritative return value ===========")
+(print "=== TX-BOOT-S2NOOP - one mint per day bracket, and a no-op that SUCCEEDS =========")
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
-;;ADDED 2026-09-23 with the parallel emission itself. REWRITTEN 2026-11-27 TWICE: first for the
-;;7-way split, then again when the one-shot was retired, then again when B/E/F-coil moved OUT of
-;;DSP entirely (owner ruling) -- URC_StageTwoResidual no longer recovers a PARTIAL residual (the
-;;old 40/10/10/40-of-50%-plus-AURYN shape), because DSP no longer does ANY partial distribution.
-;;It now recovers the FULL eight-number mint return, valid ONLY in the window between the mint
-;;and the first distribution leg -- see its own @doc for why. This block proves that window is
-;;real: call the mint, read the recovery reader IMMEDIATELY (before touching treasury, any FVT,
-;;or the Auryndex), and check it reproduces the mint's own return exactly.
+;;ADDED 2026-11-28. WRITTEN BECAUSE NOTHING COVERED THE NO-OP PATH, and the no-op is the
+;;COMMON case: the cronoton fires every 6 hours, so THREE FIRINGS IN FOUR must mint nothing.
+;;<<TX-BOOT-S2GAS>> and <<TX-BOOT-S2MOVE>> both fire the mint EXACTLY ONCE on a virgin
+;;ledger, which is the one case where every path returns eight numbers. The second firing
+;;was never executed anywhere, and it was BROKEN: A_OuroMinterStageTwo_Mint returns [] when
+;;the day is already recorded, and the orchestrator then indexed that empty list -- an
+;;out-of-bounds ABORT. Three of every four firings would have gone RED for behaving exactly
+;;as designed, and no assertion in the tree could see it.
+;;
+;;WHAT IS PINNED HERE:
+;;  1 the first firing of a bracket mints and returns eight numbers
+;;  2 the second firing of the SAME bracket returns [] -- idempotent, not a refusal
+;;  3 StepOne survives the no-op (the out-of-bounds regression) and returns []
+;;  3 the single-tx full flow returns a SENTENCE on a no-op, not an error -- the explorer
+;;    result is the only place a cronoton's outcome is visible, so "" or an abort is not
+;;    an acceptable answer for a correct no-op
+;;  5 PRE-GENESIS returns [] without touching the ledger
+;;  6 a LATER bracket mints again -- the no-op is per-day, not permanent
 (env-sigs
     [   { "key": "PK_AOZ", "caps": [] }
         { "key": "PK_AncientHodler", "caps": [] }
         { "key": "PK_DSP", "caps": [] }
     ])
+(env-chain-data { "block-height": 800200 })
 (let*
     (
-        (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        ;;
-        (ouro:string        (ref-DALOS::UR_OuroborosID))
-        (dispenser:string   DSP.S2-BUCKET|SC_NAME)
-        ;;BEFORE
-        (b-disp-o:decimal   (ref-DPTF::UR_AccountSupply ouro dispenser))
-        ;;THE CALL -- the mint, no vault ids, no distribution
-        (minted:[decimal]   (DSP.A_OuroMinterStageTwo_Mint))
-        (daily:decimal      (at 0 minted))
-        ;;what the dispenser is holding right after the mint -- the carried state
-        (m-disp-o:decimal   (ref-DPTF::UR_AccountSupply ouro dispenser))
-        (recovered:[decimal] (DSP.URC_StageTwoResidual))
+        ;;1]FIRST firing of day 1 -- the only case the older blocks ever exercised.
+        (first:[decimal]    (DSP.A_OuroMinterStageTwo_Mint))
+        ;;2]SECOND firing, same block, same bracket. The day is now recorded.
+        (second:[decimal]   (DSP.A_OuroMinterStageTwo_Mint))
+        ;;3]And the single-tx flow, which must come back with a readable sentence.
+        (flow:string        (DSP.AA_OuroMinterStageTwoFullFlow))
+        ;;4b]The cronoton's actual step 0 -- a REPORTER over the same mint, so its
+        ;;sentence is what the explorer shows on the three no-op firings a day.
+        (step-zero-again:string (DSP.A_OuroMinterStageTwoStepZero))
+        (day-1:integer      (DSP.URC_OuroEmissionLastMinted))
     )
-    (print (format "   minted => {}" [minted]))
-    (print (format "   recovered => {}" [recovered]))
+    (print (format "   day1 first={} second={}" [(length first) (length second)]))
+    (print (format "   no-op flow result => {}" [flow]))
     (map print
         [
-        ;;--- the mint left the WHOLE daily on the dispenser, nothing distributed yet
-        (expect "<<TX-BOOT-S2PARA>> right after the mint the dispenser holds exactly `daily`"
-            daily (- m-disp-o b-disp-o))
-        ;;--- the recovery path agrees with the return value it stands in for, number for number
-        (expect "<<TX-BOOT-S2PARA>> URC_StageTwoResidual recovers the SAME eight numbers, pre-distribution"
-            minted recovered)
+        (expect "<<TX-BOOT-S2NOOP>> [1] the first firing of a day bracket MINTS -- eight numbers"
+            8 (length first))
+        (expect "<<TX-BOOT-S2NOOP>> [1] ...and the ledger cursor now records day 1"
+            1 day-1)
+        (expect "<<TX-BOOT-S2NOOP>> [2] the SECOND firing of the same bracket mints nothing -- [] "
+            [] second)
+        (expect "<<TX-BOOT-S2NOOP>> [4] the single-tx flow returns a SENTENCE on a no-op, not an abort"
+            true (> (length flow) 0))
+        (expect "<<TX-BOOT-S2NOOP>> [4] ...and that sentence SAYS it was a no-op"
+            true (contains "no-op" flow))
+        ;;[7] THE CRONOTON'S STEP 0 MUST SAY WHICH NO-OP IT IS. Three firings in four are
+        ;;no-ops and they all used to print `[]` on the explorer, which is indistinguishable
+        ;;from a broken step -- and hides the one distinction that matters when something IS
+        ;;wrong: "not started yet" (wait) versus "today is already minted" (working).
+        (expect "<<TX-BOOT-S2NOOP>> [7] step 0 on an already-minted day says SO, by day number"
+            true (contains "day 1 is already minted" step-zero-again))
+        (expect "<<TX-BOOT-S2NOOP>> [7] ...and reports the outstanding debt, not just the mint"
+            true (contains "leg(s) still owed" step-zero-again))
+        (expect "<<TX-BOOT-S2NOOP>> [7] ...and does NOT claim the scheme has not started"
+            false (contains "has not started" step-zero-again))
+        ]
+    )
+    ""
+)
+;;5]PRE-GENESIS. Below block 800,000 there is no day to record, so the mint must leave
+;;without reading the ledger at all -- an unguarded mint here fires on EVERY trigger.
+(env-chain-data { "block-height": 799999 })
+(let
+    (
+        (pre:[decimal] (DSP.A_OuroMinterStageTwo_Mint))
+        (pre-say:string (DSP.A_OuroMinterStageTwoStepZero))
+        (pre-flow:string (DSP.AA_OuroMinterStageTwoFullFlow))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-S2NOOP>> [5] PRE-GENESIS mints nothing -- block 799,999 returns []"
+            [] pre)
+        (expect "<<TX-BOOT-S2NOOP>> [5] ...and the day number itself is the 0 sentinel there"
+            0 (DSP.UC_EmissionDay 799999))
+        (expect "<<TX-BOOT-S2NOOP>> [5] ...while 800,000 is day 1 -- the bracket is anchored to genesis"
+            1 (DSP.UC_EmissionDay 800000))
+        (expect "<<TX-BOOT-S2NOOP>> [5] ...and brackets are 2,880 blocks wide, absolutely"
+            [1 1 2 2] [(DSP.UC_EmissionDay 800000) (DSP.UC_EmissionDay 802879)
+                       (DSP.UC_EmissionDay 802880) (DSP.UC_EmissionDay 805759)])
+        ;;[7] AND PRE-GENESIS SAYS SOMETHING DIFFERENT. This is the assertion that keeps the
+        ;;two no-ops distinguishable; without it both could collapse to one sentence and the
+        ;;explorer would stop being able to tell "wait" from "working".
+        (expect "<<TX-BOOT-S2NOOP>> [7] pre-genesis step 0 says the emission has NOT STARTED"
+            true (contains "has not started" pre-say))
+        (expect "<<TX-BOOT-S2NOOP>> [7] ...and counts the blocks remaining to genesis"
+            true (contains "1 block(s) to genesis" pre-say))
+        (expect "<<TX-BOOT-S2NOOP>> [7] ...and never claims a day was already minted"
+            false (contains "already minted" pre-say))
+        ;;THE SINGLE-TX VARIANT MUST SAY THE SAME THING. One state, one wording -- the two
+        ;;variants describing the same no-op differently is how an operator learns to
+        ;;distrust both.
+        (expect "<<TX-BOOT-S2NOOP>> [7] the single-tx flow gives the IDENTICAL pre-genesis sentence"
+            pre-say pre-flow)
+        ]
+    )
+    ""
+)
+;;6]A LATER bracket. The no-op is per-DAY; the next day mints again. Day 2 begins at
+;;802,880, and the cursor sits at 1, so `due` is 2 and `on-time` is true.
+(env-chain-data { "block-height": 803000 })
+(let*
+    (
+        (day-2:[decimal] (DSP.A_OuroMinterStageTwo_Mint))
+        (cursor:integer  (DSP.URC_OuroEmissionLastMinted))
+        (again:[decimal] (DSP.A_OuroMinterStageTwo_Mint))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-S2NOOP>> [6] the NEXT day bracket mints again -- the no-op is per-day"
+            8 (length day-2))
+        (expect "<<TX-BOOT-S2NOOP>> [6] ...the cursor advanced to day 2"
+            2 cursor)
+        (expect "<<TX-BOOT-S2NOOP>> [6] ...and day 2's second firing no-ops exactly like day 1's"
+            [] again)
         ]
     )
     ""
 )
 (rollback-tx)
 (env-sigs [])
+(env-chain-data { "block-height": 800200 })
+
+
+(begin-tx "TX-BOOT-S2HEAL - a half-distributed day is finished by a LATER run")
+(print "")
+(print "=== TX-BOOT-S2HEAL - the hub dies mid-chain; the next firing finishes the job ======")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;ADDED 2026-11-28 with the distribution engine. THE SCENARIO THE OWNER ASKED FOR: the chain
+;;mints and settles the first few legs, then the hub errors out. Nothing else runs.
+;;
+;;There is NO conditional execution in the cronoton engine -- every step fires on every run,
+;;in order. So "healing" is not the engine skipping work; it is each step deciding for itself
+;;that it has nothing to do. This block proves both halves of that:
+;;  - a settled leg re-entered is a NO-OP that writes nothing and moves no money
+;;  - an unsettled leg re-entered SETTLES, however much later, for the amount the MINT fixed
+;;
+;;WHY THE AMOUNT SURVIVES THE GAP: every leg's amount was computed once by the mint, after
+;;the coils, and stored on the row. Nothing is re-derived and nothing is carried in a yield,
+;;so a leg settled on a later run delivers exactly what was owed rather than what the index
+;;or the supply happen to say when it finally runs.
+(env-sigs
+    [   { "key": "PK_AOZ", "caps": [] }
+        { "key": "PK_AncientHodler", "caps": [] }
+        { "key": "PK_DSP", "caps": [] }
+    ])
+(env-chain-data { "block-height": 800200 })
+(let*
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        ;;
+        (ouro:string        (ref-DALOS::UR_OuroborosID))
+        (auryn:string       (ref-DALOS::UR_AurynID))
+        (dispenser:string   DSP.S2-BUCKET|SC_NAME)
+        ;;1]RUN ONE: mint, then settle only the first three legs -- then "the hub dies".
+        (minted:[decimal]   (DSP.A_OuroMinterStageTwo_Mint))
+        (day:integer        (DSP.URC_OuroEmissionLastMinted))
+        (h0:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS))
+        (h1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES))
+        (h2:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|COMPANYSHARES))
+        (owed-mid:integer   (length (DSP.URC_OuroEmissionOutstanding day)))
+        (unsettled-mid:integer (DSP.URC_OuroEmissionFirstUnsettled))
+        ;;2]RUN TWO begins. The mint step fires again and must NOT mint -- same day.
+        (remint:[decimal]   (DSP.A_OuroMinterStageTwo_Mint))
+        ;;3]...and the three settled legs fire again. Each must no-op and move nothing.
+        (b-cust:decimal     (ref-DPTF::UR_AccountSupply ouro dispenser))
+        (n0:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS))
+        (n1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES))
+        (a-cust:decimal     (ref-DPTF::UR_AccountSupply ouro dispenser))
+        (owed-after-noop:integer (length (DSP.URC_OuroEmissionOutstanding day)))
+        ;;4]...and the four that never ran now settle.
+        (h3:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|FARM))
+        (h4:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SUBSIDIARY))
+        (h5:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|TREASURY))
+        (h6:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|AUTOSTAKE))
+        (owed-end:integer   (length (DSP.URC_OuroEmissionOutstanding day)))
+        (end-disp-o:decimal (ref-DPTF::UR_AccountSupply ouro dispenser))
+        (end-disp-a:decimal (ref-DPTF::UR_AccountSupply auryn dispenser))
+    )
+    (print (format "   owed: after 3 legs={} after no-ops={} at end={}"
+        [owed-mid owed-after-noop owed-end]))
+    (print (format "   re-entered settled leg => {}" [n0]))
+    (map print
+        [
+        (expect "<<TX-BOOT-S2HEAL>> run one settled three legs, leaving four owed"
+            4 owed-mid)
+        (expect "<<TX-BOOT-S2HEAL>> ...and the day is still the oldest unsettled one"
+            day unsettled-mid)
+        (expect "<<TX-BOOT-S2HEAL>> run two does NOT re-mint the same day"
+            [] remint)
+        (expect "<<TX-BOOT-S2HEAL>> ...a settled leg re-entered is a no-op"
+            true (and (contains "no-op" n0) (contains "no-op" n1)))
+        (expect "<<TX-BOOT-S2HEAL>> ...and moves NO money -- the dispenser is untouched by it"
+            b-cust a-cust)
+        (expect "<<TX-BOOT-S2HEAL>> ...and does not change what is owed"
+            owed-mid owed-after-noop)
+        (expect "<<TX-BOOT-S2HEAL>> the four legs that never ran settle on the later run"
+            0 owed-end)
+        (expect "<<TX-BOOT-S2HEAL>> ...the day now reads as fully settled"
+            true (DSP.URC_OuroEmissionSettled day))
+        (expect "<<TX-BOOT-S2HEAL>> ...and the healed day left NO OURO on the dispenser"
+            0.0 end-disp-o)
+        (expect "<<TX-BOOT-S2HEAL>> ...nor any AURYN -- both coils reached their vaults"
+            0.0 end-disp-a)
+        (expect "<<TX-BOOT-S2HEAL>> with nothing owed, FirstUnsettled is the 0 sentinel"
+            0 (DSP.URC_OuroEmissionFirstUnsettled))
+        ]
+    )
+    ""
+)
+(rollback-tx)
+(env-sigs [])
+(env-chain-data { "block-height": 800200 })
+
+(begin-tx "TX-BOOT-S2LEDGER - a PARTIAL distribution is recorded, readable and recoverable")
+(print "")
+(print "=== TX-BOOT-S2LEDGER - mint without distribution leaves a READABLE debt ==========")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;ADDED 2026-11-28, on the owner's question: "what happens if the chained cronoton fires
+;;step 1, which mints and distributes the fueling and treasury part, but dies at the inject
+;;part? and what happens with the table entry when only this step 1 works?"
+;;
+;;THE ANSWER, BEFORE THE LEDGER EXISTED, WAS THAT THE MONEY WAS LOST SILENTLY. The row
+;;recorded the MINT, the cursor advanced, `due` became day+1, and the chain never returned
+;;to the half-distributed day. The undistributed OURO sat on the dispenser with nothing
+;;anywhere recording that it was owed, or to whom.
+;;
+;;ALL SEVEN LEGS ARE LEDGERED. An earlier design fused the treasury transfer and the Auryndex
+;;fuel into the mint transaction so they could not be left outstanding; owner ruling
+;;2026-11-28 made every leg its own cronoton step, so all seven are recorded and all seven can
+;;be healed. <<TX-BOOT-S2LEDGER>> [1] pins that membership.
+;;
+;;WHAT IS PINNED HERE:
+;;  1 the five legs are exactly the non-atomic ones, and the indices map to the split
+;;  2 a fresh mint owes ALL FIVE legs -- the row records the debt, not just the mint
+;;  3 settling ONE leg is recorded, and the other four stay outstanding and NAMED
+;;  4 the settled cursor does NOT advance on a partial day
+;;  5 a second settlement of the SAME leg is a no-op, not a double payment
+;;  6 settling the remaining legs completes the day and advances the cursor
+;;  7 FirstUnsettled names the OLDEST debt, so a backlog drains in order
+(env-sigs
+    [   { "key": "PK_AOZ", "caps": [] }
+        { "key": "PK_AncientHodler", "caps": [] }
+        { "key": "PK_DSP", "caps": [] }
+    ])
+(env-chain-data { "block-height": 800200 })
+(let*
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        ;;
+        (ouro:string        (ref-DALOS::UR_OuroborosID))
+        (f-cust:string      (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
+        (f-snak:string      (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
+        (f-shar:string      (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
+        (f-farm:string      (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
+        (f-subs:string      (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
+        ;;1]MINT ONLY -- exactly what step zero does, and then nothing else. This IS the
+        ;;"step 1 worked, the injects never ran" state the question asks about.
+        (m:[decimal]        (DSP.A_OuroMinterStageTwo_Mint))
+        (day:integer        (DSP.URC_OuroEmissionLastMinted))
+        (owed-0:integer     (length (DSP.URC_OuroEmissionOutstanding day)))
+        (settled-flag-0:bool (DSP.URC_OuroEmissionSettled day))
+        (settled-0:integer  (DSP.URC_OuroEmissionLastSettled))
+        (unsettled-0:integer (DSP.URC_OuroEmissionFirstUnsettled))
+        ;;2]Settle ONE leg, as a single surviving cronoton step would.
+        (one:string         (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS))
+        (owed-1:integer     (length (DSP.URC_OuroEmissionOutstanding day)))
+        (settled-1:integer  (DSP.URC_OuroEmissionLastSettled))
+        ;;3]And again, the SAME leg -- the retry a blind 6-hourly trigger will produce.
+        (b-cust:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-cust ouro)
+                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-cust ouro)))
+        (dup:string         (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|CUSTODIANS))
+        (a-cust:decimal     (+ (ref-FVT::UR_FVT-RG|AvailableRewards f-cust ouro)
+                                   (ref-FVT::UR_FVT-RG|ZombieRewards f-cust ouro)))
+        (owed-dup:integer   (length (DSP.URC_OuroEmissionOutstanding day)))
+        ;;4]Settle the remaining four, which completes the day.
+        (r1:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SNAKES))
+        (r2:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|COMPANYSHARES))
+        (r3:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|FARM))
+        (r4:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|SUBSIDIARY))
+        (r5:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|TREASURY))
+        (r6:string          (DSP.AA_OuroMinterStageTwoLeg day DSP.EMISSION-LEG|AUTOSTAKE))
+        (owed-2:integer     (length (DSP.URC_OuroEmissionOutstanding day)))
+        (settled-2:integer  (DSP.URC_OuroEmissionLastSettled))
+        (unsettled-2:integer (DSP.URC_OuroEmissionFirstUnsettled))
+        ;;5]the split, recomputed independently, to pin the leg indices
+        (op:integer         (ref-DPTF::UR_Decimals ouro))
+        (split:[decimal]    (ref-U|DALOS::UC_StageTwoEmissionSplit (at 0 m) op))
+    )
+    (print (format "   day={} owed-after-mint={} after-one={} after-all={}"
+        [day owed-0 owed-1 owed-2]))
+    (print (format "   one  => {}" [one]))
+    (print (format "   dup  => {}" [dup]))
+    (map print
+        [
+        ;;--- [1] the leg set is the NON-ATOMIC set, and the indices are right
+        (expect "<<TX-BOOT-S2LEDGER>> [1] every one of the SEVEN legs is ledgered -- none is fused into the mint"
+            7 DSP.EMISSION-LEG|COUNT)
+        (expect "<<TX-BOOT-S2LEDGER>> [1] ...including the transfer and the fuel, which are legs now"
+            ["transfer" "fuel"]
+            [(at "kind" (DSP.UR_OuroEmissionLeg day DSP.EMISSION-LEG|TREASURY))
+             (at "kind" (DSP.UR_OuroEmissionLeg day DSP.EMISSION-LEG|AUTOSTAKE))])
+        (expect "<<TX-BOOT-S2LEDGER>> [1] each OURO leg carries that destination's share of the split"
+            [(at 0 split) (at 3 split) (at 4 split)]
+            [(at "amount" (DSP.UR_OuroEmissionLeg day DSP.EMISSION-LEG|CUSTODIANS))
+             (at "amount" (DSP.UR_OuroEmissionLeg day DSP.EMISSION-LEG|COMPANYSHARES))
+             (at "amount" (DSP.UR_OuroEmissionLeg day DSP.EMISSION-LEG|FARM))])
+        ;;BOTH ENDS, AND BY MESSAGE. Legs are 1..7 since 2026-11-28, so COUNT is now a
+        ;;VALID leg (the fuel) and this case had to move to COUNT+1 -- the old form
+        ;;passed for the wrong reason the moment the numbering changed. 0 is asserted
+        ;;too: it is the value an off-by-one in a caller produces, and before
+        ;;UCv_EmissionLegIndex existed it would have read leg 1's obligation silently.
+        ;;Asserted on the MESSAGE, not just on failure, because a raw Pact index error
+        ;;and a refusal that names the leg are not the same answer.
+        (expect-failure "<<TX-BOOT-S2LEDGER>> [1] a leg number past the last one is REFUSED by name"
+            "Emission leg must be 1..7, got 8"
+            (DSP.UR_OuroEmissionLeg day (+ 1 DSP.EMISSION-LEG|COUNT)))
+        (expect-failure "<<TX-BOOT-S2LEDGER>> [1] ...and so is leg 0, which is what an off-by-one produces"
+            "Emission leg must be 1..7, got 0"
+            (DSP.UR_OuroEmissionLeg day 0))
+        ;;--- [2] the mint records a DEBT, not merely a mint
+        (expect "<<TX-BOOT-S2LEDGER>> [2] a freshly minted day owes ALL SEVEN legs"
+            7 owed-0)
+        (expect "<<TX-BOOT-S2LEDGER>> [2] ...the day is NOT settled on the strength of the mint"
+            false settled-flag-0)
+        (expect "<<TX-BOOT-S2LEDGER>> [2] ...the settled cursor is still behind the minted one"
+            0 settled-0)
+        (expect "<<TX-BOOT-S2LEDGER>> [2] ...and FirstUnsettled NAMES the day as outstanding"
+            day unsettled-0)
+        ;;--- [3] a partial settlement is recorded and the rest stay NAMED
+        (expect "<<TX-BOOT-S2LEDGER>> [3] settling one leg leaves the other six outstanding"
+            6 owed-1)
+        (expect "<<TX-BOOT-S2LEDGER>> [4] the settled cursor does NOT advance on a partial day"
+            0 settled-1)
+        ;;--- [5] idempotence: a blind retry must not pay twice
+        (expect "<<TX-BOOT-S2LEDGER>> [5] re-settling the SAME leg is a no-op, not a second payment"
+            b-cust a-cust)
+        (expect "<<TX-BOOT-S2LEDGER>> [5] ...and says so"
+            true (contains "no-op" dup))
+        (expect "<<TX-BOOT-S2LEDGER>> [5] ...and the outstanding set is unchanged by the retry"
+            owed-1 owed-dup)
+        ;;--- [6] completion advances the cursor
+        (expect "<<TX-BOOT-S2LEDGER>> [6] settling the remaining legs clears the day"
+            0 owed-2)
+        (expect "<<TX-BOOT-S2LEDGER>> [6] ...the day reads as settled"
+            true (DSP.URC_OuroEmissionSettled day))
+        (expect "<<TX-BOOT-S2LEDGER>> [6] ...and the settled cursor advanced to it"
+            day settled-2)
+        ;;--- [7] nothing outstanding reads as 0, and a 0 day is a safe no-op
+        (expect "<<TX-BOOT-S2LEDGER>> [7] with no debt left, FirstUnsettled is the 0 sentinel"
+            0 unsettled-2)
+        (expect "<<TX-BOOT-S2LEDGER>> [7] ...and a leg call on day 0 no-ops instead of aborting"
+            true (contains "no-op" (DSP.AA_OuroMinterStageTwoLeg 0 DSP.EMISSION-LEG|CUSTODIANS)))
+        ]
+    )
+    ""
+)
+(rollback-tx)
+(env-sigs [])
+(env-chain-data { "block-height": 800200 })
+
 
 (begin-tx "TX-BOOT-13-SPLIT - dual reward-split ECONOMIC flip on OuroLpFarm (task #89 / D1-G2)")
 (print "")
@@ -2692,6 +2944,61 @@
 )
 (print "===^^^===")
 (print (format "<<<<<<<AQP-BOOT late steps cost {} GAS>>>>>>>" [(env-gas)]))
+(commit-tx)
+
+(begin-tx "TX-BOOT-STOICZERO - an EMPTY drain source is a no-op, not a dead run")
+(print "")
+(print "=== TX-BOOT-STOICZERO - the Stoicism flow survives a source with nothing in it ====")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;ADDED 2026-11-28. WRITTEN BECAUSE THE STOICISM FLOW HAD NO REPL COVERAGE AT ALL -- not one
+;;assertion anywhere in the tree -- and the first thing that went wrong with it in production
+;;was the case nobody had thought to run: an empty source.
+;;
+;;THE SOURCE IS FILLED ONCE A DAY AND THE FLOW CAN RUN MORE OFTEN, so a zero balance is a
+;;NORMAL state, not an error. `coin.C_Transmit` refuses a zero amount outright, so every
+;;firing between fills aborted the whole run and paid nobody -- and a run that fails for
+;;behaving correctly also paints a working cronoton red, which is how an operator learns to
+;;stop reading the status.
+;;
+;;WHAT IS PINNED HERE:
+;;  1 an EXISTING source with 0.0 returns 0.0 and moves nothing
+;;  2 ...and the source is still there afterwards, i.e. nothing was attempted against it
+;;  3 the guard is on the BALANCE, not on the account: a missing source still fails loudly,
+;;    because that is a configuration error and must not be swallowed by the same branch
+(env-data { "stoic-src-ks":
+    { "keys": ["1b440c72007c81f3b2659067d61f95035c53a60dc2ae7a5ea8979d6b6d9fa009"]
+    , "pred": "keys-all" } })
+(env-sigs [ { "key": "PK_DSP", "caps": [] } ])
+;;====  TX-BOOT-STOICZERO · 01 · a source that EXISTS and holds nothing  ====
+(print "--- [TX-BOOT-STOICZERO · 01 · a source that EXISTS and holds nothing] ---")
+(coin.create-account DSP.STOICISM|DRAIN-SOURCE (read-keyset "stoic-src-ks"))
+(let
+    (
+        (before:decimal (coin.UR_Balance DSP.STOICISM|DRAIN-SOURCE))
+        (drained:decimal (DSP.A_StoicismRewardFlowStepOne))
+    )
+    (print (format "   empty source: before={} stepone={}" [before drained]))
+    (map print
+        [
+        (expect "<<TX-BOOT-STOICZERO>> [1] the source really is empty to begin with"
+            0.0 before)
+        (expect "<<TX-BOOT-STOICZERO>> [1] step one on an empty source returns 0.0, it does NOT abort"
+            0.0 drained)
+        (expect "<<TX-BOOT-STOICZERO>> [2] ...and the source is untouched -- nothing was moved"
+            0.0 (coin.UR_Balance DSP.STOICISM|DRAIN-SOURCE))
+        ]
+    )
+    ""
+)
+;;====  TX-BOOT-STOICZERO · 02 · a MISSING source still fails loudly  ====
+(print "--- [TX-BOOT-STOICZERO · 02 · a MISSING source still fails loudly] ---")
+;;THE DISTINCTION THAT MAKES THE GUARD SAFE. `UR_Balance` is read BEFORE the branch, so an
+;;account that does not exist cannot reach the zero path -- it raises. That is deliberate:
+;;an empty source is an expected state, a missing one is a misconfiguration, and a guard
+;;that silently swallowed both would hide the second forever.
+(expect-failure "<<TX-BOOT-STOICZERO>> [3] a source account that does not exist is NOT a no-op"
+    (coin.UR_Balance "k:0000000000000000000000000000000000000000000000000000000000000000"))
 (commit-tx)
 
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>

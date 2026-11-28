@@ -74,6 +74,18 @@ SHIPPING = {
     # than rotted -- the comment above describes the first, in October. The queue is a claim with
     # an expiry date built in: it does not become a permanent exemption, it reports itself stale
     # the first time anyone re-probes.
+    #
+    # EMPTIED A THIRD TIME 2026-11-28, same day it was filled, and again by the tool rather
+    # than by anyone remembering. `DSP.OuroEmission` and `DSP.OuroEmission|Cursor` were queued
+    # behind `Deploy/PureV48/02_MANUAL_create-ouro-emission-tables.pact` while V48 was in
+    # flight; the round was sent that evening and `--probe` now finds both on chain, so the
+    # entries report themselves STALE and are deleted.
+    #
+    # THE PATTERN IS NOW THREE FOR THREE, which is the argument for the queue being a claim
+    # with an expiry rather than a waiver list: every entry ever written here has been removed
+    # by its own staleness check, none by anybody noticing. PureV49 adds no table -- the leg
+    # renumbering changes the ORDER of a list inside an existing row, not the schema -- so
+    # this stays empty for it.
 }
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --
 # create it -- or the SOURCE RENAMED IT and the data sits under the old name, in which case

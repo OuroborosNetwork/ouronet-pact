@@ -1,5 +1,5 @@
 {
- "probed": "2026-11-27",
+ "probed": "2026-11-28",
  "node": "https://node2.stoachain.com",
  "note": "Written ONLY by _liveinterfaces.py --probe. Hand-editing reintroduces the assumption that aborted the V26 round at transaction 01.",
  "interfaces": {
@@ -277,7 +277,7 @@
    "live_bytes": 1365,
    "repo_bytes": 1365
   },
-  "DispenserV4": {
+  "DispenserV5": {
    "live": false,
    "source": "2_CITIZEN/Stage_Z/03_DSP+.pact"
   },

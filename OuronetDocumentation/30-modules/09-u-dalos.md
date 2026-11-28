@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `BJFkS-BFMSL_gSnUunOJq8WuWl7JQhh8sODNRLVrkKI` |
-| deployed size | 22,186 characters |
+| module hash | `AMd-Q4dWXEFpE-7g3F5bgqQzgJR2MhRnuqtDJwnUSaA` |
+| deployed size | 22,965 characters |
 | implements | `UtilityDalosV2`, `UtilityDalosGlyphsV3` |
 | repository source | `1_SOVEREIGN/STAGE_01/1_Utilities/08_U_DALOS.pact` |
 
