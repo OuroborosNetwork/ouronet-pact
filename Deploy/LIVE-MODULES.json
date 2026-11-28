@@ -5171,13 +5171,13 @@
   },
   "DSP": {
    "deployed": true,
-   "hash": "XPQHsAHO0pMj8bD9CegccZC28tyCuISyrPtWIjX7DdQ",
+   "hash": "uwWD7WZh64GXsfiLGmP_xLR2jzMmJp3fCrpPo9dpau4",
    "repoPath": "2_CITIZEN/Stage_Z/03_DSP+.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.DispenserV4"
+    "ouronet-ns.DispenserV5"
    ],
-   "chars": 87495,
+   "chars": 95397,
    "shapes": {
     "schemas": [
      "EmissionLeg|Schema",
@@ -5215,6 +5215,7 @@
      "A_KosonMinterStageOne_2of3",
      "A_KosonMinterStageOne_3of3",
      "A_OuroMinterStageOne",
+     "A_OuroMinterStageTwoStepZero",
      "A_OuroMinterStageTwo_Mint",
      "A_StoicismMinter",
      "A_StoicismRewardFlowStepOne",
@@ -5245,6 +5246,7 @@
      "UC_KosonicAutostakeSplit",
      "UC_OuroCeiling",
      "UC_StageTwoEmission",
+     "UCv_EmissionLegIndex",
      "UDC_EmissionLeg",
      "UDC_EmissionLegs",
      "URC_DailyKOSON",

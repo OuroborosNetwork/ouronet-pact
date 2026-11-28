@@ -278,8 +278,14 @@
    "repo_bytes": 1365
   },
   "DispenserV5": {
-   "live": false,
-   "source": "2_CITIZEN/Stage_Z/03_DSP+.pact"
+   "live": true,
+   "source": "2_CITIZEN/Stage_Z/03_DSP+.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "1c740634103c207a",
+   "live_sig_count": 26,
+   "live_bytes": 3212,
+   "repo_bytes": 3212
   },
   "DpdcCreateV3": {
    "live": true,
