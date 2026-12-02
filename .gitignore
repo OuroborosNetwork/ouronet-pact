@@ -33,3 +33,10 @@ Deploy/.livesandbox/
 # directory created node_modules/.vitest-cache here and it got committed with the
 # registry change on 2026-10-27. Ignored so it cannot happen twice.
 node_modules/
+
+# THE GATE-RUN ARCHIVE. One NDJSON file per `_gate.py --events` run, ~17 KB each, written by
+# whoever runs the gate -- so it is machine-local history, not a shared artefact. Committing it
+# would mean every gate run produced a diff, and two people's runs would conflict over a
+# directory neither of them reads from git. `_gateruns.py --keep N --apply` prunes it; the UI's
+# Haruspex pane shows its size.
+Audit/gate-runs/

@@ -261,12 +261,22 @@ def run_one(path):
     t0 = time.time()
     r = subprocess.run([PACT, path], capture_output=True, text=True)
     out = r.stdout + r.stderr
-    return {"path": path, "secs": time.time() - t0,
-            "pos": out.count("Expect: success"),
-            "neg": out.count("Expect failure: Success"),
-            "fail": out.count("FAILURE:"),
-            "ok": "Load successful" in out and "Load failed" not in out,
-            "tail": "\n".join(l for l in out.splitlines() if "FAILURE:" in l)[:2000]}
+    res = {"path": path, "secs": time.time() - t0,
+           "pos": out.count("Expect: success"),
+           "neg": out.count("Expect failure: Success"),
+           "fail": out.count("FAILURE:"),
+           "ok": "Load successful" in out and "Load failed" not in out,
+           "tail": "\n".join(l for l in out.splitlines() if "FAILURE:" in l)[:2000]}
+    # RECORDED HERE AND NOT AT THE CALL SITES, because there are two of them -- the --live
+    # as_completed loop and the batch ex.map -- and a recorder wired to one of them would be
+    # silent under the other flag. One emit, both paths.
+    try:
+        import _gatevents as EV
+        if EV.active():
+            EV.suite(res)
+    except Exception:
+        pass
+    return res
 
 GATE_RECEIPT = "/tmp/.ouronet-gate-receipt.log"
 
@@ -343,7 +353,33 @@ def main():
     ap.add_argument("--audit-only", action="store_true", help="orphan check only, run nothing")
     ap.add_argument("--live", action="store_true",
                     help="stream each entrypoint as it finishes, instead of one table at the end")
+    # MACHINE-READABLE RUN RECORD, additive. Everything the gate prints stays exactly as it was;
+    # this writes a parallel NDJSON stream for a renderer. See tools/_gatevents.py for why the
+    # alternative -- regexing this file's prose -- is the wrong shape.
+    ap.add_argument("--events", nargs="?", const="", default=None, metavar="PATH",
+                    help="also write an NDJSON event stream (default: Audit/gate-runs/<stamp>.ndjson)")
     a = ap.parse_args()
+
+    if a.events is not None:
+        import _gatevents as EV
+        print(f"events: {EV.start(a.events, sys.argv[1:], a.j)}", flush=True)
+        EV.wrap_subprocess()
+        # A FAILED RUN MUST STILL CARRY A VERDICT. Phase 1 is fail-fast: 61 checks, each ending
+        # on sys.exit("GATE FAILED: ..."), so the red path never reaches the bottom of main().
+        # Without this hook a renderer sees a run that simply stopped, which is how a crash
+        # looks -- and the one state the operator most needs named is the one that would be
+        # missing. SystemExit carries the message the gate chose; it is the verdict.
+        import atexit
+        def _hook(exc_type=None, exc=None, tb=None):
+            if EV.active():
+                EV.abort("terminated before a verdict was written")
+        atexit.register(_hook)
+        _real_exit = sys.exit
+        def _exit(code=0):
+            if EV.active() and isinstance(code, str):
+                EV.abort(code)
+            _real_exit(code)
+        sys.exit = _exit
 
     # FRESHNESS HEADER, flushed before any work. This exists because of a real incident on
     # 2026-09-14: the gate was launched as `cd REPL && ... python3 _gate.py > /tmp/gateN.log`
@@ -1256,6 +1292,9 @@ def main():
     if a.audit_only: return 1 if orphans else 0
 
     from concurrent.futures import ThreadPoolExecutor
+    if a.events is not None:
+        import _gatevents as EV
+        EV.manifest(len(GATE), len(reachable))
     print(f"\nrunning {len(GATE)} entrypoints on {a.j} workers ...\n")
     t0 = time.time()
     # --live streams completions instead of blocking on ex.map. Worth having for one reason: a
@@ -1293,6 +1332,12 @@ def main():
         print(f"\n--- {r['path']} ---\n{r['tail']}")
     verdict = "\nGATE FAILED" if bad or orphans else "\nGATE GREEN"
     print(verdict)
+    if a.events is not None:
+        import _gatevents as EV
+        EV.verdict("FAILED" if (bad or orphans) else "GREEN", pos, neg, time.time() - t0,
+                   detail=("; ".join(os.path.basename(r["path"]) for r in bad[:8])
+                           + (f"; +{len(orphans)} orphan(s)" if orphans else "")))
+        EV.close()
     # CANONICAL RECEIPT. _suite_stats.py sources "assertions executed per full gate run" from the
     # most recent GREEN gate output, and used to FIND that output by globbing /tmp. That glob has
     # now been wrong twice for the same reason. 2026-09-15: it matched on EXTENSION (.log/.out), so
