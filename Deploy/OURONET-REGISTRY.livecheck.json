@@ -9,11 +9,11 @@
   "TS01-CP": "6fQ8peDRgE040hT5qWGWfoPF7-jmDvl9dF2gatNs1IA",
   "TS02-C1": "lxC3t2FlOFAxK-AsE0vcWzUr4mCyG92yQ6EeEnyouPg",
   "TS02-C2": "UYhddffHKtkXDj4JiHJyEyH4K8ggAvoM4K6UKusxVlA",
-  "TS02-C3": "r5mahOCszGqtpQ4zxELxy8eR4O2R6beC54yndw2piyw",
+  "TS02-C3": "JshoD_8LyWCz-cn8B1c1U6AlQuc3Fe9q_CiWP_oBPc8",
   "TS02-CPAD": "7OEd_6sPii9jA5KA85Bx0Jw88diIV-H5TekjzGsGa-M",
   "TS02-DPAD": "sXkBR25xDW7ylhHl9XdGpV8D_5y41vnrUyzBDRQJqTs"
  },
  "note": "WHEN the registry snapshot was last confirmed against mainnet, by REPL/tools/_registrylive.py. Written only on a clean run. The offline gate prints this date; it cannot verify it.",
- "surfaceHash": "4ca864cf01aa7805",
- "verifiedAt": "2026-11-28"
+ "surfaceHash": "f87e2e2cf0cace09",
+ "verifiedAt": "2026-12-02"
 }

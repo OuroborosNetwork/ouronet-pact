@@ -4927,3 +4927,529 @@ Needs a deploy round: `AQP-POOL` and `AQP-SCORE` both own tables with live dot-c
 `AQP-INFO` and `AQP-BOOT` all have to re-pin in the same round or abort with "hash not
 blessed" on their next call in. Packaged as `Deploy/PureV9` (see its own README for the
 6-transaction order) — not yet sent; the owner gates every chain deploy explicitly.
+
+
+---
+
+## 8.54 A figure sweep overwrote a source-quoted number, in the two pages that quoted it
+
+Found 2026-12-01, while resyncing the three cross-cutting figures `_docsfigures.py` tracks after
+the VESTA-forge round moved them (`142,724 -> 143,317` lines, `10,003 -> 10,044` `defun`,
+`1,068 -> 1,071` `defcap`).
+
+Two documentation pages read:
+
+> **The 50% slippage ceiling once lived only in the constructor** … A forged **10,003%** drove the
+> floor to −98,990
+
+`10,003` was the `defun` count. The real figure is in `19_SWPU.pact`'s own `@doc`:
+
+> MEASURED at `RedTeam/[RT-H]_InputDomain.repl <<RT-H-002>>`: a forged **9999%** drives
+> `UC_SlippageMinMax`'s floor to **-98990.0**
+
+and the arithmetic settles it: `100 − 9999 = −9899`, times ten is `−98,990`. `10,003` produces
+`−9,903`, which is not the number printed two words later **in the same sentence**.
+
+So an earlier blanket replace of the then-current `defun` count across
+`OuronetDocumentation/` hit `30-modules/31-swpu.md:119` and `25-defi/02-swap-pools.md:151`,
+replacing a **red-team measurement quoted from source** with an unrelated inventory count. Both
+repaired to `9999`.
+
+**What makes this worth a ledger entry is that nothing could have caught it.** `_docsfigures.py`
+checks that each tracked figure *appears* in prose; it has no opinion on a number that appears
+and should not. `_docslinks.py` resolves references, not values. The corrupted sentence stayed
+syntactically perfect, kept its own contradicting evidence beside it, and read as a checked
+figure precisely *because* the number was one the gate checks elsewhere — the same hazard
+`03-how-these-figures-were-obtained.md` already records about `defcap` drifting three times on
+one line: *"an unchecked number sitting beside checked ones reads as though it were checked too,
+and nothing contradicts it."* Here it is the inverse and worse: a **checked** number in a place
+it does not belong.
+
+`REPL/tools/fixround.py`'s docstring had already written the lesson down —
+
+> Replacing only within the row that carries the label keeps the edit off every other figure in
+> the file — a blanket replace across this report is how a figure that existed to CHECK another
+> one got destroyed earlier in this work.
+
+— and the rule was applied to `REPL-ROUND-REPORT.md`, the file where it was learned, while the
+same blanket operation went on being run across the documentation tree. **A lesson scoped to the
+file that taught it is not a lesson.**
+
+The sweep that found this was done per-site: every occurrence of all three figures listed and
+reviewed, the two `%`-suffixed ones repaired rather than updated, and `BUILD-PLAN.md` /
+`MAINTAINING.md`'s *"coincidentally close to the unrelated 10,003 `defun` count"* carried forward
+so the parenthetical stays true. **A figure immediately followed by `%` is never a tree
+inventory**, which is the one mechanical rule that would have stopped this and is the obvious
+guard to add to any future figure sweep.
+
+
+---
+
+## 8.55 Five reads of a column newer than the rows — the round that would have halted the reward surface
+
+Found 2026-12-01 while deriving `Deploy/PureV52`, by `_newcolumnsafety.py`, and only after
+`--probe`: the ledger is probe-written, so it **did not yet know the five columns were new** and
+the gate had been reporting `new columns: clean` on stale evidence.
+
+`FVT|RPS|Global` gains `epoch` / `below-dptf-id` / `above-dptf-id`; `FVT|RPS|User` gains
+`last-epoch` / `raw-portion`. Pre-existing rows carry none of them, and a bound or `at`-ed absent
+**column** aborts — `with-default-read` defaults an absent ROW, and `try` does not catch it
+either (all three idioms measured, §8.x / `REPL/modules/S1-UNCLAIMED.repl`).
+
+The full-row readers were guarded. **Five per-field readers were not**:
+
+```
+UR_FVT-RG|Epoch        (at "epoch"          (UR_FVT-RG|RpsGlobal ...))
+UR_FVT-RG|BelowDptfId  (at "below-dptf-id"  (UR_FVT-RG|RpsGlobal ...))
+UR_FVT-RG|AboveDptfId  (at "above-dptf-id"  (UR_FVT-RG|RpsGlobal ...))
+UR_FVT-RU|LastEpoch    (at "last-epoch"     (UR_FVT-RU|RpsUser  ...))
+UR_FVT-RU|RawPortion   (at "raw-portion"    (UR_FVT-RU|RpsUser  ...))
+```
+
+**They were safe, and safe for the wrong reason.** `UR_FVT-RG|RpsGlobal` and `UR_FVT-RU|RpsUser`
+REBUILD the row through a `UDC_` constructor with `contains` guards on exactly these fields, so
+the object the per-field readers index always carries them. That is safety borrowed from another
+function's implementation — and rebuilding seventeen fields to read one is precisely what a later
+hand optimises away. The moment either producer returns the raw row, all five start aborting.
+
+`UR_FVT-RG|Epoch` is the one that would have hurt: **`AQP-FVT`'s collect calls it on every lane**,
+all eleven live ones included.
+
+Fixed in place — each reader now carries its own `contains` guard, or routes through the
+object-taking helper that has one. The guards are runtime no-ops today; they are what makes that
+refactor safe rather than fatal.
+
+**Why nothing else could have caught it.** No REPL can: the harness builds tables fresh from the
+current schema, so every row has every field, and `Z.repl` / the two dominance E2E suites / the
+forge suite were all green throughout at 1,177 / 429 / 644 / 87 assertions. `_livemodules.py
+--diff` reports the readers as changed but has no notion of column age. The design note in the
+handoff said *"defensive `contains` reads ⇒ no backfill needed"*, which was true of the readers
+its author had looked at.
+
+### A sixth finding was a FALSE POSITIVE, and fixing it was still the right move
+
+`AQP-DOM`'s `UR_Epoch` bound `epoch` from `DOM|T|Epoch` — a table created by this very round, so
+it cannot have rows that predate any field. The tool ledgers new columns by field **name** with
+the schema stripped (`fields = {v["field"] for v in cols.values()}`), so `DOM|Epoch.epoch` was
+flagged against `FVT|RPS|Global.epoch`.
+
+Resolved by **not binding it**, rather than by a waiver: `UR_Epoch`'s four key fields are built
+into the row key by `UCk_Epoch`, so reading them back asked the table to confirm the question it
+had just been asked. The function got shorter and clearer.
+
+**The alternative was worse than it looks.** The tool has no exemption registry, deliberately —
+its own comment says *"a known false positive in a fatal gate check … is how a check gets switched
+off"*, which is why it RECOGNISES the `{}`-projection idiom instead of exempting `UR_Blessing`.
+Teaching it schema-awareness via the `deftable` mapping was considered and rejected: a function
+that reaches a row through a HELPER would then be skipped, which weakens the check in exactly the
+direction that matters.
+
+The residual imprecision is real and unfixed: **any two schemas sharing a field name will produce
+this false positive**, and in a tree where `fvt-id`, `dptf-id` and `epoch` are everywhere that is
+guaranteed to recur. The ledger key is already schema-qualified, so the information needed is
+present and thrown away one line later.
+
+
+---
+
+## 8.56 `\u` is not a Pact escape — and `grep -c FAILURE` said the suite was fine
+
+2026-12-01. A `@doc` in `03_DSP+.pact` was given `` `(+ \"Σ\" (drop 1 DSP1))` `` to name the
+Dispenser's smart twin by its glyph. Pact rejects it:
+
+```
+Deploy/PureV52/10_deploy.pact:2609:9: Lexical Error: String literal parsing error:
+  Invalid escape sequence
+```
+
+**The module did not compile, and the suite reported no failures.** `pact modules/VESTA-FORGE.repl`
+was run immediately after the edit and `grep -c FAILURE` returned **0** — because the load aborted
+at the module and no assertion ever ran. The edit was recorded as verified on that basis and three
+more verification steps were built on top of it before `_livesandbox.py --round` refused the round
+and named the line.
+
+**This is the exact trap this very round had already written down**, in
+`HOW-DEPLOY-ROUNDS-WORK.md` checklist item 8 and again in the round's own handoff:
+
+> *"The failure signature is what matters, because it does not look like a failure: the two broken
+> suites reported BROKEN with a failure count of ZERO. A load-time abort is not an assertion
+> failure. `BROKEN` is the column that decides; the fail count is not."*
+
+Having written that paragraph did not stop the same reading. **The cheap fix is not vigilance, it
+is a second number**: every suite check in this session now reports `asserts=N FAILUREs=M` and the
+last line of the run. `asserts=0` is the signal; `FAILUREs=0` alone is compatible with a file that
+never executed. The same shape appeared twice more the same day as `0 FAILUREs / 0 asserts` from a
+failed `cd`, which is how the habit got adopted.
+
+Two corollaries worth keeping:
+
+- **`\u` escapes do not exist in Pact string literals**, and this is the second time it cost
+  something today — the first was `Ѱ` in a REPL file, which at least failed loudly at the
+  file being edited. Inside a module `@doc` the failure surfaces in the EMITTED DEPLOY FILE, three
+  artefacts downstream, with a line number that is not the one you edited. Write glyphs as prose
+  or as the `(at 0 ["Ѻ…"])` literal form the codebase already uses.
+- **`pkill -f` killed the shell. Again.** CLAUDE.md records this from two prior incidents
+  ("Stopped using `pkill`"), and `pkill -f "_gate.py"` was still reached for, exit 144, twice in
+  two minutes — once as `pkill`, once as a `kill` loop over `pgrep` output, which is the same
+  thing wearing a different shape because the pattern matches the shell's own lineage. To stop a
+  background gate, do not: let it finish and discard its log. A written-down rule that names only
+  the tool and not the shape is one `pgrep | kill` away from being useless.
+
+
+---
+
+## 8.57 A new module's IMC registration lived in a one-shot bootstrap that had already run
+
+Found 2026-12-01, by the owner asking *"we created a new module AQP-DOM — is IMC properly wired
+for it?"*. It was not, and nothing in the repo could have said so.
+
+`AQP-DOM::XE_WriteEpoch` is the sole writer of the dominance epoch history and opens with
+`P|UEV_IMC`. That maps the caller's guard over AQP-DOM's imported-policy list, which **defaults to
+AQP-DOM's own `SECURE` guard alone** (`P|UR_IMP`'s `with-default-read`). RPS holds *RPS's*
+`SECURE`. So on a fresh AQP-DOM the call is refused.
+
+RPS's `P|A_Define` *does* carry the registration — `(ref-P|DOM::P|A_AddIMP dg)`, emitted at
+`Deploy/PureV52/04_deploy.pact:479`. **A `defun` is not a call.** The only thing in the tree that
+calls it is `AQP-BOOT::C_Step0_WireImcAndGovernor` — a one-shot bootstrap that ran on mainnet long
+before AQP-DOM existed, when RPS's `P|A_Define` had no DOM line in it. Nothing re-runs Step 0.
+
+**The failure would have been maximally delayed.** The round deploys clean. The lanes are added
+clean. `C_AddRewardLink` never touches AQP-DOM. The abort arrives at the **first Primal VESTA
+inject**, as a policy error naming a module nobody edited that day.
+
+### Why no check could see it, and this is the transferable part
+
+The REPL is green **because it replays Step 0 from scratch on every run**, so the guard is always
+present — measured: `AQP-DOM.P|UR_IMP` returns 2 entries after `deploy-stage02`. A FROM-SCRATCH
+chain wires this correctly and an UPGRADED chain does not, and **the gate builds from scratch.**
+This is structurally the same blind spot `_livetables.py`'s own docstring records for suppressed
+`create-table`s:
+
+> *"Every REPL fixture loads modules in GENESIS mode, where every create-table runs; the deploy
+> round runs in UPGRADE mode, where none of them does … Nothing compared the two worlds."*
+
+`_livetables.py` closed that for tables. **Nobody closed it for IMC registrations**, and the shape
+is identical: a one-time wiring step whose replay the REPL performs for free and the chain does
+not. `_impdiff.py` exists and answers it — `--live SNAP` reports what is MISSING — but it is **not
+in the gate** (it needs a chain snapshot) and nothing in the round-building procedure says to run
+it. `HOW-DEPLOY-ROUNDS-WORK.md`'s checklist has ten items and none is "run `_impdiff.py`".
+
+### The repair, and the test that keeps it
+
+`Deploy/PureV52/11_MANUAL_register-aqp-dom-imc.pact` — one form, the delta rather than a whole
+`P|A_Define` replay, per `Deploy/2_Init/02_init.pact`'s own rule.
+
+`REPL/modules/VESTA-FORGE-ARMING.repl` `<<ARM-16>>`..`<<ARM-20>>` makes it load-bearing rather
+than remembered: it asserts the guard is present, **removes** it, asserts `XE_WriteEpoch` is then
+refused, restores it, and asserts that re-adding does not duplicate — which is what makes
+transaction 11 replay-safe. Without the removal step the assertion would merely restate the
+fixture.
+
+**What is still open:** any FUTURE new module with an `XE_` behind `P|UEV_IMC` has this same hole,
+and the only thing standing between it and a delayed mainnet abort is someone remembering to run
+`_impdiff.py`. The fix is to add that step to the round checklist, or to teach the gate to compare
+the intended composition against the last recorded live snapshot the way `_livetables` does.
+
+
+---
+
+## 8.58 Four schema drifts nobody knew about — and the backfill premise that was false
+
+2026-12-01. The owner ruled that every pre-existing row must carry the shape it would have if
+created under the latest schema — *"no exception"* — and then said the thing that mattered more:
+*"im sure there might be something forgotten still existing that we have forgotten to backfill,
+since we never handled under this absolute assumption."*
+
+He was right. `REPL/tools/_schemadrift.py` was written to settle it: fields from the REPO (the
+latest schema), rows from the CHAIN, one `/local` dirty read per table computing the per-field
+missing count on chain. **247 tables, 63 modules.**
+
+```
+DRIFT  DALOS     DALOS|GasManagementTable     1 row     account-creation-stoa x1
+DRIFT  DEMIPAD   DEMIPAD|T|Properties         1 row     resident-sstoa, resident-wstoa
+DRIFT  DEMIPAD   DEMIPAD|T|Ledger             2 rows    funds-sstoa, funds-wstoa, iz-sstoa,
+                                                        total-sstoa-raised, total-wstoa-raised
+DRIFT  STOAICO   STOAICO|T|User              34 rows    last-collected-round x33
+DRIFT  RPS       FVT|T|RPS|Global            25 rows    epoch, below-dptf-id, above-dptf-id
+DRIFT  RPS       FVT|T|RPS|User             383 rows    last-epoch, below-share
+```
+
+**Four of the six predate this round entirely.** `STOAICO|T|User` is the shape of the problem,
+verified independently: 34 rows, **exactly one** carries `last-collected-round`. One row written
+after the schema moved, thirty-three before, sitting live since November.
+
+### Three things the tool had to get right to be evidence
+
+**A control.** `min-inject-amount` was backfilled in October, so it must read 0-missing. It does.
+Without that line the report is output, not evidence — a tool that cannot distinguish a fixed
+field from a drifted one would report both as drifted and nobody could tell.
+
+**`keys` works in a dirty read, and an earlier probe in this repo concluded it does not.** That
+belief came from one malformed query — `M."T|WITH|PIPES"` instead of `M.T|WITH|PIPES` — and it
+would have made this entire tool look impossible. A one-line negative against an RPC deserves a
+second syntax before it becomes a fact.
+
+**"I could not look" and "nothing is wrong" are opposite answers.** The first run reported 12
+INCONCLUSIVE, mixing *not deployed* (DPMF archive mode, AQP-DOM, `VestaForge|Config`, CADUCEUS)
+with *too big to read in one call* — and `DPDC|DPNF|T|Nonces`, at **15,739 rows**, was hiding in
+the second group. A windowed fallback was added; it comes back **clean**, and all 11 remaining
+inconclusives now carry the precise reason `not on chain`.
+
+### The premise the existing backfills rest on is false
+
+`Deploy/2_Init/00_MANUAL_backfill-min-inject.pact`:
+
+> *"It is NOT conditional on the field being absent, because testing for absence is the thing
+> Pact will not let us do on a typed row -- so it overwrites unconditionally, and MUST therefore
+> run BEFORE any owner sets a custom floor."*
+
+**RPS disproves it on the same table.** Read the row as an UNTYPED object with
+`(try {} (read T k))` and `contains` answers — which is precisely what `UR_FVT-RG|RpsGlobal` does
+on every call, on these same fields. The three backfills in `Deploy/2_Init/` are therefore more
+destructive than they need to be: each would reset a live value if re-sent.
+
+`AA_MigrateDominanceLane` / `AA_MigrateDominanceUser` are written the other way — skip any row
+that already carries the field, write only what is missing. Idempotent in the strong sense, not
+merely *"a no-op in effect"*; order-independent; safe to re-send for ever. Pinned by
+`modules/AQP-DOMINANCE-E2E.repl` `<<DE2E-30>>`..`<<DE2E-34>>`, which runs both passes twice over
+a **live** `DOMINANCE_SPLIT` lane and asserts the epoch and both splitees survive.
+
+### Guards and backfill are not alternatives
+
+The guards make the *deploy window* safe: without them the migration's own read of an un-migrated
+row faults. `min-inject` had no guards, and its own header records the consequence — un-migrated
+lanes were *unusable*, with no safe window at all. The backfill ends the mixed state. Both ship.
+
+**Still owed:** the four pre-existing drifts need conditional `AA_Migrate*` on DALOS, DEMIPAD and
+STOAICO — none of which is in PureV52. Nothing is crashing today because every one of those
+fields reads through a guard, which is exactly why it went unnoticed for weeks.
+
+**CORRECTED 2026-12-01, same day, and in both halves.** "Need conditional `AA_Migrate*` on DALOS,
+DEMIPAD and STOAICO" is **wrong** — see §8.59: an `AA_` is the one shape the owner's canon forbids,
+and a top-level block repairs all four with **no module redeploy at all**, which is the only reason
+DALOS (and therefore most of the interface tree) stays out of the round. And *"nothing is crashing
+today because every one of those fields reads through a guard"* is **false on three of the four**:
+`DEMIPAD.UR_LaunchpadState` and `UR_AssetState` are declared `:object{...}` over a bare full `read`,
+and a TYPED return over a row short a field fails the typecheck. `STOAICO.UR_User0` binds the whole
+row with `with-read` and the straggler scan `select`s on the missing column. Those are aborting on
+mainnet now, not latently. The guard claim was generalised from the one case that was guarded
+(`DALOS.UR_AccountCreationStoa`, whose own `@doc` records that four idioms were tried) to all four,
+without reading the other three.
+
+---
+
+## §8.59 — A ONE-SHOT MIGRATION WAS WRITTEN AS A MODULE FUNCTION, TWENTY-ONE DAYS AFTER THE OWNER RULED AGAINST IT
+
+**Date:** 2026-12-01 · **Severity:** process, with a measured byte cost · **Status:** fixed, and
+now mechanically enforced
+
+### What happened
+
+`StoicSyntax-Prefixes.md` §7.24 — *"A FIXUP TRANSACTION IS NEVER A MODULE FUNCTION"*, owner ruling
+**2026-11-10** — says a one-shot migration is a top-level block under `acquire-module-admin`, never
+a `defun`, because Pact cannot remove a definition from a deployed module. It carries a measured
+table showing the V26 round doing it both ways: the `coin` repair left **no** dead surface, the
+`RPS` one left **9,049 bytes** on all chains for ever, retirable only by a 725,729-gas redeploy.
+
+On **2026-12-01** I added `RPS.AA_MigrateDominanceLane` and `RPS.AA_MigrateDominanceUser` —
+one-shot schema backfills, as `defun`s, **on RPS**, the module that table is about. I had read
+§7.24's own module in the same session. Nothing failed.
+
+The owner caught it:
+
+> *"also migrating/backfilling must not be done by writing functions. becuase these function
+> remain there forever filling the module space up, being useless afterwards. Instead migration
+> always is done by aquiring module admin, and writing directly at the table level whatever there
+> is that needs writing. this is cannon, this is how it needs to be done. because thats a one time
+> fix, and we dont need to waste module space for this."*
+
+### Why nothing caught it, and this is the actual finding
+
+§7.24's last line read **`ENFORCED: by review`**. Every other invariant of comparable weight in
+this repository has a tool: the deploy pipeline, the price sheet, the patron slots, the dot-pins,
+the column guards, the figures in nine generated artefacts, even the reachability of this document.
+This one had a sentence. A rule enforced by review is enforced exactly as well as the reviewer
+remembers it, and the reviewer here had the rule's own file open.
+
+**The census proved it had been failing all along.** Scanning for migration-shaped admin
+definitions found **five**, totalling **14,811 bytes** — and four of the five *predate* the
+ruling, so they had never been reviewed against it and nobody had gone looking:
+
+| module | definition | freed | confirmed spent against the chain |
+|---|---|---:|---|
+| `RPS` | `AA_MigrateMinInject` + the two above | **7,292 B** | 25/25 lane rows carry `min-inject-amount` |
+| `AQP-FVT` | `AA_MigrateStreamEligible` | 1,176 B | 14/14 FVT rows carry `stream-eligible` |
+| `AQP-SCORE` | `AA_MigrateDriftLocked` | 2,317 B | 31/31 score rows carry `drift-locked` |
+| `STOAICO` | `A_MigrateGeneralFields` + `GOV|MIGRATE-GENERAL-FIELDS` | 4,026 B | the General row carries `distribution-round` |
+
+### The byte cost, measured, because it is larger than it looks
+
+7,292 of those bytes were in `04_RPS.pact` — **the largest transaction in the round being built**,
+sitting at 375,875 bytes with **125 bytes** of headroom under the planner's cap. Removing them:
+
+| | before | after |
+|---|---:|---:|
+| `04_deploy.pact` bytes | 375,875 | **362,465** |
+| size charge (`95,225 × (S_KB/256)^7`) | 1,186,521 | **920,098** |
+| transaction total | 1,564,022 | **1,297,599** |
+| % of a 2,000,000-gas block | **78%** | **65%** |
+
+**266,423 gas off one transaction, for deleting code that could never run again.** Because the
+charge is seventh-power, bytes removed from the biggest file in a round are worth roughly 100× the
+same bytes removed from a small one — so dead surface is not merely untidy, it is the most
+expensive kind of byte in the system. Nothing else attempted on that file came close to this.
+
+### Three corrections to things this repository believed
+
+1. **"A migration cannot be tested in the REPL."** `HOW-DEPLOY-ROUNDS-WORK.md` item 6 said so
+   flatly — *"the harness builds tables fresh from the current schema, so a row that predates a
+   field is not constructible there."* **It is constructible**: deploy the module with the OLD
+   schema, insert, redeploy with the NEW one. Pact does not rewrite stored rows on upgrade, which
+   is the canon's own premise. `REPL/modules/MIGRATION-CANON.repl` now does this over 383 rows.
+   **This belief is most of why six backfill passes shipped with no test of any kind.**
+2. **"Absence cannot be tested on a typed row, so the pass must overwrite unconditionally."**
+   Already corrected in §8.58, but item 6 still repeated it and still drew the alarming-but-true
+   conclusion (re-running `AA_MigrateStreamEligible` would silently **UN**-latch). The premise is
+   false; the right response was to make the pass conditional, not to document the hazard.
+   All three `Deploy/2_Init/` passes are now conditional **and** top-level blocks.
+3. **"A re-run is cheaper, it only reads."** Measured: 383 rows cost **62,676** gas cold and
+   **89,511** on the re-run — *dearer*, because the migrated rows are bigger and reads dominate at
+   this row size. Pinned by `<<MC-21>>`, whose first draft asserted the opposite and would have
+   been a green test carrying a false claim.
+
+### The fix
+
+- **Five definitions deleted**, each confirmed spent **against the chain** first
+  (`_schemadrift.py --probe`, per (table, field) missing counts) — deleting one that had *not* run
+  would strand those rows for ever, since the only way back is another module deploy.
+- **All six backfills rewritten as top-level blocks**: `Deploy/PureV52/15`, the new `16`, and the
+  three spent passes in `Deploy/2_Init/`, which now carry a SPENT banner and the canonical form
+  rather than a call into a function that no longer exists.
+- **`REPL/tools/_fixupcanon.py --check`, fatal in `_gate.py`.** Candidate = a migration word in
+  the name, or `@doc` saying ONE-TIME/ONE-SHOT *and* mentioning migrating/backfilling/repairing.
+  Violation = that candidate in the ADMIN band (`A_`/`AA_`/`Ap_`/`AAp_`/`UM_`), or a `defcap`
+  carrying `MIGRATE`. The band is what makes it precise: it ignores `UC_AQP|BackfillRowsFor...`
+  and eleven pure-read siblings, and ignores `CCp_BackfillScoreSlice`, a permanent client recipe.
+  Scanning for a WRITE FORM instead was tried and is **worse** — `SWPI.A_RebuildGraph` contains no
+  `update`/`write`/`insert` at all (it maps `SWPT::XE_UpdateGraph` over every swpair) and is
+  nonetheless a one-shot. Negative-tested in both directions, including registry rot.
+- **Three registered exceptions, each with a reason of one of only two acceptable kinds**: *it is
+  not a one-shot* (`A_MigrateLiquidFunds` moves the LiquidStaking float and may be needed again)
+  or *it cannot be moved* (`SWPI.A_RebuildGraph` writes only through another module's `XE_` behind
+  `P|UEV_IMC`, reachable solely while `P|SWPI|CALLER` is composed — a top-level block cannot
+  compose another module's capability). "We'll do it next round" is not a reason.
+- **Tests point at the ARTEFACT, per §7.24's own instruction.** `AQP-DOMINANCE-E2E.repl` `load`s
+  `15_MANUAL_...` twice over a live dominance lane; `STOAICO.repl` `load`s `16_MANUAL_...` across
+  three module admins. Both carry a negative half that strips the signature — without it, the
+  suite would pass identically with `acquire-module-admin` deleted from the file, which is the
+  same shadowed-gate failure as §7.2h.
+
+### The generalisation worth keeping
+
+**`ENFORCED: by review` is a defect report, not an enforcement strategy.** Where an invariant is
+mechanical, the absence of a tool is the finding. Two of this ledger's entries now have the same
+shape — §7.2h (an authorisation gate shadowed by a business rule, invisible from outside) and this
+one — and in both cases the written rule was correct, present, and read by the person who broke it.
+
+---
+
+## §8.60 — THE DOMINANCE POINT IS DERIVED IN ONE UNIT AND COMPARED IN ANOTHER, ON EVERY FARM
+
+**Status: OPEN, on-chain, reported to the owner 2026-12-02. Not fixed by this round.**
+**Severity: it decides how much of a farm staker's Primal VESTA accrual is Raw and how much is
+Condensed, and the two readings give OPPOSITE answers.** Found while building the UI's dominance
+bar, by the only method that could have found it: putting both numbers on one screen.
+
+### The two halves
+
+`AQP-DOM.UC_DominanceScalar` states the rule in its own `@doc`:
+
+> *"g = Base.Threshold% / 100 x `<fvt-value>`, **in the same units as `<fvt-value>`**."*
+
+`RPS.XI_DomScalar` supplies that `fvt-value`, and the two classes supply different quantities:
+
+| class | `fvt-value` | unit |
+|---|---|---|
+| vault / treasury (1, 2) | `AQP-DOM.URHC_SumMemberBaseScores` | RAW BASE SCORE |
+| **farm (0)** | **`RPS.URC_FarmInjectDenominatorFresh`** | **WSTOA-equivalent staked worth** (+ delegation capture units) |
+
+`AQP-DOM.UC_BelowFromEpochs` then caps the user against it:
+
+```pact
+(capped:decimal
+    (if (< g 0.0) base-score
+        (let ((dp:decimal (* g tier-factor)))
+            (if (< base-score dp) base-score dp))))
+```
+
+`base-score` arrives from `RPS.URHC_BelowShareOfPayout` as
+`AQP-DOM.URC_ScoreEntityUserBaseWeight` — a RAW BASE SCORE, on every class.
+
+So on a **vault** the comparison is score against score and is sound. On a **farm** it is a base
+score against a WSTOA-derived threshold. **Nothing converts between them**, and the conversion
+factor is not 1: it is `base / (base x stoa-value / lp-supply)` = `lp-supply / stoa-value`, which
+measured **103.2474** on `OuroLpFarm-x_P-KU2bWWt9` on 2026-12-02.
+
+### What it costs, measured
+
+`OuroLpFarm-x_P-KU2bWWt9`, the one staker with score, `g` 119,858.401837, `m_u` 0.6, so
+`dp` = 71,915.0411. The Raw fraction of any accrual is `min(base, dp) / base`:
+
+| framing | user's figure | vs dp 71,915.04 | Raw | Condensed |
+|---|---|---|---|---|
+| **as the contract compares it** (base score) | 2,725,095.0580 | far ABOVE | **2.64 %** | 97.36 % |
+| **in `g`'s own units** (WSTOA) | 26,393.8493 | BELOW | **100 %** | 0 % |
+
+The contract pays this staker 97% Condensed. Under the unit `g` was derived from they are below
+their point and the whole accrual is Raw. **That is not a rounding disagreement; it is the
+mechanic inverted.** Generalised: because the farm factor is ~103, a farm staker's base score
+almost always exceeds a WSTOA-derived `dp`, so the Raw portion collapses to roughly
+`dp / base` and the dominance split is close to inoperative on farms — it condenses nearly
+everything, for everyone, regardless of how small their stake is.
+
+### Why it survived review
+
+Both functions are individually correct and individually unit-tested. `UC_BelowFromEpochs` is
+`UC_` — pure compute on arguments — so it cannot see where `g` came from, and `XI_DomScalar`
+cannot see what `g` will be compared against. The mismatch exists only in the *composition*, in
+a third module (`RPS.URHC_BelowShareOfPayout`), which passes one argument from each and is the
+only place both units are in scope at once. **A per-function test suite cannot reach a defect
+whose two halves are each right.**
+
+It is also invisible on chain: nothing errors, nothing returns a sentinel, and the number is
+plausible at every step. It became visible the moment the UI printed `g` and `base` against a
+single denominator and the owner asked why a Dominance Point published as **2.7373 %** of a farm
+was showing as **0.0795 per mille** on screen. Those are the same number measured against the
+two different quantities, and the question "which one is right?" is this entry.
+
+### The owner's ruling fixes the FRONT END, not the chain
+
+> *"The bar for farms must be measured in wstoa equivalents of lp worth, we cant measure in total
+> pool score, because the pool will be soon sporting multiple LP tokens, and all must be brought
+> to a common denominator, with is the wstoa value."*
+
+The bar now measures in WSTOA on a farm, so the picture agrees with `g`. **The chain still does
+not** — `UC_BelowFromEpochs` is unchanged and still compares a base score. Until that is
+resolved, the bar is an honest statement of where the point sits and a DISAGREEMENT with what a
+collect will actually pay. Whichever way it is resolved, it is a one-line change in one of two
+places and both are a judgement about intent, not about code:
+
+- **convert the user into the denominator's units** at the call site in
+  `RPS.URHC_BelowShareOfPayout` — `base x (member-weight / member-base)`, exactly what the UI
+  now does — which makes the published Base.Threshold percentage mean what it says; or
+- **derive `g` from the base score on farms too**, i.e. give `XI_DomScalar`'s farm branch
+  `URHC_SumMemberBaseScores`, which abandons the WSTOA common denominator the owner has just
+  ruled for, and breaks the day a farm carries two LP tokens.
+
+The first is consistent with the ruling. Neither should be chosen by whoever next reads this
+file without asking.
+
+### The lesson that generalises
+
+**A unit is not a type, and Pact will not check it for you.** Every quantity in this subsystem is
+`decimal`, so a staked-STOA worth, a base score, a DEB score and a capture-unit count are the
+same type and silently interchangeable. Three of the four pass through `XI_DomScalar` and
+`UC_BelowFromEpochs`. The one habit that would have caught it is the one `UC_DominanceScalar`'s
+own `@doc` already practises and nothing enforced: **state the unit of every `decimal` parameter
+in the `@doc`, and at a call site that joins two, state which conversion was applied or why none
+was needed.** Where that sentence cannot be written, the call is the defect.
