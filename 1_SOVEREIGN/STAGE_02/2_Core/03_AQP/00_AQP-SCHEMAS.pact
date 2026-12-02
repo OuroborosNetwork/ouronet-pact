@@ -24,7 +24,7 @@
 
 (namespace "ouronet-ns")
 
-(interface AcquisitionSchemasV9
+(interface AcquisitionSchemasV10
 
     ;;<=========================================================================>
     ;;{1}  ANK   — anchors, boost classes, user boost
@@ -636,9 +636,25 @@
         ;; `CC_Inject` runs its stale-fix loop regardless of `amount` — so without a floor, one
         ;; smallest-unit injection force-fixes an entire membership, and (when the owner is the
         ;; injector) force-BILLS it. Defaults to CT_DEFAULT_MIN_INJECT at lane creation; every row
-        ;; written before this field existed is carried to the same default by the one-time
-        ;; AA_MigrateMinInject pass that ships with this round.
+        ;; written before this field existed was carried to the same default by
+        ;; Deploy/2_Init/00_MANUAL_backfill-min-inject.pact (spent; 25/25 live lane rows
+        ;; confirmed carrying it, 2026-12-01). That pass is a TOP-LEVEL BLOCK, not a module
+        ;; function -- StoicSyntax-Prefixes.md 7.24.
         min-inject-amount:decimal
+        ;; DOMINANCE_SPLIT lanes only -- the lane's inject counter, and the key half of
+        ;; FVT|T|RPS|Epoch. Bumped once per inject BEFORE the epoch row is written, so the
+        ;; live value is always the newest written epoch. 0 on every lane of any other kind,
+        ;; which is exactly what makes the settle's replay window empty for them.
+        epoch:integer                                           ;;[M]   DOMINANCE_SPLIT only; 0 otherwise
+        ;; THE TWO SPLITEES, and they are decided when the lane is BORN, not later. A
+        ;; DOMINANCE_SPLIT collect burns <dptf-id> and mints these two: the part of a user's
+        ;; stake BELOW the Dominance Point pays out in <below-dptf-id>, the part ABOVE in
+        ;; <above-dptf-id>. For the VESTA lane that is Primal -> (Raw, Condensed).
+        ;; BAR on every lane that is not DOMINANCE_SPLIT. Set once at C_AddRewardLink and never
+        ;; mutated -- a lane that changed its splitees mid-life would make every already-banked
+        ;; below-share refer to a token that is no longer what it is paid in.
+        below-dptf-id:string                                    ;;[.]   DOMINANCE_SPLIT only; BAR otherwise
+        above-dptf-id:string                                    ;;[.]   DOMINANCE_SPLIT only; BAR otherwise
         ;;
         ;;Select Keys
         fvt-id:string
@@ -659,6 +675,14 @@
         @doc "Key = <User-ID> | <FVT-ID> | <Score-Entity-ID> | <DPTF-ID>. Per-staker row."
         last-rps:decimal
         pending-rewards:decimal
+        ;; DOMINANCE_SPLIT lanes only. <last-epoch> is where this user's replay window starts;
+        ;; <below-share> is the Raw share OF <pending-rewards>, so the Condensed share is always
+        ;; the difference and the two can never disagree about the total. Both stay 0 on a PLAIN
+        ;; or MULTIPLET_BASE lane, whose behaviour is bit-identical to before this field existed.
+        ;; NOT a replacement for <pending-rewards>: that field keeps its exact current semantics
+        ;; so every assertion already written against it still holds.
+        last-epoch:integer                                      ;;[M]   DOMINANCE_SPLIT only; 0 otherwise
+        below-share:decimal                                     ;;[M]   Raw share of pending-rewards
         user-id:string
         fvt-id:string
         score-entity-id:string

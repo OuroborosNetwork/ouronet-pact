@@ -2,15 +2,14 @@
 ;; OURONET DEPLOY -- file 18 of 26
 ;; This is STEP 18 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-17 must have run first, including the init steps between deploys.
-;; 1 source file(s), 131,203 gas measured in the REPL gas model, 55,055 bytes
+;; 1 source file(s), 152,430 gas measured in the REPL gas model, 67,020 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact
 ;;
-;; TOTAL: 1 interface(s), 1 module(s), 0 table(s)
+;; TOTAL: 0 interface(s), 1 module(s), 0 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact
-;;      interface  AcquisitionRewardCostsV4
 ;;      module     AQP-RPSC
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
@@ -50,8 +49,11 @@
 ;;   URC_BookStakeUnclaimedIgnis    <- XI_BookStakeUnclaimedCounts
 ;;   URC_CheckpointStakeRpsIgnis    <- XI_CheckpointStakeRps
 ;; A useful consequence: the last two are exactly what AQP-VCT calls, so VCT's 12
-;; call sites needed no change. AA_MigrateMinInject also stays — it is the only
-;; candidate doing DIRECT table access, and the tables belong to RPS.
+;; call sites needed no change. (The three AA_Migrate* passes that were the other
+;; direct-table-access candidates are GONE from RPS entirely as of 2026-12-01 --
+;; StoicSyntax-Prefixes.md 7.24: a one-shot backfill is a top-level block in the
+;; fixup transaction, not a defun. So the question of where they should live no
+;; longer has a module in it.)
 ;;
 ;; NO POLICY SURFACE, DELIBERATELY. Every member here is a READER: there is no
 ;; write, no capability, no table, so there is nothing for P|UEV_IMC to gate and
@@ -61,54 +63,8 @@
 ;; is reached by modref rather than by dot call.
 ;; ==============================================================================
 
-(interface AcquisitionRewardCostsV4
-    @doc "The cost-preview and client surface for the AQP reward engine: every URCi_* IGNIS \
-        \ reader, the collect ladder's cost mirrors and amount preview, and the stake-flow cost \
-        \ readers. Split out of AcquisitionRewardPerShareV4 on 2026-10-29 for deploy-size \
-        \ reasons recorded in the file header; the members are unchanged."
+;; AcquisitionRewardCostsV4: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;{1}  CAP
-    ;;{2}  FUN
-    ;;{5.1}  Compute [UC/UCv]
-    ;;{5.2}  Read [UR]
-    ;;{5.3}  Read-Compute [URC/URCv]
-    (defun UDC_LadderPreview:object ( mode:string payout:decimal token-0-id:string token-0-amount:decimal token-1-id:string token-1-amount:decimal token-2-id:string token-2-amount:decimal ))
-    (defun URCi_RotateOwnership:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string))
-    (defun URCi_Control:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string))
-    (defun URCi_SetCommonDenominator:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_SetMosaic:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_SetSplitMode:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_AddScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_ClearFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_RegisterScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string registrant:string output:[string]))
-    (defun URCi_AdmitScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_RejectScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_WithdrawScoreEntity:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_ToggleScoreEntityLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_AddRewardLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_ToggleRewardLink:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_SetQualitySplit:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_InjectFull:decimal (op-key:string patron:string fvt-id:string reward-dptf-id:string amount:decimal))
-    (defun URCi_Collect:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
-    (defun URCi_WithdrawRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string destination:string))
-    (defun URCi_BurnRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string))
-    (defun URCi_FuelRoyaltyCustody:decimal (fvt-id:string reward-dptf-id:string swpair:string))
-    (defun URC_CollectXferIgnis:decimal (id:string collector:string amount:decimal))
-    (defun URC_HeterogeneousLaneRouteIgnis:decimal (collector:string fvt-id:string reward-dptf-id:string mf-id:string amt-b:decimal amt-s:decimal amt-g:decimal prec:integer))
-    (defun URC_CollectLadderPreview:object (collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun URC_CollectTransferLegIgnis:decimal (collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun URC_CollectForcedFixIgnis:decimal (patron:string collector:string fvt-id:string reward-dptf-id:string))
-    (defun URCi_CollectFull:decimal (patron:string collector:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun URCi_TrueFungibleStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool))
-    (defun URCi_OrtoFungibleStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonces:[integer] direction:bool))
-    (defun URCi_CollectableStakeFlow:decimal (pool-id:string owner-id:string beneficiary-id:string collectable-id:string son:bool nonces:[integer] nonce-amounts:[integer] direction:bool))
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-)
 
 (module AQP-RPSC GOV
     @doc "AQP reward-engine COST and CLIENT surface. Reads RPS's state through its interface and \
@@ -560,6 +516,213 @@
                 )
             )
         ))
+    (defun URC_StreamStatus:object (fvt-id:string dptf-id:string)
+        @doc "Read-only lane stream summary for the UI (the 7x7 view): active-count (live positions 1..stream-count), \
+            \ total-rate (Σ rate over streams NOT yet finished), earliest-finish (soonest a stream ends; STREAM_EPOCH \
+            \ when none), unreleased (custodied-but-not-yet-dripped). Reads positions 1..stream-count."
+        (let
+            (
+                (count:integer (RPS.UR_FVT-RG|StreamCount fvt-id dptf-id))
+            )
+            (if (= count 0)
+                { "active-count" : 0, "total-rate" : 0.0, "earliest-finish" : RPS.STREAM_EPOCH, "unreleased" : 0.0 }
+                (let
+                    (
+                        (now:time (at "block-time" (chain-data)))
+                        (agg:object
+                            (fold
+                                (lambda (acc:object idx:integer)
+                                    (let
+                                        (
+                                            (s:object{AcquisitionSchemasV10.FVT|RPS|Stream} (RPS.UR_FVT-RS|Stream fvt-id dptf-id idx))
+                                        )
+                                        {
+                                        "rate"
+                                        :
+                                        (+ (at "rate" acc) (if (> (at "finish" s) now) (at "rate" s) 0.0))
+                                        ,
+                                        "earliest"
+                                        :
+                                        (if (< (at "finish" s) (at "earliest" acc)) (at "finish" s) (at "earliest" acc))
+                                        }
+                                    ))
+                                { "rate" : 0.0, "earliest" : (at "finish" (RPS.UR_FVT-RS|Stream fvt-id dptf-id 1)) }
+                                (enumerate 1 count)))
+                    )
+                    {
+                    "active-count"
+                    :
+                    count
+                    ,
+                    "total-rate"
+                    :
+                    (at "rate" agg)
+                    ,
+                    "earliest-finish"
+                    :
+                    (at "earliest" agg)
+                    ,
+                    "unreleased"
+                    :
+                    (RPS.UR_FVT-RG|StreamUnreleased fvt-id dptf-id)
+                    }
+                ))
+        ))
+
+    (defun URC_StakeScoreDeltaSumForClasses:decimal (pool-id:string classes:[integer])
+        @doc "Class-matched phase-4 leg (OF/SF/NF): Σ SCORE.URC_StakeScoreDeltaIgnisUnit over the pool's \
+            \ employed scores whose SCORE.UR_SCR|ScoreClass ∈ classes — mirrors XE_Apply{OrtoFungible, \
+            \ Collectable}StakeDelta, which emit 0.0 for non-matching classes (OF: {0,2}; SF: {3}; NF: {4})."
+        (fold (+) 0.0
+            (map (lambda (sid:string) (AQP-SCORE.URC_StakeScoreDeltaIgnisUnit sid))
+                 (filter (lambda (sid:string) (contains (AQP-SCORE.UR_SCR|ScoreClass sid) classes))
+                         (AQP-POOL.URC_PoolActiveScoreIds pool-id))))
+    )
+
+    (defun URC_TierBiggest:decimal ()
+        @doc "IGNIS tier 'ignis|biggest' behind the virtual-gas toggle."
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (RPS.UC_GasPrice (ref-IGNIS::UC_IgnisLeg "tier-biggest") (ref-IGNIS::URC_IsVirtualGasZero))
+        )
+    )
+
+    (defun URC_TierFixed:decimal (gas-cost:decimal)
+        @doc "A FIXED IGNIS gas cost behind the virtual-gas toggle."
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (RPS.UC_GasPrice gas-cost (ref-IGNIS::URC_IsVirtualGasZero))
+        )
+    )
+
+    (defun URC_TierMedium:decimal ()
+        @doc "IGNIS tier 'ignis|medium' behind the virtual-gas toggle."
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (RPS.UC_GasPrice (ref-IGNIS::UC_IgnisLeg "tier-medium") (ref-IGNIS::URC_IsVirtualGasZero))
+        )
+    )
+
+    (defun URC_FvtHasAnyMemberLink:bool (fvt-id:string)
+        @doc "True when FVT has at least one ScoreEntityLink row (blocks C_SetMosaic). \
+            \ MOVED OUT OF RPS, and only because RPS had no bytes left -- it is a one-line \
+            \ wrapper over RPS.URC_FvtHasScoreEntityLinks with no caller inside RPS, which is \
+            \ what made it movable at zero cascade. See HANDOFF-vesta-dominance-lane §19."
+        (RPS.URC_FvtHasScoreEntityLinks fvt-id)
+    )
+
+    (defun URC_FvtUserStaleMemberCount:integer (fvt-id:string user-id:string)
+        @doc "Count of the user's deb-stale members in the FVT (the 2e forced-fix increment). \
+            \ Single-user convenience; bulk callers use RPS.URC_FvtUserStaleMemberCountIn, which \
+            \ STAYS in RPS because a stayer calls it. MOVED for the reason above."
+        (RPS.URC_FvtUserStaleMemberCountIn fvt-id user-id
+            (RPS.URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+    )
+
+    (defun URC_LiveClaimableSplit:object
+        (user-id:string fvt-id:string pool-id:string score-entity-type:integer
+         score-entity-id:string reward-dptf-id:string)
+        @doc "Read-only projection of a DOMINANCE_SPLIT collect: \
+            \ {total, multiplier, raw-base, condensed-base, raw, condensed}. \
+            \ <total> is RPS::URC_LiveClaimable unchanged -- the figure every other lane already \
+            \ shows -- so the two can never disagree about how much is owed, only about how it \
+            \ divides. <raw-base> is what is already banked PLUS a replay of the epochs this \
+            \ user has not been settled over, which is exactly what their next settle computes. \
+            \ \
+            \ SIX FIELDS AND NOT THREE, BECAUSE <total> IS NO LONGER WHAT YOU RECEIVE. The \
+            \ collect burns the nominal <total> and mints the pair scaled by the collector's \
+            \ elite capacity <multiplier> (AQP-DOM::URC_UserEliteMultiplier, from NATIVE elite \
+            \ AURYN only). <raw> and <condensed> are therefore what the collector gets FOR \
+            \ THIS ACCRUAL -- <condensed> exactly, <raw> as a floor for a last claimant -- and \
+            \ raw + condensed = total x multiplier, not total. The *-base pair is \
+            \ kept alongside because a client showing only the scaled figures cannot say which \
+            \ part was earned and which part the elite holding created -- and that difference \
+            \ is the one thing a user needs to see to understand why their elite AURYN matters. \
+            \ MIRRORS XI_1|DominanceSplitPay'S SCALING leg for leg, including both floors: a \
+            \ preview that derives the scaling differently from the payer is a second copy of \
+            \ the mechanic. \
+            \ IT DOES NOT MIRROR THE TOTAL, AND IN ONE BRANCH IT CANNOT -- BUT SINCE THE \
+            \ 2026-12-02 RULING THE ONE FIGURE THAT MATTERS IS EXACT. <total> is \
+            \ RPS::URC_LiveClaimable, which has no SWEEP branch; the payer's <payout> is \
+            \ RPS::URC_CollectClaimableRewards, which pays the whole lane remainder to a LAST \
+            \ CLAIMANT (gc = 1, or mc = 1 on a farm member). Both this reader and the payer now \
+            \ derive the ABOVE leg from the collector's OWN accrual and subtract it from their \
+            \ respective totals, so: \
+            \   <condensed> is EXACT for every collector, last claimant or not; \
+            \   <raw> and <total> are a FLOOR for a last claimant, short by the sweep dust, \
+            \   which the collect pays them as Raw. \
+            \ That is strictly the better way round -- the figure a client cannot reconcile is \
+            \ the one that can only be revised UPWARD. URC_LiveClaimable's own @doc calls \
+            \ itself `a UI hint, not a promise` for exactly this reason. Before the ruling the \
+            \ dust was paid as CONDENSED and the discrepancy was a DENOMINATION rather than an \
+            \ amount; see DEFECT-LEDGER 8.62. \
+            \ A lane that is not DOMINANCE_SPLIT answers the whole total as <raw> with zero \
+            \ <condensed> and a <multiplier> of 1.0: it pays one token, that token is not \
+            \ Condensed anything, and no elite scaling applies to it. \
+            \ NO WRITES and no capability -- a client may call it freely. \
+            \ Returns a BARE object, so by the interface object-return rule it is module-only; a \
+            \ client reaches it as `ouronet-ns.AQP-RPSC.URC_LiveClaimableSplit`, the same way it \
+            \ must already reach URC_CollectLadderPreview. \
+            \ LIVES HERE AND NOT IN RPS for the reason this whole module exists: RPS is ~2,000 \
+            \ bytes from its deploy cap and ~26,000 from being undeployable by any means."
+        (let*
+            (
+                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (total:decimal
+                    (RPS.URC_LiveClaimable user-id fvt-id pool-id score-entity-type
+                        score-entity-id reward-dptf-id))
+                (lane-epoch:integer (RPS.UR_FVT-RG|Epoch fvt-id reward-dptf-id))
+                (prec:integer (ref-DPTF::UR_Decimals reward-dptf-id))
+                (dominance:bool (!= lane-epoch 0))
+                (raw-base:decimal
+                    (if (not dominance)
+                        total
+                        (let*
+                            (
+                                (scope:string
+                                    (if (= (RPS.UR_FVT|FvtClass fvt-id) 0) score-entity-id BAR))
+                                (banked:decimal
+                                    (RPS.UR_FVT-RU|BelowShare user-id fvt-id score-entity-id reward-dptf-id))
+                                (pending:decimal
+                                    (ref-DOM::URHC_BelowShare fvt-id reward-dptf-id scope
+                                        (RPS.UR_FVT-RU|LastEpoch user-id fvt-id score-entity-id reward-dptf-id)
+                                        lane-epoch
+                                        (ref-DOM::URC_ScoreEntityUserBaseWeight user-id pool-id
+                                            score-entity-type score-entity-id)
+                                        (RPS.URC_ScoreEntityUserWeight user-id fvt-id pool-id
+                                            score-entity-type score-entity-id)
+                                        (ref-DOM::URC_UserDominanceFactor user-id)
+                                        prec))
+                                (sum:decimal (+ banked pending))
+                            )
+                            ;; clamped for the same reason XI_DomBankBelow clamps: the two figures
+                            ;; are floored independently, and an overshoot here would render a
+                            ;; NEGATIVE Condensed share in the UI.
+                            (if (> sum total) total sum)
+                        )
+                    )
+                )
+                ;; 1.0 off a dominance lane: nothing is burned and reminted there, so nothing
+                ;; scales. Reading the multiplier anyway would show an elite holder a figure
+                ;; that their collect will not honour.
+                (m:decimal (if dominance (ref-DOM::URC_UserEliteMultiplier user-id) 1.0))
+            )
+            {"total"          : total
+            ,"multiplier"     : m
+            ,"raw-base"       : raw-base
+            ,"condensed-base" : (- total raw-base)
+            ,"raw"            : (floor (* raw-base m) prec)
+            ,"condensed"      : (floor (* (- total raw-base) m) prec)}
+        )
+    )
+
     (defun URC_CollectLadderPreview:object
         (collector:string pool-id:string fvt-id:string score-entity-type:integer
          score-entity-id:string reward-dptf-id:string)
@@ -767,7 +930,7 @@
         (let
             (
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
                 ;;
                 (pool-id:string
                     (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
@@ -808,16 +971,16 @@
                 (n-live:integer   (length (AQP-ANK.UR_ANK|AnchorsForAsset dptf-id)))
             )
             (fold (+) 0.0
-                [ (RPS.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator                     ;; 1.1 custody transfer
+                [ (URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator                     ;; 1.1 custody transfer
                       (TFT.URCi_TransferCumulator xfer-type dptf-id sender receiver)))
-                  (RPS.URC_TierMedium)                                                                 ;; 1.2 pool tracker (medium ×1)
-                  (RPS.URC_TierBiggest)                                                                ;; 1.3 ben rollup   (biggest ×1)
-                  (RPS.URC_TierFixed (RPS.URC_SettleStakePendingIgnis settle-scores distinct-fvts))        ;; 2   RPS settle
-                  (RPS.URC_TierFixed (AQP-ANK.URC_TrueFungibleStakeAnchorRefreshIgnis n-live))         ;; 3.1a ANK anchor refresh
-                  (RPS.URC_TierBiggest)                                                                ;; 3.1b XB sync-count (biggest ×1)
-                  (RPS.URC_TierFixed (RPS.URC_StakeScoreDeltaSum pool-id))                                 ;; 4   score delta
-                  (RPS.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis distinct-fvts))                      ;; 5.1 book unclaimed
-                  (RPS.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis))                                    ;; 5.2 checkpoint
+                  (URC_TierMedium)                                                                 ;; 1.2 pool tracker (medium ×1)
+                  (URC_TierBiggest)                                                                ;; 1.3 ben rollup   (biggest ×1)
+                  (URC_TierFixed (RPS.URC_SettleStakePendingIgnis settle-scores distinct-fvts))        ;; 2   RPS settle
+                  (URC_TierFixed (AQP-ANK.URC_TrueFungibleStakeAnchorRefreshIgnis n-live))         ;; 3.1a ANK anchor refresh
+                  (URC_TierBiggest)                                                                ;; 3.1b XB sync-count (biggest ×1)
+                  (URC_TierFixed (RPS.URC_StakeScoreDeltaSum pool-id))                                 ;; 4   score delta
+                  (URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis distinct-fvts))                      ;; 5.1 book unclaimed
+                  (URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis))                                    ;; 5.2 checkpoint
                 ])
         )
     )
@@ -835,13 +998,13 @@
                 (nn:decimal       (dec (length nonces)))
             )
             (fold (+) 0.0
-                [ (RPS.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator                     ;; 1.1 transfer (dir-indep)
+                [ (URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator                     ;; 1.1 transfer (dir-indep)
                       (DPOF.URCi_MoveCumulator dpof-id nonces false)))
-                  (* (RPS.URC_TierMedium) nn)                                                          ;; 1.2 tracker (medium × |nonces|)
-                  (RPS.URC_TierFixed (RPS.URC_SettleStakePendingIgnis settle-scores distinct-fvts))        ;; 2   RPS settle
-                  (RPS.URC_TierFixed (RPS.URC_StakeScoreDeltaSumForClasses pool-id [0 2]))                 ;; 4   score delta (class ∈ {0,2})
-                  (RPS.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis distinct-fvts))                      ;; 5.1 book unclaimed
-                  (RPS.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis))                                    ;; 5.2 checkpoint
+                  (* (URC_TierMedium) nn)                                                          ;; 1.2 tracker (medium × |nonces|)
+                  (URC_TierFixed (RPS.URC_SettleStakePendingIgnis settle-scores distinct-fvts))        ;; 2   RPS settle
+                  (URC_TierFixed (URC_StakeScoreDeltaSumForClasses pool-id [0 2]))                 ;; 4   score delta (class ∈ {0,2})
+                  (URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis distinct-fvts))                      ;; 5.1 book unclaimed
+                  (URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis))                                    ;; 5.2 checkpoint
                 ])
         )
     )
@@ -864,16 +1027,16 @@
                 (tgt-class:integer (if son 3 4))
             )
             (fold (+) 0.0
-                [ (RPS.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator                     ;; 1.1 transfer (dir-dep)
+                [ (URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator                     ;; 1.1 transfer (dir-dep)
                       (DPDC-T.URCi_MultiTransferCumulator [collectable-id] [son] sender receiver [nonces] [nonce-amounts])))
-                  (* (RPS.URC_TierMedium) nn)                                                          ;; 1.2 tracker (medium × |nonces|)
-                  (* (RPS.URC_TierMedium) nn)                                                          ;; 1.3 rollup  (medium × |nonces|)
-                  (RPS.URC_TierFixed (RPS.URC_SettleStakePendingIgnis settle-scores distinct-fvts))        ;; 2   RPS settle
-                  (RPS.URC_TierMedium)                                                                 ;; 3 anchor flat medium
-                  (RPS.URC_TierBiggest)                                                                ;; 3 anchor flat biggest
-                  (RPS.URC_TierFixed (RPS.URC_StakeScoreDeltaSumForClasses pool-id [tgt-class]))           ;; 4 score delta (class == son?3:4)
-                  (RPS.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis distinct-fvts))                      ;; 5.1 book unclaimed
-                  (RPS.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis))                                    ;; 5.2 checkpoint
+                  (* (URC_TierMedium) nn)                                                          ;; 1.2 tracker (medium × |nonces|)
+                  (* (URC_TierMedium) nn)                                                          ;; 1.3 rollup  (medium × |nonces|)
+                  (URC_TierFixed (RPS.URC_SettleStakePendingIgnis settle-scores distinct-fvts))        ;; 2   RPS settle
+                  (URC_TierMedium)                                                                 ;; 3 anchor flat medium
+                  (URC_TierBiggest)                                                                ;; 3 anchor flat biggest
+                  (URC_TierFixed (URC_StakeScoreDeltaSumForClasses pool-id [tgt-class]))           ;; 4 score delta (class == son?3:4)
+                  (URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis distinct-fvts))                      ;; 5.1 book unclaimed
+                  (URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis))                                    ;; 5.2 checkpoint
                 ])
         )
     )

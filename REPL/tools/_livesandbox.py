@@ -697,9 +697,11 @@ def main():
             f'(load "{os.path.join(ROOT, "REPL", "Stage00_Sanboxes.repl")}")',
             # SIGN AS THE SANDBOX NAMESPACE KEY, for the whole replay.
             #
-            # Needed because an admin-gated step in the round -- `RPS::AA_MigrateMinInject` is
-            # one, and a schema backfill is ALWAYS admin-gated -- otherwise fails
-            # `enforce-guard` with "Keyset failure" before the composition is ever reached.
+            # Needed because an admin-gated step in the round -- a schema backfill is ALWAYS
+            # admin-gated, and since StoicSyntax-Prefixes.md 7.24 it is gated on MODULE ADMIN
+            # (`acquire-module-admin ouronet-ns.M`) rather than on an admin capability, which is
+            # strictly more -- otherwise fails `enforce-guard` with "Keyset failure" before the
+            # composition is ever reached.
             #
             # CORRECT FOR THIS CHECK, and the distinction matters. The question a round simulator
             # answers is "does this compose against live code", not "is the operator authorised":

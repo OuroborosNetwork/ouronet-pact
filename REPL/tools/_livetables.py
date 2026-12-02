@@ -86,6 +86,47 @@ SHIPPING = {
     # by its own staleness check, none by anybody noticing. PureV49 adds no table -- the leg
     # renumbering changes the ORDER of a list inside an existing row, not the schema -- so
     # this stays empty for it.
+    #
+    # FILLED A FOURTH TIME 2026-12-01, for the VESTA forge. `DispenserV8` adds exactly one
+    # table to a module whose other seven are all on chain, so it takes the same separate-file
+    # repair the three IgnisDistribution tables took one round earlier -- and for the same
+    # reason: `NEW_MODULES` is per-MODULE, so using it here would un-suppress all eight
+    # create-tables and abort the transaction on the first that already exists.
+    #
+    # Its sibling in this round took the OPPOSITE repair and the contrast is the useful part.
+    # `AQP-DOM` is a module that has never been deployed, so all three of its tables are new,
+    # the probe returns INCONCLUSIVE on all three (it cannot ask about a table whose module is
+    # absent), and it belongs in the bundler's `NEW_MODULES` -- which is where it now is.
+    # `Deploy/1_Pure/16_deploy.pact` was shipping `DOM|T|Epoch` COMMENTED OUT: the module would
+    # have loaded, passed every signature check, and died on the first read of the epoch
+    # history it exists to own. The V1 outage shape, caught by this tool.
+    # FILLED 2026-12-02 FOR PureV55, the elite-capacity round, and it is the SIXTH time this
+    # queue has been used -- every previous entry was removed by this tool's own staleness
+    # report rather than by anyone remembering, which is the argument for the queue being a
+    # claim with an expiry rather than a waiver list.
+    #
+    # BOTH ARE NEW TABLES ON MODULES THAT ARE ALREADY LIVE, which is precisely the case
+    # `NEW_MODULES` cannot serve: it is per-MODULE, so using it for AQP-DOM or DSP would
+    # un-suppress their other tables (P|T, P|MT, DOM|T|Epoch; DSP's nine) and abort the
+    # transaction on the first that already exists. `AQP-DOM` was in `NEW_MODULES` for V52 --
+    # correctly, the whole module was new then -- and was removed when V52 shipped. The same
+    # module now takes the opposite repair, and the contrast is the useful part.
+    #
+    # The evidence that these will exist is the deploy file named below, not a probe: a table
+    # whose DEPLOYED module does not declare it at all makes the chain answer "has no such
+    # member", which is neither "absent" nor "exists", so the probe correctly reports
+    # INCONCLUSIVE and records nothing.
+    "AQP-DOM.DOM|T|Mint":
+        "Deploy/PureV55/08_MANUAL_create-capacity-ledger-tables.pact -- the lane-token mint "
+        "ledger, keyed by reward token: base-paid / bonus-minted / below-minted / above-minted. "
+        "The only place the elite capacity expansion is observable in arrears, because the burn "
+        "and the two mints are supply movements on three DIFFERENT tokens.",
+    "DSP.VestaForge|Ledger":
+        "Deploy/PureV55/08_MANUAL_create-capacity-ledger-tables.pact -- the forge's own ledger: "
+        "what each of the four doors consumed and minted, per end form. Native VESTA supply "
+        "never says how much of itself exists because Raw was FROZEN at 2.25x rather than spent "
+        "at 1:1, and that uplift is the second half of the expansion coefficient.",
+
 }
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --
 # create it -- or the SOURCE RENAMED IT and the data sits under the old name, in which case

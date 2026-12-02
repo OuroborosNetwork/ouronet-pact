@@ -1,6 +1,6 @@
 # Tables, per module
 
-**Mode: `upgrade`.** 244 tables are defined across the modules in this plan.
+**Mode: `upgrade`.** 255 tables are defined across the modules in this plan.
 
 `(create-table X)` **fails if X already exists**, and which tables exist is a property of the chain that this repository cannot determine (see the note at the top of `REPL/tools/_deploybundle.py`). So ask the chain.
 
@@ -231,6 +231,11 @@ It returns a row per table that exists and errors on the first that does not, so
 (try "MISSING AQP|T|BenDpsfAnkMeta" (let ((x (describe-table AQP|T|BenDpsfAnkMeta))) "AQP|T|BenDpsfAnkMeta"))
 (try "MISSING AQP|T|BenDpnfAnkMeta" (let ((x (describe-table AQP|T|BenDpnfAnkMeta))) "AQP|T|BenDpnfAnkMeta"))
 (try "MISSING AQP|T|UserOccupancy" (let ((x (describe-table AQP|T|UserOccupancy))) "AQP|T|UserOccupancy"))
+;; 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact
+(try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
+(try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
+(try "MISSING DOM|T|Epoch" (let ((x (describe-table DOM|T|Epoch))) "DOM|T|Epoch"))
+(try "MISSING DOM|T|Mint" (let ((x (describe-table DOM|T|Mint))) "DOM|T|Mint"))
 ;; 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact
 (try "MISSING P|T" (let ((x (describe-table P|T))) "P|T"))
 (try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
@@ -314,6 +319,13 @@ It returns a row per table that exists and errors on the first that does not, so
 (try "MISSING P|MT" (let ((x (describe-table P|MT))) "P|MT"))
 (try "MISSING OuroEmission" (let ((x (describe-table OuroEmission))) "OuroEmission"))
 (try "MISSING OuroEmission|Cursor" (let ((x (describe-table OuroEmission|Cursor))) "OuroEmission|Cursor"))
+(try "MISSING IgnisDistribution" (let ((x (describe-table IgnisDistribution))) "IgnisDistribution"))
+(try "MISSING IgnisDistribution|Cursor" (let ((x (describe-table IgnisDistribution|Cursor))) "IgnisDistribution|Cursor"))
+(try "MISSING IgnisDistribution|Config" (let ((x (describe-table IgnisDistribution|Config))) "IgnisDistribution|Config"))
+(try "MISSING VestaForge|Config" (let ((x (describe-table VestaForge|Config))) "VestaForge|Config"))
+(try "MISSING VestaForge|Ledger" (let ((x (describe-table VestaForge|Ledger))) "VestaForge|Ledger"))
+(try "MISSING VestaEmission" (let ((x (describe-table VestaEmission))) "VestaEmission"))
+(try "MISSING VestaEmission|Cursor" (let ((x (describe-table VestaEmission|Cursor))) "VestaEmission|Cursor"))
 ```
 
 ## Inventory
@@ -385,6 +397,7 @@ It returns a row per table that exists and errors on the first that does not, so
 | `01_ANK.pact` | `P|T`, `P|MT`, `ANK|T|Anchor`, `ANK|T|BoostClass`, `ANK|T|AssetAnchors`, `ANK|T|BoostClassScoreLinks`, `ANK|T|Anchors`, `ANK|T|UserBoost` |
 | `02_SCORE.pact` | `P|T`, `P|MT`, `SCR|T|Score`, `SCR|T|UserScore`, `SCR|T|SleepStake`, `SCR|T|SF|Score`, `SCR|T|NF|TraitScore`, `SCR|T|NF|ClassScore`, `SCR|T|SF|DefRevision`, `SCR|T|NF|DefRevision`, `SCR|T|NF|TraitKeys`, `SCR|T|Triplet`, `SCR|T|ScoreEntityModel` |
 | `03_AQP.pact` | `P|T`, `P|MT`, `AQP|T|Pool`, `AQP|T|DPTFTracker`, `AQP|T|DPOFTracker`, `AQP|T|DPSFTracker`, `AQP|T|DPNFTracker`, `AQP|T|BenDptfTotal`, `AQP|T|BenDpsfNonceTotal`, `AQP|T|BenDpnfNonceTotal`, `AQP|T|BenDpsfAnkMeta`, `AQP|T|BenDpnfAnkMeta`, `AQP|T|UserOccupancy` |
+| `03b_DOM.pact` | `P|T`, `P|MT`, `DOM|T|Epoch`, `DOM|T|Mint` |
 | `04_RPS.pact` | `P|T`, `P|MT`, `FVT|T|RPS|Global`, `FVT|T|RPS|Member`, `FVT|T|RPS|User`, `FVT|T|RPS|Stream`, `FVT|T|MemberUserWeight`, `FVT|T|MemberVault`, `FVT|T|ForcedFixCount`, `FVT|T|RewardAggregate`, `FVT|T|ScoreEntityLink`, `FVT|T|MultipletFamily`, `FVT|T|UserPresence`, `FVT|T|AgencyFee`, `FVT|T|QualitySplit`, `FVT|T|DsaOracleConfig`, `FVT|T|MemberCounts`, `FVT|T|FarmTemplate`, `FVT|T|PendingMember` |
 | `04b_RPSC.pact` | *none* |
 | `05_FVT.pact` | `P|T`, `P|MT`, `FVT|T`, `FVT|T|VacateFreeze`, `FVT|T|SweepProgress` |
@@ -406,4 +419,4 @@ It returns a row per table that exists and errors on the first that does not, so
 | `01_INFO-TWO.pact` | *none* |
 | `02_KBunnies.pact` | *none* |
 | `04_AQP-BOOT.pact` | *none* |
-| `03_DSP+.pact` | `P|T`, `P|MT`, `OuroEmission`, `OuroEmission|Cursor` |
+| `03_DSP+.pact` | `P|T`, `P|MT`, `OuroEmission`, `OuroEmission|Cursor`, `IgnisDistribution`, `IgnisDistribution|Cursor`, `IgnisDistribution|Config`, `VestaForge|Config`, `VestaForge|Ledger`, `VestaEmission`, `VestaEmission|Cursor` |

@@ -141,6 +141,20 @@ NEEDS_LABEL = {"defcap count": [r"(?<![\d,]){v}\b[^.|\d]{0,20}?\bdefcaps?\b",
                "source files": [r"(?<![\d,]){v}\b[^.|\d]{0,20}?\bfiles?\b",
                                 r"\bfiles?\b[^|\d]{0,10}\|\s*{v}\s*\|"]}
 
+# NEAR-MISS KEYWORDS, keyed the same as NEEDS_LABEL but consulted by the STALE scan below,
+# not the ABSENT one -- a separate dict because the two checks have different false-positive
+# shapes. ABSENT needs a template anchored on the exact value (so "110 functions" cannot
+# satisfy a check about files 20 characters away); STALE only needs to know whether a
+# coincidental same-magnitude number is talking about THIS figure at all. Added 2026-11-29,
+# the day a real but unrelated "10,000" (a share-tier cap) and "9,999" (a forged-percentage
+# example) both drifted into `defun count`'s 1% window by sharing no more than four digits
+# with it -- the run() docstring already claims a near-miss "carries the same label nearby";
+# this is what makes that true for the two labels with no inherent distinctiveness of their
+# own (a bare four-digit number is not evidence of anything, the OPPOSITE of the six-digit
+# line count the module docstring calls out as needing no such help).
+NEAR_KEYWORDS = {"defun count": r"defuns?|functions?",
+                 "contract lines": r"\blines?\b"}
+
 
 def prose():
     out = {}
@@ -183,6 +197,7 @@ def run():
             continue
         lo, hi = int(val * 0.99), int(val * 1.01)
         near = re.compile(r"\b(\d{1,3}(?:,\d{3})+|\d{4,})\b")
+        kw = NEAR_KEYWORDS.get(label)
         for f, t in docs.items():
             for line in t.splitlines():
                 # A near-miss ON THE SAME LINE as the correct value is a deliberate
@@ -196,8 +211,20 @@ def run():
                     continue
                 for m in near.finditer(line):
                     other = int(m.group(1).replace(",", ""))
-                    if other != val and lo <= other <= hi:
-                        stale.append((label, val, other, f))
+                    if other == val or not (lo <= other <= hi):
+                        continue
+                    # A bare four-to-six-digit number is not evidence of anything for a
+                    # label with no inherent distinctiveness -- see NEAR_KEYWORDS above.
+                    # ANCHORED ON THE MATCH, not "anywhere on the line": a 92-char line
+                    # can carry the word "function" nowhere near this number and talking
+                    # about something else entirely (measured -- "a forged 9,999% ...
+                    # the function that takes its output", 70+ chars from the digits to
+                    # the word). Same discipline NEEDS_LABEL already uses for ABSENT.
+                    if kw:
+                        window = line[max(0, m.start() - 30):m.end() + 30]
+                        if not re.search(kw, window, re.I):
+                            continue
+                    stale.append((label, val, other, f))
     return figs, stale, absent
 
 

@@ -1,0 +1,924 @@
+;;<=========================================================================>
+;;|| FILE  REPL/modules/VESTA-FORGE.repl
+;;||
+;;|| Legend:  <<VF-n>>  the VESTA forge, driven END TO END
+;;||
+;;|| Source:  2_CITIZEN/Stage_Z/03_DSP+.pact          [VestaForge SubModule]
+;;||            A_SetVestaTokens, C_MintVesta, C_MintSleepingVesta,
+;;||            C_MintFrozenVesta, C_MintBlessedVesta, XI_VestaForgeBurnAndMint
+;;||          1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact   (the three ladders)
+;;||          1_SOVEREIGN/STAGE_01/2_Core/11_VST.pact           (C_Sleep / C_Freeze / C_Bless)
+;;||
+;;|| IT HAS ITS OWN ENTRYPOINT, for the reason modules/AQP-BOOT-VESTA.repl's header records:
+;;|| this suite ISSUES FOUR TOKENS, grants roles on them and creates three special links.
+;;|| Appended to a mid-chain suite, all of that would join the shared fixture of every suite
+;;|| loaded afterwards. Loading the chain here costs a few seconds and perturbs nothing.
+;;||
+;;|| WHAT IS COVERED HERE AND NOT IN [6.2.19]. That suite pins AQP-DOM's three LADDERS as
+;;|| pure arithmetic -- all 25 sleeping years, every max-years and frozen corner. This one
+;;|| pins what the forge DOES with them: that the right ladder is consulted for the right
+;;|| door, that the burn and the mint actually move the measured amounts, and that the uplift
+;;|| lands ESCROWED rather than spendable. A correct ladder wired to the wrong door passes
+;;|| [6.2.19] completely.
+;;<=========================================================================>
+(load "../deploy-stage00.repl")
+(load "../deploy-stage01.repl")
+(load "../deploy-stage02.repl")
+
+(print "")
+(print "================================================================")
+(print "FILE  REPL/modules/VESTA-FORGE.repl")
+(print "================================================================")
+(print "")
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-00 - the Dispenser is NOT autonomic, so the forge needs REAL roles")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-VF-00 · 01 · the asymmetry between the two halves of this mechanic ====
+(print "--- [TX-VF-00 · 01 · the asymmetry between the two halves of this mechanic] ---")
+;;THE COLLECT SIDE AND THE FORGE SIDE ARE AUTHORISED DIFFERENTLY, and the difference is easy to
+;;carry the wrong way between them. A DOMINANCE_SPLIT collect burns the lane token and mints the
+;;two splitees with NO grant of any kind, because DPTF's UR_AccountRoleMint/Burn read
+;;  (or <per-token role flag> (DALOS::UR_AutonomicRoles account))
+;;and DALOS lists (GOV|AQP|SC_NAME) among the autonomic accounts (pinned by
+;;modules/AQP-DOMINANCE-E2E.repl TX-DE2E-00).
+;;
+;;THE DISPENSER IS NOT ON THAT LIST. So every forge door needs a real, explicitly granted burn
+;;role on Raw and Condensed and a real mint role on VESTA -- which TX-VF-01 grants below, and
+;;which a production round must grant as a transaction. Pinned as a CONTRAST rather than as a
+;;bare fact: assert only that the Dispenser lacks the flag and the next reader to touch this
+;;cannot tell whether the list is consulted at all.
+(let
+    (
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (aqp:string (ref-DALOS::GOV|AQP|SC_NAME))
+        (dsp:string (DSP.GOV|DSP1|SC_NAME))
+    )
+    (map print
+        [ (expect "<<VF-1>> AQP|SC_NAME IS autonomic -- the collect side needs no grant"
+            true (ref-DALOS::UR_AutonomicRoles aqp))
+          (expect "<<VF-2>> DSP1|SC_NAME is NOT -- the forge side needs explicit roles"
+            false (ref-DALOS::UR_AutonomicRoles dsp))
+          (expect "<<VF-3>> and the VST escrow account IS autonomic, which is why C_Sleep works"
+            true (ref-DALOS::UR_AutonomicRoles (ref-DALOS::GOV|VST|SC_NAME)))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-01 - issue the four VESTA tokens, grant the roles, link the three states")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-VF-01 · 01 · env-sigs ====
+(print "--- [TX-VF-01 · 01 · env-sigs] ---")
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
+;;==== TX-VF-01 · 02 · four tokens in one bulk issue ====
+(print "--- [TX-VF-01 · 02 · four tokens in one bulk issue] ---")
+;;FOUR DISTINCT TICKERS, NOT "VESTA" FOUR TIMES. UDC_Makeid keys off the ticker plus the first
+;;12 characters of prev-block-hash, so same-ticker issuances in the same block collide on a raw
+;;table insert (U|DALOS::UDC_Makeid's own @doc, DPDC audit #33M). Distinct tickers in one bulk
+;;call is the shape that cannot collide.
+;;12 decimals, matching live VESTA -- and the precision the forge floors its output to. The
+;;fifth token, XVESTA, exists ONLY to be refused: a well-formed 6-decimal DPTF is the one bad
+;;shape A_SetVestaTokens cannot catch by looking at ids alone (<<VF-14b>>).
+(let
+    (
+        (patron:string KST.ANHD)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+    )
+    (print (format "<(issued)> => {}"
+        [(ref-TS01-C1::DPTF|C_Issue patron patron
+            ["PrimalVesta" "RawVesta" "CondensedVesta" "NativeVesta" "OddVesta"]
+            ["PVESTA" "RVESTA" "CVESTA" "NVESTA" "XVESTA"]
+            [12 12 12 12 6] [true true true true true] [true true true true true]
+            [true true true true true] [false false false false false]
+            [false false false false false] [true true true true true])]))
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-01b - roles, links and starting balances")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-VF-01b · 01 · env-sigs ====
+(print "--- [TX-VF-01b · 01 · env-sigs] ---")
+;;PK_DSP IS HERE AND IS NOT HERE AGAIN. Arming the conduit rotates a dispenser-owned account,
+;;so the operator's key signs for it -- once, post-deploy. Every forging transaction below
+;;(TX-VF-05 onward) signs with the FORGER'S key alone, which is the whole point of the
+;;rotation: after this block the Dispenser never signs for the forge again.
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] }
+      { "key": "PK_DSP", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
+;;==== TX-VF-01b · 02 · the grants the forge cannot work without ====
+(print "--- [TX-VF-01b · 02 · the grants the forge cannot work without] ---")
+(let*
+    (
+        (patron:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+        (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (dsp:string DSP.VESTA-FORGE|CONDUIT)
+        (raw:string    (ref-U|DALOS::UDC_Makeid "RVESTA"))
+        (cond-id:string (ref-U|DALOS::UDC_Makeid "CVESTA"))
+        (native:string (ref-U|DALOS::UDC_Makeid "NVESTA"))
+    )
+    ;;1]ARM THE CONDUIT FIRST. VESTA-FORGE|CONDUIT is DSP2, the Dispenser's SMART twin, and
+    ;;  it ships guarded by the dispenser KEYSET like every other dispenser account. Rotating
+    ;;  its governor to a capability guard over DSP|VESTA-FORGE-GOV is what lets DSP authorise
+    ;;  the account itself -- DALOS::UEV_SmartAccOwn accepts a smart account's governor guard
+    ;;  as one of three ownership proofs. WITHOUT THIS LINE EVERY DOOR NEEDS THE OPERATOR'S
+    ;;  KEY, which for a user-facing operation means no door opens at all; that is how this
+    ;;  constraint was found. It is a REQUIRED POST-DEPLOY TRANSACTION, not test scaffolding.
+    (ref-TS01-C1::DALOS|C_RotateGovernor patron dsp
+        (create-capability-guard (DSP.DSP|VESTA-FORGE-GOV)))
+    ;;2]The conduit needs an account row on each token before a role can be set on it
+    (map (lambda (i:string) (ref-TS01-A::DPTF|A_DeployAccount patron patron dsp i))
+        [raw cond-id native])
+    ;;3]BURN on the two inputs, MINT on the output. Exactly those three and nothing wider:
+    ;;  the forge never mints Raw or Condensed and never burns VESTA.
+    (ref-TS01-C1::DPTF|C_ToggleBurnRole patron patron dsp raw true)
+    (ref-TS01-C1::DPTF|C_ToggleBurnRole patron patron dsp cond-id true)
+    (ref-TS01-C1::DPTF|C_ToggleMintRole patron patron dsp native true)
+    ;;3b]And the OWNER needs a mint role on the two inputs to seed them. Issuing a token does
+    ;;   NOT confer one: DPTF|C>MINT checks UEV_AccountMintState unless <origin> is passed,
+    ;;   and <origin> is reserved for registering a first-mint amount (owner, 2026-12-01) --
+    ;;   which this fixture does not want, so it grants the role and mints the normal way,
+    ;;   exactly as [6.7]_VST.repl does before minting VST.
+    (ref-TS01-C1::DPTF|C_ToggleMintRole patron patron patron raw true)
+    (ref-TS01-C1::DPTF|C_ToggleMintRole patron patron patron cond-id true)
+    ;;4]VESTA needs its three special links before anything can be slept, frozen or blessed.
+    ;;  VST|C>SLEEP enforces DPTF::UEV_Sleeping on the token, so a missing link is not a
+    ;;  degraded forge -- it is a door that cannot open at all.
+    (ref-TS01-C2::VST|C_CreateSleepingLink patron patron native)
+    (ref-TS01-C2::VST|C_CreateFrozenLink patron patron native)
+    (ref-TS01-C2::VST|C_CreateBlessedLink patron patron native)
+    ;;5]Mint the forge inputs and spread them. ANHD is tier 7.5 -- every door open; EMMA is
+    ;;  tier 0.0 -- no sleeping years and no frozen door, which makes her the control.
+    (ref-TS01-C1::DPTF|C_Mint patron patron raw 10000.0 false)
+    (ref-TS01-C1::DPTF|C_Mint patron patron cond-id 10000.0 false)
+    (ref-TS01-C1::DPTF|C_Transfer patron patron KST.EMMA raw 1000.0 true)
+    (ref-TS01-C1::DPTF|C_Transfer patron patron KST.EMMA cond-id 1000.0 true)
+    (map print
+        [ (expect "<<VF-4>> the forge conduit may now BURN Raw" true
+            (ref-DPTF::UR_AccountRoleBurn raw dsp))
+          (expect "<<VF-5>> and Condensed" true
+            (ref-DPTF::UR_AccountRoleBurn cond-id dsp))
+          (expect "<<VF-6>> and may MINT native VESTA" true
+            (ref-DPTF::UR_AccountRoleMint native dsp))
+          ;;THE NEGATIVE HALF OF THE GRANT, and the reason it is worth a line: a toggle applied
+          ;;to the wrong token, or applied too widely, is invisible to every test that only
+          ;;checks the three positives above.
+          (expect "<<VF-7>> but NOT mint Raw -- the forge never creates its own input" false
+            (ref-DPTF::UR_AccountRoleMint raw dsp))
+          (expect "<<VF-8>> and NOT burn native VESTA" false
+            (ref-DPTF::UR_AccountRoleBurn native dsp))
+          (format "<(links)> sleeping={} frozen={} blessed={}"
+            [ (ref-DPTF::UR_Sleeping native) (ref-DPTF::UR_Frozen native)
+              (ref-DPTF::UR_Blessing native) ])
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-02 - every door refuses while the forge is unconfigured")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-VF-02 · 01 · env-sigs ====
+(print "--- [TX-VF-02 · 01 · env-sigs] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== TX-VF-02 · 02 · the four refusals, before A_SetVestaTokens has ever run ====
+(print "--- [TX-VF-02 · 02 · the four refusals, before A_SetVestaTokens has ever run] ---")
+;;THIS BLOCK CAN ONLY EXIST HERE, which is why it is the one piece of ordering in this file
+;;that matters: once TX-VF-03 writes the config row the state it tests is unreachable for the
+;;rest of the suite, and A_SetVestaTokens is a `write` with no delete.
+;;
+;;WHAT IT PROTECTS IS A MESSAGE, not a behaviour -- the doors would fail either way. Without
+;;UEV_VestaForgeConfigured the failure is Pact's bare row-not-found naming VestaForge|Config
+;;and the key "vesta", which on a freshly deployed round is a true statement of the mechanism
+;;and no statement at all of the cause: that the post-deploy transaction has not been sent yet.
+(let
+    (
+        (patron:string KST.ANHD)
+        (msg:string "The VESTA forge is not configured")
+    )
+    (map print
+        [ (expect-failure "<<VF-9>> C_MintVesta refuses" msg
+            (DSP.C_MintVesta patron patron 1.0))
+          (expect-failure "<<VF-10>> C_MintSleepingVesta refuses" msg
+            (DSP.C_MintSleepingVesta patron patron 1.0 1))
+          (expect-failure "<<VF-11>> C_MintFrozenVesta refuses" msg
+            (DSP.C_MintFrozenVesta patron patron 1.0))
+          (expect-failure "<<VF-12>> C_MintBlessedVesta refuses" msg
+            (DSP.C_MintBlessedVesta patron patron 1.0))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-03 - A_SetVestaTokens: the bad shapes, then the real one")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-VF-03 · 01 · env-sigs ====
+(print "--- [TX-VF-03 · 01 · env-sigs] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== TX-VF-03 · 02 · two refusals and the write ====
+(print "--- [TX-VF-03 · 02 · two refusals and the write] ---")
+;;BOTH REFUSALS WOULD OTHERWISE FAIL LATER AND WORSE. A phantom id surfaces inside a USER'S
+;;forge transaction as a transfer failure naming a token they never heard of; a <native-id>
+;;equal to <raw-id> makes C_MintVesta burn and mint the same token, which balances to a no-op
+;;plus a fee and looks from the outside like it worked.
+(let*
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (primal:string  (ref-U|DALOS::UDC_Makeid "PVESTA"))
+        (raw:string     (ref-U|DALOS::UDC_Makeid "RVESTA"))
+        (cond-id:string (ref-U|DALOS::UDC_Makeid "CVESTA"))
+        (native:string  (ref-U|DALOS::UDC_Makeid "NVESTA"))
+        (odd:string     (ref-U|DALOS::UDC_Makeid "XVESTA"))
+    )
+    (map print
+        [ (expect-failure "<<VF-13>> a phantom id is refused" "does not exist"
+            (DSP.A_SetVestaTokens primal raw cond-id "NOSUCHTOKEN-98c486052a51"))
+          (expect-failure "<<VF-14>> native = raw is refused" "must be distinct"
+            (DSP.A_SetVestaTokens primal raw cond-id raw))
+          ;;THE SHAPE NO ID CHECK CAN SEE. XVESTA exists, is distinct from the other three and
+          ;;is a perfectly good token -- it just carries 6 decimals where the rest carry 12.
+          ;;UC_VestaForgeOutput floors to the OUTPUT token's precision, so accepting this would
+          ;;truncate six digits off every forged amount forever: conservatively, silently, and
+          ;;without ever failing anything. That is the failure mode an enforce is for.
+          (expect-failure "<<VF-14b>> a native token with DIFFERENT decimals is refused"
+            "must carry the same number of decimals"
+            (DSP.A_SetVestaTokens primal raw cond-id odd))
+          (format "<(configured)> => {}" [(DSP.A_SetVestaTokens primal raw cond-id native)])
+          (expect "<<VF-15>> the primal reader round-trips" primal (DSP.UR_VestaPrimalId))
+          (expect "<<VF-16>> the raw reader round-trips" raw (DSP.UR_VestaRawId))
+          (expect "<<VF-17>> the condensed reader round-trips" cond-id (DSP.UR_VestaCondensedId))
+          (expect "<<VF-18>> the native reader round-trips" native (DSP.UR_VestaNativeId))
+          ;;A_SetVestaTokens IS A `write`, so it is callable again -- which makes "the refusal
+          ;;left the good row alone" a real question rather than a rhetorical one.
+          (expect-failure "<<VF-18b>> a LATER bad call is still refused, post-configuration"
+            "must carry the same number of decimals"
+            (DSP.A_SetVestaTokens primal raw cond-id odd))
+          (expect "<<VF-18c>> and the refusal did not disturb the configured row"
+            native (DSP.UR_VestaNativeId))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-04 - the three ladders, as the forge reads them")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-VF-04 · 01 · tier in, uplift out ====
+(print "--- [TX-VF-04 · 01 · tier in, uplift out] ---")
+;;THE NUMBERS ARE HARDCODED, NOT RE-DERIVED. Asserting
+;;  URCv_VestaSleepingOutput == UC_VestaForgeOutput(a, UCv_SleepingMultiplier(y), d)
+;;is a tautology that would survive the sleeping door being wired to the FROZEN ladder. These
+;;figures come from the owner's tables via AQP-DOM:
+;;  ANHD is tier 7.5 -> max years 5*(7-2) + (5-3) = 27, CAPPED at 25
+;;  frozen 40 + 2.5*(5-1) + 17.5*(7-3) = 120 percent extra -> 2.20x
+;;  VM(1) = 1.011978141345759135, VM(25) = 1.305244862652117320
+;;  EMMA is tier 0.0 -> max years 5*(0-2) = -10, FLOORED at 0, and no frozen door at all
+(let
+    (
+        (anhd:string KST.ANHD)
+        (emma:string KST.EMMA)
+    )
+    (map print
+        [ (expect "<<VF-19>> ANHD (tier 7.5) may sleep for 25 years -- the cap, not 27"
+            25 (DSP.URC_VestaMaxSleepYears anhd))
+          (expect "<<VF-20>> EMMA (tier 0.0) may not sleep at all"
+            0 (DSP.URC_VestaMaxSleepYears emma))
+          ;;THE FLOOR BITES AT ONE HUNDRED RAW, which is worth seeing plainly. CT_SLEEP_LADDER
+          ;;carries 18 decimals and VESTA has 12, so VM(1)*100 = 101.197814134575|9135 loses
+          ;;its last four digits and VM(25)*100 = 130.524486265211|7320 loses four of its own.
+          ;;These are the FLOORED figures, truncated and not rounded -- had the first draft of
+          ;;this suite kept the full-precision numbers it would have read as a forge defect
+          ;;rather than as the precision rule doing its job.
+          (expect "<<VF-21>> 100 Raw asleep one year -> 101.197814134575 VESTA"
+            101.197814134575 (DSP.URCv_VestaSleepingOutput anhd 100.0 1))
+          (expect "<<VF-22>> 100 Raw asleep 25 years -> 130.524486265211 VESTA"
+            130.524486265211 (DSP.URCv_VestaSleepingOutput anhd 100.0 25))
+          (expect "<<VF-23>> 100 Raw frozen at tier 7.5 -> 220 VESTA (2.20x)"
+            220.0 (DSP.URCv_VestaFrozenOutput anhd 100.0))
+          ;;THE FROZEN FLOOR IS AN ENFORCE AND NOT A ZERO, so it refuses rather than returning
+          ;;a 1.0x. "Cannot freeze" and "freeze at no uplift" are different answers and only
+          ;;one of them is a multiplier.
+          (expect-failure "<<VF-24>> EMMA cannot freeze at all -- tier 3 is a floor"
+            "Frozen VESTA requires Elite tier 3 or above"
+            (DSP.URCv_VestaFrozenOutput emma 100.0))
+          (expect-failure "<<VF-25>> and 26 years is off the end of the ladder"
+            "Sleeping term must be a whole number of years in 1..25"
+            (DSP.URCv_VestaSleepingOutput anhd 100.0 26))
+        ])
+)
+;;==== TX-VF-04 · 02 · the floor, where it bites ====
+(print "--- [TX-VF-04 · 02 · the floor, where it bites] ---")
+;;UC_VestaForgeOutput FLOORS, and this is the assertion that says which way. One smallest unit
+;;of a 12-decimal token, slept one year, wants 1.011978...e-12 -- strictly more than the token
+;;can represent. Floored it is exactly the unit paid in; rounded it would be two. A single
+;;rounding tick is nothing; a rounding tick in the MINT direction on every forge call forever
+;;is a mint the protocol never authorised.
+(let
+    (
+        (anhd:string KST.ANHD)
+        (unit:decimal 0.000000000001)
+    )
+    (map print
+        [ (expect "<<VF-26>> one unit asleep a year floors DOWN to one unit, never two"
+            unit (DSP.URCv_VestaSleepingOutput anhd unit 1))
+          (expect "<<VF-27>> and the pure helper agrees in isolation"
+            1.0 (DSP.UC_VestaForgeOutput 1.0 1.0119781413 0))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-05 - C_MintVesta: Raw in, VESTA out, every total measured")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-VF-05 · 01 · env-sigs ====
+(print "--- [TX-VF-05 · 01 · env-sigs] ---")
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
+;;==== TX-VF-05 · 02 · the plain door, with conservation on both tokens ====
+(print "--- [TX-VF-05 · 02 · the plain door, with conservation on both tokens] ---")
+;;BALANCES AND TOTAL SUPPLIES, not just balances. A door that transferred VESTA out of some
+;;pre-existing Dispenser float instead of minting it would move the user's balance correctly
+;;and leave the SUPPLY flat -- and so would a door that burned nothing. Four readings pin the
+;;whole trade: Raw leaves the user AND leaves existence, VESTA arrives AND comes into
+;;existence, one for one.
+(let*
+    (
+        (anhd:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (raw:string    (ref-U|DALOS::UDC_Makeid "RVESTA"))
+        (native:string (ref-U|DALOS::UDC_Makeid "NVESTA"))
+        (raw-bal0:decimal    (ref-DPTF::UR_AccountSupply raw anhd))
+        (raw-sup0:decimal    (ref-DPTF::UR_Supply raw))
+        (native-bal0:decimal (ref-DPTF::UR_AccountSupply native anhd))
+        (native-sup0:decimal (ref-DPTF::UR_Supply native))
+        (out:string (DSP.C_MintVesta anhd anhd 250.0))
+        (raw-bal1:decimal    (ref-DPTF::UR_AccountSupply raw anhd))
+        (raw-sup1:decimal    (ref-DPTF::UR_Supply raw))
+        (native-bal1:decimal (ref-DPTF::UR_AccountSupply native anhd))
+        (native-sup1:decimal (ref-DPTF::UR_Supply native))
+    )
+    (map print
+        [ (format "<(forged)> => {}" [out])
+          (expect "<<VF-28>> 250 Raw left the forger" 250.0 (- raw-bal0 raw-bal1))
+          (expect "<<VF-29>> and left existence -- it was BURNED, not pooled"
+            250.0 (- raw-sup0 raw-sup1))
+          (expect "<<VF-30>> 250 VESTA reached the forger" 250.0 (- native-bal1 native-bal0))
+          (expect "<<VF-31>> and was MINTED, not moved from a float"
+            250.0 (- native-sup1 native-sup0))
+          ;;THE CONDUIT MUST END FLAT. It is a conduit, not a vault: it receives the Raw,
+          ;;burns it, mints the VESTA and passes it on. A non-zero residue here is value
+          ;;stranded on a smart account nobody is watching -- and it would never show up in
+          ;;the four assertions above, which all balance perfectly either way.
+          (expect "<<VF-32>> and the conduit kept nothing: no Raw"
+            0.0 (ref-DPTF::UR_AccountSupply raw DSP.VESTA-FORGE|CONDUIT))
+          (expect "<<VF-33>> and no VESTA"
+            0.0 (ref-DPTF::UR_AccountSupply native DSP.VESTA-FORGE|CONDUIT))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-06 - C_MintSleepingVesta: the uplift is minted, and then LOCKED")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-VF-06 · 01 · env-sigs ====
+(print "--- [TX-VF-06 · 01 · env-sigs] ---")
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
+;;==== TX-VF-06 · 02 · 100 Raw -> 130.52 VESTA, asleep 25 years ====
+(print "--- [TX-VF-06 · 02 · 100 Raw -> 130.52 VESTA, asleep 25 years] ---")
+;;THE ASSERTION THAT MATTERS MOST IN THIS FILE is <<VF-37>>: the forger's SPENDABLE VESTA does
+;;not move. The uplift is a price, not a bonus -- 130.52 VESTA is minted, and all of it goes
+;;to VST|SC_NAME in escrow while the forger receives a dated DPOF claim. A door that minted the
+;;uplift straight to the user would pass a supply check, pass a burn check, and quietly hand
+;;out a 1.3x multiplier on liquid tokens.
+(let*
+    (
+        (anhd:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+        (raw:string    (ref-U|DALOS::UDC_Makeid "RVESTA"))
+        (native:string (ref-U|DALOS::UDC_Makeid "NVESTA"))
+        (s-native:string (ref-DPTF::UR_Sleeping native))
+        (vst:string (ref-DALOS::GOV|VST|SC_NAME))
+        (expected:decimal 130.524486265211)
+        (native-sup0:decimal (ref-DPTF::UR_Supply native))
+        (liquid0:decimal     (ref-DPTF::UR_AccountSupply native anhd))
+        (escrow0:decimal     (ref-DPTF::UR_AccountSupply native vst))
+        (nonces0:integer     (ref-DPOF::UR_NoncesUsed s-native))
+        (out:string (DSP.C_MintSleepingVesta anhd anhd 100.0 25))
+        (native-sup1:decimal (ref-DPTF::UR_Supply native))
+        (liquid1:decimal     (ref-DPTF::UR_AccountSupply native anhd))
+        (escrow1:decimal     (ref-DPTF::UR_AccountSupply native vst))
+    )
+    (map print
+        [ (format "<(forged)> => {}" [out])
+          (expect "<<VF-34>> 100 Raw bought an UPLIFTED 130.524486265211 VESTA, minted"
+            expected (- native-sup1 native-sup0))
+          (expect "<<VF-35>> all of which is escrowed on VST|SC_NAME"
+            expected (- escrow1 escrow0))
+          (expect "<<VF-36>> the forger holds a sleeping DPOF for the same amount"
+            expected (ref-DPOF::UR_AccountSupply s-native anhd))
+          (expect "<<VF-37>> and NOT ONE liquid VESTA more than before" 0.0 (- liquid1 liquid0))
+          (expect "<<VF-38>> exactly one new sleeping nonce was minted"
+            (+ nonces0 1) (ref-DPOF::UR_NoncesUsed s-native))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-06b - the sleep is REAL: the nonce will not release early")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-VF-06b · 01 · env-sigs ====
+(print "--- [TX-VF-06b · 01 · env-sigs] ---")
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
+;;==== TX-VF-06b · 02 · the maturity nobody in DSP wrote ====
+(print "--- [TX-VF-06b · 02 · the maturity nobody in DSP wrote] ---")
+;;THIS IS THE ASSERTION THAT RETIRED A WHOLE TABLE. HANDOFF-vesta-dominance-lane.md Sec9.2
+;;called the four forge functions an understatement, because Sleeping and Frozen are STATEFUL:
+;;burning 100 Raw for 130.52 VESTA locked 25 years needs the maturity recorded somewhere and
+;;early exit refused. Two shapes were costed -- a DPOF nonce carrying the date in its immutable
+;;meta-data, or a lock table in DSP.
+;;
+;;It needed NEITHER, because VST::C_Sleep already does the first one. The forge writes no lock
+;;state at all; what refuses the line below is VST's own maturity rule, reading a release date
+;;the forge never stored. A DSP-side copy would have been a second place for that rule to live
+;;and a second place for it to drift.
+(let*
+    (
+        (anhd:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+        (native:string (ref-U|DALOS::UDC_Makeid "NVESTA"))
+        (s-native:string (ref-DPTF::UR_Sleeping native))
+        (nonce:integer (ref-DPOF::UR_NoncesUsed s-native))
+    )
+    (map print
+        [ (expect-failure
+            "<<VF-39>> a 25-year nonce will not unsleep today -- and DSP stores no maturity"
+            (ref-TS01-C2::VST|C_Unsleep anhd anhd s-native nonce))
+          (format "<(still asleep)> nonce {} holds {} VESTA"
+            [nonce (ref-DPOF::UR_NonceSupply s-native nonce)])
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-07 - C_MintFrozenVesta: 2.20x at tier 7.5, and no door at tier 0")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-VF-07 · 01 · env-sigs ====
+(print "--- [TX-VF-07 · 01 · env-sigs] ---")
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
+;;==== TX-VF-07 · 02 · the frozen door ====
+(print "--- [TX-VF-07 · 02 · the frozen door] ---")
+;;FREEZING IS ONE-WAY: VST has no C_Unfreeze, so the escrowed VESTA never returns and the
+;;F| sibling is the only claim there will ever be. That is what a 2.20x uplift is paying for,
+;;and it is why the frozen ladder is richer than the sleeping one at the same tier.
+(let*
+    (
+        (anhd:string KST.ANHD)
+        (emma:string KST.EMMA)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (raw:string    (ref-U|DALOS::UDC_Makeid "RVESTA"))
+        (native:string (ref-U|DALOS::UDC_Makeid "NVESTA"))
+        (f-native:string (ref-DPTF::UR_Frozen native))
+        (vst:string (ref-DALOS::GOV|VST|SC_NAME))
+        (raw-sup0:decimal (ref-DPTF::UR_Supply raw))
+        (escrow0:decimal  (ref-DPTF::UR_AccountSupply native vst))
+        (frozen0:decimal  (ref-DPTF::UR_AccountSupply f-native anhd))
+        (out:string (DSP.C_MintFrozenVesta anhd anhd 100.0))
+    )
+    (map print
+        [ (format "<(forged)> => {}" [out])
+          (expect "<<VF-40>> 100 Raw burned" 100.0 (- raw-sup0 (ref-DPTF::UR_Supply raw)))
+          (expect "<<VF-41>> 220 VESTA escrowed on VST|SC_NAME -- the 2.20x of tier 7.5"
+            220.0 (- (ref-DPTF::UR_AccountSupply native vst) escrow0))
+          (expect "<<VF-42>> and 220 F|VESTA handed to the forger"
+            220.0 (- (ref-DPTF::UR_AccountSupply f-native anhd) frozen0))
+          ;;EMMA IS THE CONTROL. She holds 1,000 Raw and is refused for one reason only: her
+          ;;tier. Without this line the frozen ladder could be wired to return 1.0x below
+          ;;tier 3 and every assertion above would still pass.
+          (expect-failure "<<VF-43>> EMMA (tier 0.0) is refused the frozen door entirely"
+            "Frozen VESTA requires Elite tier 3 or above"
+            (DSP.C_MintFrozenVesta emma emma 100.0))
+          ;;AND THE CONDUIT IS STILL FLAT. <<VF-32>>/<<VF-33>> checked this after the PLAIN door,
+          ;;whose last leg is an ordinary transfer. These two doors hand off through VST instead
+          ;;(C_Freeze/C_Sleep move the token to VST|SC_NAME themselves), so "the conduit keeps
+          ;;nothing" is a DIFFERENT claim here and needs its own reading -- a door that minted
+          ;;into the conduit and escrowed a stale balance would satisfy every figure above.
+          (expect "<<VF-43b>> and the conduit kept no VESTA after the frozen door"
+            0.0 (ref-DPTF::UR_AccountSupply native DSP.VESTA-FORGE|CONDUIT))
+          (expect "<<VF-43c>> nor any Raw"
+            0.0 (ref-DPTF::UR_AccountSupply raw DSP.VESTA-FORGE|CONDUIT))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-08 - C_MintBlessedVesta: the only door Condensed has")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-VF-08 · 01 · env-sigs ====
+(print "--- [TX-VF-08 · 01 · env-sigs] ---")
+;;EMMA SIGNS FOR HERSELF HERE. The Dispenser is absent from this list, and after TX-VF-01b it
+;;never needs to be again -- the conduit answers to DSP|VESTA-FORGE-GOV, not to a key.
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] }
+      { "key": "PK_Emma", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
+;;==== TX-VF-08 · 02 · Condensed -> Blessed, one for one ====
+(print "--- [TX-VF-08 · 02 · Condensed -> Blessed, one for one] ---")
+;;ONE FOR ONE AND NO TIER REQUIREMENT, because Condensed is already the above-dominance half of
+;;a payout -- it has been earned at a premium once and is not paid a second one. Note which
+;;token the Raw supply does NOT move: <<VF-47>> is the assertion that this door reads
+;;<condensed-id> and not <raw-id>, which is the one way two same-shaped 1:1 doors could be
+;;confused with one another.
+(let*
+    (
+        (emma:string KST.EMMA)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (raw:string     (ref-U|DALOS::UDC_Makeid "RVESTA"))
+        (cond-id:string (ref-U|DALOS::UDC_Makeid "CVESTA"))
+        (native:string  (ref-U|DALOS::UDC_Makeid "NVESTA"))
+        (b-native:string (ref-DPTF::UR_Blessing native))
+        (cond-sup0:decimal (ref-DPTF::UR_Supply cond-id))
+        (raw-sup0:decimal  (ref-DPTF::UR_Supply raw))
+        (blessed0:decimal  (ref-DPTF::UR_AccountSupply b-native emma))
+        (out:string (DSP.C_MintBlessedVesta emma emma 400.0))
+    )
+    (map print
+        [ (format "<(forged)> => {}" [out])
+          (expect "<<VF-44>> 400 Condensed burned" 400.0
+            (- cond-sup0 (ref-DPTF::UR_Supply cond-id)))
+          (expect "<<VF-45>> 400 B|VESTA to the forger -- one for one, no uplift" 400.0
+            (- (ref-DPTF::UR_AccountSupply b-native emma) blessed0))
+          (expect "<<VF-46>> EMMA needed no Elite tier for this door -- she has none"
+            0 (DSP.URC_VestaMaxSleepYears emma))
+          (expect "<<VF-47>> and the RAW supply did not move: this door reads condensed-id"
+            raw-sup0 (ref-DPTF::UR_Supply raw))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-08b - the forge is BILLED, on every door")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-VF-08b · 01 · env-sigs ====
+(print "--- [TX-VF-08b · 01 · env-sigs] ---")
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
+;;==== TX-VF-08b · 02 · IGNIS actually leaves the forger ====
+(print "--- [TX-VF-08b · 02 · IGNIS actually leaves the forger] ---")
+;;AN UNBILLED USER OPERATION IS A KNOWN DEFECT CLASS HERE, and the forge is exactly the shape
+;;that could be one. These are CITIZEN `C_` functions, so they build no OutputCumulator of their
+;;own -- billing happens inside each sovereign Talos leg (TS01-C1's DPTF wrappers, TS01-C2's VST
+;;wrappers), each collecting its own IGNIS. Nothing in DSP would complain if a door were wired to
+;;a path that collected nothing, and nothing else in this suite would either: every balance,
+;;supply and escrow figure comes out identical whether the forge is free or not.
+;;
+;;SO THE ASSERTION IS JUST "> 0", DELIBERATELY. Pinning an exact figure here would pin the price
+;;of four unrelated sovereign operations and go red on any legitimate repricing of any one of
+;;them -- `[6.1.9]_PRICE-SWEEP.repl` and `[6.2.16]_AQP-PRICE-SWEEP.repl` are where prices belong.
+;;What this pins is that the meter runs at all.
+(let*
+    (
+        (anhd:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (before:decimal (ref-DALOS::UR_TF_AccountSupply anhd false))
+        (_forged:string (DSP.C_MintVesta anhd anhd 5.0))
+        (spent:decimal (- before (ref-DALOS::UR_TF_AccountSupply anhd false)))
+    )
+    (map print
+        [ (format "<(forged)> => {}" [_forged])
+          (expect (format "<<VF-51>> the plain door charged IGNIS: {} spent" [spent])
+            true (> spent 0.0))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-09 - the sleeping-years rule, at both ends and through the door")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-VF-09 · 01 · env-sigs ====
+(print "--- [TX-VF-09 · 01 · env-sigs] ---")
+;;EMMA SIGNS FOR HERSELF HERE. The Dispenser is absent from this list, and after TX-VF-01b it
+;;never needs to be again -- the conduit answers to DSP|VESTA-FORGE-GOV, not to a key.
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] }
+      { "key": "PK_Emma", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
+;;==== TX-VF-09 · 02 · zero, past the cap, and a tier with no cap at all ====
+(print "--- [TX-VF-09 · 02 · zero, past the cap, and a tier with no cap at all] ---")
+;;UEV_VestaSleepYears EXISTS FOR ITS MESSAGE, and these three lines are what justify it.
+;;UCv_SleepingMultiplier would refuse 0 and 26 on its own -- but with "must be a whole number
+;;of years in 1..25", which is true, unhelpful, and the WRONG REASON for EMMA: her limit is
+;;not 25, it is zero, and the only error that tells her so is this one. The two messages are
+;;asserted DISTINCTLY below; collapse them into one and that distinction silently disappears.
+(let
+    (
+        (anhd:string KST.ANHD)
+        (emma:string KST.EMMA)
+    )
+    (map print
+        [ (expect-failure "<<VF-48>> zero years is refused, by the tier rule"
+            "Sleeping VESTA takes 1..25 whole years at this account's Elite tier, not 0"
+            (DSP.C_MintSleepingVesta anhd anhd 10.0 0))
+          (expect-failure "<<VF-49>> 26 years is refused, naming ANHD's real cap of 25"
+            "Sleeping VESTA takes 1..25 whole years at this account's Elite tier, not 26"
+            (DSP.C_MintSleepingVesta anhd anhd 10.0 26))
+          ;;THE MESSAGE IS THE WHOLE POINT HERE: "1..0" reads oddly and says exactly the right
+          ;;thing -- there is no legal year for this account.
+          (expect-failure "<<VF-50>> and EMMA is told her cap is ZERO, not that 25 is the limit"
+            "Sleeping VESTA takes 1..0 whole years at this account's Elite tier, not 1"
+            (DSP.C_MintSleepingVesta emma emma 10.0 1))
+        ])
+)
+(print "")
+(commit-tx)
+
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-09b - the ownership check the defcap deliberately does NOT make")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-VF-09b · 01 · env-sigs: EMMA only, deliberately ====
+(print "--- [TX-VF-09b · 01 · env-sigs: EMMA only, deliberately] ---")
+;;PK_AncientHodler IS ABSENT FROM THIS LIST ON PURPOSE. That absence is the whole fixture, and it
+;;is the only env-sigs block in this file that omits it.
+(env-sigs
+    [ { "key": "PK_Emma", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
+;;==== TX-VF-09b · 02 · EMMA tries to forge ANHD's Raw ====
+(print "--- [TX-VF-09b · 02 · EMMA tries to forge ANHD's Raw] ---")
+;;DSP|C>FORGE-VESTA'S @doc CLAIMS AN ABSENCE, and an untested justification for a missing check is
+;;exactly the shadowed-gate shape the conventions warn about. It says there is no ownership check
+;;in the capability because the first leg of every door is a transfer out of <executor> and
+;;DPTF|C>DEBIT already enforces CAP_EnforceAccountOwnership on it -- so repeating it would be
+;;duplicated validation AND would forbid a future delegated forge.
+;;
+;;EVERY WORD OF THAT IS A CLAIM ABOUT CODE IN ANOTHER MODULE. If DPTF's debit path stopped
+;;enforcing ownership, or a door were reordered so the burn preceded the transfer, the forge would
+;;convert anyone's Raw for anyone -- and the comment explaining why that is safe would still be
+;;sitting there, reading as though it had been checked.
+;;
+;;THE DIRECTION OF THE ATTEMPT MATTERS, and the first draft of this block got it backwards:
+;;ANHD-signing, forging EMMA's Raw. <<VF-55>> passed and proved NOTHING -- EMMA is tier 0.0, so
+;;UEV_VestaSleepYears refused on the YEARS rule and the transfer leg was never reached. Caught the
+;;moment the expected MESSAGE was pinned instead of left blank: 'Sleeping VESTA takes 1..0 whole
+;;years' where 'Keyset failure' was claimed. An unqualified `expect-failure` would have carried
+;;that forever.
+;;
+;;SO IT RUNS THE OTHER WAY. EMMA signs and ANHD is the victim: ANHD is tier 7.5, so one year is
+;;comfortably inside his cap and the years rule has nothing to say, which leaves his KEYSET as
+;;the only thing that can refuse. His Raw balance is echoed below and is far above 10.
+;;
+;;THE EXPECTED TEXT IS TRUNCATED BECAUSE PACT TRUNCATES IT -- `[PK_Ancie...]`, not the full key
+;;name. Matching the prefix is what distinguishes this from EMMA's keyset, which is the only
+;;confusion that matters here; it is read off the run, not guessed.
+(let
+    (
+        (anhd:string KST.ANHD)
+        (emma:string KST.EMMA)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+    )
+    (map print
+        [ (format "<(ANHD's raw balance)> {}"
+            [(ref-DPTF::UR_AccountSupply (ref-U|DALOS::UDC_Makeid "RVESTA") anhd)])
+          (expect-failure
+            "<<VF-54>> EMMA cannot forge ANHD's Raw -- the transfer leg enforces ownership"
+            "Keyset failure (keys-all): [PK_Ancie"
+            (DSP.C_MintVesta emma anhd 10.0))
+          ;;AND THE SAME THROUGH A STATEFUL DOOR, which reaches VST rather than a plain transfer.
+          ;;A reader should not have to assume the first leg is shared across all four.
+          (expect-failure
+            "<<VF-55>> nor sleep it -- past the years rule, refused by the same leg"
+            "Keyset failure (keys-all): [PK_Ancie"
+            (DSP.C_MintSleepingVesta emma anhd 10.0 1))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-10 - the doors are on the GAS-FUNDED path, and it is not Talos that puts them there")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+(namespace "ouronet-ns")
+;;==== TX-VF-10 · 01 · the gas station's own whitelist ====
+(print "--- [TX-VF-10 · 01 · the gas station's own whitelist] ---")
+;;THE STANDING ARCHITECTURAL RULE IS "EVERYTHING MUST RUN FROM TALOS, OTHERWISE GAS FAILS", and
+;;the forge appears to break it: the four doors are CITIZEN `C_` functions on DSP, and DSP is not
+;;a Talos module. There is no `TS0x::VESTA|C_MintVesta` wrapper and the ABI does not list them --
+;;`Deploy/TALOS-ABI.json` covers Talos plus ATS/SWPLC, and no citizen `C_` has ever been in it.
+;;
+;;IT IS NOT BROKEN, AND THIS IS THE LINE THAT SAYS WHY. `DALOS.GAS_PAYER` Case 1 whitelists a
+;;single top-level form by PREFIX, and there are four prefixes, not one (01_DALOS.pact:474-479):
+;;    (coin.C_            (ouronet-ns.TS            (ouronet-ns.DSP            (ouronet-ns.STOAICO.
+;;`(take 15 ...)` against `"(ouronet-ns.DSP"` is a whole-module grant: the Dispenser sits beside
+;;Talos in that list because the daily minter has always needed it, and every forge door inherits
+;;it for free.
+;;
+;;PINNED BECAUSE IT IS A LOAD-BEARING ACCIDENT. Nothing in DSP declares that its functions are
+;;gas-payable; the property lives in a `take 15` inside DALOS, three modules away, and it is what
+;;makes a user-facing forge possible without a Talos wrapper. Narrow that prefix list -- a
+;;perfectly reasonable hardening, and RT-I already narrowed the neighbouring gassless-patron
+;;exemption for exactly that reason -- and all four doors stop being fundable, with no error
+;;anywhere near the forge.
+;;
+;;METHOD is modules/DALOS-ADMIN.repl <<DALOS-G2a>>'s and RedTeam/[RT-I]: drive DALOS.GAS_PAYER
+;;directly with `env-data` supplying `exec-code`, as chainweb does during buy-gas. ONE CASE PER
+;;TRANSACTION is the rule there, because `test-capability` grants the cap for the rest of the
+;;transaction -- so the CONTROL below gets its own.
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(env-data { "exec-code":
+    ;;The account names are deliberately arbitrary. Case 1 takes a PREFIX of the form's TEXT and
+    ;;never evaluates it -- which is itself the reason the prefix list is the whole protection.
+    ["(ouronet-ns.DSP.C_MintSleepingVesta \"patron\" \"forger\" 100.0 10)"] })
+(print
+    (expect "<<VF-52>> a forge door is a fundable single top-level form"
+        true (!= "" (format "{}" [(test-capability (DALOS.GAS_PAYER KST.EMMA 1000 0.0000001))])))
+)
+(env-sigs [])
+(env-data {})
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-10b - CONTROL: the whitelist is a whitelist")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+(namespace "ouronet-ns")
+;;==== TX-VF-10b · 01 · a near-miss prefix is refused ====
+(print "--- [TX-VF-10b · 01 · a near-miss prefix is refused] ---")
+;;WITHOUT THIS, <<VF-52>> PROVES NOTHING. A Case 1 that funded everything would pass it just as
+;;happily. `DSA` shares three letters with `DSP` and is a real Ouronet module (the delegation
+;;agencies), so it is the closest thing to the forge's own call shape that must still be refused.
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+(env-data { "exec-code": ["(ouronet-ns.AQP-DSA.UR_AgencyCount)"] })
+(print
+    (expect-failure "<<VF-53>> CONTROL: a NON-whitelisted module is refused the same door"
+        "Payable Modules / form count not satisfied"
+        (test-capability (DALOS.GAS_PAYER KST.EMMA 1000 0.0000001)))
+)
+(env-sigs [])
+(env-data {})
+(print "")
+(commit-tx)
+
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-VF-11 - the forge LEDGER counted every door, and the row closes")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+(namespace "ouronet-ns")
+;;==== TX-VF-11 · 01 · what the four doors booked ====
+(print "--- [TX-VF-11 · 01 · what the four doors booked] ---")
+;;WHY A LEDGER EXISTS AT ALL, and why these figures cannot be derived from supplies. Each door
+;;burns ONE token and mints ANOTHER, so DPTF records the movements and loses the PAIRING: native
+;;VESTA supply says how much exists and never how much of it exists because Raw was FROZEN at
+;;2.20x rather than spent plainly at 1:1. The Sleeping and Frozen uplifts are exactly where
+;;native VESTA outruns the Primal that paid for it, so without this row the second half of the
+;;expansion coefficient is unmeasurable.
+;;
+;;THE FIGURES ARE THIS FILE'S OWN. Every door above ran exactly once with a stated amount, so the
+;;ledger must now read them back: 250 + 5 + 100 + 100 Raw burned across the three Raw doors -- the
+;;5 is the SECOND plain forge, the one TX-VF-08 runs to measure the door's IGNIS charge, and
+;;missing it is exactly the arithmetic a stored total would have hidden -- 400 Condensed, and the
+;;four mint columns at 255 (plain, 1:1), 130.524486265211 (sleeping, the 10-year
+;;uplift of <<VF-34>>), 220 (frozen, the 2.20x of tier 7.5 in <<VF-41>>) and 400 (blessed, 1:1).
+;;Asserting them INDIVIDUALLY and not as a total is the point: a single sum would pass just as
+;;well if a door credited another door's column, which is the one mistake a six-argument write is
+;;actually prone to.
+(let*
+    (
+        (ref-DSP:module{DispenserV11} DSP)
+        (raw-burned:decimal (ref-DSP::UR_VestaRawBurned))
+        (cond-burned:decimal (ref-DSP::UR_VestaCondensedBurned))
+        (plain:decimal (ref-DSP::UR_VestaPlainMinted))
+        (sleeping:decimal (ref-DSP::UR_VestaSleepingMinted))
+        (frozen:decimal (ref-DSP::UR_VestaFrozenMinted))
+        (blessed:decimal (ref-DSP::UR_VestaBlessedMinted))
+    )
+    (map print
+        [ (format "<(ledger)> raw {} · condensed {} · plain {} · sleeping {} · frozen {} · blessed {}"
+            [raw-burned cond-burned plain sleeping frozen blessed])
+          (expect "<<VF-56>> the three Raw doors burned 250 + 5 + 100 + 100" 455.0 raw-burned)
+          (expect "<<VF-57>> the Blessed door burned 400 Condensed -- and no Raw" 400.0 cond-burned)
+          (expect "<<VF-58>> the plain door minted 255, one for one" 255.0 plain)
+          (expect "<<VF-59>> the sleeping door minted the 10-year uplift of 100"
+            130.524486265211 sleeping)
+          (expect "<<VF-60>> the frozen door minted the 2.20x of tier 7.5" 220.0 frozen)
+          (expect "<<VF-61>> the blessed door minted 400, one for one" 400.0 blessed)
+          ;;THE DERIVED FIGURES, AND THE ONE THAT ANSWERS THE OWNER'S QUESTION. The forge's
+          ;;uplift is native minted over input consumed -- 1,005.524486265211 over 855 -- which is
+          ;;the SECOND half of the expansion coefficient. The first half is AQP-DOM's
+          ;;URC_MintExpansion, the elite multiplier applied on the way IN. Multiplied together
+          ;;they are how much native VESTA exists per unit of nominal emission.
+          (expect "<<VF-62>> input consumed is the two burn columns" 855.0
+            (ref-DSP::URC_VestaForgeInputBurned))
+          (expect "<<VF-63>> native minted is the four mint columns, SUMMED and not stored"
+            1005.524486265211 (ref-DSP::URC_VestaForgeNativeMinted))
+          (expect "<<VF-64>> so this run's forge uplift is 1.176052x" 1.176052
+            (ref-DSP::URC_VestaForgeUplift))
+          ;;AND THE SPENDABLE SHARE IS THE SMALLER PART, which is the whole shape of the forge:
+          ;;750.52 of the 1,005.52 minted is escrowed or one-way (sleeping + frozen + blessed) and
+          ;;only 255 is liquid on arrival. <<VF-39>> proves that for one door; this proves it for
+          ;;the run.
+          (expect "<<VF-65>> only the plain door's output is liquid -- the rest is locked" true
+            (< plain (+ sleeping (+ frozen blessed))))
+        ])
+)
+(print "")
+(commit-tx)
+
+(print "")
+(print "================================================================")
+(print "VESTA-FORGE: the four doors, end to end")
+(print "================================================================")
+(print "")

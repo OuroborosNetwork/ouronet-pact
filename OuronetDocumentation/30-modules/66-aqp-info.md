@@ -34,7 +34,9 @@ _To be written._
 |---|---:|---|---|
 | *(unclassified)* | 119 | carries no StoicSyntax prefix | `CT_Bar`, `GOV|Demiurgoi`, `INFO_AQP-ANK|IssueNonFungibleAnchor`, `INFO_AQP-ANK|IssueNonFungibleSetAnchor`, `INFO_AQP-ANK|IssueSemiFungibleAnchor`, `INFO_AQP-ANK|IssueTrueFungibleAnchor` …+113 |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **functions** in the repository only: `INFO_AQP-DSA|CloseAgency`, `INFO_AQP-DSA|IssueAgency`, `INFO_AQP-DSA|ReopenAgency`
 
 **Capabilities** -- 2
 

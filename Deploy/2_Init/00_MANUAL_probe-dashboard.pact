@@ -1,4 +1,24 @@
 ;; ===========================================================================================
+;; SPENT, AND FOUR OF ITS QUERIES ARE NOW DEAD BY DESIGN -- 2026-12-01.
+;;
+;; This dashboard diagnosed the DPL-UR V14 round. **DPL-UR went into ARCHIVE MODE on
+;; 2026-09-25** (StoicSyntax-Prefixes.md 7.21): every reader was deleted deliberately, because a
+;; migrated read left in place is a second source of truth that drifts the moment either side is
+;; touched. The module now holds a governance capability and three constants.
+;;
+;; So `URC_PrimordialIDs`, `URC_StoaCollectionReceivers`, `URC_0001_HeaderV3` and
+;; `URC_0002_Primordials` do not exist anywhere in the tree -- not renamed, RETIRED. The four
+;; calls are COMMENTED OUT rather than repointed: their replacements live in the
+;; `2_CITIZEN/Stage_Z/AppReads/OuronetUI/` series under different names and different shapes, and
+;; a diagnostic for a round that landed two months ago should not be quietly turned into a
+;; diagnostic for something else.
+;;
+;; Found by `REPL/tools/_manualcalls.py`, which resolves every symbol a hand-authored deploy step
+;; names. Nothing else checks these files: `_deploybundle.py --check` diffs GENERATED batches and
+;; cannot see a manual step at all.
+;; ===========================================================================================
+
+;; ===========================================================================================
 ;; DASHBOARD DIAGNOSTIC -- dirty reads only. No gas, no signature, changes nothing.
 ;; ===========================================================================================
 ;; RUN EACH LAYER SEPARATELY, IN ORDER, AND STOP AT THE FIRST ONE THAT ERRORS.
@@ -45,7 +65,7 @@
 ;; L0 -- is the new module even there? Expect a list of 6 ids.
 ;;      If this errors, transaction 25 did not land.
 ;; -------------------------------------------------------------------------------------------
-(ouronet-ns.DPL-UR.URC_PrimordialIDs)
+;;RETIRED (DPL-UR archive mode, 2026-09-25):  (ouronet-ns.DPL-UR.URC_PrimordialIDs)
 
 
 ;; -------------------------------------------------------------------------------------------
@@ -53,7 +73,7 @@
 ;;      `URC_StoaCollectionReceivers` was `URC_KadenaCollectionReceivers` before the sweep, so
 ;;      a "no such member" here means the OLD module is still live and tx25 did not take.
 ;; -------------------------------------------------------------------------------------------
-(ouronet-ns.DPL-UR.URC_StoaCollectionReceivers)
+;;RETIRED (DPL-UR archive mode, 2026-09-25):  (ouronet-ns.DPL-UR.URC_StoaCollectionReceivers)
 
 
 ;; -------------------------------------------------------------------------------------------
@@ -137,8 +157,8 @@
 ;; -------------------------------------------------------------------------------------------
 ;; L7 -- the whole thing. Replace the account string with a real one.
 ;; -------------------------------------------------------------------------------------------
-(ouronet-ns.DPL-UR.URC_0001_HeaderV3 "<<<FILL: any live Ѻ. account>>>")
+;;RETIRED (DPL-UR archive mode, 2026-09-25):  (ouronet-ns.DPL-UR.URC_0001_HeaderV3 "<<<FILL: any live Ѻ. account>>>")
 
 ;; And the dashboard's other call, which does NOT scan any table -- so if L7 fails on L6's
 ;; gate but this one works, the node flag is confirmed as the sole cause.
-(ouronet-ns.DPL-UR.URC_0002_Primordials "<<<FILL: same account>>>" [])
+;;RETIRED (DPL-UR archive mode, 2026-09-25):  (ouronet-ns.DPL-UR.URC_0002_Primordials "<<<FILL: same account>>>" [])

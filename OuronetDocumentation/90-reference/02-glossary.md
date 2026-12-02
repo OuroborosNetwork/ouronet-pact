@@ -13,36 +13,36 @@ Counts are of definitions in the tree, interface declarations included.
 
 | prefix | uses | what it promises |
 |---|---:|---|
-| `UR_` | 1,593 | reads one row or field by key |
-| `C_` | 1,478 | client entry — builds the bill; reachable only through Talos |
-| `URC_` | 876 | reads and derives; no `enforce` |
-| `UEV_` | 709 | reads and `enforce`s; failure aborts the transaction |
-| `INFO_` | 675 | operation preview returning a client-facing cost and description |
-| `URCi_` | 668 | **cost reader** — the single source both billing and the preview call |
-| `A_` | 574 | admin-key mutation |
-| `UC_` | 555 | pure compute on arguments only — no table reads, no `enforce` |
-| `XI_` | 420 | internal write, this module only, under a capability |
-| `XE_` | 378 | entry point for other modules only |
-| `UDC_` | 352 | data construction — a named constructor for an object |
-| `CT_` | 281 | a constant, exposed as a function |
-| `URH_` | 193 | **scan** — walks a table. Off the execution path; cost grows with data |
-| `GOV|` | 163 | governance — keysets and protocol constants |
+| `UR_` | 1,654 | reads one row or field by key |
+| `C_` | 1,486 | client entry — builds the bill; reachable only through Talos |
+| `URC_` | 929 | reads and derives; no `enforce` |
+| `UEV_` | 719 | reads and `enforce`s; failure aborts the transaction |
+| `INFO_` | 678 | operation preview returning a client-facing cost and description |
+| `URCi_` | 669 | **cost reader** — the single source both billing and the preview call |
+| `A_` | 590 | admin-key mutation |
+| `UC_` | 573 | pure compute on arguments only — no table reads, no `enforce` |
+| `XI_` | 433 | internal write, this module only, under a capability |
+| `XE_` | 384 | entry point for other modules only |
+| `UDC_` | 357 | data construction — a named constructor for an object |
+| `CT_` | 282 | a constant, exposed as a function |
+| `URH_` | 195 | **scan** — walks a table. Off the execution path; cost grows with data |
+| `GOV|` | 164 | governance — keysets and protocol constants |
 | `CC_` | 148 | client entry that reaches a **scan** |
-| `P|` | 123 | policy — inter-module authorisation |
-| `WU_` | 83 | write — update |
-| `UCk_` | 78 | **key builder** — composes a table's composite row key. Pure; returns a string, not a table |
+| `P|` | 125 | policy — inter-module authorisation |
+| `WU_` | 87 | write — update |
+| `UCk_` | 80 | **key builder** — composes a table's composite row key. Pure; returns a string, not a table |
 | `XB_` | 64 | callable both internally and externally |
 | `SC_` | 52 | smart-contract account name — a constant, exposed as a function |
 | `CCp_` | 50 | client recipe that reaches a scan |
+| `URHC_` | 46 | scan and derive. Off the execution path |
+| `UCv_` | 44 | `UC_` whose `enforce` is intrinsic to its own computation |
 | `CAP_` | 43 | account-ownership enforcement |
-| `URHC_` | 40 | scan and derive. Off the execution path |
-| `URCv_` | 38 | `URC_` with an intrinsic guard |
-| `UCv_` | 36 | `UC_` whose `enforce` is intrinsic to its own computation |
+| `URCv_` | 42 | `URC_` with an intrinsic guard |
 | `WW_` | 28 | write — upsert |
 | `URCx_` | 27 | `URC_` auxiliary |
+| `AA_` | 25 | admin mutation that reaches a **scan** |
+| `WI_` | 24 | write — insert |
 | `AU_` | 22 | admin utility |
-| `AA_` | 21 | admin mutation that reaches a **scan** |
-| `WI_` | 21 | write — insert |
 | `UCx_` | 15 | pure-compute auxiliary — a helper factored out of a `UC_` |
 | `Cp_` | 14 | client multi-transaction recipe, no scan |
 | `XBv_` | 10 | `XB_` with an intrinsic guard |

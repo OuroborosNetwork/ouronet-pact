@@ -154,7 +154,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
     )
     (let
         (
@@ -177,7 +177,7 @@
         (ref-TS02-C3::AQP-SCR|C_IssueScoreFromModel anhd lumy model-id "TwAgencyB")
         ;; ONE class-0 vault shared by BOTH agencies
         (ref-TS02-C3::AQP-FVT|C_Issue anhd anhd "TwVault" 0 ouro)
-        (ref-TS02-C3::AQP-FVT|C_AddRewardLink anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id ouro false family-id)
+        (ref-TS02-C3::AQP-FVT|C_AddRewardLink anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id [ouro] false family-id false)
         (ref-TS02-C3::AQP-DSA|C_DefineDelegationVault anhd anhd fvt-id model-id 2000 family-id)
         (print
             (expect "<<2A-1>> the shared DSA vault is registered active" true (AQP-DSA.UR_DSA-TMP|Active fvt-id)))))
@@ -208,8 +208,8 @@
         (anhd:string KST.ANHD) (lumy:string KST.LUMY)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
     )
     (let
         (
@@ -273,8 +273,8 @@
         (anhd:string KST.ANHD) (lumy:string KST.LUMY) (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
     )
     (let
         (
@@ -362,12 +362,12 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-DPDC:module{DpdcV3} DPDC)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
     )
     ;;EMMA's frag -2 went into poolB earlier, so she is refunded here. 150000 frag -2 at the
     ;;TwSilverModel value (10.0, x0.001 fragment scale) = 1500 quintessence, which clears
@@ -454,11 +454,11 @@
         (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-RPS:module{AcquisitionRewardPerShareV14} RPS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-RPS:module{AcquisitionRewardPerShareV15} RPS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
     )
     (let
         (
@@ -554,7 +554,7 @@
     (
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
     )
@@ -668,10 +668,10 @@
         (dhoc:string "DHOC-98c486052a51")
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-DSA:module{DsaV8} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
     )
     (let
         (
@@ -683,7 +683,7 @@
         ;;...and a class-0 vault with a PLAIN lane and NO ladder family. `C_AddRewardLink` derives
         ;;the kind from the family, so BAR here IS the flat lane.
         (ref-TS02-C3::AQP-FVT|C_Issue anhd anhd "TwSoloVault" 0 ouro)
-        (ref-TS02-C3::AQP-FVT|C_AddRewardLink anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id ouro false "|")
+        (ref-TS02-C3::AQP-FVT|C_AddRewardLink anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id [ouro] false "|" false)
         (ref-TS02-C3::AQP-DSA|C_DefineDelegationVault anhd anhd fvt-id model-id 200 "|")
         (map print
           [ (expect "<<2A-32>> the single-score vault is registered active" true (ref-DSA::UR_DSA-TMP|Active fvt-id))
@@ -924,9 +924,9 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
     )
     (let
         (
@@ -1053,9 +1053,9 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
     )
     (let
         (

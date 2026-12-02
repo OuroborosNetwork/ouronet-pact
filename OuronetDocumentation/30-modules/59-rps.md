@@ -53,7 +53,10 @@ _To be written._
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 164 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `GOV|Demiurgoi`, `UDC_FVT|MultipletFamily`, `UDC_FVT|RPS|Global`, `UDC_FVT|RPS|Member` …+158 |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **functions** on chain only: `AA_MigrateMinInject`, `URC_FvtHasAnyMemberLink`, `URC_FvtUserStaleMemberCount`, `URC_StakeScoreDeltaSumForClasses`, `URC_StreamStatus`, `URC_TierBiggest`, `URC_TierFixed`, `URC_TierMedium`
+> - **functions** in the repository only: `URHC_BelowShareOfPayout`, `UR_FVT-RG|AboveDptfId`, `UR_FVT-RG|BelowDptfId`, `UR_FVT-RG|Epoch`, `UR_FVT-RU|BelowLastEpochOf`, `UR_FVT-RU|BelowShare`, `UR_FVT-RU|BelowShareOf`, `UR_FVT-RU|LastEpoch`
 
 **Capabilities** -- 10
 

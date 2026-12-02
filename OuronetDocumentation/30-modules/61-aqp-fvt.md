@@ -57,7 +57,8 @@ _To be written._
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
-> - **functions** in the repository only: `REPL_BootstrapTreasury`, `REPL_BootstrapVault`
+> - **functions** on chain only: `AA_MigrateStreamEligible`
+> - **functions** in the repository only: `REPL_BootstrapTreasury`, `REPL_BootstrapVault`, `UEV_RewardLinkShape`
 
 **Capabilities** -- 47
 

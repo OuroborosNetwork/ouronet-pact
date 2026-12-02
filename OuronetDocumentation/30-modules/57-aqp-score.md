@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `_NGx-eehHMgfU54HaxW5cka0WkcN7Y8H6tRjXCvGLNw` |
-| deployed size | 334,899 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionScoresV13` |
+| module hash | `V0I6vZpDsuRHtQDlFnT1IwcJMuAbKBfVYf0X9Rh5d6A` |
+| deployed size | 332,688 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionScoresV14` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact` |
 
 **Tables it owns** — 13
@@ -36,7 +36,7 @@ _To be written._
 
 `GOV`, `GOV|AQP-SCORE_ADMIN`, `P|AQP-SCORE|CALLER`, `P|SECURE-CALLER`, `SCR|C>COMBINE-TRIPLET-SCORE-MODEL`, `SCR|C>CONTROL-SCORE`, `SCR|C>CREATE-BOOST-CLASS-LINK-SCORE`, `SCR|C>CREATE-BOOST-LINK-SCORE`, `SCR|C>ENABLE-DEB-BOOST-SCORE`, `SCR|C>ISSUE-LIQUIDITY-SCORE`, `SCR|C>ISSUE-NF-SCORE-DEFINITION`, `SCR|C>ISSUE-NF-SET-SCORE-DEFINITION`, `SCR|C>ISSUE-NON-FUNGIBLE-SCORE`, `SCR|C>ISSUE-ORTO-FUNGIBLE-SCORE`, `SCR|C>ISSUE-SCORE-FROM-MODEL`, `SCR|C>ISSUE-SEMI-FUNGIBLE-SCORE`, `SCR|C>ISSUE-SF-SCORE-DEFINITION`, `SCR|C>ISSUE-SINGLE-SCORE-MODEL`, `SCR|C>ISSUE-TRIPLET`, `SCR|C>ISSUE-TRUE-FUNGIBLE-SCORE`, `SCR|C>LOCK-SCORE-DRIFT`, `SCR|C>ROTATE-OWNERSHIP-SCORE`, `SCR|C>SET-SINGLE-SHARE-WEIGHT`, `SCR|C>UPDATE-MULTIPLIERS`, `SCR|XE>APPLY-RAW-BASE-DELTA`, `SCR|XE>CREATE-AQPOOL-LINK`, `SCR|XE>CREATE-FVT-LINK`, `SCR|XE>DRAIN-BASE`, `SCR|XE>NUKE-SCORE-FOR-VACATE`, `SCR|XE>REFRESH-USER-SCORE-DEB`, `SCR|XE>REVOKE-AQPOOL-LINK`, `SCR|XE>UPDATE-LP-STAKE-DPTF-LP`, `SCR|XE>UPDATE-LP-STAKE-ORTO-LP`, `SCR|XE>UPDATE-STAKE-DPNF`, `SCR|XE>UPDATE-STAKE-DPOF`, `SCR|XE>UPDATE-STAKE-DPOF-SPECIAL`, `SCR|XE>UPDATE-STAKE-DPSF`, `SCR|XE>UPDATE-STAKE-DPTF`, `SCR|XI>ISSUE-SCORE`, `SCR|XI>X_ISSUE-NF-SCORE-DEFINITION`, `SECURE`
 
-**Functions** — 272, grouped by what their prefix promises
+**Functions** — 271, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
@@ -50,7 +50,6 @@ _To be written._
 | `WW_` writers (upsert) | 7 | one write site each | `WW_NFClassScore`, `WW_NFDefRevision`, `WW_NFTraitKeys`, `WW_NFTraitScore`, `WW_SFDefRevision`, `WW_SFScore` …+1 |
 | `XI_` protected (internal) | 13 | this module only | `XI_Control`, `XI_CreateBoostClassLink`, `XI_CreateBoostLink`, `XI_EnableDebBoost`, `XI_Issue`, `XI_IssueNonFungibleScoreDefinitionCore` …+7 |
 | `XE_` protected (external) | 12 | for other modules; opens with the IMC gate | `XE_ApplyCollectableStakeDelta`, `XE_ApplyOrtoFungibleStakeDelta`, `XE_ApplyRawBaseDelta`, `XE_ApplyTrueFungibleStakeDelta`, `XE_CreateAqpoolLink`, `XE_CreateFvtLink` …+6 |
-| `AA_` admin (heavy) | 1 | admin key; reaches a scan somewhere in its tree | `AA_MigrateDriftLocked` |
 | `C_` client | 19 | reached via Talos, never called directly | `C_CombineTripletScoreModel`, `C_Control`, `C_CreateBoostClassLink`, `C_CreateBoostLink`, `C_EnableDebBoost`, `C_IssueLiquidityScore` …+13 |
 | `P|` policy | 10 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_DefineUnity`, `P|A_RemoveIMP`, `P|A_SetIMP` …+4 |
 | *(unclassified)* | 128 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `CT_EmptyCumulator`, `GOV|Demiurgoi`, `UDC_SCR|NF|ClassSchema`, `UDC_SCR|NF|DefRevision` …+122 |
@@ -61,7 +60,7 @@ _To be written._
 
 `GOV`, `GOV|AQP-SCORE_ADMIN`, `P|AQP-SCORE|CALLER`, `P|SECURE-CALLER`, `SCR|C>COMBINE-TRIPLET-SCORE-MODEL`, `SCR|C>CONTROL-SCORE`, `SCR|C>CREATE-BOOST-CLASS-LINK-SCORE`, `SCR|C>CREATE-BOOST-LINK-SCORE`, `SCR|C>ENABLE-DEB-BOOST-SCORE`, `SCR|C>ISSUE-LIQUIDITY-SCORE`, `SCR|C>ISSUE-NF-SCORE-DEFINITION`, `SCR|C>ISSUE-NF-SET-SCORE-DEFINITION`, `SCR|C>ISSUE-NON-FUNGIBLE-SCORE`, `SCR|C>ISSUE-ORTO-FUNGIBLE-SCORE`, `SCR|C>ISSUE-SCORE-FROM-MODEL`, `SCR|C>ISSUE-SEMI-FUNGIBLE-SCORE`, `SCR|C>ISSUE-SF-SCORE-DEFINITION`, `SCR|C>ISSUE-SINGLE-SCORE-MODEL`, `SCR|C>ISSUE-TRIPLET`, `SCR|C>ISSUE-TRUE-FUNGIBLE-SCORE`, `SCR|C>LOCK-SCORE-DRIFT`, `SCR|C>ROTATE-OWNERSHIP-SCORE`, `SCR|C>SET-SINGLE-SHARE-WEIGHT`, `SCR|C>UPDATE-MULTIPLIERS`, `SCR|XE>APPLY-RAW-BASE-DELTA`, `SCR|XE>CREATE-AQPOOL-LINK`, `SCR|XE>CREATE-FVT-LINK`, `SCR|XE>DRAIN-BASE`, `SCR|XE>NUKE-SCORE-FOR-VACATE`, `SCR|XE>REFRESH-USER-SCORE-DEB`, `SCR|XE>REVOKE-AQPOOL-LINK`, `SCR|XE>UPDATE-LP-STAKE-DPTF-LP`, `SCR|XE>UPDATE-LP-STAKE-ORTO-LP`, `SCR|XE>UPDATE-STAKE-DPNF`, `SCR|XE>UPDATE-STAKE-DPOF`, `SCR|XE>UPDATE-STAKE-DPOF-SPECIAL`, `SCR|XE>UPDATE-STAKE-DPSF`, `SCR|XE>UPDATE-STAKE-DPTF`, `SCR|XI>ISSUE-SCORE`, `SCR|XI>X_ISSUE-NF-SCORE-DEFINITION`, `SECURE`
 
-**Functions** -- 272, grouped by what the prefix promises
+**Functions** -- 271, grouped by what the prefix promises
 
 *Cost readers* (15) — price an operation; the exec path and the preview both call these
 
@@ -94,10 +93,6 @@ _To be written._
 *Client entry* (19) — builds the bill; reachable only through Talos
 
 `C_CombineTripletScoreModel`, `C_Control`, `C_CreateBoostClassLink`, `C_CreateBoostLink`, `C_EnableDebBoost`, `C_IssueLiquidityScore`, `C_IssueNonFungibleScore`, `C_IssueNonFungibleScoreDefinition`, `C_IssueNonFungibleSetScoreDefinition`, `C_IssueOrtoFungibleScore`, `C_IssueScoreFromModel`, `C_IssueSemiFungibleScore`, `C_IssueSemiFungibleScoreDefinition`, `C_IssueSingleScoreModel`, `C_IssueTriplet`, `C_IssueTrueFungibleScore`, `C_LockScoreDrift`, `C_RotateOwnership`, `C_SetSingleShareWeight`
-
-*Admin (heavy)* (1) — admin mutation reaching a heavy read
-
-`AA_MigrateDriftLocked`
 
 *Admin* (6) — admin-key mutations
 

@@ -29,4 +29,5 @@
 (load "[6.2.14]_AQP-MULTIPLET.repl") ;; MULTIPLET - IssueMultipletFamily OURO->Auryn->Elite (#79 Ph2)
 (load "[6.2.15]_AQP-NF-ANCHOR.repl") ;; NF-ANCHOR - IssueNonFungibleAnchor on a trait DPNF (#79 Ph2)
 (load "[6.2.16]_AQP-PRICE-SWEEP.repl") ;; PRICE-SWEEP - SCORE/RPS deter+components assertions
+(load "[6.2.19]_AQP-DOMINANCE.repl") ;; DOMINANCE - the Dominance Point curve + the Raw/Condensed replay
 

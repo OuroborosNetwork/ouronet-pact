@@ -64,15 +64,23 @@ It is computed from two independent halves, and the separation is the thing that
 mechanic affordable on chain:
 
 ```
-  lane half (tier-free, one number per inject, stored)   g
-  user half (pure function of the Elite tier)            m_u = (10 − major) / 10
+  lane half (account-free, one number per inject, STORED)   g
+  user half (the account's DEB, clamped to [1.0, 4.71])     m_u
 
-  the user's threshold for that epoch                    g × m_u
+  the user's threshold for that epoch                       g × m_u
 ```
 
-Because `m_u` factors out cleanly, **one stored number per inject serves every account at every
-Elite tier**. There is no ranking of users, no sort, no fan-out. The Dominance Point is **O(1) per
-user** and inject stays O(1) in stakers.
+Because `m_u` factors out cleanly, **one stored number per inject serves every account**. There is
+no ranking of users, no sort, no fan-out. The Dominance Point is **O(1) per user** and inject stays
+O(1) in stakers.
+
+**AND A THIRD TERM ARRIVED ON 2026-12-02 THAT IS NOT PART OF THE THRESHOLD AT ALL.** The elite
+capacity multiplier `M` (§2.3b) scales **the whole collection** — both legs — rather than deciding
+where the line falls. Keep the two straight when drawing anything: `m_u` moves the LINE, `M` moves
+the AMOUNT.
+
+> **The sign of `m_u` was INVERTED on 2026-12-02 and this section used to say
+> `m_u = (10 − major)/10`.** Read §2.3 before drawing anything that quotes a tier.
 
 ### 2.2 `g` — the lane half
 
@@ -95,8 +103,11 @@ user** and inject stays O(1) in stakers.
 
 "Raw" in both senses: no boost, no DEB, no bonus.
 
-**Verified against the publication:** V = 100,000 gives Base.Threshold = **15.206151 %** at tier 0
-(published 15.21) and **4.5618453 %** at tier 7 (published 4.56).
+**Verified against the publication, for the BASE curve:** V = 100,000 gives Base.Threshold =
+**15.206151 %** (published 15.21). The publication's companion figure of **4.56 % "at tier 7" is
+now WRONG, not merely stale** — it was `15.206151 × (10−7)/10`, and that factor was deleted on
+2026-12-02. Under the current rules a tier-7 account with the top DEB gets `15.206151 × 4.71 =
+71.62 %`. See §2.3; the gitbook page needs correcting.
 
 **The no-point sentinel is `−1.0`, not `0.0`.** `CT_DOM_NO_POINT = −1.0`. Zero would make
 `min(base, 0) = 0`, so the Raw portion would be 0 and *everything* would collect as Condensed —
@@ -106,20 +117,78 @@ Below `CT_DOM_MIN_VALUE = 1.000001` the formula is undefined (`log_SL(V)` is 0 a
 that and the policy floor the formula is **self-handling**: it returns a threshold above 100 % for
 V below ~7, so every user is under it and collects all Raw with no rule needing to say so.
 
-### 2.3 `m_u` — the Elite tier half
+### 2.3 `m_u` — the elite half. **REWRITTEN 2026-12-02; the sign INVERTED.**
 
-`m_u = (10 − major) / 10`, clamped to a major of [0, 10]:
+> **WHAT THIS SECTION USED TO SAY, because it was wrong in the direction that matters.**
+> `m_u = (10 − major)/10`, clamped to [0,10] — T0 1.0, T1 0.9, … T7 **0.3** — and:
+> *"Higher tier ⇒ lower threshold ⇒ dominance reached sooner ⇒ LESS Raw and MORE Condensed.
+> That is deliberate (owner, 2026-11-30): an elite holder is already a whale and already enjoys
+> the higher Frozen multipliers."*
+>
+> **Owner ruling, 2026-12-02, reverses it.** *"The purpose of the elite account is to increase
+> the mining capacity with Vesta tokens. Someone with a high elite account should be able to mint
+> more vesta tokens than someone simply splitting."* The old factor did the opposite, and it also
+> **paid for account-splitting twice over** — N accounts got smaller shares AND a bigger point
+> each. Measured: 67,600 elite AURYN on one account gave `0.3 g`; split 644 ways it gave `644 g`,
+> a **2,147× gain for splitting**.
 
-| tier | T0 | T1 | T2 | T3 | T4 | T5 | T6 | T7 |
+**`m_u` is now the account's DEB**, floored at 1.0 and capped at the top of `U|CT::CT_DEB`:
+
+```
+m_u = clamp( DALOS::UR_Elite-DEB(account) , 1.0 , 4.71 )      AQP-DOM::UC_DominanceDebFactor
+```
+
+| elite AURYN | 0 | 100 | 600 | 1,650 | 6,700 | 17,100 | 116,600 | 166,600 |
 |---|---|---|---|---|---|---|---|---|
-| `m_u` | 1.0 | 0.9 | 0.8 | 0.7 | 0.6 | 0.5 | 0.4 | 0.3 |
+| class | NOVICE | NOVICE | INVESTOR | MOGUL | MAGNATE | TYCOON | TITAN | TITAN |
+| `m_u` | **1.00** | 1.07 | 1.21 | 1.47 | 1.85 | 2.59 | 4.50 | **4.71** |
 
-**Higher tier ⇒ lower threshold ⇒ dominance reached sooner ⇒ LESS Raw and MORE Condensed.**
+**Higher DEB ⇒ higher threshold ⇒ dominance reached LATER ⇒ MORE Raw and LESS Condensed.** A UI
+should say this plainly: *your stake decides how much you earn; your elite AURYN decides how much
+of it comes out free.*
 
-That is deliberate (owner, 2026-11-30) and a UI should say so rather than let a user discover it:
-an elite holder is already a whale and already enjoys the higher Frozen multipliers, so the
-low-tier user gets a **larger Raw base on weaker multipliers** and the high-tier user a **smaller
-Raw base on stronger ones**. The design trades one against the other on purpose.
+**The floor of 1.0 is DALOS's own figure, not an arbitrary one.** `DALOS::UR_Elite` defaults an
+absent row to `DALOS|PLEB`, whose `deb` is 1.0, and `deb < 1.0` is how DALOS encodes *"this
+account does not exist"* (`UEV_EnforceAccountExists` **is** the test `deb >= 1.0`). So every
+existing account already reads at least the floor, and the clamp exists to make a sub-1.0 factor
+— which would *shrink* the point instead of widening it, the inverted sign all of this removes —
+unrepresentable. It is also the owner's stated base case: *"someone holding no Deb and no elite
+auryn works with the normal dominance point."*
+
+**A consequence worth knowing before you call it a bug.** Small pools have very large thresholds
+(42.25 % at V = 100), so `threshold × DEB` can exceed 100 % of the pool — and then **nobody is
+dominant and everybody collects Raw**. That is the documented meaning of "no dominance point",
+reached by arithmetic rather than by a sentinel, and it is deliberate: there is **no clamp**.
+
+### 2.3b `M` — the NEW elite capacity multiplier
+
+A second, independent elite term, and it multiplies the **whole collection** rather than the split:
+
+```
+M = 1 + 0.5 × log₂( 1 + floor(native elite AURYN) / 10,000 )    AQP-DOM::UC_EliteMultiplier
+```
+
+| native EA | 0 | 10,000 | 30,000 | 70,000 | 150,000 | 1,051,213 |
+|---|---|---|---|---|---|---|
+| `M` | **1.000000** | 1.500000 | 2.000000 | 2.500000 | 3.000000 | **4.364785** |
+
+Read it as **every doubling of (EA + 10,000) adds half a multiplier**. It is the owner's own step
+ladder — widths 10k, +20k, +40k, +80k … each worth +0.5× — expressed in closed form, which it
+reproduces *exactly* at every band edge and which needs no `CT_` table.
+
+**THE TWO TERMS READ TWO DIFFERENT ELITE-AURYN NUMBERS, ON PURPOSE.** DEB derives from
+`ELITE::URC_EliteAurynzSupply`, which sums **six** buckets (native + frozen + reservation +
+vesting + sleeping + hibernation). `M` reads `DPTF::UR_AccountSupply` on the elite AURYN id —
+**native only**, per the owner: *"no freezing or sleeping elite auryn counts for the elite auryn
+number."* So frozen elite AURYN buys **status** and **no capacity**: a TITAN whose whole holding
+is frozen has the same `M` as a NOVICE with nothing.
+
+**`M` is why VESTA emission has a provable ceiling.** `minted = E × Σ(shareᵢ × Mᵢ) ≤ E × max(M)`,
+and `max(M)` is pinned by the most elite AURYN that can ever exist — OURO supply 2,567,525 plus
+623,959 of user negative spend, over an elite-auryndex of 3.036, is **1,051,213**. So **VESTA
+emission can never exceed 4.364785× its nominal allocation, permanently**, and nothing raises
+that. Unlike Stoicism, where new servers raise the *rate* of supply growth, there is no
+acceleration mechanism here.
 
 ### 2.4 How a user's Raw share is actually computed
 
@@ -127,9 +196,28 @@ Raw base on stronger ones**. The design trades one against the other on purpose.
 
 ```
   k   = deb-score / base-score                        the boost carrier, computed ONCE
-  raw = Σ over unsettled epochs e of
-            drps_e × k × min( base-score , g_e × m_u )
+  raw-base  = Σ over unsettled epochs e of
+                  drps_e × k × min( base-score , g_e × m_u )
 ```
+
+and then, **at collect only** (`04_RPS.pact::XI_1|DominanceSplitPay`):
+
+```
+  raw       = floor( raw-base × M )
+  condensed = floor( (payout − raw-base) × M )
+```
+
+**The burn and the mints are deliberately unequal.** The lane funded `payout`; that is what is
+burned. What is minted is `payout × M`, and the difference is the elite expansion. So
+`raw + condensed ≠ payout` any more — it equals `payout × M` — and anything asserting the old
+identity is asserting the absence of the mechanic. At `M = 1.0` it reduces exactly to the old
+behaviour.
+
+**The expansion is recorded, because nothing else can see it.** `AQP-DOM.DOM|T|Mint` (keyed by the
+lane token) carries `base-paid`, `bonus-minted`, `below-minted`, `above-minted`;
+`URC_MintExpansion` is `(base + bonus) / base`. The burn and the two mints are supply movements on
+three *different* tokens, so no DPTF supply figure separates "earned" from "created by the
+multiplier".
 
 **Two different weights, deliberately.** Payment is measured on **DEB** score — what the RPS index
 already pays on — while dominance is measured on **BASE** score. Owner ruling: *boosts buy yield,
@@ -364,7 +452,37 @@ preview for a tier-2 account.**
 | `DSP.URCv_VestaSleepingOutput(account, amount, years)` | the exact output, already floored to 12 dp |
 | `DSP.URCv_VestaFrozenOutput(account, amount)` | the exact output; **throws below tier 3** |
 | `DSP.UR_Vesta{Primal,Raw,Condensed,Native}Id()` | the four ids — **never hard-code them** |
-| `RPS.URC_LiveClaimableSplit(...)` | the live Raw/Condensed split of what is claimable |
+| `AQP-RPSC.URC_LiveClaimableSplit(...)` | the live split of what is claimable — **SIX fields, see below** |
+| `AQP-DOM.URC_UserDominanceFactor(account)` | the account's `m_u` (its clamped DEB) |
+| `AQP-DOM.URC_UserEliteMultiplier(account)` | the account's `M`, from **native** elite AURYN |
+| `AQP-DOM.URC_MintExpansion(lane-token-id)` | the lane token's expansion coefficient so far |
+| `AQP-DOM.UR_Mint{BasePaid,BonusMinted,BelowMinted,AboveMinted}(id)` | the four ledger columns |
+| `DSP.URC_VestaForgeUplift()` | the forge's own uplift — native minted / input consumed |
+| `DSP.URC_VestaForge{InputBurned,NativeMinted}()` | the two derived forge totals |
+| `DSP.UR_Vesta{RawBurned,CondensedBurned}()` | what the doors have consumed |
+| `DSP.UR_Vesta{Plain,Sleeping,Frozen,Blessed}Minted()` | what they minted, per end form |
+
+**`URC_LiveClaimableSplit` IS IN `AQP-RPSC`, NOT `RPS`** — it always was, and this table used to
+say `RPS`. It is also a **bare object return**, so it is module-only by the interface
+object-return rule: reach it as `ouronet-ns.AQP-RPSC.URC_LiveClaimableSplit`.
+
+**AND IT RETURNS SIX FIELDS SINCE 2026-12-02, not three:**
+
+```
+{total, multiplier, raw-base, condensed-base, raw, condensed}
+```
+
+| field | meaning |
+|---|---|
+| `total` | the NOMINAL accrual — the same figure every other lane shows |
+| `raw-base` / `condensed-base` | the split of it. These two sum to `total` |
+| `multiplier` | the collector's `M` |
+| `raw` / `condensed` | what they **actually receive** — each base leg × `M`. These sum to `total × multiplier` |
+
+A page showing only `raw`/`condensed` cannot tell a user which part was **earned** and which part
+their **elite holding created**, and that difference is the one thing that makes elite AURYN
+legible. Show both pairs. A non-dominance lane answers the whole total as `raw`, zero
+`condensed`, and a `multiplier` of exactly `1.0`.
 
 `URCv_VestaSleepingOutput` takes `account` and reads nothing from it — it is there so a client can
 preview both doors through one shape.
@@ -595,3 +713,167 @@ buggy filter verbatim, so it failed when the bug was fixed — write assertions 
 | the four doors end to end | `REPL/modules/VESTA-FORGE.repl` |
 | deploy files 13/14 rehearsed | `REPL/modules/VESTA-FORGE-ARMING.repl` |
 | the lane end to end | `REPL/modules/AQP-DOMINANCE-E2E.repl` |
+
+---
+
+## 10. WHAT CHANGED — 2026-12-02, the ELITE CAPACITY REWRITE (`Deploy/PureV55`)
+
+**Read this before touching the Unity Emission page or the VestaForge page.** It changes what two
+numbers MEAN, adds a third, and makes one published figure wrong rather than stale. §2.3, §2.3b,
+§2.4 and §4.6 above have been rewritten in place; this section is the summary and the UI
+consequences.
+
+### 10.1 The sign of `m_u` inverted, and it was an owner ruling either way
+
+| | before (V52) | after (V55) |
+|---|---|---|
+| `m_u` | `(10 − EliteTierMajor) / 10` → T7 gives **0.3** | the account's **DEB**, clamped `[1.0, 4.71]` |
+| direction | higher tier ⇒ **narrower** point ⇒ less free Raw | higher DEB ⇒ **wider** point ⇒ more free Raw |
+
+Owner, 2026-12-02: *"The purpose of the elite account is to increase the mining capacity with
+Vesta tokens. Someone with a high elite account should be able to mint more vesta tokens than
+someone simply splitting."*
+
+The old direction also **paid for account-splitting twice over** — N accounts each got a smaller
+share *and* a bigger point. Measured against the real `CT_ET` brackets: 67,600 elite AURYN on one
+account gave `0.3 g`; split 644 ways it gave `644 g`, **a 2,147× gain for splitting**.
+
+**So do not treat the 2026-11-30 ruling quoted in §2.3 as the current one.** Both are owner
+rulings; the later one wins. The quoted text is kept because a reader who finds the old wording in
+the gitbook needs to know it was deliberate and then reversed.
+
+### 10.2 A third term: the capacity multiplier `M`
+
+```
+M = 1 + 0.5 × log₂( 1 + floor(native elite AURYN) / 10,000 )
+```
+
+Every doubling of `(EA + 10,000)` adds half a multiplier. `M(0) = 1.0` **exactly** — nobody is ever
+gated out of Raw.
+
+| native EA | 0 | 10,000 | 30,000 | 70,000 | 150,000 | 1,051,213 |
+|---|---|---|---|---|---|---|
+| `M` | 1.000000 | 1.500000 | 2.000000 | 2.500000 | 3.000000 | **4.364785** |
+
+**It multiplies the WHOLE collection, both legs.** The Dominance Point decides only the *split*.
+One sentence for the page: **your stake decides how much you earn; your elite AURYN decides how
+much of it comes out free, and how much there is.**
+
+### 10.3 🔴 Two different elite-AURYN numbers, and a page will get this wrong
+
+| term | reads | which elite AURYN |
+|---|---|---|
+| `m_u` | `UR_Elite-DEB` → `URC_EliteAurynzSupply` | **six buckets**: native + frozen + reservation + vesting + sleeping + hibernation |
+| `M` | `DPTF::UR_AccountSupply` on the elite AURYN id | **native only** |
+
+Owner: *"no freezing or sleeping elite auryn counts for the elite auryn number."*
+
+So **frozen elite AURYN buys STATUS and no CAPACITY.** A TITAN whose whole holding is frozen has a
+wide Dominance Point and the **same multiplier as a NOVICE with nothing**. If a page shows one
+"elite AURYN" figure beside both terms it is lying about one of them — call the two readers
+(`URC_UserDominanceFactor`, `URC_UserEliteMultiplier`) rather than deriving either from a balance.
+
+### 10.4 The published 4.56% figure is now WRONG, not stale
+
+It was `15.206151 × (10−7)/10`. The base curve is untouched and still gives **15.206151 %** at
+`V = 100,000`; a tier-7 account at the top DEB now gets `15.206151 × 4.71 = 71.62 %`.
+
+**Pages that must change:** anything quoting a `(10 − tier)/10` factor, any "DP by Elite tier"
+table running 1.0 → 0.3, and the companion 4.56% figure. The REPL assertion `<<DOM-2>>` was
+restated as the arithmetic identity (`base × 0.3`) so the external check on the *curve* survives
+without asserting a factor the module no longer has.
+
+### 10.5 The burn and the mints no longer balance, and a UI invariant dies with it
+
+A dominance collect **burns the nominal lane amount and mints `payout × M`**. There is no separate
+top-up mint; the difference *is* the top-up. So:
+
+- **`raw + condensed = total` is NO LONGER TRUE.** It equals `total × multiplier`.
+- `raw-base + condensed-base = total` still is, exactly.
+- At `M = 1.0` everything reduces to V52's behaviour, to the last digit.
+
+If any page or test asserts the old identity, it is now asserting the **absence** of the mechanic.
+
+### 10.6 Two new ledgers — the expansion coefficient the owner asked for
+
+The burn and the two mints are supply movements on **three different tokens**, so no supply figure
+separates *"minted because it was earned"* from *"minted because the collector holds elite AURYN"*.
+
+| reader | what it measures |
+|---|---|
+| `AQP-DOM.URC_MintExpansion(lane-token)` | **the way IN** — `(base-paid + bonus-minted) / base-paid` |
+| `DSP.URC_VestaForgeUplift()` | **the way OUT** — native minted / forge input consumed |
+
+```
+VESTA per unit of nominal emission = URC_MintExpansion × URC_VestaForgeUplift
+```
+
+Divide by the number of epochs for a per-day figure. The four `UR_Mint*` columns and the six
+`UR_Vesta*` columns underneath them are listed in §4.6.
+
+**Both read 0.0 / 1.0 until the first collect and the first forge** — they go through
+`with-default-read`, so a page must treat `1.0` as *"nothing has expanded yet"* and not as a
+measurement.
+
+### 10.7 The emission ceiling is now a publishable fact
+
+```
+minted = E × Σ(shareᵢ × Mᵢ)  ≤  E × max(M)
+```
+
+`max(M)` is pinned by the most elite AURYN that can **ever** exist — OURO supply 2,567,525 plus
+623,959 of user negative spend, over an elite-auryndex of 3.036, is **1,051,213**:
+
+> **VESTA emission can never exceed 4.364785× its nominal allocation. Permanently.**
+
+There is **no acceleration mechanism.** Unlike Stoicism, where new servers raise the *rate* at
+which supply grows, this ceiling is a function of OURO supply, which is itself capped. This is
+worth stating on the page in those terms — it is the strongest thing that can be said about VESTA
+supply, and it is only true because the ladder is logarithmic: the owner's original escalating
+step ladder measured ~47× and **climbed with elite AURYN supply**.
+
+### 10.8 Two consequences that look like bugs and are not
+
+**A small pool can have NO dominance point at all.** Thresholds are large on small pools (42.25 %
+at `V = 100`), so `threshold × DEB` can exceed 100 % of the pool — and then nobody is dominant and
+everyone collects Raw. That is the documented meaning of "no dominance point", reached by
+arithmetic rather than by the `−1.0` sentinel. **There is deliberately no clamp.**
+
+**A big elite holder can be a MINOR provider.** On `OuroLpFarm` the owner's own 43.53‰ stake sits
+under his DEB-widened point of 123.18‰, so he collects **100 % Raw** — and his `M` of 2.83 makes
+that Raw larger than the nominal total. A page showing "you are below the dominance point" next to
+"you received more than you accrued" is correct; both statements are about different quantities.
+
+### 10.9 The sweep-dust ruling — CLOSED, but a UI still has to know one thing
+
+Owner ruling, 2026-12-02: *"the last claimant sweep dust always has to be claimed as the below
+token, not the above token."* A **last claimant** (global unclaimed-count 1, or member count 1 on
+a farm) is paid the whole lane remainder, which exceeds their own accrual by accumulated floor
+dust — and that dust used to arrive as **Condensed** even for a staker entirely *beneath* their
+Dominance Point. Fixed in PureV55: the ABOVE leg is now the collector's own above-dominance share
+and BELOW is the remainder, so the dust falls to Raw by construction. `DEFECT-LEDGER` §8.62.
+
+**What a page must still account for.** `URC_LiveClaimableSplit` takes its total from
+`URC_LiveClaimable`, which has **no sweep branch**. So for the last claimant on a lane:
+
+| field | for a last claimant |
+|---|---|
+| `condensed` | **EXACT** |
+| `raw`, `total` | a **FLOOR** — short by the dust the collect will pay them as Raw |
+
+That is the better way round — the figure a client cannot reconcile is the one that can only be
+revised **upward** — but do not present `total` as exact for a last claimant.
+
+### 10.10 Still open — do not design around these as if settled
+
+- **`M` is sampled at COLLECT**, not per epoch, so a long unsettled window is scaled at the
+  multiplier held *then*. An account can buy elite AURYN immediately before claiming. Mitigation
+  (a latched `min`) is specified and **not shipped**; needs an owner decision.
+- **`DEFECT-LEDGER` §8.60** — on class-0 **farms** the Dominance Point is derived from a WSTOA
+  denominator and then compared against a **base score**, with nothing converting between them
+  (factor ~103×). The UI's dominance rail deliberately **disagrees with what a farm collect pays**
+  and says so. Do not "correct" a display to match the chain here; the finding is open.
+
+**Full derivation, the seven proposals measured and discarded, and the Sybil theorem that says
+why splitting cannot be closed inside one formula:**
+`OuronetInformational/SPEC-vesta-elite-capacity.md`.

@@ -237,7 +237,7 @@
         (patron:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (ref-SWP:module{SwapperV5} SWP)
         (split-smart:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (* 8.0 (ref-DALOS::UR_UsagePrice "smart")))
@@ -316,7 +316,7 @@
         (patron:string KST.ANHD)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (split-smart:[decimal]
             (ref-DALOS::URC_SplitSTOAPrices patron (* 6.0 (ref-DALOS::UR_UsagePrice "smart")))
         )
@@ -549,7 +549,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         (farm-id:string
             (let ((fid:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm")))
                 (if (try false (= (ref-FVT::UR_FVT|FvtClass fid) 0)) fid "skipped")
@@ -1169,14 +1169,14 @@
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (snakes-treasury-id:string (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
         (ouro:string (ref-DALOS::UR_OuroborosID))
     )
     (print (format "<(C_AddRewardLink Snakes<-OURO)> => \"{}\""
         [(ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (AQP-FVT.UR_FVT|OwnerKonto snakes-treasury-id)
-            snakes-treasury-id ouro false (ref-U|CT::CT_BAR))]))
+            snakes-treasury-id [ouro] false (ref-U|CT::CT_BAR) false)]))
     (map print
         [
         (expect "<<TX-BOOT-12c>> SnakesTreasury now carries TWO reward tokens (auryn + ouro)"
@@ -1225,7 +1225,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-ATS:module{AutostakeV4} ATS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         ;;
         (ouro:string        (ref-DALOS::UR_OuroborosID))
         (auryn:string       (ref-DALOS::UR_AurynID))
@@ -1653,7 +1653,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         ;;
         (ouro:string        (ref-DALOS::UR_OuroborosID))
         (f-cust:string      (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
@@ -1784,9 +1784,9 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         (ref-SWP:module{SwapperV5} SWP)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
         (members:[string] (ref-FVT::URH_FvtEnabledScoreEntityIdsForFvt farm-id))
         (m:string (at 0 members))
@@ -1850,8 +1850,8 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV14} RPS)
-        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-RPS:module{AcquisitionRewardPerShareV15} RPS)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
     )
     (let
         (
@@ -1975,7 +1975,7 @@
 (let
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV14} RPS)
+        (ref-RPS:module{AcquisitionRewardPerShareV15} RPS)
     )
     (let
         (
@@ -2667,7 +2667,7 @@
 (print "--- [TX-BOOT-14 · 02 · mint the three stand-in scores] ---")
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (patron:string KST.ANHD)
         (owner:string KST.ANHD)
@@ -3000,6 +3000,528 @@
 (expect-failure "<<TX-BOOT-STOICZERO>> [3] a source account that does not exist is NOT a no-op"
     (coin.UR_Balance "k:0000000000000000000000000000000000000000000000000000000000000000"))
 (commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+(print "")
+
+(begin-tx "TX-BOOT-CUSTODIANS-DRAIN - 1000 OURO/day out of CST1 until it hits 0, then a no-op")
+(print "")
+(print "=== TX-BOOT-CUSTODIANS-DRAIN - the CustodiansDrain cronoton's single step ========")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;ADDED 2026-11-29, with the function itself. CST1 (GOV|CST1|SC_NAME -- the Stage-One standard
+;;CUSTODIANS account, NOT the Stage-Two AQP-FVT delegation vault of a similar name) holds a
+;;~130k OURO stockpile with almost no agencies staked against it; rather than move it in one
+;;shot, AA_CustodiansDrainStep moves up to 1000/day. NO TABLE -- CST1's own balance IS the
+;;remaining state -- so this pins the three shapes that balance-as-state implies:
+;;  1 pre-genesis is a no-op that touches nothing (same shape as the emission's own)
+;;  2 a FULL day injects exactly the daily amount and leaves the remainder readable
+;;  3 a SHORT final day injects WHATEVER REMAINS (not the full daily amount) and the day
+;;    after that is a clean no-op, not a refusal -- a refusal would paint a working
+;;    cronoton red, same reasoning as every other no-op in this file.
+;;PK_CST IS NOT OPTIONAL. The inject moves money OUT of CST1, so CC_Inject's transfer runs
+;;DALOS.CAP_EnforceAccountOwnership against CST1 itself -- the same requirement the owner
+;;stated for the real cronoton (a dedicated signer, mainnet key 2e5ffa38..., "added in the
+;;Dalos Automaton Codex"). Confirmed the hard way: the first draft of this block omitted it
+;;and failed with "Keyset failure (keys-all): [PK_CST...]" from inside UEV_StandardAccOwn.
+(env-sigs
+    [   { "key": "PK_AOZ", "caps": [] }
+        { "key": "PK_AncientHodler", "caps": [] }
+        { "key": "PK_DSP", "caps": [] }
+        { "key": "PK_CST", "caps": [] }
+    ])
+;;====  TX-BOOT-CUSTODIANS-DRAIN · 01 · pre-genesis is a no-op, CST1 untouched  ====
+(print "--- [TX-BOOT-CUSTODIANS-DRAIN · 01 · pre-genesis is a no-op, CST1 untouched] ---")
+(env-chain-data { "block-height": 799999 })
+(let*
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ouro:string            (DALOS.UR_OuroborosID))
+        (before:decimal         (DPTF.UR_AccountSupply ouro DSP.CST1|SC_NAME))
+        (pre-genesis:string     (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault")))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-CUSTODIANS-DRAIN>> [1] pre-genesis says the drain has not started"
+            true (contains "not yet started" pre-genesis))
+        (expect "<<TX-BOOT-CUSTODIANS-DRAIN>> [1] ...and CST1's balance is untouched"
+            before (DPTF.UR_AccountSupply ouro DSP.CST1|SC_NAME))
+        ]
+    )
+    ""
+)
+;;====  TX-BOOT-CUSTODIANS-DRAIN · 02 · fund CST1 with a KNOWN stockpile  ====
+(print "--- [TX-BOOT-CUSTODIANS-DRAIN · 02 · fund CST1 with a KNOWN stockpile] ---")
+;;A LITERAL AMOUNT, not A_OuroMinterStageOne's own daily computation -- the point of this
+;;block is the DRAIN arithmetic, which needs a known starting balance to assert against
+;;exactly. Same two Talos calls A_OuroMinterStageOne itself makes to fund CST1 (mint onto
+;;the standard dispenser, then move the validators' share across) -- nothing new.
+(env-chain-data { "block-height": 800200 })
+(let
+    (
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ouro:string (DALOS.UR_OuroborosID))
+        (dispenser:string DSP.DSP1|SC_NAME)
+    )
+    (ref-TS01-C1::DPTF|C_Mint DSP.GASLESS-PATRON dispenser ouro 2500.0 false)
+    (ref-TS01-C1::DPTF|C_BulkTransfer DSP.GASLESS-PATRON dispenser [DSP.CST1|SC_NAME] ouro [2500.0])
+)
+(print (expect "<<TX-BOOT-CUSTODIANS-DRAIN>> [2] CST1 now holds exactly the fixture's 2,500.0 OURO"
+    2500.0 (DPTF.UR_AccountSupply (DALOS.UR_OuroborosID) DSP.CST1|SC_NAME)))
+;;====  TX-BOOT-CUSTODIANS-DRAIN · 03 · two FULL days drain exactly 1000/day  ====
+(print "--- [TX-BOOT-CUSTODIANS-DRAIN · 03 · two FULL days drain exactly 1000/day] ---")
+(let*
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ouro:string    (DALOS.UR_OuroborosID))
+        (day-1:string   (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault")))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-CUSTODIANS-DRAIN>> [3] day 1 injects exactly the daily amount"
+            true (contains "injected 1000" day-1))
+        (expect "<<TX-BOOT-CUSTODIANS-DRAIN>> [3] ...1,500.0 OURO remains in CST1 after day 1"
+            1500.0 (DPTF.UR_AccountSupply ouro DSP.CST1|SC_NAME))
+        ]
+    )
+    ""
+)
+(let
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ouro:string  (DALOS.UR_OuroborosID))
+        (day-2:string (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault")))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-CUSTODIANS-DRAIN>> [3] day 2 injects exactly the daily amount again"
+            true (contains "injected 1000" day-2))
+        (expect "<<TX-BOOT-CUSTODIANS-DRAIN>> [3] ...500.0 OURO remains in CST1 after day 2"
+            500.0 (DPTF.UR_AccountSupply ouro DSP.CST1|SC_NAME))
+        ]
+    )
+    ""
+)
+;;====  TX-BOOT-CUSTODIANS-DRAIN · 04 · the FINAL day injects whatever remains, not 1000  ====
+(print "--- [TX-BOOT-CUSTODIANS-DRAIN · 04 · the FINAL day injects whatever remains] ---")
+;;THE SHORT-BALANCE SHAPE ASKED FOR: "if the Ouro reaches 0 ... it injects the last amount".
+;;500.0 remains, so this firing must move 500.0 -- never refuse, never overshoot to 1000.
+(let
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ouro:string  (DALOS.UR_OuroborosID))
+        (day-3:string (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault")))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-CUSTODIANS-DRAIN>> [4] the short final day injects the REMAINDER, not 1000"
+            true (contains "injected 500" day-3))
+        (expect "<<TX-BOOT-CUSTODIANS-DRAIN>> [4] ...and says 0 OURO remains in CST1"
+            true (contains "0 OURO remaining" day-3))
+        (expect "<<TX-BOOT-CUSTODIANS-DRAIN>> [4] ...CST1 is now exactly drained to 0.0"
+            0.0 (DPTF.UR_AccountSupply ouro DSP.CST1|SC_NAME))
+        ]
+    )
+    ""
+)
+;;====  TX-BOOT-CUSTODIANS-DRAIN · 05 · fully drained is a no-op, not a refusal  ====
+(print "--- [TX-BOOT-CUSTODIANS-DRAIN · 05 · fully drained is a no-op, not a refusal] ---")
+;;A REFUSAL HERE WOULD PAINT A WORKING CRONOTON RED -- the same reasoning behind every other
+;;no-op in this file (AA_OuroMinterStageTwoLeg's already-settled leg, the empty Stoicism
+;;source above). The day after full drain must succeed and say so, forever.
+(let
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ouro:string     (DALOS.UR_OuroborosID))
+        (day-4:string    (DSP.AA_CustodiansDrainStep (ref-U|DALOS::UDC_Makeid "CustodiansVault")))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-CUSTODIANS-DRAIN>> [5] a fully-drained CST1 no-ops, it does not abort"
+            true (contains "fully drained" day-4))
+        (expect "<<TX-BOOT-CUSTODIANS-DRAIN>> [5] ...CST1 stays at exactly 0.0, not negative"
+            0.0 (DPTF.UR_AccountSupply ouro DSP.CST1|SC_NAME))
+        ]
+    )
+    ""
+)
+;;LEFT CLEAN FOR WHATEVER LOADS AFTER THIS FILE -- same reasoning as <<TX-BOOT-S2NOOP>>'s own
+;;rollback: this block exists to prove the drain arithmetic, not to leave CST1 actually
+;;drained for every subsequent REPL file in the pipeline.
+(rollback-tx)
+(env-sigs [])
+(env-chain-data { "block-height": 800200 })
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+(print "")
+
+(begin-tx "TX-BOOT-IGNIS-DISTRIBUTOR - 70/30 daily split of the DALOS Ignis pile")
+(print "")
+(print "=== TX-BOOT-IGNIS-DISTRIBUTOR - the IgnisDistributor cronoton's full flow =========")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;ADDED 2026-11-29, with the function itself. All IGNIS protocol fees pile up, uncollected, on
+;;GOV|DALOS|SC_NAME (the SMART Ouronet account that doubles as DSP.GASLESS-PATRON). This pins:
+;;  1 pre-genesis is a no-op that touches nothing (same shape as the emission's own)
+;;  2 the config setter's either/or admin gate (DSP admin alone is enough; so is DALOS alone)
+;;  3 the five FVTs' new IGNIS reward lanes, added the same way the real PureV51 manual step
+;;    does (TS02-C3.AQP-FVT|C_AddRewardLink), BEFORE the first inject ever reaches them
+;;  4 a record below the floor is a no-op that states the amount, not a refusal
+;;  5 a FULL record+settle: the six legs sum to the distributed amount exactly, Autostake's
+;;    IGNIS share actually left DALOS as OURO into Auryndex (not as IGNIS, and not reversed
+;;    into MORE Ignis -- the Sublimate/Compress distinction this whole function exists to get
+;;    right), and the day ends fully settled
+;;  6 settling again, or recording again the same day, is a silent no-op
+(env-sigs
+    [   { "key": "PK_AOZ", "caps": [] }
+        { "key": "PK_AncientHodler", "caps": [] }
+        { "key": "PK_DSP", "caps": [] }
+    ])
+;;====  TX-BOOT-IGNIS-DISTRIBUTOR · 01 · pre-genesis is a no-op, nothing touched  ====
+(print "--- [TX-BOOT-IGNIS-DISTRIBUTOR · 01 · pre-genesis is a no-op, nothing touched] ---")
+(env-chain-data { "block-height": 799999 })
+(let
+    (
+        (pre-genesis:string (DSP.A_IgnisDistributorStepZero))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [1] pre-genesis says the distributor has not started"
+            true (contains "not yet started" pre-genesis))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [1] ...day 0 recorded, nothing to settle yet"
+            0 (DSP.URC_IgnisDistributionLastRecorded))
+        ]
+    )
+    ""
+)
+(env-chain-data { "block-height": 800200 })
+;;====  TX-BOOT-IGNIS-DISTRIBUTOR · 02 · the config setter's either/or admin gate  ====
+(print "--- [TX-BOOT-IGNIS-DISTRIBUTOR · 02 · the config setter's either/or admin gate] ---")
+;;DSP admin ALONE must satisfy it (PK_DSP is already in this tx's env-sigs) -- the whole
+;;point of "either DALOS admin or DSP admin" is that NEITHER is required alongside the other.
+(let
+    (
+        (set-result:string (DSP.A_SetIgnisDistributionLimits 10000.0 100000.0))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [2] DSP admin alone sets the limits"
+            true (contains "floor 10000" set-result))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [2] ...the floor reads back exactly"
+            10000.0 (DSP.UR_IgnisDistributionMinThreshold))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [2] ...and the ceiling reads back exactly"
+            100000.0 (DSP.UR_IgnisDistributionMaxDaily))
+        ]
+    )
+    ""
+)
+;;====  TX-BOOT-IGNIS-DISTRIBUTOR · 03 · add the Ignis reward lane to all five FVTs  ====
+(print "--- [TX-BOOT-IGNIS-DISTRIBUTOR · 03 · add the Ignis reward lane to all five FVTs] ---")
+;;SAME CALL SHAPE Deploy/PureV51/04_MANUAL_add-ignis-reward-links.pact uses for real --
+;;proving the manual step actually compiles and runs, not just reads plausibly.
+;;
+;;TARGETS ARE THIS FIXTURE'S OWN LOCAL ENTITIES (UDC_Makeid "CustodiansVault" etc, the SAME
+;;derivation <<TX-BOOT-S2EMIT>> already relies on), NOT DSP.IGNIS-DIST|CUSTODIANS-VAULT and
+;;its siblings. Those five constants are the REAL, mainnet-confirmed ids -- deliberately
+;;hardcoded, per UC_IgnisDistributionSplit's own doc, specifically so they do NOT depend on
+;;this REPL's own prev-block-hash the way UDC_Makeid does. That is exactly why they cannot
+;;exist in any sandbox: AQP-BOOT's REAL mainnet run derived them under a hash this session
+;;never produces. Block [6] below proves the WIRING (UDC_IgnisDistributionLegs' `target`
+;;fields really are those five literals); this block and [7] prove the MECHANISM, against
+;;entities this session actually controls.
+(let
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (patron:string (DALOS.GOV|DALOS|SC_NAME))
+        (ignis-id:string (DALOS.UR_IgnisID))
+        (bar:string (U|CT.CT_BAR))
+        (targets:[string]
+            [ (ref-U|DALOS::UDC_Makeid "CustodiansVault")
+              (ref-U|DALOS::UDC_Makeid "SnakesTreasury")
+              (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury")
+              (ref-U|DALOS::UDC_Makeid "OuroLpFarm")
+              (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury") ]
+        )
+    )
+    (map
+        (lambda (fvt-id:string)
+            (TS02-C3.AQP-FVT|C_AddRewardLink
+                patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id [ignis-id] false bar false))
+        targets)
+    (map print
+        (map
+            (lambda (fvt-id:string)
+                (expect
+                    (format "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [3] {} now has an enabled Ignis lane" [fvt-id])
+                    true (AQP-FVT.UR_FVT-RG|RewardEnabled fvt-id ignis-id)))
+            targets))
+    ""
+)
+;;====  TX-BOOT-IGNIS-DISTRIBUTOR · 03b · the split math, on clean numbers, ambient-free  ====
+(print "--- [TX-BOOT-IGNIS-DISTRIBUTOR · 03b · the split math on a clean, controlled input] ---")
+;;800,000 = exactly 1,000 of UC_IgnisDistributionSplit's own 1/800 units, so every one of the
+;;six shares lands on a whole number with NOTHING left for subsidiary to absorb -- the single
+;;cleanest number to pin the OWNER'S STATED PERCENTAGES against, independent of whatever
+;;ambient Ignis this fixture has billed DALOS by this point in the suite (which block [4]
+;;below shows is NOT zero).
+(let
+    (
+        (split:[decimal] (DSP.UC_IgnisDistributionSplit 800000.0 1))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [3b] custodians = 70% exactly"
+            560000.0 (at 0 split))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [3b] snakes = 1.875% + 0.75% = 2.625% exactly"
+            21000.0 (at 1 split))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [3b] companyshares = 2.625% exactly, same as snakes"
+            21000.0 (at 2 split))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [3b] farm = 7.5% + 0.75% = 8.25% exactly"
+            66000.0 (at 3 split))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [3b] subsidiary = 8.25% exactly, same as farm (no dust here)"
+            66000.0 (at 4 split))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [3b] autostake = 8.25% exactly, already a whole Ignis unit"
+            66000.0 (at 5 split))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [3b] all six sum to the input exactly, no dust"
+            800000.0 (fold (+) 0.0 split))
+        ]
+    )
+    ""
+)
+;;====  TX-BOOT-IGNIS-DISTRIBUTOR · 04 · below the floor is a no-op that states the amount  ====
+(print "--- [TX-BOOT-IGNIS-DISTRIBUTOR · 04 · below the floor is a no-op] ---")
+;;DALOS already holds WHATEVER this fixture has billed it in gas by this point in the suite
+;;-- measured, NOT zero and NOT reliably below any fixed floor, which is exactly why this
+;;block reads the ambient balance rather than assuming it, and forces the no-op by raising
+;;the floor ABOVE it instead of hoping the floor is already above an unknown number.
+(let*
+    (
+        (ambient:decimal (DPTF.UR_AccountSupply (DALOS.UR_IgnisID) (DALOS.GOV|DALOS|SC_NAME)))
+        (raise:string (DSP.A_SetIgnisDistributionLimits (+ ambient 1000000.0) 100000.0))
+        (below-floor:string (DSP.A_IgnisDistributorStepZero))
+        (restore:string (DSP.A_SetIgnisDistributionLimits 10000.0 100000.0))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [4] below the floor is a no-op, not an abort"
+            true (contains "below the" below-floor))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [4] ...and names the ambient balance, not a placeholder"
+            true (contains (format "{}" [ambient]) below-floor))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [4] ...and nothing was recorded"
+            0 (DSP.URC_IgnisDistributionLastRecorded))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [4] ...and the floor is back to 10,000 for the rest of this test"
+            10000.0 (DSP.UR_IgnisDistributionMinThreshold))
+        ]
+    )
+    ""
+)
+;;====  TX-BOOT-IGNIS-DISTRIBUTOR · 05 · fund DALOS with a KNOWN Ignis TOP-UP  ====
+(print "--- [TX-BOOT-IGNIS-DISTRIBUTOR · 05 · fund DALOS with a KNOWN Ignis top-up] ---")
+;;A LITERAL AMOUNT ADDED ON TOP of the ambient balance block [4] just measured -- the total
+;;after this mint is `ambient + 73,000.0`, not a bare 73,000.0 (the ambient balance does not
+;;reset to zero just because this block wants a clean number). Every assertion from here on
+;;reads the REAL total back rather than assuming it, same principle as the floor fix above.
+;;NEITHER MINT-ROLE NOR A CLASS-0 BULK TRANSFER CAN TARGET A SMART ACCOUNT -- confirmed the
+;;hard way, twice: `DPTF|C_ToggleMintRole` on GOV|DALOS|SC_NAME aborted with "Non Smart
+;;Ouronet Accounts required for exec", and routing the Ignis through a STANDARD intermediate
+;;(DSP1) and bulk-transferring it onward aborted too -- `C_MultiBulkTransfer`'s CLASS-0 path
+;;requires the RECEIVER to be standard as well ("Operation requires a Standard DALOS
+;;Account"). Both restrictions make sense for a USER-FACING path; they are exactly why real
+;;IGNIS fees reach DALOS a DIFFERENT way -- the protocol's own internal billing machinery
+;;(XB_UpdateBalance), not a transfer. This fixture does the same thing those internals do:
+;;`test-capability (DALOS.SECURE)` stands in for the real caller-module IMC registration
+;;(P|UEV_IMC's own guard list includes `create-capability-guard (SECURE)`, which this
+;;satisfies), then XB_UpdateBalance sets the balance field directly, the same writer
+;;<<RT-J>>'s own doc names as what IGNIS/OUROBOROS balances actually go through.
+;;RESET TO EXACTLY ZERO FIRST, same writer as the top-up below -- the ambient balance block
+;;[4] measured is real and otherwise keeps growing with every suite change upstream of this
+;;point, which would make every assertion from here on a moving target for no reason this
+;;test cares about. Resetting is the SAME primitive ordinary billing already uses to CREDIT
+;;the account; using it to zero the account first is not a new capability, just the same
+;;write with a different number.
+(let
+    (
+        (dalos-sc:string (DALOS.GOV|DALOS|SC_NAME))
+    )
+    (test-capability (DALOS.SECURE))
+    (DALOS.XB_UpdateBalance dalos-sc false 0.0)
+    (test-capability (DALOS.SECURE))
+    (DALOS.XB_UpdateBalance dalos-sc false 73000.0)
+)
+(expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [5] DALOS now holds exactly the fixture's 73,000.0 IGNIS"
+    73000.0 (DPTF.UR_AccountSupply (DALOS.UR_IgnisID) (DALOS.GOV|DALOS|SC_NAME)))
+;;====  TX-BOOT-IGNIS-DISTRIBUTOR · 06 · record today's split, exactly once  ====
+(print "--- [TX-BOOT-IGNIS-DISTRIBUTOR · 06 · record today's split, exactly once] ---")
+;;73,000 is comfortably BELOW the 100,000 ceiling, so the whole balance is what gets split --
+;;no capping to pin separately here (the cap is CustodiansDrain-style `min`, already proven
+;;by UC_IgnisDistributionSplit's own construction: every leg is an exact multiple of input).
+(let*
+    (
+        (ignis-id:string (DALOS.UR_IgnisID))
+        (ip:integer (DPTF.UR_Decimals ignis-id))
+        (total:decimal (DPTF.UR_AccountSupply ignis-id (DALOS.GOV|DALOS|SC_NAME)))
+        (expected:[decimal] (DSP.UC_IgnisDistributionSplit total ip))
+        (recorded:string (DSP.A_IgnisDistributorStepZero))
+        (day:integer (DSP.URC_IgnisDistributionLastRecorded))
+        (again:string (DSP.A_IgnisDistributorStepZero))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [6] the six shares sum to the WHOLE balance, no dust"
+            total (fold (+) 0.0 expected))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [6] step zero reports a real record, not a no-op"
+            true (contains "recorded" recorded))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [6] ...day 1 is now the last recorded day"
+            1 day)
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [6] a SECOND firing the same day-bracket no-ops"
+            true (contains "already recorded" again))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [6] ...and still says six legs are owed"
+            true (contains "6 of 6" again))
+        ;;THE WIRING CHECK. Day 1's row was built by the REAL A_IgnisDistributorRecord, which
+        ;;calls UDC_IgnisDistributionLegs internally -- this reads the row back and confirms
+        ;;its five `target` fields are EXACTLY the five hardcoded mainnet constants (not the
+        ;;local UDC_Makeid ids this test's own leg-settlement below has to use instead, for
+        ;;the reason explained at block [3]). No injection is attempted against them; a point
+        ;;read on the ledger row is enough to prove the constants reached the row correctly.
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [6] leg 1's target is the REAL CustodiansVault id"
+            DSP.IGNIS-DIST|CUSTODIANS-VAULT (at "target" (DSP.UR_IgnisDistributionLeg day DSP.IGNIS-DIST-LEG|CUSTODIANS)))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [6] leg 5's target is the REAL SubsidiaryTreasury id"
+            DSP.IGNIS-DIST|SUBSIDIARY-TREASURY (at "target" (DSP.UR_IgnisDistributionLeg day DSP.IGNIS-DIST-LEG|SUBSIDIARY)))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [6] leg 6 is kind compress-fuel, rt-id is IGNIS (the token LEAVING DALOS)"
+            ["compress-fuel" (DALOS.UR_IgnisID)]
+            (let ((l (DSP.UR_IgnisDistributionLeg day DSP.IGNIS-DIST-LEG|AUTOSTAKE)))
+                [(at "kind" l) (at "rt-id" l)]))
+        ;;SAME ROW, READ BY RAW INDEX -- same style <<TX-BOOT-S2EMIT>> uses for
+        ;;EMISSION-LEG|*, exercising UCv_IgnisDistributionLegIndex DIRECTLY rather than only
+        ;;through UR_IgnisDistributionLeg's wrapper.
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [6] by-index leg 2 (snakes) amount matches the split"
+            (at 1 expected)
+            (at "amount" (at (DSP.UCv_IgnisDistributionLegIndex DSP.IGNIS-DIST-LEG|SNAKES)
+                (DSP.UR_IgnisDistributionLegs day))))
+        ]
+    )
+    ""
+)
+;;3c] UCv_IgnisDistributionLegIndex's OWN bounds check, named directly -- same shape
+;;<<TX-BOOT-S2LEDGER>> [1] pins for UCv_EmissionLegIndex.
+(map print
+    [
+        (expect-failure "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [3c] a leg number past the last one is REFUSED by name"
+            "Ignis distribution leg must be 1..6, got 7"
+            (DSP.UCv_IgnisDistributionLegIndex (+ 1 DSP.IGNIS-DIST-LEG|COUNT)))
+        (expect-failure "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [3c] ...and so is leg 0, which is what an off-by-one produces"
+            "Ignis distribution leg must be 1..6, got 0"
+            (DSP.UCv_IgnisDistributionLegIndex 0))
+    ]
+)
+;;====  TX-BOOT-IGNIS-DISTRIBUTOR · 07 · settle all six legs, in settlement order  ====
+(print "--- [TX-BOOT-IGNIS-DISTRIBUTOR · 07 · settle all six legs] ---")
+;;A SEPARATE, MANUALLY-RECORDED day 2, targeting the LOCAL entities block [3] just linked --
+;;exactly the substitution block [3]'s own comment explains. `test-capability` stands in for
+;;the real DSP|IGNIS-DISTRIBUTOR-RECORD cap (satisfied in production by
+;;A_IgnisDistributorRecord's own with-capability; this bypasses only the recording step,
+;;not AA_IgnisDistributorLeg's settlement, which runs for REAL below under its own cap).
+(env-chain-data { "block-height": 803080 })
+(let*
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ignis-id:string (DALOS.UR_IgnisID))
+        (auryndex:string (at 0 (DPTF.UR_RewardBearingToken (DALOS.UR_AurynID))))
+        (f-cust:string (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
+        (f-snak:string (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
+        (f-shar:string (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
+        (f-farm:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
+        (f-subs:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
+        (bh:integer (at "block-height" (chain-data)))
+        (today:integer (DSP.UC_IgnisDistributionDay bh))
+        (total:decimal (DPTF.UR_AccountSupply ignis-id (DALOS.GOV|DALOS|SC_NAME)))
+        (split:[decimal] (DSP.UC_IgnisDistributionSplit total (DPTF.UR_Decimals ignis-id)))
+        (legs:[object{DSP.IgnisDistributionLeg|Schema}]
+            [ { "kind": "inject", "rt-id": ignis-id, "amount": (at 0 split), "target": f-cust, "executed": false }
+              { "kind": "inject", "rt-id": ignis-id, "amount": (at 1 split), "target": f-snak, "executed": false }
+              { "kind": "inject", "rt-id": ignis-id, "amount": (at 2 split), "target": f-shar, "executed": false }
+              { "kind": "inject", "rt-id": ignis-id, "amount": (at 3 split), "target": f-farm, "executed": false }
+              { "kind": "inject", "rt-id": ignis-id, "amount": (at 4 split), "target": f-subs, "executed": false }
+              { "kind": "compress-fuel", "rt-id": ignis-id, "amount": (at 5 split), "target": auryndex, "executed": false } ]
+        )
+    )
+    ;;GOV|MD_DSP's guard IS ouronet-ns.DSP's own module-governance keyset -- enforcing it from
+    ;;OUTSIDE the module (this is bare top-level REPL code, not a DSP function body) hits
+    ;;Pact's self-admin protection ("Module admin necessary for operation but has not been
+    ;;acquired"), confirmed the hard way. `acquire-module-admin` is the primitive for exactly
+    ;;this, same as Deploy/PureV48/02_MANUAL_create-ouro-emission-tables.pact already uses it
+    ;;for a different reason (create-table); this grants it for the capability acquisition
+    ;;that follows.
+    (acquire-module-admin ouronet-ns.DSP)
+    (with-capability (DSP.DSP|IGNIS-DISTRIBUTOR-RECORD)
+        (DSP.XI_RecordIgnisDistribution today bh total total legs))
+    ;;NOTHING MOVED BY THIS CALL -- XI_RecordIgnisDistribution only writes the LEDGER. Day 1's
+    ;;record (block [6]) was never settled either (no leg of day 1 was ever touched -- that is
+    ;;the whole point of the substitution), so DALOS still holds its full `total` from block
+    ;;[6], untouched by anything since, and this day-2 row describes exactly that balance.
+    ""
+)
+(let*
+    (
+        (day:integer (DSP.URC_IgnisDistributionLastRecorded))
+        (auryndex:string (at 0 (DPTF.UR_RewardBearingToken (DALOS.UR_AurynID))))
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (f-cust:string (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
+        (ignis-id:string (DALOS.UR_IgnisID))
+        (total:decimal (DPTF.UR_AccountSupply ignis-id (DALOS.GOV|DALOS|SC_NAME)))
+        (expected-custodians:decimal (at 0 (DSP.UC_IgnisDistributionSplit total (DPTF.UR_Decimals ignis-id))))
+        (b-cust:decimal
+            (+ (AQP-FVT.UR_FVT-RG|AvailableRewards f-cust ignis-id)
+               (AQP-FVT.UR_FVT-RG|ZombieRewards f-cust ignis-id)))
+        (b-adex:decimal (ATS.UR_SingleRewardTokenRUR auryndex (DALOS.UR_OuroborosID) 1))
+        (leg-1:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|CUSTODIANS))
+        (leg-2:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|SNAKES))
+        (leg-3:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|COMPANYSHARES))
+        (leg-4:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|FARM))
+        (leg-5:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|SUBSIDIARY))
+        (leg-6:string (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|AUTOSTAKE))
+        (a-cust:decimal
+            (+ (AQP-FVT.UR_FVT-RG|AvailableRewards f-cust ignis-id)
+               (AQP-FVT.UR_FVT-RG|ZombieRewards f-cust ignis-id)))
+        (a-adex:decimal (ATS.UR_SingleRewardTokenRUR auryndex (DALOS.UR_OuroborosID) 1))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [7] leg 1 (custodians) injects its exact 70%-derived share"
+            true (contains (format "{}" [expected-custodians]) leg-1))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [7] ...and CustodiansVault's Ignis reward grew by exactly that"
+            expected-custodians (- a-cust b-cust))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [7] leg 6 (autostake) compresses, NOT sublimates -- OURO grew into Auryndex"
+            true (> a-adex b-adex))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [7] ...and DALOS's Ignis is now fully disbursed"
+            0.0 (DPTF.UR_AccountSupply ignis-id (DALOS.GOV|DALOS|SC_NAME)))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [7] the day now reads as FULLY settled"
+            true (DSP.URC_IgnisDistributionSettled day))
+        ;;FirstUnsettled stays at 1, NOT 0 -- day 1 (block [6]'s real record) was never
+        ;;settled on purpose (this test only ever settles the manually-recorded day 2), and
+        ;;FirstUnsettled reports the OLDEST outstanding day. Settling day 2 completely cannot
+        ;;close a gap day 1 itself left open; that is the gapless-cursor guarantee working
+        ;;exactly as designed, not a bug in this test.
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [7] FirstUnsettled still points at day 1, never settled here"
+            1 (DSP.URC_IgnisDistributionFirstUnsettled))
+        (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [7] re-settling an already-settled leg is a silent no-op"
+            true (contains "already settled" (DSP.AA_IgnisDistributorLeg day DSP.IGNIS-DIST-LEG|CUSTODIANS)))
+        ]
+    )
+    ""
+)
+;;LEFT CLEAN FOR WHATEVER LOADS AFTER THIS FILE -- same reasoning as <<TX-BOOT-S2NOOP>>'s own
+;;rollback: this block exists to prove the split/record/settle arithmetic, not to leave DALOS
+;;actually drained or the five FVTs actually re-linked for every subsequent REPL file.
+(rollback-tx)
+(env-sigs [])
+(env-chain-data { "block-height": 800200 })
 
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
 ;;|| NEXT                   >

@@ -103,6 +103,17 @@ Its companion is [`SPEC-round-simulator.md`](SPEC-round-simulator.md) — what
 `_livesandbox.py --round` does and, more importantly, **what it does not show**: it is a
 composition proof, not an authorisation one.
 
+## Scheduling it to fire — the AncientHoldings Hub's cronotons
+
+**[`CronotonSkills/SKILL.md`](CronotonSkills/SKILL.md)** is the hub for building and maintaining
+scheduled on-chain transactions ("cronotons") on the `@ancientpantheon/khronoton-core` engine the
+AncientHoldings Hub runs. Read it after a deploy round lands and before authoring the cronoton
+that fires the new entrypoint on a schedule — it covers the three gas-station-sponsorable Pact
+shapes (Case 1/2/3), the built-in planners, the server-resolver mechanism for Hub-specific data,
+the raw chained-cronoton JSON shape, and — the part worth checking even for a one-line change —
+the **key registry**: which public key is believed to sign for which Ouronet account, built from
+observed cronotons rather than the (encrypted, unreadable from here) Hub codex.
+
 ## Publishing the Audit Book and docs — read this before regenerating
 
 **[`HOW-AUDIT-PUBLISHING-WORKS.md`](HOW-AUDIT-PUBLISHING-WORKS.md)** is the procedure for

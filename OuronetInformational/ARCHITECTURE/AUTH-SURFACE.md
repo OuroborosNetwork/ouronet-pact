@@ -6,9 +6,9 @@
 
 | metric | value |
 |---|---|
-| entrypoints scanned | 1335 |
-| reaching at least one ownership enforce | 982 |
-| reaching NONE | 353 |
+| entrypoints scanned | 1352 |
+| reaching at least one ownership enforce | 994 |
+| reaching NONE | 358 |
 
 ## Per entrypoint
 
@@ -736,7 +736,6 @@
 | `01_ANK` | `P|A_Define` | — |
 | `01_ANK` | `P|A_RemoveIMP` | — |
 | `01_ANK` | `P|A_SetIMP` | — |
-| `02_SCORE` | `AA_MigrateDriftLocked` | — |
 | `02_SCORE` | `C_CombineTripletScoreModel` | `account:string`, `executor` |
 | `02_SCORE` | `C_Control` | `account:string`, `owner-konto` |
 | `02_SCORE` | `C_CreateBoostClassLink` | `account:string`, `owner-konto` |
@@ -779,13 +778,16 @@
 | `03_AQP` | `P|A_Define` | — |
 | `03_AQP` | `P|A_RemoveIMP` | — |
 | `03_AQP` | `P|A_SetIMP` | — |
-| `04_RPS` | `AA_MigrateMinInject` | — |
+| `03b_DOM` | `P|A_Add` | — |
+| `03b_DOM` | `P|A_AddIMP` | — |
+| `03b_DOM` | `P|A_Define` | — |
+| `03b_DOM` | `P|A_RemoveIMP` | — |
+| `03b_DOM` | `P|A_SetIMP` | — |
 | `04_RPS` | `P|A_Add` | — |
 | `04_RPS` | `P|A_AddIMP` | — |
 | `04_RPS` | `P|A_Define` | — |
 | `04_RPS` | `P|A_RemoveIMP` | — |
 | `04_RPS` | `P|A_SetIMP` | — |
-| `05_FVT` | `AA_MigrateStreamEligible` | — |
 | `05_FVT` | `CC_ClearPoolSweep` | — |
 | `05_FVT` | `CC_Collect` | `UR_Konto`, `account`, `account:string`, `client`, `executor`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `05_FVT` | `CC_CollectableStakeFlow` | `UR_OwnerKonto`, `account`, `account:string`, `id`, `id:string`, `owner-id`, `owner-id:string`, `receiver`, `sender` |
@@ -1315,7 +1317,6 @@
 | `05_STOAICO` | `AA_FlushUncollected` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `05_STOAICO` | `A_InitialiseDistributionVault` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `05_STOAICO` | `A_Inject` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver`, `sender` |
-| `05_STOAICO` | `A_MigrateGeneralFields` | — |
 | `05_STOAICO` | `A_Stake` | `DALOS|SC_NAME`, `UR_Konto`, `account:string`, `client`, `id`, `id:string`, `patron` |
 | `05_STOAICO` | `A_Unstake` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron` |
 | `05_STOAICO` | `Ap_FlushUncollectedSlice` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
@@ -1337,13 +1338,29 @@
 | `99_TS02-CPAD` | `SPARK|C_RedemAllSparks` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender`, `spark-id` |
 | `99_TS02-CPAD` | `SPARK|C_RedemFewSparks` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender`, `spark-id` |
 | `99_TS02-CPAD` | `STOAICO|C_Collect` | — |
+| `03_DSP+` | `AA_CustodiansDrainStep` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_DSP+` | `AA_IgnisDistributorFullFlow` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_DSP+` | `AA_IgnisDistributorLeg` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_DSP+` | `AA_OuroMinterStageTwoFullFlow` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_DSP+` | `AA_OuroMinterStageTwoLeg` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_DSP+` | `AA_StoicismFullRewardFlow` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
+| `03_DSP+` | `A_IgnisDistributorRecord` | — |
+| `03_DSP+` | `A_IgnisDistributorStepZero` | — |
 | `03_DSP+` | `A_KosonMinterStageOne` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_DSP+` | `A_KosonMinterStageOne_1of3` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_DSP+` | `A_KosonMinterStageOne_2of3` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_DSP+` | `A_KosonMinterStageOne_3of3` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_DSP+` | `A_OuroMinterStageOne` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
-| `03_DSP+` | `A_OuroMinterStageTwo_Mint` | `DALOS|SC_NAME`, `UR_Konto`, `account:string`, `client`, `id`, `id:string`, `patron` |
+| `03_DSP+` | `A_OuroMinterStageTwoStepZero` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_DSP+` | `A_OuroMinterStageTwo_Mint` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_DSP+` | `A_SetIgnisDistributionLimits` | — |
+| `03_DSP+` | `A_SetVestaTokens` | — |
 | `03_DSP+` | `A_StoicismMinter` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron` |
+| `03_DSP+` | `A_StoicismRewardFlowStepOne` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_DSP+` | `C_MintBlessedVesta` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_DSP+` | `C_MintFrozenVesta` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_DSP+` | `C_MintSleepingVesta` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_DSP+` | `C_MintVesta` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_DSP+` | `P|A_Add` | — |
 | `03_DSP+` | `P|A_AddIMP` | — |
 | `03_DSP+` | `P|A_Define` | — |

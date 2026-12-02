@@ -20,32 +20,59 @@ DSP mints Primal ──inject──> lane ──collect──> Raw + Condensed �
                                                                           Blessed
 ```
 
-## 2. The Dominance Point formula
+## 2. The Dominance Point formula — **REWRITTEN 2026-12-02, and the SIGN INVERTED**
 
-Published, and **verified against the published figures** ($100,000 → 15.21% at tier 0,
-4.56% at tier 7 — both reproduce exactly):
+> **WHAT THIS SECTION USED TO SAY.** `DP% = base × (10 − EliteTierMajor)/10`, factorised as
+> `m_u = (10 − major)/10`, with: *"Tier direction is as published and is deliberate (owner,
+> 2026-11-30): higher Elite tier ⇒ lower DP ⇒ reach dominance sooner ⇒ less Sleeping/Frozen
+> capacity."* It was implemented that way, pinned that way, and shipped.
+>
+> **Owner ruling, 2026-12-02, reverses it:** *"The purpose of the elite account is to increase
+> the mining capacity with Vesta tokens. Someone with a high elite account should be able to mint
+> more vesta tokens than someone simply splitting."* The old factor did the opposite, and it also
+> **paid for account-splitting twice over** — N accounts each got a smaller share AND a bigger
+> point. Measured: 67,600 elite AURYN on one account gave `0.3 g`; split 644 ways, `644 g`.
+>
+> The full derivation, the four proposals that were measured and discarded on the way, and the
+> Sybil theorem that says why this cannot be fully closed inside one formula, are in
+> **`OuronetInformational/SPEC-vesta-elite-capacity.md`**. Read that before changing any
+> coefficient here.
+
+The **base curve is untouched** and still reproduces the published 15.21% at V = 100,000:
 
 ```
 SF   = 1 + (V / 1000) / 1000           ;; V in STOA (see §3)
 SL   = 2 + 5 / SF
 SN   = 25 + 75 / SF
 base = SN / log_SL(V)                   ;; percent
-DP%  = base * (10 - EliteTierMajor) / 10
-D    = DP% / 100 * W                    ;; the threshold, in W's units
 ```
 
-Factorise for implementation — the tier term comes out of every sum:
+What changed is the per-account term, and a second one was added:
 
 ```
-g    = base / 100 * W                   ;; lane-level, tier-free
-m_u  = (10 - EliteTierMajor(u)) / 10    ;; user-level
-D_u  = g * m_u
+g    = base / 100 * W                  ;; lane-level, ACCOUNT-FREE -- stored once per inject
+m_u  = clamp( Elite-DEB(u), 1.0, 4.71 ) ;; user-level: DEB, NOT a tier factor
+D_u  = g * m_u                          ;; the user's own threshold
+
+M_u  = 1 + 0.5 * log2(1 + floor(nativeEliteAuryn(u)) / 10000)   ;; the CAPACITY multiplier
 ```
 
-**Tier direction is as published and is deliberate** (owner, 2026-11-30): higher Elite
-tier ⇒ **lower** DP ⇒ reach dominance sooner ⇒ less Sleeping/Frozen capacity. Rationale:
-an elite-AURYN holder is already a whale and already enjoys higher Frozen multipliers;
-the low-tier user gets a larger Raw base with weaker multipliers. It levels out.
+**`m_u` and `M_u` do different jobs and must not be confused.** `m_u` (DEB) decides *where the
+line falls* — how much of a collection arrives as Raw rather than Condensed. `M_u` multiplies
+*the whole collection*, both legs. Your stake decides how much you earn; your elite AURYN decides
+how much of it comes out free, and how much there is.
+
+**And they read two different elite-AURYN figures, on purpose.** DEB comes from
+`ELITE::URC_EliteAurynzSupply`, which sums six buckets including frozen and sleeping. `M` reads
+the plain `DPTF::UR_AccountSupply` — **native only** (owner: *"no freezing or sleeping elite auryn
+counts for the elite auryn number"*). Frozen elite AURYN therefore buys status and no capacity.
+
+**The published 4.56% figure is now WRONG rather than stale**: it was `15.206151 × 0.3`. A tier-7
+account at the top DEB now gets `15.206151 × 4.71 = 71.62%`. The gitbook page needs correcting.
+
+**`M` is also what bounds VESTA emission, permanently.** `minted ≤ E × max(M)`, and `max(M)` is
+pinned by the most elite AURYN that can ever exist (1,051,213, from OURO supply over the
+elite-auryndex) → **4.364785×, forever**. There is no acceleration mechanism.
 
 ## 3. What V and W are — NOT dollars
 
@@ -60,8 +87,9 @@ value ties it to the very thing Unity exists to replace.
 | `OuroLpFarm-x_P-KU2bWWt9` | farm | LP | `RPS::URC_MemberStakedStoaValue` summed |
 | `SilverStoaLpFarm-TauC554dYjI9` | farm | LP | `RPS::URC_MemberStakedStoaValue` summed |
 
-**Raw amounts only** — no extra weights, no DEB, no bonuses, in `V`, `W` or `w_u`. The
-DEB/tier influence enters *only* through `m_u`.
+**Raw amounts only** — no extra weights, no DEB, no bonuses, in `V`, `W` or `w_u`. The elite
+influence enters *only* through `m_u` (DEB, on the threshold) and `M_u` (native elite AURYN, on
+the whole collection) — see §2.
 
 **Verified present:** `SWPI::URC_WorthWSTOA (id, amount)` (`16_SWPI.pact:1901`),
 `SWP::UR_StoaValue` / `URC_LpCapacity` (`15_SWP.pact:1079/1183`),
@@ -91,6 +119,18 @@ user u accrues:  A * w_u / W
 So the lane holds undifferentiated Primal, and Raw/Condensed are **minted per user at
 collect**, in whatever quantities emerge. Inject stays **O(1) in users** — it writes one
 row regardless of whether the FVT has 3 stakers or 1,000,000.
+
+**AMENDED 2026-12-02 — `Σ over users = A` NO LONGER HOLDS, by design.** The elite capacity
+multiplier `M_u` (§2) scales each collector's whole collection, so the collect **burns the nominal
+amount and mints `payout × M_u`**. The sum over users is `A × Σ(share_u × M_u)`, which is `A` only
+if nobody holds elite AURYN and is at most `A × 4.364785`. The extra Primal is never held by
+anyone — a collect converts Primal into the pair in one breath — so there is no top-up mint step;
+the difference between the burn and the mints *is* the top-up, and `AQP-DOM.DOM|T|Mint` records it
+because no DPTF supply figure can separate it from what was earned.
+
+**What the O(1) property survives on** is that `g` is stored per inject and `m_u`/`M_u` are
+sampled per collector at settle. Nothing per-user is written at inject, and nothing per-epoch is
+written per user, which is the whole reason this mechanic is affordable.
 
 ## 5. Why Primal, and why it is mintable only by DSP
 
@@ -156,8 +196,21 @@ computes `raw-portion` alongside, so every existing invariant on the total survi
 **Gate the epoch-row write on `reward-kind = DOMINANCE_SPLIT`.** The eleven live
 OURO/AURYN lanes then pay zero extra gas and behave bit-identically to today.
 
-**Display:** `URC_LiveClaimableSplit -> {total, raw, condensed}`, sibling of
-`URC_LiveClaimable` (`04_RPS.pact:2345`). Pure dirty read, no gas, walks the epoch rows.
+**Display:** `URC_LiveClaimableSplit`, sibling of `URC_LiveClaimable` (`04_RPS.pact:2345`).
+Pure dirty read, no gas, walks the epoch rows.
+
+**AMENDED 2026-12-02 — it returns SIX fields, not three:**
+
+```
+{total, multiplier, raw-base, condensed-base, raw, condensed}
+```
+
+`total` is still the nominal accrual every other lane shows. `raw-base`/`condensed-base` are the
+split of it — those two sum to `total`. `raw`/`condensed` are what the collector **actually
+receives**, each base leg × `multiplier`, and those two sum to `total × multiplier`. The base pair
+is carried alongside because a client showing only the scaled figures cannot tell a user which
+part was earned and which part their elite holding created — and that difference is the one thing
+that makes the elite AURYN legible.
 
 ## 8. Emission and distribution
 

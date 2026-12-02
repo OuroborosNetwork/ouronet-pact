@@ -5453,3 +5453,217 @@ same type and silently interchangeable. Three of the four pass through `XI_DomSc
 own `@doc` already practises and nothing enforced: **state the unit of every `decimal` parameter
 in the `@doc`, and at a call site that joins two, state which conversion was applied or why none
 was needed.** Where that sentence cannot be written, the call is the defect.
+
+---
+
+## §8.61 — THE DOMINANCE POINT PAID FOR SYBIL SPLITTING, BY UP TO 2,147×
+
+**Status: FIXED, 2026-12-02, in `Deploy/PureV55`. Shipped to mainnet in V52 and never exploited
+— the five Primal lanes were armed but no inject had opened an epoch, so there was nothing to
+collect while the hole existed.**
+**Severity: it rewarded exactly the behaviour the mechanic exists to discourage, and it did so
+by a factor that grows with the holding.** Found by analysis after the owner asked whether the
+formula was right, not by any test.
+
+### What shipped
+
+`AQP-DOM.UC_DominanceTierFactor` was `m_u = (10 − EliteTierMajor)/10`, and the user's threshold
+was `g × m_u`. So a **higher** Elite tier gave a **lower** Dominance Point.
+
+That was an owner ruling (2026-11-30) with a stated rationale, recorded in the function's own
+`@doc`: *"an elite-AURYN holder is already a whale and already enjoys the higher Frozen
+multipliers, while the low-tier user gets a larger Raw base on weaker multipliers."* The intent
+was that the two effects cancel.
+
+### Why it does not cancel — it compounds in the wrong direction
+
+The Dominance Point is a **per-account** threshold measured against a **lane-level** scalar, so N
+accounts get N thresholds. Splitting therefore gains on **two** axes at once:
+
+1. each account's **share** falls as `1/N`, pushing it under the point;
+2. each account's **tier** falls with its holding, and a lower tier *raises* `m_u`.
+
+Measured against the real `CT_ET` brackets — class entry points `[… 100, 105, … 67,600 …]` — for a
+holder of **67,600** elite AURYN:
+
+| | tier | `m_u` | Raw allowance |
+|---|---|---|---|
+| one account, 67,600 | major 7 | 0.3 | **0.3 g** |
+| 644 accounts × 105 | major 2 | 0.9 | **579.6 g** |
+| 644 accounts × 1 | major 1 | 0.9 | **579.6 g** |
+
+**A 1,932× gain for splitting at the same total holding**, and 2,147× at the figures first
+measured. The IGNIS cost of N collects is the only thing opposing it, and the Ouronet gas station
+sponsors the gas.
+
+### THE TEST SUITE AGREED WITH THE DEFECT, which is the part worth keeping
+
+`REPL/Stage_02/[6.2.19]_AQP-DOMINANCE.repl` asserted the factor **correctly and in detail** —
+`<<DOM-3>>` tier 0 → 1.0, `<<DOM-4>>` *"tier 7 cuts it to 30%"*, `<<DOM-5>>`/`<<DOM-6>>` the two
+clamps — and a whole block headed *"a higher Elite tier yields LESS Raw"* pinned `5100.0` at a
+factor of `0.3`. `modules/AQP-DOMINANCE-E2E.repl` `<<DE2E-17>>` asserted that both halves of a
+tier-7 account's split were non-zero, **and it passed**, because the narrow point made that
+account dominant at 60 of a 100-score vault.
+
+Every one of those assertions was *true of the code and faithful to the ruling of the day*. None
+of them could have caught this, because **the defect is in the economics, not the arithmetic**,
+and no per-function assertion has the standing to disagree with a ruling. What found it was the
+owner asking *"would hoarding elite auryn be better than splitting?"* and the question being
+answered with the real bracket table instead of from memory.
+
+The honest lesson is narrow: **a pinned sign is a sign somebody has to come and change on
+purpose.** That is what the assertions bought — not detection, but the certainty that the
+reversal was deliberate and complete. `<<DOM-3..6c>>` and `<<DOM-22/23/23b>>` now pin the
+opposite direction, and `<<DOM-23b>>` deliberately keeps the old `5100.0` figure as arithmetic so
+the two directions sit side by side rather than one of them being erased.
+
+### The fix, and the part of it that is NOT closed
+
+`m_u` becomes the account's **DEB**, clamped to `[1.0, 4.71]` — higher DEB, **wider** point — and
+a second term, `M = 1 + 0.5 × log₂(1 + floor(native elite AURYN)/10000)`, multiplies the whole
+collection. Splitting now costs on both axes instead of gaining on both.
+
+**It is not fully closed and cannot be, inside one formula.** Any per-account formula with
+`M(0) = 1` hands every account one unit of multiplier weight for free, so N accounts collect N of
+them. The only closure is `M(0) = 0` — no elite AURYN, no VESTA — which the owner ruled out
+(*"anyone must be able to collect raw with what they stake"*). So the residual is **stated, not
+hidden**: `SPEC-vesta-elite-capacity.md` §3.3 measures the cross-system cost of spreading elite
+AURYN (DEB, dispo capacity, forging multipliers, the 10% transfer fee) and records that the
+deterrent is deliberately spread across mechanics. **Do not reopen it in `03b_DOM.pact`.**
+
+### And one guard the fix had to add that the old factor did not need
+
+`(10 − major)/10` is total over every integer tier. **DEB is read off an Elite row, and an account
+never Elite-fixed reads `0.0` there.** A factor of `0.0` makes `min(base, g × 0) = 0` for
+everybody — the **entire** accrual to Condensed, silently, for every account the system has not
+touched. That is the same failure shape `CT_DOM_NO_POINT = −1.0` exists to avoid, arriving from a
+different direction. `UC_DominanceDebFactor` floors at `1.0`, which is simultaneously the safe
+answer and the owner's stated base case; pinned by `<<DOM-5>>`.
+
+---
+
+## §8.62 — A LAST CLAIMANT'S SWEEP DUST IS PAID AS CONDENSED, WHATEVER THEIR DOMINANCE POINT
+
+**Status: FIXED in `Deploy/PureV55`, by owner ruling 2026-12-02 — and it was ONLY found because
+that round's diff was reviewed adversarially. It shipped with the dominance lane in V52, so it is
+live on mainnet today, but no Primal lane has ever opened an epoch, so no collect has ever taken
+this branch. Bounded by accumulated per-inject floor dust.**
+**Severity: low in magnitude, but it is a DENOMINATION error, not a rounding one — Raw and
+Condensed are not interchangeable downstream.** Found by an adversarial review of the V55 diff,
+2026-12-02, in a branch no assertion reaches.
+
+### The two quantities that are not the same quantity
+
+`RPS.XI_1|DominanceSplitPay` derives the above-dominance leg as a **residual of `payout`**:
+
+```pact
+(raw-base:decimal (URHC_BelowShareOfPayout collector … payout))
+(above-amt:decimal (floor (* (- payout raw-base) m) prec))
+```
+
+That identity holds only while `payout` **is** the collector's own accrual. It is not, in either
+sweep branch of `URC_CollectClaimableRewards` (`04_RPS.pact:2300-2305`): a **last claimant**
+(`gc = 1`, or `mc = 1` on a farm member) is paid `UR_FVT-RG|AvailableRewards` /
+`UR_FVT-MV|AvailableRewards`, which **exceeds `own`** by the per-inject floor dust the lane has
+accumulated. That sweep is deliberate and correct — it is how a lane empties.
+
+But `raw-base` is `banked + replay`, and `banked` was clamped at settle time to that settle's
+`new-pending`, i.e. to the collector's **own** accrual. So in the sweep branch the clamp at
+`04_RPS.pact:4573` never binds and **the entire lane remainder lands in `above-amt`.**
+
+Concretely — vault lane, Primal VESTA at 6 dp, one remaining staker whose base score is far below
+`g × DEB`, so by the mechanic's own definition **every unit they are owed is Below**:
+
+| | |
+|---|---|
+| `own` | 100.000000 |
+| `UR_FVT-RG|AvailableRewards` (what the sweep pays) | 100.370000 |
+| `raw-base` | 100.000000 |
+| **paid at `m = 1.0`** | **100.0 RAW + 0.37 CONDENSED** |
+| what the Dominance Point says they are owed | 100.37 Raw, 0 Condensed |
+
+### Why it matters at all, given the magnitude
+
+Raw and Condensed are **different doors, not different rates**. Raw reaches
+`C_MintFrozenVesta` at up to **2.25×** (`03_DSP+.pact:3282`); Condensed reaches only
+`C_MintBlessedVesta` at **1:1** (`:3317`). So the dust is not merely mislabelled, it is worth
+less — and it is worth less to the one staker who stayed longest.
+
+### THE OWNER RULED, and the ruling settles the question the analysis could not
+
+> *"the last claimant sweep dust always has to be claimed as the below token, not the above
+> token. so this needs to be fixed."* — owner, 2026-12-02
+
+The first write-up of this entry argued the shipped direction was *"the conservative one"* on the
+grounds that Condensed cannot over-mint. That is true and it is not the point: the dust is funded
+emission the lane already holds, so paying it as Below mints nothing the lane did not fund — and
+Below is what the Dominance Point says a staker beneath their point is owed on **every** unit.
+Calling the misclassification "safe" was reasoning about blast radius instead of about what the
+mechanic means.
+
+### Why no assertion reaches it
+
+`modules/AQP-DOMINANCE-E2E.repl` drives `CC_Collect` and checks the minted pair **against the
+preview** (`<<DE2E-22>>`/`<<DE2E-23>>`, `<<DE2E-44>>`/`<<DE2E-45>>`) — and **the preview has the
+same blind spot**: `URC_LiveClaimableSplit` takes its total from `URC_LiveClaimable`
+(`04_RPS.pact:2372`), which has **no sweep branch at all**. So on a last claimant the preview and
+the payer disagree, and every assertion comparing them to each other passes.
+
+**That is the lesson worth keeping: both sides of a cross-check were derived from the same
+narrower quantity.** `URC_LiveClaimable`'s `@doc` already called itself *"a UI hint, not a
+promise"* for precisely this under-estimate, and that was tolerable while the only consequence was
+an amount. The Raw/Condensed split turned it into a denomination, and nothing re-examined the
+hint's standing when its consumer changed.
+
+### The fix — compute the ABOVE leg, subtract for BELOW
+
+The ruling makes the repair smaller than the proportional split I had scoped. **Invert which leg
+is derived:**
+
+```pact
+(own:decimal       (URC_UserOwnClaimable collector …))        ;; NOT payout
+(own-above:decimal (- own (URHC_BelowShareOfPayout collector … own)))
+(above-base:decimal (if (> own-above payout) payout own-above))   ;; clamp: raw-base >= 0
+(raw-base:decimal  (- payout above-base))                      ;; absorbs the dust
+```
+
+The ABOVE leg is the collector's **own** above-dominance share and nothing else; BELOW is the
+remainder, so the dust falls to Raw **by construction** rather than by a correction. The two still
+sum to `payout` exactly, so conservation is untouched, and **off a sweep nothing changes at all**:
+`payout = own`, so `above-base = payout − own-below` and `raw-base = own-below` — bit for bit the
+previous form. Every pre-existing assertion in the suite stayed green, which is the evidence.
+
+**`own` is recomputed, not threaded.** `XI_1|DominanceSplitPay` runs in PHASE 1.1, before any
+settle, so a fresh read is bit-identical to the figure `URC_CollectClaimableRewards` derived one
+frame up — and both now go through the same new `URC_UserOwnClaimable`, so there is no second copy
+of the derivation to drift. That reader is **module-only**: `AcquisitionRewardPerShareV15` is live
+and an interface cannot be changed, and a module may expose more than its interface declares.
+
+### The regression pin, and the fixture had to be BUILT
+
+`modules/AQP-DOMINANCE-E2E.repl` `TX-DE2E-06`, `<<DE2E-50..58>>`.
+
+**The suite had run green over four injects with `dust = 0` throughout**, and the reason is
+arithmetic: the vault's divisor was `60 + 100 = 160 = 2⁵ × 5`, so every inject amount divides
+exactly in decimal and **no dust could arise**. Staking one more unit makes it `161 = 7 × 23`, and
+`10/161` is a repeating decimal, so the per-user floors leave a genuine remainder. It is `1e-24`
+at this token's 24 decimals — and the magnitude is irrelevant, because the assertion is **binary**
+(does the Condensed leg mint at all) and so fails at any dust above zero.
+
+**Mutation-tested**, which is the only thing that makes the pin worth having:
+
+| | below | above |
+|---|---|---|
+| fixed | +44.550255192546583850931678 | **+0.0** |
+| pre-ruling form restored | +44.550255192546583850931676 | **+0.000000000000000000000002** |
+
+`<<DE2E-53/54/55>>` go red on the unfixed module; `<<DE2E-50/51/52>>` stay green in both, so the
+three preconditions are genuine guards and not the thing under test.
+
+### What the preview does now, and it is the better way round
+
+`URC_LiveClaimableSplit` still takes its total from `URC_LiveClaimable`, which has no sweep branch
+— that is unchanged and `@doc`-ed. But now that both sides derive **above** from `own` and
+subtract, the asymmetry lands where it should: **`condensed` is EXACT for every collector**, and
+`raw`/`total` are a **floor** for a last claimant, short by the dust the collect will pay them as
+Raw. The figure a client cannot reconcile is now the one that can only be revised **upward**.

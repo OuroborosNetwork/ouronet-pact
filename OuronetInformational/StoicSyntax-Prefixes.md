@@ -1962,3 +1962,98 @@ An artefact that carries LOGIC and not just a module body must be generated and 
 **ENFORCED:** by review. The mechanical half — that the artefact matches its source — is
 `_coindeploy.py --check`; the judgement half, that a one-shot never becomes a `defun`, is this
 ruling.
+
+#### RE-RULED 2026-12-01, because "ENFORCED: by review" is what failed
+
+The ruling above is from 2026-11-10. **Twenty-one days later this repository added two more of
+exactly what it forbids** — `RPS.AA_MigrateDominanceLane` and `AA_MigrateDominanceUser`, one-shot
+schema backfills written as `defun`s on the module whose size table is quoted three paragraphs
+up. The owner re-ruled it:
+
+> *"migrating/backfilling must not be done by writing functions. because these function remain
+> there forever filling the module space up, being useless afterwards. Instead migration always is
+> done by aquiring module admin, and writing directly at the table level whatever there is that
+> needs writing. this is cannon, this is how it needs to be done. because thats a one time fix,
+> and we dont need to waste module space for this."*
+
+Nothing in the rule changed. What changed is that it is now **mechanically enforced**:
+`REPL/tools/_fixupcanon.py --check`, fatal in `_gate.py`. A rule whose enforcement line reads
+"by review" is a rule with no enforcement, and this one has the receipts.
+
+**Five were found and deleted** when the census was finally run — four of them predating the
+original ruling, which is why they were never caught:
+
+| module | definition | freed | confirmed spent against the chain |
+|---|---|---:|---|
+| `RPS` | `AA_MigrateMinInject` + `AA_MigrateDominanceLane` + `AA_MigrateDominanceUser` | **7,292 B** | 25/25 lane rows carry `min-inject-amount` |
+| `AQP-FVT` | `AA_MigrateStreamEligible` | 1,176 B | 14/14 FVT rows carry `stream-eligible` |
+| `AQP-SCORE` | `AA_MigrateDriftLocked` | 2,317 B | 31/31 score rows carry `drift-locked` |
+| `STOAICO` | `A_MigrateGeneralFields` + `GOV|MIGRATE-GENERAL-FIELDS` | 4,026 B | the General row carries `distribution-round` |
+
+**14,811 bytes**, of which 7,292 came out of `04_RPS.pact` — the largest transaction in the
+PureV52 round, whose headroom went from 6,243 to 15,614 bytes as a direct result. *Deleting dead
+migrations bought more room than any optimisation attempted on that file.*
+
+**Each was confirmed SPENT before deletion**, by asking the chain rather than by reading the
+deploy history: `_schemadrift.py --probe` counts, per (table, field), how many live rows lack it.
+A migration whose field is present on every row has nothing left to do. Deleting one that had
+*not* run would strand the rows for ever, since the only way back is another module deploy.
+
+#### The form, written out once so it can be copied
+
+Every backfill in `Deploy/` now has this shape, and `REPL/modules/MIGRATION-CANON.repl` is what
+proves it:
+
+```pact
+(acquire-module-admin ouronet-ns.M)
+(let*
+    ( (all:[string] (keys ouronet-ns.M.T))
+      (window:[string] (take 500 (drop 0 all)))
+      (done:[integer]
+        (map (lambda (k:string)
+                (if (contains "new-field" (read ouronet-ns.M.T k))
+                    0
+                    (let ((_:string (update ouronet-ns.M.T k { "new-field" : <birth-default> })))
+                      1)))
+             window)))
+    (format "backfill: {} of {} row(s) written; {} rows total."
+        [(fold (+) 0 done) (length window) (length all)]))
+```
+
+Four properties, each load-bearing and each pinned by an assertion:
+
+- **UNTYPED full-row `read` + `contains`.** The only one of four idioms that survives a row short
+  a key — `MC-03`..`MC-07` measure all four: a projected `read T k ["f"]` aborts,
+  `with-default-read` aborts (its default covers an absent ROW, never an absent FIELD),
+  `try` cannot catch either, and the untyped read answers cleanly.
+- **CONDITIONAL, therefore idempotent over a CUSTOMISED value.** `MC-19` moves a value off its
+  default *first* and then re-runs the pass; an unconditional pass — which all three
+  `Deploy/2_Init/` backfills were — fails it. Their own headers admitted the hazard in prose
+  (*"would quietly reset a lane whose owner had already raised its floor"*); an assertion is
+  cheaper than a warning.
+- **WINDOWED, and an over-run is a no-op.** `take n (drop off …)` past the end yields an empty
+  window rather than an error (`MC-25`), which is what makes *"re-send until it reports zero"* a
+  safe instruction to give an operator.
+- **The AUTHORITY IS NOT WEAKER than the `AA_` it replaces, it is stronger.** An `AA_` needed the
+  admin *capability*; a direct table write needs **module admin**, i.e. the module's whole
+  governance. `MC-08`..`MC-10` prove `keys`, `update` and `acquire-module-admin` are each refused
+  without it. Assert this explicitly: a suite that signs and then checks the write landed would
+  pass identically with the authorisation line deleted.
+
+#### Two corrections to what this repository believed
+
+1. **`HOW-DEPLOY-ROUNDS-WORK.md` item 6 said a migration "cannot be tested in the REPL — the
+   harness builds tables fresh from the current schema, so a row that predates a field is not
+   constructible there."** It is constructible, in three steps: deploy the module with the OLD
+   schema, insert, redeploy with the NEW one. Pact does not rewrite stored rows on upgrade —
+   which is the canon's entire premise — so what comes out is genuinely short a key.
+   `MIGRATION-CANON.repl` does this over 383 rows. The belief that it was untestable is most of
+   why these passes shipped untested.
+2. **A one-shot migration is measurable, so measure it.** 383 rows of a faithful twin of
+   `FVT|RPS|User` cost **62,676** gas cold under `env-gasmodel "table"` — 3% of StoaChain's
+   2,000,000 — and **89,511** on a re-run, which is *more*, because the migrated rows are bigger
+   and the reads dominate. "It reports zero" is a correctness property, not a cost saving.
+
+**ENFORCED:** `REPL/tools/_fixupcanon.py --check`, fatal in `_gate.py`. It carries a registry of
+accepted exceptions, each with a reason, and reports an entry whose definition no longer exists —
+the `_patronslots.py` lesson, where five written excuses outlived their sites.

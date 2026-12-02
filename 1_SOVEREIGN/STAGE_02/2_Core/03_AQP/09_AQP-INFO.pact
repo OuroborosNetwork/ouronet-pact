@@ -900,7 +900,7 @@
     )
     ;;<---- vacate lifecycle (fixed-cost endpoints) ---->
     (defun INFO_AQP-POOL|BatchVacateTrueFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV9.VCT|VacateTfLeg}])
+        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchVacateTrueFungible. Multi-leg IGNIS (per-leg \
             \ tracker-zero + per-beneficiary unwind + one bulk transfer); no STOA. Fed the same \
             \ dirty-read <legs> slice the exec is fed."
@@ -919,7 +919,7 @@
         )
     )
     (defun INFO_AQP-POOL|BatchVacateOrtoFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV9.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchVacateOrtoFungible. Multi-leg IGNIS (bulk DPOF \
             \ transfer + per-nonce tracker + per-beneficiary score unwind); no STOA. Fed the same \
             \ dirty-read nonce <legs> slice the exec is fed."
@@ -938,7 +938,7 @@
         )
     )
     (defun INFO_AQP-POOL|BatchVacateCollectables:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV9.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchVacateCollectables (son=DPSF true / DPNF false). \
             \ Multi-leg IGNIS (bulk transfer + per-nonce tracker + rollup + flat anchor + per- \
             \ beneficiary class-matched score unwind); no STOA. Fed the dirty-read nonce <legs>."
@@ -957,7 +957,7 @@
         )
     )
     (defun INFO_AQP-POOL|BatchDrainTrueFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV9.VCT|VacateTfLeg}])
+        (patron:string pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchDrainTrueFungible. Score-free drain: per-leg \
             \ tracker-zero + rollup, settle-on-last-drain only for beneficiaries fully drained \
             \ this round (live UserUnn), then one bulk transfer; no STOA. Fed the dirty-read legs."
@@ -976,7 +976,7 @@
         )
     )
     (defun INFO_AQP-POOL|BatchDrainOrtoFungible:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV9.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchDrainOrtoFungible. Score-free drain: bulk DPOF \
             \ transfer + per-nonce tracker + settle-on-last-drain (no anchor); no STOA. Fed the legs."
         (let
@@ -994,7 +994,7 @@
         )
     )
     (defun INFO_AQP-POOL|BatchDrainCollectable:object{OuronetInfoV4.ClientInfo}
-        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV9.VCT|VacateNonceLeg}])
+        (patron:string pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
         @doc "Cost preview for AQP-POOL|CCp_BatchDrainCollectable (son=DPSF true / DPNF false). \
             \ Score-free drain: bulk transfer + per-leg tracker + rollup + flat anchor + settle- \
             \ on-last-drain; no STOA. Fed the dirty-read nonce <legs>."
@@ -1094,9 +1094,9 @@
     )
     (defun INFO_AQP-POOL|FullVacate:object{OuronetInfoV4.ClientInfo}
         (patron:string pool-id:string
-         tf-lanes:[object{AcquisitionSchemasV9.VCT|VacateTfLane}]
-         of-lanes:[object{AcquisitionSchemasV9.VCT|VacateNonceLane}]
-         coll-lanes:[object{AcquisitionSchemasV9.VCT|VacateNonceLane}]
+         tf-lanes:[object{AcquisitionSchemasV10.VCT|VacateTfLane}]
+         of-lanes:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}]
+         coll-lanes:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}]
          coll-son:bool)
         @doc "Cost preview for AQP-POOL|CC_FullVacate — the single-tx whole-pool vacate. Sums the \
             \ per-asset vacate cost across every dirty-read lane (TF + OF satellites + collectables); \
@@ -2013,6 +2013,80 @@
                  "Executes via TS02-C3.AQP-DSA|CC_OpenAgency."]
                 [(format "Agency {} opened on vault {} (fee {} per-mille)." [score-entity-id fvt-id fee-per-mille])]
                 (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (AQP-DSA.URCi_OpenAgency patron [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-DSA|IssueAgency:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string agency-name:string fee-per-mille:integer
+         stake-nonces:[integer] stake-amounts:[integer])
+        @doc "Cost preview for the FUSED flow AQP-DSA|CC_IssueAgency -- pool + 3 scores + \
+            \ 3 employments + admit/stake/gate, in one transaction. The figure is the \
+            \ CONCATENATION of all five billed legs' own cumulators, not a re-derived total, \
+            \ so it cannot drift from what execution charges. ~3,240 IGNIS at current prices. \
+            \ No STOA. \
+            \ THIS PREVIEW DID NOT EXIST UNTIL PureV52. CC_IssueAgency shipped in PureV38 \
+            \ ahead of it, registered in PREVIEW_EXEMPT -- so a client with too little IGNIS \
+            \ saw no figure at all and the UI could not engage. Billed correctly throughout; \
+            \ what was missing was the number."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Issue a delegation agency END TO END -- pool, three scores, three"
+                 "employments, then admit + operator-stake + the terminal open gate."
+                 "ALL FIVE BILLED LEGS ARE INCLUDED; the operator stake adds its own at execution."
+                 "Executes via TS02-C3.AQP-DSA|CC_IssueAgency."]
+                [(format "Agency {} issued on vault {} (fee {} per-mille)."
+                    [agency-name fvt-id fee-per-mille])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (AQP-DSA.URCi_IssueAgency patron [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-DSA|CloseAgency:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string score-entity-id:string)
+        @doc "Cost preview for AQP-DSA|C_CloseAgency. Prices through URCi_OpenAgency because \
+            \ that is LITERALLY what C_CloseAgency bills -- its body ends on \
+            \ `(URCi_OpenAgency patron [score-entity-id])`, sharing the issue-dsa-agency \
+            \ deterrent rather than carrying one of its own. No STOA. \
+            \ Shipped previewless by PureV38; this closes it."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Close a delegation agency -- it stops admitting and stops earning."
+                 "Executes via TS02-C3.AQP-DSA|C_CloseAgency."]
+                [(format "Agency {} closed on vault {}." [score-entity-id fvt-id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                        (AQP-DSA.URCi_OpenAgency patron [score-entity-id])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-DSA|ReopenAgency:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string score-entity-id:string fee-per-mille:integer
+         display-name:string stake-nonces:[integer] stake-amounts:[integer])
+        @doc "Cost preview for AQP-DSA|CC_ReopenAgency. Prices through URCi_OpenAgency, which \
+            \ is what C_ReopenAgency's own body bills, plus the re-stake legs at execution. \
+            \ No STOA. Shipped previewless by PureV38; this closes it."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Reopen a closed delegation agency -- re-enable plus the stake leg."
+                 "Base IGNIS shown; the operator collateral re-stake adds its legs at execution."
+                 "Executes via TS02-C3.AQP-DSA|CC_ReopenAgency."]
+                [(format "Agency {} reopened on vault {} (fee {} per-mille)."
+                    [score-entity-id fvt-id fee-per-mille])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                        (AQP-DSA.URCi_OpenAgency patron [score-entity-id])))
                 (ref-I|OURONET::OI|UDC_NoStoaCosts)
                 [])
         )

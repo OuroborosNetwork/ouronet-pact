@@ -113,6 +113,31 @@ INDIRECT = {
     # is the sentence this table requires them to carry.
     #
     # `C_VacateOrtoFungible` is absent because it passes DIRECT and needs no route.
+    # THE FOUR VESTA FORGE DOORS, 2026-12-01. Citizen `C_`s on DSP, surfaced the moment they
+    # existed: the tool reported each "used Nx, never proven".
+    #
+    # THE ROUTE IS REAL AND IT IS TESTED, which is what separates this from a waiver. Every door's
+    # FIRST act is `XI_VestaForgeBurnAndMint`, whose first leg is
+    # `TS01-C1::DPTF|C_Transfer patron executor VESTA-FORGE|CONDUIT <input> amount true` --
+    # a debit of <executor>. That reaches `TFT::C_Transfer`, whose own @doc states the proof
+    # ("every branch composes DPTF|C>X-TRANSFER"), and `DPTF|C>X-TRANSFER` runs
+    # `CAP_EnforceAccountOwnership sender`.
+    #
+    # MEASURED, not traced on paper: `modules/VESTA-FORGE.repl` <<VF-54>>/<<VF-55>> have EMMA
+    # sign and name ANHD as executor, and both are refused with
+    # `Keyset failure (keys-all): [PK_Ancie...]` -- ANHD's keyset, not EMMA's, and not a balance
+    # failure (ANHD holds 8,545 Raw). The expected MESSAGE is pinned, which is the only reason
+    # those assertions mean anything: the first draft of <<VF-55>> ran the other way and passed
+    # vacuously on the sleeping-YEARS rule, never reaching the leg at all.
+    #
+    # DELIBERATELY NOT A DIRECT CHECK IN THE DOORS. DSP|C>FORGE-VESTA's own @doc records why:
+    # repeating CAP_EnforceAccountOwnership there is the duplicated validation the conventions
+    # warn against, and it would forbid a delegated forge for no gain.
+    "03_DSP+.pact::C_MintVesta":         "DPTF|C>X-TRANSFER",
+    "03_DSP+.pact::C_MintSleepingVesta": "DPTF|C>X-TRANSFER",
+    "03_DSP+.pact::C_MintFrozenVesta":   "DPTF|C>X-TRANSFER",
+    "03_DSP+.pact::C_MintBlessedVesta":  "DPTF|C>X-TRANSFER",
+
     "04_TS02-C3.pact::CC_VacateTrueFungible": "VCT|C>VACATE",
     "04_TS02-C3.pact::CC_VacateSemiFungible": "VCT|C>VACATE",
     "04_TS02-C3.pact::CC_VacateNonFungible":  "VCT|C>VACATE",

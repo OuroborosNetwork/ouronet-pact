@@ -483,13 +483,13 @@
         (let
             (
                 (users:[string] (RPS.URH_FvtPresentUsers fvt-id))
-                (plans:[object{AcquisitionSchemasV9.FVT|SettleScorePlan}]
+                (plans:[object{AcquisitionSchemasV10.FVT|SettleScorePlan}]
                     (RPS.URHC_BuildInjectScorePlans fvt-id))
             )
             (filter
                 (lambda (leg:object) (> (at "claimable" leg) 0.0))
                 (fold
-                    (lambda (acc:[object] plan:object{AcquisitionSchemasV9.FVT|SettleScorePlan})
+                    (lambda (acc:[object] plan:object{AcquisitionSchemasV10.FVT|SettleScorePlan})
                         (+ acc
                            (let
                                (
@@ -687,7 +687,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-RPS:module{AcquisitionRewardPerShareV14} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV15} RPS)
             )
             (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
         )
@@ -715,7 +715,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
                     ;;LADDER LEGS CANNOT BE BULKED -- they MINT through ATS hops rather than
                     ;;transferring, with per-beneficiary split amounts, so no receiver list
                     ;;expresses them. The predicate lives in AQP-FVT beside the branch it
@@ -813,7 +813,7 @@
                 ;;NO `ref-IGNIS` HERE. It was bound and never used once the cumulator
                 ;;concatenation moved up into `XI_EvictLegs` -- a resolved modref read by nothing,
                 ;;which `_conformance.py`'s dead-modref-binding rule is there to catch.
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
                 (paid:[object]
                     (fold
                         (lambda (acc:[object] leg:object)

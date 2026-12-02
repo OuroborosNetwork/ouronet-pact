@@ -13,7 +13,7 @@
 > Dated captures (`memories/`, `HANDOFFS/`, `kursan/`, `agents/`) are **records, not rules**,
 > and are excluded by directory. Generated artefacts are excluded so nobody edits them.
 
-**88 guidance documents.** Read [`SKILL.md`](SKILL.md) first — it gives the ORDER.
+**98 guidance documents.** Read [`SKILL.md`](SKILL.md) first — it gives the ORDER.
 This page gives the COVERAGE.
 
 ## Start here
@@ -45,6 +45,7 @@ This page gives the COVERAGE.
 | [`SPEC-round-simulator.md`](SPEC-round-simulator.md) | What _livesandbox.py --round proves against live chain state — and what it does NOT prove. |
 | [`SPEC-score-definition-reissue.md`](SPEC-score-definition-reissue.md) | A class-3 (DPSF) or class-4 (DPNF) score base is an accumulated signed delta, not a recomputed |
 | [`SPEC-unclaimed-count.md`](SPEC-unclaimed-count.md) | SPEC for the unclaimed-count repair round — the locked definition, every transition site, the schema change, the X-prefix canon sweep, the backfill, and the tests that would have caught the original drift. |
+| [`SPEC-vesta-elite-capacity.md`](SPEC-vesta-elite-capacity.md) ⛔ **superseded** | SETTLED AND IMPLEMENTED. The elite-AURYN mining-capacity design for the Primal VESTA reward lane: DEB widens a user's Dominance Point (replacing the inverted (10-tier)/10 tier factor), native elite AURYN multiplies the whole collection through a logarithmic capacity ladder, and two new ledgers make the resulting VESTA expansion measurable. Read it before changing any coefficient in 03b_DOM.pact -- Sec8 records seven proposals that were measured and discarded, and Sec3.3 the Sybil theorem that says why splitting cannot be closed inside one formula. |
 | [`STAGE-TWO-BUCKET-ISSUANCE.md`](STAGE-TWO-BUCKET-ISSUANCE.md) | Stage-2 dispensing-bucket issuance design. |
 | [`STAGE-TWO-EMISSION.md`](STAGE-TWO-EMISSION.md) | Stage-2 OURO emission economics and the minter signature it implies. |
 | [`StoicSyntax-Prefixes.md`](StoicSyntax-Prefixes.md) | Every prefix decoded left-to-right, plus the patron/executor canon and the archive-mode spec. |
@@ -168,6 +169,7 @@ This page gives the COVERAGE.
 |---|---|
 | [`README.md`](ARCHITECTURE/README.md) | Pointer only — the architecture inventories moved to ouronet/architecture/; this dir now holds generated artefacts and the test standard. |
 | [`REPL_TEST_ARCHITECTURE.md`](ARCHITECTURE/REPL_TEST_ARCHITECTURE.md) | THE testing standard and best-practice reference for any module written from here on. |
+| [`RPS-RATIONALE.md`](ARCHITECTURE/RPS-RATIONALE.md) | verbatim `;;` rationale blocks moved out of 04_RPS.pact for deploy-size headroom. |
 
 ## Pricing
 
@@ -193,5 +195,13 @@ says what the group is for.*
 
 | document | what it is for |
 |---|---|
+| [`CronotonSkills/BUILTIN-PLANNERS.md`](CronotonSkills/BUILTIN-PLANNERS.md) | every registered khronoton-core built-in, its params, and standalone-vs-composable -- the "mode: planner" steps a chained cronoton can use instead of hand-written pactCode. |
+| [`CronotonSkills/CHAINED-STRUCTURE.md`](CronotonSkills/CHAINED-STRUCTURE.md) | the exact raw-JSON document shape a chained cronoton is authored/imported as -- singleTxFirst, steps[], mode, yieldAs/$yield, and the five dials every tx-shaped thing carries. |
+| [`CronotonSkills/ENGINE.md`](CronotonSkills/ENGINE.md) | what @ancientpantheon/khronoton-core actually is and does -- schedule math, tick engine, server automaton layer, the six seams, exactly-once firing. |
+| [`CronotonSkills/GAS-STATION-CASES.md`](CronotonSkills/GAS-STATION-CASES.md) | the exact, current, source-verified rules DALOS.GAS_PAYER enforces -- Case 1/2/3 -- superseding the older "always wrap in namespace+ownership+let" belief this project started from. |
+| [`CronotonSkills/KEY-REGISTRY.md`](CronotonSkills/KEY-REGISTRY.md) | THE list to check before building a cronoton's signers[]. Every key observed in a real cronoton, its believed role, confidence, and evidence. UPDATE THIS FILE THE SAME SESSION a key's role is learned or confirmed -- see the update rule below. |
+| [`CronotonSkills/SERVER-RESOLVERS.md`](CronotonSkills/SERVER-RESOLVERS.md) | the server-resolver mechanism -- a named, Hub-registered hook that fills a cronoton's payload from the Hub's OWN database at fire time, and settles the Hub's ledger after a successful on-chain fire. This is the answer to "integrator unique data points." |
+| [`CronotonSkills/SKILL.md`](CronotonSkills/SKILL.md) | HUB for the cronoton-creation skill — what a cronoton is, the load order for the rest of this folder, and the one non-negotiable (keys come from observed evidence, never guessed). |
+| [`CronotonSkills/WORKED-EXAMPLES.md`](CronotonSkills/WORKED-EXAMPLES.md) | the two cronotons this project actually built, their V1 (Case-3 header, hand-composed) and V2 (Case-1 bare call, purpose-built DSP wrapper) shapes, and why the design moved. Read this to learn the TRAJECTORY, not just the current snapshot. |
 | [`modules/dalos/gas-station-notes.md`](modules/dalos/gas-station-notes.md) | Long-form notes relocated out of 01DALOS.pact on 2026-11-26. Read this before changing |
 | [`modules/stoa/native-movers.md`](modules/stoa/native-movers.md) | Why IGNIS.XBMoveDalosFuel and LIQUID.CWrapUrStoa call coin's transmit rather than its |

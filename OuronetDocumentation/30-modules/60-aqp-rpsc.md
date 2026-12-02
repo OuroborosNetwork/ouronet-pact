@@ -37,7 +37,9 @@ _To be written._
 | `UDC_` constructors | 1 | named object constructors | `UDC_LadderPreview` |
 | *(unclassified)* | 3 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `GOV|Demiurgoi` |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **functions** in the repository only: `URC_FvtHasAnyMemberLink`, `URC_FvtUserStaleMemberCount`, `URC_LiveClaimableSplit`, `URC_StakeScoreDeltaSumForClasses`, `URC_StreamStatus`, `URC_TierBiggest`, `URC_TierFixed`, `URC_TierMedium`
 
 **Capabilities** -- 2
 

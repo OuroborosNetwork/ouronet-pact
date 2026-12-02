@@ -48,7 +48,8 @@ USAGE
   python3 REPL/tools/_dotpin.py --upgrade KBN     who must be redeployed if KBN ships
   python3 REPL/tools/_dotpin.py --check           fail if a dot edge is not registered below
 """
-import argparse, os, re, sys
+import argparse
+import sys, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 TOPS = ("1_SOVEREIGN", "2_CITIZEN")
@@ -90,6 +91,21 @@ KNOWN = {
     # the same thing from the other direction: cross-module calls use `::`, and this registry is
     # the ledger of exceptions. So the exception stops at AQP-RPSC's own inherited reads.
     ("04b_RPSC.pact", "RPS"),
+    # ADDED 2026-12-01 with the Dominance Point work's cut-D split (HANDOFF-vesta-dominance-lane
+    # §22). `URC_StakeScoreDeltaSumForClasses` and the `URC_Tier*` trio moved RPS -> AQP-RPSC
+    # because `04_RPS.pact` had 46 bytes of deploy headroom left and could not take the
+    # collect-side correctness fix. They brought their callees with them: the delta-sum reader
+    # dot-calls AQP-SCORE (URC_StakeScoreDeltaIgnisUnit, UR_SCR|ScoreClass) and AQP-POOL
+    # (URC_PoolActiveScoreIds). Both were already dot-called FROM RPS for the same reason this
+    # registry exists -- the callees are module-only on their owners -- so the exception moved
+    # with the code rather than being created by it.
+    # DEPLOY ORDER IS SATISFIED: AQP-SCORE (02) and AQP-POOL (03) both deploy before AQP-RPSC.
+    ("04b_RPSC.pact", "AQP-SCORE"),
+    ("04b_RPSC.pact", "AQP-POOL"),
+    # AQP-VCT reaches the moved `URC_Tier*` price readers and `URC_StakeScoreDeltaSumForClasses`
+    # at their new home -- 36 sites, all previously `RPS.` dot calls carried over unchanged in
+    # form. AQP-RPSC deploys before AQP-VCT, so the pin is sound.
+    ("06_VCT.pact", "AQP-RPSC"),
     # AQP-EVCT composes the eviction leg list out of readers that are MODULE-ONLY on their owners:
     # RPS::URHC_BuildInjectScorePlans and RPS::URC_LiveClaimable are not on
     # AcquisitionRewardPerShareV5, and AQP-FVT::URC_CollectPoolId is not on its interface either.
@@ -169,8 +185,113 @@ def main():
                     help="who must be redeployed if MODULE ships")
     ap.add_argument("--check", action="store_true",
                     help="gate mode: fail on a dot edge not in KNOWN")
+    ap.add_argument("--closure", metavar="MODULES",
+                    help="FIXPOINT: who must redeploy if this comma-separated set ships")
+    ap.add_argument("--cover", metavar="ROUND",
+                    help="does a _deploybundle.py round contain its own dot-pin closure?")
     a = ap.parse_args()
     edges = scan()
+
+    def _modof(relpath):
+        """The module name a file declares, or None. A file may host an interface only."""
+        try:
+            raw = open(os.path.join(ROOT, relpath), encoding="utf8", errors="ignore").read()
+        except OSError:
+            return None
+        m = re.search(r'^\(module\s+([^\s()]+)', raw, re.M)
+        return m.group(1) if m else None
+
+    def _closure(seed_mods):
+        """Fixpoint of 'ships M -> must also ship every file that dot-calls M'.
+
+        ONE PASS IS NOT ENOUGH, and PureV43 is the proof: shipping AQP-RPSC to refresh its RPS
+        pin makes AQP-FVT's pin to AQP-RPSC stale, and shipping AQP-FVT makes AQP-EVCT's pin to
+        AQP-FVT stale. A one-pass answer was 6 modules where the answer was 8, and a round one
+        hop from correct is indistinguishable from correct until a call aborts weeks later.
+        """
+        mods, files, why = set(seed_mods), set(), {}
+        frontier = list(mods)
+        while frontier:
+            nxt = []
+            for m in frontier:
+                for f, c, _, _ in edges:
+                    if c != m:
+                        continue
+                    why.setdefault(f, set()).add(m)
+                    if f not in files:
+                        files.add(f)
+                        fm = _modof(f)
+                        if fm and fm not in mods:
+                            mods.add(fm)
+                            nxt.append(fm)
+            frontier = nxt
+        return mods, files, why
+
+    if a.closure:
+        seed = [x.strip() for x in a.closure.split(",") if x.strip()]
+        mods, files, why = _closure(seed)
+        extra = sorted(f for f in files if _modof(f) not in set(seed))
+        print(f"DOT-PIN CLOSURE of {len(seed)} seed module(s): {len(mods)} module(s) total.")
+        print("   Deploy-chain order satisfies every edge because the chain is itself")
+        print("   dependency-ordered -- but a caller that lands BEFORE a module it dot-calls")
+        print("   pins the PRE-ROUND hash and is stale on arrival, reporting success.\n")
+        for f in sorted(files):
+            n = sum(1 for g, c, _, _ in edges if g == f and c in mods)   # mods IS the closure
+            print(f"   {f}   ({n} site(s) -> {', '.join(sorted(why[f]))})")
+        if extra:
+            print(f"\n   {len(extra)} file(s) are NOT in the seed and must be added.")
+        else:
+            print("\n   The seed already contains its own closure.")
+        return 0
+
+    if a.cover:
+        # THE ROUND IS READ OUT OF `_deploybundle.py`, not re-derived here. A second notion of
+        # "what this round ships" is a second thing to drift, which is the mistake this whole
+        # file exists to document.
+        #
+        # ONLY MEANINGFUL FOR THE PENDING ROUND, and this is a real limit rather than a caveat.
+        # `round_modules` selects by GREPPING THE TREE for the round's bumped interface names, so
+        # a round whose interfaces have since been superseded selects almost nothing: asked about
+        # PureV42 -- the round this check exists because of -- it reports "ships 2 file(s)" and
+        # clean, because the tree moved to AcquisitionRewardPerShareV15 and nothing names V13 any
+        # more. HOW-DEPLOY-ROUNDS-WORK.md quotes "ships 5 module(s); dot-pin closure needs 11" as
+        # this tool's output on V42; that figure is NOT reproducible after the fact and should not
+        # be read as a regression test. Validate instead with a synthetic round over the CURRENT
+        # tree -- a round shipping RPS alone must report 8 files left behind, two of them second
+        # order (AQP-EVCT and AQP-BOOT, reached through AQP-FVT), which is the PureV43 fixpoint
+        # case and the thing a one-pass implementation gets wrong.
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import _deploybundle as db
+        if a.cover not in db.ROUNDS:
+            print(f"!! no such round: {a.cover}")
+            print("   known: " + ", ".join(sorted(db.ROUNDS)))
+            return 1
+        rnd = db.ROUNDS[a.cover]
+        db.RND = rnd
+        ships = (db.chain_pacts() if rnd.get("all_modules") else db.round_modules(rnd))
+        for rel in rnd.get("also", []):
+            ships.add(os.path.normpath(os.path.join(ROOT, rel)))
+        for rel, _anchor in rnd.get("extra", []):
+            ships.add(os.path.normpath(os.path.join(ROOT, rel)))
+        ships -= {os.path.normpath(os.path.join(ROOT, k)) for k in (rnd.get("excluded") or {})}
+        ship_rel = {os.path.relpath(x, ROOT) for x in ships}
+        ship_mods = {m for m in (_modof(r) for r in ship_rel) if m}
+        closure_mods, files, why = _closure(ship_mods)
+        missing = sorted(f for f in files if f not in ship_rel)
+        print(f"ROUND {a.cover} ships {len(ship_rel)} file(s) / {len(ship_mods)} module(s).")
+        if missing:
+            print(f"\n!! DOT-PIN CLOSURE NEEDS {len(ship_rel) + len(missing)} -- "
+                  f"{len(missing)} file(s) LEFT BEHIND:\n")
+            for f in missing:
+                n = sum(1 for g, c, _, _ in edges if g == f and c in closure_mods)
+                print(f"   {f}   ({n} site(s) -> {', '.join(sorted(why[f]))})")
+            print("\n   Each dot-calls a module this round redeploys, so each keeps executing the\n"
+                  "   OLD copy -- and ABORTS with 'hash not blessed' wherever that copy touches\n"
+                  "   its own module's tables. Add them to the round.")
+            return 1
+        print("dot-pin cover: clean -- the round contains its own closure; no module outside it\n"
+              "dot-calls any module it ships.")
+        return 0
 
     if a.upgrade:
         hit = sorted({f for f, c, _, _ in edges if c == a.upgrade})

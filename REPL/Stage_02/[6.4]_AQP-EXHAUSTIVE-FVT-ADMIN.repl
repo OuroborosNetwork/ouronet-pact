@@ -19,8 +19,8 @@
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
         (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
@@ -111,8 +111,8 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
         (can-upgrade-pre:bool (ref-FVT::UR_FVT|CanUpgrade fvt-id))
     )
@@ -167,7 +167,7 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
         (farm-class:integer (try -1 (ref-FVT::UR_FVT|FvtClass farm-id)))
         (denom:decimal (try 0.0 (ref-FVT::URC_InjectDenominator farm-id)))
@@ -207,9 +207,9 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-RPS:module{AcquisitionRewardPerShareV14} RPS)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
-        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-RPS:module{AcquisitionRewardPerShareV15} RPS)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CodingDivisionTreasury"))
     )
     (let
@@ -241,7 +241,7 @@
                 (expect "<<TX-AQP-FA04>> ...and this pair has no link yet, so guard 1 cannot fire"
                     false (ref-RPS::URC_FvtRpsGlobalRowExists fvt-id "NOTAREWARD-98c486052a51"))
                 (expect-failure "<<TX-AQP-FA04>> a PLAIN reward may not carry a multiplet-family-id"
-                    "PLAIN reward requires reward-kind PLAIN and multiplet-family-id BAR"
+                    "A non-ladder lane must be PLAIN or DOMINANCE_SPLIT with multiplet-family-id BAR"
                     (RPS.UEV_AddRewardLinkContext fvt-id "NOTAREWARD-98c486052a51" "PLAIN" "NOTBAR"))
                 ;;--- UEV_CollectContext guard 5, and a SHADOWING BOUNDARY found by writing it.
                 ;;The obvious input -- a score-entity-id that does not exist -- does NOT reach this

@@ -62,7 +62,8 @@ Properties that make this a correctness defect rather than a rounding nuisance:
 ### 1.2 What is NOT wrong — the drift latch is sound on its own terms
 
 `SCR|C>LOCK-SCORE-DRIFT` exists (shipped V14, 2026-10-25: field, reader, writer, client entrypoint,
-`URCi_` cost reader, and `AA_MigrateDriftLocked` backfill). Its `@doc` enumerates the vectors:
+`URCi_` cost reader, and a one-shot backfill — which shipped as `AA_MigrateDriftLocked` and was
+later deleted per §7.24, see §8). Its `@doc` enumerates the vectors:
 
 > **WHY THOSE TWO AND NOTHING ELSE.** They are the only inputs to a stored weight that can move
 > without the holder restaking: deb comes from the holder's Elite tier, and the boost promile comes
@@ -410,7 +411,13 @@ four definition caps — which it should be. The repair entrypoint already exist
 **Family (B) requires it and it is not optional.** Adding `applied-def-revision-nonce` to a schema
 leaves every pre-existing row **without the field** — and `with-default-read` does not cover that: it
 defaults an absent **row**, not an absent **field** ([`CLAUDE.md`](../CLAUDE.md), the deploy-round
-trap). An `AA_Migrate…` one-shot in the shape of `AA_MigrateDriftLocked` is required.
+trap). A one-shot backfill pass is required — and it is **NOT** an `AA_Migrate…` module function.
+`AA_MigrateDriftLocked`, which this sentence used to name as the shape to copy, was DELETED on
+2026-12-01: `StoicSyntax-Prefixes.md` §7.24 (owner ruling 2026-11-10, re-ruled 2026-12-01) makes a
+one-shot a **top-level block under `acquire-module-admin`** in the round's own transaction, because
+Pact cannot remove a definition from a deployed module. The shape to copy is
+`Deploy/PureV52/15_MANUAL_backfill-dominance-fields.pact`, enforced by
+`REPL/tools/_fixupcanon.py --check`.
 
 **The backfill value is a decision, not a default.**
 

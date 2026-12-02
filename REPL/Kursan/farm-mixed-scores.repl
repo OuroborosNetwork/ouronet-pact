@@ -150,7 +150,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
@@ -192,7 +192,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (sstoa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
         (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
@@ -239,7 +239,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (sstoa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
         (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
@@ -285,7 +285,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (sstoa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
         (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
@@ -396,7 +396,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (emma-score:string (U|DALOS.UDC_Makeid "EmmaLpPower"))
@@ -536,7 +536,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (second:string (U|DALOS.UDC_Makeid "EmmaLpPower2"))

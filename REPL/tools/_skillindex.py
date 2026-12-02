@@ -157,6 +157,13 @@ ROUTES = [
      "recipe capability validation.",
      ["modules/aqp/score-links.md", "modules/aqp/talos-orchestrator-events.md",
       "modules/aqp/tft-vault-imc.md", "modules/aqp/recipe-cap-validation.md"]),
+    ("ouronet-cronotons",
+     "Use when building, editing or reviewing a scheduled on-chain cronoton on the AncientHoldings "
+     "Hub's khronoton engine - the three gas-station-sponsorable Pact shapes (Case 1/2/3), the "
+     "built-in planners, server resolvers for Hub-specific data, the chained-cronoton JSON shape, "
+     "and the key registry (which pubkey signs for which Ouronet account).",
+     ["CronotonSkills/SKILL.md", "CronotonSkills/KEY-REGISTRY.md",
+      "CronotonSkills/GAS-STATION-CASES.md"]),
     ("ouronet-pricing",
      "Use when adding or changing what an operation CHARGES - an IGNIS price key, a STOA "
      "collection, a cumulator leg - or when a price-sweep assertion fails. Pricing changes must be "

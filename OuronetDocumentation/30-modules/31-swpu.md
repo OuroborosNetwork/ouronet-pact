@@ -116,7 +116,7 @@ The top of the swap family, below Talos.
 
 **A breached floor is not a revert.** The operation returns a message and charges nothing.
 
-**The 50% slippage ceiling once lived only in the constructor**, while the entrypoint took the built object. A forged 9,999% drove the floor to −98,990, so no output could breach it and the protection was inoperative. The general lesson: *a check in a constructor protects callers of the constructor, not callers of the function that takes its output.*
+**The 50% slippage ceiling once lived only in the constructor**, while the entrypoint took the built object. A forged 9999% drove the floor to −98,990, so no output could breach it and the protection was inoperative. The general lesson: *a check in a constructor protects callers of the constructor, not callers of the function that takes its output.*
 
 **Quotes are fee-exclusive.** Slippage catches reserves moving; it does not catch a pool owner changing the fee rate between quote and execution. Only a locked fee does, and locks are off by default.
 

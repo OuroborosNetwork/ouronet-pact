@@ -1,0 +1,381 @@
+;;
+;; REPL/modules/MIGRATION-CANON.repl — canonical integration layout (OuronetInformational/ARCHITECTURE/REPL_AND_TESTS.md)
+;;   Inter-tx:   ;;|| NEXT >  (same three lines as REPL/Stage_01/[2.2]_Core.repl)
+;;   Intra-tx:   ;;==== <TX label> · mm · <slug> ====  + next-line (print "--- [<label> · mm · …] ---"); mm = 01.. within each (begin-tx …)
+;;   format "{}": module echoes and (env-gas) — documented inline.
+;;
+(print "")
+(print "================================================================")
+(print "FILE  REPL/modules/MIGRATION-CANON.repl")
+(print "================================================================")
+(print "Legend: <(gas)> a measured gas figure · <(report)> a pass's own result string.")
+(print "Source: ;;|| NEXT > between txs; ;;==== … · mm · … ==== + banner before each begin-tx.")
+(print "")
+;; ---------------------------------------------------------------------------------------------
+;; WHAT THIS SUITE IS FOR
+;;
+;; StoicSyntax-Prefixes.md Sec 7.24 (owner ruling 2026-11-10, RE-RULED 2026-12-01) says a one-shot
+;; migration is a TOP-LEVEL BLOCK in a transaction, never a function on a module:
+;;
+;;   "migrating/backfilling must not be done by writing functions. because these function remain
+;;    there forever filling the module space up, being useless afterwards. Instead migration always
+;;    is done by aquiring module admin, and writing directly at the table level whatever there is
+;;    that needs writing. this is cannon."
+;;
+;; Moving the logic OUT of the module moves it out of every suite that loads the module. This file
+;; is what replaces that coverage. It proves the FORM -- the one shared by all six passes shipped in
+;; `Deploy/PureV52/15,16` and `Deploy/2_Init/00_MANUAL_backfill-*` -- against a faithful miniature.
+;;
+;; IT CAN DO THE ONE THING THE BIG SUITES CANNOT, and that is the whole reason it exists.
+;; `HOW-DEPLOY-ROUNDS-WORK.md` item 6 used to state flatly:
+;;
+;;   "It cannot be tested in the REPL -- the harness builds tables fresh from the current schema,
+;;    so a row that predates a field is not constructible there."
+;;
+;; That is FALSE, and the correction is this file. A row that predates a field is constructible in
+;; three steps: deploy the module with the OLD schema, insert, then redeploy it with the NEW one.
+;; Pact does not rewrite stored rows on upgrade -- which is the entire premise of the canon -- so
+;; the row that comes out the other side is genuinely short a key. Everything below runs against
+;; THAT row rather than against a stand-in for it.
+;; ---------------------------------------------------------------------------------------------
+
+(begin-tx "MC-01 - a row is born under the OLD schema")
+(env-gasmodel "table")(env-gaslimit 150000000)
+;;==== MC-01 · 01 · keyset + module v1 ====
+(print "--- [MC-01 · 01 · keyset + module v1] ---")
+(env-data { "mc-ks": { "keys": ["PK_MC"], "pred": "keys-all" } })
+(env-sigs [{ "key": "PK_MC", "caps": [] }])
+(define-keyset 'mc-ks (read-keyset "mc-ks"))
+;;THE OLD SHAPE. Four fields, and a long key, because the live FVT|T|RPS|User keys are
+;;<Ouronet-Account>|<FVT-ID>|<Score-Entity-ID>|<DPTF-ID> and an Ouronet account is ~190 characters.
+;;Row size is what a write is charged for, so a toy key would understate the gas by an order of
+;;magnitude and the figure in the deploy file's header is derived from this suite.
+(module MC GOV
+    (defcap GOV () (enforce-guard (keyset-ref-guard 'mc-ks)))
+    (defschema Lane
+        reward-enabled:bool
+        current-rps:decimal
+        min-inject-amount:decimal
+        fvt-id:string
+    )
+    (deftable Lanes:{Lane})
+    (defun seed:integer (n:integer)
+        (length
+            (map
+                (lambda (i:integer)
+                    (insert Lanes
+                        (format "{}{}|UnityVault-g7T0BfIwYqWN|AURYN-98c486052a51" [
+                            (+ "Ao.yeaSs34cUCKZPfazLbdcDzkVly1RatPyoOsAFaAEA3PAHZCDpiEf5ACEsnhAf"
+                               "BYuyZnEn7CAzmEs7YiZChSYNUUTnpAoPBgiNpSPzAzLt3aaS7ugDubunYbodsOuY")
+                            i ])
+                        { "reward-enabled"    : true
+                        , "current-rps"       : 1.5
+                        , "min-inject-amount" : 1.0
+                        , "fvt-id"            : "UnityVault-g7T0BfIwYqWN"
+                        }))
+                (enumerate 1 n)))
+    )
+)
+(create-table Lanes)
+;;==== MC-01 · 02 · 383 rows, matching the live FVT|T|RPS|User count ====
+(print "--- [MC-01 · 02 · 383 rows, matching the live FVT|T|RPS|User count] ---")
+(print (expect "<<MC-01>> 383 rows exist under the OLD schema" 383 (MC.seed 383)))
+(print "")
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "MC-02 - the module is upgraded; the ROWS are not")
+(env-sigs [{ "key": "PK_MC", "caps": [] }])
+;;==== MC-02 · 01 · module v2 -- the schema gains three fields ====
+(print "--- [MC-02 · 01 · module v2 -- the schema gains three fields] ---")
+;;THIS IS THE DEPLOY TRANSACTION, in miniature. `epoch`, `below-dptf-id` and `above-dptf-id` are
+;;the three `FVT|RPS|Global` gained in PureV52. Nothing rewrites the 383 rows.
+(module MC GOV
+    (defcap GOV () (enforce-guard (keyset-ref-guard 'mc-ks)))
+    (defschema Lane
+        reward-enabled:bool
+        current-rps:decimal
+        min-inject-amount:decimal
+        epoch:integer
+        below-dptf-id:string
+        above-dptf-id:string
+        fvt-id:string
+    )
+    (deftable Lanes:{Lane})
+    (defun seed:integer (n:integer) n)
+    ;;THE GUARDED READER, which is the other half of the two-layer safety and is NOT a substitute
+    ;;for the backfill. Untyped binding + `contains`, exactly as `UR_FVT-RG|Epoch` does it.
+    (defun UR_McLaneEpoch:integer (k:string)
+        (let ((row (read Lanes k)))
+            (if (contains "epoch" row) (at "epoch" row) 0))
+    )
+)
+(print "")
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "MC-03 - what a MIS-SHAPED row does to each reading idiom")
+;;==== MC-03 · 01 · four idioms, one row short a key ====
+(print "--- [MC-03 · 01 · four idioms, one row short a key] ---")
+;;THE PREMISE OF THE WHOLE CANON, measured here rather than asserted in prose. Four ways to read
+;;`epoch` off a row that does not carry it, and only one of them survives. Every backfill file in
+;;`Deploy/` repeats some version of this list in its header; this is where the list is CHECKED.
+(env-sigs [{ "key": "PK_MC", "caps": [] }])
+(acquire-module-admin MC)
+(let
+    (
+        (k:string (at 0 (sort (keys MC.Lanes))))
+    )
+    (map print
+        [ ;;1] PROJECTED read -- the idiom that looks safest and is not.
+          (expect-failure "<<MC-03>> a PROJECTED read of an absent field aborts"
+            (at "epoch" (read MC.Lanes k ["epoch"])))
+          ;;2] `with-default-read` -- exists for exactly this and does NOT do it. Its default
+          ;;   covers an absent ROW, never an absent FIELD on a row that is present.
+          (expect-failure "<<MC-04>> with-default-read does NOT default an absent FIELD"
+            (with-default-read MC.Lanes k { "epoch" : 0 } { "epoch" := e } e))
+          ;;3] `try` cannot catch it either -- the failure is an EvalError, not a recoverable one.
+          ;;   This is the finding STOAICO's own migration @doc recorded after testing it live.
+          (expect-failure "<<MC-05>> `try` does not rescue an absent field"
+            (try 0 (at "epoch" (read MC.Lanes k ["epoch"]))))
+          ;;4] UNTYPED full-row read + `contains` -- the one that works, and therefore the one
+          ;;   every guarded reader and every conditional backfill in this tree is built on.
+          (expect "<<MC-06>> an UNTYPED full-row read + `contains` answers, with no error"
+            false (contains "epoch" (read MC.Lanes k)))
+          (expect "<<MC-07>> ...so the guarded reader returns its default instead of aborting"
+            0 (MC.UR_McLaneEpoch k))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "MC-04 - WITHOUT module admin, a top-level table write is refused")
+;;==== MC-04 · 01 · the authority the canon actually requires ====
+(print "--- [MC-04 · 01 · the authority the canon actually requires] ---")
+;;MOVING THE LOGIC OUT OF THE MODULE DOES NOT WEAKEN THE GATE, and that is worth proving rather
+;;than assuming -- it is the first objection anyone raises to Sec 7.24. A direct table write needs
+;;MODULE ADMIN, which is strictly more than an `AA_` needed (an `AA_` needs the admin capability;
+;;module admin needs the module's whole governance). No signature, no `acquire-module-admin`:
+(env-sigs [])
+(map print
+    [ (expect-failure "<<MC-08>> `keys` from top level without module admin is refused"
+        (keys MC.Lanes))
+      (expect-failure "<<MC-09>> ...and so is the `update`"
+        (update MC.Lanes "nope" { "epoch" : 0 }))
+      ;;AND THE GOVERNANCE IS REAL -- a wrong signature cannot acquire it.
+      (expect-failure "<<MC-10>> acquire-module-admin without the governing key is refused"
+        (acquire-module-admin MC))
+    ])
+(print "")
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "MC-05 - the CANONICAL BACKFILL FORM, run against 383 mis-shaped rows")
+(env-gasmodel "table")(env-gaslimit 150000000)
+;;==== MC-05 · 01 · acquire module admin ====
+(print "--- [MC-05 · 01 · acquire module admin] ---")
+(env-sigs [{ "key": "PK_MC", "caps": [] }])
+(acquire-module-admin MC)
+;;==== MC-05 · 02 · the form, character for character as the deploy files carry it ====
+(print "--- [MC-05 · 02 · the form, character for character as the deploy files carry it] ---")
+(env-gas 0)
+(let*
+    (
+        (all:[string] (keys MC.Lanes))
+        (window:[string] (take 500 (drop 0 all)))
+        (done:[integer]
+            (map
+                (lambda (k:string)
+                    (if (contains "epoch" (read MC.Lanes k))
+                        0
+                        (let
+                            (
+                                (_:string
+                                    (update MC.Lanes k
+                                        { "epoch"         : 0
+                                        , "below-dptf-id" : "BAR"
+                                        , "above-dptf-id" : "BAR"
+                                        }
+                                    )
+                                )
+                            )
+                            1
+                        )
+                    )
+                )
+                window
+            )
+        )
+        (gas:integer (env-gas))
+    )
+    (map print
+        [ (format "<(report)> {} of {} row(s) written; {} rows total"
+            [(fold (+) 0 done) (length window) (length all)])
+          (format "<(gas)> cold pass over {} rows: {}" [(length all) gas])
+          (expect "<<MC-11>> every one of the 383 mis-shaped rows was written"
+            383 (fold (+) 0 done))
+          ;;THE GAS FIGURE IS A BUDGET CLAIM, so it is asserted and not merely printed. The
+          ;;deploy file's header cites ~69,500 against StoaChain's 2,000,000 per transaction; if a
+          ;;future change makes the pass an order of magnitude dearer, this is what says so.
+          (expect "<<MC-12>> ...well inside one transaction (StoaChain limit 2,000,000)"
+            true (< gas 200000))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "MC-06 - the rows are now indistinguishable from rows created today")
+;;==== MC-06 · 01 · read back, through BOTH idioms ====
+(print "--- [MC-06 · 01 · read back, through BOTH idioms] ---")
+(env-sigs [{ "key": "PK_MC", "caps": [] }])
+(acquire-module-admin MC)
+(let
+    (
+        (k:string (at 0 (sort (keys MC.Lanes))))
+    )
+    (map print
+        [ (expect "<<MC-13>> `contains` now says the field is there"
+            true (contains "epoch" (read MC.Lanes k)))
+          ;;THE PROJECTED READ THAT ABORTED IN MC-03 NOW WORKS. That is the canon's actual
+          ;;deliverable: not "the guarded reader copes", but "every reader copes", including the
+          ;;ones nobody has written yet.
+          (expect "<<MC-14>> ...and the PROJECTED read that aborted in <<MC-03>> now works"
+            0 (at "epoch" (read MC.Lanes k ["epoch"])))
+          (expect "<<MC-15>> both splitees carry the placeholder a fresh row would carry"
+            ["BAR" "BAR"]
+            [ (at "below-dptf-id" (read MC.Lanes k ["below-dptf-id"]))
+              (at "above-dptf-id" (read MC.Lanes k ["above-dptf-id"])) ])
+          ;;AND NOTHING ELSE MOVED. A partial `update` must leave the untouched fields alone.
+          (expect "<<MC-16>> the pre-existing fields are untouched"
+            [true 1.5 1.0]
+            [ (at "reward-enabled"    (read MC.Lanes k ["reward-enabled"]))
+              (at "current-rps"       (read MC.Lanes k ["current-rps"]))
+              (at "min-inject-amount" (read MC.Lanes k ["min-inject-amount"])) ])
+          (expect "<<MC-17>> no row anywhere in the table is still short the field"
+            0 (length (filter (lambda (k2:string) (not (contains "epoch" (read MC.Lanes k2))))
+                              (keys MC.Lanes))))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "MC-07 - IDEMPOTENCE, tested over a CUSTOMISED value")
+;;==== MC-07 · 01 · an owner moves a real value off its default ====
+(print "--- [MC-07 · 01 · an owner moves a real value off its default] ---")
+;;THIS IS THE ASSERTION THAT WOULD HAVE CAUGHT THE OLD BACKFILLS, and it is why the conditional
+;;skip matters rather than being a tidiness. The three passes in `Deploy/2_Init/` wrote
+;;UNCONDITIONALLY, on the premise that absence cannot be tested -- <<MC-06>> disproves that
+;;premise. Their own headers admit the consequence: `min-inject` "would quietly reset a lane whose
+;;owner had already raised its floor", and `stream-eligible` would silently UN-latch. Here the
+;;value is moved off its default FIRST, so a re-run that clobbers it is a failing test rather than
+;;a paragraph of warning.
+(env-sigs [{ "key": "PK_MC", "caps": [] }])
+(acquire-module-admin MC)
+(let
+    (
+        (k:string (at 0 (sort (keys MC.Lanes))))
+    )
+    (update MC.Lanes k { "epoch" : 7, "below-dptf-id" : "RAW-VESTA", "above-dptf-id" : "CND-VESTA" })
+    (print (format "<(report)> customised {} -> epoch 7, splitees set" [k]))
+)
+;;==== MC-07 · 02 · re-run the IDENTICAL pass ====
+(print "--- [MC-07 · 02 · re-run the IDENTICAL pass] ---")
+(env-gas 0)
+(let*
+    (
+        (all:[string] (keys MC.Lanes))
+        (window:[string] (take 500 (drop 0 all)))
+        (done:[integer]
+            (map
+                (lambda (k:string)
+                    (if (contains "epoch" (read MC.Lanes k))
+                        0
+                        (let
+                            (
+                                (_:string
+                                    (update MC.Lanes k
+                                        { "epoch"         : 0
+                                        , "below-dptf-id" : "BAR"
+                                        , "above-dptf-id" : "BAR"
+                                        }
+                                    )
+                                )
+                            )
+                            1
+                        )
+                    )
+                )
+                window
+            )
+        )
+        (k0:string (at 0 (sort (keys MC.Lanes))))
+        (gas:integer (env-gas))
+    )
+    (map print
+        [ (format "<(report)> re-run wrote {} of {}" [(fold (+) 0 done) (length window)])
+          (format "<(gas)> re-run over {} rows: {}" [(length all) gas])
+          (expect "<<MC-18>> the re-run writes NOTHING" 0 (fold (+) 0 done))
+          (expect "<<MC-19>> the customised epoch SURVIVED -- an unconditional pass would have reset it to 0"
+            7 (at "epoch" (read MC.Lanes k0 ["epoch"])))
+          (expect "<<MC-20>> and both customised splitees survived"
+            ["RAW-VESTA" "CND-VESTA"]
+            [ (at "below-dptf-id" (read MC.Lanes k0 ["below-dptf-id"]))
+              (at "above-dptf-id" (read MC.Lanes k0 ["above-dptf-id"])) ])
+          ;;A RE-RUN IS NOT CHEAPER, AND THE REASON IS WORTH RECORDING because the obvious
+          ;;guess is wrong. Measured here: 62,676 cold, 89,511 on the re-run. The cold pass
+          ;;reads 4-field rows and writes 7-field ones; the re-run reads 7-field rows and writes
+          ;;nothing, and at this row size the READS dominate. So "it reports zero" is a
+          ;;correctness property, not a cost saving -- an operator who re-sends to be sure pays
+          ;;roughly full price for the reassurance. What matters is the ceiling, not the delta.
+          (expect "<<MC-21>> a re-run also stays well inside one transaction"
+            true (< gas 200000))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "MC-08 - the WINDOW is a window, and an over-run is a clean no-op")
+;;==== MC-08 · 01 · partial windows compose to the whole table ====
+(print "--- [MC-08 · 01 · partial windows compose to the whole table] ---")
+;;THE OPERATOR'S STOPPING RULE IS "DRIVE IT UNTIL IT REPORTS ZERO", so an offset past the end has
+;;to be a no-op rather than an error -- otherwise over-running looks like a failed migration. And
+;;the windows have to COMPOSE: two halves must cover exactly what one whole pass covers.
+(env-sigs [{ "key": "PK_MC", "caps": [] }])
+(acquire-module-admin MC)
+;;Put the table back into the mis-shaped state ONE ROW AT A TIME is impossible (the schema now
+;;requires the fields), so the window arithmetic is asserted on the KEY SETS instead -- which is
+;;the only thing the window actually bounds.
+(let*
+    (
+        (all:[string] (keys MC.Lanes))
+        (w1:[string] (take 150 (drop 0 all)))
+        (w2:[string] (take 150 (drop 150 all)))
+        (w3:[string] (take 150 (drop 300 all)))
+        (over:[string] (take 500 (drop 99999 all)))
+    )
+    (map print
+        [ (expect "<<MC-22>> three windows of 150 cover all 383 rows"
+            383 (+ (length w1) (+ (length w2) (length w3))))
+          (expect "<<MC-23>> the windows do not overlap -- the union is the whole key set"
+            383 (length (distinct (+ w1 (+ w2 w3)))))
+          (expect "<<MC-24>> the last window is SHORT, not padded -- `take` past the end is safe"
+            83 (length w3))
+          (expect "<<MC-25>> an offset past the end yields an EMPTY window, not an error"
+            0 (length over))
+        ])
+)
+(print "")
+(commit-tx)
+
+(print "=== END REPL/modules/MIGRATION-CANON.repl ===")

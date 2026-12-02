@@ -148,7 +148,7 @@ client formats *"Smart Swap not executed: …"*. You are not charged for a swap 
 ### A hole that was closed, and one that is open by design
 
 **Closed:** the 50% ceiling originally lived only in the *constructor*, which is called by the
-interface — while the client entrypoint takes the *built object*. A forged 9,999% drives the floor
+interface — while the client entrypoint takes the *built object*. A forged 9999% drives the floor
 to **−98,990**, so no output can breach it and the protection is inoperative. A validator on the
 object itself now runs from four capabilities.
 

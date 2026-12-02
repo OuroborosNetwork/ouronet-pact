@@ -31,17 +31,17 @@ scope; quoting one with the other's label is the mistake to avoid.
 
 ```bash
 # source files -- NOT modules; a file may hold an interface and a module together
-find 1_SOVEREIGN 2_CITIZEN -name "*.pact" | wc -l                            # 110
+find 1_SOVEREIGN 2_CITIZEN -name "*.pact" | wc -l                            # 111
 
 # lines
-find 1_SOVEREIGN 2_CITIZEN -name "*.pact" -exec cat {} + | wc -l             # 140,868
+find 1_SOVEREIGN 2_CITIZEN -name "*.pact" -exec cat {} + | wc -l             # 144,455
 
 # definitions, by kind
 for k in defun defcap defschema deftable defpact; do
   printf "%-10s %s\n" "$k" \
     "$(grep -rhoE "^\s*\($k " --include=*.pact 1_SOVEREIGN 2_CITIZEN | wc -l)"
 done
-# defun 9892 · defcap 1058 · defschema 214 · deftable 240 · defpact 6
+# defun 10123 · defcap 1076 · defschema 225 · deftable 251 · defpact 6
 #
 # NOTE: `defun` AND `defcap` are now both gate-checked by _docsfigures.py, as of 2026-11-22.
 # `defcap` was not, and it drifted THREE TIMES on this very line -- each time by a handful,
@@ -86,7 +86,7 @@ file, one line below the rule. The lesson is not "be careful": it is that **a co
 next to a figure is not the same as a command that produced it.** Which is why the figures that
 matter are now regenerated and diffed by a tool rather than transcribed — see `../MAINTAINING.md`.
 
-**A caveat on `defun` 9,892.** Pact declares a function in the interface AND defines it in the
+**A caveat on `defun` 10,123.** Pact declares a function in the interface AND defines it in the
 implementing module, so that count includes both. It is the number of `defun` FORMS in the tree,
 which is what the command measures and what this documentation claims — not the number of
 distinct callable functions. Where the distinct figure matters, the registry's 427 client

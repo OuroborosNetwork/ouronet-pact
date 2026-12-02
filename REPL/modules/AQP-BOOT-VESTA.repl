@@ -95,9 +95,9 @@
         (ref-SWP:module{SwapperV5} SWP)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
     )
     (let
         (
@@ -305,7 +305,7 @@
     (
         (patron:string KST.ANHD)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         (vesta:string (U|DALOS.UDC_Makeid "VESTA"))
         (emission:decimal 1000000.0)
     )
@@ -353,6 +353,249 @@
             ])))
 (env-sigs [])
 (commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+(print "")
+
+(begin-tx "TX-BOOT-VESTAMINTER - the VestaMinter cronoton's daily mint+inject")
+(print "")
+(print "=== TX-BOOT-VESTAMINTER - DSP mints Primal VESTA and injects five vaults =========")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;ADDED 2026-12-02, with the function itself. SELF-CONTAINED ON PURPOSE -- unlike
+;;VESTA-FORGE-ARMING.repl (which also arms the forge's conduit/burn-roles/VST links this
+;;test never needs), this does the MINIMUM VestaForge config A_VestaMinterRecord actually
+;;reads: three freshly-issued tokens (Primal/Raw/Condensed) plus the ALREADY-EXISTING local
+;;"VESTA" token (from Steps 15-19, above) standing in for native -- A_SetVestaTokens checks
+;;existence, distinctness and matching decimals, nothing about roles or links. This pins:
+;;  1 pre-genesis is a no-op that touches nothing (same shape as the other two ledgers)
+;;  2 a FULL record+settle BEFORE UnityVault's own genesis: the row carries FOUR legs, not
+;;    five, the mint is 94 PVESTA, and UnityVault's leg does not exist at all (not a
+;;    recorded-but-unexecuted no-op leg -- genuinely absent from the row)
+;;  3 a SECOND day AFTER UnityVault's genesis: the row carries FIVE legs, the mint is 100
+;;  4 the five hardcoded target ids (VESTA-MINT|*) reach the ledger row correctly -- proven
+;;    by a point read, same reasoning as <<TX-BOOT-IGNIS-DISTRIBUTOR>> [6]: these five
+;;    literals are confirmed-live MAINNET ids and cannot exist in any local sandbox, whose
+;;    own UDC_Makeid derives different strings under this session's own prev-block-hash
+;;  5 the MECHANISM (mint + CC_Inject) actually moves money, proven against this session's
+;;    own local vaults via a manually-recorded day, same substitution technique as Ignis
+;;FOUR SIGNERS -- PK_AncientHodler is NOT the same key ANHD's own STOA account is guarded
+;;by (VESTA-FORGE-ARMING.repl's own env-sigs carry both, separately, for the same reason):
+;;DPTF|C_Issue is STOA-priced, and the fee collection debits ANHD's STOA account directly,
+;;which needs the literal key below, confirmed the hard way (`Keyset failure (keys-all):
+;;[6fa1d9c3...]` from inside coin.DEBIT, several frames under TS01-C1.DPTF|C_Issue).
+(env-sigs
+    [   { "key": "PK_AOZ", "caps": [] }
+        { "key": "PK_AncientHodler", "caps": [] }
+        { "key": "PK_DSP", "caps": [] }
+        { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps": [] }
+    ])
+;;====  TX-BOOT-VESTAMINTER · 01 · pre-genesis is a no-op, nothing touched  ====
+(print "--- [TX-BOOT-VESTAMINTER · 01 · pre-genesis is a no-op, nothing touched] ---")
+(env-chain-data { "block-height": 799999 })
+(let
+    (
+        (pre-genesis:string (DSP.A_VestaMinterStepZero))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-VESTAMINTER>> [1] pre-genesis says VestaMinter has not started"
+            true (contains "not yet started" pre-genesis))
+        (expect "<<TX-BOOT-VESTAMINTER>> [1] ...day 0 recorded, nothing to settle yet"
+            0 (DSP.URC_VestaEmissionLastRecorded))
+        ]
+    )
+    ""
+)
+;;====  TX-BOOT-VESTAMINTER · 02 · arm the minimum VestaForge config this flow reads  ====
+(print "--- [TX-BOOT-VESTAMINTER · 02 · arm the minimum VestaForge config] ---")
+(env-chain-data { "block-height": 800200 })
+(let
+    (
+        (patron:string KST.ANHD)
+        (native:string (U|DALOS.UDC_Makeid "VESTA"))
+        (op:integer (DPTF.UR_Decimals (U|DALOS.UDC_Makeid "VESTA")))
+    )
+    (TS01-C1.DPTF|C_Issue patron patron
+        ["PrimalVestaTest" "RawVestaTest" "CondensedVestaTest"]
+        ["PVESTAT" "RVESTAT" "CVESTAT"]
+        [op op op]
+        [true true true] [true true true] [true true true]
+        [false false false] [false false false] [true true true])
+    (let
+        (
+            (primal:string (U|DALOS.UDC_Makeid "PVESTAT"))
+        )
+        (TS01-C1.DPTF|C_ToggleMintRole patron patron DSP.DSP1|SC_NAME primal true)
+        (DSP.A_SetVestaTokens
+            primal (U|DALOS.UDC_Makeid "RVESTAT") (U|DALOS.UDC_Makeid "CVESTAT") native)
+    )
+)
+(expect "<<TX-BOOT-VESTAMINTER>> [2] DSP1 now holds the Primal mint role"
+    true (DPTF.UR_AccountRoleMint (DSP.UR_VestaPrimalId) DSP.DSP1|SC_NAME))
+;;====  TX-BOOT-VESTAMINTER · 03 · add the Primal reward lane to all five vaults  ====
+(print "--- [TX-BOOT-VESTAMINTER · 03 · add the Primal reward lane to all five vaults] ---")
+;;LOCAL TARGETS (same UDC_Makeid derivation Step 20's own fixture above uses), NOT
+;;DSP.VESTA-MINT|UNITY-VAULT and its siblings -- those five are the REAL, mainnet-confirmed
+;;ids (Deploy/PureV52/README.md + file 18), deliberately hardcoded so they do NOT depend on
+;;this session's own prev-block-hash the way UDC_Makeid does, which is exactly why they
+;;cannot exist in any sandbox. Block [6] below proves the WIRING; this block and [7] prove
+;;the MECHANISM, against entities this session actually controls.
+(let
+    (
+        (patron:string KST.ANHD)
+        (bar:string (U|CT.CT_BAR))
+        (lane:[string]
+            [ (DSP.UR_VestaPrimalId) (DSP.UR_VestaRawId) (DSP.UR_VestaCondensedId) ])
+        (targets:[string]
+            [ (U|DALOS.UDC_Makeid "UnityVault")
+              (U|DALOS.UDC_Makeid "VestaMakerVault")
+              (U|DALOS.UDC_Makeid "StoicismVault")
+              (U|DALOS.UDC_Makeid "OuroLpFarm")
+              (U|DALOS.UDC_Makeid "SilverStoaLpFarm") ]
+        )
+    )
+    (map
+        (lambda (fvt-id:string)
+            (TS02-C3.AQP-FVT|C_AddRewardLink
+                patron (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id lane false bar true))
+        targets)
+    (map print
+        (map
+            (lambda (fvt-id:string)
+                (expect
+                    (format "<<TX-BOOT-VESTAMINTER>> [3] {} now has an enabled Primal lane" [fvt-id])
+                    "DOMINANCE_SPLIT"
+                    (RPS.UR_FVT-RG|RewardKind fvt-id (DSP.UR_VestaPrimalId))))
+            targets))
+    ""
+)
+;;====  TX-BOOT-VESTAMINTER · 04 · record BEFORE UnityVault's genesis: 94 PVESTA, four legs  ====
+(print "--- [TX-BOOT-VESTAMINTER · 04 · record before UnityVault's own genesis] ---")
+(let*
+    (
+        (recorded:string (DSP.A_VestaMinterStepZero))
+        (day:integer (DSP.URC_VestaEmissionLastRecorded))
+        (legs:[object{DSP.VestaEmissionLeg|Schema}] (DSP.UR_VestaEmissionLegs day))
+        (again:string (DSP.A_VestaMinterStepZero))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-VESTAMINTER>> [4] step zero minted exactly 94.0 PVESTA"
+            true (contains "94.0" recorded))
+        (expect "<<TX-BOOT-VESTAMINTER>> [4] ...day 1 is the last recorded day"
+            1 day)
+        (expect "<<TX-BOOT-VESTAMINTER>> [4] ...and the row carries FOUR legs, not five"
+            4 (length legs))
+        (expect "<<TX-BOOT-VESTAMINTER>> [4] ...the four shares sum to 94.0 exactly, no dust"
+            94.0 (fold (+) 0.0 (map (lambda (l) (at "amount" l)) legs)))
+        (expect "<<TX-BOOT-VESTAMINTER>> [4] a SECOND firing the same day-bracket no-ops"
+            true (contains "already recorded" again))
+        ;;THE WIRING CHECK. Leg 1's target is the REAL, hardcoded VestaMakerVault id --
+        ;;Unity's genesis has not happened, so its leg is not in this row at all.
+        (expect "<<TX-BOOT-VESTAMINTER>> [4] leg 1's target is the REAL VestaMakerVault id"
+            DSP.VESTA-MINT|VESTAMAKER-VAULT (at "target" (at 0 legs)))
+        (expect "<<TX-BOOT-VESTAMINTER>> [4] leg 4's target is the REAL SilverStoaLpFarm id"
+            DSP.VESTA-MINT|SILVER-STOA-LP-FARM (at "target" (at 3 legs)))
+        ]
+    )
+    ""
+)
+;;====  TX-BOOT-VESTAMINTER · 05 · settle all four legs on a SEPARATE, local-id day  ====
+(print "--- [TX-BOOT-VESTAMINTER · 05 · settle day 2 (local ids) before Unity's genesis] ---")
+(env-chain-data { "block-height": 803080 })
+(let*
+    (
+        (primal-id:string (DSP.UR_VestaPrimalId))
+        (vesta-maker:string (U|DALOS.UDC_Makeid "VestaMakerVault"))
+        (stoicism:string    (U|DALOS.UDC_Makeid "StoicismVault"))
+        (ouro-farm:string   (U|DALOS.UDC_Makeid "OuroLpFarm"))
+        (silver-farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+        (bh:integer (at "block-height" (chain-data)))
+        (today:integer (DSP.UC_VestaEmissionDay bh))
+        (legs:[object{DSP.VestaEmissionLeg|Schema}]
+            [ { "kind": "inject", "rt-id": primal-id, "amount": 13.0, "target": vesta-maker, "executed": false }
+              { "kind": "inject", "rt-id": primal-id, "amount": 20.0, "target": stoicism, "executed": false }
+              { "kind": "inject", "rt-id": primal-id, "amount": 27.0, "target": ouro-farm, "executed": false }
+              { "kind": "inject", "rt-id": primal-id, "amount": 34.0, "target": silver-farm, "executed": false } ]
+        )
+    )
+    ;;A REAL ACQUISITION, not a test-capability stand-in -- PK_DSP (already in this tx's
+    ;;env-sigs) satisfies GOV|DSP_ADMIN, same reasoning as <<TX-BOOT-IGNIS-DISTRIBUTOR>> [7]'s
+    ;;own manual-record block. acquire-module-admin is needed first for the SAME reason: the
+    ;;GOV|MD_DSP guard IS ouronet-ns.DSP's own module-governance keyset.
+    (acquire-module-admin ouronet-ns.DSP)
+    (with-capability (DSP.DSP|VESTA-MINTER-RECORD)
+        (DSP.XI_RecordVestaEmission today bh 94.0 legs))
+    ""
+)
+(let*
+    (
+        (day:integer (DSP.URC_VestaEmissionLastRecorded))
+        (primal-id:string (DSP.UR_VestaPrimalId))
+        (vesta-maker:string (U|DALOS.UDC_Makeid "VestaMakerVault"))
+        (b-maker:decimal
+            (+ (AQP-FVT.UR_FVT-RG|AvailableRewards vesta-maker primal-id)
+               (AQP-FVT.UR_FVT-RG|ZombieRewards vesta-maker primal-id)))
+        (leg-1:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|VESTAMAKER))
+        (leg-2:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|STOICISM))
+        (leg-3:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|OUROLPFARM))
+        (leg-4:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|SILVERSTOALPFARM))
+        ;;UNITY DOES NOT EXIST ON THIS DAY'S ROW AT ALL -- leg 5 is a no-op, not an abort,
+        ;;and it must NOT settle (there is nothing there to settle).
+        (leg-5:string (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|UNITY))
+        (a-maker:decimal
+            (+ (AQP-FVT.UR_FVT-RG|AvailableRewards vesta-maker primal-id)
+               (AQP-FVT.UR_FVT-RG|ZombieRewards vesta-maker primal-id)))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-VESTAMINTER>> [5] leg 1 (VestaMaker) injects exactly 13.0 PVESTA"
+            true (contains "13.0" leg-1))
+        (expect "<<TX-BOOT-VESTAMINTER>> [5] ...and VestaMakerVault's Primal reward grew by exactly that"
+            13.0 (- a-maker b-maker))
+        (expect "<<TX-BOOT-VESTAMINTER>> [5] leg 5 (Unity) is a no-op -- it does not exist on this day"
+            true (contains "does not exist" leg-5))
+        (expect "<<TX-BOOT-VESTAMINTER>> [5] the day reads as FULLY settled at four legs"
+            true (DSP.URC_VestaEmissionSettled day))
+        (expect "<<TX-BOOT-VESTAMINTER>> [5] re-settling an already-settled leg is a silent no-op"
+            true (contains "already settled" (DSP.AA_VestaMinterLeg day DSP.VESTA-MINT-LEG|VESTAMAKER)))
+        ]
+    )
+    ""
+)
+;;====  TX-BOOT-VESTAMINTER · 06 · AFTER UnityVault's genesis: 100 PVESTA, five legs  ====
+(print "--- [TX-BOOT-VESTAMINTER · 06 · record after UnityVault's own genesis] ---")
+(env-chain-data { "block-height": 1000200 })
+(let*
+    (
+        (recorded:string (DSP.A_VestaMinterStepZero))
+        (day:integer (DSP.URC_VestaEmissionLastRecorded))
+        (legs:[object{DSP.VestaEmissionLeg|Schema}] (DSP.UR_VestaEmissionLegs day))
+    )
+    (map print
+        [
+        (expect "<<TX-BOOT-VESTAMINTER>> [6] step zero minted exactly 100.0 PVESTA"
+            true (contains "100.0" recorded))
+        (expect "<<TX-BOOT-VESTAMINTER>> [6] ...and the row carries FIVE legs now"
+            5 (length legs))
+        (expect "<<TX-BOOT-VESTAMINTER>> [6] ...the five shares sum to 100.0 exactly, no dust"
+            100.0 (fold (+) 0.0 (map (lambda (l) (at "amount" l)) legs)))
+        (expect "<<TX-BOOT-VESTAMINTER>> [6] leg 5's target is the REAL UnityVault id"
+            DSP.VESTA-MINT|UNITY-VAULT (at "target" (at 4 legs)))
+        ]
+    )
+    ""
+)
+;;LEFT CLEAN FOR WHATEVER LOADS AFTER THIS FILE -- same reasoning as every other ledgered
+;;cronoton's own test: this block exists to prove the mint/split/settle arithmetic, not to
+;;leave the five vaults actually paid or DSP1's mint role actually exercised for real.
+(rollback-tx)
+(env-sigs [])
+(env-chain-data { "block-height": 800200 })
 
 (print "")
 (print "=== END FILE REPL/modules/AQP-BOOT-VESTA.repl ===")

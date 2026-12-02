@@ -364,10 +364,10 @@
     ;;{3.2}  schemas
     ;;
     ;;{3.3}  tables
-    (deftable DSA|T|Template:{AcquisitionSchemasV9.DSA|Template})                    ;; Key = <FVT-ID>
-    (deftable DSA|T|Agency:{AcquisitionSchemasV9.DSA|Agency})                        ;; Key = <FVT-ID> | <Score-Entity-ID>
-    (deftable DSA|T|OracleAuth:{AcquisitionSchemasV9.DSA|OracleAuth})                ;; Key = <FVT-ID>
-    (deftable DSA|T|OperatorAgency:{AcquisitionSchemasV9.DSA|OperatorAgency})        ;; Key = <FVT-ID> | <operator-konto>
+    (deftable DSA|T|Template:{AcquisitionSchemasV10.DSA|Template})                    ;; Key = <FVT-ID>
+    (deftable DSA|T|Agency:{AcquisitionSchemasV10.DSA|Agency})                        ;; Key = <FVT-ID> | <Score-Entity-ID>
+    (deftable DSA|T|OracleAuth:{AcquisitionSchemasV10.DSA|OracleAuth})                ;; Key = <FVT-ID>
+    (deftable DSA|T|OperatorAgency:{AcquisitionSchemasV10.DSA|OperatorAgency})        ;; Key = <FVT-ID> | <operator-konto>
 
     ;;<=========================================================================>
     ;;{4}  CAPABILITIES
@@ -406,7 +406,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
                 (fvt-owner:string (RPS.UR_FVT|OwnerKonto fvt-id))
             )
             (enforce (= (RPS.UR_FVT|FvtClass fvt-id) 0) "DSA vault must be a class-0 FVT")
@@ -651,17 +651,17 @@
     )
     ;;
     ;; [UDC] construct
-    (defun UDC_DSA|Template:object{AcquisitionSchemasV9.DSA|Template}
+    (defun UDC_DSA|Template:object{AcquisitionSchemasV10.DSA|Template}
         (model-id:string unit-score:integer active:bool fvt-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV9.DSA|Template}."
+        @doc "Core constructor for object{AcquisitionSchemasV10.DSA|Template}."
         {"model-id"            : model-id
         ,"unit-score"          : unit-score
         ,"active"              : active
         ,"fvt-id"              : fvt-id}
     )
-    (defun UDC_DSA|Agency:object{AcquisitionSchemasV9.DSA|Agency}
+    (defun UDC_DSA|Agency:object{AcquisitionSchemasV10.DSA|Agency}
         (operator-konto:string fee-per-mille:integer nodes:integer uptime:integer fvt-id:string score-entity-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV9.DSA|Agency}."
+        @doc "Core constructor for object{AcquisitionSchemasV10.DSA|Agency}."
         {"operator-konto" : operator-konto
         ,"fee-per-mille"  : fee-per-mille
         ,"nodes"          : nodes
@@ -674,18 +674,18 @@
         ,"fvt-id"         : fvt-id
         ,"score-entity-id": score-entity-id}
     )
-    (defun UDC_DSA|OperatorAgency:object{AcquisitionSchemasV9.DSA|OperatorAgency}
+    (defun UDC_DSA|OperatorAgency:object{AcquisitionSchemasV10.DSA|OperatorAgency}
         (score-entity-id:string pool-id:string fvt-id:string operator-konto:string)
-        @doc "Core constructor for object{AcquisitionSchemasV9.DSA|OperatorAgency} — the reuse \
+        @doc "Core constructor for object{AcquisitionSchemasV10.DSA|OperatorAgency} — the reuse \
             \ index a reopen reads to find the triplet and pool it must pick back up."
         {"score-entity-id" : score-entity-id
         ,"pool-id"         : pool-id
         ,"fvt-id"          : fvt-id
         ,"operator-konto"  : operator-konto}
     )
-    (defun UDC_DSA|OracleAuth:object{AcquisitionSchemasV9.DSA|OracleAuth}
+    (defun UDC_DSA|OracleAuth:object{AcquisitionSchemasV10.DSA|OracleAuth}
         (oracle-guard:guard fvt-id:string)
-        @doc "Core constructor for object{AcquisitionSchemasV9.DSA|OracleAuth}."
+        @doc "Core constructor for object{AcquisitionSchemasV10.DSA|OracleAuth}."
         {"oracle-guard" : oracle-guard
         ,"fvt-id"       : fvt-id}
     )
@@ -707,7 +707,7 @@
     )
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     ;; [UR]  read
-    (defun UR_DSA-TMP|Template:object{AcquisitionSchemasV9.DSA|Template} (fvt-id:string)
+    (defun UR_DSA-TMP|Template:object{AcquisitionSchemasV10.DSA|Template} (fvt-id:string)
         @doc "Reads the full DSA template row for a vault."
         (read DSA|T|Template fvt-id)
     )
@@ -723,7 +723,7 @@
         @doc "Reads whether a DSA vault template is active."
         (at "active" (read DSA|T|Template fvt-id ["active"]))
     )
-    (defun UR_DSA-AGN|Agency:object{AcquisitionSchemasV9.DSA|Agency} (fvt-id:string score-entity-id:string)
+    (defun UR_DSA-AGN|Agency:object{AcquisitionSchemasV10.DSA|Agency} (fvt-id:string score-entity-id:string)
         @doc "Reads the full agency row (absent ⇒ defaults: no operator, min fee, no nodes, full uptime)."
         (with-default-read DSA|T|Agency (UCk_Agency fvt-id score-entity-id)
             {"operator-konto": "", "fee-per-mille": DSA_FEE_MIN, "nodes": 0, "uptime": DSA_UPTIME_FULL
@@ -813,7 +813,7 @@
             \ noise than signal."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
             )
             (fold (+) 0.0
                 (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreTotalBaseScore sid))
@@ -949,6 +949,50 @@
             (r::UDC_ConstructOutputCumulator
                 (r::UC_IgnisPrice "AQP-DSA|CC_OpenAgency" "issue-dsa-agency")
                 patron (r::URC_IsVirtualGasZero) output)
+        ))
+    (defun URCi_IssueAgency:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string])
+        @doc "GAS preview for the FUSED Talos flow TS02-C3::AQP-DSA|CC_IssueAgency. \
+            \ \
+            \ FIVE BILLED LEGS, CONCATENATED RATHER THAN SUMMED, and that distinction is the \
+            \ whole design. Each leg contributes its OWN cumulator -- its own (interactor, \
+            \ ignis) entries -- so this reproduces exactly what execution bills rather than \
+            \ re-deriving a total that could drift from it. UDC_ConcatenateOutputCumulators \
+            \ appends chains and validates no patron, and UDC_CompressOutputCumulator merges \
+            \ same-interactor legs downstream, so mixing the patron-taking legs with \
+            \ AQP-POOL::URCi_AddScore (which takes none) is sound. \
+            \ \
+            \   C_IssueScoreFromModel   500    once   -- 3 scores + SF defs + the triplet \
+            \   C_AddScore              243    x3     -- employ bronze/silver/golden \
+            \   CC_OpenAgency         2,011    once   -- admit + stake + the terminal gate \
+            \   (the pool)                 0    once   -- XE_IssueDelegationPool collects none \
+            \                         -----                                                  \
+            \                         3,240 IGNIS at current prices \
+            \ \
+            \ WHY IT DID NOT EXIST UNTIL NOW. PureV38 shipped CC_IssueAgency ahead of its \
+            \ preview and the gap was registered in _registry.py's PREVIEW_EXEMPT with a note \
+            \ saying it needed its own round. A client then opened an agency with 200 IGNIS, \
+            \ saw no cost figure, and the UI could not engage -- billed correctly all along, \
+            \ but ~3,040 short with nothing on screen to say so. The fix makes the refusal \
+            \ LEGIBLE; it does not make it passable. \
+            \ \
+            \ MODULE-ONLY, and forced rather than chosen: DsaV8 is live and a deployed \
+            \ interface cannot be changed, so declaring this would mean a V9 bump and a \
+            \ cascade for a contract that did not otherwise move. AQP-INFO reaches it by DOT \
+            \ call, the same way it already reaches URCi_OpenAgency, and that edge is \
+            \ registered in _dotpin.py. A module may expose MORE than its interface declares."
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+            )
+            (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                [ (ref-SCR::URCi_IssueScoreModel "AQP-SCR|C_IssueScoreFromModel" patron [])
+                  (ref-AQP::URCi_AddScore [])
+                  (ref-AQP::URCi_AddScore [])
+                  (ref-AQP::URCi_AddScore [])
+                  (URCi_OpenAgency patron []) ]
+                output)
         ))
     (defun URCi_RecomputeCapture:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string])
         (let
@@ -1095,7 +1139,7 @@
             \ has exactly three named slots."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (model-id:string (UR_DSA-TMP|ModelId fvt-id))
             )
@@ -1189,18 +1233,18 @@
     )
     ;;{5.5}  Write [W]
     ;; [W]   write
-    (defun WI_Template:string (fvt-id:string row:object{AcquisitionSchemasV9.DSA|Template})
+    (defun WI_Template:string (fvt-id:string row:object{AcquisitionSchemasV10.DSA|Template})
         @doc "Insert a DSA vault template row. require SECURE."
         (require-capability (SECURE))
         (insert DSA|T|Template fvt-id row)
     )
-    (defun WI_Agency:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV9.DSA|Agency})
+    (defun WI_Agency:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV10.DSA|Agency})
         @doc "Insert a DSA agency row. require SECURE."
         (require-capability (SECURE))
         (insert DSA|T|Agency (UCk_Agency fvt-id score-entity-id) row)
     )
     (defun WI_OperatorAgency:string
-        (fvt-id:string operator-konto:string row:object{AcquisitionSchemasV9.DSA|OperatorAgency})
+        (fvt-id:string operator-konto:string row:object{AcquisitionSchemasV10.DSA|OperatorAgency})
         @doc "Insert the (vault, operator) reuse index. INSERT, not write -- a second insert on \
             \ the same key aborts, which is a second line of defence behind the explicit \
             \ URC_DsaOperatorHasAgency enforce in C_AdmitAgency. require SECURE."
@@ -1227,7 +1271,7 @@
         (require-capability (SECURE))
         (update DSA|T|Agency (UCk_Agency fvt-id score-entity-id) {"fee-per-mille" : fee-per-mille})
     )
-    (defun WI_OracleAuth:string (fvt-id:string row:object{AcquisitionSchemasV9.DSA|OracleAuth})
+    (defun WI_OracleAuth:string (fvt-id:string row:object{AcquisitionSchemasV10.DSA|OracleAuth})
         @doc "Write (set / rotate) a DSA vault's oracle authority row. require SECURE."
         (require-capability (SECURE))
         (write DSA|T|OracleAuth fvt-id row)
@@ -1312,7 +1356,7 @@
         (with-capability (DSA|C>SET-ORACLE-AUTH patron executor fvt-id)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                 )
@@ -1665,7 +1709,7 @@
                 ;;MODREF, NOT A DOT CALL. A dot call pins the callee's code at THIS module's
                 ;;deploy time -- `_dotpin.py` caught exactly that here. The modref binds through
                 ;;the interface instead, so AQP-SCORE can be redeployed without stranding DSA.
-                (let ((ref-SCR:module{AcquisitionScoresV13} AQP-SCORE))
+                (let ((ref-SCR:module{AcquisitionScoresV14} AQP-SCORE))
                     (WI_OperatorAgency fvt-id executor
                         (UDC_DSA|OperatorAgency score-entity-id
                             (ref-SCR::UR_SCR|ScoreAqpoolLink

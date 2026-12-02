@@ -4,5 +4,17 @@
       "Read(//d/_Claude//**)",
       "Read(//d/_Claude/**)"
     ]
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo '{\"hookSpecificOutput\":{\"hookEventName\":\"SessionStart\",\"additionalContext\":\"CRONOTON SKILL REMINDER: this project has a dedicated skill for AncientHoldings Hub cronotons (OuronetInformational/CronotonSkills/SKILL.md, surfaced as ouronet-cronotons). If this chat is titled CRONOTON, or the task involves building, editing, or reviewing a scheduled on-chain cronoton, load the ouronet-cronotons skill now via the Skill tool before anything else.\"}}'"
+          }
+        ]
+      }
+    ]
   }
 }

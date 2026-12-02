@@ -139,8 +139,25 @@ python3 REPL/tools/_dotpin.py --cover <round-name>     # does the round contain 
 
 **`--cover` is the one to run, and it is the step that was missing.** It reads the round out of
 `_deploybundle.py`, computes the closure of what that round ships, and fails naming every module
-left behind. Run against PureV42 it reports *"ships 5 module(s); dot-pin closure needs 11"* and
-lists all six — which is the incident, reproduced from the artefact, after the fact.
+left behind.
+
+**CORRECTED 2026-12-01 — `--closure` and `--cover` DID NOT EXIST, for an unknown number of
+rounds.** `_dotpin.py` carried only `--upgrade MODULE` and `--check`. This section has been
+telling readers to run two flags that returned
+`error: unrecognized arguments: --closure`, while calling one of them *"the one to run"* for the
+step PureV42 died on. An agent following the procedure literally gets an argparse error at
+exactly the point where the alternative is to hand-reason the cascade — which is what PureV42
+did. Both flags are now implemented, and the PureV52 round was derived with them.
+
+**And the figure this section used to quote is NOT reproducible — do not treat it as a
+regression test.** It read *"run against PureV42 it reports `ships 5 module(s); dot-pin closure
+needs 11`"*. Measured: it reports **ships 2 file(s)** and **clean**. The reason is structural
+rather than a bug — `round_modules` selects by GREPPING THE TREE for the round's bumped interface
+names, and the tree has long since moved to `AcquisitionRewardPerShareV15`, so nothing names V13
+any more. **`--cover` is only meaningful for the PENDING round.** Validate it instead with a
+synthetic round over the current tree: one shipping `RPS` alone must report **8 files left
+behind, two of them second order** (`AQP-EVCT` and `AQP-BOOT`, reached through `AQP-FVT`) —
+which is the PureV43 fixpoint case, and the thing a one-pass implementation gets wrong.
 
 **ORDER IS LOAD-BEARING HERE IN A WAY IT IS NOT ELSEWHERE.** A module that lands *before* a round
 module it dot-calls pins the **pre-round** hash and is stale on arrival — and the deploy reports
@@ -366,18 +383,156 @@ round. Trim to exactly the modules the cascade requires.
 interface that transaction N−1 deploys MUST fail. That seam is structural. Only the whole-round
 replay can answer "does this round work" — and only once items 1–4 are clean.
 
-**6. Table/schema repairs are transactions, and they need a position.**
+**5a. EVERY SCHEMA FIELD YOU ADD OWES A BACKFILL. NO EXCEPTION.** Owner ruling, 2026-12-01,
+and it is canon:
+
+> *"Whenever we add new schemas with new object shape, or a new table that stores a brand new
+> object for a given key, we ALWAYS need to update such that the updated key has the object shape
+> as if it were created under the latest schema version. ... Everything that exists has to exist
+> under the new rules, as if they were created now under the new rules. No exception. It doesn't
+> matter how many rows we need to fill, how many transactions we need to do. We need to repair
+> shiet after a deploy."*
+
+A Pact schema change does **not** rewrite stored rows. Rows are objects; the upgrade only changes
+what the CODE expects. So every field ever added leaves every pre-existing row one key short,
+for ever, until something writes it. A table holding two shapes is a permanent tax on every
+future reader and one forgotten guard away from a crash.
+
+**Run the scanner. It reads the LATEST schema from the repo and the ROWS from the chain:**
+
+```bash
+python3 REPL/tools/_schemadrift.py --probe     # per (table, field), how many rows lack it
+python3 REPL/tools/_schemadrift.py --emit      # what each one needs
+```
+
+Measured the day it was written: **247 tables, 63 modules, 6 drifted** — and four of the six had
+nothing to do with the round being built (`DALOS|GasManagementTable`, `DEMIPAD|T|Properties`,
+`DEMIPAD|T|Ledger`, `STOAICO|T|User`). `STOAICO|T|User` is the shape of the problem: 34 rows, of
+which **exactly one** carries `last-collected-round`. One row written after the schema moved,
+thirty-three before.
+
+**WRITE THE MIGRATION CONDITIONAL.** The three backfills in `Deploy/2_Init/` *were*
+unconditional, on a premise that is false — `min-inject`'s header claimed absence *"is the thing
+Pact will not let us do on a typed row"*. It is not: read the row as an **untyped** object and
+`contains` answers, which is exactly what every guarded reader in RPS already does. A conditional
+pass skips rows that already carry the field, so it cannot reset a live value, is
+order-independent, and is safe to re-send for ever. All three were rewritten this way on
+2026-12-01 — and, under §7.24, rewritten as top-level blocks rather than calls into module
+functions that no longer exist.
+`Deploy/PureV52/15_MANUAL_backfill-dominance-fields.pact` is the shape to copy; see
+DEFECT-LEDGER 8.58 and 8.59.
+
+**AND KEEP THE GUARDS.** They are not an alternative to the backfill, they are what makes the
+window between the module deploy and the migration safe — without them the migration's own read
+of an un-migrated row faults. `min-inject` had no guards, so its un-migrated lanes were
+*unusable* until the pass ran. Guards make the deploy safe; the backfill ends the mixed state.
+
+**5b. A HAND-AUTHORED STEP IS THE ONE FILE IN `Deploy/` NOTHING CHECKS — so three rules.**
+`_deploybundle.py --check` diffs the GENERATED batches against their sources byte for byte. It
+cannot say anything at all about a `*_MANUAL_*.pact`, because those are hand-written exec code,
+which is the whole reason they exist. The node is the only other thing that would notice a
+mistake, and it notices during the deploy. `REPL/tools/_manualcalls.py --check` is now fatal in
+the gate and resolves every symbol such a step names; it caught two faults in one round.
+
+- **NO `read-msg`. EVER.** Owner ruling, 2026-12-01:
+
+  > *"we should try not to use such `(read-msg ...` constructors in deploy pipelines, it busts
+  > everything, since id need to add a payload to a specific step, and this isnt supported by
+  > the UI"*
+
+  A deploy UI sends a **file**. Attaching a distinct data payload to ONE numbered step of a
+  seventeen-step round is not something it offers, so a `read-msg` does not make a step
+  configurable — it makes it **unsendable**. `PureV52/13` carried
+  `(read-msg "native-vesta-id")` on the reasoning that the id depends on the block the boot ran
+  in; true, and beside the point, because the boot ran months ago and the id is a fact to look
+  up. Hard-code it, and say in the header where the value came from.
+
+- **DECLARE THE NAMESPACE ONCE, THEN DROP THE PREFIX.** Owner, same day: *"if we already declare
+  ouronet-ns at the top of transaction we dont need to use it every time later on."*
+  `(namespace "ouronet-ns")` opens the step; `TS01-C1.DPTF|C_Issue`, `DSP.VESTA-FORGE|CONDUIT`
+  and `(keys RPS.FVT|T|RPS|Global)` all resolve bare after it — verified in the REPL for defun
+  calls, defconst values, `keys`, `update`, `acquire-module-admin` and `create-table`.
+  *One exception to know about:* the gas station's Case-1 whitelist matches on the literal text
+  `(ouronet-ns.TS` / `(ouronet-ns.DSP`, so a **single-form** step that wants the station must
+  keep the prefix. No manual step in this round is station-payable anyway — they all have two or
+  more top-level forms, which fails all three cases.
+
+- **A `defconst` IS NOT A `defun`, AND THE NEIGHBOURS WILL LOOK IDENTICAL.** From `PureV52/13`:
+
+  ```pact
+  (dispenser:string (DSP.GOV|DSP1|SC_NAME))     ;; defun    -- parens REQUIRED
+  (conduit:string    DSP.VESTA-FORGE|CONDUIT)   ;; defconst -- parens FATAL
+  ```
+
+  Two adjacent lines, same module, opposite rule, and nothing about the name says which. Applied,
+  a `defconst` gives `Cannot apply value to a non-closure` — reproduced against mainnet both
+  ways. The REPL rehearsal had it right because it was typed independently, which is the point:
+  **a fixture that reconstructs a deploy step tests the reconstruction** (§7.24).
+
+**5c. A TRANSACTION IS ATOMIC, so "drop the line that fails and re-send the rest" is not advice
+anyone can take.** `PureV52/13`'s header said exactly that about three `VST|C_Create*Link` calls.
+All three links already existed on the target token, so the first one would have aborted the
+whole transaction — including the three token issuances above it. There is never a partial
+result to resume from. **Make the step idempotent instead**: guard each call with the existence
+test the module already exposes (`(if (= bar (DPTF.UR_Sleeping native)) …)`), which is what the
+rehearsal did and the artefact did not.
+
+**5d. PROBING A GUESSED ID IS NOT A MEASUREMENT, AND A CONTROL DOES NOT MAKE IT ONE.**
+`PureV52/13` and the round README both asserted — as measurements, with a live control — that
+native VESTA and the VestaMaker vault did not exist. Both were lookups against ids that do not
+exist: the ticker is `VST`, not `VESTA`, and `VestaMakerVault-u-w**S**Z6…` carries a capital S
+where the real id has the digit `5`. A control proves the probe can see *something*; it never
+proves the id you asked about is the id that exists, and three readers agreeing about an absent
+string agree about nothing. **Enumerate with `keys` when the question is "does this exist".**
+
+**6. Table/schema repairs are transactions, and A TRANSACTION IS ALL THEY MAY BE.**
 A schema that gains a field leaves pre-existing rows without it, and `with-default-read` does not
 cover that (it defaults an absent ROW, not an absent FIELD on a present row). Write the migration
-as its own file, place it in the sequence, and state the ordering constraint in its header. It
-cannot be tested in the REPL — the harness builds tables fresh from the current schema, so a row
-that predates a field is not constructible there.
+as its own file, place it in the sequence, and state the ordering constraint in its header.
 
-**AND THE PASS IS DESTRUCTIVE IF RE-RUN.** Pact will not let a migration ask whether a typed field
-is absent, so it writes the default **unconditionally**. For an ordinary field that is merely
-wasteful; for a **latch** it is the bug the latch exists to prevent — re-running V14's
-`AA_MigrateStreamEligible` after an owner had latched would silently **UN**-latch them. Say this in
-the file's own header, and say which signature it needs. Run once, in position.
+**IT IS NEVER A MODULE FUNCTION.** `StoicSyntax-Prefixes.md` §7.24 — owner ruling 2026-11-10,
+**re-ruled 2026-12-01**:
+
+> *"migrating/backfilling must not be done by writing functions. because these function remain
+> there forever filling the module space up, being useless afterwards. Instead migration always is
+> done by aquiring module admin, and writing directly at the table level whatever there is that
+> needs writing. this is cannon, this is how it needs to be done. because thats a one time fix,
+> and we dont need to waste module space for this."*
+
+Pact cannot remove a definition from a deployed module, so a one-shot written as a `defun` is
+permanent dead surface and costs a full module redeploy to retire. Five were found and deleted on
+2026-12-01, **14,811 bytes**, of which **7,292 came out of `04_RPS.pact` — the largest transaction
+in the round being built.** Deleting dead migrations bought more headroom there than any
+optimisation attempted on that file. Enforced by `REPL/tools/_fixupcanon.py --check`, fatal in the
+gate; the form to copy is in §7.24 and in
+`Deploy/PureV52/15_MANUAL_backfill-dominance-fields.pact`.
+
+**CONFIRM A MIGRATION IS SPENT BEFORE DELETING IT.** Ask the chain, not the deploy history:
+`_schemadrift.py --probe` reports, per (table, field), how many live rows lack it. Zero means the
+pass has nothing left to do. Deleting one that had *not* run strands those rows for ever, because
+the only way back is another module deploy.
+
+**TWO CORRECTIONS TO WHAT THIS SECTION USED TO SAY, both of which made these passes worse:**
+
+- It said a migration *"cannot be tested in the REPL — the harness builds tables fresh from the
+  current schema, so a row that predates a field is not constructible there."* **It is
+  constructible**, in three steps: deploy the module with the OLD schema, insert, redeploy with
+  the NEW one. Pact does not rewrite stored rows on upgrade — which is this whole section's
+  premise — so what comes out is genuinely short a key.
+  `REPL/modules/MIGRATION-CANON.repl` does exactly that over 383 rows and measures all four
+  reading idioms against one. The belief that it was untestable is most of why these passes
+  shipped untested.
+- It said *"Pact will not let a migration ask whether a typed field is absent, so it writes the
+  default **unconditionally**"*, and drew the right conclusion from a false premise (that
+  re-running V14's `AA_MigrateStreamEligible` would silently **UN**-latch). **Absence can be
+  tested:** read the row as an UNTYPED object and `contains` answers. So write the pass
+  **conditional**, and the destructiveness goes away instead of being documented. `MC-19` moves a
+  value off its default *first* and then re-runs the pass, which is an assertion where this used
+  to be a warning.
+
+Measured, so the budget is not guessed: 383 rows of a faithful twin of `FVT|RPS|User` cost
+**62,676** gas cold and **89,511** on a re-run — the re-run is *dearer*, because the migrated rows
+are bigger and the reads dominate. "It reports zero" is a correctness property, not a saving.
 
 **7. Does the round add a PRICED op? Then IGNIS ships too.** `UC_IgnisComponents` is
 `(at op-key IG|COMPONENTS)` and its own doc says it **"fails fast on an unknown op"** — so a new
@@ -408,16 +563,65 @@ would have produced 100,000,000-gas transactions. Moving the field to `FVT|Schem
 the better design — eligibility is a property of the vault, not of one reward lane — and it deleted
 a cross-module hop. Try relocation before you touch a safety parameter you cannot justify moving.
 
+**9a. DOES THE ROUND ADD A MODULE WITH AN `XE_` BEHIND `P|UEV_IMC`? THEN IT OWES AN IMC
+REGISTRATION, AND NOTHING IN THE GATE WILL TELL YOU.** Added 2026-12-01 after PureV52 was
+declared ready without one; see DEFECT-LEDGER 8.57.
+
+A module's imported-policy list DEFAULTS to its own `SECURE` guard alone, so a caller from another
+module is refused until `TARGET.P|A_AddIMP(create-capability-guard (CALLER.SECURE))` has run. The
+caller's `P|A_Define` usually contains that line — **but a `defun` is not a call.** On this chain
+the thing that calls `P|A_Define` for the AQP family is `AQP-BOOT::C_Step0_WireImcAndGovernor`, a
+ONE-SHOT bootstrap that already ran, years of rounds ago, when the new module did not exist.
+
+**The REPL replays that bootstrap from scratch every run, so it is always green.** A from-scratch
+chain wires it correctly and an UPGRADED chain does not — exactly the two-worlds blind spot
+`_livetables.py` exists to close for `create-table`, and which nothing closed for IMC.
+
+```bash
+python3 REPL/tools/_impdiff.py                      # intended composition, by target
+python3 REPL/tools/_impdiff.py --repl OUT.repl      # write a probe that DUMPS a live snapshot
+python3 REPL/tools/_impdiff.py --live SNAP --emit   # the delta, as Pact forms to send
+```
+
+Send the **delta**, not a whole `P|A_Define` replay — `Deploy/2_Init/02_init.pact`'s header gives
+the reason. And make it load-bearing in a suite by REMOVING the guard and asserting the `XE_` is
+then refused; asserting only that the guard is present restates the fixture.
+
 **10. Verify with `_gate.py`, then the round simulator. In that order.**
 ```bash
 python3 REPL/tools/_gate.py                                   # the gate. not Z.repl
 python3 REPL/tools/_livesandbox.py --round Deploy/PureVn       # whole-round replay vs LIVE source
 python3 REPL/tools/_deploybundle.py --check                    # Deploy/ matches sources byte for byte
 ```
-And if the round is hand-assembled from generated batches, prove the copies are FRESH — a
-regenerated `Deploy/1_Pure/` leaves hand-copied round files stale, and `--check` does not look
-inside `Deploy/PureVn/`. Containment is enough: every non-header line of a round file must appear
-in its `1_Pure` parent (round files are the parent minus already-live interface blocks).
+### Cutting the round folder — use the tool, the three steps are a footgun
+
+`_deploybundle.py` has ONE output directory, `Deploy/1_Pure`, and **no `--out`**. So cutting
+`Deploy/PureVn/` is three steps, and the middle one is the only one anybody remembers:
+
+1. `--round NAME --round-folder DIR --write` → writes the ROUND's N files into
+   `Deploy/1_Pure/01..NN`, **overwriting the from-scratch chain that lives there**, and writes
+   `Deploy/MANIFEST.md` as the round plan.
+2. copy `01..NN` into the round folder, and `MANIFEST.md` → `DIR/MANIFEST-round.md`.
+3. plain `--write` → puts `Deploy/1_Pure` **back** to the 26-transaction from-scratch chain,
+   which is what `--check`, and therefore the gate, compares against.
+
+**Skip step 3 and the gate goes red with a misleading message** — *"Deploy/ does not match the
+sovereign sources byte for byte"*, listing ten STALE files that are not stale at all: they are the
+round's, sitting in the from-scratch chain's slots. Done by hand on 2026-12-01, twice, by the same
+person inside one hour.
+
+```bash
+python3 REPL/tools/_cutround.py 2026-12-v52-vesta-forge Deploy/PureV52     # all three steps
+python3 REPL/tools/_cutround.py --check-pending                            # verify, gate-fatal
+```
+
+`--check-pending` closes the gap this paragraph used to describe in prose: `_deploybundle.py
+--check` does **not** look inside `Deploy/PureVn/`, so a regenerated `1_Pure` leaves hand-copied
+round files stale and nothing says so. It regenerates the round into `1_Pure`, diffs the round
+folder **byte for byte**, and restores `1_Pure` in a `finally`. Seven seconds, fatal in the gate.
+Its `PENDING` list carries the in-flight rounds; **drop an entry when the round ships**, because a
+sealed round's folder is a historical artefact and re-cutting it would rewrite what was actually
+sent.
 
 ## AFTER THE ROUND LANDS — four artefacts, four different authorities
 

@@ -112,7 +112,47 @@
    "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
    "first_seen": "2026-11-25",
    "why": "added to a schema whose rows already existed on chain"
+  },
+  "FVT|RPS|Global.epoch": {
+   "field": "epoch",
+   "schema": "FVT|RPS|Global",
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
+   "first_seen": "2026-12-01",
+   "why": "added to a schema whose rows already existed on chain"
+  },
+  "FVT|RPS|Global.below-dptf-id": {
+   "field": "below-dptf-id",
+   "schema": "FVT|RPS|Global",
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
+   "first_seen": "2026-12-01",
+   "why": "added to a schema whose rows already existed on chain"
+  },
+  "FVT|RPS|Global.above-dptf-id": {
+   "field": "above-dptf-id",
+   "schema": "FVT|RPS|Global",
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
+   "first_seen": "2026-12-01",
+   "why": "added to a schema whose rows already existed on chain"
+  },
+  "FVT|RPS|User.last-epoch": {
+   "field": "last-epoch",
+   "schema": "FVT|RPS|User",
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
+   "first_seen": "2026-12-01",
+   "why": "added to a schema whose rows already existed on chain"
+  },
+  "FVT|RPS|User.raw-portion": {
+   "field": "raw-portion",
+   "schema": "FVT|RPS|User",
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
+   "first_seen": "2026-12-01",
+   "why": "added to a schema whose rows already existed on chain"
   }
  },
- "probed": "2026-11-25"
+ "probed": "2026-12-01"
 }

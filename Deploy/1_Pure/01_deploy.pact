@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 1 of 26
 ;; This is STEP 1 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; NOTHING precedes it.
-;; 14 source file(s), 163,842 gas measured in the REPL gas model, 316,927 bytes
+;; 14 source file(s), 164,020 gas measured in the REPL gas model, 316,927 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact

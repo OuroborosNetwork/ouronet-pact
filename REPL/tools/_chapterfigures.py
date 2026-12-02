@@ -95,9 +95,9 @@ def figures():
 
 # (file, the exact substring the prose must contain, key into figures(), how it is written)
 CLAIMS = [
-    ("03-cost-preview.md", "**440 of the 460 entrypoints have a preview", "preview_params_diff", 440),
+    ("03-cost-preview.md", "**443 of the 463 entrypoints have a preview", "preview_params_diff", 443),
     ("03-cost-preview.md", "Only 20 match",                          "preview_params_same", 20),
-    ("03-cost-preview.md", "carries **473** of them",                "previews",            473),
+    ("03-cost-preview.md", "carries **476** of them",                "previews",            476),
     # PAIRED IS NOT THE ENTRYPOINT COUNT, and conflating them is how this line went stale once
     # already. CORRECTED 2026-10-10: the gap it described is CLOSED -- all 437 entrypoints now
     # have an `INFO_` preview, because PureV6 gave the four `CC_Vacate*` the previews they had
@@ -105,8 +105,8 @@ CLAIMS = [
     # the two look interchangeable the first time. They are still different questions; this row
     # checks `paired`, and it will diverge again the next time an entrypoint ships ahead of its
     # preview.
-    ("03-cost-preview.md", "**460 of the 463** client",            "paired",              460),
-    ("03-cost-preview.md", "**THREE ARE UNPAIRED",                  "unpaired",            3),
+    ("03-cost-preview.md", "**463 of the 463** client",            "paired",              463),
+    ("03-cost-preview.md", "**NONE ARE UNPAIRED",                   "unpaired",            0),
     ("03-cost-preview.md", "**Twenty-three** entrypoints have a reader", "alias_paired",    23),
     ("02-signing-and-caps.md", "455 of the 463 client entrypoints",  "sponsored",           455),
     ("02-signing-and-caps.md", "Every one of those 455",             "sponsored",           455),

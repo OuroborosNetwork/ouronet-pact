@@ -1,0 +1,378 @@
+;;<=========================================================================>
+;;|| FILE  REPL/modules/VESTA-FORGE-ARMING.repl
+;;||
+;;|| Legend:  <<ARM-n>>  the DEPLOY PIPELINE's own arming sequence, rehearsed
+;;||
+;;|| Source:  Deploy/PureV52/12_MANUAL_issue-and-arm-vesta-forge.pact
+;;||          Deploy/PureV52/13_MANUAL_add-primal-vesta-lanes.pact
+;;||
+;;|| THIS SUITE IS THE TEST OF TWO DEPLOY FILES, not of a module. Every other suite in this
+;;|| tree tests code; these two transactions ARE the product for anyone sending the round, and
+;;|| nothing else in the repo executes them. A transaction that has never been run is a draft.
+;;||
+;;|| IT RUNS ON THE REAL VESTA FIXTURE. modules/AQP-BOOT-VESTA.repl boots the Vesta vertical --
+;;|| which is exactly what file 12 names as its PREREQUISITE, because that vertical is NOT on
+;;|| mainnet (AQP-BOOT Steps 15-20 are deployed and have never been run). So the fixture
+;;|| supplies the one precondition the round cannot: a native VESTA token that exists.
+;;||
+;;|| THE TRANSACTION BOUNDARY IS PART OF WHAT IS UNDER TEST, and that is unusual enough to
+;;|| spell out. File 12 issues three tokens and consumes their ids in the SAME transaction
+;;|| because a DPTF id embeds `prev-block-hash`, which is block-level. File 13 is a SEPARATE
+;;|| transaction and reads the ids back out of the forge config instead of re-deriving them.
+;;|| TX-ARM-04 CHANGES `prev-block-hash` (env-chain-data) to make that real, and runs LAST:
+;;|| in the default REPL every block shares one hash constant, so the hazard the design is
+;;|| built around is invisible unless the suite varies it deliberately. <<ARM-7>> is the
+;;|| assertion that re-derivation WOULD have failed; <<ARM-8>> is that reading back did not.
+;;|| Same device modules/AQP-LP.repl uses around its special-leg mints, and for the same reason.
+;;<=========================================================================>
+(load "AQP-BOOT-VESTA.repl")
+
+(print "")
+(print "================================================================")
+(print "FILE  REPL/modules/VESTA-FORGE-ARMING.repl")
+(print "================================================================")
+(print "")
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-ARM-00 - the PREREQUISITE the round cannot supply: native VESTA exists")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-ARM-00 · 01 · the boot is a precondition, not a step ====
+(print "--- [TX-ARM-00 · 01 · the boot is a precondition, not a step] ---")
+;;PINNED BECAUSE THE ROUND'S CORRECTNESS DEPENDS ON SOMETHING OUTSIDE THE ROUND. File 12 opens
+;;with a measurement against mainnet: native VESTA does not exist there, and neither does the
+;;VestaMaker vault, because AQP-BOOT Steps 15-20 have never been run. Everything below is what
+;;the round does ONCE that is no longer true. If this assertion ever fails, the fixture stopped
+;;booting the vertical and the rest of this suite is rehearsing against a different world.
+(let
+    (
+        (vesta:string (U|DALOS.UDC_Makeid "VESTA"))
+    )
+    (map print
+        [ (expect (format "<<ARM-1>> native VESTA exists and is owned: {}" [vesta])
+            true (!= "" (DPTF.UR_Konto vesta)))
+          (expect (format "<<ARM-2>> and carries a precision the forge can match: {}"
+              [(DPTF.UR_Decimals vesta)])
+            true (> (DPTF.UR_Decimals vesta) 0))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-ARM-00b - Deploy/PureV52/11: the IMC registration, and what breaks without it")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-ARM-00b · 01 · env-sigs ====
+(print "--- [TX-ARM-00b · 01 · env-sigs] ---")
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
+;;==== TX-ARM-00b · 02 · the registration is LOAD-BEARING, proven by removing it ====
+(print "--- [TX-ARM-00b · 02 · the registration is LOAD-BEARING, proven by removing it] ---")
+;;THIS IS THE ASSERTION THAT PUT `11_MANUAL_register-aqp-dom-imc.pact` IN THE ROUND. AQP-DOM's
+;;XE_WriteEpoch opens with P|UEV_IMC, whose list defaults to AQP-DOM's OWN SECURE guard alone.
+;;RPS holds RPS's SECURE. So on a fresh AQP-DOM the call is refused -- and the round would
+;;otherwise have deployed clean, added the lanes clean, and died on the FIRST inject.
+;;
+;;THE REPL HID IT, WHICH IS WHY IT NEEDED FINDING RATHER THAN READING. `AQP-BOOT`'s
+;;C_Step0_WireImcAndGovernor calls `RPS::P|A_Define`, which contains the registration -- and
+;;the REPL replays Step 0 from scratch on every run, so the guard is always there. On mainnet
+;;Step 0 ran before AQP-DOM existed, when RPS's P|A_Define had no DOM line, and nothing
+;;re-runs it. A from-scratch chain is wired correctly and an UPGRADED chain is not; the gate
+;;builds from scratch, so it structurally cannot see the difference.
+;;
+;;REMOVE-AND-RESTORE, in one transaction, so the suite leaves the fixture as it found it.
+(let
+    (
+        (rps-guard:guard (create-capability-guard (RPS.SECURE)))
+    )
+    (map print
+        [ (expect "<<ARM-16>> the registration is present after a from-scratch load"
+            true (contains rps-guard (AQP-DOM.P|UR_IMP)))
+          (format "<(removing RPS from AQP-DOM's IMP)> => {}" [(AQP-DOM.P|A_RemoveIMP rps-guard)])
+          (expect "<<ARM-17>> and it is gone" false (contains rps-guard (AQP-DOM.P|UR_IMP)))
+          ;;THE CONSEQUENCE. XE_WriteEpoch is the sole writer of the epoch history; refused here
+          ;;means no dominance inject can record anything, on any lane, ever.
+          (expect-failure "<<ARM-18>> XE_WriteEpoch is now REFUSED by P|UEV_IMC"
+            (AQP-DOM.XE_WriteEpoch "x" "y" "|" 1 1.0 1.0 1.0))
+          (format "<(restoring)> => {}" [(AQP-DOM.P|A_AddIMP rps-guard)])
+          (expect "<<ARM-19>> restored, and the fixture is as it was"
+            true (contains rps-guard (AQP-DOM.P|UR_IMP)))
+          ;;IDEMPOTENT, which is what makes re-sending transaction 11 safe.
+          (format "<(re-adding)> => {}" [(AQP-DOM.P|A_AddIMP rps-guard)])
+          (expect "<<ARM-20>> re-adding does not duplicate -- transaction 11 is replay-safe"
+            1 (length (filter (lambda (g:guard) (= g rps-guard)) (AQP-DOM.P|UR_IMP))))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-ARM-01 - Deploy/PureV52/13: issue the three tokens and arm the forge")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-ARM-01 · 01 · env-sigs ====
+(print "--- [TX-ARM-01 · 01 · env-sigs] ---")
+;;THREE SIGNERS, WHICH IS WHAT FILE 12's HEADER CLAIMS IT NEEDS: the Demiurgoi keyset, the
+;;DISPENSER keyset (step 2 rotates a dispenser-owned account) and native VESTA's own konto
+;;(step 1 issues under it, step 4 grants roles on tokens it owns). In this fixture the konto
+;;and the Demiurgoi account are the same, so PK_AncientHodler covers two of the three.
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] }
+      { "key": "PK_DSP", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
+;;==== TX-ARM-01 · 02 · the body of file 13, in its order ====
+(print "--- [TX-ARM-01 · 02 · the body of file 13, in its order] ---")
+;;THE SHAPE FOLLOWS THE DEPLOY FILE AND SO DOES THE ORDER. Two things are necessarily
+;;different: `native` comes from UDC_Makeid here and from `(read-msg "native-vesta-id")` there
+;;(the REPL has no transaction payload, and on mainnet the id is whatever block the boot ran
+;;in); and the three VST links are SKIPPED when the fixture already created them, which is the
+;;same "drop the line that aborts" instruction the file's own header gives.
+(let*
+    (
+        ;;THE PATRON IS THE OWNER, NOT THE GASLESS SMART ACCOUNT, and this suite is what
+        ;;established that. `DPTF|C_Issue` is STOA-priced, and with
+        ;;`(DALOS.GOV|DALOS|SC_NAME)` as patron the fee transfer dies in coin.pact:144 --
+        ;;  Capability not acquired: CapabilityGuard {name: ouronet-ns.DALOS.DALOS|NATIVE-AUTOMATIC}
+        ;;because that patron's STOA account is a `c:` capability-guarded account and
+        ;;DALOS|NATIVE-AUTOMATIC cannot be acquired from exec code. A STOA-priced call needs a
+        ;;patron whose STOA account is `k:`-guarded and signed for. Deploy/PureV52/12 was
+        ;;drafted with the gasless patron -- copied from PureV51, whose manual steps are all
+        ;;IGNIS-priced or free -- and would have failed on mainnet at the first token.
+        ;;EXOD (AncientHodler) issues and grants -- owner ruling 2026-12-01. In this fixture
+        ;;KST.ANHD IS that account: `[0.0]_Starter.repl` defines ANHD as the same
+        ;;"Ouronet-glyph" string every Deploy/5_AqpBoot step carries as a literal.
+        (exod:string   KST.ANHD)
+        (patron:string exod)
+        (native:string (U|DALOS.UDC_Makeid "VESTA"))
+        ;;Read, not assumed to be EXOD -- the boot owns native VESTA and the role/link calls
+        ;;need the TOKEN'S konto as executor. Here the two coincide, which is the expected case.
+        (vesta-owner:string (DPTF.UR_Konto native))
+        (op:integer    (DPTF.UR_Decimals native))
+        (conduit:string DSP.VESTA-FORGE|CONDUIT)
+        (dispenser:string (DSP.GOV|DSP1|SC_NAME))
+        (bar:string (U|CT.CT_BAR))
+    )
+    ;;1]
+    (TS01-C1.DPTF|C_Issue patron exod
+        ["PrimalVesta" "RawVesta" "CondensedVesta"]
+        ["PVESTA" "RVESTA" "CVESTA"]
+        [op op op]
+        [true true true] [true true true] [true true true]
+        [false false false] [false false false] [true true true])
+    (let
+        (
+            (primal:string    (U|DALOS.UDC_Makeid "PVESTA"))
+            (raw:string       (U|DALOS.UDC_Makeid "RVESTA"))
+            (condensed:string (U|DALOS.UDC_Makeid "CVESTA"))
+        )
+        ;;2]
+        (TS01-C1.DALOS|C_RotateGovernor patron conduit
+            (create-capability-guard (DSP.DSP|VESTA-FORGE-GOV)))
+        ;;3]
+        (map (lambda (t:string) (TS01-A.DPTF|A_DeployAccount patron exod conduit t))
+             [raw condensed])
+        (TS01-A.DPTF|A_DeployAccount patron vesta-owner conduit native)
+        (TS01-A.DPTF|A_DeployAccount patron exod dispenser primal)
+        ;;4]
+        (TS01-C1.DPTF|C_ToggleBurnRole patron exod conduit raw true)
+        (TS01-C1.DPTF|C_ToggleBurnRole patron exod conduit condensed true)
+        (TS01-C1.DPTF|C_ToggleMintRole patron exod dispenser primal true)
+        (TS01-C1.DPTF|C_ToggleMintRole patron vesta-owner conduit native true)
+        ;;5]
+        (if (= bar (DPTF.UR_Sleeping native))
+            (TS01-C2.VST|C_CreateSleepingLink patron vesta-owner native) "")
+        (if (= bar (DPTF.UR_Frozen native))
+            (TS01-C2.VST|C_CreateFrozenLink patron vesta-owner native) "")
+        (if (= bar (DPTF.UR_Blessing native))
+            (TS01-C2.VST|C_CreateBlessedLink patron vesta-owner native) "")
+        ;;6]
+        (print (format "<(configured)> => {}"
+            [(DSP.A_SetVestaTokens primal raw condensed native)]))
+        (map print
+            [ (expect "<<ARM-3>> the conduit may BURN Raw and Condensed"
+                [true true]
+                [ (DPTF.UR_AccountRoleBurn raw conduit)
+                  (DPTF.UR_AccountRoleBurn condensed conduit) ])
+              (expect "<<ARM-4>> and MINT native VESTA; the Dispenser may MINT Primal"
+                [true true]
+                [ (DPTF.UR_AccountRoleMint native conduit)
+                  (DPTF.UR_AccountRoleMint primal dispenser) ])
+              ;;THE NEGATIVE HALF OF THE GRANT. A toggle applied too widely is invisible to
+              ;;every check that only looks at the four positives above.
+              (expect "<<ARM-5>> and NOTHING wider: no Raw mint, no VESTA burn, no Primal burn"
+                [false false false]
+                [ (DPTF.UR_AccountRoleMint raw conduit)
+                  (DPTF.UR_AccountRoleBurn native conduit)
+                  (DPTF.UR_AccountRoleBurn primal dispenser) ])
+              (expect "<<ARM-6>> native VESTA now carries all three special-state links"
+                true (fold (and) true
+                    (map (lambda (l:string) (!= bar l))
+                        [ (DPTF.UR_Sleeping native) (DPTF.UR_Frozen native)
+                          (DPTF.UR_Blessing native) ])))
+            ])
+    )
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-ARM-02 - Deploy/PureV52/14: add the Primal VESTA dominance lanes")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-ARM-02 · 01 · env-sigs ====
+(print "--- [TX-ARM-02 · 01 · env-sigs] ---")
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
+;;==== TX-ARM-02 · 02 · the body of file 14 ====
+(print "--- [TX-ARM-02 · 02 · the body of file 13] ---")
+;;THE TARGETS ARE THE FIXTURE'S, NOT MAINNET'S. File 13 names four mainnet literals; this
+;;fixture's vertical has its own ids, so they are derived here. What is under test is the CALL
+;;-- the seven-argument dominance-split shape -- and the four readings that prove the lane is a
+;;dominance lane rather than a plain one, which is the thing a RewardEnabled check cannot tell.
+(let*
+    (
+        (patron:string (DALOS.GOV|DALOS|SC_NAME))
+        (lane:[string] [ (DSP.UR_VestaPrimalId) (DSP.UR_VestaRawId) (DSP.UR_VestaCondensedId) ])
+        (primal:string (at 0 lane))
+        (bar:string (U|CT.CT_BAR))
+        (targets:[string] [ (U|DALOS.UDC_Makeid "VestaMakerVault")
+                            (U|DALOS.UDC_Makeid "VestaMinerVault") ])
+    )
+    (map (lambda (f:string)
+             (TS02-C3.AQP-FVT|C_AddRewardLink
+                 patron (AQP-FVT.UR_FVT|OwnerKonto f) f lane false bar true))
+         targets)
+    (map print
+        [ (expect "<<ARM-9>> every lane landed ENABLED, with no separate toggle"
+            [true true] (map (lambda (f:string) (AQP-FVT.UR_FVT-RG|RewardEnabled f primal)) targets))
+          ;;THE READING THAT MATTERS. A lane added with the OLD six-argument call would be
+          ;;ENABLED and PLAIN -- <<ARM-9>> would pass and the mechanic would be absent.
+          (expect "<<ARM-10>> and each is DOMINANCE_SPLIT, not PLAIN"
+            [RPS.CT_REWARD_KIND_DOMINANCE_SPLIT RPS.CT_REWARD_KIND_DOMINANCE_SPLIT]
+            (map (lambda (f:string) (RPS.UR_FVT-RG|RewardKind f primal)) targets))
+          (expect "<<ARM-11>> with Raw BELOW the dominance point on every lane"
+            [(at 1 lane) (at 1 lane)]
+            (map (lambda (f:string) (RPS.UR_FVT-RG|BelowDptfId f primal)) targets))
+          (expect "<<ARM-12>> and Condensed ABOVE it"
+            [(at 2 lane) (at 2 lane)]
+            (map (lambda (f:string) (RPS.UR_FVT-RG|AboveDptfId f primal)) targets))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-ARM-03 - the armed forge actually opens: one door, end to end")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-ARM-03 · 01 · env-sigs: the FORGER alone ====
+(print "--- [TX-ARM-03 · 01 · env-sigs: the FORGER alone] ---")
+;;THE DISPENSER KEY IS ABSENT, AND THAT IS THE POINT OF STEP 2. After the governor rotation the
+;;conduit answers to DSP|VESTA-FORGE-GOV rather than to a key, so a user forges alone. Before
+;;it, this transaction fails on the dispenser keyset -- which is how the constraint was found.
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
+;;==== TX-ARM-03 · 02 · mint Raw to a forger, then forge it ====
+(print "--- [TX-ARM-03 · 02 · mint Raw to a forger, then forge it] ---")
+;;ARMING IS ONLY PROVEN BY A DOOR OPENING. Every assertion above reads a flag or a row; this
+;;one spends Raw and receives VESTA, which is the only evidence that the six steps compose.
+;;The Raw is minted by the OWNER here -- on the lane it arrives from a dominance collect, which
+;;modules/AQP-DOMINANCE-E2E.repl already drives end to end.
+(let*
+    (
+        (anhd:string KST.ANHD)
+        (raw:string    (DSP.UR_VestaRawId))
+        (native:string (DSP.UR_VestaNativeId))
+        (owner:string  (DPTF.UR_Konto raw))
+    )
+    (TS01-C1.DPTF|C_ToggleMintRole anhd owner owner raw true)
+    (TS01-C1.DPTF|C_Mint anhd owner raw 500.0 false)
+    (let*
+        (
+            (raw-sup0:decimal    (DPTF.UR_Supply raw))
+            (native-bal0:decimal (DPTF.UR_AccountSupply native anhd))
+            (out:string (DSP.C_MintVesta anhd anhd 120.0))
+        )
+        (map print
+            [ (format "<(forged)> => {}" [out])
+              (expect "<<ARM-13>> 120 Raw left existence -- burned, not pooled"
+                120.0 (- raw-sup0 (DPTF.UR_Supply raw)))
+              (expect "<<ARM-14>> and 120 native VESTA reached the forger"
+                120.0 (- (DPTF.UR_AccountSupply native anhd) native-bal0))
+              (expect "<<ARM-15>> the conduit kept nothing"
+                [0.0 0.0]
+                [ (DPTF.UR_AccountSupply raw DSP.VESTA-FORGE|CONDUIT)
+                  (DPTF.UR_AccountSupply native DSP.VESTA-FORGE|CONDUIT) ])
+            ])
+    )
+)
+(print "")
+(commit-tx)
+
+(begin-tx "TX-ARM-04 - a NEW BLOCK: re-derivation breaks, reading the config does not")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-ARM-04 · 01 · move prev-block-hash ====
+(print "--- [TX-ARM-04 · 01 · move prev-block-hash] ---")
+;;THIS IS THE ASSERTION THAT JUSTIFIES FILE 12 BEING ONE TRANSACTION. Every Stage file in this
+;;pipeline opens with the same `prev-block-hash` constant, so in the default REPL every block
+;;shares one suffix and `UDC_Makeid` is accidentally stable across transactions -- which makes
+;;the entire hazard invisible. Moving the hash reproduces what mainnet does between blocks.
+(env-chain-data { "prev-block-hash": "a1b2c3d4e5f60718293a4b5c6d7e8f90" })
+;;THIS TRANSACTION IS LAST, AND IT HAS TO BE. Moving the hash changes every id `UDC_Makeid`
+;;derives from here on, so anything after it that derives one gets a string the chain does not
+;;have -- which is exactly the hazard under test, and it bit this suite's own first draft:
+;;TX-ARM-02 derived `VestaMakerVault-a1b2c3d4e5f6` and died on a missing RewardAggregate row.
+;;The REPL has no way to restore the default hash (no file in the tree records its value), so
+;;the ordering IS the containment.
+;;==== TX-ARM-04 · 02 · the two ways to get an id, one of which is now wrong ====
+(print "--- [TX-ARM-04 · 02 · the two ways to get an id, one of which is now wrong] ---")
+(let
+    (
+        (stored:string  (DSP.UR_VestaPrimalId))
+        (rederived:string (U|DALOS.UDC_Makeid "PVESTA"))
+    )
+    (map print
+        [ (format "<(stored)> {}   <(re-derived in this block)> {}" [stored rederived])
+          ;;THE WHOLE DESIGN DECISION, IN ONE LINE. Had file 12 been split into "issue" and
+          ;;"arm", the arming transaction would have computed THIS string and armed a token
+          ;;that does not exist -- UEV_id would have refused it, which is the good outcome;
+          ;;the bad one is a later file deriving it and silently configuring a phantom.
+          (expect "<<ARM-7>> re-deriving the id in a NEW BLOCK gives a DIFFERENT, absent token"
+            true (!= stored rederived))
+          (expect-failure "<<ARM-7b>> and that re-derived id does not exist"
+            "does not exist" (DPTF.UEV_id rederived))
+          ;;WHICH IS WHY FILE 13 READS THE CONFIG. This is the same call file 13 makes.
+          (expect "<<ARM-8>> while the stored id still resolves, across the block boundary"
+            true (!= "" (DPTF.UR_Konto stored)))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+(print "================================================================")
+(print "VESTA-FORGE-ARMING: Deploy/PureV52 files 12 and 13, rehearsed")
+(print "================================================================")
+(print "")

@@ -43,6 +43,11 @@ import tempfile
 # explicitly about what is PENDING rather than about what exists on disk.
 # ---------------------------------------------------------------------------------------------
 PENDING = [
+    # IN FLIGHT 2026-12-02 -- the elite-capacity round. Eleven modules, two interface bumps
+    # (AcquisitionDominanceV1 -> V2, DispenserV10 -> V11) and one hand-authored create-table
+    # step, which `--check-pending` does not and cannot diff. Drop this the moment the owner
+    # reports it sent and `_liveinterfaces.py --seal` has written SHIPPED.json.
+    ("2026-12-v55-elite-capacity", "Deploy/PureV55"),
     # 2026-12-v54-forge-doors / Deploy/PureV54 DROPPED 2026-12-02: SEALED. The owner deployed it
     # and `_liveinterfaces.py --seal` confirmed against the chain that DispenserV10 is live and
     # byte-identical and that DSP carries every name the round's file declares. Unlike V52 below,

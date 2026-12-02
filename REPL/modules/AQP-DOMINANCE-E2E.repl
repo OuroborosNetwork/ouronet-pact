@@ -1,0 +1,782 @@
+;;<=========================================================================>
+;;|| FILE  REPL/modules/AQP-DOMINANCE-E2E.repl
+;;||
+;;|| Legend:  <<DE2E-n>>  the DOMINANCE_SPLIT lane, driven END TO END
+;;||
+;;|| Source:  1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact
+;;||            A_SetDominanceSplit, XI_DomOpenEpoch, XI_DomScalar, XI_DomRecord, XI_DomBankBelow
+;;||          1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact   (AQP-DOM, the epoch history)
+;;||          1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact  (URC_LiveClaimableSplit)
+;;||
+;;|| IT HAS ITS OWN ENTRYPOINT FOR A MEASURED REASON, and the reason is written down one
+;;|| directory over. `modules/AQP-BOOT-VESTA.repl`'s header records what happened when new
+;;|| fixture-creating blocks were APPENDED to a suite loaded MID-CHAIN: everything they created
+;;|| became part of the shared fixture for every suite loaded afterwards, and two unrelated
+;;|| suites went red -- one on a claimant counter, one on a reward link it had every right to
+;;|| assume was ABSENT.
+;;||
+;;|| THIS SUITE CONVERTS A LIVE LANE, and the conversion is deliberately ONE-WAY (see
+;;|| A_SetDominanceSplit: a lane's epoch history is only meaningful to a DOMINANCE_SPLIT settle,
+;;|| and users already settled against it cannot be un-settled). So it CANNOT clean up after
+;;|| itself, which makes running it mid-chain exactly the mistake that header describes.
+;;|| Loading the AQP chain here and running afterwards gives the same coverage and perturbs
+;;|| nothing: the suite ends where it ended.
+;;||
+;;|| WHAT IS COVERED HERE AND NOT IN [6.2.19]. That suite tests AQP-DOM's ARITHMETIC against the
+;;|| published curve and the owner's trace -- pure functions, no table, no lane. This one tests
+;;|| the WIRING: that a real inject opens an epoch, writes a history row with the right scalar,
+;;|| and that a real settle banks a Raw share consistent with it. The arithmetic being right is
+;;|| worth nothing if the hooks never fire.
+;;<=========================================================================>
+(load "../deploy-stage00.repl")
+(load "../deploy-stage01.repl")
+(load "../deploy-stage02.repl")
+;;THE CHAIN IS LOADED ONLY AS FAR AS [6.2.4], AND THE STOP IS DELIBERATE. [6.2.5]_AQP-VCT
+;;exercises pool-owner VACATE, and it leaves `TfStakeVault` FROZEN -- "FVT is frozen: a pool it
+;;serves is mid-vacate" (05_FVT.pact:2562). That is correct behaviour for that suite and fatal
+;;for this one, which must perform a REAL inject. Measured, not guessed: loading the whole
+;;[6.2]_AQP chain gets DE2E-1..4 green and then dies on exactly that enforce.
+;;Stopping at [6.2.4] gives a healthy vault with scores, stakers and an OURO reward lane --
+;;everything this suite needs and nothing it has to undo.
+(load "../Stage_02/[6.2.1]_AQP-ANK.repl")
+(load "../Stage_02/[6.2.2]_AQP-SCORE.repl")
+(load "../Stage_02/[6.2.3]_AQP-POOL.repl")
+(load "../Stage_02/[6.2.4]_AQP-FVT.repl")
+
+(print "")
+(print "================================================================")
+(print "FILE  REPL/modules/AQP-DOMINANCE-E2E.repl")
+(print "================================================================")
+(print "")
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-DE2E-00 - AQP|SC_NAME can burn the lane token and mint the splitees, innately")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== TX-DE2E-00 · 01 · the premise the whole split rests on ====
+(print "--- [TX-DE2E-00 · 01 · the premise the whole split rests on] ---")
+;;A DOMINANCE_SPLIT collect BURNS the lane token and MINTS two others. That only works because
+;;AQP|SC_NAME holds AUTONOMIC roles: DPTF's UR_AccountRoleMint / UR_AccountRoleBurn are
+;;  (or <per-token role flag> (DALOS::UR_AutonomicRoles account))
+;;and DALOS lists (GOV|AQP|SC_NAME) among the autonomic accounts. So no per-token grant is
+;;needed for any token, ever.
+;;
+;;PINNED BECAUSE IT IS INVISIBLE AND LOAD-BEARING. Nothing in the forge reads this flag
+;;explicitly; it is consulted deep inside DPTF's capability. Drop AQP from that DALOS list and
+;;every dominance collect stops working -- with an error from DPTF about a role nobody ever set,
+;;a long way from the line that caused it.
+;;
+;;THE CONTROLS ARE NOT DECORATION. "AQP has mint" is only interesting against "a normal account
+;;does not": if UR_AutonomicRoles ever returned true for everyone, the first two assertions
+;;would still pass and would be proving nothing.
+(let*
+    (
+        (aqp:string RPS.AQP|SC_NAME)
+        (ouro:string (DALOS.UR_OuroborosID))
+    )
+    (map print
+        [ (format "<(roles)> autonomic={} mint={} burn={}"
+            [(DALOS.UR_AutonomicRoles aqp) (DPTF.UR_AccountRoleMint ouro aqp) (DPTF.UR_AccountRoleBurn ouro aqp)])
+          (expect (format "<<DE2E-A>> AQP|SC_NAME holds AUTONOMIC roles" [])
+            true (DALOS.UR_AutonomicRoles aqp))
+          (expect (format "<<DE2E-B>> ...so it can MINT a token nobody granted it" [])
+            true (DPTF.UR_AccountRoleMint ouro aqp))
+          (expect (format "<<DE2E-C>> ...and BURN likewise" [])
+            true (DPTF.UR_AccountRoleBurn ouro aqp))
+          (expect (format "<<DE2E-D>> CONTROL: an ordinary account has NO autonomic roles" [])
+            false (DALOS.UR_AutonomicRoles KST.ANHD))
+          (expect (format "<<DE2E-E>> CONTROL: and therefore no mint on that token" [])
+            false (DPTF.UR_AccountRoleMint ouro KST.ANHD))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-DE2E-01 - a DOMINANCE_SPLIT lane is BORN with its two splitees")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== TX-DE2E-01 · 01 · env-sigs ====
+(print "--- [TX-DE2E-01 · 01 · env-sigs] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== TX-DE2E-01 · 02 · create the lane, three tokens in one call ====
+(print "--- [TX-DE2E-01 · 02 · create the lane, three tokens in one call] ---")
+;;A LANE IS BORN SPLIT OR IT IS NOT. There is deliberately no converter: a lane flipped to
+;;DOMINANCE_SPLIT after the fact would have no splitee tokens, and every below-share already
+;;banked on it would refer to a payout denomination that does not exist. So the three tokens
+;;arrive in the same call as the flag, and UEV_RewardLinkShape refuses every other shape.
+(let*
+    (
+        (patron:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
+        (owner:string  (AQP-FVT.UR_FVT|OwnerKonto fvt-id))
+        (lane:string   "AURYN-98c486052a51")
+        (below:string  "ELITEAURYN-98c486052a51")
+        (above:string  "VST-98c486052a51")
+    )
+    (map print
+        [ (format "<(C_AddRewardLink dominance)> => {}"
+            [(ref-TS02-C3::AQP-FVT|C_AddRewardLink patron owner fvt-id [lane below above] false RPS.BAR true)])
+          (expect (format "<<DE2E-1>> the lane is DOMINANCE_SPLIT" [])
+            RPS.CT_REWARD_KIND_DOMINANCE_SPLIT (RPS.UR_FVT-RG|RewardKind fvt-id lane))
+          (expect (format "<<DE2E-2>> the BELOW splitee was stored: {}" [(RPS.UR_FVT-RG|BelowDptfId fvt-id lane)])
+            below (RPS.UR_FVT-RG|BelowDptfId fvt-id lane))
+          (expect (format "<<DE2E-3>> the ABOVE splitee was stored: {}" [(RPS.UR_FVT-RG|AboveDptfId fvt-id lane)])
+            above (RPS.UR_FVT-RG|AboveDptfId fvt-id lane))
+          (expect (format "<<DE2E-4>> creating the lane opens NO epoch -- only an inject does" [])
+            0 (RPS.UR_FVT-RG|Epoch fvt-id lane))
+          ;;AND A PLAIN LANE IS UNTOUCHED BY ANY OF IT: its splitees read BAR, which is what the
+          ;;collect branches on. If this ever returned a real token, every PLAIN collect on the
+          ;;chain would start trying to mint.
+          (expect (format "<<DE2E-5>> a PLAIN lane's splitees are BAR" [])
+            [RPS.BAR RPS.BAR]
+            [(RPS.UR_FVT-RG|BelowDptfId fvt-id "OURO-98c486052a51")
+             (RPS.UR_FVT-RG|AboveDptfId fvt-id "OURO-98c486052a51")])
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-DE2E-01b - every wrong shape is REFUSED at the door")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(print "--- [TX-DE2E-01b · 01 · env-sigs] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== TX-DE2E-01b · 02 · the four refusals ====
+(print "--- [TX-DE2E-01b · 02 · the four refusals] ---")
+;;EACH OF THESE WOULD FAIL LATER AND WORSE. One token with the flag set reaches `(at 1 ...)` on a
+;;one-element list at COLLECT time; three without it silently ignores two tokens the owner meant
+;;to use; a repeat makes one collect burn and mint the same token; a ladder family plus a split
+;;is two different answers to "which token" with no combined semantics. The door is the cheap
+;;place to say no.
+(let*
+    (
+        (patron:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
+        (owner:string  (AQP-FVT.UR_FVT|OwnerKonto fvt-id))
+        (x:string "AEUR-98c486052a51") (y:string "AUSD-98c486052a51") (z:string "BEUR-98c486052a51")
+    )
+    (expect-failure "<<DE2E-6>> dominance with ONE token is refused"
+        "A dominance-split link needs THREE DISTINCT tokens"
+        (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron owner fvt-id [x] false RPS.BAR true))
+    (expect-failure "<<DE2E-7>> dominance with a REPEATED token is refused"
+        "A dominance-split link needs THREE DISTINCT tokens"
+        (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron owner fvt-id [x y x] false RPS.BAR true))
+    (expect-failure "<<DE2E-8>> a PLAIN link with three tokens is refused"
+        "A reward link takes exactly ONE token unless it is dominance-split"
+        (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron owner fvt-id [x y z] false RPS.BAR false))
+    ;;AND A SPLITEE THAT WAS NEVER ISSUED. Only UEV_RewardLinkShape looks at these two --
+    ;;UEV_AddRewardLinkContext validates the LANE token alone. Without this check a lane naming a
+    ;;phantom token accepts every inject and then fails at the FIRST USER'S COLLECT, with rewards
+    ;;already accrued and no way to pay them. Found by this suite doing exactly that.
+    (expect-failure "<<DE2E-9>> a splitee that does not exist is refused at the door"
+        "does not exist"
+        (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron owner fvt-id
+            ["AURYN-98c486052a51" "NOSUCHTOKEN-98c486052a51" "VST-98c486052a51"] false RPS.BAR true))
+    (print "<(refusals)> one-token, repeated-token, three-token-plain and phantom-splitee all rejected")
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-DE2E-02 - a real inject opens an epoch and writes the history row")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== TX-DE2E-02 · 01 · env-sigs ====
+(print "--- [TX-DE2E-02 · 01 · env-sigs] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== TX-DE2E-02 · 02 · inject, then read the history back ====
+(print "--- [TX-DE2E-02 · 02 · inject, then read the history back] ---")
+(let*
+    (
+        (anhd:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
+        (ouro-id:string "AURYN-98c486052a51")
+        ;; the scalar the inject SHOULD stamp, computed independently of the inject itself
+        (expected-g:decimal (RPS.XI_DomScalar fvt-id))
+        (_inject:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro-id 25.0)]))
+        (epoch:integer (RPS.UR_FVT-RG|Epoch fvt-id ouro-id))
+        (row:object{AcquisitionDominanceV2.DOM|Epoch} (AQP-DOM.UR_Epoch fvt-id ouro-id RPS.BAR epoch))
+    )
+    (map print
+        [ (format "<(inject)> => {}" [_inject])
+          (expect (format "<<DE2E-7>> the inject OPENED epoch 1: {}" [epoch]) 1 epoch)
+          (expect (format "<<DE2E-8>> the history row carries a POSITIVE index delta: {}" [(at "drps" row)])
+            true (> (at "drps" row) 0.0))
+          (expect (format "<<DE2E-9>> and the scalar the inject stamped is the one XI_DomScalar derives: {}"
+              [(at "g" row)])
+            expected-g (at "g" row))
+          ;;A TREASURY IS SINGLE-TIER, so the row is keyed by the LANE sentinel and NOT by a member.
+          ;;If this ever reads 0.0 while <drps> above is positive, the scope convention has drifted
+          ;;and every settle on this lane would replay against an empty window.
+          (expect (format "<<DE2E-10>> rps-after advanced past zero: {}" [(at "rps-after" row)])
+            true (> (at "rps-after" row) 0.0))
+          (expect (format "<<DE2E-11>> the row names its own lane and epoch" [])
+            true (and (= (at "fvt-id" row) fvt-id) (= (at "epoch" row) 1)))
+          ;;THE REGRESSION PIN FOR A DEFECT THIS SUITE CAUGHT, and the two figures on the
+          ;;same line are the whole evidence. `FVT|T|RewardAggregate.total-base-score` is
+          ;;NOT MAINTAINED -- that table has per-field updates for total-deb-score,
+          ;;total-ghost-tvl-weight and seven others, and none for this one, so it reads as its
+          ;;insert value for ever. XI_DomScalar's vault branch used to read it, which made the
+          ;;scalar NO_POINT on every vault, for ever: the Dominance Point could never engage on
+          ;;Unity, VestaMaker or Stoicism -- the three FVTs it exists for. The arithmetic suite
+          ;;passed throughout, because the arithmetic was never wrong.
+          ;;If <mirror> below ever stops being 0.0 someone has started maintaining the column
+          ;;and the fresh sum could be retired; while it IS 0.0 and <g> is positive, the fix is
+          ;;doing exactly what it was added to do.
+          (format "<(the defect, pinned)> unmaintained mirror={} · fresh scalar g={}"
+            [(RPS.UR_FVT|TotalBaseScore fvt-id) (at "g" row)])
+          (expect (format "<<DE2E-15>> the mirror this used to read is STILL dead (0.0)" [])
+            0.0 (RPS.UR_FVT|TotalBaseScore fvt-id))
+          (expect (format "<<DE2E-16>> yet the lane stamped a REAL dominance point: {}" [(at "g" row)])
+            true (> (at "g" row) 0.0))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-DE2E-03 - the preview splits the claimable, and the halves sum to the whole")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== TX-DE2E-03 · 01 · URC_LiveClaimableSplit against URC_LiveClaimable ====
+(print "--- [TX-DE2E-03 · 01 · URC_LiveClaimableSplit against URC_LiveClaimable] ---")
+;;THE INVARIANT THAT MATTERS TO A CLIENT. However the split falls, the TOTAL must be the number
+;;every other lane already shows -- otherwise a user is told one figure on the Papyrus page and
+;;paid another at collect.
+(let*
+    (
+        (anhd:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
+        (ouro-id:string "AURYN-98c486052a51")
+        (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
+        (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
+        (total:decimal (RPS.URC_LiveClaimable anhd fvt-id pool-id 1 score-id ouro-id))
+        (split:object (AQP-RPSC.URC_LiveClaimableSplit anhd fvt-id pool-id 1 score-id ouro-id))
+        (m:decimal (AQP-DOM.URC_UserEliteMultiplier anhd))
+        (prec:integer (DPTF.UR_Decimals ouro-id))
+    )
+    (map print
+        [ (format "<(split)> => total {} x M {} = raw {} + condensed {}  (base {} / {})"
+            [(at "total" split) (at "multiplier" split) (at "raw" split) (at "condensed" split)
+             (at "raw-base" split) (at "condensed-base" split)])
+          (expect (format "<<DE2E-12>> the preview's total IS URC_LiveClaimable, unchanged" [])
+            total (at "total" split))
+          ;;CONSERVATION, RESTATED FOR THE ELITE MULTIPLIER (2026-12-02). This used to read
+          ;;`raw + condensed == total`, and that invariant is GONE BY DESIGN: a dominance collect
+          ;;burns the nominal <total> and mints the pair scaled by the collector's native elite
+          ;;AURYN, so the two sides are deliberately unequal and the difference IS the expansion.
+          ;;What still holds -- and is the only thing that can -- is conservation against the
+          ;;SCALED total. The *-base pair is what the old assertion was really about, so it keeps
+          ;;a line of its own: if those two ever stop summing to <total> the split itself is
+          ;;broken, independently of any multiplier.
+          (expect (format "<<DE2E-13>> raw-base + condensed-base == total, exactly" [])
+            (at "total" split) (+ (at "raw-base" split) (at "condensed-base" split)))
+          (expect (format "<<DE2E-13b>> and the SCALED pair is each base leg times M" [])
+            (+ (floor (* (at "raw-base" split) m) prec)
+               (floor (* (at "condensed-base" split) m) prec))
+            (+ (at "raw" split) (at "condensed" split)))
+          (expect (format "<<DE2E-14>> neither half is negative" [])
+            true (and (>= (at "raw" split) 0.0) (>= (at "condensed" split) 0.0)))
+          ;;THE MULTIPLIER IS REALLY APPLIED, AND THIS FIXTURE IS WHERE THE SIGN FLIP SHOWS.
+          ;;ANHD holds 114,857 native elite AURYN, so M is 2.821391 and his DEB is 4.29 -- which
+          ;;puts his own Dominance Point at g x 4.29 = 181.25 against a base score of 60. He is a
+          ;;MINOR provider in this vault and collects entirely Raw, which is the owner's own
+          ;;OuroLpFarm case. Under the OLD (10-tier)/10 factor the same holding gave him a point
+          ;;of 12.675 and made him DOMINANT at 60: this suite used to assert both halves were
+          ;;non-zero, and it passed. The sign really did invert.
+          ;;<raw> EXCEEDING <total> is the one assertion that could not have passed before this
+          ;;change and cannot pass if the multiplier is ever dropped. The genuine two-leg split
+          ;;moved to TX-DE2E-05, which needs a collector whose point is NOT widened 4.29x.
+          (expect (format "<<DE2E-17>> the preview carries the collector's own multiplier: {}" [m])
+            m (at "multiplier" split))
+          (expect (format "<<DE2E-17b>> M > 1 for an elite holder, so RAW EXCEEDS the nominal total" [])
+            true (and (> m 1.0) (> (at "raw" split) (at "total" split))))
+          (expect (format "<<DE2E-17c>> ...and all of it is Raw: a 60-of-100 share is UNDER a point of g x 4.29" [])
+            true (and (= (at "condensed" split) 0.0)
+                      (> (* (RPS.XI_DomScalar fvt-id) (AQP-DOM.URC_UserDominanceFactor anhd))
+                         (AQP-DOM.URC_ScoreEntityUserBaseWeight anhd pool-id 1 score-id))))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-DE2E-04 - COLLECT clears the dominance pair, not just pending")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== TX-DE2E-04 · 01 · env-sigs ====
+(print "--- [TX-DE2E-04 · 01 · env-sigs] ---")
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== TX-DE2E-04 · 02 · collect, then look at what the row kept ====
+(print "--- [TX-DE2E-04 · 02 · collect, then look at what the row kept] ---")
+;;THE BUG THIS PINS. `below-share` is a share OF `pending-rewards`. The RPS field writers carry it
+;;across a pending write ON PURPOSE -- that is what lets a settle update one without destroying
+;;the other -- so a COLLECT that resets pending to 0.0 and says nothing about below-share leaves a
+;;Raw share describing an accrual the user has already been paid. The next settle computes
+;;`raw = was + add` and clamps to the new pending; with `was` stale and the new pending small, the
+;;clamp hands the whole of it over as Raw. Conservation still holds, so no sum-based assertion
+;;would notice. AQP-FVT therefore calls XE_RpsUser|BelowSettle alongside the pending reset.
+(let*
+    (
+        (anhd:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
+        (ouro-id:string "AURYN-98c486052a51")
+        (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
+        (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
+        (raw-before:decimal (RPS.UR_FVT-RU|BelowShare anhd fvt-id score-id ouro-id))
+        (below:string "ELITEAURYN-98c486052a51")
+        (above:string "VST-98c486052a51")
+        ;;MEASURED BEFORE AND AFTER. The row assertions below prove the BOOKKEEPING; these prove
+        ;;the TOKENS actually moved and that the burn/mint pair conserves. A collect that updated
+        ;;every row correctly and minted nothing would pass the row checks completely.
+        (payout:decimal (at "total" (AQP-RPSC.URC_LiveClaimableSplit anhd fvt-id pool-id 1 score-id ouro-id)))
+        (want-raw:decimal (at "raw" (AQP-RPSC.URC_LiveClaimableSplit anhd fvt-id pool-id 1 score-id ouro-id)))
+        (want-cond:decimal (at "condensed" (AQP-RPSC.URC_LiveClaimableSplit anhd fvt-id pool-id 1 score-id ouro-id)))
+        ;;THE LEDGER, MEASURED ACROSS THE SAME CALL. AQP-DOM's DOM|T|Mint row is the only place
+        ;;the elite expansion is observable in arrears -- the burn and the two mints are supply
+        ;;movements on three different tokens, and no supply figure separates `earned` from
+        ;;`created by the multiplier`.
+        (base-0:decimal (AQP-DOM.UR_MintBasePaid ouro-id))
+        (bonus-0:decimal (AQP-DOM.UR_MintBonusMinted ouro-id))
+        (bel-0:decimal (DPTF.UR_AccountSupply below anhd))
+        (abv-0:decimal (DPTF.UR_AccountSupply above anhd))
+        (lane-supply-0:decimal (DPTF.UR_Supply ouro-id))
+        (_collect:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id ouro-id)]))
+        (bel-1:decimal (DPTF.UR_AccountSupply below anhd))
+        (abv-1:decimal (DPTF.UR_AccountSupply above anhd))
+        (lane-supply-1:decimal (DPTF.UR_Supply ouro-id))
+    )
+    (map print
+        [ (format "<(collect)> => {}" [_collect])
+          (format "<(row after collect)> pending={} below-share={} last-epoch={}"
+            [(RPS.UR_FVT-RU|PendingRewards anhd fvt-id score-id ouro-id)
+             (RPS.UR_FVT-RU|BelowShare anhd fvt-id score-id ouro-id)
+             (RPS.UR_FVT-RU|LastEpoch anhd fvt-id score-id ouro-id)])
+          ;;THE PRECONDITION IS NOT MET, AND THAT IS THE FINDING -- recorded as an assertion so
+          ;;a green run cannot hide it. <raw-before> is 0.0 because NOTHING BANKS A RAW SHARE AT
+          ;;COLLECT: XI_DomBankBelow runs only inside XI_2|BankUserTier1Pending, which fires on the
+          ;;stake/unstake settle path. A collect pays `pending + deb x (index - last-rps)` and
+          ;;never splits the second term. So DE2E-20 below is TRUE but VACUOUS today: it proves
+          ;;the reset reaches below-share, not that a real share survives being reset.
+          ;;WHEN THE COLLECT PATH GAINS ITS BANKING CALL THIS ASSERTION WILL FAIL, which is the
+          ;;correct failure -- it forces whoever adds it to come back and make DE2E-20 mean
+          ;;something. The call does not fit today: RPS has 46 bytes. See §19/§20.
+          (expect (format "<<DE2E-18>> KNOWN GAP: collect banks no Raw share, so raw-before is 0.0" [])
+            0.0 raw-before)
+          (expect (format "<<DE2E-19>> collect zeroed pending-rewards" [])
+            0.0 (RPS.UR_FVT-RU|PendingRewards anhd fvt-id score-id ouro-id))
+          (expect (format "<<DE2E-20>> AND below-share went with it (vacuous today -- see DE2E-18)" [])
+            0.0 (RPS.UR_FVT-RU|BelowShare anhd fvt-id score-id ouro-id))
+          (expect (format "<<DE2E-21>> last-epoch was restated to the lane's current epoch" [])
+            (RPS.UR_FVT-RG|Epoch fvt-id ouro-id) (RPS.UR_FVT-RU|LastEpoch anhd fvt-id score-id ouro-id))
+          ;;---- the tokens themselves ----
+          (format "<(tokens)> below {} -> {} · above {} -> {} · lane supply {} -> {}"
+            [bel-0 bel-1 abv-0 abv-1 lane-supply-0 lane-supply-1])
+          (expect (format "<<DE2E-22>> the BELOW splitee was minted to the collector, exactly the raw share" [])
+            want-raw (- bel-1 bel-0))
+          (expect (format "<<DE2E-23>> the ABOVE splitee got exactly what the preview promised" [])
+            want-cond (- abv-1 abv-0))
+          ;;CONSERVATION AGAINST THE SCALED TOTAL (restated 2026-12-02). The burn is NOMINAL and
+          ;;the mints are SCALED, on purpose -- so `minted == payout` is no longer the invariant
+          ;;and asserting it would now be asserting the absence of the mechanic. What must hold
+          ;;is that the pair agrees with the preview leg for leg, that the lane token's supply
+          ;;falls by exactly the NOMINAL payout (the lane funded that much and no more), and that
+          ;;the difference is recorded as bonus rather than appearing from nowhere.
+          (expect (format "<<DE2E-24>> the two minted amounts sum to the SCALED total" [])
+            (+ want-raw want-cond) (+ (- bel-1 bel-0) (- abv-1 abv-0)))
+          (expect (format "<<DE2E-25>> and the lane token's supply fell by exactly the NOMINAL payout" [])
+            payout (- lane-supply-0 lane-supply-1))
+          ;;---- the mint ledger ----
+          (format "<(ledger)> base {} -> {} · bonus {} -> {} · expansion {}"
+            [base-0 (AQP-DOM.UR_MintBasePaid ouro-id) bonus-0 (AQP-DOM.UR_MintBonusMinted ouro-id)
+             (AQP-DOM.URC_MintExpansion ouro-id)])
+          (expect (format "<<DE2E-26>> the ledger booked the nominal amount the lane funded" [])
+            payout (- (AQP-DOM.UR_MintBasePaid ouro-id) base-0))
+          (expect (format "<<DE2E-27>> ...and the elite bonus is EXACTLY minted-minus-burned" [])
+            (- (+ want-raw want-cond) payout)
+            (- (AQP-DOM.UR_MintBonusMinted ouro-id) bonus-0))
+          (expect (format "<<DE2E-28>> the two mint columns agree with the two token deltas" [])
+            [(- bel-1 bel-0) (- abv-1 abv-0)]
+            [(AQP-DOM.UR_MintBelowMinted ouro-id) (AQP-DOM.UR_MintAboveMinted ouro-id)])
+          ;;AND THE ROW IS SELF-CHECKING: below + above must equal base + bonus, or one of the
+          ;;four columns is being written from a different number than the mint it describes.
+          (expect (format "<<DE2E-29>> the row closes: below + above == base + bonus" [])
+            (+ (AQP-DOM.UR_MintBasePaid ouro-id) (AQP-DOM.UR_MintBonusMinted ouro-id))
+            (+ (AQP-DOM.UR_MintBelowMinted ouro-id) (AQP-DOM.UR_MintAboveMinted ouro-id)))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-DE2E-05 - a GENUINE two-leg split, by a collector whose point is not DEB-widened")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== TX-DE2E-05 · 01 · EMMA takes a dominant share ====
+(print "--- [TX-DE2E-05 · 01 · EMMA takes a dominant share] ---")
+;;WHY THIS TRANSACTION EXISTS, AND WHY IT IS EMMA AND NOT ANHD. Both halves of a split being
+;;strictly positive is the only shape that proves the threshold actually bit -- a NO_POINT lane
+;;puts the whole total in <raw> and passes every conservation assertion while testing nothing.
+;;TX-DE2E-03 used to carry that proof on ANHD, and the 2026-12-02 factor change took it away
+;;for a reason that is itself the mechanic: his DEB of 4.29 widens his Dominance Point to
+;;g x 4.29 = 181 against a vault whose WHOLE base score is 100. He cannot be dominant here at
+;;any share, and that is correct.
+;;
+;;EMMA holds NO elite AURYN: DEB 1.0, M 1.0. So her point is g itself, and the arithmetic is
+;;visible: Base.Threshold% at V=160 is 38.3454%, giving g = 61.3526 against a base score of
+;;100. She is OVER it by 38.6476, which is the Condensed leg. And because her M is exactly
+;;1.0, the OLD conservation `below + above == payout` must hold here to the last digit -- which
+;;makes this transaction the regression pin for `the multiplier does not disturb an account
+;;that has none`, a property no assertion on ANHD can reach.
+;;
+;;SHE NEEDS A BIGGER SHARE THAN SHE HAS. 40 of 100 is 40%, just UNDER the 42.25% threshold at
+;;V=100 -- the fixture missed by 2.25 points. Staking 60 more takes her to 100 of 160, and the
+;;threshold FALLS as the vault grows (38.3454% at 160), so the gap opens from both directions.
+(let*
+    (
+        (patron:string KST.ANHD)
+        (anhd:string KST.ANHD)
+        (emma:string KST.EMMA)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (stake-id:string "OURO-98c486052a51")
+        (lane-id:string "AURYN-98c486052a51")
+        (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
+        (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
+        (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
+        (top-up:decimal 60.0)
+    )
+    (env-sigs
+        [ { "key": "PK_AncientHodler", "caps": [] }
+          { "key": "PK_Emma", "caps": [] } ])
+    (map print
+        [ (format "<(fund EMMA {})> => {}"
+            [top-up (ref-TS01-C1::DPTF|C_Transfer patron anhd emma stake-id top-up true)])
+          (format "<(EMMA stakes {})> => {}"
+            [top-up (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible patron emma emma pool-id stake-id top-up)])
+          (format "<(inject)> => {}"
+            [(ref-TS02-C3::AQP-FVT|CC_Inject patron patron fvt-id lane-id 32.0)])
+        ])
+    ;;==== TX-DE2E-05 · 02 · the split, and the collect that pays it ====
+    (print "--- [TX-DE2E-05 · 02 · the split, and the collect that pays it] ---")
+    (let*
+        (
+            (below:string "ELITEAURYN-98c486052a51")
+            (above:string "VST-98c486052a51")
+            (v:decimal (AQP-DOM.URHC_SumMemberBaseScores [score-id] [1]))
+            (g:decimal (RPS.XI_DomScalar fvt-id))
+            (m:decimal (AQP-DOM.URC_UserEliteMultiplier emma))
+            (deb-factor:decimal (AQP-DOM.URC_UserDominanceFactor emma))
+            (base:decimal (AQP-DOM.URC_ScoreEntityUserBaseWeight emma pool-id 1 score-id))
+            (split:object (AQP-RPSC.URC_LiveClaimableSplit emma fvt-id pool-id 1 score-id lane-id))
+            (payout:decimal (at "total" split))
+            (want-raw:decimal (at "raw" split))
+            (want-cond:decimal (at "condensed" split))
+            (bel-0:decimal (DPTF.UR_AccountSupply below emma))
+            (abv-0:decimal (DPTF.UR_AccountSupply above emma))
+            (lane-0:decimal (DPTF.UR_Supply lane-id))
+            (base-0:decimal (AQP-DOM.UR_MintBasePaid lane-id))
+            (bonus-0:decimal (AQP-DOM.UR_MintBonusMinted lane-id))
+            (gc-pre:integer (RPS.UR_FVT-RG|UnclaimedCount fvt-id lane-id))
+            (mc-pre:integer (RPS.UR_FVT-MV|UnclaimedCount fvt-id score-id lane-id))
+            (own-pre:decimal (RPS.URC_UserOwnClaimable emma pool-id fvt-id 1 score-id lane-id))
+            (pay-pre:decimal (RPS.URC_CollectClaimableRewards emma pool-id fvt-id 1 score-id lane-id))
+            (avail-pre:decimal (RPS.UR_FVT-RG|AvailableRewards fvt-id lane-id))
+            (_collect:string
+                (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Collect emma emma fvt-id 1 score-id lane-id)]))
+            (bel-1:decimal (DPTF.UR_AccountSupply below emma))
+            (abv-1:decimal (DPTF.UR_AccountSupply above emma))
+            (lane-1:decimal (DPTF.UR_Supply lane-id))
+        )
+        (map print
+            [ (format "<(EMMA)> V={} g={} DEB={} M={} base={} · total {} = raw {} + condensed {}"
+                [v g deb-factor m base payout want-raw want-cond])
+              (format "<(PROBE-SWEEP)> gc={} mc={} own={} collect-payout={} dust={} global-avail={}"
+                [gc-pre mc-pre own-pre pay-pre (- pay-pre own-pre) avail-pre])
+              (format "<(collect)> => {}" [_collect])
+              (expect (format "<<DE2E-40>> EMMA holds no elite AURYN, so her factor is the floor and her M is 1" [])
+                [1.0 1.0] [deb-factor m])
+              (expect (format "<<DE2E-41>> her base score is OVER her own Dominance Point: {} > {}" [base g])
+                true (> base (* g deb-factor)))
+              ;;THE ASSERTION THE WHOLE TRANSACTION IS FOR.
+              (expect (format "<<DE2E-42>> BOTH halves are non-zero -- the threshold really bit" [])
+                true (and (> want-raw 0.0) (> want-cond 0.0)))
+              ;;AND AT M = 1.0 THE OLD INVARIANT MUST STILL HOLD EXACTLY. If the multiplier ever
+              ;;starts scaling an account that holds nothing, this is what catches it.
+              (expect (format "<<DE2E-43>> at M=1 the pair sums to the payout, to the last digit" [])
+                payout (+ want-raw want-cond))
+              (expect (format "<<DE2E-44>> the BELOW splitee was minted exactly as previewed" [])
+                want-raw (- bel-1 bel-0))
+              (expect (format "<<DE2E-45>> and so was the ABOVE splitee -- the Condensed leg really mints" [])
+                want-cond (- abv-1 abv-0))
+              (expect (format "<<DE2E-46>> the lane token's supply fell by exactly the payout" [])
+                payout (- lane-0 lane-1))
+              (expect (format "<<DE2E-47>> the ledger booked the payout and NO bonus at M=1" [])
+                [payout 0.0]
+                [(- (AQP-DOM.UR_MintBasePaid lane-id) base-0)
+                 (- (AQP-DOM.UR_MintBonusMinted lane-id) bonus-0)])
+            ])
+    )
+)
+(print "")
+(commit-tx)
+
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-DE2E-06 - the LAST-CLAIMANT SWEEP: dust is paid as BELOW, never ABOVE")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;==== TX-DE2E-06 · 01 · manufacture REAL floor dust, then leave ANHD last ====
+(print "--- [TX-DE2E-06 · 01 · manufacture REAL floor dust, then leave ANHD last] ---")
+;;THE BRANCH THAT HAD NO ASSERTION, AND THE DEFECT IT HID. Owner ruling, 2026-12-02:
+;;
+;;  "the last claimant sweep dust always has to be claimed as the below token, not the above
+;;   token. so this needs to be fixed."
+;;
+;;`URC_CollectClaimableRewards` pays a LAST CLAIMANT (global unclaimed-count 1, or member count 1
+;;on a farm) the whole lane remainder -- `available-rewards`, which exceeds their own accrual by
+;;the per-inject floor dust. `XI_1|DominanceSplitPay` used to derive the ABOVE leg as
+;;`payout - below`, so every unit of that dust became CONDENSED, for a staker who may be entirely
+;;BENEATH their Dominance Point. Raw reaches C_MintFrozenVesta at up to 2.25x where Condensed
+;;reaches only C_MintBlessedVesta at 1:1, so the misclassification cost the longest-staying
+;;staker real value. Now the ABOVE leg is the collector's OWN above-dominance share and the BELOW
+;;leg is the remainder, so the dust falls to Raw by construction. DEFECT-LEDGER 8.62.
+;;
+;;WHY NOTHING CAUGHT IT: every assertion on this path compares the minted pair against
+;;`URC_LiveClaimableSplit`, and the PREVIEW has the same blind spot -- its total comes from
+;;`URC_LiveClaimable`, which has no sweep branch either. BOTH SIDES OF THE CROSS-CHECK WERE
+;;DERIVED FROM THE SAME NARROWER QUANTITY, so they agreed and were both wrong.
+;;
+;;THE FIXTURE IS BUILT, NOT FOUND, AND THE ARITHMETIC IS THE POINT. The vault's divisor was
+;;60 + 100 = 160 = 2^5 x 5, so EVERY inject amount divides exactly in decimal and no dust can
+;;arise -- which is why this suite ran green over four injects with `dust = 0` throughout.
+;;Staking 1 more makes it 161 = 7 x 23, and 10/161 is a repeating decimal, so the per-user floors
+;;leave a genuine remainder. It is 1e-24 at this token's 24 decimals -- tiny, and that is
+;;irrelevant: the assertion is BINARY (does the Condensed leg mint at all), so it fails on the
+;;unfixed module at any dust > 0.
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Emma", "caps": [] }])
+(let*
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (anhd:string KST.ANHD)
+        (emma:string KST.EMMA)
+        (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
+        (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
+        (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
+        (stake-id:string "OURO-98c486052a51")
+        (lane-id:string "AURYN-98c486052a51")
+        (below:string "ELITEAURYN-98c486052a51")
+        (above:string "VST-98c486052a51")
+        ;;1] divisor 160 -> 161, so a floored distribution can leave a remainder at all
+        (_s:string (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible anhd anhd anhd pool-id stake-id 1.0))
+        ;;2] inject 10 over 161 -- repeating, so the per-user floors under-distribute
+        (_i:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id lane-id 10.0)]))
+        ;;3] EMMA collects, dropping the global unclaimed count to 1 and leaving ANHD LAST
+        (_c:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Collect emma emma fvt-id 1 score-id lane-id)]))
+    )
+    ;;==== TX-DE2E-06 · 02 · ANHD collects as the last claimant ====
+    (print "--- [TX-DE2E-06 · 02 · ANHD collects as the last claimant] ---")
+    (let*
+        (
+            (prec:integer (DPTF.UR_Decimals lane-id))
+            (gc:integer (RPS.UR_FVT-RG|UnclaimedCount fvt-id lane-id))
+            (m:decimal (AQP-DOM.URC_UserEliteMultiplier anhd))
+            (own:decimal (RPS.URC_UserOwnClaimable anhd pool-id fvt-id 1 score-id lane-id))
+            (payout:decimal (RPS.URC_CollectClaimableRewards anhd pool-id fvt-id 1 score-id lane-id))
+            (own-below:decimal
+                (RPS.URHC_BelowShareOfPayout anhd pool-id fvt-id 1 score-id lane-id own))
+            (dust:decimal (- payout own))
+            (bel-0:decimal (DPTF.UR_AccountSupply below anhd))
+            (abv-0:decimal (DPTF.UR_AccountSupply above anhd))
+            (sup-0:decimal (DPTF.UR_Supply lane-id))
+            (base-pre:decimal (AQP-DOM.UR_MintBasePaid lane-id))
+            (bonus-pre:decimal (AQP-DOM.UR_MintBonusMinted lane-id))
+            (_collect:string
+                (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd fvt-id 1 score-id lane-id)]))
+            (bel-d:decimal (- (DPTF.UR_AccountSupply below anhd) bel-0))
+            (abv-d:decimal (- (DPTF.UR_AccountSupply above anhd) abv-0))
+            (sup-d:decimal (- sup-0 (DPTF.UR_Supply lane-id)))
+        )
+        (map print
+            [ (format "<(sweep)> gc={} own={} payout={} dust={} own-below={} M={}"
+                [gc own payout dust own-below m])
+              (format "<(legs)> below +{} · above +{}" [bel-d abv-d])
+              ;;---- THE PRECONDITIONS. Without all three this transaction proves nothing: a
+              ;;     gc of 2 is not a sweep, a dust of 0 has nothing to misclassify, and a
+              ;;     collector who is partly ABOVE their point mints a Condensed leg anyway.
+              (expect (format "<<DE2E-50>> ANHD really is the LAST claimant (global count 1): {}" [gc])
+                1 gc)
+              (expect (format "<<DE2E-51>> and the sweep really pays MORE than his own accrual: dust {}" [dust])
+                true (> dust 0.0))
+              (expect (format "<<DE2E-52>> and he is ENTIRELY below his own Dominance Point" [])
+                own own-below)
+              ;;---- THE RULING, and the assertion that fails on the unfixed module. Before the
+              ;;     fix the above leg was `payout - own-below` = the dust, so this minted
+              ;;     floor(dust x M) of CONDENSED. It must now be exactly zero.
+              ;;MUTATION-TESTED, 2026-12-02, and these are the measured figures. Restoring the
+              ;;pre-ruling form `above-base = payout - URHC_BelowShareOfPayout(..., payout)`
+              ;;makes DE2E-53/54/55 go RED and leaves 50/51/52 green -- so the three
+              ;;preconditions are genuine guards and not the thing under test:
+              ;;    FIXED    below +44.550255192546583850931678   above +0.0
+              ;;    UNFIXED  below +44.550255192546583850931676   above +0.000000000000000000000002
+              (expect (format "<<DE2E-53>> the ABOVE splitee gets NOTHING -- the dust is not his dominance" [])
+                0.0 abv-d)
+              ;;---- and the dust is in the BELOW leg, scaled with the rest of it
+              (expect (format "<<DE2E-54>> the BELOW splitee got the WHOLE scaled payout, dust included" [])
+                (floor (* payout m) prec) bel-d)
+              (expect (format "<<DE2E-55>> which is strictly MORE than the dust-free figure" [])
+                true (> bel-d (floor (* own m) prec)))
+              ;;---- and conservation still holds against the scaled total
+              (expect (format "<<DE2E-56>> the lane burned the NOMINAL payout and no more: {}" [sup-d])
+                payout sup-d)
+              ;;AND THE LEDGER BOOKED THE DUST AS BASE, NOT AS BONUS -- the dust is funded
+              ;;emission the lane already held, not expansion the multiplier created. If this
+              ;;ever reads short by the dust, the base column has started tracking `own`.
+              (expect (format "<<DE2E-57>> the ledger's base column IS the swept payout" [])
+                payout (- (AQP-DOM.UR_MintBasePaid lane-id) base-pre))
+              (expect (format "<<DE2E-58>> and the bonus is exactly minted-minus-burned, still non-negative" [])
+                (- (+ bel-d abv-d) payout) (- (AQP-DOM.UR_MintBonusMinted lane-id) bonus-pre))
+            ])
+    )
+)
+(print "")
+(commit-tx)
+
+(begin-tx "TX-DE2E-30 - the SHIPPED backfill artefact, run against a live dominance lane")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-DE2E-30 · 01 · env-sigs ====
+(print "--- [TX-DE2E-30 · 01 · env-sigs] ---")
+;;THE DEMIURGOI KEYSET, which is what `acquire-module-admin ouronet-ns.RPS` evaluates to:
+;;GOV -> GOV|RPS_ADMIN -> enforce-guard GOV|MD_RPS = keyset-ref-guard (GOV|Demiurgoi).
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;==== TX-DE2E-30 · 02 · what runs here is the DEPLOY FILE ITSELF ====
+(print "--- [TX-DE2E-30 · 02 · what runs here is the DEPLOY FILE ITSELF] ---")
+;;THIS TEST LOADS THE ARTEFACT, NOT A COPY OF IT. StoicSyntax-Prefixes.md Sec 7.24:
+;;
+;;  "Moving the logic out of the module moves it out of every suite that loads the module. Point
+;;   the tests at the DEPLOY ARTEFACT instead."
+;;
+;;So the bytes exercised below are byte-for-byte the bytes that get sent. The earlier version of
+;;this block called `RPS.AA_MigrateDominanceLane` / `AA_MigrateDominanceUser` -- two module
+;;functions this round added in violation of the 2026-11-10 ruling and has since DELETED. A test
+;;against a reconstruction of a deploy step is a test of the reconstruction.
+;;
+;;THE MECHANISM ITSELF IS PROVEN ELSEWHERE, and deliberately. `REPL/modules/MIGRATION-CANON.repl`
+;;builds a row that genuinely PREDATES a field (old schema -> insert -> upgrade) and drives the
+;;identical form over 383 of them, including the four reading idioms and the idempotence-over-a-
+;;customised-value case. This block answers the different question: does the shipped file
+;;authorise, parse and run against a LIVE dominance lane without disturbing it.
+;;
+;;WHY "0 WRITTEN" IS THE CORRECT AND NON-VACUOUS EXPECTATION HERE. By this point TfStakeVault's
+;;lane is a live DOMINANCE_SPLIT lane with a non-zero epoch and real splitees, created by the
+;;CURRENT schema -- so every row already carries the fields and a conditional pass must write
+;;nothing. The assertion is not "it reported zero" (a string match, which a broken pass could
+;;also produce) but "zero rows are short the field, counted independently, AND the live values
+;;are unchanged". An UNCONDITIONAL pass -- which is what all three `Deploy/2_Init/` backfills
+;;were -- would fail <<DE2E-32>> and <<DE2E-33>> outright.
+(let
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+    )
+    (let*
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
+            (ouro-id:string "AURYN-98c486052a51")
+            (epoch0:integer (RPS.UR_FVT-RG|Epoch fvt-id ouro-id))
+            (below0:string  (RPS.UR_FVT-RG|BelowDptfId fvt-id ouro-id))
+            (above0:string  (RPS.UR_FVT-RG|AboveDptfId fvt-id ouro-id))
+        )
+        (print (format "<(live lane)> epoch={} below={} above={}" [epoch0 below0 above0]))
+        ;;RUN IT. Twice, because idempotence is the property the operator relies on when the
+        ;;instruction is "re-send with advancing offsets until it reports zero".
+        (load "../../Deploy/PureV52/15_MANUAL_backfill-dominance-fields.pact")
+        (load "../../Deploy/PureV52/15_MANUAL_backfill-dominance-fields.pact")
+        (map print
+            [ ;;COUNTED INDEPENDENTLY, under the module admin the artefact itself acquired.
+              (expect "<<DE2E-30>> no lane row is short `epoch` after the pass"
+                0 (length (filter (lambda (k:string)
+                                    (not (contains "epoch" (read RPS.FVT|T|RPS|Global k))))
+                                  (keys RPS.FVT|T|RPS|Global))))
+              (expect "<<DE2E-31>> and no user row is short `last-epoch`"
+                0 (length (filter (lambda (k:string)
+                                    (not (contains "last-epoch" (read RPS.FVT|T|RPS|User k))))
+                                  (keys RPS.FVT|T|RPS|User))))
+              ;;THE THREE THAT WOULD CATCH AN UNCONDITIONAL PASS. Live values on a dominance lane.
+              (expect (format "<<DE2E-32>> the live epoch survived both passes: {}" [epoch0])
+                epoch0 (RPS.UR_FVT-RG|Epoch fvt-id ouro-id))
+              (expect "<<DE2E-33>> and both splitees did"
+                [below0 above0]
+                [ (RPS.UR_FVT-RG|BelowDptfId fvt-id ouro-id)
+                  (RPS.UR_FVT-RG|AboveDptfId fvt-id ouro-id) ])
+              ;;AND THE EPOCH IS NOT ZERO -- which is what makes <<DE2E-32>> able to fail at all.
+              ;;Without this the test would pass just as happily against a lane that had never
+              ;;injected, and would then be asserting 0 == 0 while claiming to protect live state.
+              (expect "<<DE2E-34>> the lane under test really is live (epoch > 0), so <<DE2E-32>> can fail"
+                true (> epoch0 0))
+            ])
+    )
+)
+(print "")
+(commit-tx)
+
+(begin-tx "TX-DE2E-35 - WITHOUT the Demiurgoi signature the artefact is refused")
+(namespace "ouronet-ns")
+;;==== TX-DE2E-35 · 01 · the authority is real ====
+(print "--- [TX-DE2E-35 · 01 · the authority is real] ---")
+;;MOVING A MIGRATION OUT OF A MODULE MUST NOT WEAKEN ITS GATE, and asserting that the signed run
+;;worked proves nothing about it -- had `acquire-module-admin` been left out of the file entirely,
+;;every assertion above would still pass, because the suite signs anyway. This is the half that
+;;can distinguish the two.
+(env-sigs [])
+;;THE TWO FORMS THE FILE OPENS WITH, tested separately, because they are two different authorities
+;;and only one of them is obvious. `expect-failure` cannot wrap the `load` itself -- a failed
+;;`load` leaves the loader mid-file and the next top-level form resolves inside the file's own
+;;namespace ("Cannot find module: ouronet-ns.print"), which is a REPL artefact and not a finding.
+(map print
+    [ (expect-failure "<<DE2E-35>> `acquire-module-admin ouronet-ns.RPS` is refused without the Demiurgoi key"
+        (acquire-module-admin ouronet-ns.RPS))
+      ;;AND THE WRITE ITSELF, so this does not depend on the first line being present in the file:
+      ;;even if `acquire-module-admin` were deleted from it, the pass still could not write.
+      (expect-failure "<<DE2E-36>> ...and so is a direct table write, with or without that line"
+        (update ouronet-ns.RPS.FVT|T|RPS|Global "anything" { "epoch" : 0 }))
+      (expect-failure "<<DE2E-37>> ...and so is the `keys` scan the pass opens with"
+        (keys ouronet-ns.RPS.FVT|T|RPS|Global))
+    ])
+(print "")
+(commit-tx)
+
+(print "=== END REPL/modules/AQP-DOMINANCE-E2E.repl ===")

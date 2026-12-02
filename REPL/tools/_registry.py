@@ -181,39 +181,24 @@ PREVIEW_EXEMPT = {
     # that was supposed to end it — and `stale_ex` could not fire, because they genuinely still
     # had no preview. Only comparing the previews the CHAIN now carries against the ones the
     # entrypoints resolve surfaced it.
-    # ─── PureV38, 2026-11-24 — AND THESE THREE ARE WEAKER THAN THE TWO ABOVE. Say so.
+    # ─── CLOSED 2026-12-01 by PureV52, and it took the OWNER noticing rather than the tool.
+    # The three PureV38 entries that lived here -- CC_IssueAgency, C_CloseAgency,
+    # CC_ReopenAgency -- are gone because their previews now exist:
+    # AQP-DSA::URCi_IssueAgency (module-only; a CONCATENATION of all five billed legs, not a
+    # re-derived total) plus INFO_AQP-DSA|IssueAgency / |CloseAgency / |ReopenAgency.
     #
-    # The LQD pair point at a fix that EXISTS IN THE REPO and is waiting only to be sent. These
-    # three point at nothing yet: the round is deployed and the readers are not written. An
-    # exemption whose "fix" is an intention is a TODO wearing a waiver's clothes, which is the
-    # failure this file's own comments keep recording — so what it would take is written down
-    # instead of being left to be rediscovered:
+    # WHAT THE OLD ENTRY GOT RIGHT, AND WHAT IT GOT WRONG. It said the fix "has to be written
+    # in AQP-DSA and that is an interface bump and a cascade, i.e. its own round." The bump was
+    # never needed: AQP-INFO reaches AQP-DSA by DOT call, already registered in _dotpin.py, so
+    # the new URCi_ is MODULE-ONLY and DsaV8 is untouched. An exemption that overstates its own
+    # cost is an exemption nobody reaches for, and this one sat for four rounds.
     #
-    #   `CC_IssueAgency` FUSES FIVE BILLED LEGS: C_IssueScoreFromModel, C_AddScore x3 and
-    #   CC_OpenAgency. (Step 1, the pool, is an `XE_` and collects NO IGNIS -- the operator pays
-    #   for the pool with the permanent lock, not with gas.) Each leg already has a preview, so
-    #   the figure is a SUM of five existing cumulators rather than new pricing -- but there is no
-    #   cumulator-folding helper on the INFO path today, so `URCi_IssueAgency` has to be written
-    #   in AQP-DSA and that is an interface bump and a cascade, i.e. its own round.
-    #
-    #   `C_CloseAgency` and `CC_ReopenAgency` are ordinary single/fused ops and want a plain
-    #   `URCi_` each, same shape as `URCi_OpenAgency`.
-    #
-    # WHAT IS NOT BROKEN, so this is not read as worse than it is: all three are BILLED normally.
-    # Every leg collects IGNIS exactly as it did before they were fused. What a client cannot do
-    # is show the figure BEFORE the user signs. `stale_ex` fails the gate the moment they pair,
-    # so these entries cannot outlive the gap.
-    "TS02-C3.AQP-DSA|CC_IssueAgency":
-        "PureV38 shipped it ahead of its preview, and the preview is NOT yet in the repo. Needs "
-        "AQP-DSA::URCi_IssueAgency (the sum of five already-priced legs) + "
-        "AQP-INFO::INFO_AQP-DSA|IssueAgency. Billed normally meanwhile.",
-    "TS02-C3.AQP-DSA|C_CloseAgency":
-        "PureV38 shipped it ahead of its preview, and the preview is NOT yet in the repo. Needs "
-        "AQP-DSA::URCi_CloseAgency + AQP-INFO::INFO_AQP-DSA|CloseAgency. Billed normally meanwhile.",
-    "TS02-C3.AQP-DSA|CC_ReopenAgency":
-        "PureV38 shipped it ahead of its preview, and the preview is NOT yet in the repo. Needs "
-        "AQP-DSA::URCi_ReopenAgency (re-enable + the stake leg) + "
-        "AQP-INFO::INFO_AQP-DSA|ReopenAgency. Billed normally meanwhile.",
+    # AND THE REAL-WORLD SYMPTOM IS WORTH KEEPING. A client with 200 IGNIS tried to open an
+    # agency; the UI showed no cost and would not engage. Measured: the flow costs ~3,240 IGNIS
+    # (500 + 3x243 + 2,011). So the entry's own claim -- "all three are BILLED normally, what a
+    # client cannot do is show the figure BEFORE the user signs" -- was exactly right, and the
+    # consequence was worse than it reads: the user was ~3,040 short AND had nothing on screen
+    # to say so. The preview makes the refusal legible; it never made it passable.
 }
 
 PREVIEW_ALIAS = {
@@ -1905,6 +1890,63 @@ def main():
         # PRICED BUT UNPREVIEWABLE -- see PREVIEW_EXEMPT above for why this check exists.
         naked = [k for k, v in doc["entrypoints"].items()
                  if not v.get("preview") and k not in PREVIEW_EXEMPT]
+
+        # A PREVIEW THE PENDING ROUND SHIPS IS A DEPLOY OWED, NOT A GAP -- the same reasoning
+        # this file already applies to a drifted SIGNATURE twenty lines up, and for the same
+        # reason: the registry is built from the CHAIN, so a reader that exists in the sources
+        # and not yet on chain cannot pair here no matter how correct it is.
+        #
+        # WITHOUT THIS THE ONLY WAY TO SHIP A PREVIEW WAS A HAND-WRITTEN WAIVER. That is the
+        # trap HOW-DEPLOY-ROUNDS-WORK.md names -- "an exemption written for a transient
+        # condition outlives it and becomes a standing excuse bound to a (file, function)
+        # pair" -- and PREVIEW_EXEMPT's own comments record it happening: three PureV38 entries
+        # sat for four rounds, and one pair of entries covered for a REAL gap because the
+        # waiver and the defect looked identical from here.
+        #
+        # THIS CANNOT OUTLIVE ITS CAUSE, which is the whole difference. The evidence is the
+        # round's OWN EMITTED FILES, read by `_liveinterfaces.round_contents` -- frozen when
+        # the round was cut. Once the round ships and is sealed, `active_round()` returns
+        # nothing, the tolerance evaporates, and a preview that never actually landed is a
+        # failure again on the next run.
+        if naked:
+            declared_names, pending_round = set(), None
+            try:
+                import importlib.util as _ilu2
+                _sp2 = _ilu2.spec_from_file_location(
+                    "_li2", os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                         "_liveinterfaces.py"))
+                _li2 = _ilu2.module_from_spec(_sp2)
+                _sp2.loader.exec_module(_li2)
+                pending_round = _li2.active_round()
+                if pending_round:
+                    sealpath2 = os.path.join(pending_round, _li2.SEAL)
+                    sealed2 = False
+                    if os.path.exists(sealpath2):
+                        _s2 = json.load(io.open(sealpath2, encoding="utf8"))
+                        sealed2 = _s2.get("fingerprint") == _li2.round_fingerprint(pending_round)
+                    if sealed2:
+                        pending_round = None
+                    else:
+                        for _names in _li2.round_contents(pending_round)[2].values():
+                            declared_names |= _names
+            except Exception as exc:                                # pragma: no cover
+                # LOUD, NOT SILENT -- same discipline as the signature check: if this breaks,
+                # every naked entrypoint must stay fatal rather than be quietly excused.
+                print(f"registry: could not consult the pending round ({exc}) -- "
+                      f"every previewless entrypoint stays fatal")
+            owed = []
+            for k in list(naked):
+                fn = k.split(".", 1)[1]
+                m2 = re.match(r'^([A-Za-z0-9|_-]+)\|C{1,2}p?_(.+)$', fn)
+                if m2 and f"INFO_{m2.group(1)}|{m2.group(2)}" in declared_names:
+                    naked.remove(k); owed.append(k)
+            if owed:
+                print(f"registry: {len(owed)} previewless entrypoint(s) GET their preview from "
+                      f"{os.path.basename(pending_round)} -- a deploy is owed, not a gap")
+                for k in owed:
+                    fn = k.split(".", 1)[1]
+                    m2 = re.match(r'^([A-Za-z0-9|_-]+)\|C{1,2}p?_(.+)$', fn)
+                    print(f"    {k}  <- INFO_{m2.group(1)}|{m2.group(2)}")
         if naked:
             print(f"registry: {len(naked)} entrypoint(s) have NO cost preview and no exemption -- "
                   f"a client cannot show their price before the user signs")

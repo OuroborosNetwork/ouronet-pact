@@ -82,6 +82,28 @@ REGISTRY = {
         "the two length-mismatch refusals, which abort in the defcap before this `let` is "
         "reached. So the tree cannot tell whether the id is still live. Settle it with a dirty "
         "read against chain; if it is stale, DSP+ is transaction 24 and must be redeployed.",
+
+    "2_CITIZEN/Stage_Z/03_DSP+.pact:UnityVault-g7T0BfIwYqWN":
+        "ADDED 2026-12-02 for VestaMinter. UnityVault is a Standard Score Aggregator (AQP-FVT "
+        "vault), minted by the OTHER session's AQP-BOOT Step 17 as part of the PureV52 round -- "
+        "there is no sovereign-by-name reader for a vault's id (AQP-FVT addresses vaults by id, "
+        "not by the human label a dashboard shows), so unlike a primordial token there is "
+        "nothing to derive it FROM. Sourced from `Deploy/PureV52/README.md`'s own confirmed-live "
+        "table, which also corrects an OCR misread of the id from the owner's screenshot "
+        "(capital `N` where a casual read suggested `W`). Same category and same two siblings as "
+        "`StoicismVault-VbI5pmK2CWEf` and `SilverStoaLpFarm-TauC554dYjI9` below; "
+        "`VestaMakerVault-u-w5Z6mfnao2` and `OuroLpFarm-x_P-KU2bWWt9` carry the identical "
+        "reasoning but their suffixes don't match this tool's 12-char pattern, so they are not "
+        "separately registered.",
+    "2_CITIZEN/Stage_Z/03_DSP+.pact:StoicismVault-VbI5pmK2CWEf":
+        "ADDED 2026-12-02 for VestaMinter. Same reasoning as `UnityVault-g7T0BfIwYqWN` above -- "
+        "a Standard Score Aggregator id with no sovereign-by-name reader, sourced from "
+        "`Deploy/PureV52/README.md`'s confirmed-live table.",
+    "2_CITIZEN/Stage_Z/03_DSP+.pact:SilverStoaLpFarm-TauC554dYjI9":
+        "ADDED 2026-12-02 for VestaMinter. Same reasoning as `UnityVault-g7T0BfIwYqWN` above -- "
+        "minted by AQP-BOOT Step 18 (PureV52), sourced from `Deploy/PureV52/README.md`'s "
+        "confirmed-live table, which also corrects an OCR misread of the id from the owner's "
+        "screenshot (lowercase `j` + capital `I` where a casual read suggested the reverse).",
 }
 
 LITERAL = re.compile(r'"([A-Za-z|][A-Za-z0-9|]*-([A-Za-z0-9]{12}))"')

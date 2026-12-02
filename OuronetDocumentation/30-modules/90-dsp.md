@@ -54,7 +54,11 @@ _To be written._
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 12 | carries no StoicSyntax prefix | `CT_Namespace`, `GOV|CST1|SC_NAME`, `GOV|CST2|SC_NAME`, `GOV|CSTKey`, `GOV|CST|PBL`, `GOV|DSP-S2|PBL` …+6 |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **schemas** in the repository only: `VestaForge|LedgerSchema`
+> - **tables** in the repository only: `VestaForge|Ledger`
+> - **functions** in the repository only: `UDC_VestaForgeLedger`, `URC_VestaForgeInputBurned`, `URC_VestaForgeNativeMinted`, `URC_VestaForgeUplift`, `UR_VestaBlessedMinted`, `UR_VestaCondensedBurned`, `UR_VestaForgeLedger`, `UR_VestaFrozenMinted`
 
 **Capabilities** -- 26
 

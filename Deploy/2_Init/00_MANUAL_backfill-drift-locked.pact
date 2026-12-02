@@ -1,3 +1,26 @@
+;; ===========================================================================================
+;; SPENT, AND CONVERTED TO THE CANONICAL FORM -- 2026-12-01.
+;;
+;; TWO things changed about this file and neither changes what it does.
+;;
+;; [1] IT HAS ALREADY RUN. `_schemadrift.py --probe` confirmed it against the live chain on
+;;     2026-12-01: 31 of 31 score rows carry `drift-locked`. Re-sending it is a
+;;     no-op that costs gas. It is kept because deleting a spent repair deletes the only record
+;;     that the repair happened.
+;;
+;; [2] IT NO LONGER CALLS A MODULE FUNCTION. `AQP-SCORE.AA_MigrateDriftLocked` was DELETED from the
+;;     module source, per StoicSyntax-Prefixes.md Sec 7.24 (owner ruling 2026-11-10, re-ruled
+;;     2026-12-01): a one-shot backfill written as a `defun` is surface Pact can never remove,
+;;     so it squats in module space for ever. The logic was moved HERE verbatim, as a top-level
+;;     block under `acquire-module-admin` -- which is the form the ruling prescribes and the
+;;     form every backfill in `Deploy/PureV52/` now uses.
+;;
+;; AND IT IS NOW CONDITIONAL, which the version below it was not. The prose further down says
+;; absence cannot be tested on a typed row. That is wrong: read the row UNTYPED and `contains`
+;; answers -- measured both ways. So this pass now SKIPS a row that already carries the field
+;; instead of overwriting it, which removes the one real hazard the old wording warned about
+;; ("re-running after customisation is destructive"). It is now safe to re-send, for ever.
+;; ===========================================================================================
 ;; ---------------------------------------------------------------------------
 ;; OURONET INIT -- MANUAL step, hand-authored.
 ;; Label : backfill drift-locked onto every pre-existing score
@@ -65,4 +88,33 @@
 
 (namespace "ouronet-ns")
 
-(ouronet-ns.AQP-SCORE.AA_MigrateDriftLocked)
+
+(acquire-module-admin ouronet-ns.AQP-SCORE)
+
+(let*
+    (
+        (all:[string] (keys ouronet-ns.AQP-SCORE.SCR|T|Score))
+        (done:[integer]
+            (map
+                (lambda (k:string)
+                    (if (contains "drift-locked" (read ouronet-ns.AQP-SCORE.SCR|T|Score k))
+                        0
+                        (let
+                            (
+                                (_:string
+                                    (update ouronet-ns.AQP-SCORE.SCR|T|Score k
+                                        { "drift-locked" : false }
+                                    )
+                                )
+                            )
+                            1
+                        )
+                    )
+                )
+                all
+            )
+        )
+    )
+    (format "drift-locked backfill: {} of {} row(s) written."
+        [(fold (+) 0 done) (length all)])
+)

@@ -3204,6 +3204,410 @@ ROUNDS["2026-11-v49-leg-numbering-and-noop-sentences"] = {
     "excluded": dict(ROUNDS["2026-11-v42-the-other-three-readers"]["excluded"]),
 }
 
+ROUNDS["2026-11-v50-custodians-drain"] = {
+    "why": "CustodiansDrain cronoton. The Stage-One CUSTODIANS stockpile (GOV|CST1|SC_NAME -- "
+           "confirmed byte-for-byte against the owner's account, and distinct from the "
+           "Stage-Two AQP-FVT delegation vault of a similar name) sits at ~130k OURO with "
+           "almost no agencies staked against it. Rather than move it in one shot, or reach "
+           "for khronoton's built-in inject planner, the owner asked for a NAMED DSP function "
+           "so the drain is visible on explorer -- `AA_CustodiansDrainStep` moves up to 1000 "
+           "OURO/day from CST1 into a cronoton-named FVT vault, same two-step shape as "
+           "OuroMinterStageTwo's injects (cronoton unstalls first, this settles with "
+           "CC_Inject, never CC_InjectFinalize, for the same self-healing reason). "
+           "\n\n"
+           "NO NEW TABLE. CST1's own OURO balance IS the remaining state -- read fresh every "
+           "firing, so nothing can drift from it the way a separate ledger could. A short "
+           "balance injects whatever remains and returns; the NEXT firing is the one that "
+           "finds 0 and no-ops. Before genesis (CUSTODIANS-DRAIN|GENESIS-BLOCK, its own "
+           "constant -- shares a start block with the OURO emission's genesis today by owner "
+           "choice, not by dependency) it no-ops touching no table, same shape as the "
+           "emission's own pre-genesis branch. "
+           "\n\n"
+           "CASCADE: `DispenserV5 -> V6` (DSP is the sole implementer; a grep for modrefs "
+           "naming the superseded version finds nothing in the tree outside `Deploy/` history "
+           "-- two REPL modrefs are bumped in the same commit as this round). "
+           "`08_U_DALOS.pact` is NOT in this round -- nothing here touches "
+           "`UC_StageTwoEmissionSplit` or any other U|DALOS helper; CST1's balance is read "
+           "directly off DPTF.",
+    "interfaces": ["DispenserV6"],
+    "also": [],
+    "new": [],
+    "extra": [],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v42-the-other-three-readers"]["excluded"]),
+}
+
+ROUNDS["2026-11-v51-ignis-distributor"] = {
+    "why": "IgnisDistributor cronoton. All IGNIS protocol fees pile up, uncollected, on "
+           "GOV|DALOS|SC_NAME (the SMART Ouronet account that doubles as the gasless patron). "
+           "`A_IgnisDistributorStepZero`/`AA_IgnisDistributorLeg` daily-distribute it: 70% "
+           "flat to the CustodiansVault FVT, 30% split six ways following "
+           "UC_StageTwoEmissionSplit's OWN relative weights (minus custodians and the "
+           "Demiourgos Treasury transfer, Treasury's 10 folded evenly into the other five) -- "
+           "ledgered exactly like OuroMinterStageTwo, because the DALOS pile keeps growing "
+           "from ongoing fee collection while legs settle, so each leg's amount must be FIXED "
+           "at step zero rather than re-derived from a moving balance. "
+           "\n\n"
+           "THE FLOOR (seeded 10,000) AND CEILING (seeded 100,000) LIVE IN A TABLE, NOT "
+           "CONSTANTS, by owner ruling -- either DALOS module admin or DSP admin may nudge "
+           "them later without a redeploy. The Autostake leg compresses its IGNIS share to "
+           "OURO first (TS01-C2.ORBR|C_Compress, NOT C_Sublimate -- Sublimate runs OURO to "
+           "IGNIS, the opposite direction) and fuels Auryndex directly with the OURO output, "
+           "the same call shape A_OuroMinterStageOne already uses for its own OURO-denominated "
+           "Auryndex leg. "
+           "\n\n"
+           "TARGET FVT IDS ARE HARDCODED LITERALS (the five already-live vaults), "
+           "deliberately NOT re-derived via U|DALOS::UDC_Makeid the way UDC_EmissionLegs "
+           "derives the OURO emission's own targets -- UDC_Makeid keys off the current "
+           "prev-block-hash, which cannot reproduce an id a vault was created under days or "
+           "months earlier. "
+           "\n\n"
+           "CASCADE: `DispenserV6 -> V7` (DSP is the sole implementer; a grep for modrefs "
+           "naming the superseded version finds nothing in the tree outside `Deploy/` history "
+           "-- two REPL modrefs are bumped in the same commit as this round). "
+           "`1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact` is NOT in this round -- it only "
+           "gained a documentation COMMENT (where the split lands, for a reader already in "
+           "that module), no behavioural change and no shape change.",
+    "interfaces": ["DispenserV7"],
+    "also": [],
+    "new": [],
+    "extra": [],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v42-the-other-three-readers"]["excluded"]),
+}
+
+ROUNDS["2026-12-v52-vesta-forge"] = {
+    "why": "THE PRIMAL VESTA DOMINANCE LANE AND THE FORGE. A reward lane whose payout is split "
+           "in two by a per-user DOMINANCE POINT: the portion of a staker's base score BELOW "
+           "their threshold collects as RAW VESTA, the portion above as CONDENSED. Neither is an "
+           "end state -- both are forge inputs, burned by four new DSP doors into native, "
+           "Sleeping, Frozen or Blessed VESTA. "
+           "\n\n"
+           "THE ENABLING INSIGHT, because the mechanic looked unimplementable on chain for most "
+           "of its design: the Dominance Point depends only on (w_u, W, tier_u) and needs NO "
+           "ranking of users, so it is O(1) per user; and an EPOCH LOG keyed by lane-and-member "
+           "but NEVER by user -- {drps, rps-after, g} per inject -- makes the replay exact with "
+           "no fan-out at inject time. Inject stays O(1) in stakers. "
+           "\n\n"
+           "NEW MODULE: `AQP-DOM` (`03b_DOM.pact`, AcquisitionDominanceV1), deployed BEFORE RPS "
+           "because a backward call is unbuildable. It owns the epoch history, the dominance "
+           "arithmetic and the three owner ladders (sleeping multiplier by year, max sleep years "
+           "by Elite tier, frozen multiplier by Elite tier). It is in `NEW_MODULES`, so its three "
+           "create-tables emit ACTIVE -- `Deploy/1_Pure/16_deploy.pact` was shipping them "
+           "COMMENTED OUT, which would have loaded the module, passed every signature check and "
+           "died on the first read of the history it exists to own. Caught by "
+           "`_livetables.py --check`, not by reading the emitted file. "
+           "\n\n"
+           "THE OTHER NEW TABLE IS THE OPPOSITE CASE AND TAKES THE OPPOSITE REPAIR. "
+           "`DSP.VestaForge|Config` is ONE new table on a module whose other seven are live, so "
+           "`NEW_MODULES` is the wrong tool -- it is per-MODULE and would un-suppress all eight, "
+           "aborting on the first that already exists. It ships as "
+           "`Deploy/PureV52/02_MANUAL_create-vesta-forge-table.pact` (the PureV51/PureV48 "
+           "pattern) and is queued in `_livetables.py`'s SHIPPING map so the exemption expires by "
+           "itself. Neither fix substitutes for the other. "
+           "\n\n"
+           "FIVE NEW COLUMNS ON TWO LIVE SCHEMAS, AND THIS IS THE ROUND'S REAL HAZARD. "
+           "`FVT|RPS|Global` gains epoch / below-dptf-id / above-dptf-id; `FVT|RPS|User` gains "
+           "last-epoch / below-share. Pre-existing rows carry none of them, and a bound or "
+           "`at`-ed absent COLUMN aborts -- neither `with-default-read` nor `try` covers it "
+           "(all three idioms measured). Five per-field readers were NOT guarded when this "
+           "round was first assembled: they `at`-ed the field off the full-row reader, which "
+           "happens to rebuild the row defensively -- safety borrowed from another function's "
+           "implementation, one obvious optimisation away from halting the whole reward "
+           "surface. `_newcolumnsafety.py --probe` + `--check` found all five. Fixed in place. "
+           "\n\n"
+           "THE GUARDS ARE NOT THE ANSWER, THOUGH -- THE BACKFILL IS. This round's plan said "
+           "\"NO BACKFILL IS NEEDED because every read is `contains`-guarded\", and the owner "
+           "overruled it: \"Everything that exists, has to exist under the new rules, as if "
+           "they were creted now under the new rules. No Exception. It doesnt matter how many "
+           "rows we need to fill how many transactions we need to do.\" The guards make the "
+           "deploy WINDOW safe; the backfill ends the mixed state, and a mixed-shape table is "
+           "a permanent tax on every future reader plus one forgotten guard away from a "
+           "crash. `Deploy/PureV52/15_MANUAL_backfill-dominance-fields.pact` writes the 25 "
+           "lane rows and 383 user rows that `_schemadrift.py --probe` measured as short. "
+           "\n\n"
+           "AND THE SAME PROBE FOUND FOUR DRIFTS THAT HAD NOTHING TO DO WITH THIS ROUND, "
+           "three of them LIVE BREAKAGE rather than latent risk: DALOS|GasManagementTable "
+           "(1 row, account-creation-stoa), DEMIPAD|T|Properties (1, resident-wstoa/sstoa -- "
+           "`UR_LaunchpadState` is a TYPED full-row read and aborts), DEMIPAD|T|Ledger (2 "
+           "live sales, five money fields) and STOAICO|T|User (33 of 34, "
+           "last-collected-round). Repaired by "
+           "`16_MANUAL_backfill-preexisting-drift.pact`, which needs NO module redeploy -- "
+           "the point of Sec 7.24 below. "
+           "\n\n"
+           "FIVE SPENT BACKFILL FUNCTIONS DELETED, per StoicSyntax-Prefixes.md Sec 7.24 "
+           "(owner ruling 2026-11-10, RE-RULED 2026-12-01: \"migrating/backfilling must not "
+           "be done by writing functions ... migration always is done by aquiring module "
+           "admin, and writing directly at the table level\"). RPS loses "
+           "AA_MigrateMinInject + the two AA_MigrateDominance* this round itself added in "
+           "violation of the ruling (-7,292 B, in the round's LARGEST transaction), AQP-FVT "
+           "loses AA_MigrateStreamEligible (-1,176 B), AQP-SCORE loses AA_MigrateDriftLocked "
+           "(-2,317 B) and STOAICO loses A_MigrateGeneralFields + GOV|MIGRATE-GENERAL-FIELDS "
+           "(-4,026 B). All four were confirmed SPENT against the live chain first. STOAICO "
+           "is in the round FOR THAT DELETION ALONE and for no other reason. "
+           "\n\n"
+           "CASCADE, computed as a TRANSITIVE CLOSURE and verified mechanically rather than by "
+           "grep. Seven interface bumps, each confirmed against the chain as `highest live + 1` "
+           "via `_livesurface.py`: AcquisitionSchemas V9->V10, AcquisitionScores V13->V14, "
+           "AcquisitionRewardPerShare V14->V15, AcquisitionVacate V11->V12, "
+           "AcquisitionFarmsVaultsTreasuries V10->V11, Dispenser V7->V8, "
+           "TalosStageTwo_ClientThree V15->V16, plus NEW AcquisitionDominanceV1. The interface "
+           "fixpoint is closed (no current interface names a superseded version, 108 families "
+           "checked). The DOT-PIN closure adds NOTHING -- verified against `_dotpin.py`'s edge "
+           "registry: no file outside this round dot-calls any module it ships. That is the "
+           "V39/V41 situation, where a broad round refreshes every pin as a side effect; it was "
+           "CHECKED rather than assumed, because PureV42 is what happens when a correctly-narrow "
+           "round is not. "
+           "\n\n"
+           "NO IGNIS DEPLOY. The four forge doors are CITIZEN `C_` functions that build no "
+           "OutputCumulator -- each bills inside the existing Talos legs it calls (DPTF "
+           "transfer/burn/mint, VST sleep/freeze/bless), all existing price keys. Measured: the "
+           "plain door costs 85.33 IGNIS. `_pricesync.py` moved `C_AddRewardLink`'s determinant "
+           "count 6->8 and the PRICE SHEET came out byte-identical, so no user-facing price "
+           "moved. `02_IGNIS.pact` is byte-identical to chain and is NOT in this round. "
+           "\n\n"
+           "THE FORGE NEEDS A GOVERNOR ROTATION, and it is a post-deploy transaction with no "
+           "in-code trace. Every door passes value through `VESTA-FORGE|CONDUIT` = DSP2, the "
+           "SMART dispenser twin, whose governor must be rotated to "
+           "`(create-capability-guard (DSP.DSP|VESTA-FORGE-GOV))`. DSP1 is a STANDARD account "
+           "guarded by the dispenser KEYSET -- correct for the cronoton-driven minter, fatal for "
+           "a user-driven door, because every forge would need the operator's co-signature. "
+           "See `Deploy/PureV52/README.md` for the full post-deploy sequence.",
+    "interfaces": ["AcquisitionSchemasV10", "AcquisitionScoresV14",
+                   "AcquisitionRewardPerShareV15", "AcquisitionVacateV12",
+                   "AcquisitionFarmsVaultsTreasuriesV11", "DispenserV8",
+                   "TalosStageTwo_ClientThreeV16", "AcquisitionDominanceV1"],
+    "also": [],
+    # AQP-DOM is handled by the GLOBAL `NEW_MODULES` list rather than here, deliberately: it is
+    # new in the from-scratch planner AND in this upgrade round, and `NEW_MODULES` is the one
+    # place that is true under both readings. Duplicating it here would be a second thing to
+    # forget to empty when the round seals.
+    "new": [],
+    # THREE MODULES IN NO DEPLOY CHAIN, each of which MUST ship because it names a bumped
+    # interface. The planner found all three by refusing the round: "1 module(s) MUST redeploy
+    # this round but are in NO deploy chain", naming AQP-INFO, after the two AppReads were
+    # already listed. That orphan check is the only thing standing between this round and
+    # shipping a 1,400-line INFO_ surface bound to AcquisitionSchemasV9.
+    #
+    # AQP-INFO IS ANCHORED, THE APPREADS ARE NOT, and the difference is real. AQP-INFO reads
+    # across AQP-SCHEMAS, RPS, AQP-FVT, AQP-VCT, AQP-DSA, AQP-POOL and TS02-C3, so it has to
+    # land after the last of them; `04_TS02-C3.pact` is that anchor and the planner refuses if
+    # it is not in the round. The AppReads reference only already-placed modules, so `None`
+    # (append) is correct for them.
+    #
+    # STOAICO IS HERE FOR A DELETION, NOT A FEATURE, and that is worth saying because it is
+    # the only module in this round that names no bumped interface and changes no behaviour.
+    # `A_MigrateGeneralFields` + `GOV|MIGRATE-GENERAL-FIELDS` are a SPENT one-shot schema
+    # repair (ran 2026-10-12; `distribution-round` confirmed present on the live General
+    # row), and Sec 7.24 says a one-shot never lives on a module. Pact cannot remove a
+    # definition, so a redeploy without it is the ONLY way to retire 4,026 bytes of dead
+    # surface. It anchors `None` because it depends on nothing this round ships.
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", "04_TS02-C3.pact"),
+              ("2_CITIZEN/7_Launchpad/5_StoicIco/05_STOAICO.pact", None),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact", None),
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
+}
+
+ROUNDS["2026-12-v53-vesta-minter"] = {
+    "why": "VestaMinter cronoton. Mints Primal VESTA onto DSP1 (the standard dispenser; "
+           "PureV52/13 already granted it the Primal mint role) and injects it into five "
+           "Standard Score Aggregators -- UnityVault 6%, VestaMakerVault 13%, StoicismVault "
+           "20%, OuroLpFarm 27%, SilverStoaLpFarm 34% of a 100-VESTA/day total -- ledgered "
+           "exactly like OuroEmission/IgnisDistribution. "
+           "\n\n"
+           "UNITYVAULT'S 6% RELEASES AT ITS OWN, LATER GENESIS (block 1,000,000, vs 800,000 "
+           "for the rest). Before it, that leg is not merely skipped, it is NEVER WRITTEN to "
+           "the day's row at all -- the daily mint is 94 VESTA until then, and the ledger "
+           "row's own `legs` list is 4 long, not 5 with one forever unexecuted. Same no-op "
+           "shape as AA_OuroMinterStageTwoLeg's own legs, per "
+           "HANDOFF-vesta-dominance-lane.md Sec8. "
+           "\n\n"
+           "EVERY SHARE IS A FLAT PERCENT OF A FIXED CONCEPTUAL 100 -- not a ratio rescaled "
+           "from a moving total the way IgnisDistributor's is -- so no dust-absorption leg "
+           "is needed: 13+20+27+34=94 and +6=100 exactly, every one of the five already a "
+           "whole PVESTA unit. "
+           "\n\n"
+           "TARGET FVT IDS ARE HARDCODED LITERALS, confirmed live in Deploy/PureV52/README.md "
+           "(transaction 14's table) and Deploy/PureV52/18_MANUAL_add-vestamaker-primal-lane."
+           "pact (VestaMakerVault's own probe) -- same reasoning as IGNIS-DIST|*: none of "
+           "these five is re-derivable after the block it was created in, and all five "
+           "already exist. "
+           "\n\n"
+           "CASCADE: `DispenserV8 -> V9` (DSP is the sole implementer; a grep for modrefs "
+           "naming the superseded version finds nothing in the tree outside `Deploy/` history "
+           "-- two REPL modrefs are bumped in the same commit as this round). Nothing else "
+           "from the V52 round (AQP-SCHEMAS/SCORE/RPS/VCT/the forge) is touched again here; "
+           "this round reads VestaForge's config and AQP-FVT's reward links, it does not "
+           "change either module's shape.",
+    "interfaces": ["DispenserV9"],
+    "also": [],
+    "new": [],
+    "extra": [],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
+}
+
+ROUNDS["2026-12-v54-forge-doors"] = {
+    "why": "THE FOUR VESTA FORGE DOORS, REWRITTEN TO THE CLIENT SHAPE. No new mechanic, no new "
+           "token, no new table, and no change to what moves between accounts -- "
+           "`REPL/modules/VESTA-FORGE.repl` asserts the same 87 figures before and after. What "
+           "changes is the SHAPE, and it changes because the shipped one was wrong. "
+           "\n\n"
+           "OWNER RULING, 2026-12-02: \"each of the 4 forge functions must have its own evented "
+           "capability, it should expose how much input and how much output is coming out of "
+           "this execution. all validation functions must sit in the capability. it is not "
+           "stoic syntax to run UEV functions in the C_ functions ... all the Talos function "
+           "transfer mint transfer must be in the C_ function ... This whole flow of talos "
+           "functions must be visible in the C_ function one after another step by step.\" "
+           "\n\n"
+           "THREE DEFECTS, EACH THE SAME DEFECT. (1) ONE capability, `DSP|C>FORGE-VESTA`, served "
+           "all four doors and told them apart with an <output-form> STRING -- so an indexer had "
+           "to parse a string to tell a sleep from a freeze, and the capability could only hold "
+           "the validations all four SHARED. (2) Which is why the tier floor and the year cap "
+           "had drifted into the function bodies, where CLAUDE.md's own client shape says "
+           "validation must not be: `(UEV_VestaForgeConfigured)` opened all four. (3) Three of "
+           "the five legs hid inside `XI_VestaForgeBurnAndMint`, so a reader of "
+           "`C_MintSleepingVesta` saw a helper and a sleep and had to open another function to "
+           "learn a transfer, a burn and a mint happened in between. Nine saved lines, at the "
+           "cost of the flow to every reader. "
+           "\n\n"
+           "WHAT SHIPS: four evented capabilities carrying BOTH amounts (and the term, on "
+           "sleeping), every validation moved into them, the helper deleted, and each door's "
+           "four Talos legs written out and numbered. "
+           "\n\n"
+           "THE ONE NEW IDEA IS THE TOTAL READER, and it is forced rather than chosen. A "
+           "capability that ANNOUNCES an output must receive it as an argument, so the "
+           "derivation runs BEFORE anything is validated. If that derivation can throw it is a "
+           "validation in the body by another name -- and it throws with the wrong message, "
+           "since `UCv_SleepingMultiplier`'s generic \"1..25\" would beat the tier-aware "
+           "refusal. So `URC_VestaForgeIds`, `URC_VestaNativePrecision`, "
+           "`URC_VestaSleepingOutputSafe` and `URC_VestaFrozenOutputSafe` return empty ids or "
+           "0.0 instead of refusing, and `UEV_VestaFrozenTier` lifts the tier-3 floor out of the "
+           "multiplier so the capability owns every refusal. "
+           "\n\n"
+           "ENFORCED FROM NOW ON by `REPL/tools/_doorshape.py --check`, fatal in the gate. It "
+           "measured 180 pre-existing body-validations across 19 files, all predating the "
+           "ruling, so it is a RATCHET: only files already swept are fatal, the rest is a stated "
+           "backlog. `03_DSP+.pact` is the first entry. "
+           "\n\n"
+           "CASCADE: Dispenser V9 -> V10, which is DSP alone -- no other module names the "
+           "interface. The two REPL suites that modref it are bumped in the same commit.",
+    "interfaces": ["DispenserV10"],
+    "also": [],
+    "new": [],
+    "extra": [],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
+}
+
+ROUNDS["2026-12-v55-elite-capacity"] = {
+    "why": "THE ELITE-AURYN MINING CAPACITY REWRITE, and it INVERTS a sign that shipped in V52. "
+           "The Dominance Point's per-account factor was `m_u = (10 - EliteTierMajor)/10`, so a "
+           "HIGHER Elite tier gave a LOWER threshold: an elite-AURYN holder reached dominance "
+           "SOONER and could mint LESS Sleeping and Frozen VESTA than a stranger at the same "
+           "stake. "
+           "\n\n"
+           "OWNER RULING, 2026-12-02: \"The purpose of the elite account is to increase the "
+           "mining capacity with Vesta tokens. This means someone with a high elite account "
+           "should be able to mint more vesta tokens than someone simply splitting.\" The old "
+           "factor did the opposite, and it also PAID FOR ACCOUNT-SPLITTING TWICE OVER -- N "
+           "accounts each got a smaller share AND a bigger point. Measured: 67,600 elite AURYN "
+           "on one account gave 0.3 g; split 644 ways it gave 644 g, a 2,147x gain for "
+           "splitting. "
+           "\n\n"
+           "TWO TERMS REPLACE ONE. `m_u` becomes the account's DEB, clamped to [1.0, 4.71] -- "
+           "higher DEB, WIDER point, so more of a collection arrives as free Raw. And a NEW "
+           "capacity multiplier scales the WHOLE collection: "
+           "`M = 1 + 0.5 x log2(1 + floor(nativeEliteAuryn)/10000)`. That is the owner's own "
+           "step ladder -- widths 10k, +20k, +40k, +80k ... each worth +0.5x -- in closed form, "
+           "which it reproduces EXACTLY at every band edge and which needs no CT_ table, so the "
+           "question `how many steps do we define` stops existing. "
+           "\n\n"
+           "THE TWO TERMS READ TWO DIFFERENT ELITE-AURYN FIGURES, ON PURPOSE, and this is the "
+           "one defect the change was most likely to ship. DEB derives from "
+           "`ELITE::URC_EliteAurynzSupply`, which sums SIX buckets (native + frozen + "
+           "reservation + vesting + sleeping + hibernation). `M` reads `DPTF::UR_AccountSupply` "
+           "on the elite AURYN id -- NATIVE ONLY, per the owner: \"no freezing or sleeping "
+           "elite auryn counts for the elite auryn number.\" So frozen elite AURYN buys STATUS "
+           "and NO CAPACITY: a TITAN whose whole holding is frozen has the same M as a NOVICE "
+           "with nothing. Reading the six-bucket figure for M would not error -- it would "
+           "silently count frozen elite AURYN twice. "
+           "\n\n"
+           "AND M IS WHAT BOUNDS VESTA EMISSION, PERMANENTLY, which is why the logarithm was "
+           "chosen over the owner's original escalating ladder (measured at ~47x and climbing "
+           "with elite AURYN supply). `minted = E x SUM(share_i x M_i) <= E x max(M)`, and "
+           "max(M) is pinned by the most elite AURYN that can EVER exist -- OURO supply "
+           "2,567,525 plus 623,959 of user negative spend, over an elite-auryndex of 3.036, is "
+           "1,051,213 -- giving 4.364785x. There is no acceleration mechanism; unlike Stoicism, "
+           "where new servers raise the RATE of supply growth, nothing here raises the ceiling. "
+           "\n\n"
+           "THE BURN AND THE MINTS NO LONGER BALANCE, AND THAT IS THE MECHANIC. "
+           "`XI_1|DominanceSplitPay` burns what the lane FUNDED and mints `payout x M` as the "
+           "Raw/Condensed pair. There is deliberately NO separate top-up mint: a collect "
+           "converts Primal into the pair in one breath, so minting the extra Primal and "
+           "immediately burning it would be two writes for the same net supply. The difference "
+           "IS the top-up. At M = 1.0 the arithmetic reduces EXACTLY to V52's behaviour. "
+           "\n\n"
+           "SO TWO LEDGERS SHIP WITH IT, because nothing else can see the expansion. The burn "
+           "and the two mints are DPTF supply movements on THREE DIFFERENT TOKENS, and no "
+           "supply figure anywhere separates `minted because it was earned` from `minted "
+           "because the collector holds elite AURYN`. `AQP-DOM.DOM|T|Mint` (keyed by lane "
+           "token) carries base-paid / bonus-minted / below-minted / above-minted and closes on "
+           "`below + above == base + bonus`; `DSP.VestaForge|Ledger` counts what each of the "
+           "four forge doors consumed and minted, per end form, because each door burns ONE "
+           "token and mints ANOTHER and native VESTA supply never says how much of itself "
+           "exists because Raw was FROZEN at 2.25x rather than spent at 1:1. The expansion "
+           "coefficient the owner asked for is the PRODUCT of the two readers. "
+           "\n\n"
+           "NO BACKFILL, AND THAT IS A PROPERTY OF V52'S DESIGN RATHER THAN LUCK. `DOM|Epoch` "
+           "stores {drps, rps-after, g} and NO per-account term -- its own @doc said so, `the "
+           "tier term having factored out` -- and `UC_BelowFromEpochs` takes the factor as a "
+           "PARAMETER supplied at settle. So changing m_u changes no stored row's meaning. Both "
+           "new tables are new, so there are no rows to repair, and both readers use "
+           "`with-default-read` -- which is exactly what a new FIELD on an existing schema "
+           "could NOT have offered, since with-default-read defaults an absent ROW and never an "
+           "absent FIELD. That is why each counter is a second table rather than a column. "
+           "\n\n"
+           "TWO CREATE-TABLES MUST SHIP ACTIVE and they cannot ride the module batches: "
+           "`NEW_MODULES` is per-MODULE, so using it for AQP-DOM or DSP would un-suppress their "
+           "other tables and abort on the first that already exists. Both go in "
+           "`08_MANUAL_create-capacity-ledger-tables.pact`, after both module batches, and "
+           "are registered in `_livetables.py`'s SHIPPING queue -- which expires itself the "
+           "first time a later probe finds them live. "
+           "\n\n"
+           "CASCADE: `AcquisitionDominanceV1 -> V2` and `DispenserV10 -> V11`. No INTERFACE "
+           "names either, so the first-order cascade is four modules: AQP-DOM, RPS, AQP-RPSC, "
+           "DSP. The DOT-PIN closure is what makes the round eleven -- `_dotpin.py --closure "
+           "AQP-DOM,RPS,AQP-RPSC,DSP` reports seven more files, two of them SECOND ORDER "
+           "(AQP-EVCT and AQP-BOOT, reached through AQP-FVT). Shipping only the four would "
+           "leave every `URCi_` cost preview and `INFO_` reader on the AQP surface aborting on "
+           "`hash not blessed`, which is exactly how PureV42 took `CC_Collect` down. "
+           "\n\n"
+           "FULL DERIVATION, the seven proposals that were measured and DISCARDED on the way, "
+           "and the Sybil theorem that says why splitting cannot be closed inside one formula: "
+           "`OuronetInformational/SPEC-vesta-elite-capacity.md`.",
+    "interfaces": ["AcquisitionDominanceV2", "DispenserV11"],
+    # THE DOT-PIN CLOSURE, not a convenience. None of these seven changed shape and none names a
+    # bumped interface -- `_livemodules.py --diff` reports every one of them IDENTICAL to the
+    # chain, which is true and is also the trap. A dot call resolves at the CALLER's deploy time,
+    # the tree blesses nothing, and a caller pinned to a superseded hash aborts the moment the
+    # callee touches its own tables. Derived with `--closure`, verified with `--cover`.
+    "also": [
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact",
+    ],
+    "new": [],
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", None),
+              ("2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -3457,7 +3861,26 @@ DEFAULT_BUDGET = 1_700_000
 # tables `RPS` owns cannot move. Its own header already records why it cannot even be RENAMED.
 # A read-only sibling carrying no tables is the viable shape. `02_SCORE.pact` is in the same
 # position with ~36,000. Both are one busy round from forcing the decision.
-DEFAULT_MAXBYTES = 368_000
+# RAISED 368,000 -> 376,000 on 2026-11-30, same reason and same method as the last three: a
+# module exceeds the cap ON ITS OWN and a module cannot be split. `04_RPS.pact` is 366,6xx bytes
+# after the Dominance Point work (the DOMINANCE_SPLIT lane kind, the epoch opener/scalar/recorder
+# and the settle hook), emitting past 368,000.
+#
+#     365,457 B -> size ~1,004,000 + exec ~365,457 = 1,369,000  (68.5% of 2.00M)   before this work
+#     376,000 B -> size ~1,189,000 + exec ~376,000 = 1,565,000  (78.3%)            new cap
+#
+# Still below the point where a transaction stops being deployable at all, which the same model
+# puts at 392,538 bytes (size + exec = 2.00M), solved numerically rather than extrapolated.
+#
+# AND THE HEADROOM WARNING FROM THE LAST RAISE HAS NOW COME TRUE, so it is restated as a finding
+# rather than a caution. `04_RPS.pact` has ~26,000 bytes left before it is undeployable BY ANY
+# MEANS. No further cap change helps past that and neither does splitting the transaction: the
+# only remedy is splitting the MODULE, and a Pact module's name IS its storage identity, so the
+# tables `RPS` owns cannot move to a differently-named module. A read-only sibling carrying no
+# tables is the viable shape -- `04b_RPSC.pact` is precedent for exactly that, and the dominance
+# readers for the UI preview path were placed there rather than in RPS for exactly this reason.
+# THIS SHOULD BE THE LAST RAISE. The next round that touches RPS should split it instead.
+DEFAULT_MAXBYTES = 376_000
 
 # WHAT THE PLANNER MEASURES IS NOT WHAT SHIPS. `plan()` sums the size of the module SOURCES; the
 # emitted transaction is those sources PLUS this tool's header (which lists every interface,
@@ -4192,6 +4615,25 @@ LIVE_INTERFACES = {
     # `AcquisitionAnchorsV3`. Third time for this exact shape; the check is why it is cheap now.
     "AcquisitionFarmsVaultsTreasuriesV10": "982b3012d7cb696c117ba26420fb5c06",
 
+    # PureV52, 2026-12-01. CO-HOSTED beside the AQP-RPSC module in `04b_RPSC.pact`, and
+    # UNCHANGED. Verified both ways before pinning, as this registry's discipline requires:
+    # `(at "code" (describe-module "ouronet-ns.AcquisitionRewardCostsV4"))` is 4,449 bytes and
+    # BYTE-IDENTICAL to the tree block. Caught by `_liveinterfaces.py --check` against the
+    # assembled round -- it reported "EMITTED BUT LIVE ... THIS TRANSACTION WILL ABORT AND
+    # DEPLOY NOTHING", which is transaction 05 of this round and AQP-RPSC with it.
+    #
+    # AND THE REASON IT IS UNCHANGED IS WORTH STATING, because it looks wrong. AQP-RPSC GAINED
+    # SIX FUNCTIONS this round (the cut that moved `URC_FvtHasAnyMemberLink`,
+    # `URC_FvtUserStaleMemberCount`, `URC_StreamStatus`,
+    # `URC_StakeScoreDeltaSumForClasses`, `URC_TierBiggest` out of RPS, plus the new
+    # `URC_LiveClaimableSplit`) and NONE of them is declared in the interface -- confirmed by
+    # grep, not assumed. That is a deliberate MODULE-ONLY exposure and it is forced, not
+    # chosen: V4 is live and an interface cannot be changed, so the alternatives were a V5 bump
+    # with its own cascade for a contract that did not change, or this. HOW-DEPLOY-ROUNDS-WORK.md
+    # item 3 states the rule it rests on -- "a module may expose MORE than its interface
+    # declares, and may not expose less".
+    "AcquisitionRewardCostsV4": "00c3f06d283906f1332d549a011adeea",
+
     # PureV48, 2026-11-27. BOTH are CO-HOSTED beside the U|DALOS module in `08_U_DALOS.pact`,
     # which that round ships as `extra` for a BODY-ONLY change to `UC_StageTwoEmissionSplit`.
     # Neither interface moves -- same `[decimal]` return either way.
@@ -4571,6 +5013,30 @@ LIVE_INTERFACES = {
     # the schema cascade renamed modrefs inside them, which drags the co-hosted interface along.
     "DsaV8":                                "7557c2d38803e7bfa61973eaf5b8dddc",
     "TalosStageTwo_ClientThreeV13":         "844faee97784d7f4073f8d5504e71554",
+
+    # PureV55, 2026-12-02. THREE INTERFACES THAT WENT LIVE WITH V52 AND NOW COME ALONG FOR THE
+    # RIDE, which is this registry's own stated pattern: "Every round ends this way, and
+    # forgetting it is what leaves the next round's co-hosted interfaces unpinned." All three are
+    # co-hosted in files V55 must ship for the DOT-PIN closure -- AcquisitionRewardPerShareV15
+    # beside RPS in `04_RPS.pact`, AcquisitionFarmsVaultsTreasuriesV11 beside AQP-FVT in
+    # `05_FVT.pact`, AcquisitionVacateV12 beside AQP-VCT in `06_VCT.pact` -- and NONE of them
+    # changed: V55 touches RPS's `XI_1|DominanceSplitPay` body and nothing in FVT or VCT at all.
+    #
+    # Verified both ways before pinning, as this registry's discipline requires:
+    # `(at "code" (describe-module ...))` against mainnet is BYTE-IDENTICAL to the tree block --
+    # 18,601 B, 19,257 B and 7,466 B, not one character different.
+    #
+    # NOTE AcquisitionFarmsVaultsTreasuriesV10 is pinned twenty lines up. V11 superseded it in
+    # V52 and the old pin is now dead rather than wrong -- it names an interface no file emits,
+    # so `--check`'s stale-pin report is the thing that will retire it.
+    #
+    # Caught by `_liveinterfaces.py --check` against the assembled round, which reported all
+    # three as "EMITTED BUT LIVE ... THIS TRANSACTION WILL ABORT AND DEPLOY NOTHING" -- which
+    # would have been transactions 02, 04 and 05, i.e. RPS, AQP-FVT, AQP-VCT, MTX-AQP and
+    # AQP-DSA. `_livesurface.py --round` named the same three independently, in one second.
+    "AcquisitionRewardPerShareV15":        "faf61f3865c4e843b5667ad80425674f",
+    "AcquisitionFarmsVaultsTreasuriesV11": "572957802222cbeb7e7db4085b2b6e7e",
+    "AcquisitionVacateV12":                "9961159f5b2f4a0ad99757135e28a145",
 }
 
 
@@ -4790,6 +5256,22 @@ CENSUS  = []        # tree files neither planned nor excluded -> a coverage repo
 # names it in the post-deploy steps so it is not a thing to remember unaided.
 NEW_MODULES = [
     "0_Stoa/unity/01_UNITY.pact",        # PureV31. Ten tables, none of them on chain.
+    # AQP-DOM, the Dominance-Point epoch history. A module that has NEVER been deployed, so the
+    # upgrade-mode assumption behind suppressing its create-tables is simply false, and
+    # `Deploy/1_Pure/16_deploy.pact` was shipping all three of
+    # `DOM|T|Epoch` / `P|T` / `P|MT` COMMENTED OUT -- the module would load, pass every
+    # signature check, and die on the first read of the epoch history it exists to own. That is
+    # the V1 outage shape, verbatim, and it was caught by `_livetables.py --check` rather than
+    # by anyone reading the emitted file.
+    # `--probe` returns INCONCLUSIVE on all three (it cannot ask about a table whose module is
+    # absent), which is the measurement that puts this here and not in the probe registry --
+    # the same reading as UNITY's ten above.
+    # 03_AQP/03b_DOM.pact WAS HERE and is REMOVED, 2026-12-02, the round having landed.
+    # Its three create-tables shipped ACTIVE in PureV52/03 and `DOM|T|Epoch`, `P|T` and
+    # `P|MT` now exist -- `_livetables.py --probe` confirms 235 of 237 suppressed tables
+    # present. Leaving it would un-suppress them on the NEXT round and abort the first
+    # transaction that carried one: `create-table` fails when the table already exists.
+    # The README names this because `NEW_MODULES` has no self-check, unlike SHIPPING below.
 ]
 
 NEW_KEYS = list(NEW_MODULES)

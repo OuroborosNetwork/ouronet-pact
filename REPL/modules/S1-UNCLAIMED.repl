@@ -52,9 +52,9 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
-        (ref-RPS:module{AcquisitionRewardPerShareV14} RPS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+        (ref-RPS:module{AcquisitionRewardPerShareV15} RPS)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         ;;
         (patron:string KST.ANHD)
@@ -214,9 +214,9 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DALOS:module{OuronetDalosV3} DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
-        (ref-RPS:module{AcquisitionRewardPerShareV14} RPS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+        (ref-RPS:module{AcquisitionRewardPerShareV15} RPS)
         ;;
         (patron:string KST.ANHD)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))

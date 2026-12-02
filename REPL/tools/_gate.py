@@ -699,6 +699,75 @@ def main():
                          capture_output=True, text=True)
     print((_ps.stdout + _ps.stderr).rstrip())
 
+    # SCHEMA DRIFT -- do the LIVE ROWS have the shape the code now expects? Owner canon
+    # 2026-12-01: "Everything that exists, has to exist under the new rules ... No Exception."
+    # This is the only check in the gate that looks at ROWS; `_newcolumnsafety` asks whether the
+    # REPO reads a column safely and `_livetables` whether the TABLE exists, and both are green
+    # while 383 rows are short a field. Offline: it reads the recorded probe, and is fatal on a
+    # recorded drift with no registered shipping repair -- plus on a repair entry whose drift is
+    # gone, so the registry cannot decay into a suppression list.
+    _sd = subprocess.run([sys.executable, "tools/_schemadrift.py", "--check"],
+                         capture_output=True, text=True)
+    print((_sd.stdout + _sd.stderr).rstrip())
+    if _sd.returncode != 0:
+        sys.exit("GATE FAILED: a live schema drift has no shipping repair (or a repair entry is "
+                 "stale) -- REPL/tools/_schemadrift.py --check.")
+
+    # DOOR SHAPE -- does a client entrypoint validate in its BODY instead of its capability?
+    # Owner ruling 2026-12-02, on the four VESTA forge doors: "all validation functions must sit
+    # in the capability. it is not stoic syntax to run UEV functions in the C_ functions."
+    # CLAUDE.md already said so; nothing checked it, and the forge shipped with four bodies
+    # opening on `(UEV_VestaForgeConfigured)`. A RATCHET, not a cliff: 180 pre-existing sites
+    # across 19 files are reported as a backlog, and only files already swept are fatal.
+    _ds = subprocess.run([sys.executable, "tools/_doorshape.py", "--check"],
+                         capture_output=True, text=True)
+    print((_ds.stdout + _ds.stderr).rstrip())
+    if _ds.returncode != 0:
+        sys.exit("GATE FAILED: a swept client entrypoint validates outside its capability -- "
+                 "REPL/tools/_doorshape.py.")
+
+    # FIXUP CANON -- is a ONE-SHOT MIGRATION living on a module? StoicSyntax-Prefixes.md 7.24
+    # (owner ruling 2026-11-10, re-ruled 2026-12-01) says a one-shot is a top-level block in the
+    # fixup transaction, never a `defun`, because Pact cannot remove a definition from a deployed
+    # module -- so one costs a whole module redeploy to retire. That ruling shipped with
+    # "ENFORCED: by review", and twenty-one days later this repo added two more of exactly what it
+    # forbids, in RPS, the module with the least headroom in the tree. A census found five,
+    # 14,811 bytes. "By review" is not enforcement.
+    _fc = subprocess.run([sys.executable, "tools/_fixupcanon.py", "--check"],
+                         capture_output=True, text=True)
+    print((_fc.stdout + _fc.stderr).rstrip())
+    if _fc.returncode != 0:
+        sys.exit("GATE FAILED: a one-shot migration is squatting on a module -- "
+                 "StoicSyntax-Prefixes.md 7.24.")
+
+    # THE HAND-AUTHORED DEPLOY STEPS. `Deploy/**/*_MANUAL_*.pact` are the only files in Deploy/
+    # that are NOT generated, so `_deploybundle.py --check` -- which diffs generated batches
+    # against their sources -- cannot say anything about them at all. The node is the only other
+    # thing that would notice a typo, and it notices during the deploy.
+    # It caught two in one round: `(ouronet-ns.DSP.VESTA-FORGE|CONDUIT)` -- a defconst applied as
+    # a function, which mainnet answers with `Cannot apply value to a non-closure` -- and four
+    # DPL-UR readers that archive mode deleted in September.
+    _mc = subprocess.run([sys.executable, "tools/_manualcalls.py", "--check"],
+                         capture_output=True, text=True)
+    print((_mc.stdout + _mc.stderr).rstrip())
+    if _mc.returncode != 0:
+        sys.exit("GATE FAILED: a hand-authored deploy step names a symbol that does not resolve "
+                 "-- REPL/tools/_manualcalls.py.")
+
+    # THE PENDING ROUND FOLDER. `_deploybundle.py --check` below diffs Deploy/1_Pure and
+    # Deploy/2_Init and does NOT look inside Deploy/PureVn/ -- so an in-flight round folder,
+    # which is hand-copied out of a round-mode generation, goes stale the moment a source moves
+    # and nothing says so. HOW-DEPLOY-ROUNDS-WORK.md item 10 asks for this to be proven by hand
+    # ("prove the copies are FRESH"); this is that, mechanised. 7 seconds.
+    # It regenerates into Deploy/1_Pure and restores it, so it must run BEFORE the pipeline check
+    # below -- which is then the net that catches a failed restore.
+    _cr = subprocess.run([sys.executable, "tools/_cutround.py", "--check-pending"],
+                         capture_output=True, text=True)
+    print((_cr.stdout + _cr.stderr).rstrip())
+    if _cr.returncode != 0:
+        sys.exit("GATE FAILED: a pending round folder no longer matches the generator -- "
+                 "REPL/tools/_cutround.py --check-pending.")
+
     # DEPLOY PIPELINE -- Deploy/ is GENERATED from the sovereign sources, and until 2026-09-19
     # nothing checked that it had been regenerated after a source change. Every other generated
     # artefact here is diffed by this gate (price sheet, suite stats, audit book, TOOLS.md); this

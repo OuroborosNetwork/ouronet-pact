@@ -16,14 +16,24 @@ over live state — tier discounts, fee toggles, per-pool settings, route length
 concatenation that exists nowhere outside its reader.
 
 So the only honest way to show a cost is to **ask the chain**, through the `INFO_` reader paired
-with the operation. The registry carries **473** of them, paired with **460 of the 463** client
+with the operation. The registry carries **476** of them, paired with **463 of the 463** client
 entrypoints.
 
-**THREE ARE UNPAIRED, and a client must handle that rather than assume a preview exists.** They
-are `AQP-DSA|CC_IssueAgency`, `C_CloseAgency` and `CC_ReopenAgency` (PureV38). All three are
-BILLED normally — each composes legs that collect IGNIS exactly as they always did — so the
-absence is of a PREVIEW, not of a price. What a client cannot do for these three is show a figure
-before signing.
+**NONE ARE UNPAIRED, as of PureV52 — and a client must STILL handle the absence.** The three that
+were missing are `AQP-DSA|CC_IssueAgency`, `C_CloseAgency` and `CC_ReopenAgency`, unpaired since
+PureV38. They were never unpriced: each composed legs that collected IGNIS exactly as they always
+had, so the absence was of a PREVIEW, not of a price — the one thing a client could not do was
+show a figure before signing. That is what a user hit, reported as a lock button that would not
+engage because the client could not quote a cost against the IGNIS they held.
+
+PureV52 gave all three a preview (`URCi_IssueAgency` on the core, three `INFO_AQP-DSA|*` readers
+on AQP-INFO), and `unpaired` is **0** for the first time since this figure was checked.
+
+**DO NOT READ THAT AS A GUARANTEE.** `paired == entrypoints` has been true before and stopped
+being true the next time an entrypoint shipped ahead of its preview — the comment in
+`_chapterfigures.py` predicted exactly that, and it happened. A client that assumes a preview
+exists because the count says so today is relying on a coincidence this chapter has already
+watched break once. Handle `preview: null`.
 
 **IT WAS FIVE UNTIL 2026-11-24, and the other two were a WIRING gap wearing a waiver.**
 `LQD|C_WrapUnity` and `LQD|C_UnwrapUnity` had their `INFO_` readers deployed by V32 and still
@@ -56,7 +66,7 @@ SEE will hide anything misnamed, and it will hide it silently.
 
 ## 1. The hazard that dominates everything else
 
-**440 of the 460 entrypoints have a preview whose parameter list differs from their own.**
+**443 of the 463 entrypoints have a preview whose parameter list differs from their own.**
 Only 20 match. Different names, different order, different arity.
 
 A live example — the two are not close:

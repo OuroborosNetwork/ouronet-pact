@@ -13,15 +13,9 @@
    "live_bytes": 8722,
    "repo_bytes": 8722
   },
-  "AcquisitionDominanceV1": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "91b6e351704a24e3",
-   "live_sig_count": 19,
-   "live_bytes": 4603,
-   "repo_bytes": 4603
+  "AcquisitionDominanceV2": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact"
   },
   "AcquisitionFarmsVaultsTreasuriesV11": {
    "live": true,
@@ -287,15 +281,9 @@
    "live_bytes": 1365,
    "repo_bytes": 1365
   },
-  "DispenserV10": {
-   "live": true,
-   "source": "2_CITIZEN/Stage_Z/03_DSP+.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "458510bd0847b99e",
-   "live_sig_count": 72,
-   "live_bytes": 6753,
-   "repo_bytes": 6753
+  "DispenserV11": {
+   "live": false,
+   "source": "2_CITIZEN/Stage_Z/03_DSP+.pact"
   },
   "DpdcCreateV3": {
    "live": true,

@@ -129,3 +129,124 @@
 )
 (env-sigs [])
 (commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "SICO-DRIFT - the SHIPPED pre-existing-drift repair, run against a booted vertical")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(namespace "ouronet-ns")
+;;==== SICO-DRIFT · 01 · env-sigs (the Demiurgoi keyset) ====
+(print "--- [SICO-DRIFT · 01 · env-sigs (the Demiurgoi keyset)] ---")
+;;`acquire-module-admin` on DALOS, DEMIPAD and STOAICO each evaluate that module's own GOV, and
+;;all three resolve to `keyset-ref-guard (GOV|Demiurgoi)` -- which is why one signature covers all
+;;three and why they belong in one transaction.
+(env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
+;;THE SUITE ACQUIRES THEM TOO, and must: the `keys` scans in the `let*` below run BEFORE the
+;;artefact does, and a top-level `keys` without module admin is refused (which is <<SICO-D8>>..
+;;<<SICO-D12>>' whole point). Acquiring here does not weaken that -- those three live in a
+;;separate transaction with no signature at all.
+(acquire-module-admin ouronet-ns.DALOS)
+(acquire-module-admin ouronet-ns.DEMIPAD)
+(acquire-module-admin ouronet-ns.STOAICO)
+;;==== SICO-DRIFT · 02 · what runs here is the DEPLOY FILE ITSELF ====
+(print "--- [SICO-DRIFT · 02 · what runs here is the DEPLOY FILE ITSELF] ---")
+;;StoicSyntax-Prefixes.md Sec 7.24: a one-shot repair lives in the transaction, not on the module,
+;;and "point the tests at the DEPLOY ARTEFACT instead". So this loads
+;;`Deploy/PureV52/16_MANUAL_backfill-preexisting-drift.pact` byte for byte.
+;;
+;;WHAT THIS SUITE CAN AND CANNOT SEE. Every row here was written by the CURRENT schema, so none is
+;;short a field and the correct result is "0 written" on all four tables. That makes this an
+;;AUTHORISATION-AND-SAFETY test, not a repair test:
+;;   does the shipped file parse, acquire three module admins in one transaction, walk four
+;;   tables whose names carry `|`, and leave every live value exactly where it was?
+;;The repair itself -- a row that genuinely predates a field, and what each reading idiom does to
+;;it -- is proven in `REPL/modules/MIGRATION-CANON.repl` <<MC-01>>..<<MC-25>>, which can build
+;;that row because it owns its own module and can redeploy it mid-suite.
+;;
+;;THE LIVE DRIFT THIS REPAIRS IS ON CHAIN AND NOT HERE: `_schemadrift.py --probe` measured
+;;DALOS|GasManagementTable 1/1, DEMIPAD|T|Properties 1/1, DEMIPAD|T|Ledger 2/2 and
+;;STOAICO|T|User 33/34 rows short on 2026-12-01.
+(let*
+    (
+        (acs0:bool (DALOS.UR_AccountCreationStoa))
+        (n-dalos:integer (length (keys DALOS.DALOS|GasManagementTable)))
+        (n-prop:integer  (length (keys DEMIPAD.DEMIPAD|T|Properties)))
+        (n-ledg:integer  (length (keys DEMIPAD.DEMIPAD|T|Ledger)))
+        (n-user:integer  (length (keys STOAICO.STOAICO|T|User)))
+    )
+    (print (format "<(rows)> dalos={} properties={} ledger={} stoaico-user={}"
+        [n-dalos n-prop n-ledg n-user]))
+    ;;RUN IT TWICE -- idempotence is what the operator relies on when re-sending to be sure.
+    (load "../../Deploy/PureV52/16_MANUAL_backfill-preexisting-drift.pact")
+    (load "../../Deploy/PureV52/16_MANUAL_backfill-preexisting-drift.pact")
+    (map print
+        [ ;;FOUR INDEPENDENT COUNTS, one per table. Not a string match on the file's own report.
+          (expect "<<SICO-D1>> no DALOS gas row is short `account-creation-stoa`"
+            0 (length (filter (lambda (k:string)
+                (not (contains "account-creation-stoa" (read DALOS.DALOS|GasManagementTable k))))
+                (keys DALOS.DALOS|GasManagementTable))))
+          (expect "<<SICO-D2>> no DEMIPAD properties row is short `resident-wstoa`"
+            0 (length (filter (lambda (k:string)
+                (not (contains "resident-wstoa" (read DEMIPAD.DEMIPAD|T|Properties k))))
+                (keys DEMIPAD.DEMIPAD|T|Properties))))
+          (expect "<<SICO-D3>> no DEMIPAD ledger row is short `total-wstoa-raised`"
+            0 (length (filter (lambda (k:string)
+                (not (contains "total-wstoa-raised" (read DEMIPAD.DEMIPAD|T|Ledger k))))
+                (keys DEMIPAD.DEMIPAD|T|Ledger))))
+          (expect "<<SICO-D4>> no STOAICO user row is short `last-collected-round`"
+            0 (length (filter (lambda (k:string)
+                (not (contains "last-collected-round" (read STOAICO.STOAICO|T|User k))))
+                (keys STOAICO.STOAICO|T|User))))
+          ;;WHICH OF THE FOUR WERE ACTUALLY POPULATED, said out loud, because a pass over an
+          ;;EMPTY table reports zero too and three of the four assertions above would then be
+          ;;vacuous without anyone noticing. Measured in this harness: DALOS|GasManagementTable
+          ;;and STOAICO|T|User hold rows; DEMIPAD's two are EMPTY -- `Launchpad-Properties` is
+          ;;never written by the boot chain, which is also why `DEMIPAD.UR_WSTOA` cannot be read
+          ;;here at all (it is a typed full-row read of a row that does not exist).
+          (expect "<<SICO-D5>> DALOS and STOAICO held rows, so <<SICO-D1>>/<<SICO-D4>> could fail"
+            true (and (> n-dalos 0) (> n-user 0)))
+          ;;SO WHAT THE DEMIPAD LEGS DO PROVE HERE IS NARROWER, AND IS STILL WORTH HAVING: that
+          ;;the shipped file resolves `ouronet-ns.DEMIPAD.DEMIPAD|T|Properties` from TOP-LEVEL
+          ;;code -- a table name carrying three `|` characters, reached from outside the module
+          ;;under `acquire-module-admin`. That is the one piece of this form nobody has written
+          ;;before in this repository, and a typo in it is a failed deploy step.
+          (expect "<<SICO-D6>> the two DEMIPAD tables resolve from top level (empty in this harness)"
+            [0 0] [n-prop n-ledg])
+          ;;NOTHING MOVED. The one live value a conditional pass must leave alone, read back
+          ;;through the module's own reader -- which also checks that reader still works.
+          (expect "<<SICO-D7>> the DALOS account-creation toggle is untouched" acs0
+            (DALOS.UR_AccountCreationStoa))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;|| NEXT >
+;;
+(begin-tx "SICO-DRIFT-NEG - without the Demiurgoi signature every leg of it is refused")
+(namespace "ouronet-ns")
+;;==== SICO-DRIFT-NEG · 01 · the authority is real, for all three modules ====
+(print "--- [SICO-DRIFT-NEG · 01 · the authority is real, for all three modules] ---")
+;;Asserting that the SIGNED run worked proves nothing about the gate -- had `acquire-module-admin`
+;;been omitted from the file, every assertion above would still pass, because the suite signs
+;;anyway. This is the half that can tell the two apart. (`expect-failure` cannot wrap the `load`:
+;;a failed `load` leaves the loader mid-file and the next top-level form resolves inside the
+;;file's namespace, which is a REPL artefact rather than a finding.)
+(env-sigs [])
+(map print
+    [ (expect-failure "<<SICO-D8>> module admin on DALOS is refused"
+        (acquire-module-admin ouronet-ns.DALOS))
+      (expect-failure "<<SICO-D9>> module admin on DEMIPAD is refused"
+        (acquire-module-admin ouronet-ns.DEMIPAD))
+      (expect-failure "<<SICO-D10>> module admin on STOAICO is refused"
+        (acquire-module-admin ouronet-ns.STOAICO))
+      ;;AND THE WRITES THEMSELVES, so this holds even if that line were deleted from the file.
+      (expect-failure "<<SICO-D11>> a direct write to DALOS|GasManagementTable is refused"
+        (update ouronet-ns.DALOS.DALOS|GasManagementTable "x" { "account-creation-stoa" : true }))
+      (expect-failure "<<SICO-D12>> a direct write to STOAICO|T|User is refused"
+        (update ouronet-ns.STOAICO.STOAICO|T|User "x" { "last-collected-round" : 9 }))
+    ])
+(print "")
+(commit-tx)
+
+(print "=== END REPL/modules/STOAICO.repl (+ the PureV52 drift repair) ===")

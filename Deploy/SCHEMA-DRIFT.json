@@ -1,0 +1,47 @@
+{
+ "probed": 249,
+ "drifted": 0,
+ "inconclusive": 7,
+ "control": {
+  "field": "RPS.FVT|T|RPS|Global.min-inject-amount",
+  "clean": true
+ },
+ "detail": [],
+ "inconclusiveDetail": [
+  {
+   "module": "DPMF",
+   "table": "P|T",
+   "why": "not on chain -- `keys` returned nothing"
+  },
+  {
+   "module": "DPMF",
+   "table": "P|MT",
+   "why": "not on chain -- `keys` returned nothing"
+  },
+  {
+   "module": "DPMF",
+   "table": "DPMF|PropertiesTable",
+   "why": "not on chain -- `keys` returned nothing"
+  },
+  {
+   "module": "DPMF",
+   "table": "DPMF|BalanceTable",
+   "why": "not on chain -- `keys` returned nothing"
+  },
+  {
+   "module": "DPMF",
+   "table": "DPMF|RoleTable",
+   "why": "not on chain -- `keys` returned nothing"
+  },
+  {
+   "module": "CADUCEUS",
+   "table": "CADUCEUS|ConfigTable",
+   "why": "not on chain -- `keys` returned nothing"
+  },
+  {
+   "module": "CADUCEUS",
+   "table": "CADUCEUS|SignalTable",
+   "why": "not on chain -- `keys` returned nothing"
+  }
+ ]
+}

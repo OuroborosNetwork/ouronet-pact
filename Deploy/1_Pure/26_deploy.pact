@@ -2,20 +2,27 @@
 ;; OURONET DEPLOY -- file 26 of 26
 ;; This is STEP 27 of 27 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-26 must have run first, including the init steps between deploys.
-;; 1 source file(s), 65,017 gas measured in the REPL gas model, 100,226 bytes
+;; 1 source file(s), 111,848 gas measured in the REPL gas model, 217,727 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/Stage_Z/03_DSP+.pact
 ;;
-;; TOTAL: 1 interface(s), 1 module(s), 4 table(s)
+;; TOTAL: 1 interface(s), 1 module(s), 11 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 2_CITIZEN/Stage_Z/03_DSP+.pact
-;;      interface  DispenserV5
+;;      interface  DispenserV11
 ;;      module     DSP
 ;;      table      P|T
 ;;      table      P|MT
 ;;      table      OuroEmission
 ;;      table      OuroEmission|Cursor
+;;      table      IgnisDistribution
+;;      table      IgnisDistribution|Cursor
+;;      table      IgnisDistribution|Config
+;;      table      VestaForge|Config
+;;      table      VestaForge|Ledger
+;;      table      VestaEmission
+;;      table      VestaEmission|Cursor
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
 ;; and the `ouronet-ns` namespace, which the first line sets.
@@ -38,7 +45,50 @@
 ;; fuels or coils anything -- it mints the daily emission onto the dispenser and returns the
 ;; split, full stop. The whole daily emission sits on the dispenser, undistributed, the instant
 ;; this function returns; the cronoton takes it from there.
-(interface DispenserV5
+;;
+;; BUMPED V5 -> V6, 2026-11-29: CustodiansDrain cronoton. `AA_CustodiansDrainStep` drains the
+;; Stage-One CUSTODIANS stockpile (GOV|CST1|SC_NAME -- the standard account, NOT the Stage-Two
+;; AQP-FVT delegation vault of a similar name) 1000 OURO/day into a named FVT vault, so the
+;; move is visible on explorer instead of a bare pact-code executor. Same two-step shape as
+;; OuroMinterStageTwo's injects (cronoton unstalls first, this settles with CC_Inject); unlike
+;; that flow, there is no ledger table here -- CST1's own OURO balance IS the remaining state,
+;; so there is nothing to record and nothing that can drift from it.
+;;
+;; BUMPED V6 -> V7, 2026-11-29: IgnisDistributor cronoton. All IGNIS protocol fees pile up,
+;; uncollected, on GOV|DALOS|SC_NAME (the SMART Ouronet account that doubles as the gasless
+;; patron). `A_IgnisDistributorStepZero`/`AA_IgnisDistributorLeg` daily-distribute it: 70% to
+;; the CustodiansVault FVT, 30% split six ways following UC_StageTwoEmissionSplit's own ratios
+;; (minus custodians and the Demiourgos Treasury transfer, Treasury's share folded evenly into
+;; the other five) -- ledgered exactly like OuroMinterStageTwo, because the DALOS pile keeps
+;; growing from ongoing fees while legs settle, so each leg's amount must be FIXED at step zero
+;; rather than re-derived from a moving balance. Below a settable floor (seeded 10,000) nothing
+;; moves; above a settable ceiling (seeded 100,000) only the ceiling moves, both held in a
+;; table -- not constants -- so the owner can nudge them without a redeploy. The Autostake leg
+;; compresses its IGNIS share to OURO first (TS01-C2.ORBR|C_Compress, NOT C_Sublimate --
+;; Sublimate is OURO->IGNIS, the opposite direction) and fuels Auryndex directly with the OURO
+;; output, the same call shape A_OuroMinterStageOne already uses for its own 30% Auryndex leg.
+;;
+;; BUMPED V8 -> V9, 2026-12-02: VestaMinter cronoton. Mints Primal VESTA onto DSP1 (the
+;; STANDARD dispenser -- PureV52/13 already granted it the Primal mint role; the smart/
+;; standard split that forced IgnisDistributor's DSP1 relay does not apply here, because
+;; Primal is a plain DPTF issuance, not a core DALOS-ledger token) and injects it into five
+;; Standard Score Aggregators -- UnityVault 6%, VestaMakerVault 13%, StoicismVault 20%,
+;; OuroLpFarm 27%, SilverStoaLpFarm 34% of a 100-VESTA/day total -- ledgered exactly like
+;; OuroEmission/IgnisDistribution. UnityVault's 6% is gated at its OWN, LATER genesis block
+;; (1,000,000, vs 800,000 for the other four): before it, that leg is not merely skipped, it
+;; is NEVER WRITTEN to the day's ledger row at all, so the daily mint is 94 VESTA until then
+;; and the row's own `legs` list is 4 long, not 5 with one forever unexecuted.
+;;
+;; BUMPED V10 -> V11, 2026-12-02: the FORGE LEDGER, and the AQP-DOM V2 cascade. The forge
+;; now counts what it consumes and what it mints, per end form -- which is the only place in
+;; the system that can. The four doors each burn ONE token and mint ANOTHER, so no DPTF
+;; supply figure anywhere distinguishes `VESTA that exists because Raw was spent plainly`
+;; from `VESTA that exists because Raw was frozen at 2.25x`, and the Sleeping and Frozen
+;; uplifts are exactly where native VESTA supply outruns the Primal that paid for it. Paired
+;; with AQP-DOM's own DOM|T|Mint ledger (the elite expansion on the way IN), the two
+;; together give the expansion coefficient the owner asked for: Primal funded -> Primal
+;; consumed -> native VESTA minted, each leg measured rather than inferred.
+(interface DispenserV11
 
 
 
@@ -86,6 +136,14 @@
     (defun UCv_EmissionLegIndex:integer (leg:integer))
     (defun UC_DailyOuroEmission:decimal (supply-ceiling:decimal current-ouro-supply:decimal ip:integer))
     (defun UC_StageTwoEmission:[decimal] (current-ouro-supply:decimal ip:integer))
+    (defun UC_IgnisDistributionDay:integer (block-height:integer))
+    (defun UC_IgnisDistributionSplit:[decimal] (input:decimal ip:integer))
+    (defun UCv_IgnisDistributionLegIndex:integer (leg:integer))
+    (defun UC_VestaEmissionDay:integer (block-height:integer))
+    ;;
+    ;;  [UC]  -- the VESTA forge
+    ;;
+    (defun UC_VestaForgeOutput:decimal (amount:decimal multiplier:decimal precision:integer))
     ;;
     ;;  [UR/URC]  -- the emission ledger
     ;;
@@ -100,13 +158,64 @@
     (defun URC_OuroEmissionSettled:bool (day:integer))
     (defun URC_OuroEmissionLastSettled:integer ())
     (defun URC_OuroEmissionFirstUnsettled:integer ())
+    ;;
+    ;;  [UR/URC]  -- the Ignis distribution ledger. UR_IgnisDistributionDay/Leg are
+    ;;  MODULE-ONLY for the same reason the emission ledger's row readers are above.
+    ;;
+    (defun UR_IgnisDistributionMinThreshold:decimal ())
+    (defun UR_IgnisDistributionMaxDaily:decimal ())
+    (defun URC_IgnisDistributionLastRecorded:integer ())
+    (defun URC_IgnisDistributionLegExecuted:bool (day:integer leg:integer))
+    (defun URC_IgnisDistributionSettled:bool (day:integer))
+    (defun URC_IgnisDistributionLastSettled:integer ())
+    (defun URC_IgnisDistributionFirstUnsettled:integer ())
+    ;;
+    ;;  [UR/URC]  -- the VESTA emission ledger. UR_VestaEmissionDay/Leg(s) are MODULE-ONLY
+    ;;  for the same reason the other two ledgers' row readers are above.
+    ;;
+    (defun URC_VestaEmissionLastRecorded:integer ())
+    (defun URC_VestaEmissionLegExecuted:bool (day:integer leg:integer))
+    (defun URC_VestaEmissionSettled:bool (day:integer))
+    (defun URC_VestaEmissionLastSettled:integer ())
+    (defun URC_VestaEmissionFirstUnsettled:integer ())
     ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     ;;
     ;;  [URC]
     ;;
     (defun URC_DailyOURO ())
     (defun URC_DailyKOSON (iz-game-live:bool))
+    ;;
+    ;;  [UR/URC]  -- the VESTA forge. UR_VestaForgeConfig returns a MODULE schema and so
+    ;;  cannot appear here (interface object-return rule); the four per-field readers can.
+    ;;
+    (defun UR_VestaPrimalId:string ())
+    (defun UR_VestaRawId:string ())
+    (defun UR_VestaCondensedId:string ())
+    (defun UR_VestaNativeId:string ())
+    ;;
+    ;;  [UR/URC]  -- the VESTA forge ledger. UR_VestaForgeLedger returns a MODULE schema and
+    ;;  so stays module-only by the interface object-return rule; the per-field readers and
+    ;;  the two derived totals are declared here.
+    (defun UR_VestaRawBurned:decimal ())
+    (defun UR_VestaCondensedBurned:decimal ())
+    (defun UR_VestaPlainMinted:decimal ())
+    (defun UR_VestaSleepingMinted:decimal ())
+    (defun UR_VestaFrozenMinted:decimal ())
+    (defun UR_VestaBlessedMinted:decimal ())
+    (defun URC_VestaForgeInputBurned:decimal ())
+    (defun URC_VestaForgeNativeMinted:decimal ())
+    (defun URC_VestaForgeUplift:decimal ())
+    (defun URC_VestaMaxSleepYears:integer (account:string))
+    (defun URCv_VestaSleepingOutput:decimal (account:string amount:decimal years:integer))
+    (defun URCv_VestaFrozenOutput:decimal (account:string amount:decimal))
     ;;{5.4}  Validate [UEV/CAP]
+    (defun URC_VestaForgeIds:[string] ())
+    (defun URC_VestaNativePrecision:integer ())
+    (defun URC_VestaSleepingOutputSafe:decimal (amount:decimal years:integer))
+    (defun URC_VestaFrozenOutputSafe:decimal (account:string amount:decimal))
+    (defun UEV_VestaFrozenTier (account:string))
+    (defun UEV_VestaForgeConfigured ())
+    (defun UEV_VestaSleepYears (account:string years:integer))
     ;;{5.5}  Write [W]
     ;;{5.6}  Aux/X
     ;;{5.7}  User [A/C]
@@ -124,20 +233,34 @@
     (defun AA_OuroMinterStageTwoFullFlow:string ())
     (defun A_StoicismRewardFlowStepOne:decimal ())
     (defun AA_StoicismFullRewardFlow:string (fvt-id:string))
-
+    (defun AA_CustodiansDrainStep:string (fvt-id:string))
+    (defun A_IgnisDistributorRecord:[decimal] ())
+    (defun A_IgnisDistributorStepZero:string ())
+    (defun AA_IgnisDistributorLeg:string (day:integer leg:integer))
+    (defun AA_IgnisDistributorFullFlow:string ())
+    (defun A_SetIgnisDistributionLimits:string (min-threshold:decimal max-daily:decimal))
+    (defun A_SetVestaTokens:string
+        (primal-id:string raw-id:string condensed-id:string native-id:string))
+    (defun A_VestaMinterRecord:[decimal] ())
+    (defun A_VestaMinterStepZero:string ())
+    (defun AA_VestaMinterLeg:string (day:integer leg:integer))
+    (defun AA_VestaMinterFullFlow:string ())
+    ;;
+    ;;  [C]  -- the VESTA forge's four doors
+    ;;
+    (defun C_MintVesta:string (patron:string executor:string amount:decimal))
+    (defun C_MintSleepingVesta:string
+        (patron:string executor:string amount:decimal years:integer))
+    (defun C_MintFrozenVesta:string (patron:string executor:string amount:decimal))
+    (defun C_MintBlessedVesta:string (patron:string executor:string amount:decimal))
 )
 (module DSP GOV
-
-
-
-
-
 
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements DispenserV5)
+    (implements DispenserV11)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -1243,7 +1366,7 @@
                     (
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
                         ;;
                         (dispenser:string S2-BUCKET|SC_NAME)
                         (l:object{EmissionLeg|Schema} (UR_OuroEmissionLeg day leg))
@@ -1473,8 +1596,8 @@
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV10} AQP-FVT)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV15} TS02-C3)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
                     ;;
                     (dispenser:string DSP1|SC_NAME)
                     ;;1+2]Drain and wrap -- the SAME function the chained step one runs.
@@ -1769,9 +1892,1927 @@
         )
     )
 
+    ;;<=========================================================================>
+    ;;
+    ;;  [CustodiansDrain SubModule]
+    ;;<=========================================================================>
+    ;;{3}
+    ;; Drains the Stage-One CUSTODIANS stockpile (GOV|CST1|SC_NAME -- confirmed byte-for-byte
+    ;; against the owner's account, and NOT the Stage-Two AQP-FVT delegation vault of a similar
+    ;; name) at a fixed 1000 OURO/day into a named FVT vault, instead of moving the ~130k
+    ;; balance in one shot. A PURPOSE-BUILT DSP function rather than the built-in khronoton
+    ;; inject planner, specifically so the drain is visible on explorer by name.
+    ;;
+    ;; NO TABLE, UNLIKE OuroMinterStageTwo's ledger. There is nothing to record: CST1's own
+    ;; OURO balance IS the remaining amount, read fresh every firing, so it cannot drift from
+    ;; what actually moved. The genesis block is its OWN constant rather than a reuse of
+    ;; OURO|EMISSION-GENESIS-BLOCK -- the two schedules share a start block today, by owner
+    ;; choice, but nothing ties their fates together, and reusing the emission's constant would
+    ;; make that look structural when it is not.
+    (defconst CUSTODIANS-DRAIN|GENESIS-BLOCK:integer 800000
+        "First block CustodiansDrain is allowed to fire. Matches the OURO emission's own \
+        \ genesis today by owner choice, not by shared dependency -- see the note above.")
+    (defconst CUSTODIANS-DRAIN|DAILY-AMOUNT:decimal 1000.0
+        "OURO moved per firing while CST1 still holds at least this much.")
+    ;;<==========>
+    ;;CAPABILITIES
+    (defcap DSP|CUSTODIANS-DRAIN (amount:decimal remaining:decimal)
+        @doc "Gates one CustodiansDrain firing. Composes GOV|DSP_ADMIN and nothing wider -- \
+            \ the money moves under CST1's OWN account guard inside CC_Inject, same as every \
+            \ other inject leg; this cap only proves the call is the blessed flow."
+        @event
+        (compose-capability (GOV|DSP_ADMIN))
+    )
+    ;;<=======>
+    ;;FUNCTIONS
+    (defun AA_CustodiansDrainStep:string (fvt-id:string)
+        @doc "Drain up to CUSTODIANS-DRAIN|DAILY-AMOUNT OURO from CST1 into fvt-id, once per \
+            \ firing. THREE NO-OP SHAPES, in order: before genesis; CST1 already at 0; and -- \
+            \ there isn't a third refusal, a short balance just injects what remains and the \
+            \ NEXT firing is the one that finds 0 and stops. That is the 'last amount, then a \
+            \ no-op' behaviour asked for: the function never refuses on a short balance, it \
+            \ just moves less. \
+            \ \
+            \ fvt-id IS A PARAMETER, same reasoning as AA_StoicismFullRewardFlow's: a vault id \
+            \ from UDC_Makeid is stale the moment it is pasted as a literal, so the cronoton \
+            \ names the vault and this function trusts it rather than re-deriving it. \
+            \ \
+            \ INJECTS USE CC_Inject, NEVER CC_InjectFinalize -- same correctness backstop as \
+            \ AA_OuroMinterStageTwoLeg: Finalize refuses on ANY staleness, CC_Inject repairs \
+            \ inline. The cronoton's own unstall step ahead of this one is a gas optimisation, \
+            \ not the correctness guarantee. \
+            \ \
+            \ AA_: CC_Inject is a heavy scan."
+        (let
+            (
+                (bh:integer (at "block-height" (chain-data)))
+            )
+            (if (< bh CUSTODIANS-DRAIN|GENESIS-BLOCK)
+                (format
+                    "CustodiansDrain no-op -- not yet started: block {} of {}, {} block(s) to\
+                    \ genesis. CST1 keeps its balance untouched until then."
+                    [bh CUSTODIANS-DRAIN|GENESIS-BLOCK (- CUSTODIANS-DRAIN|GENESIS-BLOCK bh)])
+                (let
+                    (
+                        (ref-DALOS:module{OuronetDalosV3} DALOS)
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    )
+                    (let
+                        (
+                            (ouro:string (ref-DALOS::UR_OuroborosID))
+                        )
+                        (let
+                            (
+                                (balance:decimal (ref-DPTF::UR_AccountSupply ouro CST1|SC_NAME))
+                            )
+                            (if (<= balance 0.0)
+                                "CustodiansDrain no-op -- CST1 is fully drained; nothing left to inject"
+                                (let
+                                    (
+                                        (amount:decimal
+                                            (if (< balance CUSTODIANS-DRAIN|DAILY-AMOUNT)
+                                                balance
+                                                CUSTODIANS-DRAIN|DAILY-AMOUNT))
+                                    )
+                                    (with-capability (DSP|CUSTODIANS-DRAIN amount (- balance amount))
+                                        (let
+                                            (
+                                                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                                            )
+                                            (ref-TS02-C3::AQP-FVT|CC_Inject
+                                                GASLESS-PATRON CST1|SC_NAME fvt-id ouro amount)
+                                            (format
+                                                "CustodiansDrain injected {} OURO into {} --\
+                                                \ {} OURO remaining in CST1"
+                                                [amount fvt-id (- balance amount)])
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;
+    ;;  [IgnisDistributor SubModule]
+    ;;<=========================================================================>
+    ;;{3}
+    ;; All IGNIS protocol fees pile up, uncollected, on GOV|DALOS|SC_NAME -- the SMART
+    ;; Ouronet account that doubles as DSP.GASLESS-PATRON. Daily, this submodule distributes
+    ;; it: 70% flat to the CustodiansVault FVT, 30% split six ways following
+    ;; UC_StageTwoEmissionSplit's OWN ratios (see UC_IgnisDistributionSplit's own doc for the
+    ;; exact derivation -- it reproduces the owner's percentages exactly from that split's
+    ;; real 20/10/5/5/20/20/20 shares). LEDGERED, same reason as the OURO emission: the DALOS
+    ;; pile keeps growing from ongoing fee collection while legs settle, so each leg's amount
+    ;; must be FIXED at record time rather than re-derived from a moving balance.
+    ;;
+    ;; NO MINT. Unlike A_OuroMinterStageTwo_Mint, nothing is created here -- the Ignis already
+    ;; exists. A_IgnisDistributorRecord only snapshots the balance and writes the split.
+    ;;
+    ;; THE FLOOR AND CEILING LIVE IN A TABLE, NOT CONSTANTS, by owner ruling -- so either may
+    ;; be nudged later without a redeploy. Seeded 10,000 / 100,000 by a manual deploy step.
+    ;;
+    ;; TARGET FVT IDS ARE HARDCODED LITERALS, deliberately NOT re-derived via
+    ;; U|DALOS::UDC_Makeid the way UDC_EmissionLegs derives the OURO emission's targets.
+    ;; UDC_Makeid keys off `(at "prev-block-hash" (chain-data))`, which is NOT stable across
+    ;; time -- calling it fresh on every firing cannot reproduce the id a vault was actually
+    ;; created under, days or months earlier. (A latent concern in UDC_EmissionLegs' own use
+    ;; of it, flagged separately.) The five ids below are the live, already-confirmed vaults;
+    ;; writing them as literals here cannot drift the way a fresh re-derivation could.
+    (defconst IGNIS-DIST|GENESIS-BLOCK:integer 800000
+        "First block IgnisDistributor is allowed to fire. Its OWN constant -- shares a start \
+        \ block with the OURO emission's genesis today by owner choice, not by shared \
+        \ dependency, same reasoning as CUSTODIANS-DRAIN|GENESIS-BLOCK.")
+    (defconst IGNIS-DIST|CUSTODIANS-VAULT:string "CustodiansVault-ps_bB-76OYCJ")
+    (defconst IGNIS-DIST|SNAKES-TREASURY:string "SnakesTreasury-x_P-KU2bWWt9")
+    (defconst IGNIS-DIST|COMPANYSHARES-TREASURY:string "CompanySharesTreasury-x_P-KU2bWWt9")
+    (defconst IGNIS-DIST|OURO-LP-FARM:string "OuroLpFarm-x_P-KU2bWWt9")
+    (defconst IGNIS-DIST|SUBSIDIARY-TREASURY:string "SubsidiaryTreasury-x_P-KU2bWWt9")
+    (defconst IGNIS-DIST-LEG|CUSTODIANS:integer 1)
+    (defconst IGNIS-DIST-LEG|SNAKES:integer 2)
+    (defconst IGNIS-DIST-LEG|COMPANYSHARES:integer 3)
+    (defconst IGNIS-DIST-LEG|FARM:integer 4)
+    (defconst IGNIS-DIST-LEG|SUBSIDIARY:integer 5)
+    (defconst IGNIS-DIST-LEG|AUTOSTAKE:integer 6)
+    (defconst IGNIS-DIST-LEG|COUNT:integer 6)
+    ;;{2}
+    (defschema IgnisDistributionLeg|Schema
+        @doc "One distribution obligation. `kind` dispatches AA_IgnisDistributorLeg: \
+            \ \"inject\" (CC_Inject into an FVT, four of the five non-custodian legs plus \
+            \ custodians itself) or \"compress-fuel\" (the Autostake leg: compress to OURO, \
+            \ then fuel Auryndex). `rt-id` is always the IGNIS id for every leg -- the token \
+            \ LEAVING DALOS -- even for compress-fuel, whose OUTPUT token (OURO) is read \
+            \ fresh at settlement via OUROBOROS.URCv_Compress, not stored."
+        kind:string
+        rt-id:string
+        amount:decimal
+        target:string
+        executed:bool)
+    (defschema IgnisDistribution|Schema
+        @doc "One day's Ignis distribution record: the DALOS balance observed, the (possibly \
+            \ capped) amount actually distributed, and the six legs that divide it."
+        day:integer
+        block-height:integer
+        balance-before:decimal
+        amount:decimal
+        legs:[object{IgnisDistributionLeg|Schema}])
+    (defschema IgnisDistribution|CursorSchema
+        @doc "Two gapless high-water marks, same shape as OuroEmission|CursorSchema: the \
+            \ highest day RECORDED, and the highest day fully SETTLED."
+        last-recorded-day:integer
+        last-settled-day:integer)
+    (defschema IgnisDistribution|ConfigSchema
+        @doc "The two owner-settable limits. A TABLE, not constants, by owner ruling -- so \
+            \ either may be nudged later without a redeploy."
+        min-threshold:decimal
+        max-daily:decimal)
+    ;;{2}
+    (deftable IgnisDistribution:{IgnisDistribution|Schema})
+    (deftable IgnisDistribution|Cursor:{IgnisDistribution|CursorSchema})
+    (deftable IgnisDistribution|Config:{IgnisDistribution|ConfigSchema})
+    ;;<==========>
+    ;;CAPABILITIES
+    (defcap DSP|IGNIS-DISTRIBUTOR-CONFIG ()
+        @doc "Either DALOS module admin or DSP admin may nudge the floor/ceiling. Composing a \
+            \ FOREIGN module's capability directly is not how Pact's model works, so this \
+            \ reads both modules' own governance GUARDS instead -- plain `defconst`s, already \
+            \ externally readable the same way `DALOS.DALOS|AccountTable` is read directly \
+            \ elsewhere in this tree -- and enforces an either/or over all four through the \
+            \ existing guard-combinator utility (U|G::UEV_GuardOfAny)."
+        @event
+        (let
+            (
+                (ref-U|G:module{OuronetGuardsV2} U|G)
+            )
+            (enforce-guard
+                (ref-U|G::UEV_GuardOfAny
+                    [ DALOS.GOV|MD_DALOS DALOS.GOV|SC_DALOS GOV|MD_DSP GOV|SC_DSP ]))
+        )
+    )
+    (defcap DSP|IGNIS-DISTRIBUTOR-RECORD ()
+        @doc "Gates writing one day's Ignis distribution row. Composes GOV|DSP_ADMIN only -- \
+            \ nothing has moved yet, the Ignis is still sitting on DALOS; this cap only \
+            \ proves the call is the blessed flow."
+        @event
+        (compose-capability (GOV|DSP_ADMIN))
+    )
+    (defcap DSP|IGNIS-DISTRIBUTOR-SETTLE (day:integer leg:integer)
+        @doc "Gates settling one leg of one day's Ignis distribution. Composes GOV|DSP_ADMIN \
+            \ only -- the actual movement is authorized by DALOS's OWN account guard inside \
+            \ CC_Inject/C_Compress (CAP_EnforceAccountOwnership auto-detects GOV|DALOS|SC_NAME \
+            \ is a SMART account via UR_AccountType and runs UEV_SmartAccOwn, which the \
+            \ gasless-patron's own key already satisfies -- no new signer needed for this \
+            \ cronoton); this cap only proves the call is the blessed flow."
+        @event
+        (compose-capability (GOV|DSP_ADMIN))
+    )
+    ;;<=======>
+    ;;FUNCTIONS
+    (defun UC_IgnisDistributionDay:integer (block-height:integer)
+        @doc "Which day-bracket <block-height> falls in, 0 before genesis. Its OWN pure \
+            \ compute, deliberately not UC_EmissionDay -- that function hardcodes \
+            \ OURO|EMISSION-GENESIS-BLOCK internally, and the two schedules must not be \
+            \ coupled just because they share a start block today. Same 2,880-block bracket \
+            \ width (a fact about block cadence, not a policy choice, so sharing the LITERAL \
+            \ is fine even though the GENESIS constant stays independent)."
+        (if (< block-height IGNIS-DIST|GENESIS-BLOCK)
+            0
+            (+ 1 (/ (- block-height IGNIS-DIST|GENESIS-BLOCK) OURO|EMISSION-BLOCKS-PER-DAY))
+        )
+    )
+    (defun UCv_IgnisDistributionLegIndex:integer (leg:integer)
+        @doc "The 0-based list position of leg <leg>. Same role as UCv_EmissionLegIndex: the \
+            \ one place a 1..6 leg NUMBER becomes a `legs` list INDEX, bounds-checked. Cannot \
+            \ be relocated to its one in-module caller (UR_IgnisDistributionLeg): that is a \
+            \ `UR_*`, and `UR_*` must not `enforce` (CLAUDE.md, UR-no-enforce) -- the ONLY \
+            \ legal home for this check is here, in a `v`-suffixed compute helper, regardless \
+            \ of caller count. Tested directly (not only through the leg reader) so the `v` \
+            \ stays earned by the REAL caller-count rule, not just by architecture: see \
+            \ <<TX-BOOT-IGNIS-DISTRIBUTOR>> [3c]."
+        (enforce (and (>= leg 1) (<= leg IGNIS-DIST-LEG|COUNT))
+            (format "Ignis distribution leg must be 1..{}, got {}" [IGNIS-DIST-LEG|COUNT leg]))
+        (- leg 1)
+    )
+    (defun UC_IgnisDistributionSplit:[decimal] (input:decimal ip:integer)
+        @doc "The IGNIS daily distribution split, SIX shares, in settlement order: \
+            \ [custodians snakes companyshares farm subsidiary autostake]. \
+            \ \
+            \ 70% FLAT to custodians -- a NEW ratio set for Ignis, not reused from the OURO \
+            \ emission's own 20% custodians share. The remaining 30% follows \
+            \ UC_StageTwoEmissionSplit's OWN relative weights among its five OTHER legs \
+            \ (out of that split's 100: snakes 5, companyshares 5, farm 20, subsidiary 20, \
+            \ autostake 20 -- custodians 20 and treasury 10 are the two NOT carried forward), \
+            \ with treasury's 10 DROPPED (the Demiourgos transfer is not part of this flow) \
+            \ and redistributed EVENLY across those five (+2 each -> 7/7/22/22/22, summing to \
+            \ 80 = 100 - custodians' 20), and that whole 80-weight group rescaled to fit the \
+            \ 30% Ignis gets: weight * 30/80 = weight * 0.375. \
+            \ \
+            \ EVERY SHARE IS AN EXACT MULTIPLE OF ONE FLOORED 1/800 UNIT `u` -- 0.375% is \
+            \ exactly 3/800, so 800 is the smallest denominator keeping every one of the six \
+            \ shares a whole number of units with zero rounding inside the ratio itself: \
+            \ custodians=560u snakes=21u companyshares=21u farm=66u subsidiary=66u \
+            \ autostake=66u, summing to 800u = input. \
+            \ \
+            \ AUTOSTAKE IS ADDITIONALLY FLOORED TO A WHOLE IGNIS UNIT (0 decimal places, not \
+            \ just `ip`), because OUROBOROS.URCv_Compress refuses a fractional amount outright \
+            \ (\"Only whole Units of GAS(Ignis) can be compressed\") -- the compress leg cannot \
+            \ carry the same precision every other leg does. SUBSIDIARY absorbs BOTH dust \
+            \ sources -- the floor remainder of `u` itself, and autostake's whole-unit \
+            \ truncation -- the same discipline UC_StageTwoEmissionSplit uses (subsidiary \
+            \ absorbs what the split does not evenly divide), so the six shares sum to \
+            \ `input` exactly, always, and nothing is minted-but-unassigned."
+        (let*
+            (
+                (u:decimal (floor (/ input 800.0) ip))
+                (custodians:decimal (* u 560.0))
+                (snakes:decimal (* u 21.0))
+                (companyshares:decimal (* u 21.0))
+                (farm:decimal (* u 66.0))
+                (autostake:decimal (floor (* u 66.0) 0))
+                (subsidiary:decimal
+                    (- input (fold (+) 0.0 [custodians snakes companyshares farm autostake])))
+            )
+            [custodians snakes companyshares farm subsidiary autostake]
+        )
+    )
+    (defun UDC_IgnisDistributionLegs:[object{IgnisDistributionLeg|Schema}]
+        (ignis-id:string auryndex:string split:[decimal])
+        @doc "Builds the six leg rows, in settlement order, from one already-computed split. \
+            \ Separated from UC_IgnisDistributionSplit so the pure arithmetic stays testable \
+            \ on its own, exactly as UDC_EmissionLegs is split from the Stage-Two mint."
+        [
+          { "kind" : "inject", "rt-id" : ignis-id, "amount" : (at 0 split)
+          , "target" : IGNIS-DIST|CUSTODIANS-VAULT, "executed" : false }
+          { "kind" : "inject", "rt-id" : ignis-id, "amount" : (at 1 split)
+          , "target" : IGNIS-DIST|SNAKES-TREASURY, "executed" : false }
+          { "kind" : "inject", "rt-id" : ignis-id, "amount" : (at 2 split)
+          , "target" : IGNIS-DIST|COMPANYSHARES-TREASURY, "executed" : false }
+          { "kind" : "inject", "rt-id" : ignis-id, "amount" : (at 3 split)
+          , "target" : IGNIS-DIST|OURO-LP-FARM, "executed" : false }
+          { "kind" : "inject", "rt-id" : ignis-id, "amount" : (at 4 split)
+          , "target" : IGNIS-DIST|SUBSIDIARY-TREASURY, "executed" : false }
+          { "kind" : "compress-fuel", "rt-id" : ignis-id, "amount" : (at 5 split)
+          , "target" : auryndex, "executed" : false }
+        ]
+    )
+    (defun UR_IgnisDistributionDay:object{IgnisDistribution|Schema} (day:integer)
+        @doc "One day's distribution record. POINT READ. Fails if the day was never \
+            \ recorded; use URC_IgnisDistributionLastRecorded to know how far it goes."
+        (read IgnisDistribution (int-to-str 10 day))
+    )
+    (defun UR_IgnisDistributionLegs:[object{IgnisDistributionLeg|Schema}] (day:integer)
+        @doc "The six distribution obligations of one day, in row order."
+        (at "legs" (UR_IgnisDistributionDay day))
+    )
+    (defun UR_IgnisDistributionLeg:object{IgnisDistributionLeg|Schema} (day:integer leg:integer)
+        @doc "ONE leg of one day, by its IGNIS-DIST-LEG|* NUMBER (1..6, settlement order)."
+        (at (UCv_IgnisDistributionLegIndex leg) (UR_IgnisDistributionLegs day))
+    )
+    (defun URC_IgnisDistributionLegExecuted:bool (day:integer leg:integer)
+        @doc "Has this leg already been settled? The question every leg step asks first."
+        (at "executed" (UR_IgnisDistributionLeg day leg))
+    )
+    (defun URC_IgnisDistributionOutstanding:[object{IgnisDistributionLeg|Schema}] (day:integer)
+        @doc "The legs of this day that are STILL OWED. Empty means the day is fully \
+            \ distributed."
+        (filter
+            (lambda (l:object{IgnisDistributionLeg|Schema}) (not (at "executed" l)))
+            (UR_IgnisDistributionLegs day))
+    )
+    (defun URC_IgnisDistributionSettled:bool (day:integer)
+        @doc "True when every leg of this day has been settled."
+        (= 0 (length (URC_IgnisDistributionOutstanding day)))
+    )
+    (defun UR_IgnisDistributionMinThreshold:decimal ()
+        @doc "Below this, a day's balance is left untouched. Owner-settable, in a table."
+        (at "min-threshold" (read IgnisDistribution|Config "config"))
+    )
+    (defun UR_IgnisDistributionMaxDaily:decimal ()
+        @doc "The most that moves in one day, regardless of how large the pile is. \
+            \ Owner-settable, in a table."
+        (at "max-daily" (read IgnisDistribution|Config "config"))
+    )
+    (defun URC_IgnisDistributionLastRecorded:integer ()
+        @doc "The highest day-bracket already recorded, 0 before the first distribution."
+        (with-default-read IgnisDistribution|Cursor "cursor"
+            { "last-recorded-day" : 0 }
+            { "last-recorded-day" := d }
+            d
+        )
+    )
+    (defun URC_IgnisDistributionLastSettled:integer ()
+        @doc "The highest day whose distribution is COMPLETE. 0 before the first one. \
+            \ Gapless by construction, same as URC_OuroEmissionLastSettled."
+        (with-default-read IgnisDistribution|Cursor "cursor"
+            { "last-settled-day" : 0 }
+            { "last-settled-day" := d }
+            d
+        )
+    )
+    (defun URC_IgnisDistributionFirstUnsettled:integer ()
+        @doc "The OLDEST day that is recorded but not fully distributed, or 0 when there is \
+            \ no outstanding debt. THIS IS WHAT THE CRONOTON'S SETTLEMENT STEPS CALL."
+        (let
+            (
+                (next:integer (+ 1 (URC_IgnisDistributionLastSettled)))
+            )
+            (if (> next (URC_IgnisDistributionLastRecorded)) 0 next)
+        )
+    )
+    ;;Protection: Class 3 — Custom: DSP|IGNIS-DISTRIBUTOR-RECORD
+    (defun XI_RecordIgnisDistribution
+        (day:integer block-height:integer balance-before:decimal
+         amount:decimal legs:[object{IgnisDistributionLeg|Schema}])
+        @doc "Write one day's Ignis distribution record and advance the recorded cursor. \
+            \ INSERT, never update -- a day is recorded once and the row is the proof it \
+            \ happened."
+        (require-capability (DSP|IGNIS-DISTRIBUTOR-RECORD))
+        (insert IgnisDistribution (int-to-str 10 day)
+            { "day" : day
+            , "block-height" : block-height
+            , "balance-before" : balance-before
+            , "amount" : amount
+            , "legs" : legs })
+        (write IgnisDistribution|Cursor "cursor"
+            { "last-recorded-day" : day
+            ;;PRESERVED, never reset: the settled mark is the settlement's own business.
+            , "last-settled-day" : (URC_IgnisDistributionLastSettled) })
+    )
+    ;;Protection: Class 3 — Custom: DSP|IGNIS-DISTRIBUTOR-SETTLE
+    (defun XI_MarkIgnisDistributionLeg (day:integer leg:integer)
+        @doc "Record that one leg of one day's distribution has been PAID, and advance the \
+            \ settled high-water mark if that completed the day. Same co-location safety \
+            \ property as XI_MarkOuroEmissionLeg: called in the SAME transaction as the \
+            \ payment, by AA_IgnisDistributorLeg and only by it."
+        (require-capability (DSP|IGNIS-DISTRIBUTOR-SETTLE day leg))
+        (update IgnisDistribution (int-to-str 10 day)
+            { "legs" :
+                (map
+                    (lambda (i:integer)
+                        (let
+                            (
+                                (l:object{IgnisDistributionLeg|Schema} (UR_IgnisDistributionLeg day i))
+                            )
+                            (if (= i leg) (+ { "executed" : true } l) l)
+                        ))
+                    (enumerate 1 IGNIS-DIST-LEG|COUNT)) })
+        (write IgnisDistribution|Cursor "cursor"
+            { "last-recorded-day" : (URC_IgnisDistributionLastRecorded)
+            ;;Reads the row written one form above, so `settled` already counts this leg.
+            , "last-settled-day" :
+                (if (and (URC_IgnisDistributionSettled day)
+                         (= day (+ 1 (URC_IgnisDistributionLastSettled))))
+                    day
+                    (URC_IgnisDistributionLastSettled)) })
+    )
+    (defun A_SetIgnisDistributionLimits:string (min-threshold:decimal max-daily:decimal)
+        @doc "Nudge the floor (below which a day's balance is left untouched) and ceiling \
+            \ (the most that moves in one day) -- a TABLE, not constants, so either may \
+            \ change without a redeploy. Either DALOS module admin or DSP admin may call \
+            \ this."
+        (enforce (>= min-threshold 0.0) "min-threshold cannot be negative")
+        (enforce (>= max-daily 0.0) "max-daily cannot be negative")
+        (with-capability (DSP|IGNIS-DISTRIBUTOR-CONFIG)
+            (write IgnisDistribution|Config "config"
+                { "min-threshold" : min-threshold, "max-daily" : max-daily })
+            (format "IgnisDistributor limits set -- floor {} IGNIS, ceiling {} IGNIS per day"
+                [min-threshold max-daily])
+        )
+    )
+    (defun A_IgnisDistributorRecord:[decimal] ()
+        @doc "CORE: snapshot DALOS's IGNIS pile, compute today's six-way split and write it \
+            \ as a ledger row, exactly ONCE per day-bracket. Returns [] on every no-op \
+            \ (pre-genesis, already recorded for this bracket, or the balance is below the \
+            \ settable floor) and [amount-distributed] once a row is written. Called by BOTH \
+            \ the single-tx FullFlow and the chained StepZero reporter, so the two paths \
+            \ cannot drift. \
+            \ \
+            \ NOTHING IS MOVED HERE. The split is fixed into the ledger; every leg still sits \
+            \ on DALOS until its own settlement transaction moves it -- same shape as \
+            \ A_OuroMinterStageTwo_Mint fixing the day's split before any leg settles, except \
+            \ there is no MINT: the Ignis already exists, piled up from ordinary fee \
+            \ collection."
+        (with-capability (DSP|IGNIS-DISTRIBUTOR-RECORD)
+            (let
+                (
+                    (bh:integer (at "block-height" (chain-data)))
+                )
+                (if (< bh IGNIS-DIST|GENESIS-BLOCK)
+                    []
+                    (let
+                        (
+                            (today:integer (UC_IgnisDistributionDay bh))
+                        )
+                        (if (<= today (URC_IgnisDistributionLastRecorded))
+                            []
+                            (let
+                                (
+                                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                                )
+                                (let
+                                    (
+                                        (ignis-id:string (ref-DALOS::UR_IgnisID))
+                                        (dalos-sc:string (ref-DALOS::GOV|DALOS|SC_NAME))
+                                        (auryn:string (ref-DALOS::UR_AurynID))
+                                    )
+                                    (let
+                                        (
+                                            (balance:decimal (ref-DPTF::UR_AccountSupply ignis-id dalos-sc))
+                                            (ip:integer (ref-DPTF::UR_Decimals ignis-id))
+                                            (auryndex:string (at 0 (ref-DPTF::UR_RewardBearingToken auryn)))
+                                        )
+                                        (if (< balance (UR_IgnisDistributionMinThreshold))
+                                            []
+                                            (let
+                                                (
+                                                    (daily-cap:decimal (UR_IgnisDistributionMaxDaily))
+                                                )
+                                                (let
+                                                    (
+                                                        (distributable:decimal
+                                                            (if (> balance daily-cap) daily-cap balance))
+                                                    )
+                                                    (let
+                                                        (
+                                                            (split:[decimal]
+                                                                (UC_IgnisDistributionSplit distributable ip))
+                                                        )
+                                                        (XI_RecordIgnisDistribution today bh balance distributable
+                                                            (UDC_IgnisDistributionLegs ignis-id auryndex split))
+                                                        [distributable]
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        )
+    )
+    (defun A_IgnisDistributorStepZero:string ()
+        @doc "STEP 0 OF THE CRONOTON: run the record, and SAY WHAT HAPPENED. A thin reporter \
+            \ over A_IgnisDistributorRecord, which it calls and does not copy -- same split \
+            \ discipline A_OuroMinterStageTwoStepZero uses over the mint, for the same \
+            \ reason: a bare [] cannot say WHICH no-op this is, and three different no-ops \
+            \ (not started / already recorded / below the floor) are three different facts \
+            \ an operator needs to tell apart."
+        (let
+            (
+                (bh:integer (at "block-height" (chain-data)))
+            )
+            (if (< bh IGNIS-DIST|GENESIS-BLOCK)
+                (format
+                    "IgnisDistributor no-op -- not yet started: block {} of {}, {} block(s)\
+                    \ to genesis."
+                    [bh IGNIS-DIST|GENESIS-BLOCK (- IGNIS-DIST|GENESIS-BLOCK bh)])
+                (let
+                    (
+                        (today:integer (UC_IgnisDistributionDay bh))
+                    )
+                    (if (<= today (URC_IgnisDistributionLastRecorded))
+                        (format
+                            "IgnisDistributor no-op -- today's distribution is already\
+                            \ recorded; {} of {} leg(s) still owed."
+                            [(length (URC_IgnisDistributionOutstanding today)) IGNIS-DIST-LEG|COUNT])
+                        (let
+                            (
+                                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                            )
+                            (let
+                                (
+                                    (floor-amount:decimal (UR_IgnisDistributionMinThreshold))
+                                    (balance:decimal
+                                        (ref-DPTF::UR_AccountSupply
+                                            (ref-DALOS::UR_IgnisID) (ref-DALOS::GOV|DALOS|SC_NAME)))
+                                )
+                                (if (< balance floor-amount)
+                                    (format
+                                        "IgnisDistributor no-op -- {} IGNIS is below the {}\
+                                        \ IGNIS floor; nothing distributed."
+                                        [balance floor-amount])
+                                    (let
+                                        (
+                                            (recorded:[decimal] (A_IgnisDistributorRecord))
+                                        )
+                                        (format
+                                            "IgnisDistributor recorded {} IGNIS for day {} --\
+                                            \ {} leg(s) written, none settled yet."
+                                            [(at 0 recorded) (URC_IgnisDistributionLastRecorded)
+                                             IGNIS-DIST-LEG|COUNT])
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        )
+    )
+    (defun AA_IgnisDistributorLeg:string (day:integer leg:integer)
+        @doc "Settle ONE leg of ONE day's Ignis distribution, and mark it settled, in ONE \
+            \ transaction. Same shape as AA_OuroMinterStageTwoLeg: dispatches on the leg's \
+            \ own `kind`, the amount/token/target all come from the row RECORD wrote and are \
+            \ never re-derived, idempotent and silent on an already-settled leg or day 0. \
+            \ \
+            \ TWO KINDS. \"inject\" -- the same CC_Inject every other FVT leg in this \
+            \ project uses, straight out of DALOS (CC_Inject's executor is smart-account- \
+            \ tolerant -- confirmed via CAP_EnforceAccountOwnership's own UR_AccountType \
+            \ dispatch -- so no relay is needed for this kind). \"compress-fuel\" -- the \
+            \ Autostake leg, and it DOES need a relay: TS01-C2.ORBR|C_Compress's own \
+            \ authorization (IGNIS|C>CONVERT -> UEV_EnforceAccountType ... false) requires \
+            \ its executor to be a STANDARD account, confirmed the hard way (DALOS's SMART \
+            \ account refused with \"Operation requires a Standard DALOS Account\"). So this \
+            \ leg first relays its IGNIS share from DALOS to DSP1 (the standard dispenser \
+            \ already used throughout this module), THEN compresses there (NOT C_Sublimate, \
+            \ which runs the OPPOSITE direction -- OURO into IGNIS), THEN fuels Auryndex with \
+            \ DSP1's resulting OURO -- the same call shape A_OuroMinterStageOne already uses \
+            \ for its own OURO-denominated Auryndex leg, just sourced from DSP1 instead of \
+            \ DALOS because that is where the compress left the OURO. \
+            \ \
+            \ AA_: CC_Inject and C_Compress are both heavy scans."
+        (if (or (< day 1)
+                (or (> day (URC_IgnisDistributionLastRecorded))
+                    (URC_IgnisDistributionLegExecuted day leg)))
+            (format
+                "IgnisDistributor leg no-op -- leg {} of day {} is already settled or not due"
+                [leg day])
+            (with-capability (DSP|IGNIS-DISTRIBUTOR-SETTLE day leg)
+                (let
+                    (
+                        (ref-DALOS:module{OuronetDalosV3} DALOS)
+                        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                        (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                        (ref-ORBR:module{OuroborosV4} OUROBOROS)
+                        ;;
+                        (dalos-sc:string (ref-DALOS::GOV|DALOS|SC_NAME))
+                        (l:object{IgnisDistributionLeg|Schema} (UR_IgnisDistributionLeg day leg))
+                    )
+                    (let
+                        (
+                            (kind:string (at "kind" l))
+                            (rt:string (at "rt-id" l))
+                            (amount:decimal (at "amount" l))
+                            (target:string (at "target" l))
+                        )
+                        ;;1]MOVE IT, by kind.
+                        (cond
+                            ((= kind "inject")
+                                (ref-TS02-C3::AQP-FVT|CC_Inject
+                                    GASLESS-PATRON dalos-sc target rt amount))
+                            ((= kind "compress-fuel")
+                                (let
+                                    (
+                                        (ouro-amount:decimal (at 0 (ref-ORBR::URCv_Compress amount)))
+                                    )
+                                    ;;1a]Relay DALOS (smart) -> DSP1 (standard) -- Compress
+                                    ;;refuses a smart executor outright.
+                                    (ref-TS01-C1::DPTF|C_Transfer
+                                        GASLESS-PATRON dalos-sc DSP1|SC_NAME rt amount true)
+                                    ;;1b]Compress on DSP1 -- burns its IGNIS, mints+returns
+                                    ;;the same OURO ouro-amount already previewed.
+                                    (ref-TS01-C2::ORBR|C_Compress DSP1|SC_NAME amount)
+                                    ;;1c]Fuel Auryndex with DSP1's new OURO.
+                                    (ref-TS01-C2::ATS|C_Fuel
+                                        GASLESS-PATRON DSP1|SC_NAME target
+                                        (ref-DALOS::UR_OuroborosID) ouro-amount)
+                                ))
+                            (format "Unknown Ignis distribution leg kind {}" [kind]))
+                        ;;2]MARK IT. Same transaction as the move -- they commit or revert
+                        ;;together, so the ledger cannot drift from the money.
+                        (XI_MarkIgnisDistributionLeg day leg)
+                        (format
+                            "IgnisDistributor day {} leg {} ({}) settled -- {} {} to {}{}"
+                            [day leg kind amount rt target
+                             (if (URC_IgnisDistributionSettled day)
+                                 " (day now FULLY distributed)"
+                                 (format " ({} leg(s) still owed)"
+                                     [(length (URC_IgnisDistributionOutstanding day))]))])
+                    )
+                )
+            )
+        )
+    )
+    (defun AA_IgnisDistributorFullFlow:string ()
+        @doc "The whole IgnisDistributor flow in ONE transaction: record, then every leg, in \
+            \ settlement order -- the five FVT injects, then Autostake's compress+fuel LAST. \
+            \ Calls A_IgnisDistributorRecord and AA_IgnisDistributorLeg and copies neither, \
+            \ so the single-tx and chained variants run the SAME code and cannot drift. \
+            \ \
+            \ EXPECTED TO BE REFUSED FOR GAS ON A RECORDING DAY, and that is fine: \
+            \ khronoton's try-single-tx-first treats a gas refusal as 'does not fit' and \
+            \ falls through to the chain with no fire recorded. On every OTHER day it is \
+            \ tiny, fits, fires, and the chain never runs. \
+            \ \
+            \ AA_: CC_Inject/C_Compress are heavy scans, reached up to six times."
+        (let
+            (
+                (r:[decimal] (A_IgnisDistributorRecord))
+            )
+            (if (= 0 (length r))
+                ;;THE SAME THREE CASES STEP ZERO REPORTS, worded identically -- the single-tx
+                ;;and chained variants must never describe one state in two ways.
+                (if (< (UC_IgnisDistributionDay (at "block-height" (chain-data))) 1)
+                    (format
+                        "IgnisDistributor no-op -- not yet started: block {} of {}, {}\
+                        \ block(s) to genesis."
+                        [(at "block-height" (chain-data)) IGNIS-DIST|GENESIS-BLOCK
+                         (- IGNIS-DIST|GENESIS-BLOCK (at "block-height" (chain-data)))])
+                    (if (<= (UC_IgnisDistributionDay (at "block-height" (chain-data)))
+                            (URC_IgnisDistributionLastRecorded))
+                        (format
+                            "IgnisDistributor no-op -- today's distribution is already\
+                            \ recorded; {} of {} leg(s) still owed."
+                            [(length
+                                (URC_IgnisDistributionOutstanding (URC_IgnisDistributionLastRecorded)))
+                             IGNIS-DIST-LEG|COUNT])
+                        (let
+                            (
+                                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                            )
+                            (format
+                                "IgnisDistributor no-op -- {} IGNIS is below the {} IGNIS\
+                                \ floor; nothing distributed."
+                                [(ref-DPTF::UR_AccountSupply
+                                     (ref-DALOS::UR_IgnisID) (ref-DALOS::GOV|DALOS|SC_NAME))
+                                 (UR_IgnisDistributionMinThreshold)])
+                        )
+                    )
+                )
+                (let
+                    (
+                        (day:integer (URC_IgnisDistributionLastRecorded))
+                    )
+                    ;;SETTLEMENT ORDER: the five FVT injects, then the FUEL LAST.
+                    (map
+                        (lambda (leg:integer) (AA_IgnisDistributorLeg day leg))
+                        [ IGNIS-DIST-LEG|CUSTODIANS
+                          IGNIS-DIST-LEG|SNAKES
+                          IGNIS-DIST-LEG|COMPANYSHARES
+                          IGNIS-DIST-LEG|FARM
+                          IGNIS-DIST-LEG|SUBSIDIARY
+                          IGNIS-DIST-LEG|AUTOSTAKE ])
+                    (format
+                        "IgnisDistributor day {} complete -- {} IGNIS distributed, {} leg(s)\
+                        \ outstanding"
+                        [day (at 0 r) (length (URC_IgnisDistributionOutstanding day))])
+                )
+            )
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;  [VestaForge SubModule]
+    ;;<=========================================================================>
+    ;;{3}
+    ;; THE FORGE. The Primal VESTA reward lane pays out in TWO tokens -- RAW below a user's
+    ;; Dominance Point and CONDENSED above it (04_RPS.pact, XI_1|DominanceSplitPay). Neither
+    ;; is an end state: both are INPUTS, burned here to mint one of four end forms of VESTA.
+    ;;
+    ;;   RAW        --1:1----------------------> VESTA            C_MintVesta
+    ;;   RAW        --x VM(years)--> asleep ---> S|VESTA (DPOF)   C_MintSleepingVesta
+    ;;   RAW        --x FM(tier)---> frozen ---> F|VESTA          C_MintFrozenVesta
+    ;;   CONDENSED  --1:1----------> blessed --> B|VESTA          C_MintBlessedVesta
+    ;;
+    ;; THE TWO INPUTS ARE DIFFERENT DOORS, NOT DIFFERENT RATES (owner, 2026-12-01). Condensed
+    ;; reaches Blessed and nothing else; Raw never reaches Blessed. So each function names its
+    ;; own input from the config row and NO function takes a token id -- there is no call
+    ;; shape in which the two could be confused for one another.
+    ;;
+    ;; THE UPLIFT IS A PRICE, NOT A BONUS. Sleeping and Frozen tokens trade the native token
+    ;; for their existence: VST escrows the WHOLE minted amount on VST|SC_NAME and hands back
+    ;; a claim. Forging 100 RAW into 119.7 Sleeping VESTA does not put 119.7 spendable VESTA
+    ;; into circulation -- it locks 119.7 away and issues a dated claim on it.
+    ;;
+    ;; NO LOCK STATE LIVES HERE, and that is why this is four functions and not a module.
+    ;; HANDOFF-vesta-dominance-lane.md Sec9.2 assumed a DSP-side table of maturities with an
+    ;; early-exit refusal, and sized the work around it. VST already has all of it: C_Sleep
+    ;; writes the duration into a DPOF nonce's IMMUTABLE meta-data-chain and C_Unsleep refuses
+    ;; an unmatured nonce, while C_Freeze and C_Bless are one-way by construction -- there is
+    ;; no C_Unfreeze and no C_Unbless. A second copy of the maturity rule here would have been
+    ;; free to drift from the copy that is actually enforced.
+    ;;
+    ;; THE LADDERS LIVE IN AQP-DOM, NOT HERE. UCv_SleepingMultiplier, UC_MaxSleepYears and
+    ;; UCv_FrozenMultiplier are pure functions of (years) and (tier) in 03b_DOM.pact, pinned
+    ;; year by year and corner by corner by [6.2.19]_AQP-DOMINANCE.repl's TX-DOM-05. This
+    ;; submodule reads an Elite tier and calls them; it owns no ladder of its own.
+    (defconst VESTA-FORGE|CONFIG-KEY:string "vesta"
+        "Single-row key for VestaForge|Config.")
+    (defconst VESTA-FORGE|CONDUIT:string DSP2|SC_NAME
+        "The account every forge door passes value through: receive the input, burn it, mint \
+        \ the VESTA, hand it on. Flat at the end of every call -- a conduit, not a vault. \
+        \ \
+        \ IT IS A DISPENSER ACCOUNT, AND NO NEW ACCOUNT EXISTS FOR THE FORGE. DSP2|SC_NAME is \
+        \ the Dispenser's own SMART twin -- the Sigma-prefixed sibling of DSP1, declared in this \
+        \ module long before the forge and already deployed. The Dispenser mints and burns for \
+        \ the forge, exactly as intended; what follows is only WHICH of its two accounts can. \
+        \ \
+        \ AND IT IS NOT A PERMISSIONS PROBLEM, which is the natural first reading. Roles are \
+        \ grantable to DSP1 and PureV52/12 does grant it the Primal mint role. Measured by \
+        \ repointing this constant at DSP1 WITH every role granted: the forge still dies at \
+        \ `DALOS.pact:1481 Keyset failure (keys-all): [PK_DSP...]`, inside \
+        \ UEV_StandardAccOwn. Permission to mint and proof of ownership are separate gates -- \
+        \ DPTF|C>MINT runs CAP_EnforceAccountOwnership on the CREDITED account unconditionally, \
+        \ before it ever consults UEV_AccountMintState, and DPTF|C>DEBIT does the same on the \
+        \ debited one. \
+        \ \
+        \ SO THE SPLIT IS BY TRUST BOUNDARY, NOT BY CONVENIENCE: \
+        \   DSP1 (standard, KEYSET)      minter of Primal + the vault injector. \
+        \                                OPERATOR-driven, so the operator signs -- correct, \
+        \                                and the same shape A_OuroMinterStageOne already uses. \
+        \   DSP2 (smart, CAP GUARD)      the forge conduit. USER-driven, so it must be \
+        \                                MODULE-authorised; a user cannot hold the operator key. \
+        \ \
+        \ NOT DSP1|SC_NAME, AND THIS IS THE ONE STRUCTURAL CONSTRAINT THE FORGE HAS. DSP1 is \
+        \ a STANDARD account guarded by the dispenser KEYSET (DALOS::UEV_StandardAccOwn ends \
+        \ on a bare enforce-guard), which is right for the minter and the injector -- they \
+        \ are cronoton-driven and the operator holds that key. A forge door is driven by a \
+        \ USER, who does not, so routing through DSP1 would make every door need the \
+        \ operator's co-signature and no user could forge anything at all. Found by \
+        \ modules/VESTA-FORGE.repl, which died on exactly that keyset the first time it \
+        \ reached C_MintVesta. \
+        \ DSP2 is the SMART twin, and DALOS::UEV_SmartAccOwn accepts its GOVERNOR guard as \
+        \ one of three ways to own it -- so a capability guard over DSP|VESTA-FORGE-GOV lets \
+        \ this module authorise the account itself, with no signature from anybody. Same \
+        \ device as S2-BUCKET|SC_NAME one submodule up, and it needs the same post-deploy \
+        \ DALOS|C_RotateGovernor to arm it. \
+        \ \
+        \ AND DSP1 CANNOT BE MADE TO WORK BY ROTATING ITS GOVERNOR. UEV_StandardAccOwn \
+        \ enforces `(= account-guard governor)` and then `enforce-guard account-guard`, so for \
+        \ a STANDARD account the governor IS the account guard: module-authorising DSP1 would \
+        \ mean replacing the keyset on the account that mints the daily OURO and KOSON \
+        \ emission and holds its balances. The only other route is the operator co-signing \
+        \ every user's forge, which is not a user-facing door.")
+    (defconst VESTA-FORGE|SECONDS-PER-YEAR:integer 31536000
+        "365 days. NOT a free choice: VST|C>SLEEP caps a sleep at 788,400,000 seconds via \
+        \ U|VST::UEV_MilestoneWithTime, and 788400000 / 31536000 is exactly 25 -- the same 25 \
+        \ that caps CT_SLEEP_LADDER in AQP-DOM. The two ceilings agree BY ARITHMETIC rather \
+        \ than by coincidence, so year 25 is reachable and year 26 is refused twice over.")
+    ;;{2}
+    (defschema VestaForge|ConfigSchema
+        @doc "The four VESTA token ids the forge works with. A TABLE and not four defconsts, \
+            \ for a reason that is not configurability: a DPTF id embeds the first 12 \
+            \ characters of a block hash (U|DALOS::UDC_Makeid), so it is NOT KNOWABLE until \
+            \ the token is actually issued. Literals would mean redeploying this module after \
+            \ issuance; IGNIS-DIST|CUSTODIANS-VAULT gets away with being a literal only \
+            \ because that vault already existed when it was written. \
+            \ \
+            \ <primal-id> is the lane token -- injected by the minter, burned at collect. \
+            \ <raw-id> and <condensed-id> are what a dominance collect pays out and what this \
+            \ forge consumes. <native-id> is VESTA itself, the only token minted here."
+        primal-id:string
+        raw-id:string
+        condensed-id:string
+        native-id:string)
+    ;;{2}
+    (defschema VestaForge|LedgerSchema
+        @doc "Single row, key VESTA-FORGE|CONFIG-KEY. What the forge has consumed and what it \
+            \ has minted, per end form. \
+            \ WHY IT CANNOT BE DERIVED FROM SUPPLIES. Each door burns ONE token and mints \
+            \ ANOTHER, so DPTF's own supply figures record the movements and lose the pairing: \
+            \ native VESTA supply says how much exists, never how much of it exists because \
+            \ Raw was frozen at 2.25x rather than spent plainly at 1:1. And the Sleeping and \
+            \ Frozen uplifts are EXACTLY where native VESTA outruns the Primal that paid for \
+            \ it, so without this row the second half of the expansion is unmeasurable. \
+            \ FOUR MINT COUNTERS AND NO TOTAL, deliberately: a stored total is a fifth number \
+            \ that can disagree with the four, and URC_VestaForgeNativeMinted sums them for \
+            \ the price of three additions. The same reasoning keeps <raw-burned> and \
+            \ <condensed-burned> separate -- they are different doors, not one input."
+        raw-burned:decimal
+        condensed-burned:decimal
+        plain-minted:decimal
+        sleeping-minted:decimal
+        frozen-minted:decimal
+        blessed-minted:decimal)
+    ;;{2}
+    (deftable VestaForge|Config:{VestaForge|ConfigSchema})
+    (deftable VestaForge|Ledger:{VestaForge|LedgerSchema})
+    ;;<==========>
+    ;;CAPABILITIES
+    (defcap DSP|VESTA-FORGE-CONFIG ()
+        @doc "Either DALOS module admin or DSP admin may set the four VESTA ids -- the same \
+            \ either/or over the same four governance guards as DSP|IGNIS-DISTRIBUTOR-CONFIG, \
+            \ and for the same reason."
+        @event
+        (let
+            (
+                (ref-U|G:module{OuronetGuardsV2} U|G)
+            )
+            (enforce-guard
+                (ref-U|G::UEV_GuardOfAny
+                    [ DALOS.GOV|MD_DALOS DALOS.GOV|SC_DALOS GOV|MD_DSP GOV|SC_DSP ]))
+        )
+    )
+    (defcap DSP|VESTA-FORGE-GOV ()
+        @doc "Governor capability for VESTA-FORGE|CONDUIT, the forge's pass-through account. \
+            \ Trivially true and composed ONLY from DSP|C>FORGE-VESTA, exactly like \
+            \ DSP|S2-GOV: what makes it an ownership proof is that it cannot be acquired \
+            \ outside this module, not that it checks something. \
+            \ THE CONDUIT HOLDS NOTHING BETWEEN TRANSACTIONS -- every door it serves ends \
+            \ flat, pinned by modules/VESTA-FORGE.repl <<VF-32>>/<<VF-33>> -- so a door \
+            \ holding this capability has nothing to take even if it misbehaved."
+        true
+    )
+    ;;
+    ;;FOUR DOORS, FOUR CAPABILITIES, AND THAT IS A CORRECTION. Owner ruling, 2026-12-02:
+    ;;
+    ;;  "each of the 4 forge functions must have its own evented capability, it should expose
+    ;;   how much input and how much output is coming out of this execution. all validation
+    ;;   functions must sit in the capability. it is not stoic syntax to run UEV functions in
+    ;;   the C_ functions."
+    ;;
+    ;;These replace a single shared `DSP|C>FORGE-VESTA` that took an <output-form> STRING to say
+    ;;which door it was. One event for four operations means an indexer has to parse a string to
+    ;;tell a sleep from a freeze, and a capability that serves four callers can hold only the
+    ;;validations ALL FOUR share -- which is why the tier floor and the year cap had drifted out
+    ;;into the function bodies in the first place. Four capabilities carry four validation sets.
+    ;;
+    ;;EVERY REFUSAL LIVES HERE NOW. The bodies below call no UEV_ and enforce nothing.
+    (defcap DSP|C>MINT-VESTA
+        (executor:string input-id:string input-amount:decimal
+         output-id:string output-amount:decimal)
+        @doc "RAW -> VESTA, 1:1. Announces both amounts even though they are equal: an indexer \
+            \ reading only this event must not have to know the multiplier to reconstruct the \
+            \ operation, and the day a plain forge stops being 1:1 the event already says so."
+        @event
+        (compose-capability (SECURE))
+        (compose-capability (DSP|VESTA-FORGE-GOV))
+        (UEV_VestaForgeConfigured)
+    )
+    (defcap DSP|C>MINT-SLEEPING-VESTA
+        (executor:string input-id:string input-amount:decimal
+         output-id:string output-amount:decimal years:integer)
+        @doc "RAW -> VESTA asleep for <years>. Carries the TERM as well as the two amounts, \
+            \ because the uplift is a function of it and the pair alone would leave an indexer \
+            \ unable to say why 100 became 119.7."
+        @event
+        (compose-capability (SECURE))
+        (compose-capability (DSP|VESTA-FORGE-GOV))
+        (UEV_VestaForgeConfigured)
+        (UEV_VestaSleepYears executor years)
+    )
+    (defcap DSP|C>MINT-FROZEN-VESTA
+        (executor:string input-id:string input-amount:decimal
+         output-id:string output-amount:decimal)
+        @doc "RAW -> VESTA frozen. No term: the multiplier is the Elite tier and nothing else. \
+            \ THE TIER-3 FLOOR IS ENFORCED HERE, not inside the multiplier. Below tier 3 there \
+            \ is no frozen door at all, and 'cannot freeze' is a different answer from 'freeze \
+            \ at no uplift' -- only one of those is a multiplier, so only one of them belongs \
+            \ in a compute function."
+        @event
+        (compose-capability (SECURE))
+        (compose-capability (DSP|VESTA-FORGE-GOV))
+        (UEV_VestaForgeConfigured)
+        (UEV_VestaFrozenTier executor)
+    )
+    (defcap DSP|C>MINT-BLESSED-VESTA
+        (executor:string input-id:string input-amount:decimal
+         output-id:string output-amount:decimal)
+        @doc "CONDENSED -> BLESSED VESTA, 1:1. The only door Condensed has, and the only one \
+            \ that does not take Raw -- which is why it has its own capability rather than a \
+            \ shared one discriminated by a token id."
+        @event
+        (compose-capability (SECURE))
+        (compose-capability (DSP|VESTA-FORGE-GOV))
+        (UEV_VestaForgeConfigured)
+    )
+    ;;<=======>
+    ;;FUNCTIONS
+    (defun UC_VestaForgeOutput:decimal (amount:decimal multiplier:decimal precision:integer)
+        @doc "The forged output amount: <amount> times <multiplier>, FLOORED to the output \
+            \ token's precision. \
+            \ FLOORED AND NOT ROUNDED. DPTF::UEV_Amount rejects any amount that is not \
+            \ conform with the token's precision, so a direction has to be chosen, and the \
+            \ only safe one is down: minting one tick MORE than was paid for is an error that \
+            \ compounds across every forge call forever, while one tick less is a rounding \
+            \ loss bounded by the token's own smallest unit."
+        (floor (* amount multiplier) precision)
+    )
+    ;;
+    (defun UDC_VestaForgeLedger:object{VestaForge|LedgerSchema}
+        (
+            raw-burned:decimal
+            condensed-burned:decimal
+            plain-minted:decimal
+            sleeping-minted:decimal
+            frozen-minted:decimal
+            blessed-minted:decimal
+        )
+        @doc "Core constructor for object{VestaForge|LedgerSchema}."
+        {"raw-burned"       : raw-burned
+        ,"condensed-burned" : condensed-burned
+        ,"plain-minted"     : plain-minted
+        ,"sleeping-minted"  : sleeping-minted
+        ,"frozen-minted"    : frozen-minted
+        ,"blessed-minted"   : blessed-minted}
+    )
+    ;;
+    (defun UR_VestaForgeConfig:object{VestaForge|ConfigSchema} ()
+        @doc "The whole forge config row. Module-only by the interface object-return rule."
+        (read VestaForge|Config VESTA-FORGE|CONFIG-KEY)
+    )
+    (defun UR_VestaPrimalId:string ()
+        @doc "The Primal VESTA id -- the dominance-split lane's reward token."
+        (at "primal-id" (read VestaForge|Config VESTA-FORGE|CONFIG-KEY))
+    )
+    (defun UR_VestaRawId:string ()
+        @doc "The Raw VESTA id -- the below-dominance payout, and three of the four inputs."
+        (at "raw-id" (read VestaForge|Config VESTA-FORGE|CONFIG-KEY))
+    )
+    (defun UR_VestaCondensedId:string ()
+        @doc "The Condensed VESTA id -- the above-dominance payout, and the Blessed input."
+        (at "condensed-id" (read VestaForge|Config VESTA-FORGE|CONFIG-KEY))
+    )
+    (defun UR_VestaNativeId:string ()
+        @doc "Native VESTA -- the only token this forge ever mints."
+        (at "native-id" (read VestaForge|Config VESTA-FORGE|CONFIG-KEY))
+    )
+    ;;
+    (defun UR_VestaForgeLedger:object{VestaForge|LedgerSchema} ()
+        @doc "The whole forge ledger row, zeroed before the first forge. Module-only by the \
+            \ interface object-return rule. \
+            \ WITH-DEFAULT-READ IS WHY THIS NEEDS NO BACKFILL AND NO ARMING STEP: the row is \
+            \ created by the first door that fires. A new FIELD on the existing config row \
+            \ could not have offered that -- with-default-read defaults an absent ROW, never \
+            \ an absent FIELD -- which is the whole reason this is a second table."
+        (with-default-read VestaForge|Ledger VESTA-FORGE|CONFIG-KEY
+            {"raw-burned"       : 0.0
+            ,"condensed-burned" : 0.0
+            ,"plain-minted"     : 0.0
+            ,"sleeping-minted"  : 0.0
+            ,"frozen-minted"    : 0.0
+            ,"blessed-minted"   : 0.0}
+            {"raw-burned"       := raw-burned
+            ,"condensed-burned" := condensed-burned
+            ,"plain-minted"     := plain-minted
+            ,"sleeping-minted"  := sleeping-minted
+            ,"frozen-minted"    := frozen-minted
+            ,"blessed-minted"   := blessed-minted}
+            (UDC_VestaForgeLedger raw-burned condensed-burned plain-minted
+                sleeping-minted frozen-minted blessed-minted)
+        )
+    )
+    (defun UR_VestaRawBurned:decimal ()
+        @doc "Cumulative RAW VESTA consumed, across all three Raw doors."
+        (at "raw-burned" (UR_VestaForgeLedger))
+    )
+    (defun UR_VestaCondensedBurned:decimal ()
+        @doc "Cumulative CONDENSED VESTA consumed. One door only -- Blessed."
+        (at "condensed-burned" (UR_VestaForgeLedger))
+    )
+    (defun UR_VestaPlainMinted:decimal ()
+        @doc "Cumulative native VESTA minted through the plain 1:1 door -- the only end form \
+            \ that is spendable on arrival."
+        (at "plain-minted" (UR_VestaForgeLedger))
+    )
+    (defun UR_VestaSleepingMinted:decimal ()
+        @doc "Cumulative native VESTA minted and put to sleep. ESCROWED ON VST, not circulating."
+        (at "sleeping-minted" (UR_VestaForgeLedger))
+    )
+    (defun UR_VestaFrozenMinted:decimal ()
+        @doc "Cumulative native VESTA minted and frozen. The largest uplift (1.40x-2.25x) and \
+            \ one-way -- there is no C_Unfreeze, so none of it ever returns."
+        (at "frozen-minted" (UR_VestaForgeLedger))
+    )
+    (defun UR_VestaBlessedMinted:decimal ()
+        @doc "Cumulative native VESTA minted and blessed. 1:1 and one-way."
+        (at "blessed-minted" (UR_VestaForgeLedger))
+    )
+
+    (defun URC_VestaMaxSleepYears:integer (account:string)
+        @doc "The most whole years <account> may CHOOSE to sleep for, from its Elite tier. \
+            \ ZERO MEANS NO SLEEPING DOOR AT ALL -- all of tier 1, and tier 2 up to ST3 -- \
+            \ which is why AQP-DOM::UC_MaxSleepYears needs no separate permission rule: a \
+            \ zero maximum refuses every year through UEV_VestaSleepYears' own range check."
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+            )
+            (ref-DOM::UC_MaxSleepYears
+                (ref-DALOS::UR_Elite-Tier-Major account)
+                (ref-DALOS::UR_Elite-Tier-Minor account))
+        )
+    )
+    (defun URCv_VestaSleepingOutput:decimal (account:string amount:decimal years:integer)
+        @doc "How much native VESTA <amount> of Raw forges into when slept for <years>. \
+            \ CARRIES AQP-DOM::UCv_SleepingMultiplier'S OWN RANGE ENFORCE and nothing else -- \
+            \ the tier cap is a business rule and lives in UEV_VestaSleepYears, which the \
+            \ door runs first. The <account> argument is read for nothing here; it is present \
+            \ so a client can preview this and URCv_VestaFrozenOutput through one shape."
+        (let
+            (
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+            )
+            (UC_VestaForgeOutput amount
+                (ref-DOM::UCv_SleepingMultiplier years)
+                (ref-DPTF::UR_Decimals (UR_VestaNativeId)))
+        )
+    )
+    (defun URCv_VestaFrozenOutput:decimal (account:string amount:decimal)
+        @doc "How much native VESTA <amount> of Raw forges into when frozen. No duration \
+            \ term: the multiplier is the Elite tier and nothing else. \
+            \ CARRIES AQP-DOM::UCv_FrozenMultiplier'S TIER-3 FLOOR, and that enforce is the \
+            \ ONLY thing refusing a sub-tier-3 freeze -- deliberately, because 'cannot \
+            \ freeze' and 'freeze at no uplift' are different answers and only one of them is \
+            \ a multiplier."
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+            )
+            (UC_VestaForgeOutput amount
+                (ref-DOM::UCv_FrozenMultiplier
+                    (ref-DALOS::UR_Elite-Tier-Major account)
+                    (ref-DALOS::UR_Elite-Tier-Minor account))
+                (ref-DPTF::UR_Decimals (UR_VestaNativeId)))
+        )
+    )
+    ;;
+    ;;
+    ;;THE SAFE DERIVATIONS -- why they exist, because the need is not obvious.
+    ;;
+    ;;The owner's ruling puts every validation in the capability, and the capability must also
+    ;;ANNOUNCE the output amount. Those two pull against each other: the output has to be derived
+    ;;BEFORE the capability is acquired (it is an argument to it), so the derivation runs while
+    ;;nothing has been validated yet. If the derivation can throw, it becomes a validation in the
+    ;;function body -- exactly what the ruling forbids -- and it throws with the WRONG message,
+    ;;since the generic "1..25" refusal would beat the capability's tier-aware one.
+    ;;
+    ;;So every reader a door calls before `with-capability` is total: it returns zero or an empty
+    ;;id rather than refusing, and the capability does all the refusing. Nothing is skipped; the
+    ;;refusals simply all happen in one place, which is the point of the ruling.
+    (defun URC_VestaForgeIds:[string] ()
+        @doc "[primal raw condensed native], or four empty strings when the forge is unarmed. \
+            \ TOTAL: a default read, so it cannot fault on an unconfigured forge the way the \
+            \ per-field UR_ readers do."
+        (with-default-read VestaForge|Config VESTA-FORGE|CONFIG-KEY
+            { "primal-id" : "", "raw-id" : "", "condensed-id" : "", "native-id" : "" }
+            { "primal-id" := p, "raw-id" := r, "condensed-id" := c, "native-id" := n }
+            [p r c n])
+    )
+    (defun URC_VestaNativePrecision:integer ()
+        @doc "Native VESTA's decimals, or 0 when the forge is unarmed. TOTAL, for the same \
+            \ reason as URC_VestaForgeIds -- DPTF::UR_Decimals on an empty id would fault."
+        (let
+            (
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (native:string (at 3 (URC_VestaForgeIds)))
+            )
+            (if (= native "") 0 (ref-DPTF::UR_Decimals native))
+        )
+    )
+    (defun URC_VestaSleepingOutputSafe:decimal (amount:decimal years:integer)
+        @doc "What <amount> of Raw forges into when slept for <years>, or 0.0 when <years> is \
+            \ outside 1..25 or the forge is unarmed. TOTAL, so UEV_VestaSleepYears in the \
+            \ capability owns every refusal and gets to phrase it with the account's own cap."
+        (let
+            (
+                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+            )
+            (if (or (< years 1) (> years 25))
+                0.0
+                (UC_VestaForgeOutput amount
+                    (ref-DOM::UCv_SleepingMultiplier years) (URC_VestaNativePrecision)))
+        )
+    )
+    (defun URC_VestaFrozenOutputSafe:decimal (account:string amount:decimal)
+        @doc "What <amount> of Raw forges into when frozen, or 0.0 below Elite tier 3. TOTAL, \
+            \ so UEV_VestaFrozenTier in the capability owns the refusal -- see that function \
+            \ for why 'cannot freeze' must not be spelled as a zero multiplier."
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
+            )
+            (if (< major 3)
+                0.0
+                (UC_VestaForgeOutput amount
+                    (ref-DOM::UCv_FrozenMultiplier major
+                        (ref-DALOS::UR_Elite-Tier-Minor account))
+                    (URC_VestaNativePrecision)))
+        )
+    )
+    (defun URC_VestaForgeInputBurned:decimal ()
+        @doc "Total forge input consumed: Raw plus Condensed. The denominator of the forge's \
+            \ own uplift, and the figure to set against AQP-DOM's base-paid + bonus-minted -- \
+            \ the two should agree to whatever Primal has been collected but not yet forged."
+        (let
+            (
+                (row:object{VestaForge|LedgerSchema} (UR_VestaForgeLedger))
+            )
+            (+ (at "raw-burned" row) (at "condensed-burned" row))
+        )
+    )
+    (defun URC_VestaForgeNativeMinted:decimal ()
+        @doc "Total native VESTA minted by the forge, summed over the four end forms. SUMMED \
+            \ AND NOT STORED: a fifth counter is a number that can disagree with the four."
+        (let
+            (
+                (row:object{VestaForge|LedgerSchema} (UR_VestaForgeLedger))
+            )
+            (+ (at "plain-minted" row)
+                (+ (at "sleeping-minted" row)
+                    (+ (at "frozen-minted" row) (at "blessed-minted" row))))
+        )
+    )
+    (defun URC_VestaForgeUplift:decimal ()
+        @doc "The forge's own expansion: native VESTA minted over forge input consumed. 1.0 if \
+            \ every forger took a plain or blessed door; up to 2.25 if every one of them \
+            \ froze at the top tier. \
+            \ THE SECOND HALF OF THE EXPANSION COEFFICIENT. The first half is \
+            \ AQP-DOM::URC_MintExpansion, the elite multiplier applied on the way IN; this is \
+            \ the Sleeping/Frozen uplift applied on the way OUT. Multiplied together they are \
+            \ how much native VESTA exists per unit of nominal emission, which is the only \
+            \ figure that answers 'how fast is VESTA supply growing'. \
+            \ Answers 1.0 before the first forge rather than faulting on a zero divisor."
+        (let
+            (
+                (input:decimal (URC_VestaForgeInputBurned))
+            )
+            (if (<= input 0.0)
+                1.0
+                (floor (/ (URC_VestaForgeNativeMinted) input) 6))
+        )
+    )
+    (defun UEV_VestaFrozenTier (account:string)
+        @doc "Elite tier 3 or above, or there is no frozen door. \
+            \ LIFTED OUT OF UCv_FrozenMultiplier'S OWN ENFORCE so the refusal happens in the \
+            \ capability with every other one. The multiplier keeps its enforce -- it is \
+            \ intrinsic to that computation and other callers rely on it -- but a door must \
+            \ not reach it to find out whether it may open."
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
+            )
+            (enforce (>= major 3)
+                (format
+                    "Frozen VESTA requires Elite tier 3 or above; this account is tier {}"
+                    [major]))
+        )
+    )
+    (defun UEV_VestaForgeConfigured ()
+        @doc "Refuses every door while the four ids are unset. Its own message because every \
+            \ door dereferences that row in its FIRST let binding, and Pact's bare row-not- \
+            \ found names the table and the key but not the reason -- and the reason, on a \
+            \ freshly deployed round, is simply that A_SetVestaTokens has not run yet. \
+            \ O(1): a keyed default read, never a <keys> scan."
+        (enforce
+            (with-default-read VestaForge|Config VESTA-FORGE|CONFIG-KEY
+                { "native-id" : "" }
+                { "native-id" := n }
+                (!= n ""))
+            "The VESTA forge is not configured -- A_SetVestaTokens must run first")
+    )
+    (defun UEV_VestaSleepYears (account:string years:integer)
+        @doc "<years> must be a whole year in 1..the account's tier maximum. \
+            \ THE MESSAGE NAMES THE CAP, which is the point of having this at all: \
+            \ UCv_SleepingMultiplier would refuse an out-of-range year anyway, but with \
+            \ 'must be a whole number of years in 1..25' -- true, unhelpful, and the wrong \
+            \ reason when the real answer is that this account's tier allows ten."
+        (let
+            (
+                (cap-years:integer (URC_VestaMaxSleepYears account))
+            )
+            (enforce (and (>= years 1) (<= years cap-years))
+                (format
+                    "Sleeping VESTA takes 1..{} whole years at this account's Elite tier, not {}"
+                    [cap-years years]))
+        )
+    )
+    ;;
+    (defun WI_VestaForgeLedger:string
+        (raw-burned:decimal condensed-burned:decimal plain-minted:decimal
+         sleeping-minted:decimal frozen-minted:decimal blessed-minted:decimal)
+        @doc "Accumulate one forge into the ledger. Each door passes its own two figures and \
+            \ zero everywhere else, so the counters stay per end form and no door can \
+            \ accidentally credit another's column. \
+            \ WRITE, not INSERT or UPDATE: the first forge has no row to update and every \
+            \ later one has no row to insert. The read goes through UR_VestaForgeLedger so the \
+            \ defaulting lives in exactly one place. \
+            \ require SECURE -- granted by each of the four door capabilities, which is also \
+            \ what makes this unreachable except from a door that actually moved the value."
+        (require-capability (SECURE))
+        (let
+            (
+                (row:object{VestaForge|LedgerSchema} (UR_VestaForgeLedger))
+            )
+            (write VestaForge|Ledger VESTA-FORGE|CONFIG-KEY
+                (UDC_VestaForgeLedger
+                    (+ (at "raw-burned" row) raw-burned)
+                    (+ (at "condensed-burned" row) condensed-burned)
+                    (+ (at "plain-minted" row) plain-minted)
+                    (+ (at "sleeping-minted" row) sleeping-minted)
+                    (+ (at "frozen-minted" row) frozen-minted)
+                    (+ (at "blessed-minted" row) blessed-minted)))
+        )
+    )
+    ;;
+    (defun A_SetVestaTokens:string
+        (primal-id:string raw-id:string condensed-id:string native-id:string)
+        @doc "Records the four VESTA token ids. WRITE and not INSERT, so a typo is \
+            \ correctable before the lane goes live. \
+            \ \
+            \ AUTHORISATION FIRST, VALIDATION INSIDE THE CAPABILITY (owner ruling, \
+            \ 2026-09-14). A_SetIgnisDistributionLimits one submodule up does the opposite -- \
+            \ its argument enforces run before with-capability -- and that is the shadowed- \
+            \ gate shape: a stranger passing a bad id would be turned away by the validation \
+            \ and never reach the admin guard, so a red-team test could report a refusal and \
+            \ prove nothing. \
+            \ \
+            \ ALL FOUR IDS MUST EXIST AND BE DISTINCT. The forge dereferences them without \
+            \ re-checking, and the cheap place to fail is here: a typo'd <raw-id> would \
+            \ otherwise surface inside a user's forge transaction, and a <native-id> equal to \
+            \ <raw-id> would make C_MintVesta burn and mint the same token -- which balances \
+            \ to a no-op fee and looks like it worked."
+        (with-capability (DSP|VESTA-FORGE-CONFIG)
+            (let
+                (
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (ids:[string] [primal-id raw-id condensed-id native-id])
+                )
+                (map (lambda (i:string) (ref-DPTF::UEV_id i)) ids)
+                (enforce (= 4 (length (distinct ids)))
+                    "The four VESTA token ids must be distinct")
+                ;;ALL FOUR MUST CARRY THE SAME PRECISION, and this is not tidiness. The whole
+                ;;chain Primal -> Raw/Condensed -> VESTA moves one unit of value through four
+                ;;tokens, and UC_VestaForgeOutput floors to the OUTPUT token's decimals. Give
+                ;;Raw more decimals than VESTA and every forge call silently truncates the
+                ;;forger's input -- conservatively, so nothing ever breaks, nothing fails an
+                ;;assertion, and value quietly evaporates on every call forever. The cheap
+                ;;place to refuse that is the one transaction that chooses the four.
+                (enforce
+                    (= 1 (length (distinct
+                            (map (lambda (i:string) (ref-DPTF::UR_Decimals i)) ids))))
+                    "All four VESTA tokens must carry the same number of decimals")
+                (write VestaForge|Config VESTA-FORGE|CONFIG-KEY
+                    { "primal-id"    : primal-id
+                    , "raw-id"       : raw-id
+                    , "condensed-id" : condensed-id
+                    , "native-id"    : native-id })
+                (format
+                    "VESTA forge configured -- primal {}, raw {}, condensed {}, native {}"
+                    [primal-id raw-id condensed-id native-id])
+            )
+        )
+    )
+    ;;
+    ;;THE FOUR DOORS. Owner ruling, 2026-12-02, and the shape below is the ruling:
+    ;;
+    ;;  "all the Talos function transfer mint transfer must be in the C_ function ... This whole
+    ;;   flow of talos functions must be visible in the C_ function one after another step by
+    ;;   step ... We do all computations in the C_ function, then we pass them to the capability
+    ;;   to expose them, we run in the capability all the validation and composing of other
+    ;;   capabilities needed. then in the body of the C_ function we simply take all the steps
+    ;;   one by one, and numerotate them."
+    ;;
+    ;;WHAT THIS REPLACES, and why the old shape was worse. Three of the five legs lived inside a
+    ;;shared `XI_VestaForgeBurnAndMint`, so a reader of `C_MintSleepingVesta` saw TWO calls -- a
+    ;;helper and a sleep -- and had to open another function to learn that a transfer, a burn and
+    ;;a mint happened in between. The helper saved nine lines across four doors and cost every
+    ;;reader the flow. It is gone; each door now reads top to bottom as what it does.
+    ;;
+    ;;NOTHING MOVED BETWEEN ACCOUNTS THAT DID NOT MOVE BEFORE. The legs are the same calls in the
+    ;;same order with the same arguments -- `REPL/modules/VESTA-FORGE.repl` asserts the same
+    ;;balances, the same supplies and the same conduit-is-flat invariant it always did.
+    (defun C_MintVesta:string (patron:string executor:string amount:decimal)
+        @doc "RAW VESTA -> VESTA, one for one. The plain door: no uplift, no lock, no tier \
+            \ requirement, open to every holder of Raw at any Elite tier. \
+            \ \
+            \ Executor: ENFORCED INDIRECTLY, by step 1 -- TS01-C1::DPTF|C_Transfer -> \
+            \ TFT::C_Transfer -> DPTF|C>X-TRANSFER -> CAP_EnforceAccountOwnership. No executee. \
+            \ (patron/executor canon 2.2, indirect route named.) \
+            \ \
+            \ The multiplier is a literal 1.0 rather than an absent term, so this door prices \
+            \ through UC_VestaForgeOutput like the other three and the floor-to-precision \
+            \ behaviour cannot differ between them."
+        (let*
+            (
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ids:[string] (URC_VestaForgeIds))
+                (raw:string (at 1 ids))
+                (native:string (at 3 ids))
+                (out:decimal (UC_VestaForgeOutput amount 1.0 (URC_VestaNativePrecision)))
+            )
+            (with-capability (DSP|C>MINT-VESTA executor raw amount native out)
+                ;;1]The forger hands the Raw VESTA to the Dispenser.
+                ;;  MOVED BEFORE IT IS BURNED, and it has to be: DPTF|C>BURN enforces
+                ;;  UEV_AccountBurnState on the account being DEBITED, so burning straight out
+                ;;  of <executor> would need every Raw holder to carry a burn role on Raw.
+                (ref-TS01-C1::DPTF|C_Transfer patron executor VESTA-FORGE|CONDUIT raw amount true)
+                ;;2]The Dispenser burns it -- a forge input is consumed, never held.
+                (ref-TS01-C1::DPTF|C_Burn patron VESTA-FORGE|CONDUIT raw amount)
+                ;;3]The Dispenser mints the native VESTA the forger paid for.
+                (ref-TS01-C1::DPTF|C_Mint patron VESTA-FORGE|CONDUIT native out false)
+                ;;4]And hands it on. The conduit ends the call flat.
+                (ref-TS01-C1::DPTF|C_Transfer patron VESTA-FORGE|CONDUIT executor native out true)
+                ;;5]And the ledger records what this door consumed and what it created.
+                (WI_VestaForgeLedger amount 0.0 out 0.0 0.0 0.0)
+                (format "Forged {} RAW VESTA into {} VESTA" [amount out])
+            )
+        )
+    )
+    (defun C_MintSleepingVesta:string
+        (patron:string executor:string amount:decimal years:integer)
+        @doc "RAW VESTA -> SLEEPING VESTA. Burns <amount> Raw, mints amount x VM(<years>) \
+            \ native VESTA, and puts ALL of it to sleep for <years> whole years with \
+            \ <executor> as the beneficiary. VST escrows the VESTA on VST|SC_NAME and issues \
+            \ a DPOF nonce whose immutable meta-data carries the release date. \
+            \ \
+            \ Executor: ENFORCED INDIRECTLY, by step 1 -- see C_MintVesta's own note. \
+            \ \
+            \ THE UPLIFT IS A PRICE, NOT A BONUS. Forging 100 Raw into 119.7 Sleeping VESTA \
+            \ does not put 119.7 spendable VESTA into circulation; it locks 119.7 away and \
+            \ issues a dated claim on it. \
+            \ \
+            \ THE YEAR CAP IS THE CAPABILITY'S, not this body's. <years> derives <out>, which \
+            \ is an ARGUMENT to the capability -- so the derivation has to run first, and it is \
+            \ TOTAL (URC_VestaSleepingOutputSafe returns 0.0 out of range) precisely so that it \
+            \ cannot refuse before UEV_VestaSleepYears gets to refuse properly."
+        (let*
+            (
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                (ids:[string] (URC_VestaForgeIds))
+                (raw:string (at 1 ids))
+                (native:string (at 3 ids))
+                (out:decimal (URC_VestaSleepingOutputSafe amount years))
+            )
+            (with-capability (DSP|C>MINT-SLEEPING-VESTA executor raw amount native out years)
+                ;;1]The forger hands the Raw VESTA to the Dispenser.
+                (ref-TS01-C1::DPTF|C_Transfer patron executor VESTA-FORGE|CONDUIT raw amount true)
+                ;;2]The Dispenser burns it.
+                (ref-TS01-C1::DPTF|C_Burn patron VESTA-FORGE|CONDUIT raw amount)
+                ;;3]The Dispenser mints the uplifted native VESTA.
+                (ref-TS01-C1::DPTF|C_Mint patron VESTA-FORGE|CONDUIT native out false)
+                ;;4]And puts ALL of it to sleep for <years>, with the forger as beneficiary.
+                ;;  VST escrows the VESTA and hands back the DPOF claim; there is no separate
+                ;;  step 5 handing a token on, because C_Sleep credits <executor> directly.
+                (ref-TS01-C2::VST|C_Sleep patron VESTA-FORGE|CONDUIT executor native out
+                    (* years VESTA-FORGE|SECONDS-PER-YEAR))
+                ;;5]And the ledger records what this door consumed and what it created.
+                (WI_VestaForgeLedger amount 0.0 0.0 out 0.0 0.0)
+                (format "Forged {} RAW VESTA into {} VESTA, asleep for {} year(s)"
+                    [amount out years])
+            )
+        )
+    )
+    (defun C_MintFrozenVesta:string (patron:string executor:string amount:decimal)
+        @doc "RAW VESTA -> FROZEN VESTA. Burns <amount> Raw, mints amount x FM(tier) native \
+            \ VESTA, and freezes all of it to <executor>. \
+            \ \
+            \ Executor: ENFORCED INDIRECTLY, by step 1 -- see C_MintVesta's own note. \
+            \ \
+            \ NO DURATION AND NO CHOICE: the multiplier is the account's Elite tier and \
+            \ nothing else, and below tier 3 there is no frozen door at all -- refused by \
+            \ UEV_VestaFrozenTier in the capability, which names the account's own tier. \
+            \ FREEZING IS ONE-WAY -- VST has no C_Unfreeze -- so the escrowed VESTA never \
+            \ comes back, which is exactly what the 1.40x-to-2.25x uplift is paying for."
+        (let*
+            (
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                (ids:[string] (URC_VestaForgeIds))
+                (raw:string (at 1 ids))
+                (native:string (at 3 ids))
+                (out:decimal (URC_VestaFrozenOutputSafe executor amount))
+            )
+            (with-capability (DSP|C>MINT-FROZEN-VESTA executor raw amount native out)
+                ;;1]The forger hands the Raw VESTA to the Dispenser.
+                (ref-TS01-C1::DPTF|C_Transfer patron executor VESTA-FORGE|CONDUIT raw amount true)
+                ;;2]The Dispenser burns it.
+                (ref-TS01-C1::DPTF|C_Burn patron VESTA-FORGE|CONDUIT raw amount)
+                ;;3]The Dispenser mints the uplifted native VESTA.
+                (ref-TS01-C1::DPTF|C_Mint patron VESTA-FORGE|CONDUIT native out false)
+                ;;4]And freezes all of it to the forger. One-way.
+                (ref-TS01-C2::VST|C_Freeze patron VESTA-FORGE|CONDUIT executor native out)
+                ;;5]And the ledger records what this door consumed and what it created.
+                (WI_VestaForgeLedger amount 0.0 0.0 0.0 out 0.0)
+                (format "Forged {} RAW VESTA into {} FROZEN VESTA" [amount out])
+            )
+        )
+    )
+    (defun C_MintBlessedVesta:string (patron:string executor:string amount:decimal)
+        @doc "CONDENSED VESTA -> BLESSED VESTA, one for one. \
+            \ \
+            \ Executor: ENFORCED INDIRECTLY, by step 1 -- see C_MintVesta's own note. \
+            \ \
+            \ THE ONLY DOOR CONDENSED HAS, and the only door that does not take Raw. No \
+            \ uplift and no tier requirement: Condensed is already the above-dominance half \
+            \ of a payout, so it has already been earned at a premium. \
+            \ Blessing is one-way like freezing -- there is no C_Unbless."
+        (let*
+            (
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                (ids:[string] (URC_VestaForgeIds))
+                (condensed:string (at 2 ids))
+                (native:string (at 3 ids))
+                (out:decimal (UC_VestaForgeOutput amount 1.0 (URC_VestaNativePrecision)))
+            )
+            (with-capability (DSP|C>MINT-BLESSED-VESTA executor condensed amount native out)
+                ;;1]The forger hands the Condensed VESTA to the Dispenser.
+                (ref-TS01-C1::DPTF|C_Transfer patron executor VESTA-FORGE|CONDUIT
+                    condensed amount true)
+                ;;2]The Dispenser burns it.
+                (ref-TS01-C1::DPTF|C_Burn patron VESTA-FORGE|CONDUIT condensed amount)
+                ;;3]The Dispenser mints the native VESTA it bought.
+                (ref-TS01-C1::DPTF|C_Mint patron VESTA-FORGE|CONDUIT native out false)
+                ;;4]And blesses all of it to the forger. One-way.
+                (ref-TS01-C2::VST|C_Bless patron VESTA-FORGE|CONDUIT executor native out)
+                ;;5]And the ledger records what this door consumed and what it created.
+                (WI_VestaForgeLedger 0.0 amount 0.0 0.0 0.0 out)
+                (format "Forged {} CONDENSED VESTA into {} BLESSED VESTA" [amount out])
+            )
+        )
+    )
+
+    ;;<=========================================================================>
+    ;;
+    ;;  [VestaMinter SubModule]
+    ;;<=========================================================================>
+    ;;{3}
+    ;; Mints Primal VESTA onto DSP1 (the standard dispenser; PureV52/13 already granted it \
+    ;; the Primal mint role) and injects it into five Standard Score Aggregators. 100
+    ;; PVESTA/day once UnityVault is active (from block 1,000,000); 94/day before that, since
+    ;; UnityVault's 6% leg is not merely skipped before its own genesis, it is NEVER WRITTEN
+    ;; to the day's row at all -- `(length legs)` is 4 before block 1,000,000 and 5 from it
+    ;; onward, which is the one way this ledger's row shape differs from the other two.
+    ;;
+    ;; LEDGERED, same shape as OuroEmission/IgnisDistribution: each leg's amount is FIXED at
+    ;; record time, never re-derived, so a leg settled hours or days late still pays exactly
+    ;; what that day's row said. SIMPLER than both of those in one respect -- every share is
+    ;; a FLAT PERCENT OF A FIXED CONCEPTUAL 100, not a ratio rescaled from a moving total, so
+    ;; no dust-absorption leg is needed: 13+20+27+34=94 and +6=100 EXACTLY, every one of the
+    ;; five already a whole PVESTA unit (24 decimals of headroom either way).
+    ;;
+    ;; ONE KIND, "inject", straight out of DSP1 -- a STANDARD account, so (unlike
+    ;; IgnisDistributor's Autostake leg, which needed a relay off a SMART one) nothing stands
+    ;; between the mint and the five injects.
+    ;;
+    ;; TARGET IDS ARE HARDCODED LITERALS, confirmed live in Deploy/PureV52/README.md
+    ;; (transaction 14's table) and Deploy/PureV52/18_MANUAL_add-vestamaker-primal-lane.pact
+    ;; (VestaMakerVault's own probe) -- same reasoning as IGNIS-DIST|*: none of these five is
+    ;; re-derivable after the block it was created in, and all five already exist.
+    (defconst VESTA-MINT|GENESIS-BLOCK:integer 800000
+        "First block VestaMinter is allowed to fire at all. Its OWN constant, independent of \
+        \ OURO|EMISSION-GENESIS-BLOCK / IGNIS-DIST|GENESIS-BLOCK / CUSTODIANS-DRAIN|GENESIS- \
+        \ BLOCK even though all four share the same value today -- same discipline as every \
+        \ other submodule's own genesis constant in this module.")
+    (defconst VESTA-MINT|UNITY-GENESIS-BLOCK:integer 1000000
+        "UnityVault's OWN, LATER genesis. Below it, UnityVault's leg is not generated: the \
+        \ day's row carries four legs, not five, and the daily mint is 94 PVESTA, not 100.")
+    (defconst VESTA-MINT|UNITY-VAULT:string "UnityVault-g7T0BfIwYqWN")
+    (defconst VESTA-MINT|VESTAMAKER-VAULT:string "VestaMakerVault-u-w5Z6mfnao2")
+    (defconst VESTA-MINT|STOICISM-VAULT:string "StoicismVault-VbI5pmK2CWEf")
+    (defconst VESTA-MINT|OURO-LP-FARM:string "OuroLpFarm-x_P-KU2bWWt9")
+    (defconst VESTA-MINT|SILVER-STOA-LP-FARM:string "SilverStoaLpFarm-TauC554dYjI9")
+    (defconst VESTA-MINT-LEG|VESTAMAKER:integer 1)
+    (defconst VESTA-MINT-LEG|STOICISM:integer 2)
+    (defconst VESTA-MINT-LEG|OUROLPFARM:integer 3)
+    (defconst VESTA-MINT-LEG|SILVERSTOALPFARM:integer 4)
+    (defconst VESTA-MINT-LEG|UNITY:integer 5)
+    ;;{2}
+    (defschema VestaEmissionLeg|Schema
+        @doc "One distribution obligation, same shape as EmissionLeg|Schema and \
+            \ IgnisDistributionLeg|Schema. `kind` is always \"inject\" today -- carried as a \
+            \ field rather than dropped, so a future kind (a fuel leg, say) costs no schema \
+            \ migration."
+        kind:string
+        rt-id:string
+        amount:decimal
+        target:string
+        executed:bool)
+    (defschema VestaEmission|Schema
+        @doc "One day's VESTA emission record. `legs` is FOUR long before UnityVault's \
+            \ genesis and FIVE from it onward -- the only ledger in this module whose row \
+            \ shape changes day to day."
+        day:integer
+        block-height:integer
+        amount:decimal
+        legs:[object{VestaEmissionLeg|Schema}])
+    (defschema VestaEmission|CursorSchema
+        @doc "Two gapless high-water marks, same shape as OuroEmission|CursorSchema."
+        last-recorded-day:integer
+        last-settled-day:integer)
+    ;;{2}
+    (deftable VestaEmission:{VestaEmission|Schema})
+    (deftable VestaEmission|Cursor:{VestaEmission|CursorSchema})
+    ;;<==========>
+    ;;CAPABILITIES
+    (defcap DSP|VESTA-MINTER-RECORD ()
+        @doc "Gates minting + writing one day's VESTA emission row. Composes GOV|DSP_ADMIN \
+            \ only -- the mint itself is authorized by DSP1's own account guard inside \
+            \ DPTF|C_Mint; this cap only proves the call is the blessed flow."
+        @event
+        (compose-capability (GOV|DSP_ADMIN))
+    )
+    (defcap DSP|VESTA-MINTER-SETTLE (day:integer leg:integer)
+        @doc "Gates settling one leg of one day's VESTA emission. Composes GOV|DSP_ADMIN \
+            \ only -- the actual movement is authorized by DSP1's own account guard inside \
+            \ CC_Inject (a STANDARD account, same as every other DSP1-sourced inject in this \
+            \ module); this cap only proves the call is the blessed flow."
+        @event
+        (compose-capability (GOV|DSP_ADMIN))
+    )
+    ;;<=======>
+    ;;FUNCTIONS
+    (defun UC_VestaEmissionDay:integer (block-height:integer)
+        @doc "Which day-bracket <block-height> falls in, 0 before genesis. Its OWN pure \
+            \ compute, deliberately not UC_EmissionDay/UC_IgnisDistributionDay -- same \
+            \ 2,880-block bracket width (a chain-cadence fact, safe to share), independent \
+            \ genesis constant (a policy choice, not safe to share even though it is 800000 \
+            \ in all three today)."
+        (if (< block-height VESTA-MINT|GENESIS-BLOCK)
+            0
+            (+ 1 (/ (- block-height VESTA-MINT|GENESIS-BLOCK) OURO|EMISSION-BLOCKS-PER-DAY))
+        )
+    )
+    (defun UDC_VestaEmissionLegs:[object{VestaEmissionLeg|Schema}]
+        (primal-id:string unity-active:bool)
+        @doc "Builds the day's leg rows. FOUR when <unity-active> is false, FIVE when true -- \
+            \ UnityVault's leg is APPENDED, never zeroed, so a pre-genesis day's row has no \
+            \ fifth element to ever execute rather than one that starts executed:false and \
+            \ stays that way forever."
+        (let
+            (
+                (four:[object{VestaEmissionLeg|Schema}]
+                    [
+                      { "kind" : "inject", "rt-id" : primal-id, "amount" : 13.0
+                      , "target" : VESTA-MINT|VESTAMAKER-VAULT, "executed" : false }
+                      { "kind" : "inject", "rt-id" : primal-id, "amount" : 20.0
+                      , "target" : VESTA-MINT|STOICISM-VAULT, "executed" : false }
+                      { "kind" : "inject", "rt-id" : primal-id, "amount" : 27.0
+                      , "target" : VESTA-MINT|OURO-LP-FARM, "executed" : false }
+                      { "kind" : "inject", "rt-id" : primal-id, "amount" : 34.0
+                      , "target" : VESTA-MINT|SILVER-STOA-LP-FARM, "executed" : false }
+                    ]
+                )
+            )
+            (if unity-active
+                (+ four
+                    [ { "kind" : "inject", "rt-id" : primal-id, "amount" : 6.0
+                      , "target" : VESTA-MINT|UNITY-VAULT, "executed" : false } ])
+                four
+            )
+        )
+    )
+    (defun UR_VestaEmissionDay:object{VestaEmission|Schema} (day:integer)
+        @doc "One day's emission record. POINT READ. Fails if the day was never recorded; \
+            \ use URC_VestaEmissionLastRecorded to know how far it goes."
+        (read VestaEmission (int-to-str 10 day))
+    )
+    (defun UR_VestaEmissionLegs:[object{VestaEmissionLeg|Schema}] (day:integer)
+        @doc "The day's distribution obligations, in row order -- FOUR or FIVE long, see \
+            \ VestaEmission|Schema's own doc."
+        (at "legs" (UR_VestaEmissionDay day))
+    )
+    (defun UR_VestaEmissionLeg:object{VestaEmissionLeg|Schema} (day:integer leg:integer)
+        @doc "ONE leg of one day, by its VESTA-MINT-LEG|* NUMBER. Callers MUST check \
+            \ URC_VestaEmissionLegExists first on a day that might predate UnityVault's \
+            \ genesis -- leg 5 on a four-leg day is a raw out-of-bounds read, not a friendly \
+            \ refusal, because the valid range is STATE-DEPENDENT (today's own row length) \
+            \ and so cannot be a UCv_-style fixed argument-domain enforce the way \
+            \ UCv_EmissionLegIndex/UCv_IgnisDistributionLegIndex's bounds are."
+        (at (- leg 1) (UR_VestaEmissionLegs day))
+    )
+    (defun URC_VestaEmissionLegExists:bool (day:integer leg:integer)
+        @doc "Does leg <leg> exist in day <day>'s row at all? False for leg 5 (UNITY) on any \
+            \ day recorded before UnityVault's genesis -- the question AA_VestaMinterLeg asks \
+            \ before it ever calls UR_VestaEmissionLeg."
+        (<= leg (length (UR_VestaEmissionLegs day)))
+    )
+    (defun URC_VestaEmissionLegExecuted:bool (day:integer leg:integer)
+        @doc "Has this leg already been settled? False (not an error) for a leg that does \
+            \ not exist in this day's row at all -- URC_VestaEmissionLegExists is the \
+            \ question that tells the two apart."
+        (and (URC_VestaEmissionLegExists day leg) (at "executed" (UR_VestaEmissionLeg day leg)))
+    )
+    (defun URC_VestaEmissionOutstanding:[object{VestaEmissionLeg|Schema}] (day:integer)
+        @doc "The legs of this day that are STILL OWED. Empty means the day is fully \
+            \ distributed -- whether that day has four legs or five."
+        (filter
+            (lambda (l:object{VestaEmissionLeg|Schema}) (not (at "executed" l)))
+            (UR_VestaEmissionLegs day))
+    )
+    (defun URC_VestaEmissionSettled:bool (day:integer)
+        @doc "True when every leg of this day -- however many it has -- has been settled."
+        (= 0 (length (URC_VestaEmissionOutstanding day)))
+    )
+    (defun URC_VestaEmissionLastRecorded:integer ()
+        @doc "The highest day-bracket already recorded, 0 before the first mint."
+        (with-default-read VestaEmission|Cursor "cursor"
+            { "last-recorded-day" : 0 }
+            { "last-recorded-day" := d }
+            d
+        )
+    )
+    (defun URC_VestaEmissionLastSettled:integer ()
+        @doc "The highest day whose distribution is COMPLETE. 0 before the first one. \
+            \ Gapless by construction, same as the other two ledgers' own cursors."
+        (with-default-read VestaEmission|Cursor "cursor"
+            { "last-settled-day" : 0 }
+            { "last-settled-day" := d }
+            d
+        )
+    )
+    (defun URC_VestaEmissionFirstUnsettled:integer ()
+        @doc "The OLDEST day that is recorded but not fully distributed, or 0 when there is \
+            \ no outstanding debt. THIS IS WHAT THE CRONOTON'S SETTLEMENT STEPS CALL."
+        (let
+            (
+                (next:integer (+ 1 (URC_VestaEmissionLastSettled)))
+            )
+            (if (> next (URC_VestaEmissionLastRecorded)) 0 next)
+        )
+    )
+    ;;Protection: Class 3 — Custom: DSP|VESTA-MINTER-RECORD
+    (defun XI_RecordVestaEmission
+        (day:integer block-height:integer amount:decimal legs:[object{VestaEmissionLeg|Schema}])
+        @doc "Write one day's VESTA emission record and advance the recorded cursor. INSERT, \
+            \ never update -- a day is recorded once and the row is the proof it happened."
+        (require-capability (DSP|VESTA-MINTER-RECORD))
+        (insert VestaEmission (int-to-str 10 day)
+            { "day" : day
+            , "block-height" : block-height
+            , "amount" : amount
+            , "legs" : legs })
+        (write VestaEmission|Cursor "cursor"
+            { "last-recorded-day" : day
+            ;;PRESERVED, never reset: the settled mark is the settlement's own business.
+            , "last-settled-day" : (URC_VestaEmissionLastSettled) })
+    )
+    ;;Protection: Class 3 — Custom: DSP|VESTA-MINTER-SETTLE
+    (defun XI_MarkVestaEmissionLeg (day:integer leg:integer)
+        @doc "Record that one leg of one day's emission has been PAID, and advance the \
+            \ settled high-water mark if that completed the day. Same co-location safety \
+            \ property as XI_MarkOuroEmissionLeg/XI_MarkIgnisDistributionLeg: called in the \
+            \ SAME transaction as the payment, by AA_VestaMinterLeg and only by it."
+        (require-capability (DSP|VESTA-MINTER-SETTLE day leg))
+        (let
+            (
+                (n:integer (length (UR_VestaEmissionLegs day)))
+            )
+            (update VestaEmission (int-to-str 10 day)
+                { "legs" :
+                    (map
+                        (lambda (i:integer)
+                            (let
+                                (
+                                    (l:object{VestaEmissionLeg|Schema} (UR_VestaEmissionLeg day i))
+                                )
+                                (if (= i leg) (+ { "executed" : true } l) l)
+                            ))
+                        (enumerate 1 n)) })
+        )
+        (write VestaEmission|Cursor "cursor"
+            { "last-recorded-day" : (URC_VestaEmissionLastRecorded)
+            ;;Reads the row written one form above, so `settled` already counts this leg.
+            , "last-settled-day" :
+                (if (and (URC_VestaEmissionSettled day)
+                         (= day (+ 1 (URC_VestaEmissionLastSettled))))
+                    day
+                    (URC_VestaEmissionLastSettled)) })
+    )
+    (defun A_VestaMinterRecord:[decimal] ()
+        @doc "CORE: mint today's PVESTA (94 or 100, by UnityVault's own genesis) and write \
+            \ the day's split as a ledger row, exactly ONCE per day-bracket. Returns [] on \
+            \ every no-op (pre-genesis, or already recorded for this bracket) and \
+            \ [amount-minted] once a row is written. Called by BOTH the single-tx FullFlow \
+            \ and the chained StepZero reporter, so the two paths cannot drift."
+        (with-capability (DSP|VESTA-MINTER-RECORD)
+            (let
+                (
+                    (bh:integer (at "block-height" (chain-data)))
+                )
+                (if (< bh VESTA-MINT|GENESIS-BLOCK)
+                    []
+                    (let
+                        (
+                            (today:integer (UC_VestaEmissionDay bh))
+                        )
+                        (if (<= today (URC_VestaEmissionLastRecorded))
+                            []
+                            (let
+                                (
+                                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                                    (primal-id:string (UR_VestaPrimalId))
+                                    (dsp1:string DSP1|SC_NAME)
+                                    (unity-active:bool (>= bh VESTA-MINT|UNITY-GENESIS-BLOCK))
+                                )
+                                (let
+                                    (
+                                        (legs:[object{VestaEmissionLeg|Schema}]
+                                            (UDC_VestaEmissionLegs primal-id unity-active))
+                                    )
+                                    (let
+                                        (
+                                            (amount:decimal
+                                                (fold (+) 0.0
+                                                    (map
+                                                        (lambda (l:object{VestaEmissionLeg|Schema}) (at "amount" l))
+                                                        legs)))
+                                        )
+                                        (ref-TS01-C1::DPTF|C_Mint
+                                            GASLESS-PATRON dsp1 primal-id amount false)
+                                        (XI_RecordVestaEmission today bh amount legs)
+                                        [amount]
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+        )
+    )
+    (defun A_VestaMinterStepZero:string ()
+        @doc "STEP 0 OF THE CRONOTON: run the record, and SAY WHAT HAPPENED. A thin reporter \
+            \ over A_VestaMinterRecord, which it calls and does not copy -- same split \
+            \ discipline A_OuroMinterStageTwoStepZero/A_IgnisDistributorStepZero use."
+        (let
+            (
+                (bh:integer (at "block-height" (chain-data)))
+            )
+            (if (< bh VESTA-MINT|GENESIS-BLOCK)
+                (format
+                    "VestaMinter no-op -- not yet started: block {} of {}, {} block(s) to\
+                    \ genesis."
+                    [bh VESTA-MINT|GENESIS-BLOCK (- VESTA-MINT|GENESIS-BLOCK bh)])
+                (let
+                    (
+                        (today:integer (UC_VestaEmissionDay bh))
+                    )
+                    (if (<= today (URC_VestaEmissionLastRecorded))
+                        (format
+                            "VestaMinter no-op -- today's emission is already recorded; {}\
+                            \ leg(s) still owed."
+                            [(length (URC_VestaEmissionOutstanding today))])
+                        (let
+                            (
+                                (recorded:[decimal] (A_VestaMinterRecord))
+                                (day:integer (URC_VestaEmissionLastRecorded))
+                            )
+                            (format
+                                "VestaMinter minted {} PVESTA for day {} -- {} leg(s) written,\
+                                \ none settled yet."
+                                [(at 0 recorded) day (length (URC_VestaEmissionOutstanding day))])
+                        )
+                    )
+                )
+            )
+        )
+    )
+    (defun AA_VestaMinterLeg:string (day:integer leg:integer)
+        @doc "Settle ONE leg of ONE day's VESTA emission, and mark it settled, in ONE \
+            \ transaction. Same shape as AA_OuroMinterStageTwoLeg/AA_IgnisDistributorLeg: the \
+            \ amount/token/target come from the row RECORD wrote and are never re-derived, \
+            \ idempotent and silent on an already-settled leg, a not-yet-due day, OR a leg \
+            \ that does not exist in this day's row at all (UnityVault, on a pre-genesis \
+            \ day). \
+            \ \
+            \ ONE KIND ONLY: \"inject\", straight out of DSP1 -- a STANDARD account, so \
+            \ (unlike IgnisDistributor's Autostake leg) no relay is ever needed here. \
+            \ \
+            \ AA_: CC_Inject is a heavy scan."
+        (if (or (< day 1)
+                (or (> day (URC_VestaEmissionLastRecorded))
+                    (or (not (URC_VestaEmissionLegExists day leg))
+                        (URC_VestaEmissionLegExecuted day leg))))
+            (format
+                "VestaMinter leg no-op -- leg {} of day {} is already settled, not due, or\
+                \ does not exist yet"
+                [leg day])
+            (with-capability (DSP|VESTA-MINTER-SETTLE day leg)
+                (let
+                    (
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                        (l:object{VestaEmissionLeg|Schema} (UR_VestaEmissionLeg day leg))
+                    )
+                    (let
+                        (
+                            (rt:string (at "rt-id" l))
+                            (amount:decimal (at "amount" l))
+                            (target:string (at "target" l))
+                        )
+                        (ref-TS02-C3::AQP-FVT|CC_Inject
+                            GASLESS-PATRON DSP1|SC_NAME target rt amount)
+                        (XI_MarkVestaEmissionLeg day leg)
+                        (format
+                            "VestaMinter day {} leg {} settled -- {} {} to {}{}"
+                            [day leg amount rt target
+                             (if (URC_VestaEmissionSettled day)
+                                 " (day now FULLY distributed)"
+                                 (format " ({} leg(s) still owed)"
+                                     [(length (URC_VestaEmissionOutstanding day))]))])
+                    )
+                )
+            )
+        )
+    )
+    (defun AA_VestaMinterFullFlow:string ()
+        @doc "The whole VestaMinter flow in ONE transaction: record, then every leg that \
+            \ exists this day (four before UnityVault's genesis, five from it onward). Calls \
+            \ A_VestaMinterRecord and AA_VestaMinterLeg and copies neither, so the single-tx \
+            \ and chained variants run the SAME code and cannot drift. \
+            \ \
+            \ EXPECTED TO BE REFUSED FOR GAS ON A MINT DAY, same reasoning as the other two \
+            \ ledgered flows: khronoton's try-single-tx-first treats a gas refusal as 'does \
+            \ not fit' and falls through to the chain with no fire recorded. \
+            \ \
+            \ AA_: CC_Inject is a heavy scan, reached up to five times."
+        (let
+            (
+                (r:[decimal] (A_VestaMinterRecord))
+            )
+            (if (= 0 (length r))
+                ;;THE SAME TWO CASES STEP ZERO REPORTS, worded identically.
+                (if (< (at "block-height" (chain-data)) VESTA-MINT|GENESIS-BLOCK)
+                    (format
+                        "VestaMinter no-op -- not yet started: block {} of {}, {} block(s)\
+                        \ to genesis."
+                        [(at "block-height" (chain-data)) VESTA-MINT|GENESIS-BLOCK
+                         (- VESTA-MINT|GENESIS-BLOCK (at "block-height" (chain-data)))])
+                    (format
+                        "VestaMinter no-op -- today's emission is already recorded; {} leg(s)\
+                        \ still owed."
+                        [(length
+                            (URC_VestaEmissionOutstanding (URC_VestaEmissionLastRecorded)))])
+                )
+                (let
+                    (
+                        (day:integer (URC_VestaEmissionLastRecorded))
+                        (n:integer (length (UR_VestaEmissionLegs (URC_VestaEmissionLastRecorded))))
+                    )
+                    (map
+                        (lambda (leg:integer) (AA_VestaMinterLeg day leg))
+                        (enumerate 1 n))
+                    (format
+                        "VestaMinter day {} complete -- {} PVESTA minted, {} leg(s) outstanding"
+                        [day (at 0 r) (length (URC_VestaEmissionOutstanding day))])
+                )
+            )
+        )
+    )
+
 )
 
-;; --- tables for 03_DSP+.pact (4 defined) ---
+;; --- tables for 03_DSP+.pact (11 defined) ---
 ;; UPGRADE MODE: this module is assumed already deployed, so its
 ;; tables already exist and (create-table) would ABORT the whole
 ;; transaction. They are listed here, commented, for reference.
@@ -1780,4 +3821,11 @@
 ;; (create-table P|MT)
 ;; (create-table OuroEmission)
 ;; (create-table OuroEmission|Cursor)
+;; (create-table IgnisDistribution)
+;; (create-table IgnisDistribution|Cursor)
+;; (create-table IgnisDistribution|Config)
+;; (create-table VestaForge|Config)
+;; (create-table VestaForge|Ledger)
+;; (create-table VestaEmission)
+;; (create-table VestaEmission|Cursor)
 

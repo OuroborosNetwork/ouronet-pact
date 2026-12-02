@@ -337,7 +337,7 @@
 (let
     (
         (ref-EQ:module{EquityV6} EQUITY)
-        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (eq-id:string "E|TSEQ-98c486052a51")
         (t3:integer (ref-EQ::URC_SingleSharePerMillions "E|TSEQ-98c486052a51" 3))
     )
@@ -405,7 +405,7 @@
 (let
     (
         (ref-DPDC:module{DpdcV3} DPDC)
-        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (eq-id:string "E|TSEQ-98c486052a51")
     )
     (map print
@@ -423,7 +423,7 @@
 (update DPDC.DPSF|T|Nonces (concat ["E|TSEQ-98c486052a51" "|" "1"]) { "nonce-supply" : 10000000 })
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (eq-id:string "E|TSEQ-98c486052a51")
     )
     (map print
@@ -446,7 +446,7 @@
 (update DPDC.DPSF|T|Nonces (concat ["E|TSEQ-98c486052a51" "|" "1"]) { "nonce-supply" : 1000000 })
 (let
     (
-        (ref-SCR:module{AcquisitionScoresV13} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (eq-id:string "E|TSEQ-98c486052a51")
     )
     (map print

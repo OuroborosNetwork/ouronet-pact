@@ -239,39 +239,6 @@
         (compose-capability (SECURE))
         (compose-capability (GOV))
     )
-    (defcap GOV|MIGRATE-GENERAL-FIELDS ()
-        @event
-        ;;ADDED 2026-10-12, hotfix. `GeneralContributionSchema` gained `distribution-round` and
-        ;;`zombie-rewards` (the #1C / #5M fixes) in a module upgrade that was never followed by a
-        ;;row migration -- confirmed directly against the LIVE chain (UR_Global0 returns only the
-        ;;original 10 fields; describe-module confirms the LIVE code already reads the new two),
-        ;;so every path touching distribution-round (A_Stake, A_Unstake, A_Inject, collect, the
-        ;;dust-sweep) aborts with "Key distribution-round not found in object" since that upgrade
-        ;;landed. AUTHORISATION FIRST per the 2026-09-14 ruling, then the safety check: refuse a
-        ;;SECOND call outright (rather than silently resetting real escrowed state back to 0)
-        ;;instead of trying to make the migration itself idempotent.
-        ;;TWO DEAD ENDS, BOTH VERIFIED LIVE 2026-10-12 BEFORE LANDING ON THE THIRD. `(try false
-        ;;(UR_Global11))` does not work: the explicit-column `read` behind it throws an EvalError
-        ;;("Key ... not found in object") that `try` cannot catch on this chain -- confirmed by
-        ;;firing the exact expression at the real node and getting the SAME uncaught failure
-        ;;back, and then confirming the SAME is true of bare `(at "k" obj)` on a plain in-memory
-        ;;literal with no database involved at all, which rules out "it's a database thing."
-        ;;`with-default-read` looked like the fix (it exists for exactly this) but is NOT: it
-        ;;substitutes its default only when the ROW is entirely absent, not when the row EXISTS
-        ;;and is merely missing the one requested COLUMN -- which is our actual shape, and it
-        ;;throws the identical uncaught error for it, confirmed live. `(contains key obj)` is the
-        ;;one that actually works: tested live against this exact row, both ways (false for the
-        ;;missing field, true for one that exists), with no error either time.
-        (compose-capability (SECURE))
-        (compose-capability (GOV))
-        (let
-            (
-                (already-migrated:bool (contains "distribution-round" (UR_Global0)))
-            )
-            (enforce (not already-migrated)
-                "STOAICO: distribution-round already present -- migration already applied, refusing a second run")
-        )
-    )
     (defcap STOAICO|INJECT (account:string)
         @event
         (let
@@ -971,29 +938,6 @@
                 ;;6]Output Message
                 [wurstoa-id vusd-id]
             )
-        )
-    )
-    (defun A_MigrateGeneralFields:string ()
-        @doc "ONE-TIME admin hotfix, not a normal operation. `GeneralContributionSchema` gained \
-            \ `distribution-round` and `zombie-rewards` (the #1C / #5M fixes) in a module upgrade \
-            \ that was never followed by a row migration -- the live STOAICO|T|General row still \
-            \ holds only the original 10 fields it was inserted with. Every path that reads a \
-            \ distribution-round (A_Stake, A_Unstake, A_Inject, collect, the dust-sweep) has \
-            \ aborted with \"Key distribution-round not found in object\" since that upgrade \
-            \ landed -- confirmed directly against the live row (UR_Global0) and the live module \
-            \ code (describe-module), 2026-10-12. The values written here are the actual, \
-            \ chain-confirmed starting values, not a guess: the live row's current-rps and \
-            \ wstoa-supply both read 0, meaning no A_Inject has ever landed, so \
-            \ distribution-round=0 and zombie-rewards=0.0 are exactly what genesis would have \
-            \ written had the field existed at insert time. GOV|MIGRATE-GENERAL-FIELDS refuses a \
-            \ second call outright, so running this twice is a clean abort, not a silent reset."
-        (with-capability (GOV|MIGRATE-GENERAL-FIELDS)
-            (update STOAICO|T|General STOAICO|INFO
-                {"distribution-round" : 0
-                ,"zombie-rewards"     : 0.0
-                }
-            )
-            "STOAICO: migrated -- distribution-round and zombie-rewards added to the General row"
         )
     )
     (defun A_Inject (patron:string account:string wstoa-amount:decimal)
