@@ -31,6 +31,13 @@ reward lane of kind `DOMINANCE_SPLIT`, which names a REWARD token, a BELOW token
 token. `AQP-DOM` contains no reference to VESTA. Arm a lane with `(A, B, C)` and it behaves
 identically, including its own automatically-created row in `DOM|T|Mint`.
 
+**And a dominance lane needs three FRESHLY ISSUED tokens** (owner ruling, 2026-12-02): none may
+carry an LP (`S|`/`W|`/`P|`) or Special (`F|`/`R|`/`B|`) prefix, and none may already be a reward
+or reward-bearing token of an Autostake pair. Enforced per token by
+`AQP-FVT::UEV_RewardLinkShape`. This is part of the algorithm, not a VESTA policy: a collect
+**mints** the splitees in amounts AQP decides, `AQP|SC_NAME` holds autonomic mint on every token,
+and there is no second gate downstream.
+
 What is **VESTA's own** is the **Forge** — what RAW and CONDENSED can be turned into — and the
 three uplift ladders that serve it (§10.6 of `HANDOFF-vesta-maker.md`). Those ladders sit in
 `03b_DOM.pact` for deploy order alone, with one caller each, and the module banners say so.

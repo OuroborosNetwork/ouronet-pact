@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 20 of 27
 ;; This is STEP 20 of 28 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-19 must have run first, including the init steps between deploys.
-;; 1 source file(s), 347,555 gas measured in the REPL gas model, 348,147 bytes
+;; 1 source file(s), 347,555 gas measured in the REPL gas model, 352,759 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact
@@ -357,6 +357,25 @@
     ;;Third kind. Pinned against RPS's and AQP-RPSC's copies by the REPL suite -- a kind literal
     ;;duplicated and checked nowhere is how a lane silently stops matching its own collect.
     (defconst CT_REWARD_KIND_DOMINANCE_SPLIT            "DOMINANCE_SPLIT")
+    ;;
+    ;;A DOMINANCE_SPLIT LANE NEEDS THREE **NEW** TOKENS, AND THIS IS THE LIST THAT ENFORCES IT.
+    ;;Owner ruling, 2026-12-02: "i think we should enforce these 3 tokens cannot be a part of any
+    ;;autostake pair ... so they need to be new tokens. also LP tokens also cant be used for this."
+    ;;
+    ;;WHY: a dominance collect BURNS the lane token and MINTS the two splitees, in amounts AQP
+    ;;decides -- scaled by the collector's elite multiplier, so unbounded above the nominal. Any
+    ;;token whose supply is ALREADY load-bearing for another mechanism cannot survive that:
+    ;;  S| W| P|  LP tokens. Supply IS the pool's share accounting; minting one dilutes every
+    ;;            liquidity provider in the pool and nothing in SWP would ever know.
+    ;;  F| R| B|  Frozen, Reservation and Blessed variants. Supply is backed 1:1 by natives
+    ;;            escrowed on VST|SC_NAME; minting one creates a claim with nothing behind it.
+    ;;
+    ;;THE LIST IS COPIED FROM ATS|C>ISSUE (08_ATS.pact), WHICH REFUSES EXACTLY THESE SIX for a
+    ;;pair's RT and RBT, for the same reason in a different mechanism -- "a Blessed token exists
+    ;;to be held in a vault, not to back a pool". A dominance lane is the third mechanism to need
+    ;;the rule and the second to state it; if a fourth appears the list should become a shared
+    ;;constant rather than a third copy.
+    (defconst CT_DOM_FORBIDDEN_PREFIXES:[string]        ["F|" "R|" "B|" "S|" "W|" "P|"])
     ;; Round B: a MULTIPLET_BASE triplet reward line can split each lane HOMOGENEOUSLY (each lane → one ladder
     ;; token: bronze→token-0, silver→token-1, gold→token-2) or HETEROGENEOUSLY (each lane → all 3 ladder tokens
     ;; per a stored per-mille matrix). Absent config ⇒ HOMOGENEOUS (unchanged behavior).
@@ -3212,7 +3231,13 @@
             \ dominance lane pays two by STAKE POSITION. Both answer 'which token', and there is no \
             \ combined semantics -- so the combination is refused rather than resolved. \
             \ FARMS AND VAULTS ONLY (owner ruling, 2026-12-01): a TREASURY (class 2) is never \
-            \ dispensed Primal VESTA, so it has no dominance point to split on."
+            \ injected on a dominance lane, so it has no dominance point to split on. \
+            \ AND ALL THREE MUST BE **NEW** TOKENS (owner ruling, 2026-12-02): none of them may \
+            \ carry an LP or Special prefix, and none may already be a reward or reward-bearing \
+            \ token of an Autostake pair. A collect burns the lane token and mints the two \
+            \ splitees in amounts AQP decides -- scaled by the collector's elite multiplier, so \
+            \ unbounded above the nominal -- and no token whose supply already means something \
+            \ to another mechanism survives that. See CT_DOM_FORBIDDEN_PREFIXES."
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV15} RPS)
@@ -3242,6 +3267,36 @@
                     ;;AFTER the shape enforce, not before: indexing 1 and 2 needs the length first.
                     (ref-DPTF::UEV_id (at 1 reward-dptf-ids))
                     (ref-DPTF::UEV_id (at 2 reward-dptf-ids))
+                    ;;ALL THREE MUST BE **NEW** TOKENS -- owner ruling, 2026-12-02. A collect
+                    ;;burns the lane token and mints the two splitees in amounts AQP decides, so
+                    ;;a token whose supply already means something to another mechanism cannot be
+                    ;;used here. See CT_DOM_FORBIDDEN_PREFIXES for the six prefixes and why.
+                    ;;
+                    ;;PER TOKEN AND NOT FOLDED, deliberately: the message names the offender. A
+                    ;;single combined enforce over three ids tells an arming caller that one of
+                    ;;them is wrong and leaves them to work out which, and an arming call is made
+                    ;;once with three freshly-issued ids that all look alike.
+                    (map
+                        (lambda (t:string)
+                            (enforce
+                                (not (contains (take 2 t) CT_DOM_FORBIDDEN_PREFIXES))
+                                (format
+                                    "A dominance-split lane cannot use {} -- LP and Special (F|/R|/B|) tokens have supply that already means something"
+                                    [t])))
+                        reward-dptf-ids)
+                    ;;AND NOT ALREADY WIRED INTO AN AUTOSTAKE PAIR. O(1) per token and
+                    ;;AUTHORITATIVE rather than conventional: DPTF itself records which atspairs
+                    ;;a token is RT or RBT for, and restores the BAR sentinel when the last one is
+                    ;;removed -- so URC_IzRT/URC_IzRBT stay accurate through a pair's whole life.
+                    ;;No scan of ATS|Pairs, which is why this costs nothing to check at the door.
+                    (map
+                        (lambda (t:string)
+                            (enforce
+                                (not (or (ref-DPTF::URC_IzRT t) (ref-DPTF::URC_IzRBT t)))
+                                (format
+                                    "A dominance-split lane cannot use {} -- it is already a reward or reward-bearing token of an Autostake pair"
+                                    [t])))
+                        reward-dptf-ids)
                 )
             )
         )
@@ -3257,7 +3312,11 @@
             \ multiplet-family-id BAR for plain tokens; F|t0|t1|t2 when the lane token is family \
             \ token-0. A lane cannot be both a ladder and a split. \
             \ NO ROLE SETUP IS NEEDED for the split: AQP|SC_NAME holds AUTONOMIC mint and burn on \
-            \ every token (UR_AutonomicRoles, in DALOS), pinned by TX-DE2E-00 with controls."
+            \ every token (UR_AutonomicRoles, in DALOS), pinned by TX-DE2E-00 with controls. \
+            \ WHICH IS EXACTLY WHY THE THREE MUST BE NEW TOKENS. Autonomic roles mean AQP can \
+            \ mint and burn ANY token without a grant, so the only thing standing between a \
+            \ mis-armed lane and an LP token's share accounting is UEV_RewardLinkShape's prefix \
+            \ and Autostake refusals. There is no second gate further down the path."
         (let
             (
                 (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)

@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-25 file(s) · 24 module(s) · 25 interface(s) · 54,254 lines
+25 file(s) · 24 module(s) · 25 interface(s) · 54,313 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -110,7 +110,7 @@ is*; that section answers *what it does and why*.
 | `AQP-DOM` | `STAGE_02/2_Core/03_AQP/03b_DOM.pact` | 1,100 | 42 | 7 | 2/4 | THE DOMINANCE POINT -- an AQP earning algorithm tied to the Elite Account, plus the per-account capacity terms that scale it. |
 | `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 6,467 | 379 | 10 | 0/19 | Recompute both counters from the membership and write them. |
 | `AQP-RPSC` | `STAGE_02/2_Core/03_AQP/04b_RPSC.pact` | 1,068 | 43 | 2 | 0/0 | AQP reward-engine COST and CLIENT surface. |
-| `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 5,906 | 198 | 47 | 0/5 | THE FARM TEMPLATE GATE -- one predicate, called from every client function that can put a member into a farm: C_AddScoreEntity, C_RegisterScoreEntity,… |
+| `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 5,965 | 198 | 47 | 0/5 | THE FARM TEMPLATE GATE -- one predicate, called from every client function that can put a member into a farm: C_AddScoreEntity, C_RegisterScoreEntity,… |
 | `AQP-VCT` | `STAGE_02/2_Core/03_AQP/06_VCT.pact` | 3,826 | 144 | 15 | 0/2 | Sovereign vacate module that unwinds an AQP pool by returning every staked position to owners. |
 | `MTX-AQP` | `STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact` | 596 | 16 | 9 | 0/2 | Holds all AQP multi-transaction (defpact) flows. |
 | `AQP-DSA` | `STAGE_02/2_Core/03_AQP/08_DSA.pact` | 1,756 | 79 | 18 | 0/6 | Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm settle. |
@@ -203,7 +203,7 @@ is*; that section answers *what it does and why*.
 | files | 111 |
 | module forms | 105 |
 | interface forms | 104 |
-| lines | 144,523 |
+| lines | 144,582 |
 | `defun` forms | 6,190 |
 | `defcap` forms | 1075 |
 | schemas / tables | 225 / 251 |
@@ -239,7 +239,7 @@ identical to a regex.)
 |---|---|---|---|
 | `defun` forms | 10,123 | **6,160** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,909** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
 | `defcap` forms | 1,076 | **1,071** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 144,523 | **144,523** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
+| lines | 144,582 | **144,582** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
 
 **THIS TABLE IS HAND-MAINTAINED AND HAS DRIFTED EVERY TIME THE TREE MOVED.** Both columns it
 compares are GENERATED — the left from `_docsfigures.py`'s tree-wide counts, the right from the

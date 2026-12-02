@@ -40,7 +40,12 @@
 (env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
 ;;==== TX-DFARM-01 · 01 · env-sigs (Demiurgoi master -- GOV|RPS_ADMIN) ====
 (print "--- [TX-DFARM-01 · 01 · env-sigs (Demiurgoi master -- GOV|RPS_ADMIN)] ---")
-(env-sigs [{ "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Florin", "caps": [] }])
+;;THE COIN KEYSET IS HERE because this block now ISSUES its three lane tokens, and a DPTF
+;;issuance is STOA-priced -- without it DPTF|C_Issue dies on `Keyset failure (keys-all)`.
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] } { "key": "PK_Florin", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
 ;;==== TX-DFARM-01 · 02 · convert, then read the FARM branch of XI_DomScalar ====
 (print "--- [TX-DFARM-01 · 02 · convert, then read the FARM branch of XI_DomScalar] ---")
 (let*
@@ -49,9 +54,27 @@
         (farm:string  (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
         (vault:string (ref-U|DALOS::UDC_Makeid "StoicismVault"))
         (vesta:string (ref-U|DALOS::UDC_Makeid "VESTA"))
-        (dom-lane:string  "AURYN-98c486052a51")
-        (dom-below:string "AU-98c486052a51")
-        (dom-above:string "AG-98c486052a51")
+        ;;THREE FRESHLY ISSUED TOKENS, and they used to be [AURYN, AU, AG] -- existing fixture
+        ;;tokens. Owner ruling 2026-12-02: a dominance lane's three tokens must be NEW, in no
+        ;;Autostake pair and not LP/Special prefixed, because a collect MINTS the splitees in
+        ;;amounts AQP decides and AQP holds autonomic mint on everything. `AURYN-98c486052a51` is
+        ;;a reward token of an Autostake pair in this fixture, so UEV_RewardLinkShape now refuses
+        ;;it -- which is the rule working, not a regression. See AQP-DOMINANCE-E2E TX-DE2E-00a.
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (_issued:[string]
+            (TS01-C1.DPTF|C_Issue KST.ANHD KST.ANHD
+                ["FarmDomLane" "FarmDomBelow" "FarmDomAbove"]
+                ["FDLN" "FDBL" "FDAB"]
+                [24 24 24] [true true true] [true true true] [true true true]
+                [false false false] [false false false] [true true true]))
+        (dom-lane:string  "FDLN-98c486052a51")
+        (dom-below:string "FDBL-98c486052a51")
+        (dom-above:string "FDAB-98c486052a51")
+        ;;AND THE LANE TOKEN NEEDS A HOLDER, because TX-DFARM-02 INJECTS it and an inject
+        ;;transfers from a holder into AQP custody. The two splitees are never minted here --
+        ;;a collect mints them from nothing.
+        (_role:string (TS01-C1.DPTF|C_ToggleMintRole KST.ANHD KST.ANHD KST.ANHD dom-lane true))
+        (_fund:string (TS01-C1.DPTF|C_Mint KST.ANHD KST.ANHD dom-lane 100000.0 false))
     )
     (map print
         [ (expect (format "<<DFARM-1>> OuroLpFarm is fvt-class 0 (a FARM): {}" [(RPS.UR_FVT|FvtClass farm)])
@@ -119,7 +142,10 @@
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (farm:string  (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
-        (vesta:string "AURYN-98c486052a51")
+        ;;THE DOMINANCE LANE, not the plain one -- this transaction is about the epoch counter
+        ;;of the lane TX-DFARM-01 created. Renamed from a hardcoded AURYN when the three tokens
+        ;;had to become fresh ones (owner ruling 2026-12-02; see TX-DFARM-01).
+        (vesta:string "FDLN-98c486052a51")
         (zombie-before:decimal (ref-FVT::UR_FVT-RG|ZombieRewards farm vesta))
         (epoch-before:integer  (RPS.UR_FVT-RG|Epoch farm vesta))
         (_inject:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd farm vesta 500.0)]))

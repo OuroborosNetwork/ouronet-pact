@@ -213,6 +213,53 @@ only consumer is `03_DSP+.pact`, which would co-locate them with the forge — b
 sovereign space. A sovereign home of their own means a new module in a deploy chain with no room
 for one. That is an owner call, so it is stated rather than taken.
 
+## And a dominance lane now needs three FRESH tokens — owner ruling, 2026-12-02
+
+> *"you need 3 tokens to use a dominance split. and i think we should enforce these 3 tokens
+> cannot be a part of any autostake pair … so they need to be new tokens. also LP tokens also
+> cant be used for this."*
+
+`UEV_RewardLinkShape` refuses, per token and naming the offender: any `S|`/`W|`/`P|` (LP) or
+`F|`/`R|`/`B|` (Frozen/Reservation/Blessed variant) prefix, and any token that is already an RT or
+RBT of an Autostake pair (`DPTF::URC_IzRT` / `URC_IzRBT` — O(1) and authoritative, since DPTF
+records the atspairs itself and restores the `[BAR]` sentinel when the last one is removed).
+
+**The prefix list is copied from `ATS|C>ISSUE`**, which refuses exactly those six for a pair's own
+RT and RBT. A dominance lane is the third mechanism to need the rule and the second to state it;
+if a fourth appears the list should become a shared constant rather than a third copy.
+
+**It is not optional defence.** A collect burns the reward token and **mints** the splitees in
+amounts AQP decides, scaled by `M` and so unbounded above the nominal — and `AQP|SC_NAME` holds
+**autonomic** mint and burn on every token, so no gate exists downstream of this one.
+
+### It refused the test fixture, and that is the finding
+
+Both dominance suites armed their lanes with existing fixture tokens, and
+**`AURYN-98c486052a51` is a reward token of an Autostake pair** there. They had been minting
+splitees against an ATS-paired token for as long as they existed.
+
+**Checked against mainnet before changing anything**, because a rule that refuses what the owner
+has already armed is a wrong rule and not a found defect: `PVESTA`/`RVESTA`/`CVESTA-U5CAW3ZhwPuD`
+all answer **false** to `URC_IzRT` and `URC_IzRBT` and carry no forbidden prefix. **Production was
+already compliant; only the fixtures were not.** Both suites now issue three fresh tokens and mint
+only the lane token — because an inject *transfers* it from a holder while the splitees are minted
+from nothing, which is the mechanic's own asymmetry in one line.
+
+### Mutation-tested, with the two halves independently attributable
+
+| mutation | result |
+|---|---|
+| delete the **prefix** refusal | `DE2E-9b`, `9c` **RED**; `9d`/`9e`/`9f` green |
+| delete the **Autostake** refusal | `DE2E-9d` **RED**; `9b`/`9c`/`9e`/`9f` green |
+
+In each case the un-refused call *succeeds* and names the lane that should never have existed.
+**No LP token exists in that chain** (measured: the only prefixed tokens before `[6.2.4]` are
+`F|VST` and `R|OURO`), so the refusal is shown against a real Special token and the LP half is
+pinned at the **constant** by `<<DE2E-9f>>` — which fails if anyone trims those three prefixes out.
+
+**Existing lanes are unaffected:** this validates at ARM time only, nothing re-validates a lane
+that already exists, and this round arms none.
+
 ## Why ELEVEN modules when only four changed
 
 First-order cascade is four: `AcquisitionDominanceV1 → V2` and `DispenserV10 → V11`, and **no

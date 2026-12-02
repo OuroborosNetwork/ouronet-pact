@@ -938,6 +938,35 @@ page describing *earning* should be written from, because none of it mentions VE
 Arm a second lane with `(A, B, C)` and everything below applies to it **unchanged**. There is no
 per-lane configuration of the algorithm, no VESTA branch, and no list of known tokens.
 
+### 12.1b 🔴 THE THREE TOKENS MUST BE **NEW** — enforced at the door
+
+Owner ruling, 2026-12-02, and it is part of the algorithm rather than a VESTA policy:
+
+> *"you need 3 tokens to use a dominance split. and i think we should enforce these 3 tokens
+> cannot be a part of any autostake pair … so they need to be new tokens. also LP tokens also
+> cant be used for this."*
+
+`AQP-FVT::UEV_RewardLinkShape` refuses, per token, naming the offender:
+
+| refused | why |
+|---|---|
+| `S|` `W|` `P|` prefix — **LP tokens** | supply **is** the pool's share accounting. Minting one dilutes every liquidity provider and nothing in SWP would ever know |
+| `F|` `R|` `B|` prefix — Frozen / Reservation / Blessed **variants** | supply is backed 1:1 by natives escrowed on `VST|SC_NAME`. Minting one creates a claim with nothing behind it |
+| already an RT or RBT of an **Autostake pair** | `DPTF::URC_IzRT` / `URC_IzRBT`, O(1) and authoritative |
+
+**Why the rule is not optional.** A collect burns the reward token and **mints** the two splitees
+in amounts AQP decides — scaled by the collector's `M`, so unbounded above the nominal — and
+`AQP|SC_NAME` holds **autonomic** mint and burn on *every* token. So there is no second gate
+anywhere downstream: this check is the only thing between a mis-armed lane and a token whose
+supply already means something to another mechanism.
+
+**For a page:** *a dominance lane needs three freshly issued tokens of its own.* You cannot point
+one at an existing asset, an LP token, or anything wired into an Autostake pair.
+
+The five live Primal lanes were already compliant — verified against mainnet before the rule
+shipped: `PVESTA`/`RVESTA`/`CVESTA` all answer false to `URC_IzRT` and `URC_IzRBT` and carry no
+forbidden prefix. The rule codifies what production already did.
+
 ### 12.2 What the algorithm does, per collect
 
 ```

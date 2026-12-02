@@ -52,6 +52,82 @@
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
 ;;|| NEXT                   >
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-DE2E-00a - THREE FRESH TOKENS, because a dominance lane may not reuse any")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-DE2E-00a · 01 · issue the three, and fund the lane token ====
+(print "--- [TX-DE2E-00a · 01 · issue the three, and fund the lane token] ---")
+;;WHY THIS TRANSACTION EXISTS, AND IT IS A FIXTURE THAT WAS WRONG RATHER THAN A NEW FEATURE.
+;;Owner ruling, 2026-12-02:
+;;
+;;  "i think we should enforce these 3 tokens cannot be a part of any autostake pair ... so they
+;;   need to be new tokens. also LP tokens also cant be used for this."
+;;
+;;This suite used to arm its lane with [AURYN, ELITEAURYN, VST] -- existing fixture tokens, picked
+;;because they already had balances. `AURYN-98c486052a51` IS A REWARD TOKEN OF AN AUTOSTAKE PAIR
+;;in this fixture, so the moment UEV_RewardLinkShape gained the rule the suite refused its own
+;;lane. That is the rule working: a collect burns the lane token and MINTS the two splitees in
+;;amounts AQP decides -- scaled by the collector's elite multiplier, so unbounded above the
+;;nominal -- and AQP holds AUTONOMIC mint/burn on every token, so nothing downstream would have
+;;stopped it inflating a token whose supply is the share accounting of an Autostake pair.
+;;
+;;VERIFIED AGAINST MAINNET BEFORE CHANGING ANYTHING, because a rule that refuses what the owner
+;;has already armed is a wrong rule and not a found defect. The five live Primal lanes use
+;;PVESTA/RVESTA/CVESTA-U5CAW3ZhwPuD, and all three answer false to URC_IzRT and URC_IzRBT and
+;;carry no forbidden prefix. Production was already compliant; only the fixture was not.
+;;
+;;So the suite now does what production does: THREE FRESHLY ISSUED TOKENS. The lane token is
+;;minted to ANHD because an inject TRANSFERS it into AQP custody, and a brand-new token has no
+;;holder; the two splitees are never minted here, because the collect mints them from nothing.
+;;
+;;THE THIRD KEY IS THE KADENA COIN KEYSET, and it is not optional: issuing a DPTF is STOA-priced,
+;;so DPTF|C_Issue reaches coin's own transfer and dies on `Keyset failure (keys-all)` without it.
+;;Same three-key shape VESTA-FORGE.repl TX-VF-01b uses to issue its five tokens.
+(env-sigs
+    [ { "key": "PK_AncientHodler", "caps": [] }
+      { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+      , "caps": [] } ])
+(let*
+    (
+        (patron:string KST.ANHD)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (lane:string "DLN-98c486052a51")
+    )
+    (map print
+        [ (format "<(issued)> => {}"
+            [(ref-TS01-C1::DPTF|C_Issue patron patron
+                ["DominanceLane" "DominanceBelow" "DominanceAbove"]
+                ["DLN" "DBL" "DAB"]
+                [24 24 24] [true true true] [true true true] [true true true]
+                [false false false] [false false false] [true true true])])
+          ;;THE LANE TOKEN NEEDS A HOLDER AND THE SPLITEES DO NOT -- which is the asymmetry of the
+          ;;mechanic in one line. Injecting moves the lane token from a holder into AQP custody;
+          ;;collecting mints the splitees out of nothing.
+          (format "<(mint role)> => {}"
+            [(ref-TS01-C1::DPTF|C_ToggleMintRole patron patron patron lane true)])
+          (format "<(funded)> => {}"
+            [(ref-TS01-C1::DPTF|C_Mint patron patron lane 1000000.0 false)])
+          ;;24 DECIMALS, MATCHING THE AURYN IT REPLACES, so every figure this suite asserts keeps
+          ;;the same precision and the dust arithmetic in TX-DE2E-06 still produces a remainder.
+          (expect "<<DE2E-0a>> the lane token carries AURYN's precision, so the dust case survives"
+            (DPTF.UR_Decimals "AURYN-98c486052a51") (DPTF.UR_Decimals lane))
+          ;;AND ALL THREE ARE COMPLIANT WITH THE RULE THAT FORCED THIS BLOCK. Asserted rather
+          ;;than assumed: a freshly issued token is only "new" until somebody wires it up.
+          (expect "<<DE2E-0b>> none of the three is in an Autostake pair, nor LP/Special prefixed"
+            true
+            (fold (and) true
+                (map (lambda (t:string)
+                        (and (not (or (DPTF.URC_IzRT t) (DPTF.URC_IzRBT t)))
+                             (not (contains (take 2 t) ["F|" "R|" "B|" "S|" "W|" "P|"]))))
+                    [lane "DBL-98c486052a51" "DAB-98c486052a51"])))
+        ])
+)
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
 (begin-tx "TX-DE2E-00 - AQP|SC_NAME can burn the lane token and mint the splitees, innately")
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
@@ -116,9 +192,9 @@
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (owner:string  (AQP-FVT.UR_FVT|OwnerKonto fvt-id))
-        (lane:string   "AURYN-98c486052a51")
-        (below:string  "ELITEAURYN-98c486052a51")
-        (above:string  "VST-98c486052a51")
+        (lane:string   "DLN-98c486052a51")
+        (below:string  "DBL-98c486052a51")
+        (above:string  "DAB-98c486052a51")
     )
     (map print
         [ (format "<(C_AddRewardLink dominance)> => {}"
@@ -151,8 +227,8 @@
 (env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
 (print "--- [TX-DE2E-01b · 01 · env-sigs] ---")
 (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
-;;==== TX-DE2E-01b · 02 · the four refusals ====
-(print "--- [TX-DE2E-01b · 02 · the four refusals] ---")
+;;==== TX-DE2E-01b · 02 · the SEVEN refusals ====
+(print "--- [TX-DE2E-01b · 02 · the SEVEN refusals] ---")
 ;;EACH OF THESE WOULD FAIL LATER AND WORSE. One token with the flag set reaches `(at 1 ...)` on a
 ;;one-element list at COLLECT time; three without it silently ignores two tokens the owner meant
 ;;to use; a repeat makes one collect burn and mint the same token; a ladder family plus a split
@@ -166,6 +242,17 @@
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (owner:string  (AQP-FVT.UR_FVT|OwnerKonto fvt-id))
         (x:string "AEUR-98c486052a51") (y:string "AUSD-98c486052a51") (z:string "BEUR-98c486052a51")
+        ;;A REAL LP TOKEN OUT OF THE FIXTURE, not a hand-built string: the refusal has to be
+        ;;shown against something SWP actually issued, or it is a test of my own typing.
+        ;;A REAL SPECIAL TOKEN OUT OF THE FIXTURE, not a hand-built string: the refusal has to
+        ;;be shown against something the system actually issued, or it tests my typing.
+        ;;IT IS A FROZEN VARIANT AND NOT AN LP TOKEN, and that is a property of the fixture
+        ;;rather than a choice -- this chain stops at [6.2.4] and contains no S|/W|/P| token at
+        ;;all (measured: UR_P-KEYS' only prefixed entries are F|VST and R|OURO). Both classes go
+        ;;through ONE `contains` over ONE list, so a member of that list exercises the branch;
+        ;;<<DE2E-9f>> pins that the list still carries the three LP prefixes, which is the half
+        ;;this chain cannot reach with a real token.
+        (special:string "F|VST-98c486052a51")
     )
     (expect-failure "<<DE2E-6>> dominance with ONE token is refused"
         "A dominance-split link needs THREE DISTINCT tokens"
@@ -183,8 +270,63 @@
     (expect-failure "<<DE2E-9>> a splitee that does not exist is refused at the door"
         "does not exist"
         (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron owner fvt-id
-            ["AURYN-98c486052a51" "NOSUCHTOKEN-98c486052a51" "VST-98c486052a51"] false RPS.BAR true))
-    (print "<(refusals)> one-token, repeated-token, three-token-plain and phantom-splitee all rejected")
+            ["DLN-98c486052a51" "NOSUCHTOKEN-98c486052a51" "DAB-98c486052a51"] false RPS.BAR true))
+    ;;AND THE TWO THE OWNER RULED ON, 2026-12-02: "these 3 tokens cannot be a part of any
+    ;;autostake pair ... so they need to be new tokens. also LP tokens also cant be used."
+    ;;
+    ;;THESE TWO ARE WHY THIS SUITE HAD TO ISSUE ITS OWN TOKENS (TX-DE2E-00a). The lane it arms
+    ;;used to be [AURYN, ELITEAURYN, VST], and AURYN is a reward token of an Autostake pair in
+    ;;this fixture -- so the rule refused the suite's own lane the moment it existed.
+    ;;
+    ;;EACH NAMES ITS OWN MESSAGE, which is the only way to tell the two refusals apart. A test
+    ;;asserting merely that the call fails would pass against a module that refused for the
+    ;;wrong reason -- and these two are adjacent in the same enforce block.
+    ;;
+    ;;MUTATION-TESTED, 2026-12-02, and the two halves are INDEPENDENTLY attributable:
+    ;;  delete the PREFIX refusal      -> 9b and 9c go RED, 9d/9e/9f stay green
+    ;;  delete the AUTOSTAKE refusal   -> 9d goes RED,       9b/9c/9e/9f stay green
+    ;;In each case the un-refused call SUCCEEDS and the log shows the lane it should never have
+    ;;armed: "Successfully added DOMINANCE-SPLIT reward lane F|VST-..." and "... AURYN-...".
+    ;;
+    ;;ONE HARNESS QUIRK WORTH KNOWING, because it cost time to diagnose. A 3-argument
+    ;;`expect-failure` that UNEXPECTEDLY SUCCEEDS labels its FAILURE line with the expected
+    ;;MESSAGE, not with the doc string -- so grepping a failing run for `<<DE2E-9b>>` finds
+    ;;NOTHING and reads as "the assertion never ran". It ran. Grep the message instead.
+    (map print
+        [
+          (expect-failure "<<DE2E-9b>> a Special (F|) token cannot be a dominance lane token"
+              "LP and Special (F|/R|/B|) tokens have supply that already means something"
+              (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron owner fvt-id
+                  [special "DBL-98c486052a51" "DAB-98c486052a51"] false RPS.BAR true))
+          (expect-failure "<<DE2E-9c>> ...nor a splitee, which is the severe case -- AQP MINTS those"
+              "LP and Special (F|/R|/B|) tokens have supply that already means something"
+              (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron owner fvt-id
+                  ["DLN-98c486052a51" special "DAB-98c486052a51"] false RPS.BAR true))
+          (expect-failure "<<DE2E-9d>> a token already in an AUTOSTAKE PAIR is refused, with its own message"
+              "it is already a reward or reward-bearing token of an Autostake pair"
+              (ref-TS02-C3::AQP-FVT|C_AddRewardLink patron owner fvt-id
+                  ["AURYN-98c486052a51" "DBL-98c486052a51" "DAB-98c486052a51"] false RPS.BAR true))
+          ;;THE CONTROL. Without it the three refusals above prove only that SOMETHING is refused --
+          ;;a rule that rejected every arming attempt would pass all of them. The three fresh tokens
+          ;;this suite issued are accepted, and that acceptance is what makes the rest meaningful.
+          (print (format "<(control)> special={} iz-rt(AURYN)={} iz-rbt(AURYN)={}"
+              [special (DPTF.URC_IzRT "AURYN-98c486052a51") (DPTF.URC_IzRBT "AURYN-98c486052a51")]))
+          ;;THE CONTROLS. Without these the three refusals prove only that SOMETHING was refused -- a
+          ;;rule that rejected every arming attempt would pass all of them, and so would a rule that
+          ;;refused for the shape reasons tested above.
+          (expect "<<DE2E-9e>> CONTROL: the Special id really is prefixed, and AURYN really IS Autostake-paired"
+              true (and (contains (take 2 special) AQP-FVT.CT_DOM_FORBIDDEN_PREFIXES)
+                        (or (DPTF.URC_IzRT "AURYN-98c486052a51") (DPTF.URC_IzRBT "AURYN-98c486052a51"))))
+          ;;AND THE HALF THIS CHAIN CANNOT REACH WITH A REAL TOKEN. No S|/W|/P| token exists before
+          ;;[6.2.4], so the LP refusal is pinned at the LIST instead: one enforce, one `contains`, so
+          ;;a list that still carries the three LP prefixes still refuses an LP token. If someone
+          ;;trims this constant to the Special prefixes, THIS is what fails.
+          (expect "<<DE2E-9f>> the forbidden list still carries all three LP prefixes"
+              true (fold (and) true
+                  (map (lambda (pfx:string) (contains pfx AQP-FVT.CT_DOM_FORBIDDEN_PREFIXES))
+                      ["S|" "W|" "P|"])))
+        ])
+    (print "<(refusals)> one-token, repeated-token, three-token-plain, phantom-splitee, LP and Autostake-paired all rejected")
 )
 (print "")
 (commit-tx)
@@ -206,7 +348,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
-        (ouro-id:string "AURYN-98c486052a51")
+        (ouro-id:string "DLN-98c486052a51")
         ;; the scalar the inject SHOULD stamp, computed independently of the inject itself
         (expected-g:decimal (RPS.XI_DomScalar fvt-id))
         (_inject:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro-id 25.0)]))
@@ -267,7 +409,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
-        (ouro-id:string "AURYN-98c486052a51")
+        (ouro-id:string "DLN-98c486052a51")
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
         (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
         (total:decimal (RPS.URC_LiveClaimable anhd fvt-id pool-id 1 score-id ouro-id))
@@ -345,12 +487,12 @@
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
-        (ouro-id:string "AURYN-98c486052a51")
+        (ouro-id:string "DLN-98c486052a51")
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
         (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
         (raw-before:decimal (RPS.UR_FVT-RU|BelowShare anhd fvt-id score-id ouro-id))
-        (below:string "ELITEAURYN-98c486052a51")
-        (above:string "VST-98c486052a51")
+        (below:string "DBL-98c486052a51")
+        (above:string "DAB-98c486052a51")
         ;;MEASURED BEFORE AND AFTER. The row assertions below prove the BOOKKEEPING; these prove
         ;;the TOKENS actually moved and that the burn/mint pair conserves. A collect that updated
         ;;every row correctly and minted nothing would pass the row checks completely.
@@ -469,7 +611,7 @@
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (stake-id:string "OURO-98c486052a51")
-        (lane-id:string "AURYN-98c486052a51")
+        (lane-id:string "DLN-98c486052a51")
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
         (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
@@ -490,8 +632,8 @@
     (print "--- [TX-DE2E-05 · 02 · the split, and the collect that pays it] ---")
     (let*
         (
-            (below:string "ELITEAURYN-98c486052a51")
-            (above:string "VST-98c486052a51")
+            (below:string "DBL-98c486052a51")
+            (above:string "DAB-98c486052a51")
             (v:decimal (AQP-DOM.URHC_SumMemberBaseScores [score-id] [1]))
             (g:decimal (RPS.XI_DomScalar fvt-id))
             (m:decimal (AQP-DOM.URC_UserEliteMultiplier emma))
@@ -597,9 +739,9 @@
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
         (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
         (stake-id:string "OURO-98c486052a51")
-        (lane-id:string "AURYN-98c486052a51")
-        (below:string "ELITEAURYN-98c486052a51")
-        (above:string "VST-98c486052a51")
+        (lane-id:string "DLN-98c486052a51")
+        (below:string "DBL-98c486052a51")
+        (above:string "DAB-98c486052a51")
         ;;1] divisor 160 -> 161, so a floored distribution can leave a remainder at all
         (_s:string (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible anhd anhd anhd pool-id stake-id 1.0))
         ;;2] inject 10 over 161 -- repeating, so the per-user floors under-distribute
@@ -715,7 +857,7 @@
     (let*
         (
             (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
-            (ouro-id:string "AURYN-98c486052a51")
+            (ouro-id:string "DLN-98c486052a51")
             (epoch0:integer (RPS.UR_FVT-RG|Epoch fvt-id ouro-id))
             (below0:string  (RPS.UR_FVT-RG|BelowDptfId fvt-id ouro-id))
             (above0:string  (RPS.UR_FVT-RG|AboveDptfId fvt-id ouro-id))
