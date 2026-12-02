@@ -34,12 +34,26 @@
 ;;   StoicismVault-VbI5pmK2CWEf      class 1   LIVE
 ;;   OuroLpFarm-x_P-KU2bWWt9         class 0   LIVE
 ;;   SilverStoaLpFarm-TauC554dYjI9   class 0   LIVE
-;;   VestaMakerVault-u-wSZ6mfnao2    absent    *** DOES NOT EXIST ON CHAIN ***
+;;   VestaMakerVault-u-wSZ6mfnao2    absent    *** WRONG -- SEE THE CORRECTION BELOW ***
 ;;
-;; `VestaMakerVault` is created by `AQP-BOOT::C_Step16_CreateVestaVaults`, which has never been
-;; run -- the same unbooted Vesta vertical that file 12 records as its prerequisite. Three
-;; independent readers agree it is absent and agree `UnityVault` is present, so this is a
-;; measurement and not a failed lookup.
+;; CORRECTED 2026-12-02. The line above and the paragraph that followed it were FALSE, and the
+;; paragraph specifically ruled out the real cause: it said "three independent readers agree it
+;; is absent and agree UnityVault is present, so this is a measurement and not a failed lookup."
+;; It was a failed lookup. The id carries a capital `S` where the real one has the digit `5` --
+;; VestaMakerVault-u-w5Z6mfnao2 -- and it was live the whole time, alongside a second Vesta vault
+;; nothing here knew about, VestaMinerVault-u-w5Z6mfnao2.
+;;
+;; THE CONTROL IS WHAT MADE IT READ AS RIGOROUS AND A CONTROL CANNOT CATCH THIS. It proves the
+;; probe can see something; it says nothing about whether the id asked for is an id that exists.
+;; Three readers agreeing about a string that is not on chain is three readers agreeing about
+;; nothing. An ENUMERATION settles it and a lookup cannot: `(keys AQP-FVT.FVT|T)` returns 14 FVTs
+;; and needs no guess about naming. File 13's header carries the same diagnosis for native VESTA,
+;; where the guessed ticker was `VESTA` and the real one is `VST`.
+;;
+;; WHAT IT COST: nothing sent from this file is wrong -- the four lanes below were all correct and
+;; all landed. The fifth was added by `18_MANUAL_add-vestamaker-primal-lane.pact` once the real id
+;; was known. All five are armed and DOMINANCE_SPLIT as of 2026-12-02. The decision NOT to stub
+;; the fifth with a placeholder id is what kept this cheap.
 ;;
 ;; SO THE FIFTH LANE IS A SEPARATE, LATER TRANSACTION, and it is deliberately not stubbed here
 ;; with a placeholder id. Once the vertical is booted, add it with exactly the call below and

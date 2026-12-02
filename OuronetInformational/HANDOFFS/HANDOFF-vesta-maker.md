@@ -183,14 +183,27 @@ second copy of the arithmetic to drift, so a preview cannot disagree with a coll
 
 ### 3.3 Which FVTs carry the lane
 
-`Deploy/PureV52/14` adds the Primal VESTA dominance lane to four:
+**FIVE, AND ALL FIVE ARE LIVE** — measured on chain 2026-12-02, `DOMINANCE_SPLIT` on every one
+with `RVESTA-U5CAW3ZhwPuD` below the point and `CVESTA-U5CAW3ZhwPuD` above it:
 
-| FVT | class |
-|---|---|
-| `UnityVault-g7T0BfIwYqWN` | 1 |
-| `StoicismVault-VbI5pmK2CWEf` | 1 |
-| `OuroLpFarm-x_P-KU2bWWt9` | 0 |
-| `SilverStoaLpFarm-TauC554dYjI9` | 0 |
+| FVT | class | armed by |
+|---|---|---|
+| `UnityVault-g7T0BfIwYqWN` | 1 — vault | `PureV52/14` |
+| `StoicismVault-VbI5pmK2CWEf` | 1 — vault | `PureV52/14` |
+| `OuroLpFarm-x_P-KU2bWWt9` | 0 — farm | `PureV52/14` |
+| `SilverStoaLpFarm-TauC554dYjI9` | 0 — farm | `PureV52/14` |
+| `VestaMakerVault-u-w5Z6mfnao2` | 1 — vault | `PureV52/18` |
+
+`PureV52/14` shipped FOUR because the fifth was believed absent — a lookup against a mistyped id,
+see the correction below. Transaction 18 added it once the real id was known, which is why the
+fifth cost one small transaction rather than a correction to a shipped one.
+
+**`VestaMinerVault-u-w5Z6mfnao2` does NOT carry the lane, and that is not an omission.** It is the
+second Vesta vault, it pays a real WSTOA lane, and nothing has armed Primal VESTA on it. Verified
+on chain rather than assumed: it has one reward lane and no `PVESTA` row.
+
+**Still read `UR_FVT-RG|RewardKind` per lane and render what is there.** Five is today's answer,
+not an invariant — a page that hardcodes five breaks the next time a vault is armed or retired.
 
 > **CORRECTION, 2026-12-01 — and the UI must not inherit the old claim.** `PureV52/README.md`
 > said a fifth vault, "`VestaMakerVault-u-wSZ6mfnao2`", was **absent**, "created by the unbooted
