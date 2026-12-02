@@ -18,6 +18,30 @@ formula. -->
 
 ---
 
+## 0. SCOPE — this is an AQP algorithm, not a VESTA feature
+
+Owner ruling, 2026-12-02, recorded first because the filename misleads:
+
+> *"this is not unique to Primal raw condensed vesta, but is rather the Dominance Point mechanic
+> … this now settles the Dominance design as its own AQP algorithm for earning that ties into the
+> Elite Account, and should be treated as such."*
+
+Everything in §2–§5 and §11 is the **Dominance Point**: a general earning algorithm for any
+reward lane of kind `DOMINANCE_SPLIT`, which names a REWARD token, a BELOW token and an ABOVE
+token. `AQP-DOM` contains no reference to VESTA. Arm a lane with `(A, B, C)` and it behaves
+identically, including its own automatically-created row in `DOM|T|Mint`.
+
+What is **VESTA's own** is the **Forge** — what RAW and CONDENSED can be turned into — and the
+three uplift ladders that serve it (§10.6 of `HANDOFF-vesta-maker.md`). Those ladders sit in
+`03b_DOM.pact` for deploy order alone, with one caller each, and the module banners say so.
+
+The class asymmetry belongs to the algorithm, not to VESTA: a **farm** derives `fvt-value` from
+the **WSTOA-equivalent** worth of LP staked across its aggregated scores (several LP tokens need
+a common denominator); a **vault or treasury** uses its aggregated **raw base scores** with no
+conversion. `DEFECT-LEDGER` §8.60 is the open tension in exactly that difference.
+
+---
+
 ## 1. What the elite account is FOR
 
 One sentence, because every failed proposal in §8 failed by forgetting it:

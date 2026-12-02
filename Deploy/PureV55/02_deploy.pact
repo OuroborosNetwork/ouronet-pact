@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 2 of 7
 ;; This is STEP 2 of 7 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-1 must have run first, including the init steps between deploys.
-;; 1 source file(s), 377,501 gas measured in the REPL gas model, 366,276 bytes
+;; 1 source file(s), 377,501 gas measured in the REPL gas model, 366,359 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact
@@ -4438,7 +4438,7 @@
             \ THE TWO SIDES NO LONGER BALANCE, AND THAT IS THE MECHANIC (owner, 2026-12-02). \
             \ What is burned is what the lane funded; what is minted is what the collector's \
             \ NATIVE elite AURYN entitles them to, which is up to 4.364785x more. The extra \
-            \ Primal VESTA is never held by anybody -- a collect converts Primal into the pair \
+            \ The lane token is never held by anybody -- a collect converts it into the pair \
             \ in one breath, so `mint the top-up, then burn it` would be two writes with the \
             \ same net effect as minting more than was burned. The difference IS the top-up. \
             \ CONSERVATION STILL HOLDS, AGAINST THE SCALED TOTAL: below + above = payout x M, \
@@ -4514,7 +4514,8 @@
                 (- (+ raw above-amt) payout) raw above-amt)
             (ref-IGNIS::UDC_ConcatenateOutputCumulators
                 [
-                    ;; 1. the lane token leaves existence -- Primal is an emission carrier, not a holding
+                    ;; 1. the lane token leaves existence -- a DOMINANCE_SPLIT lane's reward
+                    ;;    token is an emission CARRIER, not a holding: nobody is meant to hold it
                     (ref-DPTF::C_Burn patron AQP|SC_NAME reward-dptf-id payout)
                     ;; 2. the BELOW share, minted then handed over
                     (if (> raw 0.0) (ref-DPTF::C_Mint patron AQP|SC_NAME below raw false) (UC_EmptyOc))

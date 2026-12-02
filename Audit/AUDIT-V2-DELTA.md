@@ -2408,3 +2408,85 @@ header warns against, and it was not manufactured for this note — it was found
 would otherwise be guessing at — is a separate pass, likely the next one the "process new audit
 data" sentence should trigger. Recorded so the next session does not discover it from scratch, and
 so this edition's exit-0 is not mistaken for "the whole tree is current."
+
+---
+
+### `03b_DOM.pact` (AQP-DOM) — NEW MODULE, and it entered this ledger by being COMMITTED
+
+`1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact`. Deployed to mainnet in `Deploy/PureV52`
+(2026-12-01) as `AcquisitionDominanceV1`; **modified and bumped to V2 in `Deploy/PureV55`**
+(2026-12-02, the elite-capacity rewrite). It had never appeared here for a reason worth stating:
+**the file was untracked in git until 2026-12-02**, so the delta tool — which diffs against a
+baseline commit — could not see a module that was not in any commit. It became a "changed module"
+the moment it was committed, which is the correct behaviour arriving late.
+
+#### Entrypoint surface — nothing to re-audit in the protected band
+
+**AQP-DOM has no `A_`, `C_`, `CC_`, `Cp_` or `AAp_` entrypoint at all.** Its whole surface is
+`UC_`/`UCv_`/`UR_`/`URH_`/`URC_`/`URHC_` readers and compute, two forward `XE_` behind
+`P|UEV_IMC` (`XE_WriteEpoch`, `XE_BumpMint`), one `WI_` behind `SECURE`, and the eight
+`OuronetPolicyV2` members. So **no client-facing signature changed, and the IGNIS price sheet,
+the `INFO_` preview set and the Talos ABI are all untouched by this module** — confirmed against
+`Deploy/OURONET-REGISTRY.json`, which indexes client entrypoints and contains none from here.
+
+The V1 → V2 delta is therefore entirely internal:
+
+| | |
+|---|---|
+| deleted | `UC_DominanceTierFactor`, `URC_UserTierFactor` |
+| added | `UC_DominanceDebFactor`, `UC_EliteMultiplier`, `URC_UserDominanceFactor`, `URC_UserEliteMultiplier`, `URC_EliteBearer`, `URC_MintExpansion`, `UDC_DOM|Mint`, `UR_Mint*` (5), `WI_Mint`, `XE_BumpMint`, `CT_Bar` |
+| renamed parameter | `UC_BelowFromEpochs` / `URHC_BelowShare`: `tier-factor` → `dom-factor` |
+| new table | `DOM|T|Mint` (ships active in `PureV55/08_MANUAL_*`) |
+| new capability | `DOM|XE>BUMP-MINT` |
+
+#### WHAT A RE-AUDIT MUST RE-RUN, and it is not this module's own suite
+
+1. **`[6.2.19]_AQP-DOMINANCE.repl` in full.** The arithmetic changed sign. `<<DOM-3..6c>>` and
+   `<<DOM-22/23/23b>>` now pin the OPPOSITE direction from the V1 edition, and `<<DOM-EM-*>>` are
+   new. **Do not carry forward any V1 figure for `m_u`** — a tier-7 account's factor went from
+   `0.3` to its DEB, up to `4.71`. Any prior finding that reasoned from `(10 − tier)/10` is
+   **invalidated, not updated**.
+2. **`<<DOM-DEB-CAP>>` specifically**, because it is the only assertion in the tree that can see
+   `CT_DOM_DEB_MAX` drifting from the top of `U|CT::CT_DEB`. A re-audit that skips it leaves a
+   silent truncation of any future bracket.
+3. **`modules/AQP-DOMINANCE-E2E.repl` `TX-DE2E-06`.** New, and the only assertion that reaches
+   `URC_CollectClaimableRewards`' last-claimant sweep branch. Mutation-tested; the figures and the
+   mutant's figures are recorded in the suite itself. DEFECT-LEDGER §8.62.
+4. **The IMC composition for AQP-DOM.** `XE_BumpMint` is a NEW forward entrypoint behind
+   `P|UEV_IMC`, and nothing in the gate can verify the LIVE policy list. Read on 2026-12-02:
+   `P|UR_IMP` holds `[AQP-DOM.SECURE, RPS.SECURE]`, matching `_impdiff.py`'s intended composition.
+   An IMP list is per-MODULE, so V52's registration covers the new `XE_` — **re-confirm by query,
+   not by this sentence**, if the module is ever redeployed onto a chain whose bootstrap differs.
+
+#### FINDINGS THIS CHANGE INVALIDATES
+
+- Any note reading the module as **VESTA-specific**. Owner ruling 2026-12-02: the Dominance Point
+  is a general AQP earning algorithm and VESTA is its first consumer. The module's prose was
+  rewritten accordingly; **the logic never had a token branch**, so this invalidates descriptions,
+  not behaviour.
+- The file header's claim that AQP-DOM *"owns no table, holds no capability beyond governance,
+  reads nothing, and names no other Ouronet interface"* — false on all four counts since V52 and
+  corrected in V55. Two tables, two forward caps, four named interfaces.
+- `UC_DominanceDebFactor`'s first `@doc`, which justified its 1.0 floor by claiming an
+  un-Elite-fixed account reads `deb = 0.0`. **It reads 1.0** (`DALOS|PLEB`). Behaviour unaffected;
+  the premise was wrong and is corrected.
+
+#### WHAT IS EXPLICITLY OUT OF SCOPE HERE
+
+**`UCv_SleepingMultiplier`, `UC_MaxSleepYears` and `UCv_FrozenMultiplier` are not part of this
+module's design.** They are the VESTA Forge's uplift ladders, with exactly one caller each
+(`2_CITIZEN/Stage_Z/03_DSP+.pact`) and no caller inside AQP-DOM. An audit of the *Dominance
+algorithm* should not be auditing them, and an audit of the *forge* must — they are tested by
+`TX-DOM-05` and consumed by the four `C_Mint*Vesta` doors. A quarantine banner in the source
+records why they sit in a sovereign module they do not belong to (deploy order; the forge is
+citizen code that loads last) and records that relocating them is cheapest **before V2 reaches
+the chain**. That is an owner decision and is not taken here.
+
+#### UNRESOLVED, AND NOT CLOSEABLE BY READING THIS MODULE
+
+**`DEFECT-LEDGER` §8.60** — on class-0 FARMS, `g` is derived from a WSTOA-equivalent denominator
+and then compared against a BASE SCORE, with nothing converting between them (~103× apart).
+`UC_BelowFromEpochs` is `UC_` and cannot see where `g` came from; `XI_DomScalar` cannot see what
+`g` will be compared against. **They only meet in a third module**, so no per-function assertion
+in this suite can reach it, and a re-audit of AQP-DOM alone will not either. It is OPEN and is a
+judgement about intent, not a defect in this file.

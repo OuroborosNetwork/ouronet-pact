@@ -8,7 +8,20 @@
 ;; cascade is 04_RPS, 04b_RPSC and 2_CITIZEN/Stage_Z/03_DSP+ (no interface names this one).
 ;; Deploy: load THIS file — interface + module ship together.
 ;; ==============================================================================
-;; AQP-DOM — the Dominance Point mathematics for the Primal VESTA reward lane.
+;; AQP-DOM — THE DOMINANCE POINT: an AQP EARNING ALGORITHM, tied to the Elite Account.
+;;
+;; IT IS NOT A VESTA MECHANIC, and the first version of this header said it was ("the
+;; Dominance Point mathematics for the Primal VESTA reward lane"). Owner ruling, 2026-12-02:
+;;
+;;   "this now settles the Dominance design as its own AQP algorithm for earning that ties
+;;    into the Elite Account, and should be treated as such"
+;;
+;; NOTHING HERE KNOWS WHAT VESTA IS. A DOMINANCE_SPLIT lane names three tokens — a REWARD
+;; token A, a BELOW token B and an ABOVE token C — and this module decides, per user and per
+;; epoch, how much of an accrual in A is paid in B rather than C, and by how much the pair is
+;; scaled. Arm a second lane with tokens (A', B', C') and it behaves identically; the only
+;; Vesta-specific thing in the whole system is the FORGE that consumes B and C, which lives in
+;; 2_CITIZEN/Stage_Z/03_DSP+.pact and is a separate design.
 ;;
 ;; WHY IT IS A SEPARATE MODULE, and the number that forced it. 04_RPS.pact's emitted
 ;; deploy transaction measures 359,622 bytes against _deploybundle.py's 368,000 cap —
@@ -35,11 +48,21 @@
 ;; unit-testable corner by corner. A "names nothing" claim in a header is not a property:
 ;; nothing checks it, and it was contradicted by the file underneath it for two days.
 ;;
-;; THE MECHANIC. A reward lane of kind DOMINANCE_SPLIT pays one token (Primal VESTA),
-;; but what a user collects is split in two: the part of their stake BELOW the Dominance
-;; Point collects as Raw VESTA, the part ABOVE as Condensed VESTA. The split is per-user
+;; THE MECHANIC. A reward lane of kind DOMINANCE_SPLIT is injected with ONE token but pays
+;; out in TWO: the part of a user's stake BELOW their Dominance Point collects as the lane's
+;; BELOW token, the part ABOVE as its ABOVE token. (On the VESTA lane those three are Primal,
+;; Raw and Condensed — an instance, not the definition.) The split is per-user
 ;; and therefore cannot be resolved at inject — the injector cannot know who will collect
 ;; or what their share will be. It is resolved at SETTLE, from the user's own score and
+;;
+;; AND THE POOL-SIDE QUANTITY DIFFERS BY FVT CLASS, which is the one asymmetry a reader has to
+;; hold. The lane scalar `g` is derived from the FVT's VALUE, and `RPS::XI_DomScalar` supplies
+;; a different value per class: a VAULT or treasury passes its aggregated RAW BASE SCORE, with
+;; no conversion; a FARM passes the WSTOA-equivalent worth of the LP staked across all its
+;; aggregated scores, because a farm may hold several LP tokens and WSTOA is the only common
+;; denominator between them. A user is then compared against `g x m_u` using their BASE SCORE
+;; on both classes — which is sound on a vault, where both sides are scores, and is the open
+;; unit mismatch on a farm recorded as DEFECT-LEDGER 8.60.
 ;; the lane's recorded history, which is why this module exists at all.
 ;;
 ;; WHY A HISTORY IS NEEDED. The split of each slice must use the Dominance Point in force
@@ -52,10 +75,15 @@
 ;; ==============================================================================
 
 (interface AcquisitionDominanceV2
-    @doc "Dominance Point mathematics for DOMINANCE_SPLIT reward lanes. Pure compute on \
-        \ arguments: no table reads, no capabilities, no references to any other Ouronet \
-        \ interface. The caller (04_RPS.pact) supplies the lane history and the user's \
-        \ scores; this module decides how much of an accrual is Raw rather than Condensed."
+    @doc "THE DOMINANCE POINT -- an AQP earning algorithm, tied to the Elite Account, for reward \
+        \ lanes of kind DOMINANCE_SPLIT. TOKEN-AGNOSTIC: a lane names a REWARD token, a BELOW \
+        \ token and an ABOVE token, and this module decides per user and per epoch how much of \
+        \ an accrual is paid BELOW rather than ABOVE, and by how much the pair scales with the \
+        \ collector's Elite standing. It is NOT a VESTA mechanic -- VESTA is its first consumer \
+        \ (owner ruling, 2026-12-02; see the file header). \
+        \ The caller (04_RPS.pact) supplies the lane history and the user's scores; the \
+        \ ARITHMETIC here is pure compute on arguments, which is what makes it unit-testable \
+        \ corner by corner."
 
     ;;{1}  CAP
     ;;{2}  FUN
@@ -98,8 +126,9 @@
     )
     (defschema DOM|Mint
         @doc "Key = <DPTF-ID>, the lane token. ONE ROW PER REWARD TOKEN, aggregated over every \
-            \ lane that pays it -- so Primal VESTA has exactly one row however many \
-            \ aggregators carry a Primal lane. \
+            \ lane that pays it -- so a reward token has exactly one row however many \
+            \ aggregators carry a lane paying it. (Primal VESTA is the first such token; \
+            \ nothing in this schema is specific to it.) \
             \ WHY THIS LEDGER EXISTS AT ALL. A DOMINANCE_SPLIT collect BURNS the nominal lane \
             \ amount and MINTS the elite-scaled pair, so the two sides of that transaction are \
             \ DELIBERATELY UNEQUAL and the difference IS the expansion the elite multiplier \
@@ -165,10 +194,15 @@
 )
 
 (module AQP-DOM GOV
-    @doc "Dominance Point mathematics for the Primal VESTA reward lane, and the per-account \
-        \ capacity terms that scale it. Owns TWO tables -- the lane-epoch history and the \
-        \ lane-token mint ledger -- and reads DALOS, DPTF and AQP-SCORE. See the file header \
-        \ for the seam, and for what that header used to claim."
+    @doc "THE DOMINANCE POINT -- an AQP earning algorithm tied to the Elite Account, plus the \
+        \ per-account capacity terms that scale it. Works on ANY DOMINANCE_SPLIT lane and knows \
+        \ nothing about VESTA; the file header carries the owner ruling that says so. \
+        \ Owns TWO tables -- the lane-epoch history and the lane-token mint ledger -- and reads \
+        \ DALOS, DPTF and AQP-SCORE. \
+        \ IT ALSO HOSTS THREE LADDERS THAT ARE NOT PART OF THIS ALGORITHM: \
+        \ UCv_SleepingMultiplier, UC_MaxSleepYears and UCv_FrozenMultiplier are the VESTA \
+        \ FORGE's uplift schedules, one caller each, hosted here for DEPLOY ORDER alone -- see \
+        \ the banner above them."
 
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
@@ -349,7 +383,7 @@
     ;;thousand gas. The cap protected against nothing, so it was REMOVED rather than left in
     ;;place unused -- an unused bound is a claim nobody checks.
     ;;
-    ;;WHAT WOULD CHANGE THIS IS INJECT FREQUENCY, NOT IDLENESS. The VESTA emission is daily by
+    ;;WHAT WOULD CHANGE THIS IS INJECT FREQUENCY, NOT IDLENESS. The first lane's emission is
     ;;design (~365 epochs/year), but nothing stops a lane owner injecting hourly, which is 24x
     ;;the rows for the same wall-clock gap. If a lane is ever run at that rate the bound has to
     ;;come back, and `rps-after` is already stored for exactly that: a capped replay must leave
@@ -377,10 +411,12 @@
     ;;a band. There is therefore NO `how many steps do we define` question to get wrong, and
     ;;no CT_ table to keep in step with a ladder nobody can see.
     ;;
-    ;;AND IT IS WHAT BOUNDS VESTA EMISSION. minted = E x SUM(share_i x M_i) <= E x max(M), and
+    ;;AND IT IS WHAT BOUNDS A DOMINANCE LANE'S EMISSION. minted = E x SUM(share_i x M_i)
+    ;;<= E x max(M), and
     ;;max(M) is pinned by the most elite AURYN that can EVER exist: OURO supply 2,567,525 plus
     ;;623,959 of user negative spend over an elite-auryndex of 3.036 is 1,051,213 elite AURYN,
-    ;;giving M = 4.364785. So VESTA emission can never exceed 4.365x its nominal allocation,
+    ;;giving M = 4.364785. So a dominance lane can never mint more than 4.364785x its nominal
+    ;;allocation -- on the VESTA lane that IS the VESTA emission ceiling,
     ;;permanently, and there is no mechanism that raises that -- unlike Stoicism, where new
     ;;servers raise the RATE at which supply grows. The owner's original escalating ladder had
     ;;no such bound (measured at ~47x, and climbing with elite AURYN supply); the bound is the
@@ -440,6 +476,36 @@
         (format "{}|{}|{}|{}" [fvt-id dptf-id score-entity-id epoch])
     )
 
+    ;;<=====================================================================>
+    ;;  THREE LADDERS THAT ARE **NOT** PART OF THE DOMINANCE ALGORITHM
+    ;;<=====================================================================>
+    ;;UCv_SleepingMultiplier, UC_MaxSleepYears and UCv_FrozenMultiplier are the VESTA FORGE's
+    ;;uplift schedules. They decide what RAW VESTA forges INTO; the Dominance Point decides
+    ;;how much of an accrual arrives as Raw in the first place. Those are two different designs
+    ;;and the owner said so on 2026-12-02: the Dominance Point is "its own AQP algorithm for
+    ;;earning that ties into the Elite Account", while the forge is "the actual mechanic unique
+    ;;to the Vesta Tokens".
+    ;;
+    ;;MEASURED, NOT ASSUMED: each of the three has EXACTLY ONE CALLER, and it is the same one --
+    ;;2_CITIZEN/Stage_Z/03_DSP+.pact. Nothing in this module calls any of them. Delete the
+    ;;dominance half of this file and the three would still work; delete these three and every
+    ;;dominance lane is untouched.
+    ;;
+    ;;THEY ARE HERE FOR DEPLOY ORDER AND NOTHING ELSE. The forge is citizen code in Stage_Z,
+    ;;which loads LAST; a sovereign module cannot call into it, and the ladders are sovereign
+    ;;economics (UCv_FrozenMultiplier is keyed on the Elite tier). AQP-DOM deploys before RPS
+    ;;and is the earliest sovereign module in the dominance chain, so it is where they fit.
+    ;;
+    ;;WHAT MOVING THEM WOULD COST, recorded now because the window is open and will close.
+    ;;All three are declared on AcquisitionDominanceV2, which is NOT YET ON CHAIN -- so this
+    ;;round is the cheapest moment to relocate them, and after it ships the move needs a V3.
+    ;;The destination is not obvious: 03_DSP+ is their only consumer and would co-locate them
+    ;;with the forge, but it is a CITIZEN module, and putting the VESTA uplift schedule there
+    ;;moves sovereign economics out of sovereign space. A sovereign home of their own is a new
+    ;;module in a deploy chain that has no room for one. Left here, named, with the reasoning
+    ;;visible -- which is the difference between a stated compromise and a silent conflation.
+    ;;Pinned by [6.2.19]_AQP-DOMINANCE.repl TX-DOM-05, which tests them as what they are.
+    ;;
     ;;THE SLEEPING LADDER IS A TABLE, NOT A FORMULA EVALUATED AT RUNTIME, and that is deliberate.
     ;;The published curve is VM(n) = 1.2^(n - n^2/100) in PERCENT, so the multiplier is 1 + VM/100.
     ;;Computing that on chain means `^` on decimals, and MEASURED against the published figures
@@ -535,7 +601,7 @@
     )
 
     (defun UC_EliteMultiplier:decimal (elite-auryn:decimal)
-        @doc "The VESTA mining-capacity multiplier M for an account holding <elite-auryn> \
+        @doc "The MINING-CAPACITY MULTIPLIER M for an account holding <elite-auryn> \
             \ NATIVE elite AURYN: M = 1 + 0.5 x log2(1 + floor(EA)/10000). Read it as EVERY \
             \ DOUBLING OF (EA + 10,000) ADDS HALF A MULTIPLIER. \
             \ WHAT IT MULTIPLIES IS THE WHOLE COLLECTION, not the Raw leg. The Dominance \
@@ -805,7 +871,7 @@
     )
 
     (defun URC_UserEliteMultiplier:decimal (user-id:string)
-        @doc "The user's VESTA mining-capacity multiplier M, from the NATIVE elite AURYN the \
+        @doc "The user's mining-capacity multiplier M, from the NATIVE elite AURYN the \
             \ account holds. \
             \ NATIVE ONLY, AND IT IS A DIFFERENT NUMBER FROM THE ONE DEB COMES FROM. \
             \ ELITE::URC_EliteAurynzSupply sums SIX buckets -- native, frozen, reservation, \
@@ -918,10 +984,11 @@
             \ AURYN; 4.364785 is the permanent arithmetic ceiling (see CT_DOM_EA_UNIT). \
             \ Answers 1.0 before the first collect rather than faulting on a zero divisor -- \
             \ `nothing has expanded yet` is 1.0, not undefined and not 0.0. \
-            \ WHAT IT IS NOT: the VESTA supply growth rate. This measures the lane token \
-            \ (Primal) only. The forge then applies its OWN Sleeping and Frozen uplifts on the \
-            \ way out, which this cannot see -- those are counted by the forge's own ledger in \
-            \ 2_CITIZEN/Stage_Z/03_DSP+.pact. Supply growth is the two multiplied."
+            \ WHAT IT IS NOT: a supply growth rate for whatever the lane's tokens are later \
+            \ converted into. This measures the LANE TOKEN only -- how much more of it was \
+            \ minted than the emission funded. Any downstream converter applies its OWN uplifts, \
+            \ which this cannot see; on the VESTA lane that is the forge's Sleeping and Frozen \
+            \ schedules, counted by DSP::URC_VestaForgeUplift. Growth is the two multiplied."
         (let
             (
                 (row:object{AcquisitionDominanceV2.DOM|Mint} (UR_Mint dptf-id))
@@ -1015,7 +1082,7 @@
             \ only place in the system where the burned and the minted amounts differ. \
             \ TOKEN-LEVEL AND NOT USER-LEVEL, deliberately: a per-user row would scale the \
             \ ledger with stakers, which is the one thing this whole mechanic is built not to \
-            \ do. The question it answers -- how much Primal VESTA has been consumed, and how \
+            \ do. The question it answers -- how much of the lane token has been consumed, and how \
             \ much of it the elite multiplier created -- is a protocol question, not a per-user \
             \ one, and a user's own history is already their token balances."
         (P|UEV_IMC)

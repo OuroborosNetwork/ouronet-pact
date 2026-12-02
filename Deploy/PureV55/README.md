@@ -173,6 +173,46 @@ comes from `URC_LiveClaimable`, which has no sweep branch either. **Both sides o
 were derived from the same narrower quantity**, so they agreed and were both wrong.
 `DEFECT-LEDGER` **§8.62**.
 
+## The reframe that came with it: Dominance is an AQP algorithm, not a VESTA feature
+
+Owner ruling, 2026-12-02, after reading the mechanic back:
+
+> *"this is not unique to Primal raw condensed vesta, but is rather the Dominance Point mechanic
+> … this now settles the Dominance design as its own AQP algorithm for earning that ties into the
+> Elite Account, and should be treated as such, which I think might mean updating some pact
+> code."*
+
+It did. `03b_DOM.pact` was **written as though Primal VESTA were the mechanic** — its file
+header, its interface `@doc`, its module `@doc`, the `DOM|Epoch` and `DOM|Mint` schemas and four
+readers all named VESTA. Nothing in the *code* was wrong; the module genuinely is token-agnostic
+and always was. What was wrong is that a reader could not tell, and the next dominance lane would
+have been built by someone who thought they were extending a VESTA feature.
+
+**No behaviour changed.** The prose now says what the code does: a `DOMINANCE_SPLIT` lane names a
+REWARD, a BELOW and an ABOVE token; arm `(A, B, C)` and every property holds unchanged, including
+its own automatically-created `DOM|T|Mint` row (keyed by reward token, `with-default-read`, so no
+arming step). The class asymmetry is stated where the algorithm is defined: a **farm** derives
+`fvt-value` from the **WSTOA-equivalent** worth of LP staked across its aggregated scores, a
+**vault** from aggregated **raw base scores** with no conversion.
+
+### And three functions in this module are not part of it
+
+`UCv_SleepingMultiplier`, `UC_MaxSleepYears` and `UCv_FrozenMultiplier` are the **VESTA Forge's**
+uplift schedules. **Measured, not assumed: one caller each, all three the same one**
+(`03_DSP+.pact`), and nothing in the dominance half of the module calls any of them.
+
+They are here for **deploy order**: the forge is citizen code in `Stage_Z`, a sovereign module
+cannot call into it, and these are sovereign economics keyed on the Elite tier. A new quarantine
+banner above them records that, **and records that this round is the cheapest moment to move
+them** — all three are declared on `AcquisitionDominanceV2`, which is not yet on chain, so after
+this ships a relocation costs a V3 bump.
+
+**I did not move them, and the reason is a boundary question rather than a byte count.** Their
+only consumer is `03_DSP+.pact`, which would co-locate them with the forge — but that is a
+**citizen** module, and putting the VESTA uplift schedule there moves sovereign economics out of
+sovereign space. A sovereign home of their own means a new module in a deploy chain with no room
+for one. That is an owner call, so it is stated rather than taken.
+
 ## Why ELEVEN modules when only four changed
 
 First-order cascade is four: `AcquisitionDominanceV1 → V2` and `DispenserV10 → V11`, and **no

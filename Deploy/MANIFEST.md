@@ -3,7 +3,7 @@
 **Generated** by `python3 REPL/tools/_deploybundle.py --write`. Do not hand-edit; regenerate.
 
 - per-transaction gas budget: **1,700,000** (StoaChain block limit 2,000,000)
-- module-deploy transactions: **26**
+- module-deploy transactions: **27**
 - modules deployed: **88**
 - measured module gas: **7,283,546**
 
@@ -95,7 +95,7 @@ All six `Step7` sites are in `modules/DPDC.repl` and all six are `expect-failure
 
 ## The sequence
 
-Read top to bottom. **`step`** is the position in the full sequence; **`file`** is the deploy file to paste, numbered `01`..`26` in the order you use them. Init steps have no file -- their source is given instead.
+Read top to bottom. **`step`** is the position in the full sequence; **`file`** is the deploy file to paste, numbered `01`..`27` in the order you use them. Init steps have no file -- their source is given instead.
 
 | step | file | what | gas | source |
 |---:|:---:|---|---:|---|
@@ -114,15 +114,16 @@ Read top to bottom. **`step`** is the position in the full sequence; **`file`** 
 | 13 | **13** | DEPLOY 5 modules: 08_DPDC-S, 09_DPDC-F, 10_DPDC-N, 11_EQUITY+, 00_Demipad | 389,575 | `Deploy/1_Pure/13_deploy.pact` |
 | 14 | **14** | DEPLOY 2 modules: 00_AQP-SCHEMAS, 01_ANK | 172,896 | `Deploy/1_Pure/14_deploy.pact` |
 | 15 | **15** | DEPLOY 1 modules: 02_SCORE | 288,984 | `Deploy/1_Pure/15_deploy.pact` |
-| 16 | **16** | DEPLOY 2 modules: 03_AQP, 03b_DOM | 279,959 | `Deploy/1_Pure/16_deploy.pact` |
-| 17 | **17** | DEPLOY 1 modules: 04_RPS | 377,501 | `Deploy/1_Pure/17_deploy.pact` |
-| 18 | **18** | DEPLOY 1 modules: 04b_RPSC | 152,430 | `Deploy/1_Pure/18_deploy.pact` |
-| 19 | **19** | DEPLOY 1 modules: 05_FVT | 347,555 | `Deploy/1_Pure/19_deploy.pact` |
-| 20 | **20** | DEPLOY 3 modules: 06_VCT, 07_MTX-AQP, 08_DSA | 474,738 | `Deploy/1_Pure/20_deploy.pact` |
-| 21 | **21** | DEPLOY 3 modules: 08b_EVCT, 01_TS02-C1, 02_TS02-C2 | 301,491 | `Deploy/1_Pure/21_deploy.pact` |
-| 22 | **22** | DEPLOY 1 modules: 04_TS02-C3 | 270,529 | `Deploy/1_Pure/22_deploy.pact` |
-| 23 | **23** | DEPLOY 2 modules: 09_AQP-INFO, 05_TS02-DPAD | 27,355 | `Deploy/1_Pure/23_deploy.pact` |
-| 24 | **24** | DEPLOY 8 modules: 01_Spark, 02_Snakes, 03_Custodians, 04_STOICPAY, 05_STOAICO, 99_TS02-CPAD, 01_INFO-TWO, 02_KBunnies | 235,147 | `Deploy/1_Pure/24_deploy.pact` |
-| 25 | **25** | DEPLOY 1 modules: 04_AQP-BOOT | 0 | `Deploy/1_Pure/25_deploy.pact` |
-| 26 | — | *init* — deploy-stage02 · AQP-BOOT Step0 WireImcAndGovernor | — | `Deploy/2_Init/` · `REPL/deploy-stage02.repl:63` |
-| 27 | **26** | DEPLOY 1 modules: 03_DSP+ | 111,848 | `Deploy/1_Pure/26_deploy.pact` |
+| 16 | **16** | DEPLOY 1 modules: 03_AQP | 259,308 | `Deploy/1_Pure/16_deploy.pact` |
+| 17 | **17** | DEPLOY 1 modules: 03b_DOM | 20,651 | `Deploy/1_Pure/17_deploy.pact` |
+| 18 | **18** | DEPLOY 1 modules: 04_RPS | 377,501 | `Deploy/1_Pure/18_deploy.pact` |
+| 19 | **19** | DEPLOY 1 modules: 04b_RPSC | 152,430 | `Deploy/1_Pure/19_deploy.pact` |
+| 20 | **20** | DEPLOY 1 modules: 05_FVT | 347,555 | `Deploy/1_Pure/20_deploy.pact` |
+| 21 | **21** | DEPLOY 3 modules: 06_VCT, 07_MTX-AQP, 08_DSA | 474,738 | `Deploy/1_Pure/21_deploy.pact` |
+| 22 | **22** | DEPLOY 3 modules: 08b_EVCT, 01_TS02-C1, 02_TS02-C2 | 301,491 | `Deploy/1_Pure/22_deploy.pact` |
+| 23 | **23** | DEPLOY 1 modules: 04_TS02-C3 | 270,529 | `Deploy/1_Pure/23_deploy.pact` |
+| 24 | **24** | DEPLOY 2 modules: 09_AQP-INFO, 05_TS02-DPAD | 27,355 | `Deploy/1_Pure/24_deploy.pact` |
+| 25 | **25** | DEPLOY 8 modules: 01_Spark, 02_Snakes, 03_Custodians, 04_STOICPAY, 05_STOAICO, 99_TS02-CPAD, 01_INFO-TWO, 02_KBunnies | 235,147 | `Deploy/1_Pure/25_deploy.pact` |
+| 26 | **26** | DEPLOY 1 modules: 04_AQP-BOOT | 0 | `Deploy/1_Pure/26_deploy.pact` |
+| 27 | — | *init* — deploy-stage02 · AQP-BOOT Step0 WireImcAndGovernor | — | `Deploy/2_Init/` · `REPL/deploy-stage02.repl:63` |
+| 28 | **27** | DEPLOY 1 modules: 03_DSP+ | 111,848 | `Deploy/1_Pure/27_deploy.pact` |
