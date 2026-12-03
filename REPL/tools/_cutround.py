@@ -94,7 +94,12 @@ PENDING = [
     # re-running the failing read against mainnet after the deploy: the abort was unchanged.
     # The entry still goes, because the bytes in that folder ARE what reached the chain and
     # re-cutting them from the current tree would rewrite that record. PureV59 is the real fix.
-    ("2026-12-v59-delegation-guard-seeds", "Deploy/PureV59"),
+    # 2026-12-v59-delegation-guard-seeds / Deploy/PureV59 DROPPED 2026-12-03: SENT, VERIFIED ON
+    # CHAIN, then sealed -- in that order, which is the order V58 proved is not optional.
+    # `(length (AQP-EVCT.URHC_BuildEvictPlans "CustodiansVault-ps_bB-76OYCJ"))` returned {"int":3}
+    # at block 798933, where before the round it aborted on `SWP|Pairs for key: |`. The seal
+    # followed the evidence rather than standing in for it: 10 modules confirmed, RPS and AQP-DOM
+    # among them -- which is exactly the line V58's seal could not have printed.
     #
     # IN FLIGHT 2026-12-03 -- the AddRewardLink preview. ONE module, no interface, no table,
     # no backfill: `09_AQP-INFO.pact` is a leaf that implements nothing and that nothing
