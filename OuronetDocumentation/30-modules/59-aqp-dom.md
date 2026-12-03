@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `XTyACw1y63yyyBpj66dtPcA-0obBLDVX4eeHNdlKIHQ` |
-| deployed size | 50,729 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionDominanceV2` |
+| module hash | `Y8aVKzffrLtM-qqAPY3Nz4GQZaYPp7XT7Hj4lCcl6Us` |
+| deployed size | 67,685 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionDominanceV3` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact` |
 
 **Tables it owns** — 4
@@ -32,16 +32,16 @@ _To be written._
 
 `DOM|XE>BUMP-MINT`, `DOM|XE>WRITE-EPOCH`, `GOV`, `GOV|DOM_ADMIN`, `P|DOM|CALLER`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** — 42, grouped by what their prefix promises
+**Functions** — 49, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
-| `URHC_` heavy derived reads | 2 | a scan, then derivation | `URHC_BelowShare`, `URHC_SumMemberBaseScores` |
+| `URHC_` heavy derived reads | 3 | a scan, then derivation | `URHC_BelowShare`, `URHC_SumMemberBaseScores`, `URHC_SumMemberBoostedScores` |
 | `URH_` heavy reads | 1 | a scan -- expensive by construction | `URH_EpochWindow` |
-| `URC_` derived reads | 6 | read and derive; no enforce | `URC_EliteBearer`, `URC_MintExpansion`, `URC_ScoreEntityUserBaseWeight`, `URC_TripletUserBaseSum`, `URC_UserDominanceFactor`, `URC_UserEliteMultiplier` |
+| `URC_` derived reads | 10 | read and derive; no enforce | `URC_EliteBearer`, `URC_MintExpansion`, `URC_ScoreBoostedTotal`, `URC_ScoreEntityUserBaseWeight`, `URC_ScoreEntityUserBoostedWeight`, `URC_TripletUserBaseSum` …+4 |
 | `UCv_` pure compute (validating) | 3 | compute with an intrinsic guard | `UCv_DominanceBaseThreshold`, `UCv_FrozenMultiplier`, `UCv_SleepingMultiplier` |
 | `UCk_` pure compute (key) | 1 | builds a composite table key | `UCk_Epoch` |
-| `UC_` pure compute | 5 | arguments only -- no reads, no enforce | `UC_BelowFromEpochs`, `UC_DominanceDebFactor`, `UC_DominanceScalar`, `UC_EliteMultiplier`, `UC_MaxSleepYears` |
+| `UC_` pure compute | 7 | arguments only -- no reads, no enforce | `UC_BelowFromEpochs`, `UC_DominanceCap`, `UC_DominanceDebFactor`, `UC_DominanceScalar`, `UC_EliteMultiplier`, `UC_EpochRowCap` …+1 |
 | `UR_` readers | 7 | table reads; no enforce, no writes | `UR_Epoch`, `UR_EpochRpsAfter`, `UR_Mint`, `UR_MintAboveMinted`, `UR_MintBasePaid`, `UR_MintBelowMinted` …+1 |
 | `WI_` writers (insert) | 2 | one write site each | `WI_Epoch`, `WI_Mint` |
 | `XE_` protected (external) | 2 | for other modules; opens with the IMC gate | `XE_BumpMint`, `XE_WriteEpoch` |
@@ -51,25 +51,24 @@ _To be written._
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
 > - **schemas** in the repository only: `DOM|Epoch`, `DOM|Mint`
-> - **functions** in the repository only: `UC_DominanceCap`, `UC_EpochRowCap`, `URC_ScoreBoostedTotal`, `URC_ScoreEntityUserBoostedWeight`, `URC_TripletUserBoostedSum`, `URC_UserScoreBoostedTotal`, `URHC_SumMemberBoostedScores`
 
 **Capabilities** -- 7
 
 `DOM|XE>BUMP-MINT`, `DOM|XE>WRITE-EPOCH`, `GOV`, `GOV|DOM_ADMIN`, `P|DOM|CALLER`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** -- 42, grouped by what the prefix promises
+**Functions** -- 49, grouped by what the prefix promises
 
-*Heavy derived reads* (2) — scan and derive -- OFF the execution path
+*Heavy derived reads* (3) — scan and derive -- OFF the execution path
 
-`URHC_BelowShare`, `URHC_SumMemberBaseScores`
+`URHC_BelowShare`, `URHC_SumMemberBaseScores`, `URHC_SumMemberBoostedScores`
 
 *Heavy reads* (1) — scan a table -- OFF the execution path, cost grows with data
 
 `URH_EpochWindow`
 
-*Derived reads* (6) — read and compute; no enforce
+*Derived reads* (10) — read and compute; no enforce
 
-`URC_EliteBearer`, `URC_MintExpansion`, `URC_ScoreEntityUserBaseWeight`, `URC_TripletUserBaseSum`, `URC_UserDominanceFactor`, `URC_UserEliteMultiplier`
+`URC_EliteBearer`, `URC_MintExpansion`, `URC_ScoreBoostedTotal`, `URC_ScoreEntityUserBaseWeight`, `URC_ScoreEntityUserBoostedWeight`, `URC_TripletUserBaseSum`, `URC_TripletUserBoostedSum`, `URC_UserDominanceFactor`, `URC_UserEliteMultiplier`, `URC_UserScoreBoostedTotal`
 
 *Point reads* (8) — one row or field by key
 
@@ -87,9 +86,9 @@ _To be written._
 
 `UCv_DominanceBaseThreshold`, `UCv_FrozenMultiplier`, `UCv_SleepingMultiplier`
 
-*Pure compute* (5) — arguments only; no reads, no enforce
+*Pure compute* (7) — arguments only; no reads, no enforce
 
-`UC_BelowFromEpochs`, `UC_DominanceDebFactor`, `UC_DominanceScalar`, `UC_EliteMultiplier`, `UC_MaxSleepYears`
+`UC_BelowFromEpochs`, `UC_DominanceCap`, `UC_DominanceDebFactor`, `UC_DominanceScalar`, `UC_EliteMultiplier`, `UC_EpochRowCap`, `UC_MaxSleepYears`
 
 *Admin* (5) — admin-key mutations
 

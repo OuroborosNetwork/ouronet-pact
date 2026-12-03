@@ -15,5 +15,5 @@
  },
  "note": "WHEN the registry snapshot was last confirmed against mainnet, by REPL/tools/_registrylive.py. Written only on a clean run. The offline gate prints this date; it cannot verify it.",
  "surfaceHash": "f87e2e2cf0cace09",
- "verifiedAt": "2026-12-02"
+ "verifiedAt": "2026-12-03"
 }

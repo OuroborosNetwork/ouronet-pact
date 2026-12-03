@@ -47,12 +47,17 @@ PENDING = [
     # (AcquisitionDominanceV1 -> V2, DispenserV10 -> V11) and one hand-authored create-table
     # step, which `--check-pending` does not and cannot diff. Drop this the moment the owner
     # reports it sent and `_liveinterfaces.py --seal` has written SHIPPED.json.
-    # IN FLIGHT 2026-12-03 -- the dominance-ceiling round. Eleven modules, ONE interface bump
-    # (AcquisitionDominanceV2 -> V3), ONE new column on a LIVE table and no hand-authored step:
-    # `cap` arrives inside AQP-DOM's own batch and needs no create-table, because DOM|T|Epoch
-    # already exists. Drop this the moment the owner reports it sent and `_liveinterfaces.py
-    # --seal` has written SHIPPED.json.
-    ("2026-12-v56-dominance-ceiling", "Deploy/PureV56"),
+    # 2026-12-v56-dominance-ceiling / Deploy/PureV56 DROPPED 2026-12-03: SEALED, hours after it
+    # was cut. `_liveinterfaces.py --seal PureV56` confirmed AcquisitionDominanceV3 live and
+    # byte-identical AND all ELEVEN modules on chain carrying every name the round's files
+    # declare -- `Deploy/PureV56/SHIPPED.json`.
+    #
+    # THE SEAL REFUSED ON THE FIRST ATTEMPT and that is the tool working: the INTERFACE probe
+    # was fresh and the MODULE probe was not, so it reported AQP-DOM missing CT_DOM_MAX_SHARE /
+    # UC_DominanceCap / UC_EpochRowCap / URC_ScoreBoostedTotal and RPS missing
+    # CT_DOM_NO_POINT / URC_MemberFarmWeight / URC_UserDominanceFigure. A seal that trusted the
+    # interface alone would have recorded a shipped round against eleven stale modules.
+    # `_livemodules.py --probe` (11 fetched) settled it.
     # 2026-12-v55-elite-capacity / Deploy/PureV55 DROPPED 2026-12-03: SEALED. The owner deployed
     # it and `_liveinterfaces.py --seal` confirmed AcquisitionDominanceV2 and DispenserV11 live
     # against the chain -- `Deploy/PureV55/SHIPPED.json`. The entry has to go for the reason the

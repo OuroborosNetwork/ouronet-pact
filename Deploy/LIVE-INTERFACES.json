@@ -14,8 +14,14 @@
    "repo_bytes": 8722
   },
   "AcquisitionDominanceV3": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "ab27ed1ba1d12434",
+   "live_sig_count": 37,
+   "live_bytes": 9003,
+   "repo_bytes": 9003
   },
   "AcquisitionFarmsVaultsTreasuriesV11": {
    "live": true,
