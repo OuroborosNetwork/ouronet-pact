@@ -24,30 +24,37 @@ discovered at fire time, not a type error caught early.**
 ## Load order
 
 1. **This file** — the map.
-2. **`ENGINE.md`** — what `@ancientpantheon/khronoton-core` actually is: the pure schedule-math
+2. **`../pythia-dirty-read-access.md`** — how to live-poll StoaChain for free, no key, from this
+   environment, BEFORE assuming anything about on-chain state has to be inferred from local
+   source. `curl -s -X POST https://pythia.ancientholdings.eu/stoachain/read -H "Sec-Fetch-Site:
+   same-origin" -d '{"chainId":0,"code":"..."}'` answers "what FVTs/accounts/ids actually exist"
+   and "who owns this entity" directly and exactly — read this before enumerating anything by
+   grepping `2_CITIZEN`/`1_SOVEREIGN` source as a substitute. **This does NOT reach the signing
+   key** — see "The one non-negotiable" below for why that half stays separate.
+3. **`ENGINE.md`** — what `@ancientpantheon/khronoton-core` actually is: the pure schedule-math
    engine, the `tickOnce` tick engine and its three injected hooks, the `/server` automaton layer
    and its six seams (`KeyResolver`, `ChainRuntime`, `Database`, `onAudit`, `resolveFireMode`,
    `Config`), exactly-once firing, and the single-tx-first-then-chain decision.
-3. **`GAS-STATION-CASES.md`** — the three exact shapes `DALOS.GAS_PAYER` will sponsor (Case 1
+4. **`GAS-STATION-CASES.md`** — the three exact shapes `DALOS.GAS_PAYER` will sponsor (Case 1
    bare call / Case 2 double coin.C_ / Case 3 namespace+donation-or-ownership+let), read straight
    from `01_DALOS.pact`. **Read this before writing a single line of `pactCode`** — it decides
    whether a step needs a header at all.
-4. **`BUILTIN-PLANNERS.md`** — the 7 registered built-ins (`ouronet.aqp-inject` /
+5. **`BUILTIN-PLANNERS.md`** — the 7 registered built-ins (`ouronet.aqp-inject` /
    `aqp-evict` / `aqp-unstall` / `stoa-wrap` / `stoa-unwrap` / `stoa-transmit` /
    `urstoa-transmit`), their params, and which are standalone-only vs composable-into-Case-3.
-5. **`SERVER-RESOLVERS.md`** — the "integrator unique data point" mechanism: a named hook,
+6. **`SERVER-RESOLVERS.md`** — the "integrator unique data point" mechanism: a named hook,
    registered in the Hub's own code, that fills a cronoton's payload from the Hub's **own
    database** at fire time (eligible accounts, computed amounts) and settles the Hub's ledger
    after a successful on-chain fire. This is how a cronoton reaches app-specific data the Pact
    code itself can never see.
-6. **`CHAINED-STRUCTURE.md`** — the raw JSON shape: `singleTxFirst` vs `steps[]`, `mode:
+7. **`CHAINED-STRUCTURE.md`** — the raw JSON shape: `singleTxFirst` vs `steps[]`, `mode:
    "single"` vs `"planner"`, `yieldAs`/`{"$yield":"name"}`, and the config/gasPayer/signers block
    every step carries.
-7. **`KEY-REGISTRY.md`** — **the list this skill exists to keep current.** Every public key seen
+8. **`KEY-REGISTRY.md`** — **the list this skill exists to keep current.** Every public key seen
    signing a real cronoton, what account/capability it is believed to authorize, the confidence
    level, and the evidence. Read it before building a signer list; UPDATE it the moment you learn
    a new key's role, in the SAME session you learn it — see its own header for the update rule.
-8. **`WORKED-EXAMPLES.md`** — `StoicismRewardFlow`/`OuroMinterStageTwo`, V1 (the header-wrapped,
+9. **`WORKED-EXAMPLES.md`** — `StoicismRewardFlow`/`OuroMinterStageTwo`, V1 (the header-wrapped,
    hand-composed shape this session built first) against V2 (the Case-1 bare-call shape they were
    rewritten into once DSP grew purpose-built wrapper functions). Read this to see *why* a design
    changed, not just what it looks like now — the lesson generalises to the next cronoton.
@@ -55,7 +62,14 @@ discovered at fire time, not a type error caught early.**
 ## The one non-negotiable
 
 **A key's role is never assumed from its name, its position, or what would be convenient — it is
-read off evidence.** The Hub's actual key material lives in an encrypted "codex"
+read off evidence.** This is about the KEY, specifically, and it is worth separating from a
+different question that sounds similar but isn't: "which account must sign this" is a fact about
+the CHAIN, and `pythia-dirty-read-access.md` answers it directly and for free (`UR_FVT|OwnerKonto`,
+`describe-keyset`, any `UR_*`/`URC_*` reader). "Which key satisfies that account's guard" is a
+fact about the Hub's own codex, which Pythia never touches and this environment cannot decrypt —
+confusing the two means either under-trusting a now-provable chain fact or over-trusting a key
+guess dressed as if it were equally provable. The Hub's actual key material lives in an encrypted
+"codex"
 (`@ancientpantheon/codex`, sealed in the Hub's own SQLite DB under a master key) that this
 environment cannot decrypt — there is no file on disk to read the mapping from. The ONLY way to
 learn "this public key authorizes that account" is to (a) see the key appear as a signer on a

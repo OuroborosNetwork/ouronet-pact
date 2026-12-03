@@ -280,6 +280,112 @@ have silently folded VestaMinter's own edits to the shared `03_DSP+.pact` file i
 owner says was already sent as V52 -- rewriting a shipped round's history is the one error this
 whole mechanism exists to prevent.
 
+## `VaultRewardsEvictor`
+
+A SIXTH shape, and the first one that needed **zero new Pact**: `AQP-EVCT::CC_FullEvictRewards`/
+`CC_EvictSingleReward` and the `ouronet.aqp-evict` built-in planner already did everything the
+spec asked for. The whole task was enumeration (which FVTs exist, which to exclude) plus JSON —
+no DSP/Talos code was written or needed.
+
+**CORRECTED within the same session: "poll the chain" is NOT blocked from this sandbox — this
+skill folder's own `pythia-dirty-read-access.md` had already documented a free, keyless path, and
+the first attempt here simply missed it.** `_liveinventory.py`'s docstring ("no network from the
+build environment") is about THIS REPO'S Python tooling specifically, which indeed has no network
+access configured — it does not generalise to "nothing in this session can reach the chain," and
+treating a true statement about one tool as true of the whole environment is exactly the kind of
+narrow-finding-read-as-general-fact this project's CLAUDE.md corrections elsewhere warn about.
+`curl -s -X POST https://pythia.ancientholdings.eu/stoachain/read -H "Sec-Fetch-Site: same-origin"
+-d '{"chainId":0,"code":"..."}'` works directly, no key needed. Before this correction, the FVT
+list was built the slow way — every `AQP-FVT|C_Issue` call in
+`2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact` grepped across the whole tree, cross-referenced
+against `Deploy/5_AqpBoot/*.pact`, `Deploy/PureV52/README.md` and
+`HANDOFF-vesta-maker.md` for the real suffixed ids — and that list turned out to be
+**byte-for-byte correct**, confirmed by polling `(keys ouronet-ns.AQP-FVT.FVT|T)` live: the SAME
+14 ids, in the same count (13 standard + `CustodiansVault`, named in its own `@doc` as "the
+Custodians DELEGATED-STAKING vault"). The local-source method is a legitimate FALLBACK when a live
+poll genuinely isn't available, and it is worth knowing it checks out — but check whether a live
+poll is actually available FIRST, rather than assuming the sandbox's limits are total.
+
+**The owner-konto question — "which account must sign" — was also live-polled, not inferred, once
+the chain was reachable.** A second Pythia read, folding `RPS.UR_FVT|OwnerKonto` over every live
+id in one call —
+```pact
+(namespace "ouronet-ns")
+(let ((ids (keys AQP-FVT.FVT|T)))
+  (map (lambda (id) {"id": id, "owner-konto": (RPS.UR_FVT|OwnerKonto id)}) ids))
+```
+— returned **the IDENTICAL owner-konto for all 14 FVTs, including the delegated one**:
+`Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî`
+— byte-compared programmatically across all 14 rows, not eyeballed. That is EXACTLY the glyph
+this skill's `KEY-REGISTRY.md` already names as StoicismVault's own owner-konto, so the
+pre-correction inference ("every AQP-BOOT vault shares one owner-konto, same as Stoicism's") was
+right, but it is now a measured fact for all 14 rather than a pattern read off a shared
+boot-time parameter in source. **One account needs to sign every step of this cronoton — not 13
+different owners.** What is still open is which KEY satisfies that account: Pythia reads chain
+STATE, never the Hub's sealed codex, so it can confirm the account and can never confirm the key
+— that half still needs the owner's word, per this skill's one non-negotiable.
+
+**The owner's "no-op and skip if nothing to evict" requirement is already built into BOTH layers,
+not bolted on:** `AQP-EVCT::XI_EvictLegs`'s own doc says it outright — *"Empty legs -> empty
+cumulator, so a caller cannot bill for nothing"* — so a whole-FVT eviction call on a vault with
+zero outstanding rewards SUCCEEDS doing nothing, it does not revert. One layer up, the
+`ouronet.aqp-evict` planner's own `evict.js` reads the plan FIRST (`URHC_BuildEvictPlans`, a free
+dirty read) and returns `[]` on zero entries — **no transaction is even submitted** for a step
+whose vault has nothing to evict. Both facts were read from source rather than assumed, because
+"no-op" silently meaning "something still fires and burns a little gas" vs. "nothing fires at
+all" is exactly the kind of distinction this project's own past mistakes (see `IgnisDistributor`'s
+floor/ceiling notes) show matters.
+
+**This no-op check is also WHY the step must be the built-in planner and cannot be a hand-written
+DSP/Talos call, independent of the fan-out question below.** A bare Case-1 call to
+`AQP-EVCT|CC_FullEvictRewards` has no "is there anything to evict" gate of its own to consult
+BEFORE firing — it would still succeed on an empty plan (per the paragraph above), but it would
+be a submitted, mined, gas-metered transaction every single day for every vault that currently has
+nothing outstanding, not a free skip. The planner's own pre-read is what turns "evicts nothing"
+into "fires nothing."
+
+**The `evictor` argument is cosmetic, and this mattered for signer-key risk.**
+`CAP_EvctFvtOwner(fvt-id)` reads `RPS.UR_FVT|OwnerKonto fvt-id` and enforces ownership of THAT
+account — it never looks at the `evictor` string `CC_FullEvictRewards(patron, evictor, fvt-id)`
+was called with. The khronoton planner's own `evict.js` passes a synthesized
+`k:<signers[0].publicKey>` as `evictor`, which looks alarming next to `aqp-inject`'s own
+documented landmine ("`executor` MUST be a glyph account, never `k:`... fixed in 0.16.0 after
+this exact bug reverted every real inject") until you read WHY that landmine exists: `aqp-inject`
+uses its `executor` as a literal DPTF-balance-row KEY (`(token-id, account)`), so a `k:` value
+really does address a row that can never exist. Eviction's `evictor` addresses nothing — it is
+never read as a storage key anywhere in the call graph — so the two "executor-shaped" parameters
+across these two planners are NOT the same kind of value despite the name, and treating them as
+interchangeable would have been the wrong caution applied to the wrong parameter.
+
+**A real, better-billed alternative exists and was deliberately NOT used.**
+`AQP-EVCT|AA_FullEvictRewards`/`AAp_EvictMultiRewards` (added 2026-10-29, same day as the eviction
+module itself) hardcode `patron = GOV|DALOS|SC_NAME` internally, so calling them charges NO IGNIS
+to anyone — strictly cheaper than `CC_FullEvictRewards`'s patron-billed path this cronoton
+actually uses. They were passed over for one reason: they sit behind
+`P|ADMINISTRATIVE-SUMMONER`, which composes `GOV|TS02-C3_ADMIN` — a keyset this table has no entry
+for. Reaching for `c2ccc05f` (the `GOV|DSP_ADMIN` key every other cronoton carries) would have been
+a GUESS dressed as a reasonable default, and the one non-negotiable this whole skill folder opens
+with is that a key's role is read off evidence, never assumed for convenience. Recorded as an open
+upgrade in `KEY-REGISTRY.md` rather than silently taken.
+
+**CORRECTED within the same session: there is no `singleTxFirst` on this cronoton, and building
+one the first time was the wrong instinct.** The first draft hand-composed a Case-3 `let` calling
+all 13 `CC_FullEvictRewards` in one atomic transaction as a "cheap path, falls back automatically"
+optimisation — technically legal (no new capability beyond what the 13 steps need individually),
+but wrong for THIS cronoton specifically, for the reason the owner gave directly: a vault's
+eviction surface is "lots of users, lots of scores, lots of tokens per score," and the
+`ouronet.aqp-evict` planner's whole REASON for existing is that a full eviction routinely does
+NOT fit in one block and must fan out to one `CC_EvictSingleReward` transaction per outstanding
+(beneficiary, score-entity, reward-lane) leg — scaling with however many of those exist, which is
+unbounded from the cronoton author's side. A combined 13-vault singleTxFirst is thirteen chances
+for that to happen simultaneously, so `ENGINE.md`'s "try cheap first" mechanism would be
+attempting the one shape here that is closest to guaranteed to fail its own simulate every single
+day, not a path with real upside. `CHAINED-STRUCTURE.md` calls `singleTxFirst` "optional but
+strongly preferred" — the "strongly preferred" is a default for the common case, not a rule that
+applies to every cronoton regardless of its own shape. **The general lesson: a documented default
+is a default, and the cases where the surrounding spec already tells you it won't help are worth
+checking for before building it anyway out of habit.**
+
 ## What to copy going forward
 
 - Prefer a purpose-built on-chain function per cronoton step over a hand-composed `let`, so every
@@ -292,6 +398,14 @@ whole mechanism exists to prevent.
   firing recovers on its own at the next tick instead of waiting a full day.
 - Check `BUILTIN-PLANNERS.md` before hand-writing an inject/evict/unstall leg — the built-in
   likely already encodes the fallback/fan-out logic you'd otherwise have to replicate.
+- Before reaching for a "list everything" cronoton, check whether the operation ALREADY no-ops
+  cleanly on "nothing to do" at every layer that matters — a function-level empty-cumulator return
+  AND a planner-level empty-plan skip are two different facts, and only reading both tells you
+  whether a no-op step is silent (no transaction at all) or merely cheap (fires and does nothing).
+- A planner's own "executor"-shaped parameter is not automatically the same KIND of value as
+  another planner's parameter of the same name — check what the callee actually DOES with it
+  (a storage key vs. a capability's ignored pass-through argument) before assuming a documented
+  landmine for one applies to the other.
 - If a ledger's own row shape can change over time (a leg's genesis is later than the ledger's
   own genesis), don't pad or zero the row to a fixed width — build the list to its true length at
   record time and add an existence check (`URC_*Exists(day, leg)`) that every settle path
