@@ -2376,3 +2376,4 @@
 (create-table DSA|T|Agency)
 (create-table DSA|T|OracleAuth)
 (create-table DSA|T|OperatorAgency)
+(create-table DSA|T|AgencyAdmin)

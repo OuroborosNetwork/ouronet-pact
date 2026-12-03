@@ -430,6 +430,12 @@
     (defun AQP-DSA|C_SetAgencyFee:string
         (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer)
     )
+    (defun AQP-DSA|C_SetAgencyAdminName:string
+        (patron:string executor:string fvt-id:string score-entity-id:string admin-name:string)
+    )
+    (defun AQP-DSA|C_SetAgencySlots:string
+        (patron:string executor:string fvt-id:string score-entity-id:string slot-limit:integer topup-pct:integer)
+    )
     (defun AQP-DSA|A_ToggleExternalOracle:string (patron:string executor:string on:bool))
     (defun AQP-DSA|A_SetOracleValidity:string (patron:string executor:string seconds:integer))
 
@@ -1498,6 +1504,72 @@
                 )
                 (ref-IGNIS::XE_CollectIgnis patron ico)
                 (format "Agency {} fee set to {} per-mille." [score-entity-id fee-per-mille])
+            )
+        )
+    )
+    (defun AQP-DSA|C_SetAgencyAdminName:string
+        (patron:string executor:string fvt-id:string score-entity-id:string admin-name:string)
+        @doc "DSA (Talos): the VAULT OWNER sets the administrative name this vault displays for \
+            \ one of its agencies. BAR clears it. \
+            \ \
+            \ IT DOES NOT TOUCH THE OPERATOR'S OWN NAME. `DSA|Agency.display-name` stays as the \
+            \ operator set it, and the resolver prefers this override only when it is not BAR -- \
+            \ so a client can show the override and the true name together, and the override \
+            \ reads as an override rather than a rewrite of someone else's choice. \
+            \ \
+            \ Authorisation is DSA|C>SET-AGENCY-ADMIN-NAME's: executor must BE the FVT owner \
+            \ and prove it. Bills GAS|SET-AGENCY-ADMIN."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-DSA::C_SetAgencyAdminName patron executor fvt-id score-entity-id admin-name)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (if (= admin-name BAR)
+                    (format "Agency {} administrative name cleared -- its operator's own name shows again." [score-entity-id])
+                    (format "Agency {} now displays as {} on this vault." [score-entity-id admin-name])
+                )
+            )
+        )
+    )
+    (defun AQP-DSA|C_SetAgencySlots:string
+        (patron:string executor:string fvt-id:string score-entity-id:string
+         slot-limit:integer topup-pct:integer)
+        @doc "DSA (Talos): the AGENCY OPERATOR declares how much their agency will admit -- whole \
+            \ capture units of BARE score, plus optional topup headroom as a percent of ONE unit. \
+            \ 0 slots clears the cap entirely. \
+            \ \
+            \ THE MESSAGE REPORTS SCORE, NOT UNITS, because the admission test is in score and a \
+            \ limit quoted in units is not a number anyone can compare their stake against. \
+            \ \
+            \ ORACLE-ON CONCEPTS BOTH. With the external oracle off the cap comes from the \
+            \ operator's Elite tier and these are inert -- setting them then is allowed, so an \
+            \ operator can configure ahead of a switch they do not control. \
+            \ \
+            \ Authorisation is DSA|C>SET-AGENCY-SLOTS's: executor must BE the agency's operator. \
+            \ Bills GAS|SET-AGENCY-ADMIN."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
+                    (ico:object{IgnisCollectorV4.OutputCumulator}
+                        (ref-DSA::C_SetAgencySlots patron executor fvt-id score-entity-id slot-limit topup-pct)
+                    )
+                )
+                (ref-IGNIS::XE_CollectIgnis patron ico)
+                (if (= slot-limit 0)
+                    (format "Agency {} admission limit cleared -- it now admits freely." [score-entity-id])
+                    (format "Agency {} admits up to {} base score ({} units + {}% of one unit)."
+                        [score-entity-id
+                         (+ (* (dec slot-limit) (dec (ref-DSA::UR_DSA-TMP|UnitScore fvt-id)))
+                            (/ (* (dec topup-pct) (dec (ref-DSA::UR_DSA-TMP|UnitScore fvt-id))) 100.0))
+                         slot-limit topup-pct])
+                )
             )
         )
     )

@@ -2258,6 +2258,49 @@
                 [])
         )
     )
+    (defun INFO_AQP-DSA|SetAgencyAdminName:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string score-entity-id:string admin-name:string)
+        @doc "Cost preview for AQP-DSA|C_SetAgencyAdminName. IGNIS GAS|SET-AGENCY-ADMIN; no STOA. \
+            \ VAULT-OWNER ONLY, and the summary says so -- the one thing a reader needs that the \
+            \ price does not tell them is whether they are allowed to run it at all."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Set the administrative name this vault displays for an agency (vault owner only)." "Executes via TS02-C3.AQP-DSA|C_SetAgencyAdminName."]
+                [(if (= admin-name BAR)
+                    (format "Agency {} administrative name CLEARED -- the operator's own name shows again." [score-entity-id])
+                    (format "Agency {} will display as {}; the operator's own name is unchanged." [score-entity-id admin-name]))]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (AQP-DSA.URCi_SetAgencyAdmin patron [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
+    (defun INFO_AQP-DSA|SetAgencySlots:object{OuronetInfoV4.ClientInfo}
+        (patron:string fvt-id:string score-entity-id:string slot-limit:integer topup-pct:integer)
+        @doc "Cost preview for AQP-DSA|C_SetAgencySlots. IGNIS GAS|SET-AGENCY-ADMIN; no STOA. \
+            \ OPERATOR ONLY. The summary resolves the limit into BARE SCORE, because `15 units` \
+            \ is not a number anyone can compare a stake against -- the admission test is in \
+            \ score, so the preview is too."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (unit:decimal (dec (AQP-DSA.UR_DSA-TMP|UnitScore fvt-id)))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                ["Operation: Declare an agency's admission limit (agency operator only)." "Executes via TS02-C3.AQP-DSA|C_SetAgencySlots."]
+                [(if (= slot-limit 0)
+                    (format "Agency {} admission limit CLEARED -- no cap; it earns on min(stake, attested nodes)." [score-entity-id])
+                    (format "Agency {} admits up to {} base score ({} units + {}% of one unit)."
+                        [score-entity-id
+                         (+ (* (dec slot-limit) unit) (/ (* (dec topup-pct) unit) 100.0))
+                         slot-limit topup-pct]))]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (AQP-DSA.URCi_SetAgencyAdmin patron [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                [])
+        )
+    )
     ;;
     ;;[AQP-MTX] Matrix drivers (spike-fallback defpacts)
     (defun INFO_AQP-MTX|2Inject:object{OuronetInfoV4.ClientInfo}

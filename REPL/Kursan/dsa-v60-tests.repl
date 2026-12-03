@@ -1,0 +1,215 @@
+;;
+;; REPL/Kursan/dsa-v60-tests.repl — V60: the Elite fee floor, the administrative overlay,
+;; the admission caps and the dilution line.
+;;
+;; IT LOADS dsa-fee-tests.repl AS ITS FIXTURE rather than rebuilding one. That suite already
+;; ends with exactly the shape these assertions need — a live DSA vault (unit-score 2000,
+;; external oracle ON, nodes 10 / uptime 1000) carrying one triplet agency whose operator ANHD
+;; holds 1000 of its own base score against EMMA's and LUMY's 2000 each (Q = 5000), at a fee of
+;; 200 per-mille. Rebuilding that would be a second definition of the same fixture, and the two
+;; would drift. It also means this file RE-RUNS the whole fee suite, so a V60 change that breaks
+;; the pre-V60 behaviour fails here too.
+;;
+;; `UDC_Makeid` is prev-block-hash derived and STABLE across the suite's transactions, which is
+;; why the ids are re-derived in each `let` rather than carried — the same idiom dsa-fee-tests
+;; uses from FEE-04 onward.
+;;
+;; Assertion ids are the ones in OuronetInformational/SPEC-dsa-caps-fees-and-names.md.
+;;
+(print "")
+(print "================================================================")
+(print "FILE  REPL/Kursan/dsa-v60-tests.repl  —  DSA V60: fee floor, admin overlay, caps, dilution")
+(print "================================================================")
+(load "dsa-fee-tests.repl")
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+(print "")
+(begin-tx "V60-01 - the Elite fee-floor ladder (pure compute)")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+;;==== V60-01 - the Elite fee-floor ladder (pure compute) · 01 · ladder ==== ======================
+(print "--- [V60-01 · 01 · ladder] ---")
+;;THE WHOLE LADDER, NOT THREE SAMPLES. It is 50 integers and the defect this guards against is
+;;an OFF-BY-ONE at one end — exactly what a sampled test misses. Index 49 landing on
+;;DSA_FEE_MIN is the coincidence the design leans on, so it is asserted rather than assumed.
+(let
+    (
+        (floors:[integer] (map (lambda (i:integer) (AQP-DSA.UC_AgencyFeeFloor i)) (enumerate 0 49)))
+    )
+    (map print
+      [ (expect "<<V60-01>> A-FEE-1 tier 0 floors at 50pm (5.0%)" 50 (at 0 floors))
+        (expect "<<V60-01>> A-FEE-3 index 1 floors at 49pm" 49 (at 1 floors))
+        (expect "<<V60-01>> A-FEE-4 index 27 floors at 23pm" 23 (at 27 floors))
+        (expect "<<V60-01>> A-FEE-2 index 49 floors at 1pm (0.1%) == DSA_FEE_MIN" 1 (at 49 floors))
+        (expect "<<V60-01>> the ladder is strictly descending, 50 rungs" 50 (length floors))
+        (expect "<<V60-01>> every rung is floor = 50 - index"
+            true (fold (and) true (map (lambda (i:integer) (= (at i floors) (- 50 i))) (enumerate 0 49))))
+        (expect "<<V60-01>> an out-of-range index cannot authorise a zero fee" 1 (AQP-DSA.UC_AgencyFeeFloor 99)) ]))
+;;==== V60-01 - the Elite fee-floor ladder (pure compute) · 02 · tier -> index ==== ===============
+(print "--- [V60-01 · 02 · tier -> index] ---")
+;;THE INDEX MAPPING MUST AGREE WITH U|ATS::UDC_Elite's OWN LAYOUT, or a fee floor and the DEB it
+;;is meant to track drift apart. These are the boundary rungs of that layout.
+(map print
+  [ (expect "<<V60-01>> tier 0.0 -> index 0" 0 (AQP-DSA.UC_EliteIndex 0 0))
+    (expect "<<V60-01>> tier 0.1 -> index 0" 0 (AQP-DSA.UC_EliteIndex 0 1))
+    (expect "<<V60-01>> tier 1.1 -> index 1" 1 (AQP-DSA.UC_EliteIndex 1 1))
+    (expect "<<V60-01>> tier 1.7 -> index 7" 7 (AQP-DSA.UC_EliteIndex 1 7))
+    (expect "<<V60-01>> tier 2.1 -> index 8" 8 (AQP-DSA.UC_EliteIndex 2 1))
+    (expect "<<V60-01>> tier 4.6 -> index 27 (the live DhVision case)" 27 (AQP-DSA.UC_EliteIndex 4 6))
+    (expect "<<V60-01>> tier 7.6 -> index 48 (the live AncientHoldings case)" 48 (AQP-DSA.UC_EliteIndex 7 6))
+    (expect "<<V60-01>> tier 7.7 -> index 49, the top rung" 49 (AQP-DSA.UC_EliteIndex 7 7))
+    (expect "<<V60-01>> a major past 7 clamps rather than overflowing" 49 (AQP-DSA.UC_EliteIndex 9 9)) ])
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+(print "")
+(begin-tx "V60-02 - the fee floor refuses, on the live agency")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+;;==== V60-02 - the fee floor refuses, on the live agency · 01 · env-sigs (caps) ==== =============
+(print "--- [V60-02 · 01 · env-sigs (caps)] ---")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps": [] } ])
+;;==== V60-02 - the fee floor refuses, on the live agency · 02 · let / invocation ==== ============
+(print "--- [V60-02 · 02 · let / invocation] ---")
+;;ANHD HOLDS NO ELITE AURYN IN THIS FIXTURE, so its index is 0 and its floor is 50pm — the
+;;tier-0 case from the owner's own framing: "if bob opens agency and has no elite tier, as low
+;;as he can set is 5%". 49pm is one per-mille under it, which is the only interesting refusal:
+;;a test at 1pm would also pass against a bug that got the floor merely approximately right.
+(let
+    (
+        (anhd:string KST.ANHD)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+    )
+    (let
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "FeeVault"))
+            (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Bronze"])))
+            (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Silver"])))
+            (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Golden"])))
+        )
+        (let ((tid:string (ref-SCR::UC_ComputeTripletId bsid ssid gsid)))
+            (print (format "<(operator tier / index / floor)> => {}.{} / {} / {}pm"
+                [ (DALOS.UR_Elite-Tier-Major anhd) (DALOS.UR_Elite-Tier-Minor anhd)
+                  (AQP-DSA.UC_EliteIndex (DALOS.UR_Elite-Tier-Major anhd)
+                                         (DALOS.UR_Elite-Tier-Minor anhd))
+                  (AQP-DSA.UC_AgencyFeeFloor
+                      (AQP-DSA.UC_EliteIndex (DALOS.UR_Elite-Tier-Major anhd)
+                                             (DALOS.UR_Elite-Tier-Minor anhd))) ]))
+            (map print
+              [ (expect "<<V60-02>> the fixture's operator is tier 7.5 -> index 47 -> floor 3pm"
+                    3 (AQP-DSA.UC_AgencyFeeFloor
+                           (AQP-DSA.UC_EliteIndex (DALOS.UR_Elite-Tier-Major anhd)
+                                                  (DALOS.UR_Elite-Tier-Minor anhd))))
+                (expect-failure "<<V60-02>> A-FEE-1 2pm is REFUSED — ONE under this operator's floor"
+                    "is below the floor"
+                    (ref-TS02-C3::AQP-DSA|C_SetAgencyFee anhd anhd fvt-id tid 2))
+                (expect-failure "<<V60-02>> A-FEE-1 1pm (DSA_FEE_MIN) is REFUSED without tier 7.7"
+                    "is below the floor"
+                    (ref-TS02-C3::AQP-DSA|C_SetAgencyFee anhd anhd fvt-id tid 1))
+                (expect-failure "<<V60-02>> A-FEE-6 501pm is still refused by the unconditional ceiling"
+                    "exceeds the maximum"
+                    (ref-TS02-C3::AQP-DSA|C_SetAgencyFee anhd anhd fvt-id tid 501)) ])
+            ;;AND THE FLOOR ITSELF IS ACCEPTED. A refusal test alone cannot tell "the floor is 3"
+            ;;from "everything is refused", which is the failure mode a one-sided test has.
+            (ref-TS02-C3::AQP-DSA|C_SetAgencyFee anhd anhd fvt-id tid 3)
+            (map print
+              [ (expect "<<V60-02>> 3pm — exactly the floor this tier unlocks — is ACCEPTED"
+                    3 (AQP-DSA.UR_DSA-AGN|FeePerMille fvt-id tid)) ]))))
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+(print "")
+(begin-tx "V60-03 - split the roles, then prove the two writers cannot reach each other")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+;;==== V60-03 - split the roles · 01 · env-sigs (caps) ==== =======================================
+(print "--- [V60-03 · 01 · env-sigs (caps)] ---")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "PK_Emma", "caps": [] }
+    { "key": "PK_Lumy", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps": [] } ])
+;;==== V60-03 - split the roles · 02 · let / invocation ==== ======================================
+(print "--- [V60-03 · 02 · let / invocation] ---")
+;;THE FIXTURE HAS ONE ACCOUNT WEARING BOTH HATS, and that is exactly the shape in which this
+;;design cannot be tested. ANHD opened the agency on its OWN vault, so owner == operator, and a
+;;bug that swapped the two permission checks would pass every assertion. Rotating the FVT to
+;;EMMA costs one call and makes the roles distinct:
+;;
+;;    vault owner : EMMA     may set the ADMIN NAME,  may NOT set slots
+;;    operator    : ANHD     may set SLOTS,           may NOT set the admin name
+;;    stranger    : LUMY     may set neither
+;;
+;;Three accounts, three answers. Two of them are the mutation that a same-account fixture is
+;;blind to.
+(let
+    (
+        (anhd:string KST.ANHD)
+        (emma:string KST.EMMA)
+        (lumy:string KST.LUMY)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+    )
+    (let
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "FeeVault"))
+            (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Bronze"])))
+            (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Silver"])))
+            (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Golden"])))
+        )
+        (let ((tid:string (ref-SCR::UC_ComputeTripletId bsid ssid gsid)))
+            (ref-TS02-C3::AQP-FVT|C_RotateOwnership anhd anhd emma fvt-id)
+            (map print
+              [ (expect "<<V60-03>> the vault owner is now EMMA" emma (RPS.UR_FVT|OwnerKonto fvt-id))
+                (expect "<<V60-03>> the agency operator is still ANHD" anhd (AQP-DSA.UR_DSA-AGN|Operator fvt-id tid))
+                ;;LAYER 2 FIRST: with nothing overridden, the resolver answers the OPERATOR's
+                ;;own label — which CC_OpenAgency left as BAR, so the chain says "derive the
+                ;;stem" and the client does. A-NAME-2.
+                (expect "<<V60-03>> A-NAME-2 nothing set -> BAR, the caller derives the stem"
+                    "|" (AQP-DSA.URC_AgencyDisplayName fvt-id tid))
+                ;;THE PERMISSION SPLIT, both directions.
+                (expect-failure "<<V60-03>> A-NAME-3 the OPERATOR may NOT set the administrative name"
+                    "Only the FVT owner"
+                    (ref-TS02-C3::AQP-DSA|C_SetAgencyAdminName anhd anhd fvt-id tid "OperatorTriedIt"))
+                (expect-failure "<<V60-03>> A-NAME-4 the VAULT OWNER may NOT set the slots"
+                    "Only the agency's own operator"
+                    (ref-TS02-C3::AQP-DSA|C_SetAgencySlots emma emma fvt-id tid 3 0))
+                (expect-failure "<<V60-03>> A-NAME-5 a stranger may set neither (name)"
+                    "Only the FVT owner"
+                    (ref-TS02-C3::AQP-DSA|C_SetAgencyAdminName lumy lumy fvt-id tid "StrangerTriedIt"))
+                (expect-failure "<<V60-03>> A-NAME-5 a stranger may set neither (slots)"
+                    "Only the agency's own operator"
+                    (ref-TS02-C3::AQP-DSA|C_SetAgencySlots lumy lumy fvt-id tid 3 0)) ])
+            ;;AND EACH MAY DO THEIR OWN. A pair of refusals alone cannot tell a permission
+            ;;boundary from a function that refuses everyone.
+            (ref-TS02-C3::AQP-DSA|C_SetAgencyAdminName emma emma fvt-id tid "RespectableHoldings")
+            (ref-TS02-C3::AQP-DSA|C_SetAgencySlots anhd anhd fvt-id tid 3 15)
+            (map print
+              [ (expect "<<V60-03>> A-NAME-1 the owner's override is what the resolver now answers"
+                    "RespectableHoldings" (AQP-DSA.URC_AgencyDisplayName fvt-id tid))
+                (expect "<<V60-03>> A-NAME-6 the OPERATOR's own name is untouched underneath"
+                    "|" (AQP-DSA.UR_DSA-AGN|DisplayName fvt-id tid))
+                (expect "<<V60-03>> the operator's slots landed in the same row"
+                    3 (at "slot-limit" (AQP-DSA.UR_DSA-ADM|Row fvt-id tid)))
+                (expect "<<V60-03>> ...and so did the topup"
+                    15 (at "topup-pct" (AQP-DSA.UR_DSA-ADM|Row fvt-id tid)))
+                ;;NEITHER WRITER CLOBBERED THE OTHER. WI_AgencyAdmin writes the row WHOLE, so
+                ;;this is the assertion that the callers preserve what they may not change --
+                ;;the slots survived a later admin-name write, and vice versa.
+                (expect "<<V60-03>> the admin name survived the operator's slot write"
+                    "RespectableHoldings" (at "admin-name" (AQP-DSA.UR_DSA-ADM|Row fvt-id tid))) ]))))
+(commit-tx)

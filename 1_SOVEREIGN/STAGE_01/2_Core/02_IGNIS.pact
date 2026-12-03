@@ -644,6 +644,11 @@
         ,"AQP-DSA|C_OracleWrite"                        : 22.0
         ,"AQP-DSA|C_RecomputeCapture"                   : 21.0
         ,"AQP-DSA|C_SetAgencyFee"                       : 8.0
+        ;;CHEAPER THAN THE FEE, and the gap is the write it does NOT do: C_SetAgencyFee
+        ;;mirrors onto the FVT member through RPS::XE_SetAgencyFee so the next inject uses the
+        ;;new split -- a second module's table. Both admin setters write ONE row in DSA and
+        ;;reach nothing, so they share one key and a smaller count.
+        ,"AQP-DSA|C_SetAgencyAdmin"                     : 5.0
         ,"AQP-DSA|C_SetOracleAuth"                      : 10.0
         ,"AQP-DSA|C_WithdrawRoyalty"                    : 5.0
         ,"AQP-FVT|CC_Collect"                           : 57.0
