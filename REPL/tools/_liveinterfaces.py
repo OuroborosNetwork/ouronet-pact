@@ -533,8 +533,17 @@ def check():
         body = io.open(f, encoding="utf8").read()
         for name in re.findall(r'^;; ([A-Za-z0-9_]+): already deployed and unchanged', body, re.M):
             for s in _iface_schemas(name):
+                # COMMENTS ARE NOT USES, and in this tree they are where the schema name is most
+                # likely to appear: a `;;` block explaining why a binding is deliberately a BARE
+                # `object` says `NOT object{DOM|Epoch}` in so many words. Counting that as an
+                # unqualified reference failed PureV59 on the one line that exists to document
+                # the opposite -- and the fix a reader would reach for, qualifying it, changes a
+                # comment and leaves the (non-existent) defect in place. A check whose remedy is
+                # a no-op teaches people to route around the check.
                 hits = [body[:m.start()].count("\n") + 1
-                        for m in re.finditer(r'\{' + re.escape(s) + r'\}', body)]
+                        for m in re.finditer(r'\{' + re.escape(s) + r'\}', body)
+                        if not body[body.rfind("\n", 0, m.start()) + 1:m.start()]
+                               .lstrip().startswith((";;", "\\"))]
                 if hits:
                     stripped_unqualified.append(
                         (name, s, os.path.basename(f), hits[0], len(hits)))

@@ -1,0 +1,20 @@
+{
+ "note": "This round reached mainnet. Written by REPL/tools/_liveinterfaces.py --seal ONLY after the chain confirmed every interface below is live and every module carries every name this round's files declare. `--check` skips a sealed round: after a deploy its interfaces are all live, which is indistinguishable from a round whose bumps were forgotten, so the tool requires this deliberate record rather than inferring one.",
+ "round": "PureV58",
+ "sealed": "2026-12-03",
+ "interface_probe": "2026-12-03",
+ "interfaces": 0,
+ "modules": 8,
+ "fingerprint": "b0c5e5899685e0e5596a4abb805f09a7",
+ "emitted": [],
+ "carried_modules": [
+  "AQP-BOOT",
+  "AQP-DSA",
+  "AQP-EVCT",
+  "AQP-FVT",
+  "AQP-INFO",
+  "AQP-RPSC",
+  "AQP-VCT",
+  "MTX-AQP"
+ ]
+}

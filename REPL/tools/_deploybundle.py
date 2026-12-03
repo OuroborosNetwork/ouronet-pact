@@ -3849,6 +3849,58 @@ ROUNDS["2026-12-v58-delegation-guard"] = {
     "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
 }
 
+ROUNDS["2026-12-v59-delegation-guard-seeds"] = {
+    "why": "PUREV58 SHIPPED THE CLOSURE AND LEFT THE FIX BEHIND. This round is the two modules "
+           "that actually carry it, plus the closure again. "
+           "\n\n"
+           "WHAT HAPPENED, because the shape is worth more than the fix. `_dotpin.py --closure "
+           "RPS,AQP-DOM` ends with `8 file(s) are NOT in the seed and must be added` -- a list of "
+           "the CALLERS. Those eight went into V58's `also`/`extra` and THE TWO SEEDS NEVER DID, "
+           "so the round deployed eight modules that dot-call RPS and not RPS itself. It cut "
+           "clean, the gate was green, and `--seal` confirmed it, because every one of those "
+           "eight genuinely reached the chain. The round was internally consistent and did "
+           "nothing. "
+           "\n\n"
+           "THE SEAL COULD NOT HAVE CAUGHT IT. V58 bumps no interface, so `_liveinterfaces.py "
+           "--seal` had zero interfaces to probe and fell back to the round's OWN module list -- "
+           "which is the list that was wrong. A seal derived from the round can only ever confirm "
+           "the round agrees with itself. Caught instead by re-running the failing read against "
+           "mainnet after the deploy, which is the only check that was ever independent. "
+           "\n\n"
+           "AND THE EIGHT MUST GO AGAIN, which is the cost rather than an oversight. They were "
+           "redeployed by V58 pinning the PRE-FIX RPS hash; redeploying RPS now makes every one "
+           "of them stale a second time. A dot call resolves at the CALLER's deploy time, so the "
+           "order within this round is load order -- RPS and AQP-DOM first, their callers after -- "
+           "and the deploy chain already is that order. "
+           "\n\n"
+           "THE FIX ITSELF IS UNCHANGED from V58's README: `URC_ProjectedIndexAdvance` routes "
+           "through `URC_MemberFarmWeight` instead of handing `UR_FVT-SEL|Swpair` to "
+           "`URC_MemberLevel2Weight` inline, so a delegation member stops aborting the read with "
+           "`No value found in table ouronet-ns.SWP_SWP|Pairs for key: |`. It is a crash on "
+           "CustodiansVault and a silent partition error anywhere a farm mixes member kinds. "
+           "`_delegationguard.py` is gate-fatal and was already green -- against the SOURCE, which "
+           "is exactly why it said nothing about the round. "
+           "\n\n"
+           "`_roundseeds.py` is the answer to the real defect and is now gate-fatal: a round whose "
+           "modules differ from the chain must CONTAIN those modules. It would have refused V58.",
+    "interfaces": [],
+    "also": [
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact",
+    ],
+    "new": [],
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", None),
+              ("2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -5297,6 +5349,23 @@ LIVE_INTERFACES = {
     # i.e. AQP-EVCT and DSP. Note which modules that is: AQP-EVCT would have been lost too,
     # because an aborted transaction deploys NOTHING, not "everything except the interface".
     "DispenserV11":                        "048bf8542c9928e3afc4d3892d684ac6",
+    #
+    # PureV59, 2026-12-03. `AcquisitionDominanceV3` went live with V56 and V59 ships
+    # `03b_DOM.pact` again for a MODULE change only -- one @doc on
+    # URC_ScoreEntityUserBaseWeight. The interface did not move a byte, and Pact refuses to
+    # upgrade an interface even to an identical body.
+    #
+    # Verified before pinning, as this registry's discipline requires:
+    # `Deploy/LIVE-INTERFACES.json` reports `identical: true` with
+    # `live_bytes == repo_bytes == 9003` and `signatures_match: true` over 37 signatures -- a
+    # BYTE comparison against `(at "code" (describe-module ...))`, not a signature match.
+    #
+    # Caught by `_liveinterfaces.py --check` against the assembled round: "EMITTED BUT LIVE ...
+    # THIS TRANSACTION WILL ABORT AND DEPLOY NOTHING". That transaction is 01 -- which carries
+    # RPS, the entire point of V59 -- and an aborted transaction deploys NOTHING, not
+    # "everything except the interface". Unpinned, this round would have failed the same way
+    # V58 did and for a different reason.
+    "AcquisitionDominanceV3":              "e51c79c3d2f8410604650c1fafd357c8",
 }
 
 

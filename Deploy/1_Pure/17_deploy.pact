@@ -7,10 +7,9 @@
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact
 ;;
-;; TOTAL: 1 interface(s), 1 module(s), 4 table(s)
+;; TOTAL: 0 interface(s), 1 module(s), 4 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact
-;;      interface  AcquisitionDominanceV3
 ;;      module     AQP-DOM
 ;;      table      P|T
 ;;      table      P|MT
@@ -100,142 +99,8 @@
 ;; replays them. Pinned by <<TX-DOM-TRACE>> in REPL/Stage_02/[6.2.17]_AQP-DOMINANCE.repl.
 ;; ==============================================================================
 
-(interface AcquisitionDominanceV3
-    @doc "THE DOMINANCE POINT -- an AQP earning algorithm, tied to the Elite Account, for reward \
-        \ lanes of kind DOMINANCE_SPLIT. TOKEN-AGNOSTIC: a lane names a REWARD token, a BELOW \
-        \ token and an ABOVE token, and this module decides per user and per epoch how much of \
-        \ an accrual is paid BELOW rather than ABOVE, and by how much the pair scales with the \
-        \ collector's Elite standing. It is NOT a VESTA mechanic -- VESTA is its first consumer \
-        \ (owner ruling, 2026-12-02; see the file header). \
-        \ The caller (04_RPS.pact) supplies the lane history and the user's scores; the \
-        \ ARITHMETIC here is pure compute on arguments, which is what makes it unit-testable \
-        \ corner by corner."
+;; AcquisitionDominanceV3: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;{1}  CAP
-    ;;{2}  FUN
-    ;;{3.2}  schemas
-    (defschema DOM|Epoch
-        @doc "Key = <FVT-ID> | <DPTF-ID> | <Score-Entity-ID> | <epoch>. The lane's dominance \
-            \ history. NO USER IN THE KEY, which is the whole point: the Raw/Condensed split \
-            \ costs nothing per staker at inject and is paid for by each user, in their own \
-            \ transaction, when they settle. \
-            \ THE SCORE ENTITY IS IN THE KEY BECAUSE THE ACCRUAL INDEX IS. URC_FvtTier1IndexRps \
-            \ is single-tier for a VAULT or treasury (the lane-global current-rps, shared by \
-            \ every member) but PER MEMBER for a FARM (member-deb-rps on FVT|T|RPS|Member, since \
-            \ the farm splits each inject across members by STOA weight first). Replaying a \
-            \ farm user against a lane-level drps would pay them the whole farm's index. \
-            \ So: a vault writes ONE row per inject under CT_DOM_LANE_SCOPE and stays O(1) in \
-            \ members; a farm writes one per member, inside the member loop its split already \
-            \ runs, so inject gains no asymptotic cost there either. \
-            \ <drps> is the index delta THIS inject added and <rps-after> the running index once \
-            \ it had. Both are stored, and the redundancy is load-bearing: <drps> is what the \
-            \ per-epoch Raw split needs, while <rps-after> is what lets a CAPPED replay stop \
-            \ part-way through and still leave last-rps and last-epoch agreeing with each other. \
-            \ <g> is the lane-level, ACCOUNT-FREE dominance scalar in force for that inject; a \
-            \ user's own threshold is g x m_u, where m_u is their DEB -- the per-account term \
-            \ having factored out, which is the whole reason one stored number per inject can \
-            \ serve every account. CORRECTED 2026-12-02: m_u USED to be (10-tier)/10 and the \
-            \ word here was TIER-FREE. The stored rows did not change meaning when the factor \
-            \ did, and that is not luck -- it is what factoring the per-account term out BUYS. \
-            \ g = CT_DOM_NO_POINT (-1.0) means no dominance point existed for that inject and \
-            \ the whole of that slice is Raw. It is NOT 0.0 -- zero would cap every user at \
-            \ nothing and send the lot to Condensed instead. \
-            \ <cap> IS THE CEILING ON THE DOMINANCE POINT for that inject, absolute and in the \
-            \ same units as <g>: CT_DOM_MAX_SHARE x V, i.e. 800 permille of whatever the FVT \
-            \ was worth. It is STORED rather than re-derived because both it and <g> are \
-            \ functions of V through a LADDER that lives in code, and a ladder edit must not \
-            \ re-price epochs that stakers have not yet settled. Carries CT_DOM_NO_POINT \
-            \ whenever <g> does, so the two columns are always readable as a pair. \
-            \ BOTH ARE DERIVED AT WRITE TIME, inside XE_WriteEpoch, from the ONE primitive \
-            \ RPS passes in -- the FVT value V. See that function for why V and not g crosses \
-            \ the module boundary."
-        drps:decimal
-        rps-after:decimal
-        g:decimal
-        cap:decimal
-        ;;
-        ;;Select Keys
-        fvt-id:string
-        dptf-id:string
-        score-entity-id:string
-        epoch:integer
-    )
-    (defschema DOM|Mint
-        @doc "Key = <DPTF-ID>, the lane token. ONE ROW PER REWARD TOKEN, aggregated over every \
-            \ lane that pays it -- so a reward token has exactly one row however many \
-            \ aggregators carry a lane paying it. (Primal VESTA is the first such token; \
-            \ nothing in this schema is specific to it.) \
-            \ WHY THIS LEDGER EXISTS AT ALL. A DOMINANCE_SPLIT collect BURNS the nominal lane \
-            \ amount and MINTS the elite-scaled pair, so the two sides of that transaction are \
-            \ DELIBERATELY UNEQUAL and the difference IS the expansion the elite multiplier \
-            \ bought. Nothing else in the system can see it: the burn and the two mints are \
-            \ DPTF supply movements on three different tokens, and no supply figure anywhere \
-            \ separates `minted because it was earned` from `minted because the collector \
-            \ holds elite AURYN`. Without this row the expansion is unobservable in arrears. \
-            \ <base-paid> is what the lane actually funded; <bonus-minted> is what the \
-            \ multiplier added. bonus/base over a known number of epochs IS the expansion \
-            \ coefficient. <below-minted> + <above-minted> = base-paid + bonus-minted by \
-            \ construction, which is what makes the row self-checking."
-        base-paid:decimal
-        bonus-minted:decimal
-        below-minted:decimal
-        above-minted:decimal
-        ;;
-        ;;Select Keys
-        dptf-id:string
-    )
-    ;;{P5}  functions
-    (defun P|UEV_IMC ())
-    ;;{5.1}  Compute [UC/UCv]
-    (defun UCk_Epoch:string (fvt-id:string dptf-id:string score-entity-id:string epoch:integer))
-    (defun UC_DominanceDebFactor:decimal (deb:decimal))
-    (defun UC_EliteMultiplier:decimal (elite-auryn:decimal))
-    (defun UCv_DominanceBaseThreshold:decimal (fvt-value:decimal))
-    (defun UCv_SleepingMultiplier:decimal (years:integer))
-    (defun UC_MaxSleepYears:integer (elite-major:integer elite-minor:integer))
-    (defun UCv_FrozenMultiplier:decimal (elite-major:integer elite-minor:integer))
-    (defun UC_DominanceScalar:decimal (fvt-value:decimal threshold-floor:decimal))
-    (defun UC_DominanceCap:decimal (fvt-value:decimal threshold-floor:decimal))
-    (defun UC_EpochRowCap:decimal (row:object))
-    (defun UC_BelowFromEpochs:decimal
-        (drps-list:[decimal] g-list:[decimal] cap-list:[decimal] figure:decimal
-         deb-score:decimal dom-factor:decimal precision:integer))
-    ;;{5.2}  Read [UR]
-    (defun UR_Epoch:object{DOM|Epoch} (fvt-id:string dptf-id:string score-entity-id:string epoch:integer))
-    (defun UR_EpochRpsAfter:decimal (fvt-id:string dptf-id:string score-entity-id:string epoch:integer))
-    (defun URH_EpochWindow:[object{DOM|Epoch}] (fvt-id:string dptf-id:string score-entity-id:string from-epoch:integer to-epoch:integer))
-    (defun UR_Mint:object{DOM|Mint} (dptf-id:string))
-    (defun UR_MintBasePaid:decimal (dptf-id:string))
-    (defun UR_MintBonusMinted:decimal (dptf-id:string))
-    (defun UR_MintBelowMinted:decimal (dptf-id:string))
-    (defun UR_MintAboveMinted:decimal (dptf-id:string))
-    (defun URC_EliteBearer:string (user-id:string))
-    (defun URC_UserDominanceFactor:decimal (user-id:string))
-    (defun URC_UserEliteMultiplier:decimal (user-id:string))
-    (defun URC_TripletUserBaseSum:decimal (user-id:string triplet-id:string))
-    (defun URC_ScoreBoostedTotal:decimal (score-id:string))
-    (defun URC_UserScoreBoostedTotal:decimal (user-id:string pool-id:string score-id:string))
-    (defun URC_TripletUserBoostedSum:decimal (user-id:string triplet-id:string))
-    (defun URHC_SumMemberBaseScores:decimal (score-entity-ids:[string] score-entity-types:[integer]))
-    (defun URHC_SumMemberBoostedScores:decimal (score-entity-ids:[string] score-entity-types:[integer]))
-    (defun URC_ScoreEntityUserBaseWeight:decimal (user-id:string pool-id:string score-entity-type:integer score-entity-id:string))
-    (defun URC_ScoreEntityUserBoostedWeight:decimal (user-id:string pool-id:string score-entity-type:integer score-entity-id:string))
-    ;;{5.3}  Read-Compute [URC/URCv]
-    (defun URC_MintExpansion:decimal (dptf-id:string))
-    (defun URHC_BelowShare:decimal
-        (fvt-id:string dptf-id:string score-entity-id:string from-epoch:integer to-epoch:integer
-         figure:decimal deb-score:decimal dom-factor:decimal precision:integer))
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    (defun XE_WriteEpoch:string
-        (fvt-id:string dptf-id:string score-entity-id:string epoch:integer drps:decimal
-         rps-after:decimal fvt-value:decimal))
-    (defun XE_BumpMint:string
-        (dptf-id:string base-paid:decimal bonus-minted:decimal
-         below-minted:decimal above-minted:decimal))
-    ;;{5.7}  User [A/C]
-)
 
 (module AQP-DOM GOV
     @doc "THE DOMINANCE POINT -- an AQP earning algorithm tied to the Elite Account, plus the \

@@ -88,7 +88,13 @@ PENDING = [
     # dot-pin closure. Drop this entry the moment the owner reports it sent and
     # `_liveinterfaces.py --seal PureV58` has written SHIPPED.json -- and note the seal will
     # confirm ZERO interfaces, which is correct here and not a failed probe.
-    ("2026-12-v58-delegation-guard", "Deploy/PureV58"),
+    # 2026-12-v58-delegation-guard / Deploy/PureV58 DROPPED 2026-12-03: SENT and SEALED -- and it
+    # SHIPPED NOTHING. The round carried the dot-pin closure (8 callers) and NEITHER SEED, so RPS
+    # and AQP-DOM -- the two modules the round existed to change -- were never in it. Confirmed by
+    # re-running the failing read against mainnet after the deploy: the abort was unchanged.
+    # The entry still goes, because the bytes in that folder ARE what reached the chain and
+    # re-cutting them from the current tree would rewrite that record. PureV59 is the real fix.
+    ("2026-12-v59-delegation-guard-seeds", "Deploy/PureV59"),
     #
     # IN FLIGHT 2026-12-03 -- the AddRewardLink preview. ONE module, no interface, no table,
     # no backfill: `09_AQP-INFO.pact` is a leaf that implements nothing and that nothing
