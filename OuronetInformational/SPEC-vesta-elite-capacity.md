@@ -7,7 +7,25 @@ discarded, and Sec3.3 the Sybil theorem that says why splitting cannot be closed
 formula. -->
 # SPEC — Elite AURYN mining capacity, the Dominance Point, and the Primal VESTA ledger
 
-> **STATUS: IMPLEMENTED 2026-12-02, REPL-GREEN, AWAITING DEPLOY.** Owner decisions of 2026-12-02, reached over
+> **STATUS: LIVE ON CHAIN.** Implemented 2026-12-02, REPL-green, and SHIPPED -- `PureV55`
+> (the elite-capacity rewrite) and `PureV56` (the 800permille ceiling and the two bases), both
+> sealed against mainnet 2026-12-03 via `_liveinterfaces.py --seal`. This line read "AWAITING
+> DEPLOY" until then.
+>
+> **WHERE EACH PART LIVES**, so nobody has to take this file's word for it:
+>
+> | design section | implementation |
+> |---|---|
+> | 2.2 DEB replaces the tier factor | `URC_UserDebFactor` -- renamed from `URC_UserTierFactor` 2026-12-02, reads `DALOS::UR_Elite-DEB` |
+> | 2.3 the capacity multiplier | `UC_EliteMultiplier` / `URC_UserEliteMultiplier`, `03b_DOM.pact:636` |
+> | 4 the collect-time top-up | `XE_BumpMint`, called from `04_RPS.pact:4768`; priced at `04b_RPSC.pact:744` |
+> | 6 the Primal VESTA ledger | `DOM|T|Mint`, `03b_DOM.pact:467` |
+>
+> **THE LEDGER SHIPPED BETTER THAN SECTION 6 SPECIFIED** -- four counters, not five, and
+> SELF-CHECKING: `below-minted + above-minted = base-paid + bonus-minted` by construction, so a
+> row that does not balance is a defect rather than a figure nobody can audit. `bonus/base` over
+> a known number of epochs is the expansion coefficient directly. Section 6 is left as written
+> because the difference is instructive. Owner decisions of 2026-12-02, reached over
 > a long design conversation in which four earlier proposals were measured and discarded. This file
 > exists so the settled part is not re-derived: every number below was computed against the owner's
 > real on-chain position, and the retractions are recorded because each one was a plausible design
