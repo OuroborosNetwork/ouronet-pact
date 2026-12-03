@@ -291,10 +291,55 @@ scalar `g`).
 
 This preserves the existing storage shape: **one `g` per inject, nothing per user.**
 
-> **KNOWN VECTOR, UNRESOLVED.** Sampling at collect means an account can buy elite AURYN
-> immediately before claiming a long accrued window and have the whole window scaled at the new
-> multiplier. The mitigation discussed but not decided is a min-over-window on `M`. Flagged here so
-> it is not discovered as a surprise; it needs an owner decision.
+> **KNOWN VECTOR, QUANTIFIED 2026-12-03, STILL AN OWNER DECISION.** Sampling at collect means
+> an account can hold elite AURYN for ONE BLOCK and have a long accrued window scaled by it.
+> `RPS.XE_BumpMint`'s own `@doc` records the trade and points back at this section, so it is a
+> deliberate cost rather than an oversight: *"Storing a per-account multiplier per epoch would
+> scale the lane with its users -- the one thing this design exists not to do."*
+>
+> **THE SHAPE OF IT: the gain grows without bound with window length, the cost is fixed.** So
+> for a long enough deferral the attack always pays; the only question is whether that window is
+> reachable. Measured against the owner's real SilverStoaLpFarm position (92.33% of a 34/day
+> lane, 31.39 Primal VESTA/day accrual, M = 2.831 at 116,641 native elite AURYN):
+>
+> - gain = `(M - 1) x accrual` = **1.8313 x accrual**
+> - round-trip cost of borrowing the stack = 19% of it (10% in, 10% out), less the 25.1% of the
+>   index burn the holder recaptures = **~50,416 OURO-equivalent**
+>
+> | 1 Primal VESTA worth | deferral needed to break even |
+> |---|---|
+> | 0.5 OURO | 1,754 days |
+> | 1 OURO | 877 days |
+> | 10 OURO | 88 days |
+> | 50 OURO | 18 days |
+> | 100 OURO | 9 days |
+>
+> **So the economics ARE the defence today, and they stop being one if VESTA appreciates
+> against OURO.** That is the decision: it is a bet on a price ratio, not a closed hole.
+>
+> **TWO FIXES ARE RULED OUT, for reasons that will look like oversights later if not written
+> down.** A min-over-window needs per-user-per-epoch storage, which is the asymptotic property
+> the whole design is built to avoid. A low-water mark on the balance needs DPTF to tell AQP-DOM
+> when elite AURYN moves, and **deploy order forbids it** -- DPTF is Stage 1 and loads before
+> Stage 2, so it cannot call into AQP-DOM at all. `DPTF|BalanceSchema` carries no timestamp
+> either (`balance`, `frozen`, four role flags, two select keys), so there is nothing free to
+> read; adding one is a new column on the hottest table in the system, which is the exact shape
+> that froze chain 0 for ~16h on 2026-11-09.
+>
+> **ONE CHEAP LEVER DOES EXIST, and it is cheap because the data is already there.** `last-epoch`
+> is stored per user per lane -- it is where the dominance replay window starts (`04_RPS.pact`
+> `UR_...LastEpoch`) -- so **the contract already knows how long an unsettled window is**, with
+> no new table, no new column and no cross-stage call. Capping how many epochs of accrual `M`
+> may scale would bound the gain at K days regardless of deferral, which makes the fixed cost
+> always exceed it for a suitable K.
+>
+> **ITS HONEST COST: it penalises the patient holder, who is the person the multiplier exists to
+> reward.** Somebody who holds elite AURYN continuously and collects once a year would be capped
+> exactly like the borrower, and the contract cannot tell them apart -- distinguishing them is
+> precisely the per-user history that is ruled out above. Any K is a statement about how often
+> collecting is expected to be worth the gas.
+>
+> **NOT IMPLEMENTED. Needs an owner ruling on K, or on accepting the price bet.**
 
 ---
 
