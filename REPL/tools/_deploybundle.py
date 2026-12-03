@@ -3735,6 +3735,56 @@ ROUNDS["2026-12-v56-dominance-ceiling"] = {
     "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
 }
 
+ROUNDS["2026-12-v57-addrewardlink-preview"] = {
+    "why": "ONE COST PREVIEW CATCHES UP WITH THE ENTRYPOINT IT PRICES. "
+           "`INFO_AQP-FVT|AddRewardLink` still took the pre-V52 shape -- "
+           "`(patron fvt-id reward-dptf-id:string segmentation multiplet-family-id)`, five "
+           "parameters -- while `AQP-FVT|C_AddRewardLink` has taken seven since V52, with "
+           "`reward-dptf-ids:[string]` and a required `dominance-split:bool`. "
+           "\n\n"
+           "NOTHING IN THE PACT TREE COMPARES AN `INFO_` READER TO THE `C_` IT PRICES, which is "
+           "why the tree compiled, the gate passed and V52 through V56 all deployed over the "
+           "top of it. The preview is not called from anywhere in the tree -- clients call it "
+           "over the API -- so no Pact caller could disagree with it either. It was found from "
+           "the UI side, where `preview-resolves.test.ts` asks whether every execution spec can "
+           "price itself and got `Preview AQP-INFO.INFO_AQP-FVT|AddRewardLink is missing: "
+           "reward-dptf-id` -- a parameter the entrypoint no longer has to map onto. "
+           "\n\n"
+           "WHAT WAS ACTUALLY BROKEN. A DOMINANCE-SPLIT LANE COULD NOT BE PRICED AT ALL -- the "
+           "one shape the V52 round existed to add. The preview had no `dominance-split` to "
+           "pass and no way to carry three tokens, so the only lane it could describe was the "
+           "single-token one, and it described that by a parameter name that had been gone for "
+           "five rounds. "
+           "\n\n"
+           "NO PRICE MOVES. The cost is flat -- `UC_IgnisPrice \"AQP-FVT|C_AddRewardLink\" "
+           "\"add-reward-link\"` through `URCi_AddRewardLink fvt-id []`, which never read the "
+           "token at all and never scaled with how many there were. The signature and the "
+           "summary line are the whole change; `_pricesync.py` is unmoved. "
+           "\n\n"
+           "THE SUMMARY LINE NAMES THE SPLIT, mirroring the Talos receipt in `04_TS02-C3.pact` "
+           "word for word. The two shapes are not interchangeable, and a client that priced one "
+           "believing it had priced the other has no way to see the difference in a receipt "
+           "that does not say which it was. "
+           "\n\n"
+           "THE ROUND IS ONE MODULE, and that is measured rather than hoped. "
+           "`INFO_AQP-FVT|AddRewardLink` is declared in NO interface -- `09_AQP-INFO.pact` is a "
+           "leaf that implements nothing (`04b_RPSC.pact` cites it as the precedent for exactly "
+           "that) -- so there is no cascade. And nothing dot-calls AQP-INFO: every `AQP-INFO.` "
+           "match in the tree is a comment naming `[6.5]_AQP-INFO.repl`. The dot-pin direction "
+           "that matters here is the other one -- AQP-INFO dot-calls AQP-DSA, AQP-FVT, "
+           "AQP-POOL, AQP-VCT, DPDC and RPS -- and a redeploy RE-PINS those to their current "
+           "post-V56 hashes, which is the state this round wants rather than one it must "
+           "repair. "
+           "\n\n"
+           "NO TABLE, NO SCHEMA, NO BACKFILL. The function reads nothing and writes nothing.",
+    "interfaces": [],
+    "also": [],
+    "new": [],
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 

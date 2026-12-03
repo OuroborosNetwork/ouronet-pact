@@ -4019,7 +4019,7 @@
         )
         (let
             (
-                (predicted:decimal (at "ignis-need" (at "ignis" (AQP-INFO.INFO_AQP-FVT|AddRewardLink patron fvt ouro-id false "|"))))
+                (predicted:decimal (at "ignis-need" (at "ignis" (AQP-INFO.INFO_AQP-FVT|AddRewardLink patron fvt [ouro-id] false "|" false))))
                 (pre-gas:decimal (ref-DPTF::UR_AccountSupply gas-id patron))
             )
             (print (format "<(TS02-C3.AQP-FVT|C_AddRewardLink)> => \"{}\"" [(ref-TS02-C3::AQP-FVT|C_AddRewardLink patron (AQP-FVT.UR_FVT|OwnerKonto fvt) fvt [ouro-id] false "|" false)]))

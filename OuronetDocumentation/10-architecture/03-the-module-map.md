@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-25 file(s) · 24 module(s) · 25 interface(s) · 54,697 lines
+25 file(s) · 24 module(s) · 25 interface(s) · 54,716 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -115,7 +115,7 @@ is*; that section answers *what it does and why*.
 | `MTX-AQP` | `STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact` | 596 | 16 | 9 | 0/2 | Holds all AQP multi-transaction (defpact) flows. |
 | `AQP-DSA` | `STAGE_02/2_Core/03_AQP/08_DSA.pact` | 1,756 | 79 | 18 | 0/6 | Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm settle. |
 | `AQP-EVCT` | `STAGE_02/2_Core/03_AQP/08b_EVCT.pact` | 1,015 | 30 | 8 | 0/2 | Reward eviction for an AQP FVT: the owner collects on behalf of every staker carrying a positive claimable. |
-| `AQP-INFO` | `STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` | 2,451 | 122 | 2 | 0/0 | Read-only pre-execution cost-preview module for the AQP family. |
+| `AQP-INFO` | `STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` | 2,470 | 122 | 2 | 0/0 | Read-only pre-execution cost-preview module for the AQP family. |
 
 ### Talos
 
@@ -203,7 +203,7 @@ is*; that section answers *what it does and why*.
 | files | 111 |
 | module forms | 105 |
 | interface forms | 104 |
-| lines | 144,966 |
+| lines | 144,985 |
 | `defun` forms | 6,199 |
 | `defcap` forms | 1075 |
 | schemas / tables | 225 / 251 |
@@ -239,7 +239,7 @@ identical to a regex.)
 |---|---|---|---|
 | `defun` forms | 10,139 | **6,199** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,940** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
 | `defcap` forms | 1,076 | **1,075** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 144,966 | **144,966** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
+| lines | 144,985 | **144,985** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
 
 **THIS TABLE IS HAND-MAINTAINED AND HAS DRIFTED EVERY TIME THE TREE MOVED.** Both columns it
 compares are GENERATED — the left from `_docsfigures.py`'s tree-wide counts, the right from the

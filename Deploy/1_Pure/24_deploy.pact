@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 24 of 27
 ;; This is STEP 24 of 28 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-23 must have run first, including the init steps between deploys.
-;; 2 source file(s), 27,355 gas measured in the REPL gas model, 175,037 bytes
+;; 2 source file(s), 27,355 gas measured in the REPL gas model, 176,533 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact
@@ -1708,8 +1708,20 @@
         )
     )
     (defun INFO_AQP-FVT|AddRewardLink:object{OuronetInfoV4.ClientInfo}
-        (patron:string fvt-id:string reward-dptf-id:string segmentation:bool multiplet-family-id:string)
-        @doc "Cost preview for AQP-FVT|C_AddRewardLink. IGNIS GAS|ADD-REWARD-LINK; no STOA."
+        (patron:string fvt-id:string reward-dptf-ids:[string] segmentation:bool
+         multiplet-family-id:string dominance-split:bool)
+        @doc "Cost preview for AQP-FVT|C_AddRewardLink. IGNIS GAS|ADD-REWARD-LINK; no STOA. \
+            \ <reward-dptf-ids> holds ONE token normally, or THREE -- [lane below above] -- when \
+            \ <dominance-split>, exactly as the entrypoint takes them. \
+            \ CORRECTED 2026-12-03. The V52 round moved the ENTRYPOINT to the list plus the flag \
+            \ and left this reader on the pre-V52 (reward-dptf-id:string) shape, five parameters \
+            \ against seven. Nothing in the Pact tree compares an INFO_ reader to the C_ it \
+            \ prices, so the tree compiled and deployed; what broke is every client that maps an \
+            \ execution's arguments onto its preview, because the name it had to map onto no \
+            \ longer existed -- and a DOMINANCE-SPLIT lane could not be priced at all, the one \
+            \ shape the round was added to support. \
+            \ The COST is flat (UC_IgnisPrice add-reward-link) and never depended on the token \
+            \ count, so no price moves here; the signature and the summary line do."
         (let
             (
                 (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
@@ -1717,7 +1729,14 @@
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
                 ["Operation: Register a reward DPTF on an FVT." "Executes via TS02-C3.AQP-FVT|C_AddRewardLink."]
-                [(format "Reward {} linked on FVT {} (family {})." [reward-dptf-id fvt-id multiplet-family-id])]
+                ;;THE MESSAGE NAMES THE SPLIT, mirroring the Talos receipt -- the two shapes are
+                ;;not interchangeable and a client pricing one must see which it priced.
+                [(if dominance-split
+                    (format "DOMINANCE-SPLIT reward lane {} on FVT {} (below={} above={})."
+                        [(at 0 reward-dptf-ids) fvt-id (at 1 reward-dptf-ids) (at 2 reward-dptf-ids)])
+                    (format "Reward {} linked on FVT {} (family {})."
+                        [(at 0 reward-dptf-ids) fvt-id multiplet-family-id])
+                )]
                 (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-RPSC::URCi_AddRewardLink fvt-id [])))
                 (ref-I|OURONET::OI|UDC_NoStoaCosts)
                 [])

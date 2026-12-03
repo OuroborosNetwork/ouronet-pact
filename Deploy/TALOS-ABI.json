@@ -10892,8 +10892,8 @@
     "type": "string"
    },
    {
-    "name": "reward-dptf-id",
-    "type": "string"
+    "name": "reward-dptf-ids",
+    "type": "[string]"
    },
    {
     "name": "segmentation",
@@ -10902,6 +10902,10 @@
    {
     "name": "multiplet-family-id",
     "type": "string"
+   },
+   {
+    "name": "dominance-split",
+    "type": "bool"
    }
   ],
   "AQP-INFO.INFO_AQP-FVT|AddScoreEntity": [
@@ -20086,5 +20090,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "38e763bbb334a5c0"
+ "surfaceHash": "d5f28b47f04da1ef"
 }

@@ -370,7 +370,7 @@
                     (AQP-INFO.INFO_AQP-FVT|AddScoreEntity anhd "FVT-x" 3 "T-x"))
                 (expect-failure "<<FVT>> FINDING: the add-reward-link preview aborts on an unknown FVT"
                     "No value found in table"
-                    (AQP-INFO.INFO_AQP-FVT|AddRewardLink anhd "FVT-x" "OURO-x" false "BAR"))
+                    (AQP-INFO.INFO_AQP-FVT|AddRewardLink anhd "FVT-x" ["OURO-x"] false "BAR" false))
                 (expect-failure "<<FVT>> FINDING: the quality-split preview aborts on an unknown FVT"
                     "No value found in table"
                     (AQP-INFO.INFO_AQP-FVT|SetQualitySplit anhd "FVT-x" "OURO-x" "HOMOGENEOUS" [1000 0 0] [1000 0 0] [1000 0 0]))

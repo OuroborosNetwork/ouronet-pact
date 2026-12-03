@@ -82,6 +82,15 @@ PENDING = [
     # Deploy/PureV52 from the CURRENT tree would silently fold VestaMinter's code into what was
     # already sent as V52, rewriting a shipped round's history. That is the one direction of
     # error this tool can cause, which this entry existed to prevent.
+    #
+    # IN FLIGHT 2026-12-03 -- the AddRewardLink preview. ONE module, no interface, no table,
+    # no backfill: `09_AQP-INFO.pact` is a leaf that implements nothing and that nothing
+    # dot-calls, so the round is the single transaction it looks like. Drop this entry the
+    # moment the owner reports it sent and `_liveinterfaces.py --seal PureV57` has written
+    # SHIPPED.json. Re-cutting it after that would be harmless TODAY -- no other work is
+    # queued against AQP-INFO -- but the rule is not conditional on that staying true, and
+    # the three entries above are each a case where it stopped being true.
+    ("2026-12-v57-addrewardlink-preview", "Deploy/PureV57"),
 ]
 
 SEAL = "SHIPPED.json"
