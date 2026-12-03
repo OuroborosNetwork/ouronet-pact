@@ -1,5 +1,26 @@
 # Unity emission + the Vesta staking vault — agreed design; PHASE 0 IS NOW LIVE
 
+> ## ⚠ SUPERSEDED ON THE DOMINANCE POINT, 2026-12-03
+>
+> **Everything this file says about the Dominance Point is pre-implementation and some of it is
+> now BACKWARDS.** It was written 2026-11-18 as a design brief and still reads that way — §2.2
+> opens *"Not yet built anywhere in the tree"*, and §792 lists the formula as *"not yet
+> transcribed from the gitbook"*. Both were true then. Neither is now: the algorithm shipped in
+> **PureV52 / V55 / V56**, all sealed against mainnet.
+>
+> **The specific trap** is §2.2's *"pool-size-and-Elite-tier-scaled threshold classifier"*. The
+> elite TIER term is gone. It was `m_u = (10 − major)/10`, which made a higher tier NARROW the
+> point; it is now **DEB, which WIDENS it**, capped at **800‰ of the pool**. A reader who builds
+> from the sentence as written implements the inverse of the live rule.
+>
+> **Read instead:** [`../SPEC-vesta-elite-capacity.md`](../SPEC-vesta-elite-capacity.md) — the
+> design record for what actually shipped, with a map into the tree and §8's seven measured-and-
+> discarded proposals.
+>
+> The rest of this file — the Unity emission, the vault, the Phase 0/Phase 1 split — is not
+> affected and is left exactly as written.
+
+
 2026-11-18. Agreed over a multi-round analysis + design conversation (session dated 2026-11-17/18).
 
 > **STATUS, 2026-11-19. Phase 0 (§5 items 1–4, the Blessed-creation chain) is BUILT, TESTED AND ON

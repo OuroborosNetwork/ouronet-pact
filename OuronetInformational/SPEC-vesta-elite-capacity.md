@@ -473,6 +473,21 @@ single ratio fits.
 
 ## 9. Corrections to existing figures
 
+> **QUEUED FOR THE NEXT ROUND THAT TOUCHES `03b_DOM.pact` — a comment, not a defect.**
+> `URC_ScoreEntityUserBaseWeight`'s `@doc` still states the 2026-11-30 ruling as if it were
+> general: *"payment is measured on DEB, dominance on RAW, so boosts buy yield but not
+> dominance."* Since PureV56 that is the **FARM** half only; a vault's figure is pre-DEB BOOSTED
+> and comes from the `...BoostedWeight` twin. The function is correct and nothing calls it
+> wrongly — only its doc over-reaches.
+>
+> **Deliberately NOT shipped on its own.** Editing a comment changes the module's bytes, which
+> puts `1_SOVEREIGN` out of parity with the chain and drags the whole generated chain behind it
+> (deploy bundle, Audit Book, the `contract lines` prose figure). That is a real round's churn
+> for a sentence. The repo already treats this exact case as tracked backlog — `_liveinterfaces`
+> reports it as *"comment-only drift … signatures match"* — so it rides the next round that has
+> a reason of its own to redeploy AQP-DOM.
+
+
 - **The owner's DEB is 4.50, not 4.71.** 116,641 EA is ET index 48 (bracket 116,600) → tier **7.6**,
   DEB 4.50. 4.71 requires 166,600 (tier 7.7). Quoted as 4.71 in conversation and in at least one
   draft.

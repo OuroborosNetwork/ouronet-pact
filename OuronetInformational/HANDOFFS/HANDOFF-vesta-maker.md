@@ -260,8 +260,23 @@ three *different* tokens, so no DPTF supply figure separates "earned" from "crea
 multiplier".
 
 **Two different weights, deliberately.** Payment is measured on **DEB** score — what the RPS index
-already pays on — while dominance is measured on **BASE** score. Owner ruling: *boosts buy yield,
-not dominance.* `k` carries the ratio between them.
+already pays on — while dominance is measured on an **un-DEB'd** score. `k` carries the ratio
+between them.
+
+**WHICH un-DEB'd score depends on the FVT, and this line used to say only half of it.** It read
+*"dominance is measured on BASE score. Owner ruling: boosts buy yield, not dominance"* — the
+2026-11-30 ruling, which **PureV56 reversed for vaults** on 2026-12-03:
+
+| | dominance figure |
+|---|---|
+| **FARM** | RAW base, converted to WSTOA. Boosts do **not** count. The old sentence survives here. |
+| **VAULT** | **pre-DEB BOOSTED — base + boost.** Boosts **do** count. |
+
+`RPS.URC_UserDominanceFigure` is the ONE place that chooses, reached by both the collect and the
+preview — because a preview that picks its own basis shows a split the collect will not honour.
+**Both are pre-DEB**, and that is arithmetic rather than taste: the user's figure and their point
+would each carry `Elite-DEB`, so a ratio built from the DEB columns cancels it exactly and would
+annihilate the whole V55 mechanic while every assertion stayed green.
 
 **The replay is per-epoch and unbounded.** Each inject writes one history row per lane (vaults) or
 per member (farms) carrying `{drps, rps-after, g}`. A user who has not touched the lane for N
@@ -667,16 +682,37 @@ it from AQP-RPSC.
 
 Every read a "where am I against the point" display needs, confirmed working:
 
-| | read | OuroLpFarm, 2026-12-01 |
-|---|---|---|
-| `g` | `RPS.XI_DomScalar(fvt)` | `119,858.401837` |
-| `V` farm | `RPS.URC_FarmInjectDenominatorFresh(fvt)` | `4,378,761.80` |
-| `V` vault | `AQP-DOM.URHC_SumMemberBaseScores(ids, types)` | UnityVault: `0` |
-| `m_u` | `AQP-DOM.URC_UserTierFactor(account)` | T3 → `0.7` |
-| user base | `AQP-DOM.URC_ScoreEntityUserBaseWeight(user, pool, type, entity)` | |
+> **THIS TABLE WAS STALE AND IS CORRECTED, 2026-12-03.** It quoted
+> `AQP-DOM.URC_UserTierFactor` returning `T3 → 0.7` and a point that FELL with tier — exactly
+> what §10.4 below already says *"anything quoting a `(10 − tier)/10` factor"* must change. The
+> file contradicted itself across 150 lines, and the half a builder copies from is this one.
+> PureV55 renamed the reader and inverted the direction; PureV56 added a ceiling and a second
+> multiplier the table never had a row for.
 
-threshold = `g × m_u`. On OuroLpFarm the point is at **2.737 %** of the farm at tier 0 and
-**0.821 %** at tier 7.
+| | read | note |
+|---|---|---|
+| `g` | `RPS.XI_DomScalar(fvt)` | account-free, stored once per inject |
+| `V` farm | `RPS.URC_FarmInjectDenominatorFresh(fvt)` | a sum of WRAPPED-STOA values |
+| `V` vault | `AQP-DOM.URHC_SumMemberBaseScores(ids, types)` | score |
+| `m_u` | **`AQP-DOM.URC_UserDominanceFactor(account)`** | **DEB, clamped `[1.0, 4.71]`** — renamed from `URC_UserTierFactor`, which no longer exists |
+| `cap` | **`AQP-DOM.UC_EpochRowCap(row)`** | the epoch row's ceiling, `CT_DOM_MAX_SHARE = 0.8 × V` |
+| **`M`** | **`AQP-DOM.URC_UserEliteMultiplier(account)`** | **NEW, and not a threshold term at all — see below** |
+| user figure | **`RPS.URC_UserDominanceFigure(user, pool, fvt, type, entity)`** | THE ONE PLACE that picks the basis: farm → raw base in WSTOA, vault → pre-DEB BOOSTED (base + boost) |
+
+```
+threshold = min( g × m_u , cap )
+```
+
+**THE DIRECTION IS REVERSED FROM WHAT THIS FILE USED TO SAY.** A higher standing now gives a
+WIDER point, not a narrower one: at `V = 100,000` the base curve still gives `15.206151 %`, and a
+tier-7 account at the top DEB reaches `15.206151 × 4.71 = 71.62 %` — where the old factor took it
+DOWN to `4.56 %`.
+
+**AND `M` IS A DIFFERENT QUANTITY — do not fold it into the threshold.** `m_u` (DEB) decides
+*where the split falls*; `M` (native elite AURYN) multiplies *the whole collection*, both legs.
+A display that adds them together, or applies `M` to the Raw leg alone, is the mistake
+`SPEC-vesta-elite-capacity.md` §8.1 records — it inverted every conclusion in the design and
+produced four discarded proposals before it was caught.
 
 **AND THE CASE THAT WILL MISLEAD IF UNHANDLED:** UnityVault reads **`g = −1`** today, because no
 member is staked. That is `CT_DOM_NO_POINT` and means *no dominance point exists, the whole accrual
