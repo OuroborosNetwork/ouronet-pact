@@ -1381,7 +1381,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV8} AQP-DSA)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_DefineDelegationVault patron executor fvt-id model-id unit-score
                             multiplet-family-id)
@@ -1401,7 +1401,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV8} AQP-DSA)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_SetOracleAuth patron executor fvt-id oracle-guard)
                     )
@@ -1419,7 +1419,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV8} AQP-DSA)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_OracleWrite patron fvt-id score-entity-id nodes uptime)
                     )
@@ -1437,7 +1437,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV8} AQP-DSA)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_WithdrawRoyalty patron executor fvt-id reward-dptf-id)
                     )
@@ -1455,7 +1455,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV8} AQP-DSA)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_BurnRoyalty patron executor fvt-id reward-dptf-id)
                     )
@@ -1473,7 +1473,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV8} AQP-DSA)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_FuelRoyalty patron executor fvt-id reward-dptf-id swpair)
                     )
@@ -1491,7 +1491,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV8} AQP-DSA)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_SetAgencyFee patron executor fvt-id score-entity-id fee-per-mille)
                     )
@@ -1507,7 +1507,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DSA:module{DsaV8} AQP-DSA)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                 )
                 (ref-DSA::A_ToggleExternalOracle patron executor on)
                 (format "Global external-oracle switch set to {}." [on])
@@ -1520,7 +1520,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-DSA:module{DsaV8} AQP-DSA)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                 )
                 (ref-DSA::A_SetOracleValidity patron executor seconds)
                 (format "Global oracle-validity window set to {} seconds." [seconds])
@@ -4087,7 +4087,7 @@
                     ;;resolves and is read by nothing is dead weight, and `_conformance.py`'s
                     ;;dead-modref-binding rule caught both of these the moment the derivation left.
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                    (ref-DSA:module{DsaV8} AQP-DSA)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                 )
                 ;; (1) admit the blank triplet (fvt-links must be BAR) + record the agency
                 (ref-IGNIS::XE_CollectIgnis patron
@@ -4151,7 +4151,7 @@
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                    (ref-DSA:module{DsaV8} AQP-DSA)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                     ;;The vault's model, and the asset it scores -- asked of AQP-SCORE rather than
                     ;;unpacked here. A TRIPLET model stores collectable-id BAR and score-class 0
                     ;;(00_AQP-SCHEMAS) and names them on its BRONZE sub-model; a SINGLE model names
@@ -4229,7 +4229,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV8} AQP-DSA)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DSA::C_CloseAgency patron executor fvt-id score-entity-id))
@@ -4260,7 +4260,7 @@
                     ;;resolves and is read by nothing is dead weight, and `_conformance.py`'s
                     ;;dead-modref-binding rule caught both of these the moment the derivation left.
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                    (ref-DSA:module{DsaV8} AQP-DSA)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                     (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                     (pool-id:string (ref-DSA::UR_DSA-OPA|PoolId fvt-id executor))
                     (collectable-id:string (ref-AQP::UR_AQP|PoolAssetId pool-id))
@@ -4293,7 +4293,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-DSA:module{DsaV8} AQP-DSA)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-DSA::C_RecomputeCapture patron fvt-id score-entity-id)
                     )

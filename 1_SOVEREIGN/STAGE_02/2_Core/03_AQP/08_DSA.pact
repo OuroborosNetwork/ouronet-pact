@@ -7,7 +7,7 @@
 ;;   agency open (Phase 2); capture recompute + delegated oracle (Phase 3); royalty disposal + collect (later).
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DsaV8
+(interface DsaV9
     @doc "Delegated Staking Agencies — client/reader surface (v1; grows as the module is built)."
 
     ;;<=========================================================================>
@@ -64,6 +64,9 @@
     ;;stake while no oracle runs.
     (defun URC_AgencyQuintessence:decimal (score-entity-id:string))
     (defun URC_CaptureUnits:decimal (fvt-id:string score-entity-id:string))
+    (defun URC_OperatorBaseScore:decimal (fvt-id:string score-entity-id:string))
+    (defun URC_AgencyAdmissionCap:decimal (fvt-id:string score-entity-id:string))
+    (defun URC_AgencyDisplayName:string (fvt-id:string score-entity-id:string))
     ;; [URH] heavy-read
     ;;
     (defun URH_DSA|AllVaultIds:[string] ())
@@ -80,8 +83,11 @@
     (defun URCi_BurnRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
     (defun URCi_FuelRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
     (defun URCi_SetAgencyFee:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_IssueAgency:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
     ;;{5.4}  Validate [UEV/CAP]
     (defun URC_DsaOpenGate:decimal (fvt-id:string))
+    (defun UEV_AgencyFeeAllowed:bool (operator-konto:string fee-per-mille:integer))
+    (defun UEV_PoolAdmission:bool (pool-id:string))
     (defun UEV_AgencyMatchesTemplate:bool (fvt-id:string score-entity-id:string))
     (defun UEV_OpenGate:bool (fvt-id:string score-entity-id:string))
     ;;{5.5}  Write [W]
@@ -120,6 +126,8 @@
     ;; owner ruling). Every one of these was already live in the module body; this
     ;; closes the gap between what the module DOES and what its interface SAYS it does.
     ;;<=========================================================================>
+    (defun UC_EliteIndex:integer (major:integer minor:integer))
+    (defun UC_AgencyFeeFloor:integer (elite-index:integer))
     (defun UC_CaptureWeight:decimal (capture-units:decimal uptime:integer))
     (defun UCk_Agency:string (fvt-id:string score-entity-id:string))
     (defun UR_DSA-AGN|FeePerMille:integer (fvt-id:string score-entity-id:string))
@@ -146,7 +154,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements DsaV8)
+    (implements DsaV9)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -504,7 +512,7 @@
             \ Operator account-ownership is enforced downstream in FVT|XE>ADMIT-DELEGATION."
         @event
         (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
-        (enforce (and (>= fee-per-mille DSA_FEE_MIN) (<= fee-per-mille DSA_FEE_MAX)) "Operator fee out of range (0.1%..50%)")
+        (UEV_AgencyFeeAllowed executor fee-per-mille)
         ;;===> SAME ASSET, SAME TEMPLATE (PureV39). Placed here rather than in C_AdmitAgency's
         ;;     body so EVERY door inherits it -- the self-service CC_IssueAgency, the bare
         ;;     CC_OpenAgency, and anything added later that acquires this capability.
@@ -596,7 +604,9 @@
             )
             (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
             (enforce (= executor fvt-owner) "Only the FVT owner may change the agency fee")
-            (enforce (and (>= fee-per-mille DSA_FEE_MIN) (<= fee-per-mille DSA_FEE_MAX)) "Operator fee out of range (0.1%..50%)")
+            ;;THE OPERATOR'S TIER, NOT THE EXECUTOR'S -- here the executor is the VAULT
+            ;;OWNER, and the fee being set is still the operator's to be backed by.
+            (UEV_AgencyFeeAllowed (UR_DSA-AGN|Operator fvt-id score-entity-id) fee-per-mille)
             (ref-DALOS::CAP_EnforceAccountOwnership fvt-owner)
         )
         (compose-capability (P|SECURE-CALLER))
@@ -640,7 +650,7 @@
             (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
             (enforce (UR_DSA-AGN|Closed fvt-id score-entity-id) "Agency is not closed")
             (enforce (= executor operator) "Only the agency's own operator may reopen it")
-            (enforce (and (>= fee-per-mille DSA_FEE_MIN) (<= fee-per-mille DSA_FEE_MAX)) "Operator fee out of range (0.1%..50%)")
+            (UEV_AgencyFeeAllowed executor fee-per-mille)
             (ref-DALOS::CAP_EnforceAccountOwnership operator)
         )
         (compose-capability (P|SECURE-CALLER))
@@ -1207,11 +1217,19 @@
             \ but ~3,040 short with nothing on screen to say so. The fix makes the refusal \
             \ LEGIBLE; it does not make it passable. \
             \ \
-            \ MODULE-ONLY, and forced rather than chosen: DsaV8 is live and a deployed \
-            \ interface cannot be changed, so declaring this would mean a V9 bump and a \
-            \ cascade for a contract that did not otherwise move. AQP-INFO reaches it by DOT \
-            \ call, the same way it already reaches URCi_OpenAgency, and that edge is \
-            \ registered in _dotpin.py. A module may expose MORE than its interface declares."
+            \ ON THE INTERFACE SINCE V60, AND THE REASON IT WAS NOT IS WORTH KEEPING. This \
+            \ read: *\"MODULE-ONLY, and forced rather than chosen: DsaV8 is live and a \
+            \ deployed interface cannot be changed, so declaring this would mean a V9 bump and \
+            \ a cascade for a contract that did not otherwise move.\"* True when written, and \
+            \ the exemption was priced honestly against a cascade nobody wanted to buy. \
+            \ \
+            \ V60 BUYS THAT CASCADE ANYWAY -- DsaV8 -> V9 for the Elite fee floor and the \
+            \ admission caps -- so the only thing keeping this off the interface was a cost \
+            \ already being paid. A deferral whose reason has expired is just an omission, and \
+            \ the repo's rule is that every unprotected reader belongs in its module's \
+            \ interface by default. The DOT call from AQP-INFO still works and stays \
+            \ registered in _dotpin.py; a module may expose more than its interface declares, \
+            \ and now it does not have to."
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
@@ -1338,6 +1356,103 @@
             \ threshold, leaving agencies unopenable while the vault still looked valid."
         (/ (dec (UR_DSA-TMP|UnitScore fvt-id)) 2.0)
     )
+    (defun UEV_PoolAdmission:bool (pool-id:string)
+        @doc "After a stake into <pool-id>, enforce the agency's admission cap. A NO-OP on an \
+            \ ordinary pool, which is most of them. \
+            \ \
+            \ CHECKED AFTER THE STAKE, NOT BEFORE, and that is a simplification rather than a \
+            \ compromise. A pre-check would have to predict what a stake ADDS -- which depends \
+            \ on the asset, the nonces and the score model -- and reimplement the scoring it is \
+            \ about to perform. A Pact transaction is atomic, so asserting the POST-STAKE total \
+            \ and failing refuses the whole stake exactly as a pre-check would, using the \
+            \ number the chain itself just computed instead of a second guess at it. \
+            \ \
+            \ IT LIVES HERE AND IS CALLED FROM TALOS, and the deploy order is why. The stake \
+            \ runs through AQP-POOL (03) and AQP-FVT (05), both of which load BEFORE this \
+            \ module (08) and therefore cannot call it. DSA loads after AQP-POOL and can read \
+            \ it; Talos loads after everything and can call both. So the LOGIC sits in the one \
+            \ module that can see every table it needs, and the CALL sits in the one module \
+            \ that can reach the logic. \
+            \ \
+            \ THE CAP IS NOT STORED, deliberately. In oracle-OFF mode it is a function of the \
+            \ operator's own live stake and their Elite tier, both of which move without any \
+            \ DSA entrypoint being called -- a cached copy would be stale from the next stake \
+            \ onward and there is no event to refresh it on. \
+            \ \
+            \ A CAP BELOW THE CURRENT TOTAL IS LEGAL and blocks rather than evicts: lowering a \
+            \ slot-limit, dropping a topup or losing Elite tier simply means the next stake \
+            \ fails. Nobody is unstaked, and a delegator already inside keeps their position."
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (fvt-id:string (ref-AQP::UR_AQP|PoolDelegationFvt pool-id))
+            )
+            (if (= fvt-id BAR)
+                true
+                (let
+                    (
+                        (sid:string
+                            (UR_DSA-OPA|ScoreEntityId fvt-id
+                                (ref-AQP::UR_AQP|PoolDelegationOperator pool-id)))
+                    )
+                    (let
+                        (
+                            (cap:decimal (URC_AgencyAdmissionCap fvt-id sid))
+                        )
+                        (enforce
+                            (or (= cap CT_DSA_NO_CAP)
+                                (<= (URC_AgencyQuintessence sid) cap))
+                            (format
+                                "Agency is full: {} base score staked against an admission cap of {}. Seek an agency with room, or ask this operator to raise its limit."
+                                [(URC_AgencyQuintessence sid) cap]))
+                        true
+                    )
+                )
+            )
+        )
+    )
+
+    (defun UEV_AgencyFeeAllowed:bool (operator-konto:string fee-per-mille:integer)
+        @doc "Enforces the fee bounds AND the Elite floor the OPERATOR's account unlocks. \
+            \ \
+            \ ONE FUNCTION FOR THREE CALL SITES, and that is the point rather than tidiness. \
+            \ A fee can be set at OPEN, at REOPEN and by the vault owner through \
+            \ SET-AGENCY-FEE, and the three used to carry three copies of the same bounds \
+            \ `enforce`. A floor added to two of three would be a hole nobody could see from \
+            \ any one site -- and the third is the one a DIFFERENT person calls. \
+            \ \
+            \ THE TIER READ IS THE OPERATOR'S, NEVER THE CALLER'S. On SET-AGENCY-FEE the \
+            \ executor is the VAULT OWNER, so passing `executor` here would let a tier-7.7 \
+            \ vault owner hand a 0.1% fee to a tier-0 operator -- exactly the unbacked cheap \
+            \ fee the rule exists to stop. Every caller must pass the agency's \
+            \ `operator-konto`. Owner, 2026-12-03: *\"the agency owner aka the agency operator \
+            \ ouronet account is what gates the fee. so if bob opens agency and has no elite \
+            \ tier, as low as he can set is 5%.\"* \
+            \ \
+            \ THE CEILING IS UNCONDITIONAL. DSA_FEE_MAX protects the DELEGATOR and no Elite \
+            \ standing may raise it; the floor protects the market and Elite standing is \
+            \ exactly what lowers it. They are different rules about different people, which \
+            \ is why they read as two enforces rather than one range."
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (floor-pm:integer
+                    (UC_AgencyFeeFloor
+                        (UC_EliteIndex (ref-DALOS::UR_Elite-Tier-Major operator-konto)
+                                       (ref-DALOS::UR_Elite-Tier-Minor operator-konto))))
+            )
+            (enforce (<= fee-per-mille DSA_FEE_MAX)
+                (format "Operator fee {} exceeds the maximum {} (50%)" [fee-per-mille DSA_FEE_MAX]))
+            (enforce (>= fee-per-mille floor-pm)
+                (format
+                    "Operator fee {} is below the floor {} that this operator's Elite tier {}.{} allows. A lower fee needs a higher tier."
+                    [ fee-per-mille floor-pm
+                      (ref-DALOS::UR_Elite-Tier-Major operator-konto)
+                      (ref-DALOS::UR_Elite-Tier-Minor operator-konto) ]))
+            true
+        )
+    )
+
     (defun UEV_AgencyMatchesTemplate:bool (fvt-id:string score-entity-id:string)
         @doc "PureV39 — EVERY AGENCY ON A VAULT IS AN INSTANCE OF THE SAME TEMPLATE: same SHAPE \
             \ (single score or triplet) and same ASSET. Unprotected read+enforce; called from \

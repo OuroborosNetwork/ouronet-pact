@@ -190,7 +190,7 @@
         (let
             (
                 (ref-RPS:module{AcquisitionRewardPerShareV15} RPS)
-                (ref-DSA:module{DsaV8} AQP-DSA)
+                (ref-DSA:module{DsaV9} AQP-DSA)
                 (see:string (at "score-entity-id" agency))
             )
             {"score-entity-id"          : see
@@ -198,7 +198,7 @@
             ,"fee-per-mille"            : (at "fee-per-mille" agency)
             ,"nodes"                    : (at "nodes" agency)
             ,"uptime"                   : (at "uptime" agency)
-            ;;THE LIVE DERIVATION, NOT THE STORED COLUMN -- declared on DsaV8 for exactly this.
+            ;;THE LIVE DERIVATION, NOT THE STORED COLUMN -- declared on DsaV9 for exactly this.
             ;;`UR_FVT-SEL|CaptureUnits` is the ORACLE'S last word and reads 0 until it first
             ;;runs, so an agency holding 369,920 quintessence against a 20,000 unit score
             ;;rendered "0 units" while `URC_CaptureUnits` answered 18. The stored field was not
@@ -223,7 +223,7 @@
             \ vault, which is what makes the vault list a `URH_` rather than a point read."
         (let
             (
-                (ref-DSA:module{DsaV8} AQP-DSA)
+                (ref-DSA:module{DsaV9} AQP-DSA)
                 (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
             )
             (map
@@ -246,7 +246,7 @@
         @doc "Every agency inside one delegated aggregator, enriched for display."
         (let
             (
-                (ref-DSA:module{DsaV8} AQP-DSA)
+                (ref-DSA:module{DsaV9} AQP-DSA)
             )
             (map (lambda (a:object) (URC_15|Agency fvt-id a))
                  (ref-DSA::URH_DSA|AgenciesOfVault fvt-id))
@@ -259,7 +259,7 @@
             \ need and this one cannot work without: the caller has no vault context here."
         (let
             (
-                (ref-DSA:module{DsaV8} AQP-DSA)
+                (ref-DSA:module{DsaV9} AQP-DSA)
             )
             (map
                 (lambda (a:object)
