@@ -13,7 +13,7 @@
 > Dated captures (`memories/`, `HANDOFFS/`, `kursan/`, `agents/`) are **records, not rules**,
 > and are excluded by directory. Generated artefacts are excluded so nobody edits them.
 
-**98 guidance documents.** Read [`SKILL.md`](SKILL.md) first — it gives the ORDER.
+**99 guidance documents.** Read [`SKILL.md`](SKILL.md) first — it gives the ORDER.
 This page gives the COVERAGE.
 
 ## Start here
@@ -42,6 +42,7 @@ This page gives the COVERAGE.
 | [`SPEC-class4-score-revaluation.md`](SPEC-class4-score-revaluation.md) | URCSignedBaseDeltaForDpnfStake dispatches on the NFT score model. Both arms read a live input; |
 | [`SPEC-coin-urstoa-vault.md`](SPEC-coin-urstoa-vault.md) | The vault's counter is documented as one thing and maintained as another, exactly as in S1. |
 | [`SPEC-disabled-link-strand.md`](SPEC-disabled-link-strand.md) | FVT|T|ScoreEntityLink.enabled is a freely-togglable flag whose intended job is to stop a member |
+| [`SPEC-dsa-caps-fees-and-names.md`](SPEC-dsa-caps-fees-and-names.md) | SPEC for PureV60 — the DSA agency fee floor, the admission caps, the admin-name table, and the dilution metric. Written BEFORE implementation; every numbered assertion is a REPL test that must exist. |
 | [`SPEC-round-simulator.md`](SPEC-round-simulator.md) | What _livesandbox.py --round proves against live chain state — and what it does NOT prove. |
 | [`SPEC-score-definition-reissue.md`](SPEC-score-definition-reissue.md) | A class-3 (DPSF) or class-4 (DPNF) score base is an accumulated signed delta, not a recomputed |
 | [`SPEC-unclaimed-count.md`](SPEC-unclaimed-count.md) | SPEC for the unclaimed-count repair round — the locked definition, every transition site, the schema change, the X-prefix canon sweep, the backfill, and the tests that would have caught the original drift. |
