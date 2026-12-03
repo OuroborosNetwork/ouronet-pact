@@ -361,6 +361,35 @@
     (defconst GAS|FUEL-ROYALTY:decimal                      (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "royalty-fuel")))
     (defconst GAS|SET-AGENCY-FEE:decimal                    (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "set-agency-fee")))
     (defconst DSA_UPTIME_MIN:integer 0)
+    ;; THE ELITE FEE FLOOR. The lowest fee an agency may charge is decided by its OPERATOR's
+    ;; Elite tier -- owner, 2026-12-03: "the agency owner aka the agency operator ouronet
+    ;; account is what gates the fee. so if bob opens agency and has no elite tier, as low as
+    ;; he can set is 5%."
+    ;;
+    ;;     floor_pm = DSA_FEE_FLOOR_BASE - ET_index          ET_index in 0..49
+    ;;
+    ;; 50pm (5.0%) at tier 0 down to 1pm (0.1%) at tier 7.7. The arithmetic is exact and needs
+    ;; no table: there are exactly 49 elite brackets above tier 0, and 50 - 49 = 1 lands
+    ;; precisely on DSA_FEE_MIN, so the top tier unlocks the existing floor rather than
+    ;; introducing a new one. THAT COINCIDENCE IS LOAD-BEARING and is why the constant is
+    ;; named for the base rather than written as a magic 50: change either end and the two
+    ;; stop meeting.
+    (defconst DSA_FEE_FLOOR_BASE:integer 50)
+    ;; Admission topup, as a percentage of ONE unit. 1..99 -- NOT 100, deliberately: a topup
+    ;; that reached a whole unit would be a slot the operator never declared, and the slot
+    ;; count is the thing the oracle is supposed to attest.
+    (defconst DSA_TOPUP_MIN:integer 1)
+    (defconst DSA_TOPUP_MAX:integer 99)
+    ;; UNSET, NOT ZERO. `slot-limit` 0 means "no admission cap", because that is the state an
+    ;; agency that never set one is in -- and a cap of literally zero (admit nobody) is
+    ;; expressible as closing the agency, which says what it means.
+    (defconst DSA_SLOTS_UNSET:integer 0)
+    ;; NO ADMISSION CAP. Negative rather than a huge number, and NOT 0.0 -- zero is a real
+    ;; and different answer (admit nothing), so a sentinel that could be mistaken for it would
+    ;; make "uncapped" and "closed" indistinguishable at every call site. The same reasoning
+    ;; AQP-DOM states for CT_DOM_NO_POINT, and the same spelling, so a reader who has met one
+    ;; already knows this one.
+    (defconst CT_DSA_NO_CAP:decimal -1.0)
     ;;{3.2}  schemas
     ;;
     ;;{3.3}  tables
@@ -368,6 +397,7 @@
     (deftable DSA|T|Agency:{AcquisitionSchemasV10.DSA|Agency})                        ;; Key = <FVT-ID> | <Score-Entity-ID>
     (deftable DSA|T|OracleAuth:{AcquisitionSchemasV10.DSA|OracleAuth})                ;; Key = <FVT-ID>
     (deftable DSA|T|OperatorAgency:{AcquisitionSchemasV10.DSA|OperatorAgency})        ;; Key = <FVT-ID> | <operator-konto>
+    (deftable DSA|T|AgencyAdmin:{AcquisitionSchemasV10.DSA|AgencyAdmin})              ;; Key = <FVT-ID> | <Score-Entity-ID>
 
     ;;<=========================================================================>
     ;;{4}  CAPABILITIES
@@ -700,6 +730,53 @@
             \ (vault, operator) is the whole anti-respawn rule, expressed as a key."
         (concat [fvt-id BAR operator-konto])
     )
+    (defun UC_EliteIndex:integer (major:integer minor:integer)
+        @doc "The ELITE BRACKET INDEX, 0..49, from a tier's major and minor. \
+            \ \
+            \     index = 0                      when major = 0  (tiers 0.0 and 0.1) \
+            \     index = (major - 1) * 7 + minor  otherwise      (1.1 -> 1 ... 7.7 -> 49) \
+            \ \
+            \ IT MIRRORS `U|ATS::UDC_Elite`'s OWN LAYOUT rather than re-deriving one. That \
+            \ function walks CT_ET as eight class-1 entries (tiers 0.0, 0.1, 1.1..1.7) then \
+            \ seven groups of seven, so bracket i>=1 is major 1+(i-1)/7, minor ((i-1)%7)+1 -- \
+            \ this is that mapping read backwards, and the two must agree or a fee floor and \
+            \ the DEB it is supposed to track would drift apart. \
+            \ \
+            \ CLAMPED AT BOTH ENDS. A major above 7 or a minor above 7 is not representable \
+            \ and must not be allowed to produce an index past 49, because 50 - 50 = 0 would \
+            \ be a fee of zero -- which DSA_FEE_MIN exists to forbid and which the module \
+            \ treats as `never set`."
+        (let
+            (
+                (ma:integer (if (< major 0) 0 (if (> major 7) 7 major)))
+                (mi:integer (if (< minor 1) 1 (if (> minor 7) 7 minor)))
+            )
+            (if (= ma 0) 0 (+ (* (- ma 1) 7) mi))
+        )
+    )
+
+    (defun UC_AgencyFeeFloor:integer (elite-index:integer)
+        @doc "The lowest fee-per-mille an operator at <elite-index> may charge: \
+            \ DSA_FEE_FLOOR_BASE - index, i.e. 50pm (5.0%) at index 0 down to 1pm (0.1%) at \
+            \ index 49. \
+            \ \
+            \ THE FLOOR IS A FLOOR AND NOT A FEE. It bounds what may be SET; it does not move \
+            \ an existing fee, and nothing re-applies it when a tier later falls (see \
+            \ A-FEE-7). Continuous enforcement would need a cron and a reason; the UI shows \
+            \ the violation instead. \
+            \ \
+            \ CLAMPED TO DSA_FEE_MIN so that an out-of-range index can never authorise a fee \
+            \ the module otherwise forbids -- the clamp in UC_EliteIndex already prevents it, \
+            \ and this is the second lock on the same door because the cost of the two \
+            \ disagreeing is a free agency."
+        (let
+            (
+                (f:integer (- DSA_FEE_FLOOR_BASE elite-index))
+            )
+            (if (< f DSA_FEE_MIN) DSA_FEE_MIN f)
+        )
+    )
+
     (defun UC_CaptureWeight:decimal (capture-units:decimal uptime:integer)
         @doc "The capture-weight (inject numerator) = capture-units × uptime / DSA_UPTIME_FULL. Uptime is a \
             \ per-mille [0..1000]; /1000 is exact in decimal, so no rounding is needed."
@@ -820,6 +897,161 @@
                      (ref-SCR::URC_ScoreEntityMemberIds score-entity-id)))
         )
     )
+    (defun UR_DSA-ADM|Row:object{AcquisitionSchemasV10.DSA|AgencyAdmin}
+        (fvt-id:string score-entity-id:string)
+        @doc "The administrative overlay for an agency, or the UNSET default when no row exists. \
+            \ \
+            \ `with-default-read` AND NOT `read`, and this is the entire reason the overlay is \
+            \ its own TABLE rather than three columns on DSA|Agency: every agency that already \
+            \ exists has no row here, and a missing row is a legitimate answer meaning `nothing \
+            \ has been overridden`. A column added to the live agency table would have left \
+            \ those same agencies with an absent FIELD, which `with-default-read` does NOT \
+            \ cover -- it defaults an absent ROW -- so it would have needed a backfill over \
+            \ every agency on chain. This needs none."
+        (with-default-read DSA|T|AgencyAdmin (UCk_Agency fvt-id score-entity-id)
+            { "admin-name"      : BAR
+            , "slot-limit"      : DSA_SLOTS_UNSET
+            , "topup-pct"       : 0
+            , "fvt-id"          : fvt-id
+            , "score-entity-id" : score-entity-id }
+            { "admin-name"      := an
+            , "slot-limit"      := sl
+            , "topup-pct"       := tp
+            , "fvt-id"          := f
+            , "score-entity-id" := se }
+            { "admin-name"      : an
+            , "slot-limit"      : sl
+            , "topup-pct"       : tp
+            , "fvt-id"          : f
+            , "score-entity-id" : se })
+    )
+
+    (defun URC_AgencyDisplayName:string (fvt-id:string score-entity-id:string)
+        @doc "THE NAME A UI SHOULD SHOW, resolved outermost-first through three layers: \
+            \ \
+            \   1. the VAULT OWNER's administrative name   (DSA|AgencyAdmin.admin-name) \
+            \   2. the OPERATOR's own label                (DSA|Agency.display-name) \
+            \   3. the triplet's score-id stem             (derived, always exists) \
+            \ \
+            \ EACH LAYER IS A DIFFERENT PERSON'S OPINION, which is why they stack rather than \
+            \ overwrite. The operator names their own agency; the vault owner may override \
+            \ what their own vault displays WITHOUT editing the operator's choice, so the true \
+            \ name stays readable (a UI shows it on hover) and the override is visibly an \
+            \ override rather than a rewrite of history. \
+            \ \
+            \ BAR IS THE SENTINEL AT BOTH LEVELS, reusing DSA|Agency.display-name's own \
+            \ convention rather than inventing a second spelling of `unset` for the same \
+            \ question. \
+            \ \
+            \ LAYER 3 IS RETURNED AS BAR AND DERIVED BY THE CALLER, which is not a gap. The \
+            \ stem lives in the score-entity-id itself (`T|<Name>Bronze-..|<Name>Silver-..|..`) \
+            \ and the client already parses it -- `UR_DSA-AGN|DisplayName` has answered BAR \
+            \ for exactly this since the field existed. Re-deriving it here would put a string \
+            \ parser on chain, charge gas for it on every read, and create a SECOND definition \
+            \ of the stem that could disagree with the one already rendering. So this function \
+            \ answers the two layers the CHAIN owns and keeps BAR meaning what it already \
+            \ means to every existing caller."
+        (let
+            (
+                (admin:string (at "admin-name" (UR_DSA-ADM|Row fvt-id score-entity-id)))
+            )
+            (if (!= admin BAR) admin (UR_DSA-AGN|DisplayName fvt-id score-entity-id))
+        )
+    )
+
+    (defun URC_OperatorBaseScore:decimal (fvt-id:string score-entity-id:string)
+        @doc "The OPERATOR's OWN bare score inside their agency -- their stake, excluding every \
+            \ delegator's. Summed over the entity's member scores on the agency's own pool, so \
+            \ a triplet counts all three rungs and a single score counts one. \
+            \ \
+            \ BASE AND NOT DEB, like everything that decides capacity. Boosts raise what a \
+            \ stake EARNS and never what it OCCUPIES -- see URC_AgencyQuintessence."
+        ;;THE SAME SHAPE AS URC_AgencyQuintessence, one level down: that function sums
+        ;;ScoreTotalBaseScore over the entity's members, this sums ONE USER's base over the same
+        ;;members. Mapping the per-score reader is EXACTLY what AQP-DOM's own
+        ;;URC_TripletUserBaseSum does internally (bronze + silver + golden, each through its own
+        ;;ScoreAqpoolLink), so this needs no score-entity-TYPE and no AQP-DOM modref -- it works
+        ;;for a triplet and a single score by construction rather than by a branch that could be
+        ;;given the wrong type.
+        ;;
+        ;;EACH MEMBER'S OWN POOL LINK, not one pool for all three. The rungs of a triplet are
+        ;;separately employed, and reading them against a single pool id is the defect that
+        ;;would show as a silent zero for two of three rungs.
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
+            )
+            (fold (+) 0.0
+                (map (lambda (sid:string)
+                        (ref-SCR::UR_U-SCR|UserScoreBaseScore operator
+                            (ref-SCR::UR_SCR|ScoreAqpoolLink sid) sid))
+                     (ref-SCR::URC_ScoreEntityMemberIds score-entity-id)))
+        )
+    )
+
+    (defun URC_AgencyAdmissionCap:decimal (fvt-id:string score-entity-id:string)
+        @doc "THE MOST BARE SCORE THIS AGENCY WILL ADMIT. The slot economy, in one number. \
+            \ CT_DSA_NO_CAP (-1.0) means UNCAPPED -- anyone may stake as much as they like. \
+            \ \
+            \ ORACLE ON -- the operator declares the slots: \
+            \     cap = slot-limit x unit-score  +  topup-pct x unit-score / 100 \
+            \ `slot-limit` UNSET (0) answers CT_DSA_NO_CAP, per the owner: *\"If he doesnt set \
+            \ it, there is no upper limit. anyone can stake as much as they want, but he only \
+            \ captures for that many units the oracle reports its running.\"* So an undeclared \
+            \ agency still admits freely and simply earns on min(raw, nodes). The topup is a \
+            \ percentage of ONE unit (1..99), never of the total, so it cannot manufacture a \
+            \ slot the oracle was never asked to attest. \
+            \ \
+            \ ORACLE OFF -- the operator's Elite tier decides, and ONLY for strangers: \
+            \     cap = operator-own-base  +  (1 + ET_index) x unit-score \
+            \ Owner: *\"the cap is only that which is decided by his elite tier. What he stakes \
+            \ isnt really included in the cap we verify towards.\"* The operator's own stake is \
+            \ therefore ADDED to the cap rather than counted against it -- which is the same \
+            \ sentence expressed as a number a single comparison can use. A tier-0 operator \
+            \ admits one unit of strangers; tier 7.7 admits fifty. `topup-pct` is IGNORED here. \
+            \ \
+            \ MEASURED IN BARE SCORE, NOT UNITS, AND THAT IS THE DIFFERENCE BETWEEN A CAP AND A \
+            \ LEAK. Units are floor(base / unit-score), so a cap compared in units would let a \
+            \ delegator add unit-score - 1 of base on every stake without the count ever moving. \
+            \ The comparison has to happen in the quantity that accumulates. \
+            \ \
+            \ IT CAN SIT BELOW THE CURRENT TOTAL and that is legal: lowering a slot-limit, \
+            \ dropping a topup or losing Elite tier BLOCKS new stake and evicts nobody."
+        (let
+            (
+                (unit:decimal (dec (UR_DSA-TMP|UnitScore fvt-id)))
+            )
+            (if (RPS.UR_ExternalOracle)
+                (let
+                    (
+                        (adm:object{AcquisitionSchemasV10.DSA|AgencyAdmin}
+                            (UR_DSA-ADM|Row fvt-id score-entity-id))
+                    )
+                    (let
+                        (
+                            (slots:integer (at "slot-limit" adm))
+                        )
+                        (if (= slots DSA_SLOTS_UNSET)
+                            CT_DSA_NO_CAP
+                            (+ (* (dec slots) unit)
+                               (/ (* (dec (at "topup-pct" adm)) unit) 100.0)))
+                    )
+                )
+                (let
+                    (
+                        (ref-DALOS:module{OuronetDalosV3} DALOS)
+                        (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
+                    )
+                    (+ (URC_OperatorBaseScore fvt-id score-entity-id)
+                       (* (dec (+ 1 (UC_EliteIndex (ref-DALOS::UR_Elite-Tier-Major operator)
+                                                   (ref-DALOS::UR_Elite-Tier-Minor operator))))
+                          unit))
+                )
+            )
+        )
+    )
+
     (defun URC_CaptureUnits:decimal (fvt-id:string score-entity-id:string)
         @doc "How many whole capture units this agency currently commands. \
             \ \

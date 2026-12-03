@@ -184,7 +184,11 @@ the write permissions differ and that is the whole point:**
 
 **ASSERTIONS**
 - `A-NAME-1` unset admin-name ⇒ reader returns the operator's `display-name`.
-- `A-NAME-2` `display-name` also BAR ⇒ reader returns the score-id stem.
+- `A-NAME-2` `display-name` also BAR ⇒ reader returns **BAR**, and the CALLER derives the stem.
+  Layer 3 is deliberately not on chain: the stem is already parsed from the score-entity-id by
+  the client, and `UR_DSA-AGN|DisplayName` has answered BAR for exactly that since the field
+  existed. Deriving it in Pact would charge gas per read and create a second definition of the
+  stem that could disagree with the one already rendering.
 - `A-NAME-3` the vault owner CAN set `admin-name`; the operator CANNOT.
 - `A-NAME-4` the operator CAN set `slot-limit`/`topup-pct`; the vault owner CANNOT.
 - `A-NAME-5` a stranger can set none of the three.
@@ -225,16 +229,41 @@ does not, while being incomparable across vaults and injection sizes. The three-
 makes the fee visible as a **spread** rather than folded invisibly into one number, which is
 exactly what a delegator choosing an agency needs to see.
 
-**THE ONE THING DILUTION MISSES, and it must be shown beside it: UPTIME.**
-`UC_CaptureWeight(units, uptime)` scales capture by `uptime/1000`, so two agencies with identical
-D can pay differently. Either use capture WEIGHT in place of `U × unit_score`, or display uptime
-adjacent. **Owner decision needed; default is to use WEIGHT, making D honest in one number.**
+### 4.1 Uptime — RULED 2026-12-03: two numbers, not one
+
+Owner: *"the dilution metric should include the uptime when oracle is on, and should show the
+values computed with the last presented value… again a 100% uptime for comparison purposes."*
+
+So D is reported **twice**, and the pair is the point:
+
+```
+ORACLE ON    D_live      = capture_weight × unit_score / S      where capture_weight = U × uptime/1000
+             D_potential = U × unit_score / S                   (uptime forced to 1000)
+ORACLE OFF   D_live  ==  D_potential                            (uptime is 1000 by definition)
+```
+
+`D_live` is what the agency pays **today**, on the oracle's last reported uptime. `D_potential`
+is what it would pay at full attendance — the like-for-like figure that makes two agencies
+comparable when one has a bad reporting window.
+
+**WHY BOTH AND NOT EITHER.** `D_live` alone punishes an agency for a transient outage and reads
+as a worse deal than it is. `D_potential` alone hides a chronically absent operator behind a
+flattering ratio. Shown together, the GAP between them is the operator's attendance record, which
+is a number a delegator should see rather than infer.
+
+`D_del` and `D_op` are derived from **`D_live`** — a delegator earns on what is actually paid,
+not on what would be paid at full uptime.
 
 - `A-DIL-1` solo operator, 1 unit, no boost, no delegators, fee 0 ⇒ D = 1.0000 exactly.
 - `A-DIL-2` boosts lower D and never raise it (score rises, units do not).
 - `A-DIL-3` `D_del < D < D_op` whenever `f > 0` and `S_del > 0`.
 - `A-DIL-4` `f = 0` ⇒ `D_del = D_op = D`.
 - `A-DIL-5` `S_del = 0` (no delegators) ⇒ `D_op = D` regardless of fee.
+- `A-DIL-6` oracle OFF ⇒ `D_live == D_potential` exactly.
+- `A-DIL-7` oracle ON, uptime 1000 ⇒ `D_live == D_potential`.
+- `A-DIL-8` oracle ON, uptime 500 ⇒ `D_live == D_potential / 2`.
+- `A-DIL-9` `D_del`/`D_op` derive from `D_live`, not `D_potential` — a delegator earns on what
+  is actually paid.
 
 ---
 
@@ -245,8 +274,8 @@ adjacent. **Owner decision needed; default is to use WEIGHT, making D honest in 
 
 ---
 
-## 6. Open — needs an owner ruling before the UI
-- `D` on units vs on capture WEIGHT (uptime). Default: weight.
+## 6. Open
+Nothing. The uptime question was ruled in §4.1 on 2026-12-03.
 
 ---
 
