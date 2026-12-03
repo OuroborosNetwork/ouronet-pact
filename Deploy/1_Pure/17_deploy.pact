@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 17 of 27
 ;; This is STEP 17 of 28 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-16 must have run first, including the init steps between deploys.
-;; 1 source file(s), 20,651 gas measured in the REPL gas model, 82,553 bytes
+;; 1 source file(s), 20,651 gas measured in the REPL gas model, 83,132 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact
@@ -1206,6 +1206,12 @@
             \ structural twin of RPS's URC_ScoreEntityUserWeight with base-score in place of \
             \ deb-score. DELIBERATELY A DIFFERENT NUMBER (owner ruling, 2026-11-30): payment is \
             \ measured on DEB, dominance on RAW, so boosts buy yield but not dominance. \
+            \ SCOPED 2026-12-03: that ruling, and this reader, are the FARM half only. PureV56 \
+            \ reversed it for VAULTS -- a vault's dominance figure is the PRE-DEB BOOSTED score \
+            \ (base + boost) and comes from URC_ScoreEntityUserBoostedWeight, because the mx- \
+            \ weights the multipliers apply already sit in base, so base-vs-boosted was never \
+            \ the line between stake and reward. RPS::URC_UserDominanceFigure is the one place \
+            \ that chooses; this function is no longer `the dominance numerator` on its own. \
             \ Lives here rather than in RPS because it touches only AQP-SCORE, which deploys \
             \ earlier still -- and because RPS has no bytes left to spare."
         (let

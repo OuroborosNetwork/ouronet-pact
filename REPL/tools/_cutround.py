@@ -83,6 +83,13 @@ PENDING = [
     # already sent as V52, rewriting a shipped round's history. That is the one direction of
     # error this tool can cause, which this entry existed to prevent.
     #
+    # IN FLIGHT 2026-12-03 -- the delegation guard. Ten modules, NO interface bump, no table and
+    # no backfill: one function body, two @docs, and eight modules present only because of the
+    # dot-pin closure. Drop this entry the moment the owner reports it sent and
+    # `_liveinterfaces.py --seal PureV58` has written SHIPPED.json -- and note the seal will
+    # confirm ZERO interfaces, which is correct here and not a failed probe.
+    ("2026-12-v58-delegation-guard", "Deploy/PureV58"),
+    #
     # IN FLIGHT 2026-12-03 -- the AddRewardLink preview. ONE module, no interface, no table,
     # no backfill: `09_AQP-INFO.pact` is a leaf that implements nothing and that nothing
     # dot-calls, so the round is the single transaction it looks like. Drop this entry the

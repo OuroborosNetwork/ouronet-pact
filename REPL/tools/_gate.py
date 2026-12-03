@@ -1143,6 +1143,21 @@ def main():
         print(_ps.stdout + _ps.stderr)
         sys.exit("GATE FAILED: an unexplained patron slot -- see _patronslots.py.")
 
+    # A DELEGATION MEMBER HAS NO SWPAIR, so handing `UR_FVT-SEL|Swpair` straight to
+    # `URC_MemberLevel2Weight` aborts the whole call on `No value found in table
+    # ouronet-ns.SWP_SWP|Pairs for key: |`. `URC_MemberFarmWeight` was factored out on 2026-12-03
+    # so every caller would branch identically; two were moved to it and `URC_ProjectedIndexAdvance`
+    # was missed, which took out URC_LiveClaimable -- and with it every claimable read and
+    # AQP-EVCT::URHC_BuildEvictPlans -- for CustodiansVault, a farm whose five members are all
+    # delegations. It survived because a farm WITHOUT one takes the same branch either way, so the
+    # two forms agree until the moment they do not. Found by a cronoton, not by a test.
+    _dg = subprocess.run([sys.executable, "tools/_delegationguard.py"],
+                         capture_output=True, text=True)
+    if _dg.returncode != 0:
+        print(_dg.stdout + _dg.stderr)
+        sys.exit("GATE FAILED: an inline swpair reaches URC_MemberLevel2Weight -- "
+                 "see _delegationguard.py.")
+
     # NO CLIENT-FACING STRING CARRIES A FULL OURONET ACCOUNT -- StoicSyntax-Prefixes.md §7.22,
     # owner ruling 2026-11-04. An account is ~60 characters and runs off the edge of every panel
     # that renders it, and the failure mode is not an error: the string is simply unreadable, so

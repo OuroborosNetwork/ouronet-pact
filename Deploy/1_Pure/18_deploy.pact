@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 18 of 27
 ;; This is STEP 18 of 28 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-17 must have run first, including the init steps between deploys.
-;; 1 source file(s), 377,501 gas measured in the REPL gas model, 374,891 bytes
+;; 1 source file(s), 377,501 gas measured in the REPL gas model, 376,551 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact
@@ -2285,14 +2285,34 @@
         @doc "Read-only: the Tier-1 index (L_i / G) advance that distributing `releasable` right now would produce \
             \ (for URC_LiveClaimable). VAULT/TREASURY: floor(releasable / total-deb-score, 48). FARM: member-slice = \
             \ floor(releasable × member-STOA-weight / S, reward-dec), then floor(member-slice / member-deb-divisor, 48) \
-            \ — mirrors XI_1|FarmSplitInject (ignores the rare pending-member ptr flush). Uses UC_ComputeInjectGainedRps."
+            \ — mirrors XI_1|FarmSplitInject (ignores the rare pending-member ptr flush). Uses UC_ComputeInjectGainedRps. \
+            \ \
+            \ THE MEMBER WEIGHT COMES FROM URC_MemberFarmWeight, AND IT MUST. Corrected 2026-12-03: \
+            \ this read URC_MemberLevel2Weight with UR_FVT-SEL|Swpair inline, which is the \
+            \ expression URC_MemberFarmWeight was FACTORED OUT OF on 2026-12-03 precisely so every \
+            \ caller would branch identically. Two callers were moved then and this third was not. \
+            \ \
+            \ IT ABORTED ON EVERY DELEGATION MEMBER. A delegation has no swpair — the reader \
+            \ answers the `|` sentinel — so the inline form died on `No value found in table \
+            \ ouronet-ns.SWP_SWP|Pairs for key: |`. CustodiansVault-ps_bB-76OYCJ is a class-0 farm \
+            \ whose five members are ALL delegations, so URC_LiveClaimable, and with it \
+            \ AQP-EVCT::URHC_BuildEvictPlans and every UI claimable read, failed outright for it. \
+            \ Found 2026-12-03 by the VaultRewardsEvictor cronoton, whose 13th step is that vault. \
+            \ \
+            \ AND IT WAS A PARTITION BUG BEFORE IT WAS A CRASH, which is the half that would have \
+            \ stayed invisible. S here is URC_FarmInjectDenominatorFresh — a fold over \
+            \ URC_MemberFarmWeight — so a numerator built from a DIFFERENT expression than the \
+            \ denominator's own terms stops the member slices from summing to the injected amount. \
+            \ On a farm with no delegation member the two forms agree and nothing shows; mix one \
+            \ in, or change either branch, and they diverge silently. Same shape as DEFECT-LEDGER \
+            \ 8.60, and the same remedy: one expression, reached by every caller."
         (if (= (UR_FVT|FvtClass fvt-id) 0)
             (let*
                 (
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (reward-dec:integer (ref-DPTF::UR_Decimals dptf-id))
                     (s-farm:decimal (URC_FarmInjectDenominatorFresh fvt-id))
-                    (w-i:decimal (URC_MemberLevel2Weight fvt-id score-entity-type score-entity-id (UR_FVT-SEL|Swpair fvt-id score-entity-id)))
+                    (w-i:decimal (URC_MemberFarmWeight fvt-id score-entity-type score-entity-id))
                     (member-slice:decimal (if (> s-farm 0.0) (floor (/ (* releasable w-i) s-farm) reward-dec) 0.0))
                     (total-deb:decimal (URC_ScoreEntityMemberTier2Divisor fvt-id score-entity-type score-entity-id))
                 )

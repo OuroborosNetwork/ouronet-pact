@@ -855,10 +855,10 @@
   },
   "AQP-INFO": {
    "deployed": true,
-   "hash": "KcxII_DYUZV1w0Fg46lUU4DPmlgXL0T3yB9q_nlMUcI",
+   "hash": "-feubIxird34II8jMEAo6uzEHvdiGuYXLBia-C52nH8",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
    "interfaces": [],
-   "chars": 146558,
+   "chars": 148054,
    "shapes": {
     "schemas": [],
     "tables": [],

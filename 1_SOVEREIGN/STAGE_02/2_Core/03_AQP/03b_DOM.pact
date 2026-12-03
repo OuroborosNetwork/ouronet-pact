@@ -1180,6 +1180,12 @@
             \ structural twin of RPS's URC_ScoreEntityUserWeight with base-score in place of \
             \ deb-score. DELIBERATELY A DIFFERENT NUMBER (owner ruling, 2026-11-30): payment is \
             \ measured on DEB, dominance on RAW, so boosts buy yield but not dominance. \
+            \ SCOPED 2026-12-03: that ruling, and this reader, are the FARM half only. PureV56 \
+            \ reversed it for VAULTS -- a vault's dominance figure is the PRE-DEB BOOSTED score \
+            \ (base + boost) and comes from URC_ScoreEntityUserBoostedWeight, because the mx- \
+            \ weights the multipliers apply already sit in base, so base-vs-boosted was never \
+            \ the line between stake and reward. RPS::URC_UserDominanceFigure is the one place \
+            \ that chooses; this function is no longer `the dominance numerator` on its own. \
             \ Lives here rather than in RPS because it touches only AQP-SCORE, which deploys \
             \ earlier still -- and because RPS has no bytes left to spare."
         (let

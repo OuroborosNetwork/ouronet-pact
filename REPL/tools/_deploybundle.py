@@ -3785,6 +3785,70 @@ ROUNDS["2026-12-v57-addrewardlink-preview"] = {
     "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
 }
 
+ROUNDS["2026-12-v58-delegation-guard"] = {
+    "why": "ONE UNGUARDED CALL TOOK OUT EVERY CLAIMABLE READ ON A FULLY-DELEGATED FARM. "
+           "`URC_ProjectedIndexAdvance` handed `UR_FVT-SEL|Swpair` straight to "
+           "`URC_MemberLevel2Weight`. A delegation member has NO swpair -- the reader answers the "
+           "`|` sentinel -- so the call read `SWP|Pairs` under key `|`, which does not exist, and "
+           "ABORTED THE WHOLE READ rather than skipping a row. "
+           "\n\n"
+           "WHAT IT REACHED. `URC_LiveClaimable` calls it on every farm leg, so the failure is not "
+           "confined to one display: `AQP-EVCT::URHC_BuildEvictPlans` is built on "
+           "`URC_LiveClaimable`, and so is every claimable figure the UI reads. "
+           "`CustodiansVault-ps_bB-76OYCJ` is a class-0 farm whose FIVE members are ALL "
+           "delegations, so for that vault nothing worked at all -- confirmed against mainnet, "
+           "`(AQP-EVCT.URHC_BuildEvictPlans \"CustodiansVault-ps_bB-76OYCJ\")` returns the "
+           "abort verbatim. "
+           "\n\n"
+           "THE FIX IS A SUBSTITUTION, NOT A NEW BRANCH. `URC_MemberFarmWeight` ALREADY IS that "
+           "branch; it was factored out on 2026-12-03 so every caller would decide identically, "
+           "and its own @doc predicts this exact abort. Two callers were moved to it and this "
+           "third was missed, keeping an inline copy. One line. "
+           "\n\n"
+           "AND IT WAS A PARTITION BUG BEFORE IT WAS A CRASH, which is the half that would have "
+           "outlived the fix. The S it divides by is `URC_FarmInjectDenominatorFresh`, a FOLD OVER "
+           "`URC_MemberFarmWeight` -- so a numerator built from a different expression than the "
+           "denominator's own terms stops the member slices summing to the injected amount. On a "
+           "farm with no delegation member the two forms agree and nothing shows; mix one in, or "
+           "change either branch, and they diverge silently in the ratio while both halves look "
+           "right. That is the shape of DEFECT-LEDGER 8.60, and the same remedy: ONE expression, "
+           "reached by every caller. "
+           "\n\n"
+           "HOW IT WAS FOUND, which is the part worth keeping: the `VaultRewardsEvictor` cronoton, "
+           "whose 13th step is that vault. Not a test -- no REPL suite builds a delegation farm "
+           "member, because doing so needs a full DSA agency (issue, admit, link, stake). "
+           "`_delegationguard.py` is the answer to that and is now gate-fatal: it refuses any "
+           "`URC_MemberLevel2Weight` call taking `UR_FVT-SEL|Swpair` inline, anywhere in RPS, so "
+           "the NEXT such site fails the gate instead of a vault. Mutation-checked by restoring "
+           "the shipped expression -- it names the line and the function. "
+           "\n\n"
+           "NO INTERFACE, NO TABLE, NO BACKFILL. A function body and two @docs. The round is ten "
+           "modules only because of the DOT-PIN CLOSURE -- a dot call resolves at the CALLER's "
+           "deploy time, so a caller pinned to RPS's superseded hash aborts the moment the callee "
+           "touches its own tables. Verbatim from `_dotpin.py --closure RPS,AQP-DOM`. "
+           "\n\n"
+           "ALSO CARRIED, a comment this round has a reason to redeploy for anyway: "
+           "`AQP-DOM::URC_ScoreEntityUserBaseWeight`'s @doc still called itself `the dominance "
+           "numerator` and stated the 2026-11-30 `boosts buy yield, not dominance` ruling as "
+           "general. PureV56 reversed it for VAULTS (pre-DEB boosted, base + boost); it is the "
+           "FARM half only. Queued in SPEC-vesta-elite-capacity.md Sec9 rather than shipped alone, "
+           "because a comment is not worth a round's churn on its own.",
+    "interfaces": [],
+    "also": [
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact",
+    ],
+    "new": [],
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", None),
+              ("2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
