@@ -585,6 +585,12 @@
         ,"royalty-dispose"   : 400.0
         ,"royalty-fuel"      : 500.0
         ,"set-agency-fee"    : 300.0
+        ;;THE ADMINISTRATIVE OVERLAY -- the agency's admin name OR its slot limit. CHEAPER
+        ;;THAN set-agency-fee, and the gap is the point: a fee change mirrors onto the FVT
+        ;;member through RPS::XE_SetAgencyFee so the next inject uses the new split, which is a
+        ;;second module's write. This writes ONE row in DSA and reaches nothing. Pricing the
+        ;;two the same would charge a name change for an inject-path update it never performs.
+        ,"set-agency-admin"  : 150.0
         ;;Ouronet ACCOUNT CREATION carries NO IGNIS charge — these two entries are the DOLLAR
         ;;BASIS for its STOA leg only ($5 standard / $10 smart), consumed via UC_StoaPrice and
         ;;gated by DALOS's account-creation-stoa switch.

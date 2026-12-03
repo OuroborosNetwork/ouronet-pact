@@ -66,6 +66,9 @@
     (defun URC_CaptureUnits:decimal (fvt-id:string score-entity-id:string))
     (defun URC_OperatorBaseScore:decimal (fvt-id:string score-entity-id:string))
     (defun URC_AgencyAdmissionCap:decimal (fvt-id:string score-entity-id:string))
+    (defun URC_ScoreEntityDebTotal:decimal (score-entity-id:string))
+    (defun URC_OperatorDebScore:decimal (fvt-id:string score-entity-id:string))
+    (defun URC_AgencyDilution:object (fvt-id:string score-entity-id:string))
     (defun URC_AgencyDisplayName:string (fvt-id:string score-entity-id:string))
     ;; [URH] heavy-read
     ;;
@@ -83,6 +86,7 @@
     (defun URCi_BurnRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
     (defun URCi_FuelRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
     (defun URCi_SetAgencyFee:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_SetAgencyAdmin:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
     (defun URCi_IssueAgency:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
     ;;{5.4}  Validate [UEV/CAP]
     (defun URC_DsaOpenGate:decimal (fvt-id:string))
@@ -113,6 +117,10 @@
         (patron:string executor:string fvt-id:string reward-dptf-id:string swpair:string))
     (defun C_SetAgencyFee:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer))
+    (defun C_SetAgencyAdminName:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string admin-name:string))
+    (defun C_SetAgencySlots:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string slot-limit:integer topup-pct:integer))
     (defun C_CloseAgency:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-id:string))
     (defun C_ReopenAgency:object{IgnisCollectorV4.OutputCumulator}
@@ -368,6 +376,11 @@
     (defconst GAS|BURN-ROYALTY:decimal                      (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "royalty-dispose")))
     (defconst GAS|FUEL-ROYALTY:decimal                      (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "royalty-fuel")))
     (defconst GAS|SET-AGENCY-FEE:decimal                    (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "set-agency-fee")))
+    ;; ONE PRICE FOR BOTH ADMIN SETTERS. They write the SAME ROW with the same cost -- one
+    ;; `write` of five small fields -- and differ only in WHO may call them. Two deter keys
+    ;; would be two prices to keep in step for one operation, and `_pricesync.py` would have
+    ;; to carry both.
+    (defconst GAS|SET-AGENCY-ADMIN:decimal                  (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "set-agency-admin")))
     (defconst DSA_UPTIME_MIN:integer 0)
     ;; THE ELITE FEE FLOOR. The lowest fee an agency may charge is decided by its OPERATOR's
     ;; Elite tier -- owner, 2026-12-03: "the agency owner aka the agency operator ouronet
@@ -592,6 +605,85 @@
         )
         (compose-capability (P|SECURE-CALLER))
     )
+    (defcap DSA|C>SET-AGENCY-ADMIN-NAME
+        (patron:string executor:string fvt-id:string score-entity-id:string admin-name:string)
+        @doc "VAULT OWNER ONLY: override the name this vault displays for one of its agencies. \
+            \ \
+            \ THE OPERATOR'S OWN NAME IS NOT TOUCHED. `DSA|Agency.display-name` stays exactly \
+            \ as they set it, and `URC_AgencyDisplayName` prefers this override only when it is \
+            \ not BAR -- so the true name remains readable (a UI shows it on hover) and the \
+            \ override is visibly an override rather than a rewrite of what someone else chose. \
+            \ \
+            \ WHY THE VAULT OWNER AND NOT THE OPERATOR, which is the whole reason the field \
+            \ exists: an agency name is chosen freely by its operator, and a vault owner cannot \
+            \ edit it. The owner's recourse for a name they will not display was otherwise to \
+            \ close the agency. This gives them the smaller tool. \
+            \ \
+            \ BAR CLEARS THE OVERRIDE rather than setting the literal string -- the same \
+            \ sentinel DSA|Agency.display-name already uses for `unset`, so there is one \
+            \ spelling of that idea in this module and not two."
+        @event
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (fvt-owner:string (RPS.UR_FVT|OwnerKonto fvt-id))
+            )
+            (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
+            (enforce (= executor fvt-owner) "Only the FVT owner may set an administrative name")
+            (enforce (!= (UR_DSA-AGN|Operator fvt-id score-entity-id) BAR)
+                "No such agency on this vault")
+            (ref-DALOS::CAP_EnforceAccountOwnership fvt-owner)
+        )
+        (compose-capability (P|SECURE-CALLER))
+    )
+
+    (defcap DSA|C>SET-AGENCY-SLOTS
+        (patron:string executor:string fvt-id:string score-entity-id:string
+         slot-limit:integer topup-pct:integer)
+        @doc "AGENCY OPERATOR ONLY: declare how much this agency will admit. \
+            \ \
+            \ <slot-limit> whole capture units of BARE score. DSA_SLOTS_UNSET (0) means NO \
+            \ admission cap, which is not the same as a cap of zero -- an operator who wants to \
+            \ admit nobody closes the agency, which says what it means. \
+            \ <topup-pct> extra headroom as a percentage of ONE unit, DSA_TOPUP_MIN..MAX \
+            \ (1..99), or 0 for none. NEVER 100: a topup that reached a whole unit would be a \
+            \ slot the oracle was never asked to attest. \
+            \ \
+            \ THE OPERATOR AND NOT THE VAULT OWNER, the mirror of the admin name above. How \
+            \ many delegators an agency carries is the operator's commercial decision -- they \
+            \ are the one running the nodes it has to be in line with -- and the vault owner \
+            \ setting it would be the vault deciding someone else's capacity. \
+            \ \
+            \ BOTH FIELDS ARE ORACLE-ON CONCEPTS. With the external oracle OFF the admission \
+            \ cap comes from the operator's Elite tier and these are ignored entirely \
+            \ (URC_AgencyAdmissionCap). Setting them while the oracle is off is allowed and \
+            \ simply inert -- refusing would strand an operator who is configuring ahead of a \
+            \ switch they do not control. \
+            \ \
+            \ LOWERING IS LEGAL AND BLOCKS RATHER THAN EVICTS. A limit set below what is \
+            \ already staked means the next stake fails; nobody is unstaked, and a delegator \
+            \ already inside keeps their position."
+        @event
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
+            )
+            (enforce (URC_DsaTemplateActive fvt-id) "DSA vault not defined or inactive")
+            (enforce (!= operator BAR) "No such agency on this vault")
+            (enforce (= executor operator) "Only the agency's own operator may set its slots")
+            (enforce (>= slot-limit DSA_SLOTS_UNSET)
+                (format "slot-limit must be {} (unset) or a positive number of units" [DSA_SLOTS_UNSET]))
+            (enforce
+                (or (= topup-pct 0)
+                    (and (>= topup-pct DSA_TOPUP_MIN) (<= topup-pct DSA_TOPUP_MAX)))
+                (format "topup-pct must be 0 (none) or {}..{} percent of one unit"
+                        [DSA_TOPUP_MIN DSA_TOPUP_MAX]))
+            (ref-DALOS::CAP_EnforceAccountOwnership operator)
+        )
+        (compose-capability (P|SECURE-CALLER))
+    )
+
     (defcap DSA|C>SET-AGENCY-FEE (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer)
         @doc "Owner-only: change a delegation agency's operator fee. Enforces the vault is live, patron IS the FVT \
             \ owner (+ signs), fee in [DSA_FEE_MIN, DSA_FEE_MAX]. A fee change is O(1) — it reprices only FUTURE \
@@ -1335,6 +1427,18 @@
             (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (URCi_FuelRoyalty patron [fvt-id]))
                (ref-RPSC::URCi_FuelRoyaltyCustody fvt-id reward-dptf-id swpair))
         ))
+    (defun URCi_SetAgencyAdmin:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string])
+        @doc "Cost of writing an agency's administrative overlay -- the admin name OR the slot \
+            \ limit. Shared by both setters because they are the same write."
+        (let
+            (
+                (r:module{IgnisCollectorV4} IGNIS)
+            )
+            (r::UDC_ConstructOutputCumulator
+                (r::UC_IgnisPrice "AQP-DSA|C_SetAgencyAdmin" "set-agency-admin")
+                patron (r::URC_IsVirtualGasZero) output)
+        ))
+
     (defun URCi_SetAgencyFee:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string])
         (let
             (
@@ -1409,6 +1513,105 @@
                     )
                 )
             )
+        )
+    )
+
+    (defun URC_ScoreEntityDebTotal:decimal (score-entity-id:string)
+        @doc "The agency's total DEB score -- the quantity its reward is actually SPLIT by. \
+            \ \
+            \ THE DEB TWIN OF URC_AgencyQuintessence, and the pair is the whole boost rule in \
+            \ two functions: quintessence sums BASE and decides how many units an agency HAS; \
+            \ this sums DEB and decides how the reward is SHARED. A boost raises this and not \
+            \ that, which is exactly why it earns more without occupying another slot."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+            )
+            (fold (+) 0.0
+                (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreTotalDebScore sid))
+                     (ref-SCR::URC_ScoreEntityMemberIds score-entity-id)))
+        )
+    )
+
+    (defun URC_OperatorDebScore:decimal (fvt-id:string score-entity-id:string)
+        @doc "The OPERATOR's own DEB score inside their agency -- the deb twin of \
+            \ URC_OperatorBaseScore, and summed the same way: per member score, each through \
+            \ its OWN ScoreAqpoolLink, so a triplet's three rungs are read against the three \
+            \ pools they are separately employed by rather than one shared id."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
+            )
+            (fold (+) 0.0
+                (map (lambda (sid:string)
+                        (ref-SCR::UR_U-SCR|UserScoreDebScore operator
+                            (ref-SCR::UR_SCR|ScoreAqpoolLink sid) sid))
+                     (ref-SCR::URC_ScoreEntityMemberIds score-entity-id)))
+        )
+    )
+
+    (defun URC_AgencyDilution:object (fvt-id:string score-entity-id:string)
+        @doc "THE DILUTION LINE -- how much one unit of score earns here, against a reference \
+            \ agency of exactly one unit, no boost and no delegators. 1.0 is that reference. \
+            \ \
+            \     D_potential = units          x unit-score / S      (uptime forced to full) \
+            \     D_live      = capture-weight x unit-score / S      (last reported uptime) \
+            \     D_delegator = D_live x (1 - fee) \
+            \     D_operator  = D_live x (1 + fee x S_del / S_op) \
+            \ \
+            \ S IS THE DEB SCORE, not the base, and that is not a slip. Base decides how many \
+            \ UNITS an agency has; deb decides how the reward is SPLIT once it arrives \
+            \ (RPS::URC_ScoreEntityUserWeight). Dilution is a statement about the split, so it \
+            \ divides by the quantity the split divides by -- which is why a boost LOWERS \
+            \ dilution: it adds score to share among without adding a unit to share out. \
+            \ \
+            \ TWO NUMBERS FOR UPTIME, AND BOTH ARE NEEDED (owner ruling, 2026-12-03). D_live \
+            \ alone punishes an agency for a transient outage and reads as a worse deal than \
+            \ it is; D_potential alone hides a chronically absent operator behind a flattering \
+            \ ratio. The GAP between them is the attendance record, which is a figure a \
+            \ delegator should see rather than infer. With the oracle OFF they are equal by \
+            \ construction -- there is no uptime to report. \
+            \ \
+            \ D_delegator AND D_operator DERIVE FROM D_live, never from D_potential: a \
+            \ delegator earns on what is actually paid. \
+            \ \
+            \ THE OPERATOR EARNS MORE THAN THE LINE, which is the whole reason this is three \
+            \ numbers and not one. They hold score like anyone (D_live on their own stake) AND \
+            \ receive the fee on every delegator's share, so their effective rate rises with \
+            \ the ratio of delegated score to their own. A high fee on a large delegated book \
+            \ can put the operator well above 1.0 while every delegator sits below it. \
+            \ \
+            \ ZEROES ANSWER 0.0 RATHER THAN DIVIDING. An agency with no score has no dilution \
+            \ to report, and an operator with no stake of their own has no rate to quote."
+        (let*
+            (
+                (unit:decimal (dec (UR_DSA-TMP|UnitScore fvt-id)))
+                (units:decimal (URC_CaptureUnits fvt-id score-entity-id))
+                (uptime:integer
+                    (if (RPS.UR_ExternalOracle)
+                        (UR_DSA-AGN|Uptime fvt-id score-entity-id)
+                        DSA_UPTIME_FULL))
+                (weight:decimal (UC_CaptureWeight units uptime))
+                (s-total:decimal (URC_ScoreEntityDebTotal score-entity-id))
+                (s-op:decimal (URC_OperatorDebScore fvt-id score-entity-id))
+                (s-del:decimal (- s-total s-op))
+                (fee:decimal (/ (dec (UR_DSA-AGN|FeePerMille fvt-id score-entity-id)) 1000.0))
+                (d-live:decimal (if (> s-total 0.0) (/ (* weight unit) s-total) 0.0))
+                (d-pot:decimal  (if (> s-total 0.0) (/ (* units  unit) s-total) 0.0))
+            )
+            { "dilution-live"      : d-live
+            , "dilution-potential" : d-pot
+            , "dilution-delegator" : (* d-live (- 1.0 fee))
+            , "dilution-operator"  : (if (> s-op 0.0)
+                                        (* d-live (+ 1.0 (* fee (/ s-del s-op))))
+                                        0.0)
+            , "capture-units"      : units
+            , "capture-weight"     : weight
+            , "uptime"             : uptime
+            , "deb-score"          : s-total
+            , "operator-deb-score" : s-op
+            , "fee-per-mille"      : (UR_DSA-AGN|FeePerMille fvt-id score-entity-id) }
         )
     )
 
@@ -1618,6 +1821,30 @@
         (require-capability (SECURE))
         (update DSA|T|Agency (UCk_Agency fvt-id score-entity-id) {"fee-per-mille" : fee-per-mille})
     )
+    (defun WI_AgencyAdmin:string
+        (fvt-id:string score-entity-id:string admin-name:string slot-limit:integer topup-pct:integer)
+        @doc "Write the whole administrative overlay row. require SECURE. \
+            \ \
+            \ `write` AND NOT `update`, because the row legitimately may not exist: every \
+            \ agency opened before V60 has none, and the first setter to touch one -- whichever \
+            \ of the two writers gets there first -- has to create it. An `update` would abort \
+            \ on `No value found in table`, which is the shape of defect that only appears on \
+            \ agencies nobody tested against. \
+            \ \
+            \ IT TAKES ALL THREE FIELDS because it writes the row whole; the CALLERS are what \
+            \ preserve the fields they are not allowed to change, each reading the current row \
+            \ first. That is deliberate: a partial write helper would let a caller omit a field \
+            \ it has no permission for and silently reset it to the default, which is exactly \
+            \ the privilege boundary this table exists to draw."
+        (require-capability (SECURE))
+        (write DSA|T|AgencyAdmin (UCk_Agency fvt-id score-entity-id)
+            { "admin-name"      : admin-name
+            , "slot-limit"      : slot-limit
+            , "topup-pct"       : topup-pct
+            , "fvt-id"          : fvt-id
+            , "score-entity-id" : score-entity-id })
+    )
+
     (defun WI_OracleAuth:string (fvt-id:string row:object{AcquisitionSchemasV10.DSA|OracleAuth})
         @doc "Write (set / rotate) a DSA vault's oracle authority row. require SECURE."
         (require-capability (SECURE))
@@ -1870,6 +2097,54 @@
             )
         )
     )
+    (defun C_SetAgencyAdminName:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string admin-name:string)
+        @doc "VAULT OWNER: set (or clear, with BAR) the administrative name this vault displays \
+            \ for one of its agencies. Gated by DSA|C>SET-AGENCY-ADMIN-NAME. Bills \
+            \ GAS|SET-AGENCY-ADMIN. \
+            \ \
+            \ READS THE ROW FIRST AND PRESERVES WHAT IT MAY NOT CHANGE. `slot-limit` and \
+            \ `topup-pct` belong to the OPERATOR; this caller carries them through untouched. \
+            \ WI_AgencyAdmin writes the row whole on purpose, so preserving them is the \
+            \ caller's job and is visible here rather than hidden in a partial-write helper \
+            \ that could silently default a field its caller had no right to."
+        (P|UEV_IMC)
+        (with-capability (DSA|C>SET-AGENCY-ADMIN-NAME patron executor fvt-id score-entity-id admin-name)
+            (let
+                (
+                    (cur:object{AcquisitionSchemasV10.DSA|AgencyAdmin}
+                        (UR_DSA-ADM|Row fvt-id score-entity-id))
+                )
+                (WI_AgencyAdmin fvt-id score-entity-id admin-name
+                    (at "slot-limit" cur) (at "topup-pct" cur))
+                (URCi_SetAgencyAdmin patron [score-entity-id])
+            )
+        )
+    )
+
+    (defun C_SetAgencySlots:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string
+         slot-limit:integer topup-pct:integer)
+        @doc "AGENCY OPERATOR: declare this agency's admission limit -- whole capture units of \
+            \ BARE score, plus optional topup headroom as a percent of ONE unit. Gated by \
+            \ DSA|C>SET-AGENCY-SLOTS. Bills GAS|SET-AGENCY-ADMIN. \
+            \ \
+            \ PRESERVES THE ADMIN NAME, which is the VAULT OWNER's and not this caller's -- the \
+            \ exact mirror of C_SetAgencyAdminName preserving the slots. The two setters write \
+            \ the same row and neither may reach into the other's field."
+        (P|UEV_IMC)
+        (with-capability (DSA|C>SET-AGENCY-SLOTS patron executor fvt-id score-entity-id slot-limit topup-pct)
+            (let
+                (
+                    (cur:object{AcquisitionSchemasV10.DSA|AgencyAdmin}
+                        (UR_DSA-ADM|Row fvt-id score-entity-id))
+                )
+                (WI_AgencyAdmin fvt-id score-entity-id (at "admin-name" cur) slot-limit topup-pct)
+                (URCi_SetAgencyAdmin patron [score-entity-id])
+            )
+        )
+    )
+
     (defun C_SetAgencyFee:object{IgnisCollectorV4.OutputCumulator}
         (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer)
         @doc "Owner-only: change a delegation agency's operator fee-per-mille. Updates DSA|Agency + mirrors it onto \

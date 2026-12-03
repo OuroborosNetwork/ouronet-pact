@@ -2328,10 +2328,22 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_TrueFungibleStakeFlow patron executor executee pool-id dptf-id amount true)
                 )
+                ;;THE AGENCY ADMISSION CAP, asserted AFTER the stake and inside the same
+                ;;transaction. A no-op on an ordinary pool. It cannot be checked BEFORE,
+                ;;because what a stake adds depends on the asset, the nonces and the score
+                ;;model -- predicting it would mean reimplementing the scoring that just ran.
+                ;;Pact is atomic, so failing here refuses the whole stake exactly as a
+                ;;pre-check would, using the number the chain itself just computed.
+                ;;
+                ;;IT IS CALLED FROM TALOS AND LIVES IN DSA, forced by deploy order: this
+                ;;stake runs through AQP-POOL (03) and AQP-FVT (05), which both load BEFORE
+                ;;AQP-DSA (08) and cannot reach it. Talos loads after all three.
+                (ref-DSA::UEV_PoolAdmission pool-id)
                 (UC_FormatStakeTrueFungibleResult pool-id executor executee dptf-id amount)
             )
         )
@@ -2566,12 +2578,24 @@
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                        (ref-DSA:module{DsaV9} AQP-DSA)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
                         (ref-FVT::CC_OrtoFungibleStakeFlow
                             patron executor executee pool-id dpof-id nonces nonce-amounts true
                         )
                     )
+                    ;;THE AGENCY ADMISSION CAP, asserted AFTER the stake and inside the same
+                    ;;transaction. A no-op on an ordinary pool. It cannot be checked BEFORE,
+                    ;;because what a stake adds depends on the asset, the nonces and the score
+                    ;;model -- predicting it would mean reimplementing the scoring that just ran.
+                    ;;Pact is atomic, so failing here refuses the whole stake exactly as a
+                    ;;pre-check would, using the number the chain itself just computed.
+                    ;;
+                    ;;IT IS CALLED FROM TALOS AND LIVES IN DSA, forced by deploy order: this
+                    ;;stake runs through AQP-POOL (03) and AQP-FVT (05), which both load BEFORE
+                    ;;AQP-DSA (08) and cannot reach it. Talos loads after all three.
+                    (ref-DSA::UEV_PoolAdmission pool-id)
                     (UC_FormatStakeOrtoFungibleResult pool-id executor executee dpof-id nonce-count)
                 )
             )
@@ -2660,12 +2684,24 @@
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                        (ref-DSA:module{DsaV9} AQP-DSA)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
                         (ref-FVT::CC_CollectableStakeFlow
                             patron executor executee pool-id collectable-id true nonces nonce-amounts true
                         )
                     )
+                    ;;THE AGENCY ADMISSION CAP, asserted AFTER the stake and inside the same
+                    ;;transaction. A no-op on an ordinary pool. It cannot be checked BEFORE,
+                    ;;because what a stake adds depends on the asset, the nonces and the score
+                    ;;model -- predicting it would mean reimplementing the scoring that just ran.
+                    ;;Pact is atomic, so failing here refuses the whole stake exactly as a
+                    ;;pre-check would, using the number the chain itself just computed.
+                    ;;
+                    ;;IT IS CALLED FROM TALOS AND LIVES IN DSA, forced by deploy order: this
+                    ;;stake runs through AQP-POOL (03) and AQP-FVT (05), which both load BEFORE
+                    ;;AQP-DSA (08) and cannot reach it. Talos loads after all three.
+                    (ref-DSA::UEV_PoolAdmission pool-id)
                     (UC_FormatStakeCollectableResult
                         pool-id executor executee collectable-id true nonce-count
                     )
@@ -2733,12 +2769,24 @@
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                        (ref-DSA:module{DsaV9} AQP-DSA)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
                         (ref-FVT::CC_CollectableStakeFlow
                             patron executor executee pool-id collectable-id false nonces nonce-amounts true
                         )
                     )
+                    ;;THE AGENCY ADMISSION CAP, asserted AFTER the stake and inside the same
+                    ;;transaction. A no-op on an ordinary pool. It cannot be checked BEFORE,
+                    ;;because what a stake adds depends on the asset, the nonces and the score
+                    ;;model -- predicting it would mean reimplementing the scoring that just ran.
+                    ;;Pact is atomic, so failing here refuses the whole stake exactly as a
+                    ;;pre-check would, using the number the chain itself just computed.
+                    ;;
+                    ;;IT IS CALLED FROM TALOS AND LIVES IN DSA, forced by deploy order: this
+                    ;;stake runs through AQP-POOL (03) and AQP-FVT (05), which both load BEFORE
+                    ;;AQP-DSA (08) and cannot reach it. Talos loads after all three.
+                    (ref-DSA::UEV_PoolAdmission pool-id)
                     (UC_FormatStakeCollectableResult
                         pool-id executor executee collectable-id false nonce-count
                     )
