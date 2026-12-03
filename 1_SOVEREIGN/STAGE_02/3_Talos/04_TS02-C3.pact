@@ -4209,6 +4209,15 @@
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
                     (ref-DSA:module{DsaV9} AQP-DSA)
                 )
+                ;; (0) THE POOL MUST ALREADY BE A DELEGATION POOL OF THIS VAULT.
+                ;;     Added V60, retiring the unstamped open path. This entrypoint takes a
+                ;;     PRE-EXISTING pool and never stamped it, so an ORDINARY pool could be
+                ;;     admitted as an agency -- and an unstamped pool reads a withdrawal floor
+                ;;     of 0.0, which short-circuits the lock and leaves the operator's
+                ;;     collateral free. CC_IssueAgency stamps at its step 1, so its call through
+                ;;     here is unaffected; a DIRECT call with a hand-made pool is what this
+                ;;     refuses. See AQP-DSA::UEV_DelegationPoolStamped for the full reasoning.
+                (ref-DSA::UEV_DelegationPoolStamped pool-id fvt-id)
                 ;; (1) admit the blank triplet (fvt-links must be BAR) + record the agency
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DSA::C_AdmitAgency patron executor fvt-id score-entity-id fee-per-mille))

@@ -91,6 +91,7 @@
     ;;{5.4}  Validate [UEV/CAP]
     (defun URC_DsaOpenGate:decimal (fvt-id:string))
     (defun UEV_AgencyFeeAllowed:bool (operator-konto:string fee-per-mille:integer))
+    (defun UEV_DelegationPoolStamped:bool (pool-id:string fvt-id:string))
     (defun UEV_PoolAdmission:bool (pool-id:string))
     (defun UEV_AgencyMatchesTemplate:bool (fvt-id:string score-entity-id:string))
     (defun UEV_OpenGate:bool (fvt-id:string score-entity-id:string))
@@ -1460,6 +1461,47 @@
             \ threshold, leaving agencies unopenable while the vault still looked valid."
         (/ (dec (UR_DSA-TMP|UnitScore fvt-id)) 2.0)
     )
+    (defun UEV_DelegationPoolStamped:bool (pool-id:string fvt-id:string)
+        @doc "RETIRES THE UNSTAMPED OPEN PATH. A pool admitted as an agency MUST already carry \
+            \ its delegation columns, and must carry THIS vault's id. \
+            \ \
+            \ WHY THIS EXISTS. There were two ways to open an agency and only one stamped the \
+            \ pool. `CC_IssueAgency` issues the pool itself (XE_IssueDelegationPool, which \
+            \ writes delegation-fvt / -operator / -floor) and then calls `CC_OpenAgency` as its \
+            \ fourth leg. `CC_OpenAgency` called DIRECTLY takes a PRE-EXISTING pool and stamps \
+            \ nothing -- so an operator could admit an ORDINARY pool as an agency. \
+            \ \
+            \ THE ADMISSION CAP WAS THE SMALL HALF OF THAT. `UR_AQP|PoolDelegationFloor` reads \
+            \ the same column and answers 0.0 for an unstamped pool, and 0.0 short-circuits the \
+            \ floor check to true -- so THE OPERATOR'S COLLATERAL WAS NOT LOCKED AT ALL. The \
+            \ vacate path (06_VCT) and an ownership branch (03_AQP) read it too. \
+            \ \
+            \ NOTHING WAS BROKEN ON MAINNET, probed 2026-12-03 rather than assumed: every live \
+            \ CustodiansVault agency pool carries delegation-fvt, because all of them were \
+            \ issued through CC_IssueAgency. The hole was reachable, not open. \
+            \ \
+            \ RETIRED BY REFUSAL, NOT BY DELETION, and that is forced rather than chosen: \
+            \ CC_IssueAgency COMPOSES CC_OpenAgency instead of reimplementing it -- deliberately, \
+            \ so the two cannot drift (the #C9 defect class 20_MTX-SWP's header records). \
+            \ Deleting the entrypoint would delete the fourth leg of the path we are keeping. \
+            \ Refusing an unstamped pool retires the DANGEROUS call while leaving the \
+            \ composition intact, because by its step 4 the pool is already stamped. \
+            \ \
+            \ IT CHECKS THE VAULT ID AND NOT MERELY `NOT BAR`: a pool stamped for vault A must \
+            \ not be admitted as an agency of vault B, which `!= BAR` alone would allow."
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+            )
+            (enforce
+                (= (ref-AQP::UR_AQP|PoolDelegationFvt pool-id) fvt-id)
+                (format
+                    "Pool {} is not a delegation pool of vault {} -- open an agency with CC_IssueAgency, which issues and stamps the pool in one call. Admitting an unstamped pool would leave the operator's collateral unlocked."
+                    [pool-id fvt-id]))
+            true
+        )
+    )
+
     (defun UEV_PoolAdmission:bool (pool-id:string)
         @doc "After a stake into <pool-id>, enforce the agency's admission cap. A NO-OP on an \
             \ ordinary pool, which is most of them. \

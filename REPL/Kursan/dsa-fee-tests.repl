@@ -159,7 +159,7 @@
             (gmid:string (ref-U|DALOS::UDC_Makeid "FeeGoldModel"))
             (model-id:string (ref-U|DALOS::UDC_Makeid "FeeTripletModel"))
             (fvt-id:string   (ref-U|DALOS::UDC_Makeid "FeeVault"))
-            (pool-id:string  (ref-U|DALOS::UDC_Makeid "FeePool"))
+            (pool-id:string  (ref-U|DALOS::UDC_Makeid "FeeAgencyPool"))
             (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Bronze"])))
             (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Silver"])))
             (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Golden"])))
@@ -168,14 +168,15 @@
         (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel anhd anhd "FeeSilverModel" 3 dhoc 24 [-2] [10.0] "|")
         (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel anhd anhd "FeeGoldModel"   3 dhoc 24 [-3] [100.0] "|")
         (ref-TS02-C3::AQP-SCR|C_CombineTripletScoreModel anhd anhd "FeeTripletModel" bmid smid gmid)
-        (ref-TS02-C3::AQP-SCR|C_IssueScoreFromModel anhd anhd model-id "FeeAgency")
+        ;;THE POOL, THE SCORES AND THE AddScores ARE GONE FROM HERE, V60. CC_IssueAgency (FEE-03)
+        ;;performs all four legs itself -- pool, C_IssueScoreFromModel, three C_AddScore, and the
+        ;;admit+stake -- so doing them by hand left an ORDINARY pool for the agency to be opened
+        ;;on. An unstamped pool carries no delegation-fvt, and UR_AQP|PoolDelegationFloor answers
+        ;;0.0 for it, which short-circuits the collateral lock. CC_OpenAgency now refuses such a
+        ;;pool (UEV_DelegationPoolStamped), which is what retired this hand-rolled path.
         (ref-TS02-C3::AQP-FVT|C_Issue anhd anhd "FeeVault" 0 ouro)
         (ref-TS02-C3::AQP-FVT|C_AddRewardLink anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id [ouro] false "|" false)
         (ref-TS02-C3::AQP-DSA|C_DefineDelegationVault anhd anhd fvt-id model-id 2000 "|")
-        (ref-TS02-C3::AQP-POOL|C_Issue anhd (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 3 dhoc) "FeePool" dhoc 3)
-        (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id bsid)
-        (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id ssid)
-        (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id gsid)
         (print (format "<(setup)> => vault {} pool {}" [fvt-id pool-id]))
         ""
     )
@@ -212,13 +213,16 @@
     (let
         (
             (fvt-id:string  (ref-U|DALOS::UDC_Makeid "FeeVault"))
-            (pool-id:string (ref-U|DALOS::UDC_Makeid "FeePool"))
+            (pool-id:string (ref-U|DALOS::UDC_Makeid "FeeAgencyPool"))
             (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Bronze"])))
             (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Silver"])))
             (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Golden"])))
         )
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bsid ssid gsid)))
-            (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id pool-id triplet-id 100 dhoc [-2] (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2]))
+            ;;ONE CALL, FOUR LEGS. CC_IssueAgency derives the pool id as <agency-name>Pool and
+            ;;the triplet from the vault's model, so neither is passed -- which is also why the
+            ;;pool is now `FeeAgencyPool` rather than the hand-made `FeePool`.
+            (ref-TS02-C3::AQP-DSA|CC_IssueAgency anhd anhd fvt-id "FeeAgency" 100 [-2] (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2]))
             (map print
               [ (expect "<<FEE-03>> agency Q = 1000 (operator own)" 1000.0 (AQP-DSA.URC_AgencyQuintessence triplet-id)) ]))
     )
@@ -261,7 +265,7 @@
     (let
         (
             (fvt-id:string  (ref-U|DALOS::UDC_Makeid "FeeVault"))
-            (pool-id:string (ref-U|DALOS::UDC_Makeid "FeePool"))
+            (pool-id:string (ref-U|DALOS::UDC_Makeid "FeeAgencyPool"))
             (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Bronze"])))
             (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Silver"])))
             (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["FeeAgency" "Golden"])))
