@@ -90,7 +90,17 @@ PENDING = [
     # SHIPPED.json. Re-cutting it after that would be harmless TODAY -- no other work is
     # queued against AQP-INFO -- but the rule is not conditional on that staying true, and
     # the three entries above are each a case where it stopped being true.
-    ("2026-12-v57-addrewardlink-preview", "Deploy/PureV57"),
+    # 2026-12-v57-addrewardlink-preview / Deploy/PureV57 DROPPED 2026-12-03: SEALED, the same
+    # day it was cut. `_liveinterfaces.py --seal PureV57` confirmed AQP-INFO on chain carrying
+    # every name the round's one file declares, and `_registry.py --probe` rebuilt from the
+    # chain with 0 deployed/repo divergences -- the preview now reads
+    # `reward-dptf-ids:[string] ... dominance-split:bool`, which is what the round existed to
+    # put there. Surface moved f87e2e2cf0cace09 -> 82e32361b330202c.
+    #
+    # Re-cutting it would be harmless TODAY -- no other work is queued against AQP-INFO -- and
+    # the entry goes anyway, because that is the rule rather than a judgement about this round.
+    # The three entries above are each a case where "harmless today" stopped being true while
+    # nobody was looking at it.
 ]
 
 SEAL = "SHIPPED.json"
