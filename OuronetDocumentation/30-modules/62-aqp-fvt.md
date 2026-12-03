@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `glF8UAIWcXYJ1FNSVp1mQkC_qwI6rn4invYXAjx5Z7I` |
-| deployed size | 323,140 characters |
+| module hash | `eS-f261T1vOnJipr7JpMCZXP9Jwa_U7RFVVxvUc0-k4` |
+| deployed size | 327,752 characters |
 | implements | `OuronetPolicyV2`, `AcquisitionFarmsVaultsTreasuriesV11` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact` |
 

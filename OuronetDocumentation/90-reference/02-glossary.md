@@ -15,12 +15,12 @@ Counts are of definitions in the tree, interface declarations included.
 |---|---:|---|
 | `UR_` | 1,654 | reads one row or field by key |
 | `C_` | 1,486 | client entry — builds the bill; reachable only through Talos |
-| `URC_` | 929 | reads and derives; no `enforce` |
+| `URC_` | 939 | reads and derives; no `enforce` |
 | `UEV_` | 719 | reads and `enforce`s; failure aborts the transaction |
 | `INFO_` | 678 | operation preview returning a client-facing cost and description |
 | `URCi_` | 669 | **cost reader** — the single source both billing and the preview call |
 | `A_` | 590 | admin-key mutation |
-| `UC_` | 573 | pure compute on arguments only — no table reads, no `enforce` |
+| `UC_` | 577 | pure compute on arguments only — no table reads, no `enforce` |
 | `XI_` | 433 | internal write, this module only, under a capability |
 | `XE_` | 384 | entry point for other modules only |
 | `UDC_` | 357 | data construction — a named constructor for an object |
@@ -34,7 +34,7 @@ Counts are of definitions in the tree, interface declarations included.
 | `XB_` | 64 | callable both internally and externally |
 | `SC_` | 52 | smart-contract account name — a constant, exposed as a function |
 | `CCp_` | 50 | client recipe that reaches a scan |
-| `URHC_` | 46 | scan and derive. Off the execution path |
+| `URHC_` | 48 | scan and derive. Off the execution path |
 | `UCv_` | 44 | `UC_` whose `enforce` is intrinsic to its own computation |
 | `CAP_` | 43 | account-ownership enforcement |
 | `URCv_` | 42 | `URC_` with an intrinsic guard |

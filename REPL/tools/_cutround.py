@@ -47,7 +47,17 @@ PENDING = [
     # (AcquisitionDominanceV1 -> V2, DispenserV10 -> V11) and one hand-authored create-table
     # step, which `--check-pending` does not and cannot diff. Drop this the moment the owner
     # reports it sent and `_liveinterfaces.py --seal` has written SHIPPED.json.
-    ("2026-12-v55-elite-capacity", "Deploy/PureV55"),
+    # IN FLIGHT 2026-12-03 -- the dominance-ceiling round. Eleven modules, ONE interface bump
+    # (AcquisitionDominanceV2 -> V3), ONE new column on a LIVE table and no hand-authored step:
+    # `cap` arrives inside AQP-DOM's own batch and needs no create-table, because DOM|T|Epoch
+    # already exists. Drop this the moment the owner reports it sent and `_liveinterfaces.py
+    # --seal` has written SHIPPED.json.
+    ("2026-12-v56-dominance-ceiling", "Deploy/PureV56"),
+    # 2026-12-v55-elite-capacity / Deploy/PureV55 DROPPED 2026-12-03: SEALED. The owner deployed
+    # it and `_liveinterfaces.py --seal` confirmed AcquisitionDominanceV2 and DispenserV11 live
+    # against the chain -- `Deploy/PureV55/SHIPPED.json`. The entry has to go for the reason the
+    # two below record: V56 changes `03b_DOM.pact` and `04_RPS.pact`, so re-cutting PureV55 from
+    # the current tree would fold the dominance ceiling into what was already sent as V55.
     # 2026-12-v54-forge-doors / Deploy/PureV54 DROPPED 2026-12-02: SEALED. The owner deployed it
     # and `_liveinterfaces.py --seal` confirmed against the chain that DispenserV10 is live and
     # byte-identical and that DSP carries every name the round's file declares. Unlike V52 below,

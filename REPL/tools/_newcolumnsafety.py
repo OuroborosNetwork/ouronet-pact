@@ -73,6 +73,21 @@ SCHEMA_SOURCES = {
     # the MODULE returns source containing them. `live_code` does not care which kind of
     # deployable it is handed; only the name differs.
     "1_SOVEREIGN/STAGE_01/2_Core/05_DPTF.pact": "ouronet-ns.DPTF",
+    # AQP-DOM ADDED 2026-12-03, BY THE ROUND THAT NEEDED IT -- and it is the THIRD time this
+    # registry has been found not watching the schema that was about to change. `DOM|Epoch`
+    # gains a `cap` column in V56 (the 800-permille dominance ceiling) and `DOM|T|Epoch` has
+    # been LIVE since PureV52: `Deploy/LIVE-TABLES.json`, probed 2026-12-03, carries
+    # `AQP-DOM.DOM|T|Epoch: true`. So the shape that froze chain 0 for ~16h was available
+    # again, and the only reason it was caught is that somebody asked why `--probe` had
+    # nothing to say about a column it had just added.
+    #
+    # THE BASELINE IS THE INTERFACE, because that is where this module's schemas live (the
+    # opposite of DPTF above, where they are in the module body). It is pinned at V2 -- the
+    # version live BEFORE the column -- and it does not have to be advanced when V3 lands.
+    # An OLDER baseline over-reports and never under-reports: every field it names needs a
+    # guard that the field already has. A registry entry that must be hand-advanced at every
+    # bump is a registry entry that silently stops watching, which is how this gap opened.
+    "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact": "ouronet-ns.AcquisitionDominanceV2",
 }
 
 SRC_GLOBS = ("1_SOVEREIGN/**/*.pact", "2_CITIZEN/**/*.pact", "00_StoaSandbox/coin.pact")

@@ -2082,3 +2082,77 @@ right one at `1,070` too, producing *"1,070 | 1,070 | exactly one `defcap` is de
 interface"* — a row contradicting itself in its own three cells. Same class as §8.54. The row's
 `defun` difference was separately stale by 3. Both fixed, and the page now carries a note saying
 the row has drifted every time the tree moved and should be generated if it happens again.
+
+---
+
+## 45. THE CEILING — PureV56, and the three things it changed about what a dominance point IS
+
+**Full derivation: `SPEC-vesta-elite-capacity.md` §12. Round: `Deploy/PureV56/README.md`.** This
+section is the handover summary — what a successor must not re-derive, and the two open items.
+
+### What changed
+
+| | before V56 | after |
+|---|---|---|
+| upper bound on the point | **none** | `cap = 0.8 × V`, stored per epoch (`CT_DOM_MAX_SHARE`) |
+| vault user figure | raw base score | **pre-DEB boosted** = `base + boost` |
+| vault `V` | `URHC_SumMemberBaseScores` | **`URHC_SumMemberBoostedScores`** |
+| farm user figure | raw base score (**wrong unit**) | `memberWeight × userBase / memberBase` — the member's own unit |
+| farm `V` | `URC_FarmInjectDenominatorFresh` | unchanged (now Σ `URC_MemberFarmWeight`) |
+| `RPS::XI_DomScalar` returns | `g` | **`V`** |
+| `UC_BelowFromEpochs` form | `(deb/base) × min(base, point)` | `deb × min(1, point/figure)` |
+
+### The five things not to re-derive
+
+1. **`V` crosses the module boundary, not `g`.** `AcquisitionRewardPerShareV15` is live, so
+   `XI_DomRecord`'s parameter list is frozen at seven and cannot carry a second derivative.
+   `AQP-DOM::XE_WriteEpoch` derives both `g` and `cap` from the one `V`. This avoided bumping V15
+   and cascading through AQP-FVT (86 refs), AQP-EVCT, TS02-C3 and two AppReads.
+2. **Pact checks parameter NAMES on `implements`.** Renaming that slot to `fvt-value` makes the
+   module refuse to load. Two names therefore outlive their meanings and say so in their `@doc`:
+   `XI_DomScalar` (returns `V`) and `XI_DomRecord`'s `g` parameter (carries `V`).
+3. **"Pre-DEB boosted" is the sum of TWO columns.** `total-boosted-score` is the **boost part
+   alone** — reading it by itself gives 0.0 for every member with no boost link. Use
+   `URC_ScoreBoostedTotal` / `URC_UserScoreBoostedTotal`.
+4. **Never build the dominance ratio from the DEB columns.** `deb = (base + boost) × DEB` on both
+   sides, so the factor cancels exactly and the whole DEB mechanic of V55 evaporates — silently,
+   with every assertion green.
+5. **A negative `cap` means "no ceiling recorded", a negative `g` means "no point existed".** Same
+   sentinel value, two questions. The `>= 0.0` guard in `UC_BelowFromEpochs` is what keeps a
+   pre-V56 row from reading as a no-point epoch and paying all Raw.
+
+### The one place that chooses a basis
+
+`RPS::URC_UserDominanceFigure`. **Module-only** — `AcquisitionRewardPerShareV15` is live, so it is
+not declared, exactly like `URC_UserOwnClaimable` (§27). Both the collect
+(`URHC_BelowShareOfPayout`) and the preview (`AQP-RPSC::URC_LiveClaimableSplit`, by dot call —
+`("04b_RPSC.pact", "RPS")` is already in `_dotpin.py`'s registry) go through it. **Do not add a
+second basis decision anywhere**: a preview that picks its own shows a split the collect will not
+honour.
+
+### Two open items
+
+**1 — `VestaPower-yyjX6W3vjtLJ` is not flattened.** Owner ruling received; **not** in V56 because
+`mx-*` is a score re-rate, not a config flip. Verified while settling it: a plain `VST|C_Freeze` is
+strictly **1:1**, so VESTA's up-to-2.25× uplift is entirely the **forge**'s and `mx-frozen = 2.998`
+compounds on top of it. `StoicPower` / `UnityPower` are 2.998/1.999 **with no forge**, so
+flattening them would remove the only reward for locking into those vaults — a separate decision,
+**still open**. `PureV52/17` flattened `UnifiedMiningIndex-yyjX6W3vjtLJ` (**VestaMinerVault**) and
+not `VestaPower-yyjX6W3vjtLJ` (**VestaMakerVault**): same block-hash suffix, different scores.
+
+**2 — The UI still renders the uncapped figure.** It must show the ceiling when it binds —
+`800.0‰ (capped — computed 1,134.85‰)` — and should warn on a dominance lane whose member scores
+carry `mx ≠ 1.000`, now that `mx-` sits inside the vault dominance figure.
+
+### The finding worth carrying forward
+
+All three defects were **in the join, not in a formula.** Every ladder was individually pinned and
+individually right; the quantity that was wrong — *the product, as a share of the pool* — **was not
+a named value anywhere in the code**, so no assertion could attach to it. It became visible when
+the UI gave it a name and a unit and put it on a screen next to 1000‰.
+
+**Every quantity here is a `decimal`.** A staked-STOA worth, a base score, a pre-DEB boosted score
+and a DEB score are the same type and silently interchangeable. The habit that catches this is the
+one `UC_DominanceScalar`'s own `@doc` already practised and nothing enforced: **state the unit of
+every `decimal` parameter, and at any call site that joins two, state which conversion was applied
+or why none was needed. Where that sentence cannot be written, the call is the defect.**

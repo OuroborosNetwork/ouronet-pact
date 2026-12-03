@@ -19,48 +19,45 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `lbxspwV8P4caEs0fiRau_qtvSn7_GDycypEFByUW3aQ` |
-| deployed size | 31,610 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionDominanceV1` |
+| module hash | `XTyACw1y63yyyBpj66dtPcA-0obBLDVX4eeHNdlKIHQ` |
+| deployed size | 50,729 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionDominanceV2` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact` |
 
-**Tables it owns** — 3
+**Tables it owns** — 4
 
-`DOM|T|Epoch`, `P|MT`, `P|T`
+`DOM|T|Epoch`, `DOM|T|Mint`, `P|MT`, `P|T`
 
-**Capabilities** — 6
+**Capabilities** — 7
 
-`DOM|XE>WRITE-EPOCH`, `GOV`, `GOV|DOM_ADMIN`, `P|DOM|CALLER`, `P|SECURE-CALLER`, `SECURE`
+`DOM|XE>BUMP-MINT`, `DOM|XE>WRITE-EPOCH`, `GOV`, `GOV|DOM_ADMIN`, `P|DOM|CALLER`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** — 29, grouped by what their prefix promises
+**Functions** — 42, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
 | `URHC_` heavy derived reads | 2 | a scan, then derivation | `URHC_BelowShare`, `URHC_SumMemberBaseScores` |
 | `URH_` heavy reads | 1 | a scan -- expensive by construction | `URH_EpochWindow` |
-| `URC_` derived reads | 3 | read and derive; no enforce | `URC_ScoreEntityUserBaseWeight`, `URC_TripletUserBaseSum`, `URC_UserTierFactor` |
+| `URC_` derived reads | 6 | read and derive; no enforce | `URC_EliteBearer`, `URC_MintExpansion`, `URC_ScoreEntityUserBaseWeight`, `URC_TripletUserBaseSum`, `URC_UserDominanceFactor`, `URC_UserEliteMultiplier` |
 | `UCv_` pure compute (validating) | 3 | compute with an intrinsic guard | `UCv_DominanceBaseThreshold`, `UCv_FrozenMultiplier`, `UCv_SleepingMultiplier` |
 | `UCk_` pure compute (key) | 1 | builds a composite table key | `UCk_Epoch` |
-| `UC_` pure compute | 4 | arguments only -- no reads, no enforce | `UC_BelowFromEpochs`, `UC_DominanceScalar`, `UC_DominanceTierFactor`, `UC_MaxSleepYears` |
-| `UR_` readers | 2 | table reads; no enforce, no writes | `UR_Epoch`, `UR_EpochRpsAfter` |
-| `WI_` writers (insert) | 1 | one write site each | `WI_Epoch` |
-| `XE_` protected (external) | 1 | for other modules; opens with the IMC gate | `XE_WriteEpoch` |
+| `UC_` pure compute | 5 | arguments only -- no reads, no enforce | `UC_BelowFromEpochs`, `UC_DominanceDebFactor`, `UC_DominanceScalar`, `UC_EliteMultiplier`, `UC_MaxSleepYears` |
+| `UR_` readers | 7 | table reads; no enforce, no writes | `UR_Epoch`, `UR_EpochRpsAfter`, `UR_Mint`, `UR_MintAboveMinted`, `UR_MintBasePaid`, `UR_MintBelowMinted` …+1 |
+| `WI_` writers (insert) | 2 | one write site each | `WI_Epoch`, `WI_Mint` |
+| `XE_` protected (external) | 2 | for other modules; opens with the IMC gate | `XE_BumpMint`, `XE_WriteEpoch` |
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
-| *(unclassified)* | 2 | carries no StoicSyntax prefix | `GOV|Demiurgoi`, `UDC_DOM|Epoch` |
+| *(unclassified)* | 4 | carries no StoicSyntax prefix | `CT_Bar`, `GOV|Demiurgoi`, `UDC_DOM|Epoch`, `UDC_DOM|Mint` |
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
 > - **schemas** in the repository only: `DOM|Epoch`, `DOM|Mint`
-> - **tables** in the repository only: `DOM|T|Mint`
-> - **capabilities** in the repository only: `DOM|XE>BUMP-MINT`
-> - **functions** on chain only: `UC_DominanceTierFactor`, `URC_UserTierFactor`
-> - **functions** in the repository only: `CT_Bar`, `UC_DominanceDebFactor`, `UC_EliteMultiplier`, `UDC_DOM|Mint`, `URC_EliteBearer`, `URC_MintExpansion`, `URC_UserDominanceFactor`, `URC_UserEliteMultiplier`
+> - **functions** in the repository only: `UC_DominanceCap`, `UC_EpochRowCap`, `URC_ScoreBoostedTotal`, `URC_ScoreEntityUserBoostedWeight`, `URC_TripletUserBoostedSum`, `URC_UserScoreBoostedTotal`, `URHC_SumMemberBoostedScores`
 
-**Capabilities** -- 6
+**Capabilities** -- 7
 
-`DOM|XE>WRITE-EPOCH`, `GOV`, `GOV|DOM_ADMIN`, `P|DOM|CALLER`, `P|SECURE-CALLER`, `SECURE`
+`DOM|XE>BUMP-MINT`, `DOM|XE>WRITE-EPOCH`, `GOV`, `GOV|DOM_ADMIN`, `P|DOM|CALLER`, `P|SECURE-CALLER`, `SECURE`
 
-**Functions** -- 29, grouped by what the prefix promises
+**Functions** -- 42, grouped by what the prefix promises
 
 *Heavy derived reads* (2) — scan and derive -- OFF the execution path
 
@@ -70,37 +67,37 @@ _To be written._
 
 `URH_EpochWindow`
 
-*Derived reads* (3) — read and compute; no enforce
+*Derived reads* (6) — read and compute; no enforce
 
-`URC_ScoreEntityUserBaseWeight`, `URC_TripletUserBaseSum`, `URC_UserTierFactor`
+`URC_EliteBearer`, `URC_MintExpansion`, `URC_ScoreEntityUserBaseWeight`, `URC_TripletUserBaseSum`, `URC_UserDominanceFactor`, `URC_UserEliteMultiplier`
 
-*Point reads* (3) — one row or field by key
+*Point reads* (8) — one row or field by key
 
-`P|UR_IMP`, `UR_Epoch`, `UR_EpochRpsAfter`
+`P|UR_IMP`, `UR_Epoch`, `UR_EpochRpsAfter`, `UR_Mint`, `UR_MintAboveMinted`, `UR_MintBasePaid`, `UR_MintBelowMinted`, `UR_MintBonusMinted`
 
 *Validators* (1) — read and enforce; failure aborts
 
 `P|UEV_IMC`
 
-*Constructors* (1) — build objects
+*Constructors* (2) — build objects
 
-`UDC_DOM|Epoch`
+`UDC_DOM|Epoch`, `UDC_DOM|Mint`
 
 *Pure compute (guarded)* (3) — compute with a guard intrinsic to the computation
 
 `UCv_DominanceBaseThreshold`, `UCv_FrozenMultiplier`, `UCv_SleepingMultiplier`
 
-*Pure compute* (4) — arguments only; no reads, no enforce
+*Pure compute* (5) — arguments only; no reads, no enforce
 
-`UC_BelowFromEpochs`, `UC_DominanceScalar`, `UC_DominanceTierFactor`, `UC_MaxSleepYears`
+`UC_BelowFromEpochs`, `UC_DominanceDebFactor`, `UC_DominanceScalar`, `UC_EliteMultiplier`, `UC_MaxSleepYears`
 
 *Admin* (5) — admin-key mutations
 
 `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`
 
-*External entry* (1) — callable by other modules only
+*External entry* (2) — callable by other modules only
 
-`XE_WriteEpoch`
+`XE_BumpMint`, `XE_WriteEpoch`
 
 *Policy* (2) — inter-module authorisation
 
@@ -110,9 +107,9 @@ _To be written._
 
 `GOV|Demiurgoi`
 
-*Unclassified* (2) — no known prefix -- worth asking why
+*Unclassified* (4) — no known prefix -- worth asking why
 
-`UCk_Epoch`, `WI_Epoch`
+`CT_Bar`, `UCk_Epoch`, `WI_Epoch`, `WI_Mint`
 <!-- @end:module-page:AQP-DOM -->
 
 ## Traps

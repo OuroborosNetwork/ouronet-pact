@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `IVCk00tPx4yswXETDu0Mlb70J5suWrULF_B2wPC25_A` |
+| module hash | `pnWZmDxHsg1w8zptPJoHJk4ww1PXlSdqYj4W50hIUSE` |
 | deployed size | 49,291 characters |
 | implements | `OuronetPolicyV2`, `AcquisitionRewardEvictionV3` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact` |

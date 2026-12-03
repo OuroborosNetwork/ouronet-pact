@@ -176,8 +176,8 @@
 (print "--- [TX-DOM-02 · 02 · a no-point epoch collects ALL Raw] ---")
 (map print
   [ (expect (format "<<DOM-15>> two no-point epochs pay the whole accrual as Raw: {}"
-      [(AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [-1.0 -1.0] 7500.0 7500.0 1.0 12)])
-      15000.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [-1.0 -1.0] 7500.0 7500.0 1.0 12))
+      [(AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [-1.0 -1.0] [-1.0 -1.0] 7500.0 7500.0 1.0 12)])
+      15000.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [-1.0 -1.0] [-1.0 -1.0] 7500.0 7500.0 1.0 12))
   ])
 (print "")
 (commit-tx)
@@ -196,10 +196,10 @@
 ;;                                          12,500 Raw / 2,500 Condensed
 (map print
   [ (expect (format "<<DOM-16>> the replay pays 12,500 Raw: {}"
-      [(AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] 7500.0 7500.0 1.0 12)])
-      12500.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] 7500.0 7500.0 1.0 12))
+      [(AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [8000.0 16000.0] 7500.0 7500.0 1.0 12)])
+      12500.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [8000.0 16000.0] 7500.0 7500.0 1.0 12))
     (expect (format "<<DOM-17>> so the Condensed remainder is 2,500" [])
-      2500.0 (- 15000.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] 7500.0 7500.0 1.0 12)))
+      2500.0 (- 15000.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [8000.0 16000.0] 7500.0 7500.0 1.0 12)))
   ])
 ;;==== TX-DOM-03 · 02 · TODAY'S threshold alone gives the WRONG answer ====
 (print "--- [TX-DOM-03 · 02 · TODAY'S threshold alone gives the WRONG answer] ---")
@@ -208,11 +208,11 @@
 ;;Raw — 2,500 of Condensed silently promoted. If the replay is ever "simplified" away, this fails.
 (map print
   [ (expect (format "<<DOM-18>> the latest-threshold shortcut over-pays Raw: {}"
-      [(AQP-DOM.UC_BelowFromEpochs [2.0] [12000.0] 7500.0 7500.0 1.0 12)])
-      15000.0 (AQP-DOM.UC_BelowFromEpochs [2.0] [12000.0] 7500.0 7500.0 1.0 12))
+      [(AQP-DOM.UC_BelowFromEpochs [2.0] [12000.0] [16000.0] 7500.0 7500.0 1.0 12)])
+      15000.0 (AQP-DOM.UC_BelowFromEpochs [2.0] [12000.0] [16000.0] 7500.0 7500.0 1.0 12))
     (expect (format "<<DOM-19>> and it disagrees with the replay by exactly the Condensed share" [])
-      2500.0 (- (AQP-DOM.UC_BelowFromEpochs [2.0] [12000.0] 7500.0 7500.0 1.0 12)
-                (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] 7500.0 7500.0 1.0 12)))
+      2500.0 (- (AQP-DOM.UC_BelowFromEpochs [2.0] [12000.0] [16000.0] 7500.0 7500.0 1.0 12)
+                (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [8000.0 16000.0] 7500.0 7500.0 1.0 12)))
   ])
 ;;==== TX-DOM-03 · 03 · dominance is measured on BASE, payment on DEB ====
 (print "--- [TX-DOM-03 · 03 · dominance is measured on BASE, payment on DEB] ---")
@@ -220,10 +220,10 @@
 ;;BASE earns twice as much, and is capped at the SAME place.
 (map print
   [ (expect (format "<<DOM-20>> a 2x-boosted holder earns 2x the Raw at the same threshold: {}"
-      [(AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] 7500.0 15000.0 1.0 12)])
-      25000.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] 7500.0 15000.0 1.0 12))
+      [(AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [8000.0 16000.0] 7500.0 15000.0 1.0 12)])
+      25000.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [8000.0 16000.0] 7500.0 15000.0 1.0 12))
     (expect (format "<<DOM-21>> and the Condensed share doubles with it, not away" [])
-      5000.0 (- 30000.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] 7500.0 15000.0 1.0 12)))
+      5000.0 (- 30000.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [8000.0 16000.0] 7500.0 15000.0 1.0 12)))
   ])
 ;;==== TX-DOM-03 · 04 · a higher DEB yields MORE Raw ====
 (print "--- [TX-DOM-03 · 04 · a higher DEB yields MORE Raw] ---")
@@ -235,26 +235,139 @@
 ;;and min(7500, 24000) = 7500 -- the holder is under BOTH, and the whole 15,000 is Raw.
 (map print
   [ (expect (format "<<DOM-22>> DEB 2.0 lifts the same holder clear of both thresholds: {}"
-      [(AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] 7500.0 7500.0 2.0 12)])
-      15000.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] 7500.0 7500.0 2.0 12))
+      [(AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [8000.0 16000.0] 7500.0 7500.0 2.0 12)])
+      15000.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [8000.0 16000.0] 7500.0 7500.0 2.0 12))
     (expect (format "<<DOM-23>> which is strictly MORE Raw than no elite standing on identical stake" [])
-      true (> (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] 7500.0 7500.0 2.0 12)
-              (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] 7500.0 7500.0 1.0 12)))
+      true (> (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [8000.0 16000.0] 7500.0 7500.0 2.0 12)
+              (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [8000.0 16000.0] 7500.0 7500.0 1.0 12)))
     ;;AND THE OLD NUMBER, KEPT AS ARITHMETIC. 5100.0 at a factor of 0.3 is still what the
     ;;function returns -- the function did not change, only who calls it with what. Keeping the
     ;;figure means the two directions are visible side by side rather than one of them erased.
     (expect (format "<<DOM-23b>> a factor BELOW 1.0 would still cut it to 5100 -- the old behaviour, now unreachable" [])
-      5100.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] 7500.0 7500.0 0.3 12))
+      5100.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [8000.0 16000.0] 7500.0 7500.0 0.3 12))
   ])
 ;;==== TX-DOM-03 · 05 · degenerate inputs cannot divide or go negative ====
 (print "--- [TX-DOM-03 · 05 · degenerate inputs cannot divide or go negative] ---")
 (map print
   [ (expect (format "<<DOM-24>> a zero-base holder yields 0 and does NOT divide by zero" [])
-      0.0 (AQP-DOM.UC_BelowFromEpochs [1.0] [5000.0] 0.0 0.0 1.0 12))
+      0.0 (AQP-DOM.UC_BelowFromEpochs [1.0] [5000.0] [8000.0] 0.0 0.0 1.0 12))
     (expect (format "<<DOM-25>> an empty replay window yields 0" [])
-      0.0 (AQP-DOM.UC_BelowFromEpochs [] [] 7500.0 7500.0 1.0 12))
+      0.0 (AQP-DOM.UC_BelowFromEpochs [] [] [] 7500.0 7500.0 1.0 12))
     (expect (format "<<DOM-26>> Raw never exceeds the accrual it came from" [])
-      true (<= (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] 7500.0 7500.0 1.0 12) 15000.0))
+      true (<= (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [8000.0 16000.0] 7500.0 7500.0 1.0 12) 15000.0))
+    ;;THE PRE-V56 ROW, AND THE SENTINEL OVERLOAD IT FORCES. DOM|T|Epoch went live with PureV52
+    ;;and gained its `cap` column in V56, so a row written in between reads cap as
+    ;;CT_DOM_NO_POINT -- which in the CAP column means `no ceiling was recorded` and NOT `no
+    ;;point existed`. The two columns carry the same -1.0 and ask different questions with it.
+    ;;WITHOUT THE >= 0.0 GUARD this is 15,000 rather than 12,500: min(u, -1.0) is -1.0, the
+    ;;epoch silently becomes a no-point one, and the holder is paid ALL Raw on an epoch whose
+    ;;threshold really did bite them. Over-paying BELOW on legacy rows is the failure mode, and
+    ;;it is invisible -- the arithmetic does not error, it just stops splitting.
+    (expect (format "<<DOM-26b>> a pre-V56 row reads as UNCAPPED, not as a no-point epoch: {}"
+      [(AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [-1.0 -1.0] 7500.0 7500.0 1.0 12)])
+      12500.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [-1.0 -1.0] 7500.0 7500.0 1.0 12))
+    ;;AND IT IS IDENTICAL TO A CEILING THAT DOES NOT BITE, which is the property that makes the
+    ;;legacy path a no-op rather than a second behaviour to reason about.
+    (expect (format "<<DOM-26c>> ...identical to a recorded ceiling that never binds" [])
+      (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [8000.0 16000.0] 7500.0 7500.0 1.0 12)
+      (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [5000.0 12000.0] [-1.0 -1.0] 7500.0 7500.0 1.0 12))
+    ;;THE NO-POINT TEST STILL WINS WHEN BOTH ARE NEGATIVE, so a genuine no-point epoch is not
+    ;;reclassified by the new reading of the cap column.
+    (expect (format "<<DOM-26d>> a no-point epoch is still ALL Raw when the cap is negative too" [])
+      15000.0 (AQP-DOM.UC_BelowFromEpochs [1.0 1.0] [-1.0 -1.0] [-1.0 -1.0] 7500.0 7500.0 1.0 12))
+  ])
+(print "")
+(commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(begin-tx "TX-DOM-03b - the 800-permille ceiling on the dominance point")
+(namespace "ouronet-ns")
+;;==== TX-DOM-03b · 01 · the ceiling is a share of V, and agrees on the sentinel ====
+(print "--- [TX-DOM-03b · 01 · the ceiling is a share of V, and agrees on the sentinel] ---")
+;;OWNER RULING, 2026-12-03: the dominance point may not exceed 800 permille of the FVT. The
+;;Stoicism vault was READ AT 1,134.85 permille in the UI, which says "every holder is below
+;;their dominance point" and collapses a two-token split to one token.
+(map print
+  [ (expect (format "<<DOM-CAP-01>> the ceiling is CT_DOM_MAX_SHARE x V: {}"
+      [(AQP-DOM.UC_DominanceCap 100000.0 0.0)])
+      80000.0 (AQP-DOM.UC_DominanceCap 100000.0 0.0))
+    (expect (format "<<DOM-CAP-02>> and the share is 800 permille, not 850 or 900" [])
+      0.8 AQP-DOM.CT_DOM_MAX_SHARE)
+    ;;THE PAIRING IS THE POINT. Both columns are stored on one epoch row, so a cap that existed
+    ;;where a point did not would read as "capped at 0.8V" on a slice whose whole accrual is Raw.
+    (expect (format "<<DOM-CAP-03>> under the policy floor the ceiling carries the SAME sentinel as the point" [])
+      (AQP-DOM.UC_DominanceScalar 500.0 10000.0) (AQP-DOM.UC_DominanceCap 500.0 10000.0))
+    (expect (format "<<DOM-CAP-04>> and under the MATHEMATICAL floor too" [])
+      (AQP-DOM.UC_DominanceScalar 1.0 0.0) (AQP-DOM.UC_DominanceCap 1.0 0.0))
+    (expect (format "<<DOM-CAP-05>> which is the negative sentinel and never 0.0" [])
+      -1.0 (AQP-DOM.UC_DominanceCap 1.0 0.0))
+  ])
+;;==== TX-DOM-03b · 02 · the ceiling bites on g ALONE at a tiny pool ====
+(print "--- [TX-DOM-03b · 02 · the ceiling bites on g ALONE at a tiny pool] ---")
+;;THE CURVE EXCEEDS 80% AT THE BOTTOM, with no DEB involved at all: pct = sn / log_sl(V) and
+;;log_sl(V) collapses towards 1 as V approaches the base. At V = 10 the published threshold is
+;;84.508859%, so g = 8.450885 against a ceiling of 8.0. The curve is NOT self-limiting and this
+;;is the assertion that says so -- the ceiling is doing work the ladder cannot do for itself.
+(map print
+  [ (expect (format "<<DOM-CAP-06>> at V=10 the curve asks for 845.09 permille: {}"
+      [(AQP-DOM.UC_DominanceScalar 10.0 0.0)])
+      8.450885 (AQP-DOM.UC_DominanceScalar 10.0 0.0))
+    (expect (format "<<DOM-CAP-07>> and the ceiling clips it to 800: {}"
+      [(AQP-DOM.UC_DominanceCap 10.0 0.0)])
+      8.0 (AQP-DOM.UC_DominanceCap 10.0 0.0))
+    (expect (format "<<DOM-CAP-08>> so a ceiling BELOW the point is reachable with DEB 1.0" [])
+      true (> (AQP-DOM.UC_DominanceScalar 10.0 0.0) (AQP-DOM.UC_DominanceCap 10.0 0.0)))
+    ;;AND AT EVERY REAL POOL SIZE IT DOES NOT, which is what makes the ceiling a ceiling rather
+    ;;than the mechanic. 100 -> 422.50 permille, 10k -> 208.94, 100k -> 152.06.
+    (expect (format "<<DOM-CAP-09>> at V=10,000 the point is far under the ceiling" [])
+      true (< (AQP-DOM.UC_DominanceScalar 10000.0 0.0) (AQP-DOM.UC_DominanceCap 10000.0 0.0)))
+  ])
+;;==== TX-DOM-03b · 03 · the ceiling clips a high-DEB holder in the replay ====
+(print "--- [TX-DOM-03b · 03 · the ceiling clips a high-DEB holder in the replay] ---")
+;;THE STOICISM CASE, in miniature. One epoch, g = 5,000, DEB at the top of the ladder (4.71), so
+;;the uncapped point is 23,550 -- more than three times the holder's own 7,500 and well past the
+;;pool. Uncapped the holder takes the WHOLE accrual as Raw; at a ceiling of 6,000 they take
+;;6000/7500 = 80% of it, and 20% reaches the ABOVE token. That remainder is the whole purpose.
+(map print
+  [ (expect (format "<<DOM-CAP-10>> uncapped, a 4.71-DEB holder takes the lot as Raw: {}"
+      [(AQP-DOM.UC_BelowFromEpochs [1.0] [5000.0] [999999.0] 7500.0 7500.0 4.71 12)])
+      7500.0 (AQP-DOM.UC_BelowFromEpochs [1.0] [5000.0] [999999.0] 7500.0 7500.0 4.71 12))
+    (expect (format "<<DOM-CAP-11>> the ceiling leaves exactly 80% as Raw: {}"
+      [(AQP-DOM.UC_BelowFromEpochs [1.0] [5000.0] [6000.0] 7500.0 7500.0 4.71 12)])
+      6000.0 (AQP-DOM.UC_BelowFromEpochs [1.0] [5000.0] [6000.0] 7500.0 7500.0 4.71 12))
+    (expect (format "<<DOM-CAP-12>> so 1,500 reaches the ABOVE token that used to reach nothing" [])
+      1500.0 (- 7500.0 (AQP-DOM.UC_BelowFromEpochs [1.0] [5000.0] [6000.0] 7500.0 7500.0 4.71 12)))
+    ;;THE CEILING IS NOT A FLOOR ON ABOVE. A holder SMALLER than the ceiling is untouched by it,
+    ;;which is the invariant that keeps the ceiling from taxing ordinary stakers: the ceiling
+    ;;bounds the POINT, and min(figure, point) was already bounded by the figure.
+    (expect (format "<<DOM-CAP-13>> a holder under the ceiling is unaffected by it" [])
+      (AQP-DOM.UC_BelowFromEpochs [1.0] [5000.0] [999999.0] 4000.0 4000.0 4.71 12)
+      (AQP-DOM.UC_BelowFromEpochs [1.0] [5000.0] [6000.0] 4000.0 4000.0 4.71 12))
+  ])
+;;==== TX-DOM-03b · 04 · the share form is unit-agnostic (DEFECT-LEDGER 8.60) ====
+(print "--- [TX-DOM-03b · 04 · the share form is unit-agnostic (DEFECT-LEDGER 8.60)] ---")
+;;UC_BelowFromEpochs now computes  deb x min(1, point/figure)  rather than  (deb/base) x
+;;min(base, point). The two agree whenever the dominance figure IS the payment basis and
+;;disagree the moment it is not -- which on a FARM it never was: V is a sum of wrapped-STOA
+;;values and the user's figure was a raw SCORE. Scaling the figure and the point TOGETHER by any
+;;positive constant must leave the answer alone; that is the property 8.60 violated.
+(map print
+  [ (expect (format "<<DOM-CAP-14>> figure, point and ceiling scaled 100x together: identical Raw" [])
+      (AQP-DOM.UC_BelowFromEpochs [1.0] [5000.0] [8000.0] 7500.0 7500.0 1.0 12)
+      (AQP-DOM.UC_BelowFromEpochs [1.0] [500000.0] [800000.0] 750000.0 7500.0 1.0 12))
+    (expect (format "<<DOM-CAP-14b>> and that answer is 5,000 -- two thirds of the accrual" [])
+      5000.0 (AQP-DOM.UC_BelowFromEpochs [1.0] [500000.0] [800000.0] 750000.0 7500.0 1.0 12))
+    ;;AND THE PAYMENT BASIS IS NOT SCALED WITH THEM, deliberately: deb-score stays 7,500 in both
+    ;;legs above. Raw is denominated in REWARD TOKENS, so scaling the dominance units must not
+    ;;move it -- had deb ridden along, the farm fix would have multiplied every payout by 100.
+    ;;MISMATCHED UNITS ARE WHAT 8.60 ACTUALLY WAS: a 100x figure against an unscaled point reads
+    ;;the holder as 1/150th of where they are and pays 50 instead of 5,000. The error is not
+    ;;small and not conservative -- it is two orders of magnitude, in the direction of ABOVE.
+    (expect (format "<<DOM-CAP-15>> a 100x figure against an UNSCALED point pays 1/100th: {}"
+      [(AQP-DOM.UC_BelowFromEpochs [1.0] [5000.0] [8000.0] 750000.0 7500.0 1.0 12)])
+      50.0 (AQP-DOM.UC_BelowFromEpochs [1.0] [5000.0] [8000.0] 750000.0 7500.0 1.0 12))
   ])
 (print "")
 (commit-tx)

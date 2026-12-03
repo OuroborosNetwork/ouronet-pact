@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 17 of 27
 ;; This is STEP 17 of 28 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-16 must have run first, including the init steps between deploys.
-;; 1 source file(s), 20,651 gas measured in the REPL gas model, 64,167 bytes
+;; 1 source file(s), 20,651 gas measured in the REPL gas model, 82,553 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact
@@ -10,7 +10,7 @@
 ;; TOTAL: 1 interface(s), 1 module(s), 4 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact
-;;      interface  AcquisitionDominanceV2
+;;      interface  AcquisitionDominanceV3
 ;;      module     AQP-DOM
 ;;      table      P|T
 ;;      table      P|MT
@@ -100,7 +100,7 @@
 ;; replays them. Pinned by <<TX-DOM-TRACE>> in REPL/Stage_02/[6.2.17]_AQP-DOMINANCE.repl.
 ;; ==============================================================================
 
-(interface AcquisitionDominanceV2
+(interface AcquisitionDominanceV3
     @doc "THE DOMINANCE POINT -- an AQP earning algorithm, tied to the Elite Account, for reward \
         \ lanes of kind DOMINANCE_SPLIT. TOKEN-AGNOSTIC: a lane names a REWARD token, a BELOW \
         \ token and an ABOVE token, and this module decides per user and per epoch how much of \
@@ -139,10 +139,20 @@
             \ did, and that is not luck -- it is what factoring the per-account term out BUYS. \
             \ g = CT_DOM_NO_POINT (-1.0) means no dominance point existed for that inject and \
             \ the whole of that slice is Raw. It is NOT 0.0 -- zero would cap every user at \
-            \ nothing and send the lot to Condensed instead."
+            \ nothing and send the lot to Condensed instead. \
+            \ <cap> IS THE CEILING ON THE DOMINANCE POINT for that inject, absolute and in the \
+            \ same units as <g>: CT_DOM_MAX_SHARE x V, i.e. 800 permille of whatever the FVT \
+            \ was worth. It is STORED rather than re-derived because both it and <g> are \
+            \ functions of V through a LADDER that lives in code, and a ladder edit must not \
+            \ re-price epochs that stakers have not yet settled. Carries CT_DOM_NO_POINT \
+            \ whenever <g> does, so the two columns are always readable as a pair. \
+            \ BOTH ARE DERIVED AT WRITE TIME, inside XE_WriteEpoch, from the ONE primitive \
+            \ RPS passes in -- the FVT value V. See that function for why V and not g crosses \
+            \ the module boundary."
         drps:decimal
         rps-after:decimal
         g:decimal
+        cap:decimal
         ;;
         ;;Select Keys
         fvt-id:string
@@ -185,9 +195,11 @@
     (defun UC_MaxSleepYears:integer (elite-major:integer elite-minor:integer))
     (defun UCv_FrozenMultiplier:decimal (elite-major:integer elite-minor:integer))
     (defun UC_DominanceScalar:decimal (fvt-value:decimal threshold-floor:decimal))
+    (defun UC_DominanceCap:decimal (fvt-value:decimal threshold-floor:decimal))
+    (defun UC_EpochRowCap:decimal (row:object))
     (defun UC_BelowFromEpochs:decimal
-        (drps-list:[decimal] g-list:[decimal] base-score:decimal deb-score:decimal
-         dom-factor:decimal precision:integer))
+        (drps-list:[decimal] g-list:[decimal] cap-list:[decimal] figure:decimal
+         deb-score:decimal dom-factor:decimal precision:integer))
     ;;{5.2}  Read [UR]
     (defun UR_Epoch:object{DOM|Epoch} (fvt-id:string dptf-id:string score-entity-id:string epoch:integer))
     (defun UR_EpochRpsAfter:decimal (fvt-id:string dptf-id:string score-entity-id:string epoch:integer))
@@ -201,18 +213,24 @@
     (defun URC_UserDominanceFactor:decimal (user-id:string))
     (defun URC_UserEliteMultiplier:decimal (user-id:string))
     (defun URC_TripletUserBaseSum:decimal (user-id:string triplet-id:string))
+    (defun URC_ScoreBoostedTotal:decimal (score-id:string))
+    (defun URC_UserScoreBoostedTotal:decimal (user-id:string pool-id:string score-id:string))
+    (defun URC_TripletUserBoostedSum:decimal (user-id:string triplet-id:string))
     (defun URHC_SumMemberBaseScores:decimal (score-entity-ids:[string] score-entity-types:[integer]))
+    (defun URHC_SumMemberBoostedScores:decimal (score-entity-ids:[string] score-entity-types:[integer]))
     (defun URC_ScoreEntityUserBaseWeight:decimal (user-id:string pool-id:string score-entity-type:integer score-entity-id:string))
+    (defun URC_ScoreEntityUserBoostedWeight:decimal (user-id:string pool-id:string score-entity-type:integer score-entity-id:string))
     ;;{5.3}  Read-Compute [URC/URCv]
     (defun URC_MintExpansion:decimal (dptf-id:string))
     (defun URHC_BelowShare:decimal
         (fvt-id:string dptf-id:string score-entity-id:string from-epoch:integer to-epoch:integer
-         base-score:decimal deb-score:decimal dom-factor:decimal precision:integer))
+         figure:decimal deb-score:decimal dom-factor:decimal precision:integer))
     ;;{5.4}  Validate [UEV/CAP]
     ;;{5.5}  Write [W]
     ;;{5.6}  Aux/X
     (defun XE_WriteEpoch:string
-        (fvt-id:string dptf-id:string score-entity-id:string epoch:integer drps:decimal rps-after:decimal g:decimal))
+        (fvt-id:string dptf-id:string score-entity-id:string epoch:integer drps:decimal
+         rps-after:decimal fvt-value:decimal))
     (defun XE_BumpMint:string
         (dptf-id:string base-paid:decimal bonus-minted:decimal
          below-minted:decimal above-minted:decimal))
@@ -233,7 +251,7 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     (implements OuronetPolicyV2)
-    (implements AcquisitionDominanceV2)
+    (implements AcquisitionDominanceV3)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -450,14 +468,29 @@
     (defconst CT_DOM_EA_UNIT:decimal                    10000.0)
     (defconst CT_DOM_EA_STEP:decimal                    0.5)
     ;;
+    ;;THE DOMINANCE POINT CEILING -- 800 permille, owner ruling 2026-12-03. The point is
+    ;;g x m_u, and BOTH factors grow: the ladder raises g with the pool's size while DEB and
+    ;;the elite multiplier raise m_u with the account. Nothing in that product was bounded, so
+    ;;a large DEB on a small pool produced points ABOVE the pool itself -- the Stoicism vault
+    ;;was measured at 1,134.85 permille, which says `every holder is below their dominance
+    ;;point` and collapses the lane to a single token. The ceiling restores the invariant the
+    ;;split exists for: ABOVE is reachable, by someone, at every pool size.
+    ;;
+    ;;IT IS A SHARE OF V, NOT OF THE USER'S FIGURE, and that is the whole reason it bites. A
+    ;;user's figure can never exceed V, so min(figure, point) already clamps at V; capping the
+    ;;point at V would therefore change nothing. 0.8 x V is BELOW the figure of anyone holding
+    ;;more than 80% of the pool, and those are exactly the holders the split is meant to push
+    ;;into ABOVE.
+    (defconst CT_DOM_MAX_SHARE:decimal                  0.8)
+    ;;
     ;;The "nothing here" sentinel, derived from the one authority rather than written as a
     ;;literal. Needed because UR_EliteAurynID answers BAR on a chain where elite AURYN has not
     ;;been issued, and multiplying a capacity by a balance read off BAR would fault.
     (defconst BAR                                       (CT_Bar))
 
     ;;{3.3}  tables
-    (deftable DOM|T|Epoch:{AcquisitionDominanceV2.DOM|Epoch})
-    (deftable DOM|T|Mint:{AcquisitionDominanceV2.DOM|Mint})
+    (deftable DOM|T|Epoch:{AcquisitionDominanceV3.DOM|Epoch})
+    (deftable DOM|T|Mint:{AcquisitionDominanceV3.DOM|Mint})
 
     ;;<=========================================================================>
     ;;{4}  CAPABILITIES
@@ -523,7 +556,7 @@
     ;;and is the earliest sovereign module in the dominance chain, so it is where they fit.
     ;;
     ;;WHAT MOVING THEM WOULD COST, recorded now because the window is open and will close.
-    ;;All three are declared on AcquisitionDominanceV2, which is NOT YET ON CHAIN -- so this
+    ;;All three are declared on AcquisitionDominanceV3, which is NOT YET ON CHAIN -- so this
     ;;round is the cheapest moment to relocate them, and after it ships the move needs a V3.
     ;;The destination is not obvious: 03_DSP+ is their only consumer and would co-locate them
     ;;with the forge, but it is a CITIZEN module, and putting the VESTA uplift schedule there
@@ -696,67 +729,132 @@
         )
     )
 
+    (defun UC_DominanceCap:decimal (fvt-value:decimal threshold-floor:decimal)
+        @doc "The CEILING on a user's dominance point for this inject: CT_DOM_MAX_SHARE x \
+            \ <fvt-value>, in the same units as <fvt-value> and as UC_DominanceScalar's g. \
+            \ 800 permille of the pool, owner ruling 2026-12-03. \
+            \ Returns CT_DOM_NO_POINT on exactly the inputs UC_DominanceScalar does, and that \
+            \ agreement is deliberate rather than incidental: the two are stored as a PAIR on \
+            \ one epoch row, and a cap that existed where a point did not would read as `the \
+            \ point is capped at 0.8V` on a slice whose whole accrual is Raw. The guard is \
+            \ duplicated instead of shared so each function is total on its own arguments -- \
+            \ UC_, so no reads, no enforce, nothing to couple them through."
+        (if (or (< fvt-value threshold-floor) (< fvt-value CT_DOM_MIN_VALUE))
+            CT_DOM_NO_POINT
+            (floor (* CT_DOM_MAX_SHARE fvt-value) CT_DOM_PREC)
+        )
+    )
+
+    (defun UC_EpochRowCap:decimal (row:object)
+        @doc "The <cap> column of one epoch row, or CT_DOM_NO_POINT when the row does not carry \
+            \ one -- which in the cap column means `no ceiling was recorded` and NOT `no point \
+            \ existed`. See UC_BelowFromEpochs, which asks a different question with the same \
+            \ sentinel value. \
+            \ IT EXISTS SO THE `contains` TEST HAS ONE HOME. `cap` is NEWER THAN THE TABLE -- \
+            \ DOM|T|Epoch went live with PureV52, the column arrives in V56 -- so an `at` on it \
+            \ ABORTS on any row written in between, and neither `with-default-read` nor `try` \
+            \ covers that (all three measured; see _newcolumnsafety.py). UR_Epoch already \
+            \ normalises every row it returns, so the map in URHC_BelowShare is reading a \
+            \ RECONSTRUCTED object and is safe on its own. This function is still the right \
+            \ place for the guard: a static checker cannot see that normalisation, and neither \
+            \ can the next person to read the table directly."
+        (if (contains "cap" row) (at "cap" row) CT_DOM_NO_POINT)
+    )
+
     (defun UC_BelowFromEpochs:decimal
-        (drps-list:[decimal] g-list:[decimal] base-score:decimal deb-score:decimal
-         dom-factor:decimal precision:integer)
+        (drps-list:[decimal] g-list:[decimal] cap-list:[decimal] figure:decimal
+         deb-score:decimal dom-factor:decimal precision:integer)
         @doc "The RAW portion of a user's accrual across the lane epochs they have not yet \
-            \ settled. <drps-list> and <g-list> are the two columns of those epoch rows, in \
-            \ order and of equal length, read by the caller. \
-            \ raw = SUM over epochs of  drps_e x k x min(base, g_e x m) ,  where k = deb/base. \
+            \ settled. <drps-list>, <g-list> and <cap-list> are three columns of those epoch \
+            \ rows, in order and of equal length, read by the caller. \
+            \ raw = SUM over epochs of  drps_e x deb x min(1, point_e / figure) ,  where \
+            \ point_e = min(g_e x m, cap_e)  and  m = <dom-factor>. \
             \ TWO DIFFERENT WEIGHTS, deliberately: payment is measured on DEB score (what the \
-            \ RPS index already pays on) while dominance is measured on BASE score (owner \
-            \ ruling -- boosts buy yield, not dominance). k carries the one between them and \
-            \ is computed once, not per epoch. \
+            \ RPS index already pays on) while dominance is measured on <figure>, which is NOT \
+            \ the DEB score and need not even be in the same units -- see below. \
+            \ WRITTEN AS A SHARE, AND THAT IS THE POINT OF THE 2026-12-03 REWRITE. It used to \
+            \ read  drps x (deb/base) x min(base, point) , which is algebraically the same \
+            \ thing ONLY while the dominance figure and the payment basis are the same \
+            \ quantity. They are not: a VAULT measures dominance on the pre-DEB boosted score \
+            \ and a FARM on wrapped-STOA worth of staked LP, while both pay on DEB score. In \
+            \ the share form the units cancel INSIDE the min, so the only thing this function \
+            \ requires is that <figure>, <g-list> and <cap-list> agree with each other -- the \
+            \ caller's job, and the whole of DEFECT-LEDGER 8.60. \
+            \ THE CAP IS WHY min() TAKES THREE ARGUMENTS AND NOT TWO. A dominance point above \
+            \ the pool itself makes every holder `below` and collapses the split to one token; \
+            \ cap_e is CT_DOM_MAX_SHARE x V_e, so ABOVE stays reachable at every pool size. \
             \ A g of CT_DOM_NO_POINT means no dominance point existed for that epoch, so the \
-            \ whole of that slice is Raw. \
-            \ The result can never exceed the accrual it came from: min(base, .) <= base, so \
-            \ each term is at most drps_e x deb. The caller still clamps, because flooring the \
-            \ two figures independently is exactly how a one-unit overshoot would be born."
+            \ whole of that slice is Raw -- and cap_e carries the same sentinel, so the branch \
+            \ is taken on g alone and never half-taken. \
+            \ figure <= 0.0 answers 0.0 for that epoch, and the branch is UNREACHABLE rather \
+            \ than merely defensive: deb-score is figure x DEB on a vault and figure x per-LP \
+            \ STOA on a farm, so a zero figure forces a zero accrual and the term would be 0 \
+            \ whichever share were chosen. It is written as 0.0 and not 1.0 because `all Raw \
+            \ for an account holding nothing` is the shape a sybil split would want. \
+            \ The result can never exceed the accrual it came from: the share is at most 1.0, \
+            \ so each term is at most drps_e x deb. The caller still clamps, because flooring \
+            \ the two figures independently is exactly how a one-unit overshoot would be born."
         (let
             (
-                ;; 1. the boost carrier -- deb per unit of base, constant across the window
-                (k:decimal (if (<= base-score 0.0) 0.0 (/ deb-score base-score)))
+                ;; 1. per epoch: the user's dominance POINT, capped at CT_DOM_MAX_SHARE x V.
+                ;;    Carries CT_DOM_NO_POINT straight through, so the `no point existed`
+                ;;    branch survives into step 2 as a single negative number and the two
+                ;;    columns are never half-consulted. Pact's zip is binary; collapsing the
+                ;;    g/cap pair here is what keeps the whole computation to two of them.
+                (point-list:[decimal]
+                    (zip
+                        (lambda (g:decimal cap:decimal)
+                            (if (< g 0.0)
+                                CT_DOM_NO_POINT
+                                (let ((u:decimal (* g dom-factor)))
+                                    ;;A NEGATIVE CAP MEANS `NO CEILING WAS RECORDED`, not `no
+                                    ;;point` -- the g test above already owns that question. It
+                                    ;;is how a row written before V56 added the column reads
+                                    ;;(UR_Epoch), and it must leave such a row behaving exactly
+                                    ;;as it did when it was written: uncapped. Without the
+                                    ;;>= 0.0 guard, min(u, -1.0) would be -1.0 and the epoch
+                                    ;;would silently become a no-point one, paying ALL Raw.
+                                    (if (and (>= cap 0.0) (> u cap)) cap u))))
+                        g-list cap-list))
             )
             (floor
-                (fold (+) 0.0
-                    (zip
-                        (lambda (d:decimal g:decimal)
-                            (let
-                                (
-                                    ;; 2. the user's dominance-capped base for this epoch
-                                    (capped:decimal
-                                        (if (< g 0.0)
-                                            base-score
-                                            (let ((dp:decimal (* g dom-factor)))
-                                                (if (< base-score dp) base-score dp))))
-                                )
-                                (* d (* k capped))
-                            )
-                        )
-                        drps-list g-list))
+                (* deb-score
+                    (fold (+) 0.0
+                        (zip
+                            ;; 2. the share of this user's position sitting BELOW that point
+                            (lambda (d:decimal point:decimal)
+                                (* d
+                                    (if (< point 0.0)
+                                        1.0
+                                        (if (<= figure 0.0)
+                                            0.0
+                                            (if (>= point figure) 1.0 (/ point figure))))))
+                            drps-list point-list)))
                 precision)
         )
     )
-    (defun UDC_DOM|Epoch:object{AcquisitionDominanceV2.DOM|Epoch}
+    (defun UDC_DOM|Epoch:object{AcquisitionDominanceV3.DOM|Epoch}
         (
             drps:decimal
             rps-after:decimal
             g:decimal
+            cap:decimal
             fvt-id:string
             dptf-id:string
             score-entity-id:string
             epoch:integer
         )
-        @doc "Core constructor for object{AcquisitionDominanceV2.DOM|Epoch}."
+        @doc "Core constructor for object{AcquisitionDominanceV3.DOM|Epoch}."
         {"drps"             : drps
         ,"rps-after"        : rps-after
         ,"g"                : g
+        ,"cap"              : cap
         ,"fvt-id"           : fvt-id
         ,"dptf-id"          : dptf-id
         ,"score-entity-id"  : score-entity-id
         ,"epoch"            : epoch}
     )
-    (defun UDC_DOM|Mint:object{AcquisitionDominanceV2.DOM|Mint}
+    (defun UDC_DOM|Mint:object{AcquisitionDominanceV3.DOM|Mint}
         (
             base-paid:decimal
             bonus-minted:decimal
@@ -764,7 +862,7 @@
             above-minted:decimal
             dptf-id:string
         )
-        @doc "Core constructor for object{AcquisitionDominanceV2.DOM|Mint}."
+        @doc "Core constructor for object{AcquisitionDominanceV3.DOM|Mint}."
         {"base-paid"        : base-paid
         ,"bonus-minted"     : bonus-minted
         ,"below-minted"     : below-minted
@@ -773,27 +871,54 @@
     )
 
     ;;{5.2}  Read [UR]
-    (defun UR_Epoch:object{AcquisitionDominanceV2.DOM|Epoch}
+    (defun UR_Epoch:object{AcquisitionDominanceV3.DOM|Epoch}
         (fvt-id:string dptf-id:string score-entity-id:string epoch:integer)
         @doc "Reads one lane-epoch history row. An absent row reads as a ZERO-delta epoch with \
             \ NO dominance point, which is the only safe default in both directions: it adds \
             \ nothing to the accrual (drps 0.0) and, were it ever reached, would classify that \
             \ nothing as Raw rather than silently condensing it."
-        (with-default-read DOM|T|Epoch (UCk_Epoch fvt-id dptf-id score-entity-id epoch)
-            (UDC_DOM|Epoch 0.0 0.0 CT_DOM_NO_POINT fvt-id dptf-id score-entity-id epoch)
-            ;;THE FOUR KEY FIELDS ARE NOT BOUND, AND NOT BECAUSE OF THE ROW'S AGE -- this
-            ;;table is new, so it has no rows that predate any field. They are not bound
-            ;;because UCk_Epoch BUILDS THE KEY out of these four parameters, so a row found
-            ;;under that key cannot carry anything else in them. Reading them back asks the
-            ;;table to confirm the question it was just asked.
-            ;;It also keeps `epoch` out of a row-binding form, which matters for a reason
-            ;;outside this module: _newcolumnsafety.py ledgers new columns by field NAME with
-            ;;the schema stripped, and FVT|RPS|Global gained an `epoch` in this same round --
-            ;;so a bound `epoch` here is flagged as an unguarded read of a column that is only
-            ;;new somewhere else. Not binding it is the honest fix; a waiver would have been a
-            ;;false positive inside a fatal check, which is how a check gets switched off.
-            {"drps" := d, "rps-after" := ra, "g" := g}
-            (UDC_DOM|Epoch d ra g fvt-id dptf-id score-entity-id epoch)
+        ;;READ AS AN OBJECT AND `contains`-TEST, NOT with-default-read, BECAUSE `cap` IS NEWER
+        ;;THAN THIS TABLE. DOM|T|Epoch went live with PureV52; `cap` arrives in V56. A row
+        ;;written in between carries no such field, and _newcolumnsafety.py records the three
+        ;;idioms that DO NOT save you there: with-default-read defaults an absent ROW and the
+        ;;BINDING is what raises; `(try 0 (at "f" row))` does not catch it; nor does
+        ;;`(try 0 (with-default-read ...))`. Only object + `contains` survives, and `try {}`
+        ;;covers the absent row as well, so this one form is safe against both.
+        ;;IT IS BELIEVED UNREACHABLE AND SHIPS ANYWAY. Every Primal lane read epoch 0 on
+        ;;2026-12-03, so no row exists -- but the window between that probe and the deploy is
+        ;;open, and one inject by the emission cronoton closes it. The failure it would cause
+        ;;is not partial: an unguarded binding aborts EVERY collect on EVERY dominance lane,
+        ;;permanently, until another round lands. Eight lines against that is not a judgement
+        ;;call.
+        (let
+            (
+                ;;BARE `object`, NOT object{DOM|Epoch}, AND THE SUITE PROVED WHY. Annotating the
+                ;;binding with the schema makes the `try`'s own fallback illegal: an absent row
+                ;;yields {}, and Pact answers `Runtime typecheck failure, argument is object ,
+                ;;but expected type object{ouronet-ns.AcquisitionDominanceV3.DOM|Epoch}`. Caught
+                ;;by AQP-DOMINANCE-FARM-E2E <<DFARM-9>>, the one assertion in the tree that reads
+                ;;an epoch row which does not exist. A pre-V56 row is the same shape problem from
+                ;;the other side: it is missing a field the schema names.
+                (row:object
+                    (try {} (read DOM|T|Epoch (UCk_Epoch fvt-id dptf-id score-entity-id epoch))))
+            )
+            ;;THE FOUR KEY FIELDS ARE NOT READ BACK, and not because of the row's age: UCk_Epoch
+            ;;BUILDS THE KEY out of these four parameters, so a row found under that key cannot
+            ;;carry anything else in them. Reading them back asks the table to confirm the
+            ;;question it was just asked.
+            (if (not (contains "drps" row))
+                (UDC_DOM|Epoch 0.0 0.0 CT_DOM_NO_POINT CT_DOM_NO_POINT
+                    fvt-id dptf-id score-entity-id epoch)
+                (UDC_DOM|Epoch (at "drps" row) (at "rps-after" row) (at "g" row)
+                    ;;A PRE-V56 ROW READS AS UNCAPPED, which is what the negative sentinel means
+                    ;;in the cap column specifically -- see UC_BelowFromEpochs, where a negative
+                    ;;<g> means `no point existed` but a negative <cap> means `no ceiling was
+                    ;;recorded`. The two columns carry the same sentinel VALUE and ask different
+                    ;;questions with it, which is stated at both ends because it is the kind of
+                    ;;overload that reads as a bug.
+                    (UC_EpochRowCap row)
+                    fvt-id dptf-id score-entity-id epoch)
+            )
         )
     )
 
@@ -804,7 +929,7 @@
         (at "rps-after" (UR_Epoch fvt-id dptf-id score-entity-id epoch))
     )
 
-    (defun UR_Mint:object{AcquisitionDominanceV2.DOM|Mint} (dptf-id:string)
+    (defun UR_Mint:object{AcquisitionDominanceV3.DOM|Mint} (dptf-id:string)
         @doc "The lane token's whole mint-ledger row, zeroed when no dominance collect has ever \
             \ happened on it. \
             \ WITH-DEFAULT-READ IS WHY THIS LEDGER NEEDS NO BACKFILL AND NO ARMING STEP. The \
@@ -848,7 +973,7 @@
         (at "above-minted" (UR_Mint dptf-id))
     )
 
-    (defun URH_EpochWindow:[object{AcquisitionDominanceV2.DOM|Epoch}]
+    (defun URH_EpochWindow:[object{AcquisitionDominanceV3.DOM|Epoch}]
         (fvt-id:string dptf-id:string score-entity-id:string from-epoch:integer to-epoch:integer)
         @doc "The lane-epoch rows in (<from-epoch>, <to-epoch>] -- the window a user who last \
             \ settled at <from-epoch> has missed. Empty when the user is current, which is the \
@@ -963,6 +1088,97 @@
         )
     )
 
+    (defun URC_ScoreBoostedTotal:decimal (score-id:string)
+        @doc "One score's PRE-DEB BOOSTED total: total-base-score + total-boosted-score. The \
+            \ addition is the whole function and it exists so the two-column reading of \
+            \ `boosted` is written down ONCE -- see URHC_SumMemberBoostedScores for why \
+            \ reading total-boosted-score alone is wrong."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+            )
+            (+ (ref-SCR::UR_SCR|ScoreTotalBaseScore score-id)
+               (ref-SCR::UR_SCR|ScoreTotalBoostedScore score-id))
+        )
+    )
+
+    (defun URC_UserScoreBoostedTotal:decimal (user-id:string pool-id:string score-id:string)
+        @doc "One user's PRE-DEB BOOSTED position on one score: base-score + boosted-score. \
+            \ The per-user twin of URC_ScoreBoostedTotal, and the reason it is a function: an \
+            \ ADDITIVE SATELLITE carries base-score 0.0 with a positive boosted-score, so the \
+            \ base column alone values such a position at NOTHING. Under the old base-only \
+            \ dominance figure that made a satellite holder's k factor 0.0 and sent their \
+            \ whole accrual to the ABOVE token; the sum is what makes them visible."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+            )
+            (+ (ref-SCR::UR_U-SCR|UserScoreBaseScore user-id pool-id score-id)
+               (ref-SCR::UR_U-SCR|UserScoreBoostedScore user-id pool-id score-id))
+        )
+    )
+
+    (defun URHC_SumMemberBoostedScores:decimal
+        (score-entity-ids:[string] score-entity-types:[integer])
+        @doc "THE VAULT DOMINANCE DENOMINATOR V, owner ruling 2026-12-03: each enabled member's \
+            \ PRE-DEB BOOSTED total, summed and read FRESH from AQP-SCORE. Same shape and same \
+            \ freshness argument as URHC_SumMemberBaseScores, which it replaces on the vault \
+            \ inject path. \
+            \ PRE-DEB BOOSTED IS base + boost, which is the sum of TWO stored columns and not \
+            \ the one called `boosted`. SCR|T|Score.total-boosted-score holds the BOOST PART \
+            \ ALONE (02_SCORE.pact, UDC_SCR|SingularUserScoreDelta comment 2: `the boost PART`), \
+            \ so reading it by itself would value a member at its boost and nothing else -- and \
+            \ would read 0.0 for every member that has no boost link at all, which is most of \
+            \ them. The name of that column is the trap; the sum is the quantity. \
+            \ WHY NOT THE DEB COLUMN. total-deb-score is (base + boost) x Elite-DEB, and the \
+            \ user's own figure carries the SAME DEB factor, so a dominance ratio built from \
+            \ the deb columns cancels it exactly -- point/figure = (g x DEB)/(figure x DEB) -- \
+            \ and the mechanic would be identical to having no DEB term at all. That \
+            \ cancellation is why `apply dominance to the final score` was rejected and \
+            \ `pre-DEB boosted` chosen instead. \
+            \ HEAVY (`URHC_`): two AQP-SCORE reads per member, six for a triplet."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+            )
+            (fold (+) 0.0
+                (zip
+                    (lambda (sid:string stype:integer)
+                        (if (= stype CT_SCORE_ENTITY_TRIPLET)
+                            (+
+                                (URC_ScoreBoostedTotal (ref-SCR::UR_SCR|TripletBronzeScoreId sid))
+                                (+
+                                    (URC_ScoreBoostedTotal (ref-SCR::UR_SCR|TripletSilverScoreId sid))
+                                    (URC_ScoreBoostedTotal (ref-SCR::UR_SCR|TripletGoldenScoreId sid))
+                                )
+                            )
+                            (URC_ScoreBoostedTotal sid)
+                        )
+                    )
+                    score-entity-ids score-entity-types))
+        )
+    )
+
+    (defun URC_TripletUserBoostedSum:decimal (user-id:string triplet-id:string)
+        @doc "PRE-DEB BOOSTED twin of URC_TripletUserBaseSum: the user's base + boost summed \
+            \ across the 3 bundled scores, each at its own aqpool-link."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
+                (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
+                (golden-id:string (ref-SCR::UR_SCR|TripletGoldenScoreId triplet-id))
+            )
+            (+
+                (URC_UserScoreBoostedTotal user-id (ref-SCR::UR_SCR|ScoreAqpoolLink bronze-id) bronze-id)
+                (+
+                    (URC_UserScoreBoostedTotal user-id (ref-SCR::UR_SCR|ScoreAqpoolLink silver-id) silver-id)
+                    (URC_UserScoreBoostedTotal user-id (ref-SCR::UR_SCR|ScoreAqpoolLink golden-id) golden-id)
+                )
+            )
+        )
+    )
+
     (defun URC_TripletUserBaseSum:decimal (user-id:string triplet-id:string)
         @doc "BASE twin of RPS's URC_TripletUserDebSum: the user's RAW base-score summed across \
             \ the 3 bundled scores, each at its own aqpool-link. Dominance only -- it pays \
@@ -1003,6 +1219,27 @@
         )
     )
 
+    (defun URC_ScoreEntityUserBoostedWeight:decimal
+        (user-id:string pool-id:string score-entity-type:integer score-entity-id:string)
+        @doc "THE VAULT DOMINANCE NUMERATOR, owner ruling 2026-12-03: the user's PRE-DEB \
+            \ BOOSTED position on this score entity -- base + boost, no Elite-DEB. Structural \
+            \ twin of URC_ScoreEntityUserBaseWeight, which it replaces on vault lanes, and it \
+            \ MUST be paired with URHC_SumMemberBoostedScores on the lane side: a boosted \
+            \ numerator against a base denominator inflates every holder's apparent share of \
+            \ the pool and sends Condensed to people who have not earned it. \
+            \ WHY BOOSTED AND NOT BASE. Base was chosen on 2026-11-30 as `boosts buy yield, \
+            \ not dominance`; the owner reversed that on 2026-12-03 for vaults specifically, \
+            \ because the sleeping and frozen weights that the mx- multipliers apply ALREADY \
+            \ sit in base, so the base/boosted line was never the line between stake and \
+            \ reward -- it was a line between two kinds of reward. FARMS KEEP A THIRD BASIS \
+            \ ENTIRELY (wrapped-STOA worth); see RPS::URC_UserDominanceFigure, which is the \
+            \ one place that chooses between them."
+        (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
+            (URC_TripletUserBoostedSum user-id score-entity-id)
+            (URC_UserScoreBoostedTotal user-id pool-id score-entity-id)
+        )
+    )
+
     ;;{5.3}  Read-Compute [URC/URCv]
     (defun URC_MintExpansion:decimal (dptf-id:string)
         @doc "The EXPANSION COEFFICIENT for this lane token: total minted over nominal funded, \
@@ -1017,7 +1254,7 @@
             \ schedules, counted by DSP::URC_VestaForgeUplift. Growth is the two multiplied."
         (let
             (
-                (row:object{AcquisitionDominanceV2.DOM|Mint} (UR_Mint dptf-id))
+                (row:object{AcquisitionDominanceV3.DOM|Mint} (UR_Mint dptf-id))
             )
             (let
                 (
@@ -1032,34 +1269,41 @@
 
     (defun URHC_BelowShare:decimal
         (fvt-id:string dptf-id:string score-entity-id:string from-epoch:integer to-epoch:integer
-         base-score:decimal deb-score:decimal dom-factor:decimal precision:integer)
+         figure:decimal deb-score:decimal dom-factor:decimal precision:integer)
         @doc "The RAW share of everything this user accrued across (<from-epoch>, <to-epoch>]. \
-            \ Reads the window and hands its two columns to UC_BelowFromEpochs, which carries the \
-            \ arithmetic and is unit-tested on its own. \
+            \ Reads the window and hands its three columns to UC_BelowFromEpochs, which carries \
+            \ the arithmetic and is unit-tested on its own. \
+            \ <figure> IS THE CALLER'S DOMINANCE FIGURE and must be in the same units as the \
+            \ stored g/cap columns -- the pre-DEB boosted score on a vault, wrapped-STOA worth \
+            \ of staked LP on a farm. This module cannot check that and does not try: it has no \
+            \ sight of the FVT's class. RPS::URC_UserDominanceFigure is the one place that \
+            \ decides, and both the collect path and the preview go through it. \
             \ HEAVY (`URHC_`): reaches URH_EpochWindow."
         (let
             (
-                (window:[object{AcquisitionDominanceV2.DOM|Epoch}]
+                (window:[object{AcquisitionDominanceV3.DOM|Epoch}]
                     (URH_EpochWindow fvt-id dptf-id score-entity-id from-epoch to-epoch))
             )
             (UC_BelowFromEpochs
-                (map (lambda (r:object{AcquisitionDominanceV2.DOM|Epoch}) (at "drps" r)) window)
-                (map (lambda (r:object{AcquisitionDominanceV2.DOM|Epoch}) (at "g" r)) window)
-                base-score deb-score dom-factor precision)
+                (map (lambda (r:object{AcquisitionDominanceV3.DOM|Epoch}) (at "drps" r)) window)
+                (map (lambda (r:object{AcquisitionDominanceV3.DOM|Epoch}) (at "g" r)) window)
+                (map (lambda (r:object{AcquisitionDominanceV3.DOM|Epoch}) (UC_EpochRowCap r)) window)
+                figure deb-score dom-factor precision)
         )
     )
 
     ;;{5.4}  Validate [UEV/CAP]
     ;;{5.5}  Write [W]
     (defun WI_Epoch:string
-        (fvt-id:string dptf-id:string score-entity-id:string epoch:integer drps:decimal rps-after:decimal g:decimal)
+        (fvt-id:string dptf-id:string score-entity-id:string epoch:integer drps:decimal
+         rps-after:decimal g:decimal cap:decimal)
         @doc "Insert one lane-epoch history row. INSERT and not write: an epoch is written once, \
             \ by the inject that created it, and a second write to the same key would mean the \
             \ lane counter had been reused -- which must abort rather than overwrite history \
             \ every settled user has already been paid against."
         (require-capability (SECURE))
         (insert DOM|T|Epoch (UCk_Epoch fvt-id dptf-id score-entity-id epoch)
-            (UDC_DOM|Epoch drps rps-after g fvt-id dptf-id score-entity-id epoch))
+            (UDC_DOM|Epoch drps rps-after g cap fvt-id dptf-id score-entity-id epoch))
     )
 
     (defun WI_Mint:string
@@ -1072,7 +1316,7 @@
         (require-capability (SECURE))
         (let
             (
-                (row:object{AcquisitionDominanceV2.DOM|Mint} (UR_Mint dptf-id))
+                (row:object{AcquisitionDominanceV3.DOM|Mint} (UR_Mint dptf-id))
             )
             (write DOM|T|Mint dptf-id
                 (UDC_DOM|Mint
@@ -1088,14 +1332,35 @@
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          DOM|XE>WRITE-EPOCH
     (defun XE_WriteEpoch:string
-        (fvt-id:string dptf-id:string score-entity-id:string epoch:integer drps:decimal rps-after:decimal g:decimal)
+        (fvt-id:string dptf-id:string score-entity-id:string epoch:integer drps:decimal
+         rps-after:decimal fvt-value:decimal)
         @doc "Forward entrypoint: RPS records one inject in this lane's dominance history. \
             \ Called only from the inject path of a DOMINANCE_SPLIT lane, exactly once per \
             \ inject, and lane-level -- no user appears in the key, which is what keeps inject \
-            \ O(1) in stakers."
+            \ O(1) in stakers. \
+            \ RPS PASSES V, THE FVT VALUE, AND THIS FUNCTION DERIVES BOTH STORED COLUMNS FROM \
+            \ IT -- the dominance point g and its CT_DOM_MAX_SHARE ceiling. Three reasons it \
+            \ is the primitive that crosses the boundary rather than the two derivatives. \
+            \ (1) BOTH derivatives are functions of V through ladders that live HERE, so \
+            \ deriving them here is the only arrangement where RPS cannot disagree with this \
+            \ module about what 800 permille of a pool is. \
+            \ (2) The ladders are evaluated ONCE, at write time, so a later ladder edit cannot \
+            \ re-price epochs that stakers have not yet settled -- the reason the columns are \
+            \ stored at all rather than recomputed at collect. \
+            \ (3) AcquisitionRewardPerShareV15 is LIVE and a deployed interface cannot be \
+            \ edited, so RPS::XI_DomRecord's parameter list is frozen at seven. Sending V in \
+            \ the slot that used to carry g is what let the ceiling ship without bumping that \
+            \ interface and cascading through AQP-FVT, AQP-EVCT, TS02-C3 and two AppReads. \
+            \ The FLOOR IS 0.0 HERE, not CT_DOM_FARM_FLOOR: RPS has already applied its \
+            \ class-specific floor and sends CT_DOM_NO_POINT when the FVT is below it. A \
+            \ negative <fvt-value> is below CT_DOM_MIN_VALUE, so both derivations return the \
+            \ sentinel on their own and the two columns can never disagree about whether a \
+            \ dominance point existed."
         (P|UEV_IMC)
         (with-capability (DOM|XE>WRITE-EPOCH fvt-id dptf-id epoch)
-            (WI_Epoch fvt-id dptf-id score-entity-id epoch drps rps-after g)
+            (WI_Epoch fvt-id dptf-id score-entity-id epoch drps rps-after
+                (UC_DominanceScalar fvt-value 0.0)
+                (UC_DominanceCap fvt-value 0.0))
         )
     )
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):

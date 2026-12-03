@@ -349,20 +349,31 @@
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (ouro-id:string "DLN-98c486052a51")
-        ;; the scalar the inject SHOULD stamp, computed independently of the inject itself
-        (expected-g:decimal (RPS.XI_DomScalar fvt-id))
+        ;; the FVT VALUE the inject SHOULD stamp, computed independently of the inject itself.
+        ;; XI_DomScalar yields V since 2026-12-03; AQP-DOM derives g and the ceiling from it.
+        (expected-v:decimal (RPS.XI_DomScalar fvt-id))
         (_inject:string (format "{}" [(ref-TS02-C3::AQP-FVT|CC_Inject anhd anhd fvt-id ouro-id 25.0)]))
         (epoch:integer (RPS.UR_FVT-RG|Epoch fvt-id ouro-id))
-        (row:object{AcquisitionDominanceV2.DOM|Epoch} (AQP-DOM.UR_Epoch fvt-id ouro-id RPS.BAR epoch))
+        (row:object{AcquisitionDominanceV3.DOM|Epoch} (AQP-DOM.UR_Epoch fvt-id ouro-id RPS.BAR epoch))
     )
     (map print
         [ (format "<(inject)> => {}" [_inject])
           (expect (format "<<DE2E-7>> the inject OPENED epoch 1: {}" [epoch]) 1 epoch)
           (expect (format "<<DE2E-8>> the history row carries a POSITIVE index delta: {}" [(at "drps" row)])
             true (> (at "drps" row) 0.0))
-          (expect (format "<<DE2E-9>> and the scalar the inject stamped is the one XI_DomScalar derives: {}"
+          (expect (format "<<DE2E-9>> and the point the inject stamped is the one derived from V: {}"
               [(at "g" row)])
-            expected-g (at "g" row))
+            (AQP-DOM.UC_DominanceScalar expected-v 0.0) (at "g" row))
+          ;;THE CEILING IS STORED ALONGSIDE, not recomputed at collect -- so a later edit to
+          ;;UCv_DominanceBaseThreshold or CT_DOM_MAX_SHARE cannot re-price an epoch a staker
+          ;;has not yet settled. Both columns come off the SAME V in one call, which is the
+          ;;only arrangement where they cannot disagree about which inject they describe.
+          (expect (format "<<DE2E-9g>> and its 800-permille ceiling came off the same V: {}"
+              [(at "cap" row)])
+            (AQP-DOM.UC_DominanceCap expected-v 0.0) (at "cap" row))
+          (expect (format "<<DE2E-9h>> the ceiling is 800 permille of V and the point is under it" [])
+            true (and (= (at "cap" row) (floor (* 0.8 expected-v) AQP-DOM.CT_DOM_PREC))
+                      (<= (at "g" row) (at "cap" row))))
           ;;A TREASURY IS SINGLE-TIER, so the row is keyed by the LANE sentinel and NOT by a member.
           ;;If this ever reads 0.0 while <drps> above is positive, the scope convention has drifted
           ;;and every settle on this lane would replay against an empty window.
@@ -453,10 +464,21 @@
             m (at "multiplier" split))
           (expect (format "<<DE2E-17b>> M > 1 for an elite holder, so RAW EXCEEDS the nominal total" [])
             true (and (> m 1.0) (> (at "raw" split) (at "total" split))))
-          (expect (format "<<DE2E-17c>> ...and all of it is Raw: a 60-of-100 share is UNDER a point of g x 4.29" [])
+          ;;THE COMPARISON IS NOW POINT-AFTER-CEILING vs FIGURE, and both sides moved on
+          ;;2026-12-03: the point is min(g x DEB, 0.8 x V) and the figure is the PRE-DEB
+          ;;BOOSTED score rather than the raw base. Written out rather than delegated to
+          ;;URC_UserDominanceFigure so the clamp is visible at the assertion.
+          (expect (format "<<DE2E-17c>> ...and all of it is Raw: a 60-of-100 share is UNDER the capped point" [])
             true (and (= (at "condensed" split) 0.0)
-                      (> (* (RPS.XI_DomScalar fvt-id) (AQP-DOM.URC_UserDominanceFactor anhd))
-                         (AQP-DOM.URC_ScoreEntityUserBaseWeight anhd pool-id 1 score-id))))
+                      (let*
+                          (
+                            (vv:decimal (RPS.XI_DomScalar fvt-id))
+                            (pt:decimal (* (AQP-DOM.UC_DominanceScalar vv 0.0)
+                                           (AQP-DOM.URC_UserDominanceFactor anhd)))
+                            (cp:decimal (AQP-DOM.UC_DominanceCap vv 0.0))
+                          )
+                          (> (if (> pt cp) cp pt)
+                             (RPS.URC_UserDominanceFigure anhd pool-id fvt-id 1 score-id)))))
         ])
 )
 (print "")
@@ -634,11 +656,19 @@
         (
             (below:string "DBL-98c486052a51")
             (above:string "DAB-98c486052a51")
-            (v:decimal (AQP-DOM.URHC_SumMemberBaseScores [score-id] [1]))
-            (g:decimal (RPS.XI_DomScalar fvt-id))
+            ;;V, THE POINT AND ITS CEILING, all off the one primitive the inject stamped --
+            ;;the same chain AQP-DOM walks internally, written out here so the fixture reads
+            ;;the mechanic rather than restating its answer.
+            (v:decimal (RPS.XI_DomScalar fvt-id))
+            (g:decimal (AQP-DOM.UC_DominanceScalar v 0.0))
+            (cap:decimal (AQP-DOM.UC_DominanceCap v 0.0))
             (m:decimal (AQP-DOM.URC_UserEliteMultiplier emma))
             (deb-factor:decimal (AQP-DOM.URC_UserDominanceFactor emma))
-            (base:decimal (AQP-DOM.URC_ScoreEntityUserBaseWeight emma pool-id 1 score-id))
+            (point:decimal (let ((u:decimal (* g deb-factor))) (if (> u cap) cap u)))
+            ;;PRE-DEB BOOSTED, not raw base (owner ruling 2026-12-03). On this vault the two
+            ;;coincide -- no boost link -- which is why the figure is read through the real
+            ;;dispatch rather than assumed: it has to keep agreeing when one does have a link.
+            (base:decimal (RPS.URC_UserDominanceFigure emma pool-id fvt-id 1 score-id))
             (split:object (AQP-RPSC.URC_LiveClaimableSplit emma fvt-id pool-id 1 score-id lane-id))
             (payout:decimal (at "total" split))
             (want-raw:decimal (at "raw" split))
@@ -660,15 +690,22 @@
             (lane-1:decimal (DPTF.UR_Supply lane-id))
         )
         (map print
-            [ (format "<(EMMA)> V={} g={} DEB={} M={} base={} · total {} = raw {} + condensed {}"
-                [v g deb-factor m base payout want-raw want-cond])
+            [ (format "<(EMMA)> V={} g={} cap={} DEB={} M={} point={} figure={} · total {} = raw {} + condensed {}"
+                [v g cap deb-factor m point base payout want-raw want-cond])
               (format "<(PROBE-SWEEP)> gc={} mc={} own={} collect-payout={} dust={} global-avail={}"
                 [gc-pre mc-pre own-pre pay-pre (- pay-pre own-pre) avail-pre])
               (format "<(collect)> => {}" [_collect])
               (expect (format "<<DE2E-40>> EMMA holds no elite AURYN, so her factor is the floor and her M is 1" [])
                 [1.0 1.0] [deb-factor m])
-              (expect (format "<<DE2E-41>> her base score is OVER her own Dominance Point: {} > {}" [base g])
-                true (> base (* g deb-factor)))
+              (expect (format "<<DE2E-41>> her figure is OVER her own Dominance Point: {} > {}" [base point])
+                true (> base point))
+              ;;THE CEILING IS NOT WHAT BIT HERE, and saying so is what keeps this a test of
+              ;;the THRESHOLD. EMMA's DEB is the floor 1.0, so her point is g untouched and
+              ;;well under 0.8 x V -- the two-leg split below is the curve's doing, not the
+              ;;ceiling's. If a future ladder change made the ceiling bind here, DE2E-42 would
+              ;;still pass while measuring something else entirely.
+              (expect (format "<<DE2E-41b>> and the 800-permille ceiling is NOT what clipped it: {} < {}" [(* g deb-factor) cap])
+                true (and (< (* g deb-factor) cap) (= point (* g deb-factor))))
               ;;THE ASSERTION THE WHOLE TRANSACTION IS FOR.
               (expect (format "<<DE2E-42>> BOTH halves are non-zero -- the threshold really bit" [])
                 true (and (> want-raw 0.0) (> want-cond 0.0)))

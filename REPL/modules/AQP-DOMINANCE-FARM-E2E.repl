@@ -109,11 +109,74 @@
             AQP-DOM.CT_DOM_NO_POINT (RPS.XI_DomScalar farm))
           ;;AND THE VAULT BRANCH DISAGREES WITH IT, which is the point of having two. A vault has
           ;;no policy floor at all, so its scalar is decided by the curve alone.
-          (expect (format "<<DFARM-6>> the vault branch runs a DIFFERENT computation: g={}"
+          (expect (format "<<DFARM-6>> the vault branch runs a DIFFERENT computation: V={}"
               [(RPS.XI_DomScalar vault)])
             true (>= (RPS.XI_DomScalar vault) AQP-DOM.CT_DOM_NO_POINT))
         ])
-)
+    ;;==== TX-DFARM-01 · 03 · the farm figure is WSTOA-denominated (DEFECT-LEDGER 8.60) ====
+    (print "--- [TX-DFARM-01 · 03 · the farm figure is WSTOA-denominated (DEFECT-LEDGER 8.60)] ---")
+    ;;WHAT 8.60 WAS. On a farm, V is a sum of WRAPPED-STOA values (staked LP amount x per-LP STOA
+    ;;worth) while the user's own dominance figure was a raw SCORE -- the LP amount, unpriced. The
+    ;;two sides of `is this holder above their dominance point` were therefore in DIFFERENT UNITS,
+    ;;measured ~103x apart on the owner's own OuroLpFarm, which is not a rounding difference but
+    ;;an opposite answer. Fixed 2026-12-03 by pricing the user's figure through the SAME per-LP
+    ;;valuation the member weight uses, so the figures telescope to V instead of merely resembling it.
+    (let*
+        (
+            (member:string (at 0 (RPS.URH_FvtEnabledScoreEntityIdsForFvt farm)))
+            (mtype:integer (RPS.UR_FVT-SEL|ScoreEntityType farm member))
+            (m-weight:decimal (RPS.URC_MemberFarmWeight farm mtype member))
+            ;;THE CONVERSION RATE, read straight off SWP rather than inferred from the weight:
+            ;;at zero stake the weight and the base are BOTH 0.0 and their ratio says nothing.
+            ;;The rate is a property of the swpair and is there whether anyone has staked or not.
+            (swpair:string (RPS.UR_FVT-SEL|Swpair farm member))
+            (per-lp:decimal (/ (SWP.UR_StoaValue swpair) (SWP.URC_LpCapacity swpair)))
+            (m-base:decimal (AQP-DOM.URHC_SumMemberBaseScores [member] [mtype]))
+            ;;A TRIPLET member ignores pool-id (the three legs each carry their own aqpool-link),
+            ;;so BAR is correct there and would be wrong for a plain score.
+            (pool-id:string
+                (if (= mtype AQP-DOM.CT_SCORE_ENTITY_TRIPLET)
+                    RPS.BAR
+                    (AQP-SCORE.UR_SCR|ScoreAqpoolLink member)))
+            (who:string KST.ANHD)
+            (raw-score:decimal (AQP-DOM.URC_ScoreEntityUserBaseWeight who pool-id mtype member))
+            (figure:decimal (RPS.URC_UserDominanceFigure who pool-id farm mtype member))
+        )
+        (map print
+            [ (format "<(farm units)> member={} type={} · member weight={} over member base={} · raw score={} -> figure={} · V_farm={}"
+                [member mtype m-weight m-base raw-score figure
+                 (RPS.URC_FarmInjectDenominatorFresh farm)])
+              ;;THE 8.60 PIN. The farm branch of URC_UserDominanceFigure gives the user a
+              ;;PROPORTIONAL SHARE of the member's own weight -- raw base over member base,
+              ;;times URC_MemberFarmWeight -- so the figures of every user of every member
+              ;;TELESCOPE to URC_FarmInjectDenominatorFresh instead of merely resembling it.
+              ;;Under the old code the left-hand side of `is this holder above their dominance
+              ;;point` was a raw SCORE and the right-hand side a WSTOA sum.
+              (expect (format "<<DFARM-10>> the user's farm figure is their SHARE of the member's weight" [])
+                (if (<= m-base 0.0) 0.0
+                    (floor (* raw-score (/ m-weight m-base)) 12))
+                figure)
+              ;;AND THE CONVERSION IS NOT THE IDENTITY, which it would have to be for the old
+              ;;base-score figure to have been accidentally right. This farm's LP prices at
+              ;;~0.0008 WSTOA per unit of score -- a factor of ~1,250 -- so DFARM-10 is
+              ;;measuring a real conversion and cannot rot into a tautology without this
+              ;;assertion saying so. READ OFF SWP, not inferred from the weight: at zero stake
+              ;;the weight and the base are both 0.0 and their ratio is undefined, which is
+              ;;exactly how the first version of this guard managed to be vacuous AND false.
+              (expect (format "<<DFARM-10b>> ...and the per-LP rate is NOT the identity: {}" [per-lp])
+                true (and (> per-lp 0.0) (!= per-lp 1.0)))
+              ;;BRANCH FOR BRANCH WITH THE DENOMINATOR. One member here, so its weight IS the
+              ;;whole farm's denominator -- which is the invariant URC_MemberFarmWeight exists
+              ;;to make structural: a copy would agree today and diverge at the next branch.
+              (expect (format "<<DFARM-10c>> the member's weight is the farm's whole denominator" [])
+                (RPS.URC_FarmInjectDenominatorFresh farm) m-weight)
+              ;;THE VAULT BRANCH IS A DIFFERENT QUANTITY AGAIN -- pre-DEB boosted score, with no
+              ;;conversion at all. Three bases now exist and this is the only function choosing.
+              (expect (format "<<DFARM-11>> the vault branch returns the PRE-DEB BOOSTED score instead" [])
+                (AQP-DOM.URC_ScoreEntityUserBoostedWeight who pool-id mtype member)
+                (RPS.URC_UserDominanceFigure who pool-id vault mtype member))
+            ])
+    ))
 (print "")
 (commit-tx)
 

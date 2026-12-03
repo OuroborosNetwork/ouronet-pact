@@ -2905,7 +2905,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
             )
             (ref-DOM::UC_MaxSleepYears
                 (ref-DALOS::UR_Elite-Tier-Major account)
@@ -2921,7 +2921,7 @@
         (let
             (
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
             )
             (UC_VestaForgeOutput amount
                 (ref-DOM::UCv_SleepingMultiplier years)
@@ -2939,7 +2939,7 @@
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
             )
             (UC_VestaForgeOutput amount
                 (ref-DOM::UCv_FrozenMultiplier
@@ -2988,7 +2988,7 @@
             \ capability owns every refusal and gets to phrase it with the account's own cap."
         (let
             (
-                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
             )
             (if (or (< years 1) (> years 25))
                 0.0
@@ -3003,7 +3003,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
                 (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
             )
             (if (< major 3)

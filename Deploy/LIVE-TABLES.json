@@ -1,5 +1,5 @@
 {
- "probed": "2026-12-02",
+ "probed": "2026-12-03",
  "node": "https://node2.stoachain.com",
  "note": "Written ONLY by _livetables.py --probe. Editing by hand reintroduces the assumption that lost eight tables in round V1.",
  "tables": {
@@ -20,6 +20,7 @@
   "AQP-ANK.P|MT": true,
   "AQP-ANK.P|T": true,
   "AQP-DOM.DOM|T|Epoch": true,
+  "AQP-DOM.DOM|T|Mint": true,
   "AQP-DOM.P|MT": true,
   "AQP-DOM.P|T": true,
   "AQP-DSA.DSA|T|Agency": true,
@@ -152,6 +153,7 @@
   "DSP.VestaEmission": true,
   "DSP.VestaEmission|Cursor": true,
   "DSP.VestaForge|Config": true,
+  "DSP.VestaForge|Ledger": true,
   "ELITE.P|MT": true,
   "ELITE.P|T": true,
   "EQUITY.P|MT": true,

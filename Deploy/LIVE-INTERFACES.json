@@ -1,5 +1,5 @@
 {
- "probed": "2026-12-02",
+ "probed": "2026-12-03",
  "node": "https://node2.stoachain.com",
  "note": "Written ONLY by _liveinterfaces.py --probe. Hand-editing reintroduces the assumption that aborted the V26 round at transaction 01.",
  "interfaces": {
@@ -13,7 +13,7 @@
    "live_bytes": 8722,
    "repo_bytes": 8722
   },
-  "AcquisitionDominanceV2": {
+  "AcquisitionDominanceV3": {
    "live": false,
    "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact"
   },
@@ -282,8 +282,14 @@
    "repo_bytes": 1365
   },
   "DispenserV11": {
-   "live": false,
-   "source": "2_CITIZEN/Stage_Z/03_DSP+.pact"
+   "live": true,
+   "source": "2_CITIZEN/Stage_Z/03_DSP+.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "91da8cfb66ba625e",
+   "live_sig_count": 81,
+   "live_bytes": 7404,
+   "repo_bytes": 7404
   },
   "DpdcCreateV3": {
    "live": true,

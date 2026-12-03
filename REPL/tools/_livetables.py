@@ -116,17 +116,16 @@ SHIPPING = {
     # whose DEPLOYED module does not declare it at all makes the chain answer "has no such
     # member", which is neither "absent" nor "exists", so the probe correctly reports
     # INCONCLUSIVE and records nothing.
-    "AQP-DOM.DOM|T|Mint":
-        "Deploy/PureV55/08_MANUAL_create-capacity-ledger-tables.pact -- the lane-token mint "
-        "ledger, keyed by reward token: base-paid / bonus-minted / below-minted / above-minted. "
-        "The only place the elite capacity expansion is observable in arrears, because the burn "
-        "and the two mints are supply movements on three DIFFERENT tokens.",
-    "DSP.VestaForge|Ledger":
-        "Deploy/PureV55/08_MANUAL_create-capacity-ledger-tables.pact -- the forge's own ledger: "
-        "what each of the four doors consumed and minted, per end form. Native VESTA supply "
-        "never says how much of itself exists because Raw was FROZEN at 2.25x rather than spent "
-        "at 1:1, and that uplift is the second half of the expansion coefficient.",
-
+    # EMPTIED 2026-12-03, BY THIS TOOL'S OWN STALENESS REPORT -- the seventh time, and not once
+    # by anyone remembering. `AQP-DOM.DOM|T|Mint` and `DSP.VestaForge|Ledger` were queued for
+    # PureV55 and both now EXIST on chain (`Deploy/LIVE-TABLES.json`, probed 2026-12-03), so
+    # `--check` reported `STALE QUEUE ... now EXISTS on chain; remove it from SHIPPING` and went
+    # red. That is the queue working as designed: a claim with an expiry, not a waiver list.
+    #
+    # PureV56 ADDS NO TABLE AND NEEDS NO ENTRY. It adds a COLUMN -- `DOM|Epoch.cap` -- to a
+    # table that has been live since PureV52, which is a different hazard with a different
+    # guard: `_newcolumnsafety.py`, and `03b_DOM.pact` was added to its watch list in the same
+    # round. A column needs no `create-table` and would be invisible here.
 }
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --
 # create it -- or the SOURCE RENAMED IT and the data sits under the old name, in which case

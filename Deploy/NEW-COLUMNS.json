@@ -152,7 +152,23 @@
    "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
    "first_seen": "2026-12-01",
    "why": "added to a schema whose rows already existed on chain"
+  },
+  "FVT|RPS|User.below-share": {
+   "field": "below-share",
+   "schema": "FVT|RPS|User",
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/00_AQP-SCHEMAS.pact",
+   "deployed_interface": "ouronet-ns.AcquisitionSchemasV3",
+   "first_seen": "2026-12-03",
+   "why": "added to a schema whose rows already existed on chain"
+  },
+  "DOM|Epoch.cap": {
+   "field": "cap",
+   "schema": "DOM|Epoch",
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact",
+   "deployed_interface": "ouronet-ns.AcquisitionDominanceV2",
+   "first_seen": "2026-12-03",
+   "why": "added to a schema whose rows already existed on chain"
   }
  },
- "probed": "2026-12-01"
+ "probed": "2026-12-03"
 }

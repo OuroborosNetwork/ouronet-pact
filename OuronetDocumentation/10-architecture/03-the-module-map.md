@@ -15,7 +15,7 @@ arrange.
   interface and no module.
 - **fn / cap** — counts of `defun` and `defcap` **forms** in the module body. A function declared in
   an interface and defined in the module is counted once here (the interface half is excluded),
-  which is why these sum lower than the tree-wide 10,123 on the front page. Different question,
+  which is why these sum lower than the tree-wide 10,139 on the front page. Different question,
   different number, both stated.
 - **sch/tbl** — `defschema` and `deftable` forms in the file.
 - **`@doc`** — the module author's own first clause, truncated. It is orientation, not a
@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-25 file(s) · 24 module(s) · 25 interface(s) · 54,313 lines
+25 file(s) · 24 module(s) · 25 interface(s) · 54,697 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -107,9 +107,9 @@ is*; that section answers *what it does and why*.
 | `AQP-ANK` | `STAGE_02/2_Core/03_AQP/01_ANK.pact` | 2,692 | 126 | 21 | 0/8 | Sovereign anchor module for AQP. |
 | `AQP-SCORE` | `STAGE_02/2_Core/03_AQP/02_SCORE.pact` | 6,118 | 271 | 41 | 1/13 | AQP-SCORE — sovereign acquisition scoring for AQP pools. |
 | `AQP-POOL` | `STAGE_02/2_Core/03_AQP/03_AQP.pact` | 5,131 | 259 | 24 | 0/13 | Sovereign acquisition-pool module. |
-| `AQP-DOM` | `STAGE_02/2_Core/03_AQP/03b_DOM.pact` | 1,100 | 42 | 7 | 2/4 | THE DOMINANCE POINT -- an AQP earning algorithm tied to the Elite Account, plus the per-account capacity terms that scale it. |
-| `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 6,467 | 379 | 10 | 0/19 | Recompute both counters from the membership and write them. |
-| `AQP-RPSC` | `STAGE_02/2_Core/03_AQP/04b_RPSC.pact` | 1,068 | 43 | 2 | 0/0 | AQP reward-engine COST and CLIENT surface. |
+| `AQP-DOM` | `STAGE_02/2_Core/03_AQP/03b_DOM.pact` | 1,365 | 49 | 7 | 2/4 | THE DOMINANCE POINT -- an AQP earning algorithm tied to the Elite Account, plus the per-account capacity terms that scale it. |
+| `RPS` | `STAGE_02/2_Core/03_AQP/04_RPS.pact` | 6,582 | 381 | 10 | 0/19 | Recompute both counters from the membership and write them. |
+| `AQP-RPSC` | `STAGE_02/2_Core/03_AQP/04b_RPSC.pact` | 1,072 | 43 | 2 | 0/0 | AQP reward-engine COST and CLIENT surface. |
 | `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 5,965 | 198 | 47 | 0/5 | THE FARM TEMPLATE GATE -- one predicate, called from every client function that can put a member into a farm: C_AddScoreEntity, C_RegisterScoreEntity,… |
 | `AQP-VCT` | `STAGE_02/2_Core/03_AQP/06_VCT.pact` | 3,826 | 144 | 15 | 0/2 | Sovereign vacate module that unwinds an AQP pool by returning every staked position to owners. |
 | `MTX-AQP` | `STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact` | 596 | 16 | 9 | 0/2 | Holds all AQP multi-transaction (defpact) flows. |
@@ -203,8 +203,8 @@ is*; that section answers *what it does and why*.
 | files | 111 |
 | module forms | 105 |
 | interface forms | 104 |
-| lines | 144,582 |
-| `defun` forms | 6,190 |
+| lines | 144,966 |
+| `defun` forms | 6,199 |
 | `defcap` forms | 1075 |
 | schemas / tables | 225 / 251 |
 <!-- @end:module-map -->
@@ -237,9 +237,9 @@ identical to a regex.)
 
 | figure | front page | this page | why |
 |---|---|---|---|
-| `defun` forms | 10,123 | **6,160** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,909** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
-| `defcap` forms | 1,076 | **1,071** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 144,582 | **144,582** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
+| `defun` forms | 10,139 | **6,199** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,940** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
+| `defcap` forms | 1,076 | **1,075** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
+| lines | 144,966 | **144,966** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
 
 **THIS TABLE IS HAND-MAINTAINED AND HAS DRIFTED EVERY TIME THE TREE MOVED.** Both columns it
 compares are GENERATED — the left from `_docsfigures.py`'s tree-wide counts, the right from the

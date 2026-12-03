@@ -698,7 +698,7 @@
             \ bytes from its deploy cap and ~26,000 from being undeployable by any means."
         (let*
             (
-                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (total:decimal
                     (RPS.URC_LiveClaimable user-id fvt-id pool-id score-entity-type
@@ -719,7 +719,11 @@
                                     (ref-DOM::URHC_BelowShare fvt-id reward-dptf-id scope
                                         (RPS.UR_FVT-RU|LastEpoch user-id fvt-id score-entity-id reward-dptf-id)
                                         lane-epoch
-                                        (ref-DOM::URC_ScoreEntityUserBaseWeight user-id pool-id
+                                        ;;THE SAME FIGURE THE COLLECT USES, through the same
+                                        ;;function -- a preview that chose its own basis would
+                                        ;;show a split the collect does not honour, and the
+                                        ;;farm/vault choice is exactly where that would happen.
+                                        (RPS.URC_UserDominanceFigure user-id pool-id fvt-id
                                             score-entity-type score-entity-id)
                                         (RPS.URC_ScoreEntityUserWeight user-id fvt-id pool-id
                                             score-entity-type score-entity-id)

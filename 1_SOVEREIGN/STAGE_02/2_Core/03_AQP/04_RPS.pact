@@ -416,6 +416,10 @@
     ;;FARM dominance floor in wrapped STOA (owner ruling, 2026-11-30). Vaults have none -- they
     ;;are denominated in raw score and the curve self-handles at the bottom.
     (defconst CT_DOM_FARM_FLOOR:decimal                 10000.0)
+    ;;MIRROR of AQP-DOM::CT_DOM_NO_POINT -- the `no dominance point existed for this inject`
+    ;;sentinel. Mirrored rather than read because a defconst is not on an interface and cannot
+    ;;be reached through a modref; pinned against its origin by [6.2.19] <<DOM-SENTINEL-PIN>>.
+    (defconst CT_DOM_NO_POINT:decimal                   -1.0)
     (defconst CT_SCORE_ENTITY_TRIPLET                   3)
     (defconst CT_MEMBERSHIP_MODE_BAR                    "BAR")
     (defconst CT_MEMBERSHIP_MODE_SCORE                  "SCORE")
@@ -1557,21 +1561,9 @@
             (fold (+) 0.0
                 (map
                     (lambda (score-entity-id:string)
-                        (if (UR_FVT-SEL|Delegation fvt-id score-entity-id)
-                            ;;DERIVED, NOT STORED (PureV42). This read the mirror, and with the
-                            ;;oracle off that mirror is written by nothing on a stake -- so S was
-                            ;;0 for a vault whose only member held 19 units, and every injection
-                            ;;took XI_DistributeInjectAmount's ESCROW branch. The function's name
-                            ;;says FRESH; this is what makes it so for a delegation member.
-                            (URC_MemberEffectiveCaptureUnits fvt-id score-entity-id)
-                            (URC_MemberLevel2Weight
-                                fvt-id
-                                (UR_FVT-SEL|ScoreEntityType fvt-id score-entity-id)
-                                score-entity-id
-                                (UR_FVT-SEL|Swpair fvt-id score-entity-id)
-                            )
-                        )
-                    )
+                        (URC_MemberFarmWeight fvt-id
+                            (UR_FVT-SEL|ScoreEntityType fvt-id score-entity-id)
+                            score-entity-id))
                     member-ids
                 )
             )
@@ -1634,6 +1626,66 @@
                 )
             )
             (floor (* staked-amount per-lp) CT_FVT_RPS_PREC)
+        )
+    )
+
+    (defun URC_UserDominanceFigure:decimal
+        (user-id:string pool-id:string fvt-id:string score-entity-type:integer
+         score-entity-id:string)
+        @doc "THE USER'S DOMINANCE FIGURE -- the quantity their own dominance point is compared \
+            \ against, and THE ONE PLACE that chooses the basis. It must be in the SAME UNITS \
+            \ as the g/cap columns XI_DomScalar feeds the epoch rows, because AQP-DOM divides \
+            \ one by the other and cannot see an FVT's class to check. \
+            \ CLOSES DEFECT-LEDGER 8.60. V on a farm is a sum of WRAPPED-STOA values while the \
+            \ user's figure used to be a raw SCORE, so the two sides of the comparison were in \
+            \ different units -- measured ~1,250x apart on the real OuroLpFarm, which is not a \
+            \ rounding difference but an opposite answer about whether a holder is above or \
+            \ below their point. \
+            \ FARM -> A PROPORTIONAL SHARE OF THE MEMBER'S OWN WEIGHT: the user's raw base over \
+            \ the member's total base, times whatever URC_MemberFarmWeight says that member is \
+            \ worth to the denominator. NOT `base x per-LP STOA`, and the difference is not \
+            \ cosmetic. \
+            \ (a) A DELEGATION MEMBER HAS NO SWPAIR. Its UR_FVT-SEL|Swpair is the `|` sentinel, \
+            \ so pricing per LP reads SWP|Pairs under key `|` and THE WHOLE COLLECT DIES with \
+            \ `No value found in table ouronet-ns.SWP_SWP|Pairs for key: |`. \
+            \ CustodiansVault-ps_bB-76OYCJ is a class-0 farm whose five members are ALL \
+            \ delegations, so this is measured rather than hypothetical -- the UI hit it first, \
+            \ on exactly this expression, before the collect path was written. \
+            \ (b) IN SPLIT|TVL MODE a member is worth the whole swpair TVL rather than its \
+            \ staked part, so a per-LP price would make the figures sum to LESS than V. \
+            \ Routing through URC_MemberFarmWeight makes the shares a PARTITION OF V by \
+            \ construction -- in every split mode and for every member kind -- because it is \
+            \ the SAME expression the denominator is, branch for branch. That is the invariant, \
+            \ not a coincidence to re-check at each change. \
+            \ ITS UNITS ARE THE MEMBER'S OWN: wrapped STOA for an LP member, delegation CAPTURE \
+            \ UNITS for a DSA one, exactly as V mixes the two. \
+            \ VAULT -> PRE-DEB BOOSTED score, base + boost (owner ruling 2026-12-03)."
+        (let
+            (
+                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
+            )
+            (if (!= (UR_FVT|FvtClass fvt-id) 0)
+                (ref-DOM::URC_ScoreEntityUserBoostedWeight user-id pool-id
+                    score-entity-type score-entity-id)
+                (let
+                    (
+                        ;;The member's own total base, triplet-aware. AQP-DOM already carries
+                        ;;this expression and RPS has no bytes to spare for a second copy; it
+                        ;;is 1 read for one member, 3 for a triplet.
+                        (m-base:decimal
+                            (ref-DOM::URHC_SumMemberBaseScores
+                                [score-entity-id] [score-entity-type]))
+                    )
+                    (if (<= m-base 0.0)
+                        0.0
+                        (floor
+                            (* (ref-DOM::URC_ScoreEntityUserBaseWeight user-id pool-id
+                                   score-entity-type score-entity-id)
+                               (/ (URC_MemberFarmWeight fvt-id score-entity-type score-entity-id)
+                                  m-base))
+                            CT_FVT_RPS_PREC))
+                )
+            )
         )
     )
 
@@ -1917,6 +1969,33 @@
         (if (= (UR_FVT|SplitMode fvt-id) CT_SPLIT_MODE_TVL)
             (URC_ResolveScoreEntityGhostWeight score-entity-type score-entity-id 0 swpair)
             (URC_MemberStakedStoaValue score-entity-type score-entity-id swpair)
+        )
+    )
+
+    (defun URC_MemberFarmWeight:decimal
+        (fvt-id:string score-entity-type:integer score-entity-id:string)
+        @doc "WHAT ONE FARM MEMBER IS WORTH TO THE INJECT DENOMINATOR -- and since 2026-12-03 \
+            \ the ONE expression of it. A DELEGATION member contributes its IDEAL capacity in \
+            \ capture-units; every other member contributes its mode-aware Level-2 weight \
+            \ (staked WSTOA worth, or the whole swpair TVL in SPLIT|TVL mode). \
+            \ FACTORED OUT of URC_FarmInjectDenominatorFresh because a SECOND caller appeared: \
+            \ URC_UserDominanceFigure needs the member's weight to compute a user's share OF \
+            \ it, and the two must agree BRANCH FOR BRANCH or the per-user figures stop being a \
+            \ partition of V. A copy would have agreed on the day it was written and diverged \
+            \ at the next branch added to either -- and the divergence is invisible in both \
+            \ halves while being wrong in the ratio, which is the whole shape of 8.60. \
+            \ THE DELEGATION BRANCH IS DERIVED, NOT STORED (PureV42). It used to read the \
+            \ capture mirror, and with the oracle off that mirror is written by nothing on a \
+            \ stake -- so S was 0 for a vault whose only member held 19 units and every \
+            \ injection took XI_DistributeInjectAmount's ESCROW branch. The caller's name says \
+            \ FRESH; this is what makes it so for a delegation member. \
+            \ AND IT IS WHY THE BRANCH CANNOT BE SKIPPED: a delegation member has NO swpair -- \
+            \ UR_FVT-SEL|Swpair answers the `|` sentinel -- so reaching URC_MemberLevel2Weight \
+            \ for one aborts on `No value found in table ouronet-ns.SWP_SWP|Pairs for key: |`."
+        (if (UR_FVT-SEL|Delegation fvt-id score-entity-id)
+            (URC_MemberEffectiveCaptureUnits fvt-id score-entity-id)
+            (URC_MemberLevel2Weight fvt-id score-entity-type score-entity-id
+                (UR_FVT-SEL|Swpair fvt-id score-entity-id))
         )
     )
 
@@ -3345,24 +3424,47 @@
 
     ;;Protection: Class 1 — Innate protection offered by URC_FarmInjectDenominatorFresh
     (defun XI_DomScalar:decimal (fvt-id:string)
-        @doc "The lane-level, TIER-FREE dominance scalar g. FARM: fresh staked-STOA sum against \
-            \ CT_DOM_FARM_FLOOR. VAULT: RAW total base score, no floor (owner, 2026-11-30). \
-            \ RAW in both senses -- no boost, no DEB, no bonus."
+        @doc "THE FVT VALUE V -- the dominance DENOMINATOR, not the dominance point. \
+            \ FARM: fresh staked-STOA sum, floored at CT_DOM_FARM_FLOOR. VAULT: fresh PRE-DEB \
+            \ BOOSTED total (base + boost) across enabled members, no floor. CT_DOM_NO_POINT \
+            \ when below either floor, which is the sentinel AQP-DOM reads to mean `no \
+            \ dominance point existed for this inject`. \
+            \ THE NAME IS WRONG AND CANNOT BE FIXED, so read this instead of it. It is declared \
+            \ on AcquisitionRewardPerShareV15, which is LIVE, and a deployed Pact interface \
+            \ cannot be edited -- not its signatures and not its text. Changing the name would \
+            \ bump the interface and cascade through AQP-FVT (86 references), AQP-EVCT, \
+            \ TS02-C3 and two AppReads, for a rename. The signature is unchanged, so every \
+            \ caller and the interface itself are untouched; only what the number MEANS moved. \
+            \ WHY V AND NOT g, 2026-12-03. The dominance point g and its 800-permille ceiling \
+            \ are BOTH functions of V through ladders that live in AQP-DOM, so AQP-DOM derives \
+            \ both at write time from this one primitive (see AQP-DOM::XE_WriteEpoch). Sending \
+            \ g would have meant sending the ceiling too, and XI_DomRecord's parameter list is \
+            \ frozen at seven by the same live interface. \
+            \ PRE-DEB BOOSTED ON VAULTS, owner ruling 2026-12-03, replacing the RAW base of \
+            \ 2026-11-30. It must agree with URC_UserDominanceFigure's vault branch: a base \
+            \ denominator under a boosted numerator inflates every holder's apparent share."
         (let*
             (
-                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
                 (farm:bool (= (UR_FVT|FvtClass fvt-id) 0))
                 (ids:[string] (if farm [] (URH_FvtEnabledScoreEntityIdsForFvt fvt-id)))
+                (v:decimal
+                    (if farm
+                        (URC_FarmInjectDenominatorFresh fvt-id)
+                        ;;FRESH, NOT the FVT|T|RewardAggregate `total-base-score` column: nothing
+                        ;;maintains that field, so it reads as its insert value for ever and the
+                        ;;vault branch returned NO_POINT always. See AQP-DOM.URHC_SumMemberBaseScores.
+                        (ref-DOM::URHC_SumMemberBoostedScores ids
+                            (map (lambda (s:string) (UR_FVT-SEL|ScoreEntityType fvt-id s)) ids))))
+                (floor-v:decimal (if farm CT_DOM_FARM_FLOOR 0.0))
             )
-            (ref-DOM::UC_DominanceScalar
-                (if farm
-                    (URC_FarmInjectDenominatorFresh fvt-id)
-                    ;;FRESH, NOT the FVT|T|RewardAggregate `total-base-score` column: nothing
-                    ;;maintains that field, so it reads as its insert value for ever and the
-                    ;;vault branch returned NO_POINT always. See AQP-DOM.URHC_SumMemberBaseScores.
-                    (ref-DOM::URHC_SumMemberBaseScores ids
-                        (map (lambda (s:string) (UR_FVT-SEL|ScoreEntityType fvt-id s)) ids)))
-                (if farm CT_DOM_FARM_FLOOR 0.0))
+            ;;The sentinel is applied HERE and not in AQP-DOM because the floor is CLASS-
+            ;;SPECIFIC and AQP-DOM cannot see an FVT's class. Downstream both derivations take
+            ;;a 0.0 floor and agree on a negative V, so the g/cap pair can never half-exist.
+            ;;Only the CLASS floor is applied here. AQP-DOM applies its own CT_DOM_MIN_VALUE
+            ;;to whatever survives, so a vault at V = 0.0 still answers NO_POINT downstream
+            ;;without this module mirroring a second threshold it does not own.
+            (if (< v floor-v) CT_DOM_NO_POINT v)
         )
     )
 
@@ -3371,15 +3473,27 @@
         (fvt-id:string reward-dptf-id:string score-entity-id:string epoch:integer
          g:decimal drps:decimal rps-after:decimal)
         @doc "Record one index movement in the lane's history. No-op at epoch 0. \
-            \ <score-entity-id> = the MEMBER on a farm, the lane sentinel on a vault. SECURE."
+            \ <score-entity-id> = the MEMBER on a farm, the lane sentinel on a vault. SECURE. \
+            \ <g> NOW CARRIES V, THE FVT VALUE, AND THE NAME IS A LIE THAT CANNOT BE FIXED. \
+            \ PACT CHECKS PARAMETER NAMES when a module implements an interface -- renaming \
+            \ this to `fvt-value` was tried on 2026-12-03 and the module stopped loading with \
+            \ `does not correctly implement the function XI_DomRecord`. \
+            \ AcquisitionRewardPerShareV15 is LIVE and a deployed interface cannot be edited, \
+            \ so the name is frozen for as long as V15 is; the alternative was bumping it and \
+            \ cascading through AQP-FVT (86 references), AQP-EVCT, TS02-C3 and two AppReads to \
+            \ rename one argument. \
+            \ AQP-DOM derives the dominance point AND its 800-permille ceiling from this \
+            \ number; see AQP-DOM::XE_WriteEpoch for why one primitive crosses the module \
+            \ boundary instead of two derivatives."
         (require-capability (SECURE))
         (if (= epoch 0)
             "not a dominance lane"
             (let
                 (
-                    (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                    (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
                 )
-                (ref-DOM::XE_WriteEpoch fvt-id reward-dptf-id score-entity-id epoch drps rps-after g)
+                (ref-DOM::XE_WriteEpoch fvt-id reward-dptf-id score-entity-id epoch drps
+                    rps-after g)
             )
         )
     )
@@ -4360,7 +4474,7 @@
     ;;Protection:          WU_RpsUser|PendingRewards
     (defun XI_1|FarmSplitInject:decimal
         (fvt-id:string reward-dptf-id:string amount:decimal S:decimal
-         dom-epoch:integer dom-g:decimal)
+         dom-epoch:integer dom-v:decimal)
         @doc "Split-at-inject (audit LP redesign / Stage 2): distribute <amount> across enabled FARM members by \
             \ their FRESH staked STOA value (member-slice = amount x W_i / S), advancing each member's Tier-1 \
             \ index L_i (member-deb-rps) by member-slice / total-deb — or parking in pending-member-rewards when \
@@ -4455,7 +4569,7 @@
                             ;; DOMINANCE_SPLIT only. A FARM's index is PER MEMBER, so the row is
                             ;; too -- a lane-level delta would replay every farm user against the
                             ;; whole farm's index. Delta spans the ptr flush (§11).
-                            (XI_DomRecord fvt-id reward-dptf-id score-entity-id dom-epoch dom-g
+                            (XI_DomRecord fvt-id reward-dptf-id score-entity-id dom-epoch dom-v
                                 (- new-li L-i) new-li)
                             ;; #10 credit: this member's routed slice enters its mini-vault (Tier-1 dust sweep).
                             ;; The FULL slice enters (net rides L_i, fee rides operator pending) so paid == routed.
@@ -4572,7 +4686,7 @@
                 0.0
                 (let*
                     (
-                        (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                        (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
                         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                         (scope:string (if (= (UR_FVT|FvtClass fvt-id) 0) score-entity-id BAR))
                         (raw:decimal
@@ -4580,7 +4694,7 @@
                                (ref-DOM::URHC_BelowShare fvt-id reward-dptf-id scope
                                    (UR_FVT-RU|LastEpoch user-id fvt-id score-entity-id reward-dptf-id)
                                    lane-epoch
-                                   (ref-DOM::URC_ScoreEntityUserBaseWeight user-id pool-id score-entity-type score-entity-id)
+                                   (URC_UserDominanceFigure user-id pool-id fvt-id score-entity-type score-entity-id)
                                    (URC_ScoreEntityUserWeight user-id fvt-id pool-id score-entity-type score-entity-id)
                                    (ref-DOM::URC_UserDominanceFactor user-id)
                                    (ref-DPTF::UR_Decimals reward-dptf-id))))
@@ -4646,7 +4760,7 @@
                 (ref-TFT:module{TrueFungibleTransferV4} TFT)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
                 (below:string (UR_FVT-RG|BelowDptfId fvt-id reward-dptf-id))
                 (above:string (UR_FVT-RG|AboveDptfId fvt-id reward-dptf-id))
                 (prec:integer (ref-DPTF::UR_Decimals reward-dptf-id))
@@ -4967,14 +5081,15 @@
                         ;; DOMINANCE_SPLIT only; 0/0.0 otherwise. In the FLUSH branch on purpose:
                         ;; an ESCROW inject moves no index and must not burn an epoch (§23).
                         (dom-epoch:integer (XI_DomOpenEpoch fvt-id reward-dptf-id))
-                        (dom-g:decimal (if (= dom-epoch 0) 0.0 (XI_DomScalar fvt-id)))
+                        ;;V, not g -- AQP-DOM derives the point and its ceiling from it.
+                        (dom-v:decimal (if (= dom-epoch 0) 0.0 (XI_DomScalar fvt-id)))
                     )
                     (let
                         (
                             ;; farm split RETURNS the DSA uptime shortfall (0 for a normal farm); vault/treasury has none.
                             (royalty:decimal
                                 (if (= (UR_FVT|FvtClass fvt-id) 0)
-                                    (XI_1|FarmSplitInject fvt-id reward-dptf-id eff denominator dom-epoch dom-g)
+                                    (XI_1|FarmSplitInject fvt-id reward-dptf-id eff denominator dom-epoch dom-v)
                                     (let
                                         (
                                             (gained:decimal (UC_ComputeInjectGainedRps eff denominator))
@@ -4983,7 +5098,7 @@
                                         (WU_RpsGlobal|CurrentRps fvt-id reward-dptf-id (+ old-g gained))
                                         ;; VAULT/TREASURY: one shared index, so ONE history row per
                                         ;; inject under the lane sentinel -- O(1) in members.
-                                        (XI_DomRecord fvt-id reward-dptf-id BAR dom-epoch dom-g
+                                        (XI_DomRecord fvt-id reward-dptf-id BAR dom-epoch dom-v
                                             gained (+ old-g gained))
                                         0.0)
                                 )

@@ -552,3 +552,251 @@ derived from the same narrower quantity, so they agreed and were both wrong.
 `URC_LiveClaimable`'s `@doc` already called itself *"a UI hint, not a promise"* for exactly that
 under-estimate; nothing re-examined its standing when the split turned an amount into a
 denomination. `DEFECT-LEDGER` §8.62.
+
+---
+
+## 12. The CEILING, and the three bases — 2026-12-03, `Deploy/PureV56`
+
+Everything above describes the point as `g × m_u` with no upper bound. **That was wrong in three
+ways, all in the same place, and none of them in a formula.**
+
+### 12.1 Why all three survived every test
+
+Every quantity in this subsystem is a `decimal`. A staked-STOA worth, a base score, a pre-DEB
+boosted score and a DEB score are the **same type** and silently interchangeable. Each ladder is
+pinned against its published figures and each was **right**:
+
+- `UCv_DominanceBaseThreshold` — pinned against both published figures (15.21 and 4.56). Correct.
+- `UC_DominanceDebFactor` — pinned against the full 50-bracket `CT_DEB` ladder. Correct.
+
+The quantity that was wrong was **the product, as a share of the pool** — and it **was not a named
+value anywhere in the code**, so there was nothing for an assertion to attach to. It became visible
+only when the UI gave it a name and a unit and put it on a screen next to 1000‰.
+
+**This is the generalisable finding of the whole subsystem: the defect lives in the join.** §8.60
+reached it from the other end — two correct quantities, compared in different units.
+
+### 12.2 The ceiling — 800‰
+
+> **OWNER RULING, 2026-12-03:** *"i would go for max 800 promile dominance point."*
+
+```pact
+CT_DOM_MAX_SHARE = 0.8
+point_e = min(g_e × m_u, cap_e)        cap_e = CT_DOM_MAX_SHARE × V_e
+```
+
+**It is a share of `V`, not of the holder's figure, and that is the only version that bites.**
+`min(figure, point)` already clamps at `V` because no figure can exceed it, so capping the point at
+`V` would change nothing at all. `0.8 × V` sits **below the figure of anyone holding more than 80%
+of the pool**, and those are precisely the holders the split exists to push into ABOVE.
+
+The corollary — pinned by `<<DOM-CAP-13>>` — is that **a holder under the ceiling is bit-identical
+with and without it**. The ceiling bounds the *point*; it is not a tax on ordinary stakers.
+
+**The ladder alone exceeds 800‰ at the bottom, with no DEB at all.** `pct = sn / log_sl(V)` and
+`log_sl(V)` collapses towards 1 as `V` approaches the base:
+
+| `V` | published threshold | `g` | ceiling | clipped? |
+|---:|---:|---:|---:|---|
+| 10 | **84.508859%** | 8.450885 | 8.0 | **yes** |
+| 100 | 42.250182% | 42.250182 | 80.0 | no |
+| 10,000 | 20.894078% | 2,089.41 | 8,000 | no |
+| 100,000 | 15.206151% | 15,206.15 | 80,000 | no |
+| 452,095,562 | 0.882208% | 3,988,423 | 361,676,450 | no |
+
+So the curve is **not self-limiting**, which is the thing it most looks like it ought to be
+(`<<DOM-CAP-06/07/08>>`). And the measured case needed no such edge: Stoicism's base point is
+~241‰ and a top-of-ladder DEB of 4.71 lifts it to **1,134.85‰** — an ordinary account on an
+ordinary vault.
+
+### 12.3 Stored, not recomputed — and `V` is what crosses the module boundary
+
+`cap` is a **new column on `DOM|Epoch`**, written at inject beside `g`.
+
+**Why stored:** both are functions of `V` through ladders that live in code. Recomputing at settle
+would let an edit to `UCv_DominanceBaseThreshold` or to `CT_DOM_MAX_SHARE` **re-price epochs a
+staker has not yet settled** — history they are owed against.
+
+**Why `V` and not `g` is what RPS sends:** `RPS::XI_DomRecord` is declared on
+`AcquisitionRewardPerShareV15`, which is **live**, so its parameter list is **frozen at seven** and
+could not carry a second derivative. Sending the primitive and deriving both inside
+`AQP-DOM::XE_WriteEpoch` shipped the ceiling **without bumping V15** and cascading through AQP-FVT
+(86 references), AQP-EVCT, TS02-C3 and two AppReads. It also means the two columns come off the
+**same `V` in one call**, which is the only arrangement in which they cannot disagree about which
+inject they describe (`<<DE2E-9g/9h>>`).
+
+**Pact checks parameter NAMES on `implements`.** Renaming that slot to `fvt-value` was tried and
+the module stopped loading: *"does not correctly implement the function XI_DomRecord from Interface
+ouronet-ns.AcquisitionRewardPerShareV15"*. So **two names outlive their meanings** for as long as
+V15 does, and both say so in their own `@doc`:
+
+| name | now returns / carries |
+|---|---|
+| `RPS::XI_DomScalar` | **`V`, the FVT value** — not the scalar `g` |
+| `RPS::XI_DomRecord`'s `g` parameter | **`V`** |
+
+### 12.4 The three bases
+
+> **OWNER RULING, 2026-12-03:** *"for farms we leave as is, and for vaults we apply it to pre Deb
+> boosted scores."*
+
+| class | `V` (lane side) | user figure | unit |
+|---|---|---|---|
+| farm (0) | `URC_FarmInjectDenominatorFresh` = Σ `URC_MemberFarmWeight` | `URC_MemberFarmWeight(member) × userBase / memberBase` | **the member's own** — WSTOA for an LP member, capture units for a DSA one |
+| vault / treasury (1, 2) | `URHC_SumMemberBoostedScores` | `URC_ScoreEntityUserBoostedWeight` | **pre-DEB boosted** |
+
+`RPS::URC_UserDominanceFigure` is the **only** place that chooses, and both the collect
+(`URHC_BelowShareOfPayout`) and the preview (`AQP-RPSC::URC_LiveClaimableSplit`) go through it — a
+preview that picks its own basis shows a split the collect will not honour.
+
+**The farm branch is a SHARE, not a price, and the first version was a price.** Writing it as
+`base-score × per-LP STOA value` is the obvious reading of *"convert the score to WSTOA"*, it is
+what this section said for several hours, and **it would have killed every collect on a delegation
+farm.** A DSA member has no swpair — `UR_FVT-SEL|Swpair` answers the `|` sentinel — so a per-LP
+price reads `SWP|Pairs` under key `|`:
+
+```
+No value found in table ouronet-ns.SWP_SWP|Pairs for key: |
+```
+
+`CustodiansVault-ps_bB-76OYCJ` is a class-0 farm whose **five members are all delegations**.
+
+**The UI had already hit it, on exactly this expression, and had already written down the rule that
+prevents it.** `useVestaDominance.ts`'s `barCode` comment:
+
+> *"the bar's weights must be the SAME expression the denominator is, branch for branch, so a
+> future branch added there is a visible divergence here rather than a dead screen."*
+
+So the farm figure is `URC_MemberFarmWeight(member) × userBase / memberBase`, and
+`URC_MemberFarmWeight` was **factored out of `URC_FarmInjectDenominatorFresh`** so the two are one
+expression rather than two that agree today. That makes the shares a **partition of `V`** by
+construction, in every split mode and for every member kind:
+
+```
+Σ over users of ( memberWeight × base_u / memberBase )  =  memberWeight
+Σ over members                                          =  Σ memberWeight  =  V
+```
+
+It also fixes `SPLIT|TVL` mode for free — where a member is worth the whole swpair TVL rather than
+its staked part, and a per-LP price would have made the figures sum to **less** than `V`. **The
+units are the member's own**: wrapped STOA for an LP member, delegation capture units for a DSA
+one, exactly as `V` mixes the two. The front end may only print the STOA glyph when `delegMembers
+= 0`, which it already enforces for the same reason.
+
+**Pre-DEB, and NOT the DEB column, for a reason that is pure arithmetic.** `total-deb-score` is
+`(base + boost) × Elite-DEB`, and the user's own figure carries the **same** factor:
+
+```
+point / figure  =  (g × DEB) / (figure × DEB)  =  g / figure
+```
+
+Applying dominance to the **final** score would have **annihilated this entire specification** —
+the DEB term of §2.2 would have had no effect whatsoever — while every assertion stayed green. This
+is why the owner's question *"would it be different applied to base score instead of final score"*
+had to be answered before the round was built and not after.
+
+**"Pre-DEB boosted" is the sum of TWO columns, not the one called `boosted`.**
+`SCR|T|Score.total-boosted-score` holds the **boost part alone** (`02_SCORE.pact`'s own comment:
+*"the boost PART"*), so reading it by itself values a member at its boost and reads **0.0 for every
+member with no boost link** — most of them. `URC_ScoreBoostedTotal` and
+`URC_UserScoreBoostedTotal` exist so the two-column reading is written down once.
+
+**It also fixes the additive satellite.** A satellite carries `base-score = 0.0` with a positive
+`boosted-score`, so under the old base-only figure its holder's `k` was `0.0` and their **whole
+accrual went to ABOVE**. The sum makes them visible.
+
+### 12.5 `UC_BelowFromEpochs` had to be rewritten, and that is the real content
+
+The old body could not express §12.4:
+
+```pact
+(k:decimal (/ deb-score base-score))
+(* d (* k (min base-score (* g dom-factor))))
+```
+
+`base-score` was doing **two unrelated jobs** — the dominance figure inside the `min`, *and* the
+denominator of the boost carrier `k`. Algebraically that equals `deb × min(1, point/figure)`
+**only while the dominance figure IS the payment basis.** The whole of §8.60 is that they are not.
+
+The share form:
+
+```
+raw = Σ over epochs of  drps_e × deb × min(1, point_e / figure)
+```
+
+The units cancel **inside** the `min`, so the function's only requirement is that `figure`, `g` and
+`cap` agree **with each other** — and `deb-score`, denominated in reward tokens, is no longer
+entangled with them.
+
+**Feeding the old form a converted figure would have multiplied every farm payout by the conversion
+factor** — which on the real `OuroLpFarm` is **1,250** (`<<DFARM-10b>>`: the per-LP rate is
+0.0008000169 WSTOA per unit of score).
+`<<DOM-CAP-14/14b>>` pin the invariance (scale figure, `g` and `cap` together by 100× ⇒ identical
+Raw); `<<DOM-CAP-15>>` pins the error it replaces (a 100× figure against an unscaled point pays
+**50 instead of 5,000**).
+
+### 12.6 The legacy row, and the overloaded sentinel
+
+`DOM|T|Epoch` has been **live since PureV52**, so `cap` is **a column newer than the table** — the
+shape that froze chain 0 for ~16h on 2026-11-09. Every Primal lane reads **epoch 0** today, so no
+row exists, *but the window between the probe and the deploy is open and one inject closes it*, and
+an unguarded binding aborts **every collect on every dominance lane, permanently.**
+
+`UR_Epoch` reads the row as a **bare `object`** through `try {}` and tests `contains`. A pre-V56
+row reads as **uncapped**, which makes the sentinel mean two things:
+
+| column | negative value means |
+|---|---|
+| `g` | **no dominance point existed** for that inject — the whole slice is Raw |
+| `cap` | **no ceiling was recorded** — the point is unbounded, as it was when the row was written |
+
+Stated at both ends because it is the kind of overload that reads as a bug. Without the `>= 0.0`
+guard, `min(u, -1.0)` is `-1.0`, the epoch silently becomes a no-point one, and a legacy row pays
+**all Raw** on an epoch whose threshold really did bite. It does not error — **it just stops
+splitting.** `<<DOM-26b/26c/26d>>`.
+
+**The bare `object` annotation is load-bearing**: annotating the binding with the schema makes
+`try`'s own `{}` fallback fail the runtime typecheck. Caught by `<<DFARM-9>>`, the one assertion in
+the tree that reads an epoch row which does not exist.
+
+`_newcolumnsafety.py` **was not watching this schema** — the third time that registry has been
+found blind to the schema about to change. `03b_DOM.pact` is now in it, pinned to the **pre-column**
+interface (`V2`): an older baseline over-reports and never under-reports, while a hand-advanced one
+silently stops watching.
+
+### 12.7 The `mx-` corollary — vault dominance now reads the base score, where `mx-` lives
+
+Because the vault figure is `base + boost`, and `mx-frozen` / `mx-sleeping` feed the **base** score
+(`03_AQP.pact:2356` — `target = Σn × 1.0 + Σf × mx-frozen + Σ ledger(sleeping)`), those multipliers
+are now inside the dominance figure. They were **already** there before this round; option C did
+not introduce them.
+
+> **OWNER POSITION, 2026-12-03:** *"We are already giving extra multipliers for sleeping and frozen
+> tokens I don't think we should be weighting them extra again, so VestaPower should be having also
+> 1,0 for both multipliers."*
+
+**Verified, and it holds for VESTA only.** A plain `VST|C_Freeze` is strictly **1:1**:
+
+```pact
+;;1]Freezer sends dptf to VST|SC_NAME ...   (C_Transfer patron executor VST|SC_NAME dptf amount)
+;;2]VST|SC_NAME mints F|dptf                (C_Mint patron VST|SC_NAME f-dptf amount)
+;;3]VST|SC_Name sends F|dptf to freeze-output
+```
+
+So VESTA's up-to-2.25× uplift comes entirely from the **forge** (`DSP::C_MintFrozenVesta`), which
+is Vesta's own mechanic — and `mx-frozen = 2.998` compounds on top of it.
+
+| score | where the lock is paid | flattening to 1.0 |
+|---|---|---|
+| `VestaPower-yyjX6W3vjtLJ` | the **forge**, up to 2.25× *before* freezing | removes a genuine double-count ✔ |
+| `StoicPower-8dDr4Cq6glCH` | **nowhere** — `VST\|C_Freeze` is 1:1 | removes the only reward for locking ✗ |
+| `UnityPower-g7T0BfIwYqWN` | **nowhere** | same |
+
+**Open decision.** Flattening Stoicism and Unity may still be what the owner wants (it makes
+dominance purely about size), but it is a *different* decision and was not bundled into V56.
+
+**And it is not a config flip.** Changing `mx-*` triggers the re-rate/backfill engine across
+holders, and `PureV52/17`'s own header says to do it *before any frozen or sleeping position
+exists*. `PureV52/17` already flattened `UnifiedMiningIndex-yyjX6W3vjtLJ` (**VestaMinerVault**);
+`VestaPower-yyjX6W3vjtLJ` (**VestaMakerVault**, the one carrying a dominance lane) was **not** —
+same block-hash suffix, different scores, which is exactly why it was missed.

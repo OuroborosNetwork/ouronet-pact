@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `NhHIhtR8Cq1lTgrI9mwDTK6URfEtTQtwIjqFVZ2EOnc` |
+| module hash | `Era-idXDZlaUTDFSYW6mcDW3UKV6OwZddTOtpZ4cp4k` |
 | deployed size | 146,558 characters |
 | implements | — |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` |

@@ -3608,6 +3608,133 @@ ROUNDS["2026-12-v55-elite-capacity"] = {
     "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
 }
 
+ROUNDS["2026-12-v56-dominance-ceiling"] = {
+    "why": "A CEILING ON THE DOMINANCE POINT, AND THE TWO BASES IT IS MEASURED AGAINST. Three "
+           "defects, all in the same join, none of them in any formula: DEFECT-LEDGER 8.63 "
+           "(the point had no upper bound and read 1,134.85 permille on a LIVE vault) and 8.60 "
+           "(on every farm the point and the user's figure were in DIFFERENT UNITS, ~1,250x "
+           "apart), plus the owner's reversal of the vault dominance basis. "
+           "\n\n"
+           "NOTHING HAS EVER RUN. All five Primal lanes read epoch 0 on 2026-12-03, so no "
+           "dominance point has ever been applied to a payout and no epoch row exists. That is "
+           "what makes a SCHEMA CHANGE free here and it will not be true again. "
+           "\n\n"
+           "(1) THE CEILING. The point is g x m_u and BOTH factors grow -- g/V runs 0.88 to 845 "
+           "permille across the published ladder, m_u runs 1.0 to 4.71 across CT_DEB -- and "
+           "nothing bounded the product. Once point >= V every holder is `below their "
+           "dominance point`, the share is 1.0 for everybody, and a DOMINANCE_SPLIT lane pays "
+           "100% BELOW and 0% ABOVE: the ABOVE token (CVESTA) would have had no issuance path "
+           "at all on Stoicism. OWNER RULING: \"i would go for max 800 promile dominance "
+           "point.\" CT_DOM_MAX_SHARE = 0.8, stored per epoch in a new DOM|Epoch.cap column. "
+           "\n\n"
+           "IT IS A SHARE OF V AND NOT OF THE HOLDER'S FIGURE, which is the only version that "
+           "bites: min(figure, point) already clamps at V because no figure exceeds it, so "
+           "capping at V would change nothing. 0.8 x V sits below the figure of anyone holding "
+           "more than 80% of the pool -- exactly the holders the split exists to push into "
+           "ABOVE -- and a holder UNDER the ceiling is bit-identical with and without it. "
+           "\n\n"
+           "AND IT IS STORED, NOT RECOMPUTED AT COLLECT. Both g and cap are functions of V "
+           "through ladders that live in code; recomputing at settle would let a ladder edit "
+           "RE-PRICE epochs a staker has not yet settled. XE_WriteEpoch evaluates both once, "
+           "from one V, in one call -- which is also the only arrangement in which the two "
+           "columns cannot disagree about which inject they describe. "
+           "\n\n"
+           "(2) THE FARM UNIT MISMATCH (8.60). V on a farm is a sum of WRAPPED-STOA values "
+           "(URC_FarmInjectDenominatorFresh) while the user's figure was a raw SCORE -- the LP "
+           "amount, unpriced. OWNER RULING: \"for farms we leave as is, and for vaults we apply "
+           "it to pre Deb boosted scores.\" So V stays WSTOA and the USER's figure was "
+           "converted to meet it, keeping the common denominator a multi-LP farm needs. "
+           "\n\n"
+           "UC_BelowFromEpochs COULD NOT EXPRESS THAT AND WAS REWRITTEN. Its old body was "
+           "`(deb/base) x min(base, point)`, in which `base` did TWO unrelated jobs: the "
+           "dominance figure inside the min AND the denominator of the boost carrier k. That "
+           "equals `deb x min(1, point/figure)` only while the dominance figure IS the payment "
+           "basis, which is the whole defect. In the SHARE form the units cancel INSIDE the "
+           "min, so the function's only requirement is that figure, g and cap agree with each "
+           "OTHER -- and deb-score, denominated in reward tokens, is no longer entangled with "
+           "them. Feeding the old form a converted figure would have multiplied every farm "
+           "payout by the conversion factor. "
+           "\n\n"
+           "(3) THE VAULT BASIS, REVERSED. 2026-11-30 ruled dominance on RAW BASE (`boosts buy "
+           "yield, not dominance`); 2026-12-03 reverses it to PRE-DEB BOOSTED for vaults, "
+           "because the sleeping and frozen weights the mx- multipliers apply ALREADY sit in "
+           "base -- so base-vs-boosted was never the line between stake and reward, it was a "
+           "line between two kinds of reward. "
+           "\n\n"
+           "PRE-DEB AND NOT THE DEB COLUMN, AND THE REASON IS ARITHMETIC. total-deb-score is "
+           "(base + boost) x Elite-DEB and the user's own figure carries the SAME DEB factor, "
+           "so a ratio built from the deb columns cancels it EXACTLY: point/figure = "
+           "(g x DEB)/(figure x DEB). Applying dominance to the final score would have "
+           "annihilated V55's entire mechanic while every assertion stayed green. "
+           "\n\n"
+           "PRE-DEB BOOSTED IS THE SUM OF TWO COLUMNS, not the one called `boosted`. "
+           "SCR|T|Score.total-boosted-score holds the BOOST PART ALONE (02_SCORE.pact's own "
+           "comment: `the boost PART`), so reading it by itself values a member at its boost "
+           "and reads 0.0 for every member with no boost link -- which is most of them. The "
+           "name of that column is the trap. URC_ScoreBoostedTotal and "
+           "URC_UserScoreBoostedTotal exist so the two-column reading is written ONCE. "
+           "\n\n"
+           "ONE FUNCTION CHOOSES THE BASIS -- RPS::URC_UserDominanceFigure -- reached by BOTH "
+           "the collect (URHC_BelowShareOfPayout) and the preview "
+           "(AQP-RPSC::URC_LiveClaimableSplit), because a preview that picks its own basis "
+           "shows a split the collect will not honour. URC_PerLpStoaValue was factored OUT of "
+           "URC_MemberStakedStoaValue, which carried the division inline: two copies of a "
+           "valuation whose entire purpose is to be compared against itself is how a "
+           "divergence stays invisible in both halves and wrong in the ratio. "
+           "\n\n"
+           "NO INTERFACE BUMP FOR RPS, AND THE SAVING IS SEVEN MODULES. V is what crosses the "
+           "module boundary, not g -- RPS::XI_DomRecord is declared on "
+           "AcquisitionRewardPerShareV15, which is LIVE, so its parameter list is frozen at "
+           "seven and could not carry a second derivative. Sending the primitive and deriving "
+           "both in AQP-DOM shipped the ceiling without bumping V15 and cascading through "
+           "AQP-FVT (86 references), AQP-EVCT, TS02-C3 and two AppReads. "
+           "\n\n"
+           "AND PACT CHECKS PARAMETER NAMES ON `implements`: renaming that slot to `fvt-value` "
+           "was tried and the module stopped loading (`does not correctly implement the "
+           "function XI_DomRecord`). So the name outlives its meaning for as long as V15 does, "
+           "and says so in its own @doc. XI_DomScalar is the same case -- it now returns V. "
+           "\n\n"
+           "THE NEW COLUMN IS GUARDED, and that is NOT belt-and-braces. DOM|T|Epoch has been "
+           "LIVE since PureV52 (Deploy/LIVE-TABLES.json, probed 2026-12-03), so `cap` is a "
+           "column NEWER THAN THE TABLE -- the shape that froze chain 0 for ~16h on 2026-11-09. "
+           "Every lane reads epoch 0 today, but the window between that probe and this deploy "
+           "is open and ONE inject by the emission cronoton closes it, and an unguarded binding "
+           "aborts EVERY collect on EVERY dominance lane permanently. UR_Epoch therefore reads "
+           "the row as a BARE object through `try {}` and tests `contains`; a pre-V56 row reads "
+           "as UNCAPPED. The sentinel is overloaded on purpose and stated at both ends: a "
+           "negative <g> means `no point existed`, a negative <cap> means `no ceiling was "
+           "recorded`. "
+           "\n\n"
+           "_newcolumnsafety.py WAS NOT WATCHING THIS SCHEMA -- the third time that registry has "
+           "been found blind to the schema about to change. 03b_DOM.pact added, pinned to the "
+           "pre-column interface (V2) rather than to whatever is latest, because an older "
+           "baseline over-reports and never under-reports while a hand-advanced one silently "
+           "stops watching. "
+           "\n\n"
+           "CASCADE: `AcquisitionDominanceV2 -> V3`. No INTERFACE names it, so the first-order "
+           "cascade is four modules: AQP-DOM, RPS, AQP-RPSC, DSP (modref only). The DOT-PIN "
+           "closure makes the round eleven -- identical to V55's, and for V55's reason: a dot "
+           "call resolves at the CALLER's deploy time and a caller pinned to a superseded hash "
+           "aborts the moment the callee touches its own tables. "
+           "\n\n"
+           "FULL SPEC: `OuronetInformational/SPEC-vesta-elite-capacity.md`.",
+    "interfaces": ["AcquisitionDominanceV3"],
+    # THE DOT-PIN CLOSURE, verbatim from `--closure AQP-DOM,RPS,AQP-RPSC,DSP` -- the same seven
+    # files V55 needed, because the seed set is the same four modules.
+    "also": [
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact",
+    ],
+    "new": [],
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", None),
+              ("2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -5037,6 +5164,25 @@ LIVE_INTERFACES = {
     "AcquisitionRewardPerShareV15":        "faf61f3865c4e843b5667ad80425674f",
     "AcquisitionFarmsVaultsTreasuriesV11": "572957802222cbeb7e7db4085b2b6e7e",
     "AcquisitionVacateV12":                "9961159f5b2f4a0ad99757135e28a145",
+
+    # PureV56, 2026-12-03. ONE interface, and it is the one V55 BUMPED -- which is this
+    # registry's pattern running one round later: an interface you were right to SEND last time
+    # is an interface you must PIN this time, and the difference is invisible from the source.
+    # `DispenserV11` went live with V55 (`Deploy/PureV55/SHIPPED.json`, sealed 2026-12-03) and
+    # V56 ships `03_DSP+.pact` again only because DSP's modref to AcquisitionDominanceV2 has to
+    # become V3. The interface itself is untouched.
+    #
+    # Verified before pinning, as this registry's discipline requires: `Deploy/LIVE-INTERFACES
+    # .json` reports `identical: true` with `live_bytes == repo_bytes == 7404` and
+    # `signatures_match: true` over 81 signatures -- a BYTE comparison against
+    # `(at "code" (describe-module ...))`, not a signature match. The md5 below is of the same
+    # 7,404-byte block, taken from the tree.
+    #
+    # Caught by `_liveinterfaces.py --check` against the assembled round, which reported it as
+    # "EMITTED BUT LIVE ... THIS TRANSACTION WILL ABORT AND DEPLOY NOTHING" -- transaction 06,
+    # i.e. AQP-EVCT and DSP. Note which modules that is: AQP-EVCT would have been lost too,
+    # because an aborted transaction deploys NOTHING, not "everything except the interface".
+    "DispenserV11":                        "048bf8542c9928e3afc4d3892d684ac6",
 }
 
 

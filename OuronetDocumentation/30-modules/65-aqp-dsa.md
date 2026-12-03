@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `UVXxNmV25c0FqYa8YcHohmCNhJTErVBcMhboNW7fzgQ` |
+| module hash | `vP1S6H1CeQAJw8fZjug6mXvHyD0u1wlkDjoDhURrTaI` |
 | deployed size | 98,552 characters |
 | implements | `OuronetPolicyV2`, `DsaV8` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact` |

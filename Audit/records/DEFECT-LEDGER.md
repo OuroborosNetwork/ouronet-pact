@@ -5355,7 +5355,12 @@ one — and in both cases the written rule was correct, present, and read by the
 
 ## §8.60 — THE DOMINANCE POINT IS DERIVED IN ONE UNIT AND COMPARED IN ANOTHER, ON EVERY FARM
 
-**Status: OPEN, on-chain, reported to the owner 2026-12-02. Not fixed by this round.**
+**Status: FIXED, 2026-12-03, in `Deploy/PureV56`.** Never exploited: all five Primal lanes are at
+epoch 0, so no farm staker has ever settled against a dominance point. See *The fix* at the end
+of this section — the rest of the entry is the diagnosis as it stood when it was open, kept
+because the lesson is in the diagnosis and not in the patch.
+
+**Was: OPEN, on-chain, reported to the owner 2026-12-02. Not fixed by that round.**
 **Severity: it decides how much of a farm staker's Primal VESTA accrual is Raw and how much is
 Condensed, and the two readings give OPPOSITE answers.** Found while building the UI's dominance
 bar, by the only method that could have found it: putting both numbers on one screen.
@@ -5443,6 +5448,90 @@ places and both are a judgement about intent, not about code:
 
 The first is consistent with the ruling. Neither should be chosen by whoever next reads this
 file without asking.
+
+### The fix, 2026-12-03 — the owner picked the first, and the arithmetic was rewritten to allow it
+
+**OWNER RULING:** *"for farms we leave as is, and for vaults we apply it to pre Deb boosted
+scores."* So `V` stays WSTOA on farms and the USER's figure was converted to meet it — the option
+that keeps the common denominator a multi-LP farm needs.
+
+What made it more than a one-line conversion is that **`UC_BelowFromEpochs` could not express it.**
+Its old body was
+
+```pact
+(k:decimal (/ deb-score base-score))          ;; the boost carrier
+(* d (* k (min base-score (* g dom-factor)))) ;; per epoch
+```
+
+and `base-score` was doing **two unrelated jobs**: the dominance figure inside the `min`, and the
+denominator of `k`. Algebraically `(deb/base) × min(base, point)` equals `deb × min(1, point/base)`
+— but **only while the dominance figure and the payment basis are the same quantity.** The whole
+defect is that they are not. So the function was rewritten in the share form:
+
+```pact
+raw = SUM over epochs of  drps_e x deb x min(1, point_e / figure)
+```
+
+The units now cancel **inside** the `min`, which means the function's only requirement is that
+`figure`, `g` and `cap` agree **with each other** — and `deb-score`, which is denominated in
+reward tokens, is no longer entangled with them. Had the old form merely been fed a converted
+figure, every farm payout would have been multiplied by the conversion factor.
+
+The basis choice moved into **one** function, `RPS.URC_UserDominanceFigure`, reached by both the
+collect (`URHC_BelowShareOfPayout`) and the preview (`AQP-RPSC.URC_LiveClaimableSplit`) — because
+a preview that picks its own basis shows a split the collect will not honour:
+
+| class | `V` (lane side) | user figure | unit |
+|---|---|---|---|
+| farm (0) | `URC_FarmInjectDenominatorFresh` = Σ `URC_MemberFarmWeight` | `URC_MemberFarmWeight(member) × userBase / memberBase` | **the member's own** — WSTOA for an LP member, capture units for a DSA one |
+| vault / treasury (1, 2) | `URHC_SumMemberBoostedScores` | `URC_ScoreEntityUserBoostedWeight` | pre-DEB boosted score |
+
+`URC_MemberFarmWeight` was **factored out of** `URC_FarmInjectDenominatorFresh`, which carried the
+delegation/LP branch inline. Two copies of a valuation whose entire purpose is to be *compared
+against itself* is how a divergence stays invisible in both halves while being wrong in the ratio.
+
+**AND THE FIRST ATTEMPT WAS `base × per-LP STOA`, WHICH WOULD HAVE KILLED THE COLLECT.** A
+**delegation** member has no swpair — `UR_FVT-SEL|Swpair` answers the `|` sentinel — so pricing per
+LP reads `SWP|Pairs` under key `|` and aborts:
+
+```
+No value found in table ouronet-ns.SWP_SWP|Pairs for key: |
+```
+
+`CustodiansVault-ps_bB-76OYCJ` is a class-0 farm whose **five members are all delegations**, so
+every collect on a dominance lane there would have failed. The UI had hit exactly this expression
+months earlier and its own comment recorded the rule that saves it: *the bar's weights must be the
+SAME expression the denominator is, branch for branch.* The share form obeys that by construction —
+and it also fixes `SPLIT|TVL` mode, where a member is worth the whole swpair TVL rather than its
+staked part, so a per-LP price would have made the figures sum to **less** than `V`.
+
+**The farm figures now telescope to `V` exactly** rather than resembling it, and in EVERY mode and
+for every member kind, because the share form is unit-blind:
+
+```
+Σ over users of ( memberWeight × base_u / memberBase )  =  memberWeight
+Σ over members                                          =  Σ memberWeight  =  V
+```
+
+**Pinned by:**
+
+- `modules/AQP-DOMINANCE-FARM-E2E.repl` `<<DFARM-10>>` — the user's farm figure equals
+  `floor(base × memberWeight / memberBase)`, on the real `OuroLpFarm` triplet.
+- `<<DFARM-10b>>` — *and the conversion is not the identity*: that farm's LP prices at
+  **0.0008000169…** WSTOA per unit of score, a factor of **1,250** — this defect's magnitude made
+  concrete. At a rate of exactly 1.0 the old code would have been accidentally right and
+  `DFARM-10` could not tell the two bases apart, so the guard asserts its own non-vacuity.
+  **Read off SWP, not inferred from the weight** — at zero stake the weight and the base are both
+  `0.0` and their ratio is undefined, which is how the first version of this guard managed to be
+  vacuous *and* false at the same time.
+- `<<DFARM-10c>>` — the member's weight **is** the farm's whole denominator (one member here), so
+  the branch-for-branch identity is asserted and not just intended.
+- `<<DFARM-11>>` — the vault branch of the same function returns a **third** quantity (pre-DEB
+  boosted, unpriced), so the dispatch is tested and not just the farm arm of it.
+- `[6.2.19]_AQP-DOMINANCE.repl` `<<DOM-CAP-14/14b>>` — scaling `figure`, `g` and `cap` together
+  by 100× leaves Raw **identical**: the unit-agnosticism property the share form buys.
+- `<<DOM-CAP-15>>` — and a 100× figure against an **unscaled** point pays **50 instead of 5,000**.
+  The error is not small and not conservative: two orders of magnitude, in the direction of ABOVE.
 
 ### The lesson that generalises
 
@@ -5667,3 +5756,90 @@ three preconditions are genuine guards and not the thing under test.
 subtract, the asymmetry lands where it should: **`condensed` is EXACT for every collector**, and
 `raw`/`total` are a **floor** for a last claimant, short by the dust the collect will pay them as
 Raw. The figure a client cannot reconcile is now the one that can only be revised **upward**.
+
+---
+
+## §8.63 — THE DOMINANCE POINT HAD NO CEILING, AND ON A LIVE VAULT IT READ 1,134.85‰
+
+**Status: FIXED, 2026-12-03, in `Deploy/PureV56`. Never exploited — all five Primal lanes are at
+epoch 0, so no dominance point has ever been applied to a payout.** Found by the owner, on the
+UI, reading the Stoicism vault's own numbers:
+
+> *"this is the stoicism vault. it reads the dominance point at 1134 promile. isnt that capped at
+> a below of 1000 value from the pact code?"*
+
+It was not. Nothing anywhere bounded it.
+
+### What a dominance point above the pool means
+
+The point is `g × m_u`, and the Raw share of an accrual is `min(1, point / figure)` where `figure`
+is the holder's own position. A user's figure can never exceed `V`, so:
+
+**once `point ≥ V`, every holder in the pool is "below their dominance point", the share is 1.0
+for everybody, and the lane pays 100% BELOW and 0% ABOVE.** A DOMINANCE_SPLIT lane that mints only
+one of its two tokens is not a split. The ABOVE token — `CVESTA` on the Primal lanes — would have
+had **no issuance path at all** on that vault.
+
+### Why it drifted past 1,000‰ when the published curve never does
+
+Both factors grow, and nothing multiplied them together was ever bounded:
+
+| factor | source | range |
+|---|---|---|
+| `g / V` | `UCv_DominanceBaseThreshold`, the published ladder | 0.88‰ … **845‰** |
+| `m_u` | `UC_DominanceDebFactor`, the `CT_DEB` ladder | 1.0 … **4.71** |
+
+The ladder alone is enough at the bottom: `pct = sn / log_sl(V)` and the logarithm collapses
+towards 1 as `V` approaches its base, so **at `V = 10` the published threshold is 84.508859%** —
+`g = 8.450885` against a pool of 10. The curve is not self-limiting, which is the thing it most
+looks like it ought to be. Pinned by `<<DOM-CAP-06/07/08>>`.
+
+And the measured case needed no such edge: Stoicism's base point is ~241‰ and a top-of-ladder DEB
+of 4.71 lifts it to **1,134.85‰**. That is an ordinary account on an ordinary vault.
+
+### The fix
+
+`CT_DOM_MAX_SHARE = 0.8` — **800‰, owner ruling.** Stored per epoch in a new `DOM|Epoch.cap`
+column, derived at write time from the same `V` as `g`:
+
+```pact
+point_e = min(g_e × m_u, cap_e)      cap_e = 0.8 × V_e
+```
+
+Three decisions inside that are worth more than the constant:
+
+**1. The ceiling is a share of `V`, not of the holder's figure.** Capping the point at `V` would
+change nothing — `min(figure, point)` already clamps at `V` because no figure exceeds it. `0.8 × V`
+is below the figure of anyone holding more than 80% of the pool, and those are exactly the holders
+the split exists to push into ABOVE. Pinned by `<<DOM-CAP-13>>`: a holder *under* the ceiling is
+bit-identical with and without it, so the ceiling is not a tax on ordinary stakers.
+
+**2. It is STORED, not recomputed at collect.** Both `g` and `cap` are functions of `V` through
+ladders that live in code. Recomputing at settle would let an edit to `UCv_DominanceBaseThreshold`
+or to `CT_DOM_MAX_SHARE` **re-price epochs a staker has not yet settled** — history they are owed
+against. `XE_WriteEpoch` evaluates both once, from one `V`, in one call, which is also the only
+arrangement in which the two columns cannot disagree about which inject they describe
+(`<<DE2E-9g/9h>>`).
+
+**3. `V` crosses the module boundary, not `g`.** `RPS.XI_DomRecord` is declared on
+`AcquisitionRewardPerShareV15`, which is **live**, and a deployed Pact interface cannot be edited
+— so its parameter list is frozen at seven and could not carry a second derivative. Sending the
+primitive and deriving both in `AQP-DOM` shipped the ceiling **without bumping `V15`** and
+cascading through AQP-FVT (86 references), AQP-EVCT, TS02-C3 and two AppReads.
+
+**And Pact checks parameter NAMES on `implements`.** Renaming that slot from `g` to `fvt-value`
+was tried and the module stopped loading: `does not correctly implement the function XI_DomRecord
+from Interface ouronet-ns.AcquisitionRewardPerShareV15`. So the name outlives its meaning for as
+long as V15 does, and says so in its own `@doc` — the alternative was bumping a live interface to
+rename one argument.
+
+### The lesson
+
+**A product of two bounded factors is not bounded by either of them, and neither factor's own test
+can see the product.** `UCv_DominanceBaseThreshold` is pinned against both published figures and
+was right. `UC_DominanceDebFactor` is pinned against the full `CT_DEB` ladder and was right. The
+quantity that mattered — their product, as a share of the pool — **was not a named value anywhere
+in the code**, so there was nothing for an assertion to attach to. It became visible only when the
+UI gave it a name and a unit and put it on a screen next to 1000‰.
+
+That is the same finding as §8.60, reached from the other end: the defect lives in the join.

@@ -7,10 +7,9 @@
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/Stage_Z/03_DSP+.pact
 ;;
-;; TOTAL: 1 interface(s), 1 module(s), 11 table(s)
+;; TOTAL: 0 interface(s), 1 module(s), 11 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 2_CITIZEN/Stage_Z/03_DSP+.pact
-;;      interface  DispenserV11
 ;;      module     DSP
 ;;      table      P|T
 ;;      table      P|MT
@@ -88,172 +87,8 @@
 ;; with AQP-DOM's own DOM|T|Mint ledger (the elite expansion on the way IN), the two
 ;; together give the expansion coefficient the owner asked for: Primal funded -> Primal
 ;; consumed -> native VESTA minted, each leg measured rather than inferred.
-(interface DispenserV11
+;; DispenserV11: already deployed and unchanged -- see LIVE_INTERFACES
 
-
-
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;
-    ;;  [UC]
-    ;;
-    (defun UC_KosonicAutostakeSplit:[decimal] (input:decimal ip:integer))
-    (defun UC_OuroCeiling:decimal (block-height:integer))
-    (defun UC_EmissionDay:integer (block-height:integer))
-    (defun UC_EmissionDayFirstBlock:integer (day:integer))
-    (defun UCv_EmissionLegIndex:integer (leg:integer))
-    (defun UC_DailyOuroEmission:decimal (supply-ceiling:decimal current-ouro-supply:decimal ip:integer))
-    (defun UC_StageTwoEmission:[decimal] (current-ouro-supply:decimal ip:integer))
-    (defun UC_IgnisDistributionDay:integer (block-height:integer))
-    (defun UC_IgnisDistributionSplit:[decimal] (input:decimal ip:integer))
-    (defun UCv_IgnisDistributionLegIndex:integer (leg:integer))
-    (defun UC_VestaEmissionDay:integer (block-height:integer))
-    ;;
-    ;;  [UC]  -- the VESTA forge
-    ;;
-    (defun UC_VestaForgeOutput:decimal (amount:decimal multiplier:decimal precision:integer))
-    ;;
-    ;;  [UR/URC]  -- the emission ledger
-    ;;
-    ;;UR_OuroEmissionDay and URCv_OuroEmissionRange are MODULE-ONLY, not declared here: both
-    ;;return object{OuroEmission|Schema}, and that schema is defined in the MODULE. An
-    ;;interface loads before the module's schemas exist, so naming it here cannot resolve
-    ;;(CLAUDE.md, "Interface object-return rule" -- the same reason AQP-ANK and AQP-SCORE keep
-    ;;their row-returning readers out of their interfaces).
-    (defun URC_OuroEmissionLastMinted:integer ())
-    (defun URC_OuroEmissionDue:integer ())
-    (defun URC_OuroEmissionLegExecuted:bool (day:integer leg:integer))
-    (defun URC_OuroEmissionSettled:bool (day:integer))
-    (defun URC_OuroEmissionLastSettled:integer ())
-    (defun URC_OuroEmissionFirstUnsettled:integer ())
-    ;;
-    ;;  [UR/URC]  -- the Ignis distribution ledger. UR_IgnisDistributionDay/Leg are
-    ;;  MODULE-ONLY for the same reason the emission ledger's row readers are above.
-    ;;
-    (defun UR_IgnisDistributionMinThreshold:decimal ())
-    (defun UR_IgnisDistributionMaxDaily:decimal ())
-    (defun URC_IgnisDistributionLastRecorded:integer ())
-    (defun URC_IgnisDistributionLegExecuted:bool (day:integer leg:integer))
-    (defun URC_IgnisDistributionSettled:bool (day:integer))
-    (defun URC_IgnisDistributionLastSettled:integer ())
-    (defun URC_IgnisDistributionFirstUnsettled:integer ())
-    ;;
-    ;;  [UR/URC]  -- the VESTA emission ledger. UR_VestaEmissionDay/Leg(s) are MODULE-ONLY
-    ;;  for the same reason the other two ledgers' row readers are above.
-    ;;
-    (defun URC_VestaEmissionLastRecorded:integer ())
-    (defun URC_VestaEmissionLegExecuted:bool (day:integer leg:integer))
-    (defun URC_VestaEmissionSettled:bool (day:integer))
-    (defun URC_VestaEmissionLastSettled:integer ())
-    (defun URC_VestaEmissionFirstUnsettled:integer ())
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    ;;  [URC]
-    ;;
-    (defun URC_DailyOURO ())
-    (defun URC_DailyKOSON (iz-game-live:bool))
-    ;;
-    ;;  [UR/URC]  -- the VESTA forge. UR_VestaForgeConfig returns a MODULE schema and so
-    ;;  cannot appear here (interface object-return rule); the four per-field readers can.
-    ;;
-    (defun UR_VestaPrimalId:string ())
-    (defun UR_VestaRawId:string ())
-    (defun UR_VestaCondensedId:string ())
-    (defun UR_VestaNativeId:string ())
-    ;;
-    ;;  [UR/URC]  -- the VESTA forge ledger. UR_VestaForgeLedger returns a MODULE schema and
-    ;;  so stays module-only by the interface object-return rule; the per-field readers and
-    ;;  the two derived totals are declared here.
-    (defun UR_VestaRawBurned:decimal ())
-    (defun UR_VestaCondensedBurned:decimal ())
-    (defun UR_VestaPlainMinted:decimal ())
-    (defun UR_VestaSleepingMinted:decimal ())
-    (defun UR_VestaFrozenMinted:decimal ())
-    (defun UR_VestaBlessedMinted:decimal ())
-    (defun URC_VestaForgeInputBurned:decimal ())
-    (defun URC_VestaForgeNativeMinted:decimal ())
-    (defun URC_VestaForgeUplift:decimal ())
-    (defun URC_VestaMaxSleepYears:integer (account:string))
-    (defun URCv_VestaSleepingOutput:decimal (account:string amount:decimal years:integer))
-    (defun URCv_VestaFrozenOutput:decimal (account:string amount:decimal))
-    ;;{5.4}  Validate [UEV/CAP]
-    (defun URC_VestaForgeIds:[string] ())
-    (defun URC_VestaNativePrecision:integer ())
-    (defun URC_VestaSleepingOutputSafe:decimal (amount:decimal years:integer))
-    (defun URC_VestaFrozenOutputSafe:decimal (account:string amount:decimal))
-    (defun UEV_VestaFrozenTier (account:string))
-    (defun UEV_VestaForgeConfigured ())
-    (defun UEV_VestaSleepYears (account:string years:integer))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;  [A]
-    ;;
-    (defun A_OuroMinterStageOne:[decimal] ())
-    (defun A_OuroMinterStageTwo_Mint:[decimal] ())
-    (defun A_OuroMinterStageTwoStepZero:string ())
-    (defun A_KosonMinterStageOne ())
-    (defun A_KosonMinterStageOne_1of3 ())
-    (defun A_KosonMinterStageOne_2of3 ())
-    (defun A_KosonMinterStageOne_3of3 ())
-    (defun AA_OuroMinterStageTwoLeg:string (day:integer leg:integer))
-    (defun AA_OuroMinterStageTwoFullFlow:string ())
-    (defun A_StoicismRewardFlowStepOne:decimal ())
-    (defun AA_StoicismFullRewardFlow:string (fvt-id:string))
-    (defun AA_CustodiansDrainStep:string (fvt-id:string))
-    (defun A_IgnisDistributorRecord:[decimal] ())
-    (defun A_IgnisDistributorStepZero:string ())
-    (defun AA_IgnisDistributorLeg:string (day:integer leg:integer))
-    (defun AA_IgnisDistributorFullFlow:string ())
-    (defun A_SetIgnisDistributionLimits:string (min-threshold:decimal max-daily:decimal))
-    (defun A_SetVestaTokens:string
-        (primal-id:string raw-id:string condensed-id:string native-id:string))
-    (defun A_VestaMinterRecord:[decimal] ())
-    (defun A_VestaMinterStepZero:string ())
-    (defun AA_VestaMinterLeg:string (day:integer leg:integer))
-    (defun AA_VestaMinterFullFlow:string ())
-    ;;
-    ;;  [C]  -- the VESTA forge's four doors
-    ;;
-    (defun C_MintVesta:string (patron:string executor:string amount:decimal))
-    (defun C_MintSleepingVesta:string
-        (patron:string executor:string amount:decimal years:integer))
-    (defun C_MintFrozenVesta:string (patron:string executor:string amount:decimal))
-    (defun C_MintBlessedVesta:string (patron:string executor:string amount:decimal))
-)
 (module DSP GOV
 
     ;;<=========================================================================>
@@ -2938,7 +2773,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
             )
             (ref-DOM::UC_MaxSleepYears
                 (ref-DALOS::UR_Elite-Tier-Major account)
@@ -2954,7 +2789,7 @@
         (let
             (
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
             )
             (UC_VestaForgeOutput amount
                 (ref-DOM::UCv_SleepingMultiplier years)
@@ -2972,7 +2807,7 @@
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
             )
             (UC_VestaForgeOutput amount
                 (ref-DOM::UCv_FrozenMultiplier
@@ -3021,7 +2856,7 @@
             \ capability owns every refusal and gets to phrase it with the account's own cap."
         (let
             (
-                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
             )
             (if (or (< years 1) (> years 25))
                 0.0
@@ -3036,7 +2871,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-DOM:module{AcquisitionDominanceV2} AQP-DOM)
+                (ref-DOM:module{AcquisitionDominanceV3} AQP-DOM)
                 (major:integer (ref-DALOS::UR_Elite-Tier-Major account))
             )
             (if (< major 3)
