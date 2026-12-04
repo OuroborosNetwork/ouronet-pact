@@ -281,12 +281,12 @@
   },
   "AQP-BOOT": {
    "deployed": true,
-   "hash": "PHuGavQxavKfF--Xl9afrb3R9fKkdX6ybLBS6tVbJ28",
+   "hash": "zaGmdrW-Yw5btkqhPky9nf6KPjb3GaU53pMI18ULlAc",
    "repoPath": "2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact",
    "interfaces": [
-    "ouronet-ns.AcquisitionPoolBootV3"
+    "ouronet-ns.AcquisitionPoolBootV4"
    ],
-   "chars": 140505,
+   "chars": 143869,
    "shapes": {
     "schemas": [],
     "tables": [],
@@ -369,7 +369,6 @@
      "BOOT|MX_FROZEN",
      "BOOT|MX_SLEEPING",
      "BOOT|POOL_CLASS_TF",
-     "BOOT|POOL_CUSTODIANS",
      "BOOT|POOL_SSTOA_LP",
      "BOOT|POOL_STOICISM",
      "BOOT|POOL_UNITY",
@@ -396,17 +395,20 @@
   },
   "AQP-DSA": {
    "deployed": true,
-   "hash": "lk5BJYTBPxKP2qTTVXKSCrPdGIaUXFeAp40dqH_IGU8",
+   "hash": "pgJ_sV8dgkcIh88Oi64JDGJvX9Oa9uYxeP7rFKp2UT4",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.DsaV8"
+    "ouronet-ns.DsaV9"
    ],
-   "chars": 98552,
+   "chars": 141993,
    "shapes": {
-    "schemas": [],
+    "schemas": [
+     "DSA|AgencyAdmin"
+    ],
     "tables": [
      "DSA|T|Agency",
+     "DSA|T|AgencyAdmin",
      "DSA|T|OperatorAgency",
      "DSA|T|OracleAuth",
      "DSA|T|Template",
@@ -422,7 +424,9 @@
      "DSA|C>OPEN-AGENCY",
      "DSA|C>RECOMPUTE-CAPTURE",
      "DSA|C>REOPEN-AGENCY",
+     "DSA|C>SET-AGENCY-ADMIN-NAME",
      "DSA|C>SET-AGENCY-FEE",
+     "DSA|C>SET-AGENCY-SLOTS",
      "DSA|C>SET-ORACLE-AUTH",
      "DSA|C>WITHDRAW-ROYALTY",
      "GOV",
@@ -446,7 +450,9 @@
      "C_OracleWrite",
      "C_RecomputeCapture",
      "C_ReopenAgency",
+     "C_SetAgencyAdminName",
      "C_SetAgencyFee",
+     "C_SetAgencySlots",
      "C_SetOracleAuth",
      "C_WithdrawRoyalty",
      "GOV|Demiurgoi",
@@ -459,21 +465,32 @@
      "P|UEV_IMC",
      "P|UR",
      "P|UR_IMP",
+     "UC_AgencyFeeFloor",
      "UC_CaptureWeight",
+     "UC_EliteIndex",
      "UCk_Agency",
      "UCk_OperatorAgency",
      "UDC_DSA|Agency",
      "UDC_DSA|OperatorAgency",
      "UDC_DSA|OracleAuth",
      "UDC_DSA|Template",
+     "UEV_AgencyFeeAllowed",
      "UEV_AgencyMatchesTemplate",
+     "UEV_DelegationPoolStamped",
      "UEV_OpenGate",
+     "UEV_PoolAdmission",
+     "URC_AgencyAdmissionCap",
+     "URC_AgencyDilution",
+     "URC_AgencyDisplayName",
      "URC_AgencyQuintessence",
      "URC_CaptureUnits",
      "URC_DsaOpenGate",
      "URC_DsaOperatorHasAgency",
      "URC_DsaTemplateActive",
      "URC_DsaTemplateExists",
+     "URC_OperatorBaseScore",
+     "URC_OperatorDebScore",
+     "URC_ScoreEntityDebTotal",
      "URCi_BurnRoyalty",
      "URCi_BurnRoyaltyFull",
      "URCi_DefineDelegationVault",
@@ -483,6 +500,7 @@
      "URCi_OpenAgency",
      "URCi_OracleWrite",
      "URCi_RecomputeCapture",
+     "URCi_SetAgencyAdmin",
      "URCi_SetAgencyFee",
      "URCi_SetOracleAuth",
      "URCi_WithdrawRoyalty",
@@ -490,6 +508,7 @@
      "URH_DSA|AgenciesOfOperator",
      "URH_DSA|AgenciesOfVault",
      "URH_DSA|AllVaultIds",
+     "UR_DSA-ADM|Row",
      "UR_DSA-AGN|Agency",
      "UR_DSA-AGN|Closed",
      "UR_DSA-AGN|DisplayName",
@@ -505,6 +524,7 @@
      "UR_DSA-TMP|Template",
      "UR_DSA-TMP|UnitScore",
      "WI_Agency",
+     "WI_AgencyAdmin",
      "WI_OperatorAgency",
      "WI_OracleAuth",
      "WI_Template",
@@ -517,8 +537,13 @@
     "pacts": [],
     "constants": [
      "BAR",
+     "CT_DSA_NO_CAP",
+     "DSA_FEE_FLOOR_BASE",
      "DSA_FEE_MAX",
      "DSA_FEE_MIN",
+     "DSA_SLOTS_UNSET",
+     "DSA_TOPUP_MAX",
+     "DSA_TOPUP_MIN",
      "DSA_UPTIME_FULL",
      "DSA_UPTIME_MIN",
      "EOC",
@@ -528,6 +553,7 @@
      "GAS|OPEN-AGENCY",
      "GAS|ORACLE-WRITE",
      "GAS|RECOMPUTE-CAPTURE",
+     "GAS|SET-AGENCY-ADMIN",
      "GAS|SET-AGENCY-FEE",
      "GAS|SET-ORACLE-AUTH",
      "GAS|WITHDRAW-ROYALTY",
@@ -855,10 +881,10 @@
   },
   "AQP-INFO": {
    "deployed": true,
-   "hash": "E55PUWDNGxlTF9yrcfZRjJxBOzoYRP259tWqMFVrXk8",
+   "hash": "Sf51GoK1HwX1QKVhmZqYPQ3bpchIS_qSmyPWO2kNIO8",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
    "interfaces": [],
-   "chars": 148054,
+   "chars": 150896,
    "shapes": {
     "schemas": [],
     "tables": [],
@@ -884,7 +910,9 @@
      "INFO_AQP-DSA|OracleWrite",
      "INFO_AQP-DSA|RecomputeCapture",
      "INFO_AQP-DSA|ReopenAgency",
+     "INFO_AQP-DSA|SetAgencyAdminName",
      "INFO_AQP-DSA|SetAgencyFee",
+     "INFO_AQP-DSA|SetAgencySlots",
      "INFO_AQP-DSA|SetOracleAuth",
      "INFO_AQP-DSA|SetOracleValidity",
      "INFO_AQP-DSA|ToggleExternalOracle",
@@ -5176,7 +5204,7 @@
   },
   "DSP": {
    "deployed": true,
-   "hash": "Ztr3typew5E2RlYgnfymGZroN6y6knkFQ72p4UjiUs4",
+   "hash": "BoNPc-vLbsZkOAwSbDgE41Nmh8p2FrzLU8TzhJvrHUo",
    "repoPath": "2_CITIZEN/Stage_Z/03_DSP+.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
@@ -5616,14 +5644,14 @@
   },
   "IGNIS": {
    "deployed": true,
-   "hash": "tKuNB-rh0N289lSjQxZ-n-sBLU8Qp95t12SI555CBQw",
+   "hash": "4Yni-guNfVPY5iTJOPnPQKYtNki_xP8kVrIhFpAhp4Y",
    "repoPath": "1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.IgnisCollectorV4",
     "ouronet-ns.OuronetInfoV4"
    ],
-   "chars": 99185,
+   "chars": 100093,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -9258,13 +9286,13 @@
   },
   "TS02-C3": {
    "deployed": true,
-   "hash": "JshoD_8LyWCz-cn8B1c1U6AlQuc3Fe9q_CiWP_oBPc8",
+   "hash": "hUH7EQcrAizRz6dyEFwryImqMi8mEWNU6XMQ8xpsFII",
    "repoPath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.TalosStageTwo_ClientThreeV16"
+    "ouronet-ns.TalosStageTwo_ClientThreeV17"
    ],
-   "chars": 208628,
+   "chars": 217910,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -9321,7 +9349,9 @@
      "AQP-DSA|C_FuelRoyalty",
      "AQP-DSA|C_OracleWrite",
      "AQP-DSA|C_RecomputeCapture",
+     "AQP-DSA|C_SetAgencyAdminName",
      "AQP-DSA|C_SetAgencyFee",
+     "AQP-DSA|C_SetAgencySlots",
      "AQP-DSA|C_SetOracleAuth",
      "AQP-DSA|C_WithdrawRoyalty",
      "AQP-EVCT|AA_EvictSingleReward",
@@ -10771,7 +10801,7 @@
   },
   "O-UI-FIFTEEN": {
    "deployed": true,
-   "hash": "sASn3E0jHBWovmAWNbyJJXkcSQ8GQyo6k1kHIhKVPuw",
+   "hash": "OZsAPWIlDSAK6miV7mHS9vnaj8FCE-jkoNuLGSsxWG8",
    "repoPath": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact",
    "interfaces": [
     "ouronet-ns.OUiFifteenV2"

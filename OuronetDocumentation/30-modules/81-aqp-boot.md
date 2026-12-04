@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `PHuGavQxavKfF--Xl9afrb3R9fKkdX6ybLBS6tVbJ28` |
-| deployed size | 140,505 characters |
-| implements | `AcquisitionPoolBootV3` |
+| module hash | `zaGmdrW-Yw5btkqhPky9nf6KPjb3GaU53pMI18ULlAc` |
+| deployed size | 143,869 characters |
+| implements | `AcquisitionPoolBootV4` |
 | repository source | `2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact` |
 
 **Capabilities** — 2

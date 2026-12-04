@@ -3,17 +3,17 @@
 > **This page is GENERATED.** Edit `REPL/tools/_docsref.py`, never this file — the
 > gate regenerates it and diffs the result. It carries no prose for that reason.
 
-Every client entrypoint Ouronet exposes — **463** of them — with the preview
+Every client entrypoint Ouronet exposes — **465** of them — with the preview
 that prices it and whether the gas station pays for it.
 
 **Bind preview arguments by NAME, never by position.** A preview's parameter list
-differs from its entrypoint's in **443**
+differs from its entrypoint's in **445**
 cases. Positional binding does not fail — the values are mostly strings, so a wrong
 mapping type-checks and returns a confident price for a different question.
 
 | sponsorship | entrypoints |
 |---|---:|
-| fully sponsored | 445 |
+| fully sponsored | 447 |
 | step-0-only | 10 |
 | not sponsored | 8 |
 
@@ -416,7 +416,9 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-DSA|C_FuelRoyalty` | `AQP-INFO.INFO_AQP-DSA|FuelRoyalty` | yes |
 | `AQP-DSA|C_OracleWrite` | `AQP-INFO.INFO_AQP-DSA|OracleWrite` | yes |
 | `AQP-DSA|C_RecomputeCapture` | `AQP-INFO.INFO_AQP-DSA|RecomputeCapture` | yes |
+| `AQP-DSA|C_SetAgencyAdminName` | `AQP-INFO.INFO_AQP-DSA|SetAgencyAdminName` | yes |
 | `AQP-DSA|C_SetAgencyFee` | `AQP-INFO.INFO_AQP-DSA|SetAgencyFee` | yes |
+| `AQP-DSA|C_SetAgencySlots` | `AQP-INFO.INFO_AQP-DSA|SetAgencySlots` | yes |
 | `AQP-DSA|C_SetOracleAuth` | `AQP-INFO.INFO_AQP-DSA|SetOracleAuth` | yes |
 | `AQP-DSA|C_WithdrawRoyalty` | `AQP-INFO.INFO_AQP-DSA|WithdrawRoyalty` | yes |
 | `AQP-EVCT|CC_EvictSingleReward` | `AQP-INFO.INFO_AQP-EVCT|EvictSingleReward` | yes |
