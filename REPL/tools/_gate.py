@@ -76,6 +76,7 @@ KURSAN = [
     "Kursan/dsa-hetero-split-tests.repl",
     "Kursan/dsa-model-tests.repl",
     "Kursan/dsa-two-agencies.repl",
+    "Kursan/dsa-v60-tests.repl",
     "Kursan/_verify_finding_DPDC-C_24M_fragment_credit_amount.repl",
     "Kursan/_verify_finding_DPDC-N_12Hc_set_instance_lock.repl",
     "Kursan/_verify_finding_DPDC-R_13H_unfreeze_release_valve.repl",

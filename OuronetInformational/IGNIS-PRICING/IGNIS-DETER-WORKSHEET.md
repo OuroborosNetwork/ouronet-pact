@@ -833,7 +833,9 @@ DSA A_→C_ rename DONE (substage 4) — only 2 genuine GOV fns remain A_ in DSA
 | <span style="color:#8250df">C_OracleWrite</span> | <span style="color:#57606a">SETUP</span> | · | <span style="color:#e36209">1</span> | <span style="color:#0969da">4</span> | · | <span style="color:#8b5cf6">4</span> | <span style="color:#0b7285">15</span> | · | <span style="color:#bf3989">10x</span> | <span style="color:#116329">25</span> | role/authority/guard setup |
 | <span style="color:#8250df">C_RecomputeCapture</span> | <span style="color:#57606a">SETUP</span> | · | · | <span style="color:#0969da">3</span> | · | <span style="color:#8b5cf6">4</span> | <span style="color:#0b7285">13</span> | · | <span style="color:#bf3989">5x</span> | <span style="color:#116329">18</span> | management/config/property change — slightly expensive |
 | <span style="color:#8250df">C_ReopenAgency</span> | <span style="color:#57606a">SETUP</span> | <span style="color:#cf222e">2</span> | <span style="color:#e36209">3</span> | <span style="color:#0969da">4</span> | · | <span style="color:#8b5cf6">6</span> | <span style="color:#0b7285">34</span> | · | <span style="color:#bf3989">10x</span> | <span style="color:#116329">44</span> | role/authority/guard setup |
+| <span style="color:#8250df">C_SetAgencyAdminName</span> | <span style="color:#57606a">SETUP</span> | <span style="color:#cf222e">1</span> | · | <span style="color:#0969da">2</span> | · | <span style="color:#8b5cf6">1</span> | <span style="color:#0b7285">11</span> | · | <span style="color:#bf3989">10x</span> | <span style="color:#116329">21</span> | role/authority/guard setup |
 | <span style="color:#8250df">C_SetAgencyFee</span> | <span style="color:#57606a">SETUP</span> | · | <span style="color:#e36209">1</span> | <span style="color:#0969da">2</span> | · | <span style="color:#8b5cf6">2</span> | <span style="color:#0b7285">8</span> | · | <span style="color:#bf3989">25x</span> | <span style="color:#116329">33</span> | economic-parameter change (fee/price/rate) |
+| <span style="color:#8250df">C_SetAgencySlots</span> | <span style="color:#57606a">SETUP</span> | <span style="color:#cf222e">1</span> | · | <span style="color:#0969da">2</span> | · | <span style="color:#8b5cf6">1</span> | <span style="color:#0b7285">11</span> | · | <span style="color:#bf3989">10x</span> | <span style="color:#116329">21</span> | role/authority/guard setup |
 | <span style="color:#8250df">C_SetOracleAuth</span> | <span style="color:#57606a">SETUP</span> | <span style="color:#cf222e">1</span> | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">3</span> | <span style="color:#0b7285">10</span> | · | <span style="color:#bf3989">10x</span> | <span style="color:#116329">20</span> | role/authority/guard setup |
 | <span style="color:#8250df">C_WithdrawRoyalty</span> | <span style="color:#57606a">USAGE</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">2</span> | <span style="color:#0b7285">5</span> | · | <span style="color:#bf3989">1x</span> | <span style="color:#116329">6</span> | legit activity — pure compute, no deterrent |
 | <span style="color:#8250df">P|A_Add</span> | <span style="color:#57606a">SETUP</span> | <span style="color:#cf222e">1</span> | · | · | · | · | <span style="color:#0b7285">3</span> | · | <span style="color:#bf3989">exempt</span> | <span style="color:#116329">0</span> | IGNIS-EXEMPT — admin function (Ouronet Admin only): fully FREE (no STOA, no IGNIS) |
@@ -933,7 +935,7 @@ Deter is a multiplier on IG|TX: `25x` = 25·IG|TX added on top of the compute co
 | split | 1 | son:bool split issuance (SFT/NFT) |
 | 1x | 82 | activity — no deterrent |
 | 5x | 154 | config/property change |
-| 10x | 31 | role/authority/guard setup |
+| 10x | 33 | role/authority/guard setup |
 | 25x | 15 | fee/price/rate change |
 | 50x | 33 | small deterrent (toggles, links, token-account deploy, legacy issuance) |
 | 100x | 8 | owner-priced 100x |
@@ -947,4 +949,4 @@ Deter is a multiplier on IG|TX: `25x` = 25·IG|TX added on top of the compute co
 | 5000x | 5 | SWP pair $50 / DSA vault $50 |
 | 10000x | 1 | ShareholderCollection $100 |
 
-654 ops · 278 with deter>1 (rest default 1 or exempt). Regenerate: python3 REPL/tools/_ignis_deter_worksheet.py > OuronetInformational/IGNIS-PRICING/IGNIS-DETER-WORKSHEET.md
+656 ops · 280 with deter>1 (rest default 1 or exempt). Regenerate: python3 REPL/tools/_ignis_deter_worksheet.py > OuronetInformational/IGNIS-PRICING/IGNIS-DETER-WORKSHEET.md

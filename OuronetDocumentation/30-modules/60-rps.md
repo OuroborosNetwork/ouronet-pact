@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `gKm0ZEPJl2wa1y1htEdwTvNnMMdNP2GSETCZ1ACi7WI` |
-| deployed size | 353,619 characters |
+| module hash | `lcAsQ9iDlbWjxEUaLJzbTQ-fqKuxvIKim_dI9zjuf6w` |
+| deployed size | 355,271 characters |
 | implements | `OuronetPolicyV2`, `AcquisitionRewardPerShareV15` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact` |
 

@@ -185,7 +185,7 @@
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-EQUITY:module{EquityV6} EQUITY)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -268,7 +268,7 @@
 (env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
 ;;==== TX-EQSS-04 - stale class-3 base seen and repaired · 01 · let / invocation ====
 (print "--- [TX-EQSS-04 · 01 · let / invocation] ---")
-;;WHY THIS USES CustodiansPool AND NOT THE EQUITY POOL. With the share doors gated, an equity
+;;WHY THIS USES THE CUSTODIANS AGENCY POOL AND NOT THE EQUITY POOL. With the share doors gated, an equity
 ;;base can no longer BE driven stale through any client path -- which is the point of the gate and
 ;;also why the repair half needs a different lever to test. The SF SCORE DEFINITION is that
 ;;lever: `AQP-SCR|C_IssueSemiFungibleScoreDefinition` re-weighs a nonce through `WW_SFScore`,
@@ -282,13 +282,13 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
-            (pool-id:string (ref-U|DALOS::UDC_Makeid "CustodiansPool"))
+            (pool-id:string (ref-U|DALOS::UDC_Makeid "OuronetPrimePool"))
         )
-        ;;THE FIXTURE IS DISCOVERED, NOT NAMED. CustodiansPool employs a bronze/silver/golden
+        ;;THE FIXTURE IS DISCOVERED, NOT NAMED. OuronetPrimePool employs a bronze/silver/golden
         ;;triplet and each member weighs ONE nonce, so which score carries a given holder's weight
         ;;is a property of the boot, not something a test should assert by spelling. Naming
         ;;`OuronetPrimeBronze` picked a score whose weight for the held nonce is 0.0, and the test
@@ -303,9 +303,9 @@
                 (rows:[object] (ref-AQP::URH_AQP|ActiveDpsfTrackerRows pool-id dhoc))
             )
             (enforce (> (length weighted) 0)
-                "TX-EQSS-04 needs a class-3 score carrying real weight for ANHD in CustodiansPool")
+                "TX-EQSS-04 needs a class-3 score carrying real weight for ANHD in OuronetPrimePool")
             (enforce (> (length rows) 0)
-                "TX-EQSS-04 needs a live DHOC position in CustodiansPool")
+                "TX-EQSS-04 needs a live DHOC position in OuronetPrimePool")
         (let
             (
                 (score-id:string (at 0 weighted))
@@ -457,7 +457,7 @@
 ;;holders.
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         ;;
         (patron:string KST.ANHD)

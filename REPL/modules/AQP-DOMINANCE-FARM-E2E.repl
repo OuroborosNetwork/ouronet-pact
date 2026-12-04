@@ -203,7 +203,7 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (farm:string  (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
         ;;THE DOMINANCE LANE, not the plain one -- this transaction is about the epoch counter
         ;;of the lane TX-DFARM-01 created. Renamed from a hardcoded AURYN when the three tokens

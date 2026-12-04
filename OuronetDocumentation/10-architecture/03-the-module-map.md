@@ -15,7 +15,7 @@ arrange.
   interface and no module.
 - **fn / cap** — counts of `defun` and `defcap` **forms** in the module body. A function declared in
   an interface and defined in the module is counted once here (the interface half is excluded),
-  which is why these sum lower than the tree-wide 10,139 on the front page. Different question,
+  which is why these sum lower than the tree-wide 10,176 on the front page. Different question,
   different number, both stated.
 - **sch/tbl** — `defschema` and `deftable` forms in the file.
 - **`@doc`** — the module author's own first clause, truncated. It is orientation, not a
@@ -58,13 +58,13 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 1
 
-22 file(s) · 22 module(s) · 29 interface(s) · 43,643 lines
+22 file(s) · 22 module(s) · 29 interface(s) · 43,654 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
 | `DPMF` | `STAGE_01/2_Core/00_DPMF.pact` | 902 | 53 | 3 | 5/5 | DPMF — the legacy MetaFungible token core, implementing DemiourgosPactMetaFungibleV8. |
 | `DALOS` | `STAGE_01/2_Core/01_DALOS.pact` | 2,213 | 159 | 22 | 10/7 | DALOS — the sovereign identity, executor and ledger core of Ouronet. |
-| `IGNIS` | `STAGE_01/2_Core/02_IGNIS.pact` | 2,165 | 78 | 12 | 7/2 | IGNIS — the virtual-chain gas collector, implementing IgnisCollectorV3 and OuronetInfoV2. |
+| `IGNIS` | `STAGE_01/2_Core/02_IGNIS.pact` | 2,176 | 78 | 12 | 7/2 | IGNIS — the virtual-chain gas collector, implementing IgnisCollectorV3 and OuronetInfoV2. |
 | `BRD` | `STAGE_01/2_Core/04_BRD.pact` | 656 | 34 | 7 | 3/3 | BRD — the branding core for all Ouronet entities (DPTF, DPOF, ATS pairs, SWP pairs and future ones), implementing BrandingV2. |
 | `DPTF` | `STAGE_01/2_Core/05_DPTF.pact` | 3,539 | 207 | 40 | 2/5 | DPTF — the True-Fungible token core, implementing DemiourgosPactTrueFungibleV2 and the primary branding interface. |
 | `DPOF` | `STAGE_01/2_Core/06_DPOF.pact` | 3,487 | 197 | 39 | 7/6 | DPOF — the OrtoFungible token core, the modern successor to DPMF for metadata-rich, NFT-like fungibles; |
@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-25 file(s) · 24 module(s) · 25 interface(s) · 54,742 lines
+25 file(s) · 24 module(s) · 25 interface(s) · 55,516 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -113,13 +113,13 @@ is*; that section answers *what it does and why*.
 | `AQP-FVT` | `STAGE_02/2_Core/03_AQP/05_FVT.pact` | 5,965 | 198 | 47 | 0/5 | THE FARM TEMPLATE GATE -- one predicate, called from every client function that can put a member into a farm: C_AddScoreEntity, C_RegisterScoreEntity,… |
 | `AQP-VCT` | `STAGE_02/2_Core/03_AQP/06_VCT.pact` | 3,826 | 144 | 15 | 0/2 | Sovereign vacate module that unwinds an AQP pool by returning every staked position to owners. |
 | `MTX-AQP` | `STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact` | 596 | 16 | 9 | 0/2 | Holds all AQP multi-transaction (defpact) flows. |
-| `AQP-DSA` | `STAGE_02/2_Core/03_AQP/08_DSA.pact` | 1,756 | 79 | 18 | 0/6 | Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm settle. |
+| `AQP-DSA` | `STAGE_02/2_Core/03_AQP/08_DSA.pact` | 2,487 | 95 | 20 | 1/7 | Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm settle. |
 | `AQP-EVCT` | `STAGE_02/2_Core/03_AQP/08b_EVCT.pact` | 1,015 | 30 | 8 | 0/2 | Reward eviction for an AQP FVT: the owner collects on behalf of every staker carrying a positive claimable. |
-| `AQP-INFO` | `STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` | 2,470 | 122 | 2 | 0/0 | Read-only pre-execution cost-preview module for the AQP family. |
+| `AQP-INFO` | `STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` | 2,513 | 124 | 2 | 0/0 | Read-only pre-execution cost-preview module for the AQP family. |
 
 ### Talos
 
-11 file(s) · 11 module(s) · 11 interface(s) · 15,593 lines
+11 file(s) · 11 module(s) · 11 interface(s) · 15,733 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -131,7 +131,7 @@ is*; that section answers *what it does and why*.
 | `TS01-C4` | `STAGE_01/3_Talos/06_TS01-C4.pact` | 566 | 25 | 5 | 0/2 | TALOS Client Module for Stage 1 — CODEX + PYTHIA (Apollo keys + Pyth ledger flush). |
 | `TS02-C1` | `STAGE_02/3_Talos/01_TS02-C1.pact` | 1,882 | 83 | 5 | 0/2 | TALOS Stage 2 Client Functiones Part 1 - SFT Functions |
 | `TS02-C2` | `STAGE_02/3_Talos/02_TS02-C2.pact` | 1,499 | 71 | 5 | 0/2 | TALOS Stage 2 Client Functiones Part 2 - NFT Functions |
-| `TS02-C3` | `STAGE_02/3_Talos/04_TS02-C3.pact` | 4,339 | 144 | 30 | 0/2 | TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions |
+| `TS02-C3` | `STAGE_02/3_Talos/04_TS02-C3.pact` | 4,479 | 146 | 30 | 0/2 | TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions |
 | `TS02-DPAD` | `STAGE_02/3_Talos/05_TS02-DPAD.pact` | 580 | 25 | 5 | 0/2 | TALOS Stage 2 Demiourgos Launchpad SOVEREIGN Functions |
 | `TS02-CPAD` | `7_Launchpad/99_TS02-CPAD.pact` | 375 | 18 | 5 | 0/2 | TALOS Stage 2 CITIZEN Launchpad User Functions (Spark/Snakes/Custodians/StoicPay/StoicIco) |
 
@@ -161,7 +161,7 @@ is*; that section answers *what it does and why*.
 
 ### Citizen
 
-18 file(s) · 19 module(s) · 8 interface(s) · 14,465 lines
+18 file(s) · 19 module(s) · 8 interface(s) · 14,508 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -173,7 +173,7 @@ is*; that section answers *what it does and why*.
 | `BLOODSHED-SETS` | `2_BloodshedMinter/05_BSD-SETS.pact` | 1,214 | 18 | 3 | 0/0 | The Ouronet account that owns NFT collection <dhb> -- the EXECUTOR of every set definition below. |
 | `NOSFERATU` | `3_NosferatuMinter/01_NOSFERATU.pact` | 488 | 56 | 3 | 1/0 | Maps a <rarity, position, count> rung to the ABSOLUTE collectable nonces it addresses, using fixed per-rarity bases: Legendary 0, Epic 100, Rare 300,… |
 | `KBN` | `4_BunniesMinter/02_KBunnies.pact` | 326 | 23 | 3 | 1/0 | — |
-| `AQP-BOOT` | `5_VaultsMinter/04_AQP-BOOT.pact` | 2,212 | 31 | 2 | 0/0 | Refuses a bootstrap step whose CHAIN STATE says it has already completed. |
+| `AQP-BOOT` | `5_VaultsMinter/04_AQP-BOOT.pact` | 2,255 | 31 | 2 | 0/0 | Refuses a bootstrap step whose CHAIN STATE says it has already completed. |
 | `CADUCEUS`, `CADUCEUS` | `6_OuronetBridge/03_CADUCEUS.pact` | 397 | 22 | 7 | 2/2 | Barebones Stage 2 Citizen module scaffold for Caduceus bridge. |
 | `DEMIPAD-SPARK` | `7_Launchpad/1_Spark/01_Spark.pact` | 791 | 37 | 10 | 1/3 | Registers <policy-guard> as a trusted inter-module caller of this module. |
 | `DEMIPAD-SNAKES` | `7_Launchpad/2_Snakes/02_Snakes.pact` | 571 | 27 | 8 | 1/3 | Module defining the Sale Mechanics for Demiourgos Share Holder Collection |
@@ -203,10 +203,10 @@ is*; that section answers *what it does and why*.
 | files | 111 |
 | module forms | 105 |
 | interface forms | 104 |
-| lines | 145,011 |
-| `defun` forms | 6,199 |
-| `defcap` forms | 1075 |
-| schemas / tables | 225 / 251 |
+| lines | 145,979 |
+| `defun` forms | 6,219 |
+| `defcap` forms | 1077 |
+| schemas / tables | 226 / 252 |
 <!-- @end:module-map -->
 
 ---
@@ -237,9 +237,9 @@ identical to a regex.)
 
 | figure | front page | this page | why |
 |---|---|---|---|
-| `defun` forms | 10,139 | **6,199** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,940** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
-| `defcap` forms | 1,076 | **1,075** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 145,011 | **145,011** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
+| `defun` forms | 10,176 | **6,199** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,940** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
+| `defcap` forms | 1,078 | **1,077** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
+| lines | 145,979 | **145,979** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
 
 **THIS TABLE IS HAND-MAINTAINED AND HAS DRIFTED EVERY TIME THE TREE MOVED.** Both columns it
 compares are GENERATED — the left from `_docsfigures.py`'s tree-wide counts, the right from the

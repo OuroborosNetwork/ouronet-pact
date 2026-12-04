@@ -281,7 +281,7 @@
   },
   "AQP-BOOT": {
    "deployed": true,
-   "hash": "wQdo_HYpIx11-YmrzfUD7NvZTv7BCatpsGL0MI-5MxY",
+   "hash": "PHuGavQxavKfF--Xl9afrb3R9fKkdX6ybLBS6tVbJ28",
    "repoPath": "2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact",
    "interfaces": [
     "ouronet-ns.AcquisitionPoolBootV3"
@@ -396,7 +396,7 @@
   },
   "AQP-DSA": {
    "deployed": true,
-   "hash": "JFusjh7H0AQ2h7krmoG_rO2iEX5IFeS2AuwnoSnnsIw",
+   "hash": "lk5BJYTBPxKP2qTTVXKSCrPdGIaUXFeAp40dqH_IGU8",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
@@ -538,7 +538,7 @@
   },
   "AQP-FVT": {
    "deployed": true,
-   "hash": "BMgUg7PHR6LEypYE1--6xUWIhx8O6YB2kTzysljEm3A",
+   "hash": "tmW7e1WL3uKLGRotsMaRYFfHSYDFoyACMGHA7qhRDgg",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
@@ -855,7 +855,7 @@
   },
   "AQP-INFO": {
    "deployed": true,
-   "hash": "-feubIxird34II8jMEAo6uzEHvdiGuYXLBia-C52nH8",
+   "hash": "E55PUWDNGxlTF9yrcfZRjJxBOzoYRP259tWqMFVrXk8",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
    "interfaces": [],
    "chars": 148054,
@@ -1695,7 +1695,7 @@
   },
   "AQP-VCT": {
    "deployed": true,
-   "hash": "ki7P6ffRc7lfbPNO2Otap8YXQDxbDQCgAXtjuXh9tyE",
+   "hash": "pd2ypHxuw3cGmg1-XveEztn9raOkkUu9Mu4by4Nm5OU",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
@@ -6310,7 +6310,7 @@
   },
   "MTX-AQP": {
    "deployed": true,
-   "hash": "0u9Mkjbf_-dUfsr8DCVE5iOBGHj_Shhrqwp06qSQhBk",
+   "hash": "uAhEqy_EoM4uwnQiAUXMWJdrY_uQlaZGxekQudjHt_I",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
@@ -7132,13 +7132,13 @@
   },
   "RPS": {
    "deployed": true,
-   "hash": "gKm0ZEPJl2wa1y1htEdwTvNnMMdNP2GSETCZ1ACi7WI",
+   "hash": "lcAsQ9iDlbWjxEUaLJzbTQ-fqKuxvIKim_dI9zjuf6w",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.AcquisitionRewardPerShareV15"
    ],
-   "chars": 353619,
+   "chars": 355271,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -10361,7 +10361,7 @@
   },
   "AQP-EVCT": {
    "deployed": true,
-   "hash": "XU466VaYfxPBcKN9Yl6oTDYpK8bmQvKxBzNaH6YiUCE",
+   "hash": "OJqK90Z-AKH2RSVqTc47xvsAFRX5EVnr6LbIvKFCe8U",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
@@ -10425,7 +10425,7 @@
   },
   "AQP-RPSC": {
    "deployed": true,
-   "hash": "ihFbj7FwmtkiZ0XkQe7AbdLHcmw9SQYLeXrInDbPy10",
+   "hash": "i2TJ20LYAYmdM9wWfgxcwm9awjxdDohdOH2TFdgG3UA",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact",
    "interfaces": [
     "ouronet-ns.AcquisitionRewardCostsV4"

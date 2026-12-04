@@ -1178,40 +1178,6 @@
         fvt-id:string
         score-entity-id:string
     )
-    (defschema DSA|AgencyAdmin
-        @doc "Key = <FVT-ID> | <Score-Entity-ID>, the same key DSA|Agency uses. THE ADMINISTRATIVE \
-            \ OVERLAY: three fields that are NOT the operator's to decide alone, carried apart \
-            \ from the agency row because their WRITE PERMISSIONS differ from each other. \
-            \ \
-            \ A SEPARATE TABLE AND NOT THREE MORE COLUMNS ON DSA|Agency, and the reason is \
-            \ mechanical rather than stylistic: a new field on a LIVE table leaves every \
-            \ existing row without it, and `with-default-read` defaults an absent ROW, not an \
-            \ absent FIELD. A field would need a backfill transaction over every agency that \
-            \ already exists; a new table needs none, because every read of a missing row \
-            \ legitimately falls through to the default. That is the whole argument. \
-            \ \
-            \ TWO WRITERS, NEVER THE SAME ONE: \
-            \   <admin-name>  the VAULT OWNER only -- an override for an agency whose operator \
-            \                 chose a name the vault would rather not display. It does NOT \
-            \                 replace DSA|Agency.display-name, which stays readable so a UI can \
-            \                 show the true name on hover. Three name layers resolve \
-            \                 outermost-first: admin-name -> display-name -> score-id stem. \
-            \   <slot-limit>  the AGENCY OPERATOR only -- how many whole capture units of BARE \
-            \                 score this agency will admit. 0 = UNSET = no admission cap, which \
-            \                 is not the same as a cap of zero. Oracle-ON only. \
-            \   <topup-pct>   the AGENCY OPERATOR only -- extra admission headroom as a \
-            \                 percentage of ONE unit, 1..99, so it can never manufacture a whole \
-            \                 slot. 0 = none. Oracle-ON only; ignored when the oracle is off. \
-            \ \
-            \ BAR IS THE UNSET SENTINEL FOR <admin-name>, matching DSA|Agency.display-name's own \
-            \ convention rather than inventing a second one for the same question."
-        admin-name:string                                       ;;[M]   BAR = fall through to the operator's display-name
-        slot-limit:integer                                      ;;[M]   whole units; 0 = unset = uncapped
-        topup-pct:integer                                       ;;[M]   1..99 as % of ONE unit; 0 = none
-        ;;Select Keys
-        fvt-id:string
-        score-entity-id:string
-    )
     (defschema DSA|OperatorAgency
         @doc "Key = <FVT-ID> | <operator-konto>. ONE AGENCY PER OPERATOR PER VAULT, EVER -- the \
             \ anti-respawn gate and the reuse index, in one row. \

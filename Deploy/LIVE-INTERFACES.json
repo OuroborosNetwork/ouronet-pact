@@ -33,15 +33,9 @@
    "live_bytes": 19257,
    "repo_bytes": 19257
   },
-  "AcquisitionPoolBootV3": {
-   "live": true,
-   "source": "2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "a7a1cbfe6b399823",
-   "live_sig_count": 31,
-   "live_bytes": 7440,
-   "repo_bytes": 7440
+  "AcquisitionPoolBootV4": {
+   "live": false,
+   "source": "2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact"
   },
   "AcquisitionPoolsV5": {
    "live": true,
@@ -407,15 +401,9 @@
    "live_bytes": 3869,
    "repo_bytes": 3869
   },
-  "DsaV8": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "31245e3436a9e439",
-   "live_sig_count": 46,
-   "live_bytes": 7244,
-   "repo_bytes": 7244
+  "DsaV9": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact"
   },
   "EliteV2": {
    "live": true,
@@ -927,15 +915,9 @@
    "live_bytes": 13019,
    "repo_bytes": 13019
   },
-  "TalosStageTwo_ClientThreeV16": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "afb1ced3b1317a46",
-   "live_sig_count": 130,
-   "live_bytes": 25267,
-   "repo_bytes": 25267
+  "TalosStageTwo_ClientThreeV17": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact"
   },
   "TalosStageTwo_ClientTwoV3": {
    "live": true,

@@ -2,7 +2,7 @@
 ;; History/shared registry: 1_SOVEREIGN/STAGE_02/0_Interfaces/03_Talos.pact
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface TalosStageTwo_ClientThreeV16
+(interface TalosStageTwo_ClientThreeV17
     @doc "Exposes Stage Two Third Batch of Client Functions: \
         \ the AcquisitionPools Client Functions"
 
@@ -528,7 +528,7 @@
     ;;{0}  IMPLEMENTERS
     ;;
     (implements OuronetPolicyV2)
-    (implements TalosStageTwo_ClientThreeV16)
+    (implements TalosStageTwo_ClientThreeV17)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -4209,7 +4209,10 @@
                     (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
                     (ref-DSA:module{DsaV9} AQP-DSA)
                 )
-                ;; (0) THE POOL MUST ALREADY BE A DELEGATION POOL OF THIS VAULT.
+                ;; (1) admit the blank triplet (fvt-links must be BAR) + record the agency
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-DSA::C_AdmitAgency patron executor fvt-id score-entity-id fee-per-mille))
+                ;; (2) THE POOL MUST ALREADY BE A DELEGATION POOL OF THIS VAULT.
                 ;;     Added V60, retiring the unstamped open path. This entrypoint takes a
                 ;;     PRE-EXISTING pool and never stamped it, so an ORDINARY pool could be
                 ;;     admitted as an agency -- and an unstamped pool reads a withdrawal floor
@@ -4217,11 +4220,19 @@
                 ;;     collateral free. CC_IssueAgency stamps at its step 1, so its call through
                 ;;     here is unaffected; a DIRECT call with a hand-made pool is what this
                 ;;     refuses. See AQP-DSA::UEV_DelegationPoolStamped for the full reasoning.
+                ;;
+                ;;     DELIBERATELY *AFTER* THE ADMIT, for the reason `DSA::C_AdmitAgency`'s own
+                ;;     anti-respawn gate records twenty lines into its body: a check that runs
+                ;;     first SHADOWS every older one behind it. Written as step (0) -- as it was
+                ;;     when first added -- this refused the dummy-pool placeholder that
+                ;;     `dsa-agency-tests.repl` <<DSA-VAULT-02>> uses to reach the FEE-RANGE and
+                ;;     VAULT-ACTIVE guards, so five message-matched probes would have begun
+                ;;     proving only that a bad pool is a bad pool, and the fee floor this very
+                ;;     round rewrote would have had no reachable test. Running second costs
+                ;;     nothing: it still precedes the stake at (3), so no value has moved, and
+                ;;     the whole transaction reverts either way.
                 (ref-DSA::UEV_DelegationPoolStamped pool-id fvt-id)
-                ;; (1) admit the blank triplet (fvt-links must be BAR) + record the agency
-                (ref-IGNIS::XE_CollectIgnis patron
-                    (ref-DSA::C_AdmitAgency patron executor fvt-id score-entity-id fee-per-mille))
-                ;; (2) stake the operator's initial quintessence into the now-linked, reward-ready triplet
+                ;; (3) stake the operator's initial quintessence into the now-linked, reward-ready triplet
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_CollectableStakeFlow
                         patron executor executor pool-id collectable-id true
@@ -4231,7 +4242,7 @@
                         ;;is the gate, not the stake, so the excess was always withdrawable --
                         ;;but only in a second transaction, after the whole holding had moved.
                         stake-nonces stake-amounts true))
-                ;; (3) terminal atomic gate — after the stake, Q must clear unit-score/2 or the whole tx reverts
+                ;; (4) terminal atomic gate — after the stake, Q must clear unit-score/2 or the whole tx reverts
                 (ref-DSA::UEV_OpenGate fvt-id score-entity-id)
                 (format "Agency opened on FVT {} for score-entity {} (fee {} per-mille)." [fvt-id score-entity-id fee-per-mille])
             )
@@ -4246,7 +4257,7 @@
             \ FOUR LEGS, numbered for where they came from. Until 2026-11-24 an operator had to run these as \
             \ four separate client calls and carry three ids between them by hand: \
             \ \
-            \   STEP 1  AQP-POOL|C_Issue                 the operator's OWN acquisition pool \
+            \   STEP 1  AQP|XE_IssueDelegationPool      the operator's OWN acquisition pool, STAMPED \
             \   STEP 2  AQP-SCR|C_IssueScoreFromModel    3 scores + SF definitions + the triplet, one call \
             \   STEP 3  AQP-POOL|C_AddScore x3           employ bronze/silver/golden in that pool \
             \   STEP 4  AQP-DSA|CC_OpenAgency            admit + stake + the terminal open gate (ATOMIC) \

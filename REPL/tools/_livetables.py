@@ -126,6 +126,24 @@ SHIPPING = {
     # table that has been live since PureV52, which is a different hazard with a different
     # guard: `_newcolumnsafety.py`, and `03b_DOM.pact` was added to its watch list in the same
     # round. A column needs no `create-table` and would be invisible here.
+    #
+    # FILLED AN EIGHTH TIME 2026-12-04, FOR PureV60 -- the delegated-agency round. One table,
+    # the same shape as every previous entry: NEW on a module that is ALREADY LIVE, so
+    # `NEW_MODULES` cannot serve it (it is per-MODULE, and using it would un-suppress AQP-DSA's
+    # seven existing create-tables and abort transaction 01 on the first one).
+    #
+    # WHAT IT IS FOR, because the table exists to avoid a cascade. `DSA|AgencyAdmin` is the
+    # administrative overlay on an agency -- admin-name, slot-limit, topup-pct. A TABLE and not
+    # three more columns on `DSA|Agency`, deliberately: a new field on a live table leaves every
+    # existing row without it and `with-default-read` defaults an absent ROW, not an absent
+    # FIELD, so a column would have needed a backfill over every agency that already exists. A
+    # new table needs none, because every read of a missing row legitimately falls through.
+    #
+    # AND THE SCHEMA LIVES IN THE MODULE, NOT IN `AcquisitionSchemasV10`, which is the other
+    # cascade this round declined -- see `08_DSA.pact` {3.2}. That has no bearing on this entry:
+    # where a schema is declared does not change whether its table exists.
+    "AQP-DSA.DSA|T|AgencyAdmin":
+        "Deploy/PureV60/06_create-table_dsa_agency_admin.pact",
 }
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --
 # create it -- or the SOURCE RENAMED IT and the data sits under the old name, in which case

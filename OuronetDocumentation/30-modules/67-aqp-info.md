@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `-feubIxird34II8jMEAo6uzEHvdiGuYXLBia-C52nH8` |
+| module hash | `E55PUWDNGxlTF9yrcfZRjJxBOzoYRP259tWqMFVrXk8` |
 | deployed size | 148,054 characters |
 | implements | — |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` |
@@ -34,7 +34,9 @@ _To be written._
 |---|---:|---|---|
 | *(unclassified)* | 122 | carries no StoicSyntax prefix | `CT_Bar`, `GOV|Demiurgoi`, `INFO_AQP-ANK|IssueNonFungibleAnchor`, `INFO_AQP-ANK|IssueNonFungibleSetAnchor`, `INFO_AQP-ANK|IssueSemiFungibleAnchor`, `INFO_AQP-ANK|IssueTrueFungibleAnchor` …+116 |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **functions** in the repository only: `INFO_AQP-DSA|SetAgencyAdminName`, `INFO_AQP-DSA|SetAgencySlots`
 
 **Capabilities** -- 2
 

@@ -267,6 +267,52 @@ not on what would be paid at full uptime.
 
 ---
 
+## 4b. The unstamped agency pool — a LIVE defect found while migrating the suites, and its repair
+
+Found 2026-12-03, not designed: migrating the REPL suites off `CC_OpenAgency` made the AQP-BOOT
+fixture fail, and the chain probe that followed found the same shape live.
+
+**Measured on chain 0.** `CustodiansVault` has five agencies. The four opened through
+`CC_IssueAgency` are correct — pool stamped `delegation-fvt=CustodiansVault`, `floor=10000`. The
+fifth, `AncientHoldings`, was opened by AQP-BOOT **Step 14**, which hand-rolled the flow and
+handed `CC_OpenAgency` the pre-existing *ordinary* `CustodiansPool` that Step 13 created with
+`AQP-POOL|C_Issue`:
+
+| | live value | should be |
+|---|---|---|
+| `delegation-fvt` | `BAR` | `CustodiansVault-ps_bB-76OYCJ` |
+| `delegation-operator` | `BAR` | the operator konto |
+| `delegation-floor` | `0.0` | `10000.0` (= `URC_DsaOpenGate`) |
+| `DSA|T|OperatorAgency` row | **absent** (4 keys, not 5) | present |
+
+**Why it is called `CustodiansPool` and not `AncientHoldingsPool`.** Under the old signature the
+pool was *passed in*, and Step 13 had named it after the VAULT (`BOOT|POOL_CUSTODIANS`) — one
+shared pool for every agency the vault would ever have. `CC_IssueAgency` derives the name from the
+AGENCY (`<agency-name>Pool`), which is why the four self-service pools are named after themselves.
+The odd name was the visible symptom of the shared-pool model.
+
+### 4b.1 Assertions
+
+| # | assertion |
+|---|---|
+| A-POOL-1 | `delegation-floor = 0.0` short-circuits `UEV_DelegationFloorOk` to `true`, so the operator's collateral is **not locked at all** — not merely under-locked. |
+| A-POOL-2 | A blanked `DSA|T|OperatorAgency` row is indistinguishable from an absent one, because `URC_DsaOperatorHasAgency` is a `with-default-read` on `score-entity-id != BAR`. |
+| A-POOL-3 | With that row absent, `URC_DsaOperatorHasAgency` is `false`, so **"one agency per operator per vault, EVER" does not hold** for that operator. |
+| A-POOL-4 | `UR_DSA-OPA|PoolId` returns `BAR`, so the agency's pool is discoverable only via the anchor rung's `ScoreAqpoolLink`. |
+| A-POOL-5 | `UEV_DelegationPoolStamped` refuses an unstamped pool on every FUTURE open, and runs **after** the admit so it shadows no older guard. |
+| A-POOL-6 | AQP-BOOT Step 14 composes `CC_IssueAgency`; Step 13 no longer creates a shared pool. `AcquisitionPoolBootV3 → V4` (8 params → 5). |
+| A-POOL-7 | The repair derives every value from the chain — no vault id, pool id, konto or floor is hardcoded — and takes the floor from `URC_DsaOpenGate`, the same function `CC_IssueAgency` passes to `XE_IssueDelegationPool`. |
+| A-POOL-8 | The repair is idempotent: step 1 writes only when `delegation-fvt` is `BAR`, step 2 only when `URC_DsaOperatorHasAgency` is false. Proven by loading the shipped file **twice**. |
+| A-POOL-9 | A pool stamped for a DIFFERENT vault **aborts** rather than being overwritten; an agency whose anchor carries no pool link **aborts** rather than being skipped. |
+| A-POOL-10 | A CLOSED agency is stamped but left at floor `0.0`, because the floor IS the open/closed mark (`UEV_DelegationFloorOk`'s own convention). All five live agencies read `closed = false`. |
+
+Covered by `REPL/Kursan/dsa-two-agencies.repl` `<<2A-53>>..<<2A-56>>`, which reproduces the live
+state field-for-field, loads `Deploy/PureV60/07_backfill_dsa_agency_pool.pact` twice, and asserts
+the *consequence* in both directions with identical arguments — a withdrawal that breaches the
+restored floor is permitted while the floor reads `0.0` and refused once it does not.
+
+---
+
 ## 5. What is NOT in this round
 - Continuous re-enforcement of the fee floor or caps on tier drift (needs a cron).
 - Eviction of over-cap stake. Caps block admission only, forever.
@@ -293,3 +339,14 @@ sending, probe the chain before sealing:
 (ouronet-ns.AQP-DSA.URC_AgencyAdmissionCap "CustodiansVault-ps_bB-76OYCJ" "<sid>")
 ```
 An abort or a `no such member` means the round did not land. **Do not seal.**
+
+**And the repair must be probed separately**, because transaction 08 is hand-written and sent
+after the module deploys — a green deploy says nothing about whether it ran:
+
+```
+(ouronet-ns.AQP-POOL.UR_AQP|PoolDelegationFvt   "CustodiansPool-ps_bB-76OYCJ")  → CustodiansVault-ps_bB-76OYCJ
+(ouronet-ns.AQP-POOL.UR_AQP|PoolDelegationFloor "CustodiansPool-ps_bB-76OYCJ")  → 10000.0
+(length (keys ouronet-ns.AQP-DSA.DSA|T|OperatorAgency))                          → 5   (was 4)
+```
+
+All three still reading `BAR` / `0.0` / `4` means transaction 08 was not sent.

@@ -152,7 +152,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -161,7 +161,7 @@
             (gold-mid:string   (ref-U|DALOS::UDC_Makeid "P3capGoldModel"))
             (model-id:string   (ref-U|DALOS::UDC_Makeid "P3capTripletModel"))
             (fvt-id:string     (ref-U|DALOS::UDC_Makeid "P3DelegationVault"))
-            (pool-id:string    (ref-U|DALOS::UDC_Makeid "P3capPool"))
+            (pool-id:string    (ref-U|DALOS::UDC_Makeid "P3capAgencyPool"))
             (bronze-sid:string (ref-U|DALOS::UDC_Makeid (concat ["P3capAgency" "Bronze"])))
             (silver-sid:string (ref-U|DALOS::UDC_Makeid (concat ["P3capAgency" "Silver"])))
             (gold-sid:string   (ref-U|DALOS::UDC_Makeid (concat ["P3capAgency" "Golden"])))
@@ -170,19 +170,18 @@
         (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel anhd anhd "P3capBronzeModel" 3 dhoc 24 [-1] [1.0] "|")
         (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel anhd anhd "P3capSilverModel" 3 dhoc 24 [-2] [10.0] "|")
         (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel anhd anhd "P3capGoldModel"   3 dhoc 24 [-3] [100.0] "|")
+        ;;THE POOL, THE SCORES AND THE AddScores MOVED INTO CC_IssueAgency, V60. Doing them
+        ;;by hand produced an ORDINARY pool, and admitting one as an agency left the
+        ;;operator's collateral unlocked (delegation-floor reads 0.0 on an unstamped pool).
+        ;;CC_OpenAgency now refuses such a pool -- see AQP-DSA::UEV_DelegationPoolStamped.
         (ref-TS02-C3::AQP-SCR|C_CombineTripletScoreModel anhd anhd "P3capTripletModel" bronze-mid silver-mid gold-mid)
         ;; FACTORY — the operator's blank triplet (3 sub-scores + SF definitions)
-        (ref-TS02-C3::AQP-SCR|C_IssueScoreFromModel anhd anhd model-id "P3capAgency")
         ;; the class-0 delegation vault FVT + reward token (OURO) -> members become stake-ready
         (ref-TS02-C3::AQP-FVT|C_Issue anhd anhd "P3DelegationVault" 0 ouro)
         (ref-TS02-C3::AQP-FVT|C_AddRewardLink anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id [ouro] false "|" false)
         ;; bind the vault as a DSA delegation vault (unit-score 2000 => open gate 1000)
         (ref-TS02-C3::AQP-DSA|C_DefineDelegationVault anhd anhd fvt-id model-id 2000 "|")
         ;; class-3 DHOC pool employing the 3 sub-scores (so the triplet's silver has an aqpool for admission)
-        (ref-TS02-C3::AQP-POOL|C_Issue anhd (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 3 dhoc) "P3capPool" dhoc 3)
-        (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id bronze-sid)
-        (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id silver-sid)
-        (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id gold-sid)
         (map print
           [ (expect "<<TX-P3-02>> vault template unit-score 2000" 2000 (AQP-DSA.UR_DSA-TMP|UnitScore fvt-id))
             (expect "<<TX-P3-02>> vault FVT is class-0" 0 (AQP-FVT.UR_FVT|FvtClass fvt-id)) ])
@@ -216,12 +215,12 @@
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
             (fvt-id:string     (ref-U|DALOS::UDC_Makeid "P3DelegationVault"))
-            (pool-id:string    (ref-U|DALOS::UDC_Makeid "P3capPool"))
+            (pool-id:string    (ref-U|DALOS::UDC_Makeid "P3capAgencyPool"))
             (bronze-sid:string (ref-U|DALOS::UDC_Makeid (concat ["P3capAgency" "Bronze"])))
             (silver-sid:string (ref-U|DALOS::UDC_Makeid (concat ["P3capAgency" "Silver"])))
             (gold-sid:string   (ref-U|DALOS::UDC_Makeid (concat ["P3capAgency" "Golden"])))
@@ -229,8 +228,8 @@
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bronze-sid silver-sid gold-sid)))
             ;; atomic: admit blank triplet -> stake ANHD's full -1/-2/-3 supply (Q1 = 50+500+3000 = 3550) -> gate
             (print (format "<(open)> => \"{}\""
-                [ (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id pool-id triplet-id 100 dhoc [-1 -2 -3]
-                      (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-1 -2 -3])) ]))
+                [ (ref-TS02-C3::AQP-DSA|CC_IssueAgency anhd anhd fvt-id "P3capAgency" 100 [-1 -2 -3]
+                        (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-1 -2 -3])) ]))
             (map print
               [ (expect "<<TX-P3-03>> agency operator recorded" anhd (AQP-DSA.UR_DSA-AGN|Operator fvt-id triplet-id))
                 (expect "<<TX-P3-03>> member flagged as delegation" true (AQP-FVT.UR_FVT-SEL|Delegation fvt-id triplet-id))
@@ -268,7 +267,7 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -318,12 +317,12 @@
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
             (fvt-id:string     (ref-U|DALOS::UDC_Makeid "P3DelegationVault"))
-            (pool-id:string    (ref-U|DALOS::UDC_Makeid "P3capPool"))
+            (pool-id:string    (ref-U|DALOS::UDC_Makeid "P3capAgencyPool"))
             (bronze-sid:string (ref-U|DALOS::UDC_Makeid (concat ["P3capAgency" "Bronze"])))
             (silver-sid:string (ref-U|DALOS::UDC_Makeid (concat ["P3capAgency" "Silver"])))
             (gold-sid:string   (ref-U|DALOS::UDC_Makeid (concat ["P3capAgency" "Golden"])))
@@ -378,7 +377,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -499,7 +498,7 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -549,7 +548,7 @@
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -595,7 +594,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -657,7 +656,7 @@
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -709,7 +708,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -762,7 +761,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -813,7 +812,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -861,7 +860,7 @@
     (
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let ((fvt-id:string (ref-U|DALOS::UDC_Makeid "P3DelegationVault")))
         (map print
@@ -900,7 +899,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -947,7 +946,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let ((fvt-id:string (ref-U|DALOS::UDC_Makeid "P3DelegationVault")))
         (let
@@ -1011,7 +1010,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -1057,7 +1056,7 @@
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         (ref-SWP:module{SwapperV5} SWP)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let ((fvt-id:string (ref-U|DALOS::UDC_Makeid "P3DelegationVault")))
         (let
@@ -1105,7 +1104,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
     )
     (let
@@ -1178,7 +1177,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -1232,7 +1231,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -1283,7 +1282,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -1332,7 +1331,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let ((fvt-id:string (ref-U|DALOS::UDC_Makeid "P3DelegationVault")))
         (let ((ouro-before:decimal (ref-DPTF::UR_AccountSupply ouro anhd)))
@@ -1381,7 +1380,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
     )
     (let
@@ -1416,7 +1415,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -1451,7 +1450,7 @@
 (let
     (
         (anhd:string KST.ANHD)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle anhd anhd true))
 (env-sigs [])

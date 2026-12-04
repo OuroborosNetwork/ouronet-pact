@@ -414,12 +414,68 @@
     (defconst CT_DSA_NO_CAP:decimal -1.0)
     ;;{3.2}  schemas
     ;;
+    ;;ONE SCHEMA LIVES HERE AND NOT IN `AcquisitionSchemasV10` WITH ITS FOUR SIBLINGS, and the
+    ;;reason is the interface cascade rather than taste. `AcquisitionSchemasV10` is LIVE, and a
+    ;;deployed interface cannot be changed -- so adding a fifth DSA schema to it meant bumping it
+    ;;to V11, which meant bumping every LIVE interface whose body names it
+    ;;(`AcquisitionScoresV14`, `AcquisitionRewardPerShareV15`, `AcquisitionVacateV12`), which
+    ;;meant redeploying all 16 modules in the AQP family. Measured with the transitive closure,
+    ;;not guessed.
+    ;;
+    ;;AND IT WOULD NOT HAVE FIT. `04_RPS.pact` is 376,551 bytes of source against a 376,000-byte
+    ;;transaction cap, and it only ships today because `AcquisitionRewardPerShareV15` is live and
+    ;;therefore STRIPPED from the emitted transaction. Bumping it to V16 puts the whole interface
+    ;;body back into the file -- emitted at 378,633 bytes, over the cap -- and `_deploybundle.py`
+    ;;carries a standing instruction that its cap must not be raised again, because RPS is within
+    ;;~16,000 bytes of the point where NO cap helps and the module itself must be split.
+    ;;
+    ;;NOTHING WAS GIVEN UP TO AVOID THAT. The test is whether any INTERFACE needs to name this
+    ;;schema, and none does: `UR_DSA-ADM|Row` is the only function returning the row shape and it
+    ;;is MODULE-ONLY, which is what StoicSyntax's interface object-return rule already requires
+    ;;("if a function would return `object{Schema}` where `Schema` is defined in the implementing
+    ;;module, remove it from the interface"). A schema no interface mentions has no business in
+    ;;one. The four siblings stay where they are because live interfaces DO name them.
+    (defschema DSA|AgencyAdmin
+        @doc "Key = <FVT-ID> | <Score-Entity-ID>, the same key DSA|Agency uses. THE ADMINISTRATIVE \
+            \ OVERLAY: three fields that are NOT the operator's to decide alone, carried apart \
+            \ from the agency row because their WRITE PERMISSIONS differ from each other. \
+            \ \
+            \ A SEPARATE TABLE AND NOT THREE MORE COLUMNS ON DSA|Agency, and the reason is \
+            \ mechanical rather than stylistic: a new field on a LIVE table leaves every \
+            \ existing row without it, and `with-default-read` defaults an absent ROW, not an \
+            \ absent FIELD. A field would need a backfill transaction over every agency that \
+            \ already exists; a new table needs none, because every read of a missing row \
+            \ legitimately falls through to the default. That is the whole argument. \
+            \ \
+            \ TWO WRITERS, NEVER THE SAME ONE: \
+            \   <admin-name>  the VAULT OWNER only -- an override for an agency whose operator \
+            \                 chose a name the vault would rather not display. It does NOT \
+            \                 replace DSA|Agency.display-name, which stays readable so a UI can \
+            \                 show the true name on hover. Three name layers resolve \
+            \                 outermost-first: admin-name -> display-name -> score-id stem. \
+            \   <slot-limit>  the AGENCY OPERATOR only -- how many whole capture units of BARE \
+            \                 score this agency will admit. 0 = UNSET = no admission cap, which \
+            \                 is not the same as a cap of zero. Oracle-ON only. \
+            \   <topup-pct>   the AGENCY OPERATOR only -- extra admission headroom as a \
+            \                 percentage of ONE unit, 1..99, so it can never manufacture a whole \
+            \                 slot. 0 = none. Oracle-ON only; ignored when the oracle is off. \
+            \ \
+            \ BAR IS THE UNSET SENTINEL FOR <admin-name>, matching DSA|Agency.display-name's own \
+            \ convention rather than inventing a second one for the same question."
+        admin-name:string                                       ;;[M]   BAR = fall through to the operator's display-name
+        slot-limit:integer                                      ;;[M]   whole units; 0 = unset = uncapped
+        topup-pct:integer                                       ;;[M]   1..99 as % of ONE unit; 0 = none
+        ;;Select Keys
+        fvt-id:string
+        score-entity-id:string
+    )
+    ;;
     ;;{3.3}  tables
     (deftable DSA|T|Template:{AcquisitionSchemasV10.DSA|Template})                    ;; Key = <FVT-ID>
     (deftable DSA|T|Agency:{AcquisitionSchemasV10.DSA|Agency})                        ;; Key = <FVT-ID> | <Score-Entity-ID>
     (deftable DSA|T|OracleAuth:{AcquisitionSchemasV10.DSA|OracleAuth})                ;; Key = <FVT-ID>
     (deftable DSA|T|OperatorAgency:{AcquisitionSchemasV10.DSA|OperatorAgency})        ;; Key = <FVT-ID> | <operator-konto>
-    (deftable DSA|T|AgencyAdmin:{AcquisitionSchemasV10.DSA|AgencyAdmin})              ;; Key = <FVT-ID> | <Score-Entity-ID>
+    (deftable DSA|T|AgencyAdmin:{DSA|AgencyAdmin})              ;; Key = <FVT-ID> | <Score-Entity-ID>
 
     ;;<=========================================================================>
     ;;{4}  CAPABILITIES
@@ -633,7 +689,14 @@
             (enforce (= executor fvt-owner) "Only the FVT owner may set an administrative name")
             (enforce (!= (UR_DSA-AGN|Operator fvt-id score-entity-id) BAR)
                 "No such agency on this vault")
-            (ref-DALOS::CAP_EnforceAccountOwnership fvt-owner)
+            ;;OWNERSHIP IS PROVEN ON `executor`, NOT ON `fvt-owner`, and the two are the same
+            ;;account by the enforce three lines up. Proving the DERIVED name instead left
+            ;;`executor` unproven by the canon's reckoning (StoicSyntax 2.2) and
+            ;;`_executorenforced.py` reported it as such -- correctly, because "the caller picks
+            ;;the name, so the event can implicate an account that was never involved", and this
+            ;;defcap is `@event`. The equality enforce makes the two spellings identical in
+            ;;effect; only this one is identical in EVIDENCE.
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
         )
         (compose-capability (P|SECURE-CALLER))
     )
@@ -680,7 +743,10 @@
                     (and (>= topup-pct DSA_TOPUP_MIN) (<= topup-pct DSA_TOPUP_MAX)))
                 (format "topup-pct must be 0 (none) or {}..{} percent of one unit"
                         [DSA_TOPUP_MIN DSA_TOPUP_MAX]))
-            (ref-DALOS::CAP_EnforceAccountOwnership operator)
+            ;;ON `executor`, for the reason the admin-name defcap above records: `operator` is
+            ;;the same account by the enforce above, but proving the derived name leaves the
+            ;;parameter that appears in the EVENT unproven.
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
         )
         (compose-capability (P|SECURE-CALLER))
     )
@@ -1000,7 +1066,7 @@
                      (ref-SCR::URC_ScoreEntityMemberIds score-entity-id)))
         )
     )
-    (defun UR_DSA-ADM|Row:object{AcquisitionSchemasV10.DSA|AgencyAdmin}
+    (defun UR_DSA-ADM|Row:object{DSA|AgencyAdmin}
         (fvt-id:string score-entity-id:string)
         @doc "The administrative overlay for an agency, or the UNSET default when no row exists. \
             \ \
@@ -1128,7 +1194,7 @@
             (if (RPS.UR_ExternalOracle)
                 (let
                     (
-                        (adm:object{AcquisitionSchemasV10.DSA|AgencyAdmin}
+                        (adm:object{DSA|AgencyAdmin}
                             (UR_DSA-ADM|Row fvt-id score-entity-id))
                     )
                     (let
@@ -2154,7 +2220,7 @@
         (with-capability (DSA|C>SET-AGENCY-ADMIN-NAME patron executor fvt-id score-entity-id admin-name)
             (let
                 (
-                    (cur:object{AcquisitionSchemasV10.DSA|AgencyAdmin}
+                    (cur:object{DSA|AgencyAdmin}
                         (UR_DSA-ADM|Row fvt-id score-entity-id))
                 )
                 (WI_AgencyAdmin fvt-id score-entity-id admin-name
@@ -2178,7 +2244,7 @@
         (with-capability (DSA|C>SET-AGENCY-SLOTS patron executor fvt-id score-entity-id slot-limit topup-pct)
             (let
                 (
-                    (cur:object{AcquisitionSchemasV10.DSA|AgencyAdmin}
+                    (cur:object{DSA|AgencyAdmin}
                         (UR_DSA-ADM|Row fvt-id score-entity-id))
                 )
                 (WI_AgencyAdmin fvt-id score-entity-id (at "admin-name" cur) slot-limit topup-pct)

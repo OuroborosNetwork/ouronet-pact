@@ -189,7 +189,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (owner:string  (AQP-FVT.UR_FVT|OwnerKonto fvt-id))
         (lane:string   "DLN-98c486052a51")
@@ -238,7 +238,7 @@
     (
         (patron:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (owner:string  (AQP-FVT.UR_FVT|OwnerKonto fvt-id))
         (x:string "AEUR-98c486052a51") (y:string "AUSD-98c486052a51") (z:string "BEUR-98c486052a51")
@@ -346,7 +346,7 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (ouro-id:string "DLN-98c486052a51")
         ;; the FVT VALUE the inject SHOULD stamp, computed independently of the inject itself.
@@ -507,7 +507,7 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (ouro-id:string "DLN-98c486052a51")
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
@@ -631,7 +631,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (stake-id:string "OURO-98c486052a51")
         (lane-id:string "DLN-98c486052a51")
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
@@ -769,7 +769,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))

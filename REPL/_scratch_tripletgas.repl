@@ -127,7 +127,7 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (fvt-id:string (U|DALOS.UDC_Makeid "CustodiansVault"))
-        (pool-id:string (U|DALOS.UDC_Makeid "CustodiansPool"))
+        (pool-id:string (U|DALOS.UDC_Makeid "OuronetPrimePool"))
     )
     (let*
         (

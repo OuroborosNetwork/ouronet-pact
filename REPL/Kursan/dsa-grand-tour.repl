@@ -144,7 +144,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -153,10 +153,6 @@
             (gmid:string (ref-U|DALOS::UDC_Makeid "GtGoldModel"))
             (model-id:string (ref-U|DALOS::UDC_Makeid "GtTripletModel"))
             (fvt-id:string   (ref-U|DALOS::UDC_Makeid "GtVault"))
-            (pool-id:string  (ref-U|DALOS::UDC_Makeid "GtPool"))
-            (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Bronze"])))
-            (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Silver"])))
-            (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Golden"])))
             ;; the chain-wide OURO ladder family from AQP-BOOT Step 10 (makes OURO a MULTIPLET_BASE reward)
             (family-id:string (concat ["F" "|" ouro "|" (ref-DALOS::UR_AurynID) "|" (ref-DALOS::UR_EliteAurynID)]))
         )
@@ -165,17 +161,19 @@
         (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel anhd anhd "GtSilverModel" 3 dhoc 24 [-2] [10.0] "|")
         (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel anhd anhd "GtGoldModel"   3 dhoc 24 [-3] [100.0] "|")
         (ref-TS02-C3::AQP-SCR|C_CombineTripletScoreModel anhd anhd "GtTripletModel" bmid smid gmid)
-        ;; 2) issue the OPERATOR's triplet score from the model
-        (ref-TS02-C3::AQP-SCR|C_IssueScoreFromModel anhd anhd model-id "GtAgency")
+        ;; 2) THE OPERATOR'S TRIPLET, THE POOL AND THE THREE EMPLOYS ARE GONE FROM THIS FIXTURE.
+        ;;    They were `C_IssueScoreFromModel` here plus `AQP-POOL|C_Issue` and three
+        ;;    `C_AddScore` below, and GT-03 then called `CC_OpenAgency` over the result. V60
+        ;;    retires that: `CC_IssueAgency` performs all five legs and issues the pool through
+        ;;    `AQP|XE_IssueDelegationPool`, which STAMPS it with the vault, the operator and the
+        ;;    withdrawal floor. Hand-rolling produced an ORDINARY pool, and an ordinary pool
+        ;;    reads a floor of 0.0, which short-circuits `UEV_DelegationFloorOk` to true and
+        ;;    leaves the operator's collateral unlocked. The vault still has to exist first,
+        ;;    which is what the rest of this transaction builds.
         ;; 3) class-0 vault + MULTIPLET_BASE OURO reward (family, NOT BAR) + register it as a DSA delegation vault
         (ref-TS02-C3::AQP-FVT|C_Issue anhd anhd "GtVault" 0 ouro)
         (ref-TS02-C3::AQP-FVT|C_AddRewardLink anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id [ouro] false family-id false)
         (ref-TS02-C3::AQP-DSA|C_DefineDelegationVault anhd anhd fvt-id model-id 2000 family-id)
-        ;; 4) pool employing the 3 sub-scores (where operator + delegators stake their custodian frags)
-        (ref-TS02-C3::AQP-POOL|C_Issue anhd (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 3 dhoc) "GtPool" dhoc 3)
-        (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id bsid)
-        (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id ssid)
-        (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id gsid)
         (map print
           [ (expect "<<GT-02>> vault is class-0 (DSA delegation vault)" 0 (AQP-FVT.UR_FVT|FvtClass fvt-id))
             (expect "<<GT-02>> OURO reward is MULTIPLET_BASE on the vault" "MULTIPLET_BASE" (AQP-FVT.UR_FVT-RG|RewardKind fvt-id ouro))
@@ -212,7 +210,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (anhd:string KST.ANHD)
     )
     (let
@@ -295,7 +293,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (anhd:string KST.ANHD)
     )
     (let
@@ -365,19 +363,21 @@
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
             (fvt-id:string  (ref-U|DALOS::UDC_Makeid "GtVault"))
-            (pool-id:string (ref-U|DALOS::UDC_Makeid "GtPool"))
+            (pool-id:string (ref-U|DALOS::UDC_Makeid "GtAgencyPool"))
             (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Bronze"])))
             (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Silver"])))
             (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Golden"])))
         )
         (let ((triplet-id:string (ref-SCR::UC_ComputeTripletId bsid ssid gsid)))
-            ;; atomic open: admit blank triplet member + operator-stake -2 frags + terminal gate; fee 100 per-mille
-            (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id pool-id triplet-id 100 dhoc [-2] (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2]))
+            ;; atomic ISSUE: pool + 3 scores + triplet + admit + operator-stake -2 frags + terminal
+            ;; gate, fee 100 per-mille, all in one call. The pool comes out as `GtAgencyPool`
+            ;; (`<agency-name>Pool`) and STAMPED, which is why `pool-id` below derives that name.
+            (ref-TS02-C3::AQP-DSA|CC_IssueAgency anhd anhd fvt-id "GtAgency" 100 [-2] (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2]))
             (map print
               [ (expect "<<GT-03>> agency Q = 1000 (operator own)" 1000.0 (AQP-DSA.URC_AgencyQuintessence triplet-id))
                 (expect "<<GT-03>> operator recorded on the agency" anhd (AQP-DSA.UR_DSA-AGN|Operator fvt-id triplet-id))
@@ -392,6 +392,16 @@
                 ;;NOTHING PINNED IT AFTER THE REPAIR, which is the gap this closes. A hoist that is
                 ;;never driven is indistinguishable from the bug it fixed.
                 ;;Same transaction, same caller, same vault -- only the triplet id is wrong.
+                ;;
+                ;;THIS ONE STAYS ON `CC_OpenAgency` AND MUST, which is worth stating because the
+                ;;positive above moved to `CC_IssueAgency`. The guard under test takes a
+                ;;score-entity id and refuses one that was never issued -- and `CC_IssueAgency`
+                ;;DERIVES that id from the vault's model, so there is no way to hand it a bogus
+                ;;one. The entrypoint that still accepts the id is the only place the guard is
+                ;;reachable from. The pool it is given is the STAMPED `GtAgencyPool` the positive
+                ;;just created, so `UEV_DelegationPoolStamped` is satisfied and the admit's
+                ;;triplet check is what refuses -- which is the whole point of placing that new
+                ;;guard AFTER the admit rather than before it.
                 (expect-failure "<<GT-03>> opening an agency on a triplet that was never issued is refused"
                     "Triplet must be issued in AQP-SCORE"
                     (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id pool-id
@@ -426,7 +436,7 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-DSA:module{DsaV8} AQP-DSA)
+        (ref-DSA:module{DsaV9} AQP-DSA)
     )
     (let*
         (
@@ -501,12 +511,12 @@
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
             (fvt-id:string  (ref-U|DALOS::UDC_Makeid "GtVault"))
-            (pool-id:string (ref-U|DALOS::UDC_Makeid "GtPool"))
+            (pool-id:string (ref-U|DALOS::UDC_Makeid "GtAgencyPool"))
             (bsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Bronze"])))
             (ssid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Silver"])))
             (gsid:string (ref-U|DALOS::UDC_Makeid (concat ["GtAgency" "Golden"])))
@@ -573,7 +583,7 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA) (byta:string KST.BYTA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (map print
         [
@@ -640,7 +650,7 @@
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -703,7 +713,7 @@
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -773,7 +783,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -820,7 +830,7 @@
 (let
     (
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (ref-TS02-C3::AQP-DSA|A_SetOracleValidity KST.ANHD KST.ANHD 90000)
     (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle KST.ANHD KST.ANHD false)
@@ -855,7 +865,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (anhd:string KST.ANHD)
         (emma:string KST.EMMA)
         (ouro:string (DALOS.UR_OuroborosID))
@@ -1284,7 +1294,7 @@
       [] } ])
 (let
     (
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (anhd:string KST.ANHD)
         (ouro:string (DALOS.UR_OuroborosID))
@@ -1397,7 +1407,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (fvt:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (ouro:string (DALOS.UR_OuroborosID))
         (pool:string "DHOuroLp-98c486052a51")
@@ -1516,7 +1526,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (fvt:string (ref-U|DALOS::UDC_Makeid "GtVault"))
         (ouro:string (DALOS.UR_OuroborosID))
         (auryn:string (DALOS.UR_AurynID))
@@ -1739,9 +1749,9 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-DSA:module{DsaV8} AQP-DSA)
+        (ref-DSA:module{DsaV9} AQP-DSA)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -1793,7 +1803,7 @@
     (
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -1985,7 +1995,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-15:module{OUiFifteenV2} O-UI-FIFTEEN)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let*
         (

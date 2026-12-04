@@ -44,7 +44,7 @@
         (cust:string "CUSTODIANS-98c486052a51")
         (ouro-id:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -94,8 +94,8 @@
     (
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-DSA:module{DsaV8} AQP-DSA)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-DSA:module{DsaV9} AQP-DSA)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -149,7 +149,7 @@
         (anhd:string KST.ANHD)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -168,25 +168,40 @@
             ;; rejection are proven end-to-end in the Phase-3 capture suite (which builds the pool + stake fixture).
             ;; Placeholder stake args (dummy pool, empty nonces) never execute — the guard/admit fails first.
             (map print
-                [ ;; FEE BELOW THE FLOOR. The floor moved from 10 (1%) to 1 (0.1%) on 2026-11-22,
-                  ;; and this probe USED TO PASS 5 -- which is now a LEGAL fee and would have made
-                  ;; the assertion pass for the wrong reason only if the message still matched; it
-                  ;; would in fact have gone green on a successful open being refused elsewhere.
-                  ;; 0 is the only integer below the new floor, which is why the floor is 1 and
-                  ;; not 0: it keeps "below the floor" testable at all.
-                  (expect-failure "<<DSA-VAULT-02>> open rejected — fee below floor (0, under the new 1)"
-                "Operator fee out of range (0.1%..50%)"
+                [ ;; FEE BELOW THE FLOOR -- and in V60 the floor is the OPERATOR'S, not a constant.
+                  ;; `UEV_AgencyFeeAllowed` derives it from the operator's Elite tier as
+                  ;; `50 - ET_index` per-mille, so this fixture's ANHD -- tier 7.5, index 47 --
+                  ;; floors at 3 per-mille (0.3%), not at the absolute `DSA_FEE_MIN` of 1.
+                  ;;
+                  ;; THE OLD SINGLE MESSAGE IS GONE, deliberately: "out of range (0.1%..50%)" could
+                  ;; not say WHICH end was wrong, and with a per-operator floor the two ends no
+                  ;; longer share a cause. A fee under the floor names the tier that would allow it;
+                  ;; a fee over the ceiling names the ceiling. Both are now asserted separately.
+                  ;;
+                  ;; THE ABSOLUTE `DSA_FEE_MIN` 1 IS NOT REACHABLE HERE, and that is not a gap in
+                  ;; this file: the tier floor is >= 1 for every operator and equals 1 only at
+                  ;; index 49 (tier 7.7). The whole 50-rung ladder, floor 50 down to floor 1, is
+                  ;; swept in `dsa-v60-tests.repl` V60-01/V60-02.
+                  (expect-failure "<<DSA-VAULT-02>> open rejected — fee 0 is under this operator's tier floor"
+                "is below the floor 3 that this operator's Elite tier 7.5 allows"
                       (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id "dummy-pool" triplet-id 0 "DHOC-98c486052a51" [] (DPDC.UR_AccountNoncesSupplies anhd "DHOC-98c486052a51" true [])))
-                  ;; AND THE NEW FLOOR IS REACHABLE. Without this, lowering the constant could not
-                  ;; be told apart from lowering it to something still unusable: a fee of 1 must
-                  ;; get PAST the fee check and fail on the next thing (the dummy pool), not on
-                  ;; the range.
-                  (expect-failure "<<DSA-VAULT-02b>> a fee of 1 (0.1%) clears the range check"
+                  ;; AND THE FLOOR IS REACHABLE AT ITS EXACT VALUE. Without this, lowering the floor
+                  ;; could not be told apart from lowering it to something still unusable: a fee of
+                  ;; exactly 3 must get PAST the fee gate and fail on the next thing (the dummy
+                  ;; pool's admit precondition), not on the fee. It is the OFF-BY-ONE probe for
+                  ;; `UC_AgencyFeeFloor` -- 2 is refused above, 3 is let through here.
+                  (expect-failure "<<DSA-VAULT-02b>> a fee of exactly 3 (this tier's floor) clears the fee gate"
                 "Invalid delegation admission: operator ownership, existing link,"
-                      (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id "dummy-pool" triplet-id 1 "DHOC-98c486052a51" [] (DPDC.UR_AccountNoncesSupplies anhd "DHOC-98c486052a51" true [])))
-                  ;; fee above the ceiling (500 = 50%) — rejected in the cap
+                      (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id "dummy-pool" triplet-id 3 "DHOC-98c486052a51" [] (DPDC.UR_AccountNoncesSupplies anhd "DHOC-98c486052a51" true [])))
+                  ;; AND ONE PER-MILLE UNDER THE FLOOR IS STILL REFUSED -- the other half of the
+                  ;; off-by-one. 2 and 3 straddle `UC_AgencyFeeFloor`'s answer for index 47.
+                  (expect-failure "<<DSA-VAULT-02c>> a fee of 2, one under the floor, is refused"
+                "is below the floor 3 that this operator's Elite tier 7.5 allows"
+                      (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id "dummy-pool" triplet-id 2 "DHOC-98c486052a51" [] (DPDC.UR_AccountNoncesSupplies anhd "DHOC-98c486052a51" true [])))
+                  ;; fee above the ceiling (500 = 50%) — rejected in the cap, and the ceiling is a
+                  ;; CONSTANT, so this message names a number rather than a tier.
                   (expect-failure "<<DSA-VAULT-02>> open rejected — fee above ceiling"
-                "Operator fee out of range (0.1%..50%)"
+                "Operator fee 600 exceeds the maximum 500 (50%)"
                       (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id "dummy-pool" triplet-id 600 "DHOC-98c486052a51" [] (DPDC.UR_AccountNoncesSupplies anhd "DHOC-98c486052a51" true [])))
                   ;; opening on a non-vault FVT (no template) — rejected in the cap (vault-active)
                   (expect-failure "<<DSA-VAULT-02>> open rejected — FVT is not a DSA vault"

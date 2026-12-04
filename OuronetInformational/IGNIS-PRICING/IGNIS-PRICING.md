@@ -290,7 +290,7 @@ STOA; the constants-only conversion (65 table reads lifted); the `define-set` / 
 
 ## What is open
 
-**478** Talos client functions carry a price; **15** carry no row, and the sheet now says which:
+**480** Talos client functions carry a price; **15** carry no row, and the sheet now says which:
 *(2026-11-26, the pending queue's two EXITS: +2 — `AQP-FVT|C_RejectScoreEntity` (the farm owner
 declines) and `AQP-FVT|C_WithdrawScoreEntity` (the registrant takes the offer back). Both are
 **7.0 components on deter `usage` (1.0)**, the cheapest pair in the farm family, and both numbers
@@ -334,7 +334,7 @@ that a price classification driven by prose will move when prose moves, so a flo
 fixed charge should be confirmed against the cumulator rather than trusted.)*
 
 ```
-213 exact  ·  197 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  16 unpriced
+215 exact  ·  197 floor  ·  2 STOA-only  ·  66 exempt  ·  5 unresolved  ·  16 unpriced
 ```
 
 **NEW OP, 2026-11-21: `AQP-SCR|A_MakeScoreCritical`.** UNPRICED, which takes the tally from 15

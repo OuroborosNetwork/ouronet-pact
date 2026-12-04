@@ -7986,6 +7986,28 @@
     "type": "string"
    }
   ],
+  "TS02-C3.AQP-DSA|C_SetAgencyAdminName": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   },
+   {
+    "name": "score-entity-id",
+    "type": "string"
+   },
+   {
+    "name": "admin-name",
+    "type": "string"
+   }
+  ],
   "TS02-C3.AQP-DSA|C_SetAgencyFee": [
    {
     "name": "patron",
@@ -8005,6 +8027,32 @@
    },
    {
     "name": "fee-per-mille",
+    "type": "integer"
+   }
+  ],
+  "TS02-C3.AQP-DSA|C_SetAgencySlots": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   },
+   {
+    "name": "score-entity-id",
+    "type": "string"
+   },
+   {
+    "name": "slot-limit",
+    "type": "integer"
+   },
+   {
+    "name": "topup-pct",
     "type": "integer"
    }
   ],
@@ -10720,6 +10768,24 @@
     "type": "[integer]"
    }
   ],
+  "AQP-INFO.INFO_AQP-DSA|SetAgencyAdminName": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   },
+   {
+    "name": "score-entity-id",
+    "type": "string"
+   },
+   {
+    "name": "admin-name",
+    "type": "string"
+   }
+  ],
   "AQP-INFO.INFO_AQP-DSA|SetAgencyFee": [
    {
     "name": "patron",
@@ -10735,6 +10801,28 @@
    },
    {
     "name": "fee-per-mille",
+    "type": "integer"
+   }
+  ],
+  "AQP-INFO.INFO_AQP-DSA|SetAgencySlots": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   },
+   {
+    "name": "score-entity-id",
+    "type": "string"
+   },
+   {
+    "name": "slot-limit",
+    "type": "integer"
+   },
+   {
+    "name": "topup-pct",
     "type": "integer"
    }
   ],
@@ -19985,7 +20073,9 @@
   "TS02-C3.AQP-DSA|C_FuelRoyalty": "AQP-INFO.INFO_AQP-DSA|FuelRoyalty",
   "TS02-C3.AQP-DSA|C_OracleWrite": "AQP-INFO.INFO_AQP-DSA|OracleWrite",
   "TS02-C3.AQP-DSA|C_RecomputeCapture": "AQP-INFO.INFO_AQP-DSA|RecomputeCapture",
+  "TS02-C3.AQP-DSA|C_SetAgencyAdminName": "AQP-INFO.INFO_AQP-DSA|SetAgencyAdminName",
   "TS02-C3.AQP-DSA|C_SetAgencyFee": "AQP-INFO.INFO_AQP-DSA|SetAgencyFee",
+  "TS02-C3.AQP-DSA|C_SetAgencySlots": "AQP-INFO.INFO_AQP-DSA|SetAgencySlots",
   "TS02-C3.AQP-DSA|C_SetOracleAuth": "AQP-INFO.INFO_AQP-DSA|SetOracleAuth",
   "TS02-C3.AQP-DSA|C_WithdrawRoyalty": "AQP-INFO.INFO_AQP-DSA|WithdrawRoyalty",
   "TS02-C3.AQP-EVCT|CC_EvictSingleReward": "AQP-INFO.INFO_AQP-EVCT|EvictSingleReward",
@@ -20090,5 +20180,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "d5f28b47f04da1ef"
+ "surfaceHash": "a7813232a7dce045"
 }

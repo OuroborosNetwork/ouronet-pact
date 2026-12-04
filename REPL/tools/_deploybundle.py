@@ -3901,6 +3901,59 @@ ROUNDS["2026-12-v59-delegation-guard-seeds"] = {
     "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
 }
 
+ROUNDS["2026-12-v60-dsa-caps-fees-names"] = {
+    "why": "THE DELEGATED-AGENCY ROUND: an Elite-tier fee floor, admission caps, an administrative "
+           "name table, a dilution metric -- AND the repair of a LIVE defect the migration work "
+           "uncovered. "
+           "\n\n"
+           "THREE INTERFACES ARE NEW. `DsaV9` (fee floor, caps, the admin setters, "
+           "`UEV_DelegationPoolStamped`), `TalosStageTwo_ClientThreeV17` (two new agency-admin "
+           "wrappers), `AcquisitionPoolBootV4` (Step 14's signature drops from 8 parameters to 5). "
+           "The cascade is the four modules that name them plus DSP+, which names the Talos "
+           "interface and changes in no other way. "
+           "\n\n"
+           "THE CASCADE THAT WAS NOT TAKEN, recorded because the near-miss is the lesson. The first "
+           "draft put the new `DSA|AgencyAdmin` schema into `AcquisitionSchemasV10` beside its four "
+           "siblings. That interface is LIVE, so it would have had to bump to V11 -- and the three "
+           "live interfaces whose bodies name it (`AcquisitionScoresV14`, "
+           "`AcquisitionRewardPerShareV15`, `AcquisitionVacateV12`) with it, taking all 16 modules "
+           "of the AQP family. Worse, it would not have DEPLOYED: `04_RPS.pact` is 376,551 bytes of "
+           "source against a 376,000-byte cap and only fits today because its interface is live and "
+           "therefore stripped from the emitted transaction; un-stripping it emitted 378,633 bytes. "
+           "The schema belongs in the DSA module instead -- NO interface names it, `UR_DSA-ADM|Row` "
+           "is module-only, and StoicSyntax's interface object-return rule already said so. Four "
+           "interface bumps and twelve module redeploys existed solely because of where one schema "
+           "was written. See `08_DSA.pact` {3.2}. "
+           "\n\n"
+           "AND THE ROUND CARRIES A DATA REPAIR, which no generator can emit. Probed on chain 0 on "
+           "2026-12-03: `CustodiansVault` has five agencies, and the FIRST one -- opened by AQP-BOOT "
+           "Step 14, which hand-rolled the flow and passed the ordinary shared `CustodiansPool` -- "
+           "has `delegation-fvt` BAR, `delegation-operator` BAR, `delegation-floor` 0.0 and NO "
+           "`DSA|T|OperatorAgency` row. A 0.0 floor short-circuits `UEV_DelegationFloorOk` to true, "
+           "so that operator's collateral was never locked; the absent row left "
+           "`URC_DsaOperatorHasAgency` false, so the one-agency-per-operator gate did not hold for "
+           "them. The four agencies opened through `CC_IssueAgency` are all correct. Step 14 now "
+           "composes `CC_IssueAgency` and Step 13 no longer makes a shared pool, which stops the "
+           "next one; the backfill transaction fixes the existing one, because code cannot reach "
+           "backwards.",
+    "interfaces": ["DsaV9", "TalosStageTwo_ClientThreeV17", "AcquisitionPoolBootV4"],
+    "also": [
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
+        "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
+    ],
+    "new": [],
+    # ONLY the two modules the interface cascade does NOT already pull in. `04_AQP-BOOT.pact`
+    # and `03_DSP+.pact` were listed here too in the first cut and were planned TWICE -- they
+    # name the bumped interfaces, so the cascade already carries them, and `extra` is not
+    # deduplicated against it. The emitted round had AQP-BOOT in transactions 03 AND 05 and
+    # DSP+ in 04 AND 06. Harmless on chain (the second deploy is a no-op upgrade) but it cost
+    # two transactions and a seventh-power size charge for nothing.
+    "extra": [("1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact", None),
+              ("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -4211,6 +4264,16 @@ DEFAULT_MAXBYTES = 376_000
 # the emitted size is the real thing, and the fatal check on the real thing is what makes the
 # proxy safe to be wrong. A reserve that had to be RIGHT would be a worse design than one that
 # is allowed to be low and is caught.
+#
+# NEARLY RAISED A FOURTH TIME ON 2026-12-03, AND THE REASON IT WAS NOT IS WORTH KEEPING. V60's
+# first draft bumped `AcquisitionSchemasV10 -> V11`, which cascaded to three more live interfaces
+# and put `AcquisitionRewardPerShareV16`'s body back into the emitted `04_RPS` transaction -- the
+# interface had been STRIPPED as already-live, and a bump un-strips it. Emitted 378,633 bytes
+# against the 376,000 cap. Raising this constant was the obvious move and would have been the
+# WRONG one twice over: the planner had already reported the batch over budget ALONE (376,551 of
+# source for one unsplittable module), so no reserve helps, and `DEFAULT_MAXBYTES` carries a
+# standing instruction not to be raised again. The actual fix was upstream -- the new schema did
+# not belong in a live interface at all, because no interface names it. See 08_DSA.pact {3.2}.
 HEADER_RESERVE = 30_000
 
 # ---------------------------------------------------------------------------------------------

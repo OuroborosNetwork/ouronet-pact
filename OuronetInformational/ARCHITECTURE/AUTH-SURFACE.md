@@ -6,8 +6,8 @@
 
 | metric | value |
 |---|---|
-| entrypoints scanned | 1352 |
-| reaching at least one ownership enforce | 994 |
+| entrypoints scanned | 1360 |
+| reaching at least one ownership enforce | 1002 |
 | reaching NONE | 358 |
 
 ## Per entrypoint
@@ -865,7 +865,9 @@
 | `08_DSA` | `C_OracleWrite` | — |
 | `08_DSA` | `C_RecomputeCapture` | — |
 | `08_DSA` | `C_ReopenAgency` | `account:string`, `operator` |
+| `08_DSA` | `C_SetAgencyAdminName` | `account:string`, `executor` |
 | `08_DSA` | `C_SetAgencyFee` | `account:string`, `fvt-owner` |
+| `08_DSA` | `C_SetAgencySlots` | `account:string`, `executor` |
 | `08_DSA` | `C_SetOracleAuth` | `account:string`, `fvt-owner` |
 | `08_DSA` | `C_WithdrawRoyalty` | `UR_Konto`, `account`, `account:string`, `client`, `fvt-owner`, `id`, `id:string`, `receiver`, `sender` |
 | `08_DSA` | `P|A_Add` | — |
@@ -1040,7 +1042,9 @@
 | `04_TS02-C3` | `AQP-DSA|C_FuelRoyalty` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `fvt-owner`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-DSA|C_OracleWrite` | `DALOS|SC_NAME`, `account:string`, `patron` |
 | `04_TS02-C3` | `AQP-DSA|C_RecomputeCapture` | `DALOS|SC_NAME`, `account:string`, `patron` |
+| `04_TS02-C3` | `AQP-DSA|C_SetAgencyAdminName` | `DALOS|SC_NAME`, `account:string`, `executor`, `patron` |
 | `04_TS02-C3` | `AQP-DSA|C_SetAgencyFee` | `DALOS|SC_NAME`, `account:string`, `fvt-owner`, `patron` |
+| `04_TS02-C3` | `AQP-DSA|C_SetAgencySlots` | `DALOS|SC_NAME`, `account:string`, `executor`, `patron` |
 | `04_TS02-C3` | `AQP-DSA|C_SetOracleAuth` | `DALOS|SC_NAME`, `account:string`, `fvt-owner`, `patron` |
 | `04_TS02-C3` | `AQP-DSA|C_WithdrawRoyalty` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `fvt-owner`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `04_TS02-C3` | `AQP-EVCT|AA_EvictSingleReward` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
@@ -1257,7 +1261,7 @@
 | `04_AQP-BOOT` | `C_Step11_WireFarmTriplet` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `fvt-owner`, `id`, `id:string`, `owner-konto`, `patron`, `receiver`, `sender` |
 | `04_AQP-BOOT` | `C_Step12_AddFvtRewardLinks` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `owner-konto`, `patron`, `receiver`, `sender` |
 | `04_AQP-BOOT` | `C_Step12b_AddLateFvtRewardLinks` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `owner-konto`, `patron`, `receiver`, `sender` |
-| `04_AQP-BOOT` | `C_Step13_CreateCustodiansVault` | `DALOS|SC_NAME`, `URC_AqpOwnerKontoFromClassAndAsset`, `UR_CreatorKonto`, `UR_Konto`, `UR_OwnerKonto`, `account`, `account:string`, `aqp-class`, `aqp-class:integer`, `at`, `client`, `executor`, `fvt-owner`, `id`, `id:string`, `owner-konto`, `patron`, `receiver`, `sender` |
+| `04_AQP-BOOT` | `C_Step13_CreateCustodiansVault` | `DALOS|SC_NAME`, `UR_CreatorKonto`, `UR_Konto`, `UR_OwnerKonto`, `account`, `account:string`, `at`, `client`, `executor`, `fvt-owner`, `id`, `id:string`, `owner-konto`, `patron`, `receiver`, `sender` |
 | `04_AQP-BOOT` | `C_Step13a_ConfigureDsaOracleGlobals` | `account:string`, `executor` |
 | `04_AQP-BOOT` | `C_Step13b_SetCustodiansOracleAuth` | `DALOS|SC_NAME`, `account:string`, `fvt-owner`, `patron` |
 | `04_AQP-BOOT` | `C_Step14b_WriteCustodiansOracle` | `DALOS|SC_NAME`, `account:string`, `patron` |
@@ -1344,6 +1348,8 @@
 | `03_DSP+` | `AA_OuroMinterStageTwoFullFlow` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_DSP+` | `AA_OuroMinterStageTwoLeg` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_DSP+` | `AA_StoicismFullRewardFlow` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `ref-RPS::UR_FVT|OwnerKonto`, `sender` |
+| `03_DSP+` | `AA_VestaMinterFullFlow` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_DSP+` | `AA_VestaMinterLeg` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_DSP+` | `A_IgnisDistributorRecord` | — |
 | `03_DSP+` | `A_IgnisDistributorStepZero` | — |
 | `03_DSP+` | `A_KosonMinterStageOne` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
@@ -1357,6 +1363,8 @@
 | `03_DSP+` | `A_SetVestaTokens` | — |
 | `03_DSP+` | `A_StoicismMinter` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron` |
 | `03_DSP+` | `A_StoicismRewardFlowStepOne` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
+| `03_DSP+` | `A_VestaMinterRecord` | `DALOS|SC_NAME`, `UR_Konto`, `account:string`, `client`, `id`, `id:string`, `patron` |
+| `03_DSP+` | `A_VestaMinterStepZero` | `DALOS|SC_NAME`, `UR_Konto`, `account:string`, `client`, `id`, `id:string`, `patron` |
 | `03_DSP+` | `C_MintBlessedVesta` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_DSP+` | `C_MintFrozenVesta` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |
 | `03_DSP+` | `C_MintSleepingVesta` | `DALOS|SC_NAME`, `UR_Konto`, `account`, `account:string`, `client`, `id`, `id:string`, `patron`, `receiver`, `sender` |

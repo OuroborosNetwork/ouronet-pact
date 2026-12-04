@@ -154,7 +154,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -169,12 +169,18 @@
         (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel anhd anhd "TwSilverModel" 3 dhoc 24 [-2] [10.0] "|")
         (ref-TS02-C3::AQP-SCR|C_IssueSingleScoreModel anhd anhd "TwGoldModel"   3 dhoc 24 [-3] [100.0] "|")
         (ref-TS02-C3::AQP-SCR|C_CombineTripletScoreModel anhd anhd "TwTripletModel" bmid smid gmid)
-        ;;TWO operator triplets from the SAME model. C_IssueScoreFromModel DOES enforce the
-        ;;owner's account ownership (SCR|XI>ISSUE-SCORE -> CAP_EnforceAccountOwnership), so
-        ;;agency B's triplet needs LUMY's signature -- an operator cannot be enrolled behind
-        ;;their back.
-        (ref-TS02-C3::AQP-SCR|C_IssueScoreFromModel anhd anhd model-id "TwAgencyA")
-        (ref-TS02-C3::AQP-SCR|C_IssueScoreFromModel anhd lumy model-id "TwAgencyB")
+        ;;THE TWO OPERATOR TRIPLETS ARE NO LONGER MINTED HERE. They were, by two
+        ;;`C_IssueScoreFromModel` calls, because `CC_OpenAgency` took a pool and a triplet that
+        ;;somebody else had to have built. V60 retires that path: `CC_IssueAgency` mints the
+        ;;scores, issues the STAMPED pool and employs the rungs itself, so 2A-03 below creates
+        ;;both agencies from the model alone and the ids come out identical
+        ;;(`URC_ModelMemberScoreIds model-id "TwAgencyA"` -> TwAgencyABronze/Silver/Golden).
+        ;;
+        ;;WHAT THE OLD COMMENT HERE RECORDED IS STILL TRUE AND STILL TESTED, one layer down:
+        ;;issuing agency B's triplet enforces LUMY's account ownership
+        ;;(SCR|XI>ISSUE-SCORE -> CAP_EnforceAccountOwnership), so an operator cannot be enrolled
+        ;;behind their back. 2A-03 passes `lumy` as executor for B, which is the same signature
+        ;;requirement reached through the new door.
         ;; ONE class-0 vault shared by BOTH agencies
         (ref-TS02-C3::AQP-FVT|C_Issue anhd anhd "TwVault" 0 ouro)
         (ref-TS02-C3::AQP-FVT|C_AddRewardLink anhd (AQP-FVT.UR_FVT|OwnerKonto fvt-id) fvt-id [ouro] false family-id false)
@@ -209,42 +215,55 @@
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
             (fvt-id:string  (ref-U|DALOS::UDC_Makeid "TwVault"))
             (pool-id:string (ref-U|DALOS::UDC_Makeid "TwSharedPool"))
         )
+        ;;AN ORDINARY POOL, hand-issued through the normal door, plus ONE blank triplet
+        ;;employed in it. This is exactly the fixture `CC_OpenAgency` used to accept.
         (ref-TS02-C3::AQP-POOL|C_Issue anhd (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 3 dhoc) "TwSharedPool" dhoc 3)
-        ;; BOTH triplets employed in the one pool -- six of the seven score slots
+        (ref-TS02-C3::AQP-SCR|C_IssueScoreFromModel anhd anhd
+            (ref-U|DALOS::UDC_Makeid "TwTripletModel") "TwShared")
         (map
             (lambda (n:string)
                 (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto pool-id) pool-id
                     (ref-U|DALOS::UDC_Makeid n)))
-            ["TwAgencyABronze" "TwAgencyASilver" "TwAgencyAGolden"
-             "TwAgencyBBronze" "TwAgencyBSilver" "TwAgencyBGolden"])
+            ["TwSharedBronze" "TwSharedSilver" "TwSharedGolden"])
         (let
             (
-                (tripA:string (ref-SCR::UC_ComputeTripletId
-                    (ref-U|DALOS::UDC_Makeid "TwAgencyABronze") (ref-U|DALOS::UDC_Makeid "TwAgencyASilver")
-                    (ref-U|DALOS::UDC_Makeid "TwAgencyAGolden")))
+                (trip:string (ref-SCR::UC_ComputeTripletId
+                    (ref-U|DALOS::UDC_Makeid "TwSharedBronze") (ref-U|DALOS::UDC_Makeid "TwSharedSilver")
+                    (ref-U|DALOS::UDC_Makeid "TwSharedGolden")))
             )
             (map print
-              [ ;;SIX of SEVEN slots -- a shared pool caps at two agencies before attribution is
-                ;;even reached.
-                (expect "<<2A-2>> six active scores on the shared pool (two triplets)"
-                    6 (length (AQP-POOL.URC_PoolActiveScoreIds pool-id)))
-                ;;AND IT CANNOT BE OPENED AT ALL. CC_OpenAgency = admit -> STAKE -> gate, and the
-                ;;stake requires EVERY employed score on the pool to carry an enabled FVT
-                ;;ScoreEntityLink. Agency B's three are still blank (C_AdmitAgency requires
-                ;;fvt-link BAR, so they MUST be blank until B opens) -- so A cannot open while B
-                ;;sits unopened in the same pool, and B is in the same position. Deadlock, not a
-                ;;race: neither order works, because each one's open is blocked by the other's
-                ;;blank scores.
-                (expect-failure "<<2A-3>> a shared pool DEADLOCKS -- neither agency can open"
-                    "Invalid FVT reward pipeline: employed score missing enabled FVT ScoreEntityLink or reward DPTF"
-                    (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id pool-id tripA 100 dhoc [-2] (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2]))) ]))))
+              [ (expect "<<2A-2>> three active scores on the hand-issued ordinary pool"
+                    3 (length (AQP-POOL.URC_PoolActiveScoreIds pool-id)))
+                ;;THE POOL IS ORDINARY, and that is now the whole refusal.
+                ;;`AQP-POOL|C_Issue` writes no delegation columns, so
+                ;;`UR_AQP|PoolDelegationFvt` answers BAR and `UEV_DelegationPoolStamped`
+                ;;refuses the open outright. V60.
+                ;;
+                ;;WHAT THIS TEST USED TO PROVE, and why the replacement is stronger. It built
+                ;;TWO blank triplets in ONE pool and asserted a DEADLOCK: the stake leg maps
+                ;;over every active score on the pool and requires each to carry an enabled FVT
+                ;;ScoreEntityLink, while `C_AdmitAgency` requires all three fvt-links BAR -- so
+                ;;A could not open past B's blank rungs and B could not open past A's. Neither
+                ;;order worked. That was true, and it was a deadlock reached only AFTER an
+                ;;ordinary pool had been accepted as an agency's pool.
+                ;;
+                ;;It is now UNREACHABLE, upstream of itself, which is why the assertion changed
+                ;;rather than being deleted. A shared pool cannot get this far: the only door
+                ;;that stamps a pool is `XE_IssueDelegationPool` inside `CC_IssueAgency`, which
+                ;;mints ONE pool per agency and stamps the operator as its owner -- and
+                ;;`AQP|C>ADD-SCORE` enforces `CAP_PoolOwner`, so a second operator cannot employ
+                ;;their rungs in the first one's pool at all. One pool per agency is now
+                ;;structural. The deadlock was the symptom; the unstamped pool was the disease.
+                (expect-failure "<<2A-3>> an ORDINARY pool cannot be admitted as an agency (V60)"
+                    "is not a delegation pool of vault"
+                    (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id pool-id trip 100 dhoc [-2] (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2]))) ]))))
 (env-sigs [])
 ;;ROLLED BACK: the shared pool and its six score links must not survive into 2A-03.
 (rollback-tx)
@@ -274,13 +293,13 @@
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
             (fvt-id:string (ref-U|DALOS::UDC_Makeid "TwVault"))
-            (poolA:string  (ref-U|DALOS::UDC_Makeid "TwPoolA"))
-            (poolB:string  (ref-U|DALOS::UDC_Makeid "TwPoolB"))
+            (poolA:string  (ref-U|DALOS::UDC_Makeid "TwAgencyAPool"))
+            (poolB:string  (ref-U|DALOS::UDC_Makeid "TwAgencyBPool"))
             (tripA:string (ref-SCR::UC_ComputeTripletId
                 (ref-U|DALOS::UDC_Makeid "TwAgencyABronze") (ref-U|DALOS::UDC_Makeid "TwAgencyASilver")
                 (ref-U|DALOS::UDC_Makeid "TwAgencyAGolden")))
@@ -288,18 +307,24 @@
                 (ref-U|DALOS::UDC_Makeid "TwAgencyBBronze") (ref-U|DALOS::UDC_Makeid "TwAgencyBSilver")
                 (ref-U|DALOS::UDC_Makeid "TwAgencyBGolden")))
         )
-        ;; ONE POOL PER AGENCY, both over the same DHOC asset, both feeding TwVault
-        (ref-TS02-C3::AQP-POOL|C_Issue anhd (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 3 dhoc) "TwPoolA" dhoc 3)
-        (ref-TS02-C3::AQP-POOL|C_Issue anhd (AQP-POOL.URC_AqpOwnerKontoFromClassAndAsset 3 dhoc) "TwPoolB" dhoc 3)
-        (map (lambda (n:string)
-                (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto poolA) poolA (ref-U|DALOS::UDC_Makeid n)))
-             ["TwAgencyABronze" "TwAgencyASilver" "TwAgencyAGolden"])
-        (map (lambda (n:string)
-                (ref-TS02-C3::AQP-POOL|C_AddScore anhd (AQP-POOL.URC_AqpOwnerKonto poolB) poolB (ref-U|DALOS::UDC_Makeid n)))
-             ["TwAgencyBBronze" "TwAgencyBSilver" "TwAgencyBGolden"])
-        ;; open A (ANHD, 100k frag -2 => 1000 Q, clears the 1000 gate) and B (LUMY, 200k => 2000)
-        (ref-TS02-C3::AQP-DSA|CC_OpenAgency anhd anhd fvt-id poolA tripA 100 dhoc [-2] (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2]))
-        (ref-TS02-C3::AQP-DSA|CC_OpenAgency lumy lumy fvt-id poolB tripB 50 dhoc [-2] (DPDC.UR_AccountNoncesSupplies lumy dhoc true [-2]))
+        ;;ONE POOL PER AGENCY, both over the same DHOC asset, both feeding TwVault -- and in
+        ;;V60 that is no longer something the test arranges, it is what `CC_IssueAgency`
+        ;;GUARANTEES. The five hand-rolled legs that used to stand here (two `AQP-POOL|C_Issue`
+        ;;plus two 3-way `C_AddScore` maps, on top of the two `C_IssueScoreFromModel` calls up
+        ;;in 2A-01) are the pool/score/employ work the one call now does, and it does it with a
+        ;;STAMPED pool -- which is the difference that matters, because an unstamped pool reads
+        ;;a withdrawal floor of 0.0 and leaves the operator's collateral unlocked.
+        ;;
+        ;;THE IDS ARE UNCHANGED, which is why everything downstream of here still reads
+        ;;TwAgencyABronze/Silver/Golden: `CC_IssueAgency` derives its member ids from the vault's
+        ;;model via `URC_ModelMemberScoreIds model-id agency-name`, the same function the old
+        ;;factory call used, and its pool from `agency-name + "Pool"` -- so TwPoolA/TwPoolB
+        ;;became TwAgencyAPool/TwAgencyBPool and nothing else moved.
+        ;;
+        ;;A (ANHD, 100k frag -2 => 1000 Q, clears the 1000 gate) and B (LUMY, 200k => 2000).
+        ;;B passes `lumy` as executor, so LUMY's signature is still what authorises B's scores.
+        (ref-TS02-C3::AQP-DSA|CC_IssueAgency anhd anhd fvt-id "TwAgencyA" 100 [-2] (DPDC.UR_AccountNoncesSupplies anhd dhoc true [-2]))
+        (ref-TS02-C3::AQP-DSA|CC_IssueAgency lumy lumy fvt-id "TwAgencyB" 50 [-2] (DPDC.UR_AccountNoncesSupplies lumy dhoc true [-2]))
         (let
             (
                 (qa0:decimal (AQP-DSA.URC_AgencyQuintessence tripA))
@@ -363,11 +388,11 @@
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-DSA:module{DsaV8} AQP-DSA)
+        (ref-DSA:module{DsaV9} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-DPDC:module{DpdcV3} DPDC)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     ;;EMMA's frag -2 went into poolB earlier, so she is refunded here. 150000 frag -2 at the
     ;;TwSilverModel value (10.0, x0.001 fragment scale) = 1500 quintessence, which clears
@@ -455,10 +480,10 @@
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-DSA:module{DsaV8} AQP-DSA)
+        (ref-DSA:module{DsaV9} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-RPS:module{AcquisitionRewardPerShareV15} RPS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -555,7 +580,7 @@
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-DSA:module{DsaV8} AQP-DSA)
+        (ref-DSA:module{DsaV9} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
     )
     (let
@@ -669,9 +694,9 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-DSA:module{DsaV8} AQP-DSA)
+        (ref-DSA:module{DsaV9} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
@@ -926,11 +951,11 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
-            (poolA:string (ref-U|DALOS::UDC_Makeid "TwPoolA"))
+            (poolA:string (ref-U|DALOS::UDC_Makeid "TwAgencyAPool"))
             ;;THE TRIPLET ID IS COMPUTED FROM ITS THREE RUNGS, not derived from the agency name.
             ;;`UDC_Makeid "TwAgencyA"` is the id of a SCORE called TwAgencyA, which is not what the
             ;;agency is keyed by -- asking URC_AgencyQuintessence for it aborts in the rung read.
@@ -1055,12 +1080,12 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
     )
     (let
         (
             (fvt-id:string (ref-U|DALOS::UDC_Makeid "TwVault"))
-            (poolA:string  (ref-U|DALOS::UDC_Makeid "TwPoolA"))
+            (poolA:string  (ref-U|DALOS::UDC_Makeid "TwAgencyAPool"))
             (tripA:string (ref-SCR::UC_ComputeTripletId
                 (ref-U|DALOS::UDC_Makeid "TwAgencyABronze") (ref-U|DALOS::UDC_Makeid "TwAgencyASilver")
                 (ref-U|DALOS::UDC_Makeid "TwAgencyAGolden")))
@@ -1303,3 +1328,157 @@
 (commit-tx)
 (print "")
 (print "dsa-two-agencies.repl — THE dsa-unit-score BACKFILL (2A-50 .. 2A-52)")
+
+;;|| NEXT >
+;;|| ================================================================
+;;|| 2A-53..2A-56 — THE SHIPPED V60 AGENCY-POOL REPAIR, RUN TWICE
+;;||
+;;|| `Deploy/PureV60/07_backfill_dsa_agency_pool.pact` is hand-written, so no generator checked
+;;|| it. This loads the REAL file, twice, against a chain deliberately put into the exact state
+;;|| mainnet was measured in on 2026-12-03.
+;;||
+;;|| WHY THE STATE HAS TO BE MANUFACTURED, and why that is honest rather than a cheat. The
+;;|| broken state is no longer REACHABLE: `UEV_DelegationPoolStamped` refuses an unstamped pool
+;;|| on every open, and AQP-BOOT's Step 14 now composes `CC_IssueAgency`, which stamps. So every
+;;|| agency this suite's fixture builds is already correct, and a backfill run over it would
+;;|| take its SKIP arm throughout and prove only that it skips -- the same gap PureV39's
+;;|| backfill file records about its own step 1. The write arm is the half that matters, and the
+;;|| only way to drive it is to put a row back into the shape the old code left it in.
+;;||
+;;|| WHAT IS BROKEN BY HAND BELOW, field for field as chain 0 holds it for `AncientHoldings`:
+;;||     AQP|T|Pool             delegation-fvt BAR, delegation-operator BAR, delegation-floor 0.0
+;;||     DSA|T|OperatorAgency   score-entity-id BAR, pool-id BAR
+;;|| The index row is BLANKED rather than deleted because Pact cannot delete a row -- and it
+;;|| does not need to: `URC_DsaOperatorHasAgency` is a `with-default-read` defaulting
+;;|| `score-entity-id` to BAR, so a blanked row and an absent row are INDISTINGUISHABLE to every
+;;|| reader. That equivalence is asserted below rather than asserted about.
+;;||
+;;|| 2A-54 IS THE ONE THAT MATTERS. It does not check a column, it checks the CONSEQUENCE: with
+;;|| the floor at 0.0, `UEV_DelegationFloorOk` permits the operator to withdraw collateral the
+;;|| open gate required them to lock. That is the defect, stated as the thing a user could do.
+;;
+(begin-tx "2A-53 - the shipped V60 agency-pool repair, twice")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 200000000)(env-gas 0)
+;;==== 2A-53 · 01 · env-sigs (caps) ====
+(print "--- [2A-53 · 01 · env-sigs (caps)] ---")
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263"
+    , "caps":
+      [] } ])
+;;==== 2A-53 · 02 · let / invocation ====
+(print "--- [2A-53 · 02 · let / invocation] ---")
+(let
+    (
+        (anhd:string KST.ANHD)
+        (dhoc:string "DHOC-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+    )
+    (let*
+        (
+            (fvt:string  (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
+            (pool:string (ref-U|DALOS::UDC_Makeid "OuronetPrimePool"))
+            (entity:string (ref-SCR::UC_ComputeTripletId
+                (ref-U|DALOS::UDC_Makeid "OuronetPrimeBronze")
+                (ref-U|DALOS::UDC_Makeid "OuronetPrimeSilver")
+                (ref-U|DALOS::UDC_Makeid "OuronetPrimeGolden")))
+            (gate:decimal (AQP-DSA.URC_DsaOpenGate fvt))
+            (opkey:string (AQP-DSA.UCk_OperatorAgency fvt anhd))
+        )
+        ;;==== 2A-53 · 03 · the healthy baseline, before anything is broken ====
+        (print "--- [2A-53 · 03 · healthy baseline] ---")
+        (map print
+          [ (expect "<<2A-53>> baseline: the agency pool is stamped for its vault"
+                fvt (AQP-POOL.UR_AQP|PoolDelegationFvt pool))
+            (expect "<<2A-53>> baseline: ...with the operator recorded"
+                anhd (AQP-POOL.UR_AQP|PoolDelegationOperator pool))
+            ;;THE FLOOR IS THE VAULT'S OPEN GATE, not a literal -- the same derivation the
+            ;;backfill uses, so a wrong constant in either place cannot agree with the other.
+            (expect "<<2A-53>> baseline: ...and the floor is the vault's own open gate"
+                gate (AQP-POOL.UR_AQP|PoolDelegationFloor pool))
+            (expect "<<2A-53>> baseline: the reuse index knows this operator has an agency"
+                true (AQP-DSA.URC_DsaOperatorHasAgency fvt anhd)) ])
+        ;;==== 2A-53 · 04 · break it, exactly as the old hand-rolled open left it ====
+        (print "--- [2A-53 · 04 · reproduce the live broken state] ---")
+        (acquire-module-admin ouronet-ns.AQP-POOL)
+        (update AQP-POOL.AQP|T|Pool pool
+            { "delegation-fvt"      : (AQP-POOL.CT_Bar)
+            , "delegation-operator" : (AQP-POOL.CT_Bar)
+            , "delegation-floor"    : 0.0 })
+        (acquire-module-admin ouronet-ns.AQP-DSA)
+        (update AQP-DSA.DSA|T|OperatorAgency opkey
+            { "score-entity-id" : (AQP-DSA.CT_Bar)
+            , "pool-id"         : (AQP-DSA.CT_Bar) })
+        (map print
+          [ (expect "<<2A-54>> broken: the pool no longer knows which vault it serves"
+                (AQP-POOL.CT_Bar) (AQP-POOL.UR_AQP|PoolDelegationFvt pool))
+            (expect "<<2A-54>> broken: a blanked index row is indistinguishable from an absent one"
+                false (AQP-DSA.URC_DsaOperatorHasAgency fvt anhd))
+            (expect "<<2A-54>> broken: ...so the anti-respawn gate no longer holds for this operator"
+                (AQP-POOL.CT_Bar) (AQP-DSA.UR_DSA-OPA|PoolId fvt anhd))
+            ;;THE DEFECT ITSELF, stated as a capability rather than a column -- and stated with
+            ;;a withdrawal BIG ENOUGH TO MATTER, which the first draft of this test got wrong.
+            ;;It asked about one unit of nonce 4, an amount this operator clears the floor with
+            ;;either way, so it returned `true` for a reason that had nothing to do with the
+            ;;floor being 0.0 and would have gone green against a REPAIRED pool too. A vacuous
+            ;;assertion in the position of the headline one.
+            ;;
+            ;;So the pair below and in 2A-56 share IDENTICAL arguments and differ only in the
+            ;;state of the floor: a withdrawal that unambiguously breaches a restored floor is
+            ;;PERMITTED while the floor reads 0.0 and REFUSED once it does not. That is the
+            ;;whole defect, and it is now the only thing that can make either line pass.
+            ;;
+            ;;THE AMOUNT IS THE OPERATOR'S WHOLE POSITION, not an absurd one. 100 of nonce 3
+            ;;leaves them at EXACTLY 0.0 against a 10,000 floor -- the refusal message quotes
+            ;;both numbers -- so this is the real "operator walks away from an open agency"
+            ;;case rather than arithmetic driven off a cliff.
+            (expect "<<2A-54>> broken: a withdrawal that breaches the floor is PERMITTED -- the floor guards nothing"
+                true
+                (AQP-POOL.UEV_DelegationFloorOk pool anhd dhoc [3] [100])) ])
+        ;;==== 2A-53 · 05 · the shipped repair, twice ====
+        (print "--- [2A-53 · 05 · load the shipped backfill, twice] ---")
+        (load "../../Deploy/PureV60/07_backfill_dsa_agency_pool.pact")
+        (load "../../Deploy/PureV60/07_backfill_dsa_agency_pool.pact")
+        (map print
+          [ ;;STEP 1's WRITE ARM -- driven, not skipped.
+            (expect "<<2A-55>> repaired: the pool is stamped for its vault again"
+                fvt (AQP-POOL.UR_AQP|PoolDelegationFvt pool))
+            (expect "<<2A-55>> repaired: ...the operator is recorded again"
+                anhd (AQP-POOL.UR_AQP|PoolDelegationOperator pool))
+            (expect "<<2A-55>> repaired: ...and the floor is the vault's open gate, DERIVED not hardcoded"
+                gate (AQP-POOL.UR_AQP|PoolDelegationFloor pool))
+            ;;STEP 2's WRITE ARM.
+            (expect "<<2A-55>> repaired: the reuse index row is back"
+                true (AQP-DSA.URC_DsaOperatorHasAgency fvt anhd))
+            (expect "<<2A-55>> repaired: ...pointing at the right triplet"
+                entity (AQP-DSA.UR_DSA-OPA|ScoreEntityId fvt anhd))
+            ;;AND AT THE POOL FOUND THE LONG WAY -- through the anchor rung, which is the only
+            ;;route available while the index is the thing being repaired.
+            (expect "<<2A-55>> repaired: ...and at the pool, resolved from the anchor rung"
+                pool (AQP-DSA.UR_DSA-OPA|PoolId fvt anhd))
+            ;;THE CONSEQUENCE IS UNDONE, which is the assertion that matters. The SAME call
+            ;;2A-54 permitted -- same pool, same operator, same nonce, same amount -- is now
+            ;;refused. Nothing changed between the two except the three columns the backfill
+            ;;wrote, so this pair isolates the repair rather than merely following it.
+            (expect-failure "<<2A-56>> repaired: that same withdrawal is now refused -- the collateral is locked"
+                "Agency collateral is locked"
+                (AQP-POOL.UEV_DelegationFloorOk pool anhd dhoc [3] [100]))
+            ;;IDEMPOTENT: the second pass above wrote nothing, which is what makes this file safe
+            ;;to re-run on mainnet. If step 1 or step 2 lacked its guard the second load would
+            ;;either abort (an `insert` on an existing key) or overwrite -- and running it twice
+            ;;is the only way to find that out before sending it.
+            (expect "<<2A-56>> the second pass changed nothing -- the repair is idempotent"
+                [fvt anhd gate true]
+                [(AQP-POOL.UR_AQP|PoolDelegationFvt pool)
+                 (AQP-POOL.UR_AQP|PoolDelegationOperator pool)
+                 (AQP-POOL.UR_AQP|PoolDelegationFloor pool)
+                 (AQP-DSA.URC_DsaOperatorHasAgency fvt anhd)]) ])
+        ""
+    )
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "dsa-two-agencies.repl — THE V60 AGENCY-POOL REPAIR (2A-53 .. 2A-56)")

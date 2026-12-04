@@ -86,7 +86,7 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (fvt-id:string (U|DALOS.UDC_Makeid "CustodiansVault"))
-        (pool-id:string (U|DALOS.UDC_Makeid "CustodiansPool"))
+        (pool-id:string (U|DALOS.UDC_Makeid "OuronetPrimePool"))
     )
     (let*
         (
@@ -175,7 +175,7 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (fvt-id:string (U|DALOS.UDC_Makeid "CustodiansVault"))
-        (pool-id:string (U|DALOS.UDC_Makeid "CustodiansPool"))
+        (pool-id:string (U|DALOS.UDC_Makeid "OuronetPrimePool"))
     )
     (let*
         (
@@ -272,7 +272,7 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (fvt-id:string (U|DALOS.UDC_Makeid "CustodiansVault"))
-        (pool-id:string (U|DALOS.UDC_Makeid "CustodiansPool"))
+        (pool-id:string (U|DALOS.UDC_Makeid "OuronetPrimePool"))
     )
     (let*
         (
@@ -359,7 +359,7 @@
         (ouro-id:string "OURO-98c486052a51")
         (dhoc-id:string "DHOC-98c486052a51")
         (fvt-id:string (U|DALOS.UDC_Makeid "CustodiansVault"))
-        (pool-id:string (U|DALOS.UDC_Makeid "CustodiansPool"))
+        (pool-id:string (U|DALOS.UDC_Makeid "OuronetPrimePool"))
     )
     (env-sigs [{ "key": "PK_AncientHodler", "caps": [] }])
     (print (format "<(ANHD stakes 1x nonce 2 = SILVER)> => \"{}\""
@@ -387,7 +387,7 @@
         (patron:string KST.ANHD)
         (ouro-id:string "OURO-98c486052a51")
         (fvt-id:string (U|DALOS.UDC_Makeid "CustodiansVault"))
-        (pool-id:string (U|DALOS.UDC_Makeid "CustodiansPool"))
+        (pool-id:string (U|DALOS.UDC_Makeid "OuronetPrimePool"))
     )
     (let*
         (

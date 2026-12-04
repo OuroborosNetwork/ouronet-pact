@@ -13,14 +13,14 @@ Counts are of definitions in the tree, interface declarations included.
 
 | prefix | uses | what it promises |
 |---|---:|---|
-| `UR_` | 1,654 | reads one row or field by key |
-| `C_` | 1,486 | client entry — builds the bill; reachable only through Talos |
-| `URC_` | 939 | reads and derives; no `enforce` |
-| `UEV_` | 719 | reads and `enforce`s; failure aborts the transaction |
-| `INFO_` | 678 | operation preview returning a client-facing cost and description |
-| `URCi_` | 669 | **cost reader** — the single source both billing and the preview call |
+| `UR_` | 1,655 | reads one row or field by key |
+| `C_` | 1,494 | client entry — builds the bill; reachable only through Talos |
+| `URC_` | 951 | reads and derives; no `enforce` |
+| `UEV_` | 725 | reads and `enforce`s; failure aborts the transaction |
+| `INFO_` | 680 | operation preview returning a client-facing cost and description |
+| `URCi_` | 672 | **cost reader** — the single source both billing and the preview call |
 | `A_` | 590 | admin-key mutation |
-| `UC_` | 577 | pure compute on arguments only — no table reads, no `enforce` |
+| `UC_` | 581 | pure compute on arguments only — no table reads, no `enforce` |
 | `XI_` | 433 | internal write, this module only, under a capability |
 | `XE_` | 384 | entry point for other modules only |
 | `UDC_` | 357 | data construction — a named constructor for an object |
@@ -41,7 +41,7 @@ Counts are of definitions in the tree, interface declarations included.
 | `WW_` | 28 | write — upsert |
 | `URCx_` | 27 | `URC_` auxiliary |
 | `AA_` | 25 | admin mutation that reaches a **scan** |
-| `WI_` | 24 | write — insert |
+| `WI_` | 25 | write — insert |
 | `AU_` | 22 | admin utility |
 | `UCx_` | 15 | pure-compute auxiliary — a helper factored out of a `UC_` |
 | `Cp_` | 14 | client multi-transaction recipe, no scan |

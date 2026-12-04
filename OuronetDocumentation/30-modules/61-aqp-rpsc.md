@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `ihFbj7FwmtkiZ0XkQe7AbdLHcmw9SQYLeXrInDbPy10` |
+| module hash | `i2TJ20LYAYmdM9wWfgxcwm9awjxdDohdOH2TFdgG3UA` |
 | deployed size | 60,101 characters |
 | implements | `AcquisitionRewardCostsV4` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04b_RPSC.pact` |

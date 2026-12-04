@@ -1,8 +1,8 @@
 ;; ---------------------------------------------------------------------------
-;; OURONET DEPLOY -- file 3 of 27
-;; This is STEP 3 of 28 in the full sequence (see Deploy/MANIFEST.md).
+;; OURONET DEPLOY -- file 3 of 28
+;; This is STEP 3 of 29 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-2 must have run first, including the init steps between deploys.
-;; 3 source file(s), 284,525 gas measured in the REPL gas model, 287,969 bytes
+;; 3 source file(s), 284,525 gas measured in the REPL gas model, 288,877 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact
@@ -397,6 +397,12 @@
         ,"royalty-dispose"   : 400.0
         ,"royalty-fuel"      : 500.0
         ,"set-agency-fee"    : 300.0
+        ;;THE ADMINISTRATIVE OVERLAY -- the agency's admin name OR its slot limit. CHEAPER
+        ;;THAN set-agency-fee, and the gap is the point: a fee change mirrors onto the FVT
+        ;;member through RPS::XE_SetAgencyFee so the next inject uses the new split, which is a
+        ;;second module's write. This writes ONE row in DSA and reaches nothing. Pricing the
+        ;;two the same would charge a name change for an inject-path update it never performs.
+        ,"set-agency-admin"  : 150.0
         ;;Ouronet ACCOUNT CREATION carries NO IGNIS charge — these two entries are the DOLLAR
         ;;BASIS for its STOA leg only ($5 standard / $10 smart), consumed via UC_StoaPrice and
         ;;gated by DALOS's account-creation-stoa switch.
@@ -450,6 +456,11 @@
         ,"AQP-DSA|C_OracleWrite"                        : 22.0
         ,"AQP-DSA|C_RecomputeCapture"                   : 21.0
         ,"AQP-DSA|C_SetAgencyFee"                       : 8.0
+        ;;CHEAPER THAN THE FEE, and the gap is the write it does NOT do: C_SetAgencyFee
+        ;;mirrors onto the FVT member through RPS::XE_SetAgencyFee so the next inject uses the
+        ;;new split -- a second module's table. Both admin setters write ONE row in DSA and
+        ;;reach nothing, so they share one key and a smaller count.
+        ,"AQP-DSA|C_SetAgencyAdmin"                     : 5.0
         ,"AQP-DSA|C_SetOracleAuth"                      : 10.0
         ,"AQP-DSA|C_WithdrawRoyalty"                    : 5.0
         ,"AQP-FVT|CC_Collect"                           : 57.0

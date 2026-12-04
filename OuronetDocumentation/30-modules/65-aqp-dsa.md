@@ -19,7 +19,7 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `JFusjh7H0AQ2h7krmoG_rO2iEX5IFeS2AuwnoSnnsIw` |
+| module hash | `lk5BJYTBPxKP2qTTVXKSCrPdGIaUXFeAp40dqH_IGU8` |
 | deployed size | 98,552 characters |
 | implements | `OuronetPolicyV2`, `DsaV8` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact` |
@@ -49,7 +49,12 @@ _To be written._
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 24 | carries no StoicSyntax prefix | `CT_Bar`, `CT_EmptyCumulator`, `GOV|Demiurgoi`, `UDC_DSA|Agency`, `UDC_DSA|OperatorAgency`, `UDC_DSA|OracleAuth` …+18 |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **schemas** in the repository only: `DSA|AgencyAdmin`
+> - **tables** in the repository only: `DSA|T|AgencyAdmin`
+> - **capabilities** in the repository only: `DSA|C>SET-AGENCY-ADMIN-NAME`, `DSA|C>SET-AGENCY-SLOTS`
+> - **functions** in the repository only: `C_SetAgencyAdminName`, `C_SetAgencySlots`, `UC_AgencyFeeFloor`, `UC_EliteIndex`, `UEV_AgencyFeeAllowed`, `UEV_DelegationPoolStamped`, `UEV_PoolAdmission`, `URC_AgencyAdmissionCap`
 
 **Capabilities** -- 18
 

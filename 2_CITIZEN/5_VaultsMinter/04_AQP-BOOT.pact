@@ -56,7 +56,7 @@
 ;;     against those numbers.
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface AcquisitionPoolBootV3
+(interface AcquisitionPoolBootV4
 
 
 
@@ -181,8 +181,8 @@
         (patron:string executor:string fvt-id:string oracle-guard:guard)
     )
     (defun CC_Step14_OpenCustodiansAgency:string
-        (patron:string agency-name:string fvt-id:string pool-id:string triplet-model-id:string
-         custodians-dpsf-id:string stake-nonces:[integer] fee-per-mille:integer)
+        (patron:string agency-name:string fvt-id:string stake-nonces:[integer]
+         fee-per-mille:integer)
     )
     (defun C_Step14b_WriteCustodiansOracle:string
         (patron:string fvt-id:string triplet-id:string nodes:integer uptime:integer)
@@ -222,7 +222,7 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     ;;
-    (implements AcquisitionPoolBootV3)
+    (implements AcquisitionPoolBootV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -373,7 +373,6 @@
     ;; behaviour is vault-like. Same shape as OuroLpFarm, which is the working precedent for
     ;; triplet + MULTIPLET_BASE + quality split.
     (defconst BOOT|FVT_CUSTODIANS_VAULT:string          "CustodiansVault")
-    (defconst BOOT|POOL_CUSTODIANS:string               "CustodiansPool")
     (defconst BOOT|MODEL_CUSTODIANS_BRONZE:string       "CustodiansBronzeQuintessence")
     (defconst BOOT|MODEL_CUSTODIANS_SILVER:string       "CustodiansSilverQuintessence")
     (defconst BOOT|MODEL_CUSTODIANS_GOLDEN:string       "CustodiansGoldenQuintessence")
@@ -615,7 +614,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     ;;
                     (bronze-boost-class-id:string (ref-U|DALOS::UDC_Makeid "BronzeSnakePower"))
                     (silver-boost-class-id:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
@@ -680,7 +679,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     ;;
                     (unity-boost-class-id:string (ref-U|DALOS::UDC_Makeid "UnityBooster"))
                     (stoa-boost-class-id:string (ref-U|DALOS::UDC_Makeid "StoaBooster"))
@@ -739,7 +738,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (score-coding:string (ref-U|DALOS::UDC_Makeid "TheCodingDivision"))
                     (score-bloodshed:string (ref-U|DALOS::UDC_Makeid "Bloodshed"))
                     (score-company-share:string (ref-U|DALOS::UDC_Makeid "DemiourgosShareholder"))
@@ -771,7 +770,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (score-sub-coding:string (ref-U|DALOS::UDC_Makeid "SubsidiaryCodingDivision"))
                     (score-sub-wondercoach:string (ref-U|DALOS::UDC_Makeid "SubsidiaryWonderCoach"))
                     (score-sub-bloodshed:string (ref-U|DALOS::UDC_Makeid "SubsidiaryBloodshed"))
@@ -874,7 +873,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     ;;
                     (silver-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_SILVER))
                     (bronze-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_BRONZE))
@@ -1000,7 +999,7 @@
                 (enforce (= (length ouro-triplet-score-ids) 3) "Step 7 expects ouro-triplet-score-ids=[silver bronze golden].")
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
                     ;;
                     (asset-coding:string (at 0 dh-asset-ids))
@@ -1153,7 +1152,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_STOICISM))
                     ;;THE STAKED ASSET'S OWNER, DERIVED -- not read from the pool row, which this
                     ;;transaction has not created yet. Step 7 aborted for exactly that reason on
@@ -1205,7 +1204,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (farm-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_OURO_LP_FARM))
                     (sub-treasury-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_SUBSIDIARY_TREASURY))
                     (coding-treasury-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_CODING_TREASURY))
@@ -1248,7 +1247,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (nosferatu-treasury-id:string
                         (ref-U|DALOS::UDC_Makeid BOOT|FVT_NOSFERATU_TREASURY))
                     (wondercoach-treasury-id:string
@@ -1282,7 +1281,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                 )
                 (enforce (= (length subsidiary-score-ids) 5) "Step 9 expects subsidiary-score-ids×5.")
                 (map
@@ -1332,7 +1331,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                 )
                 (ref-TS02-C3::AQP-FVT|C_AddScoreEntity patron
                     (AQP-FVT.UR_FVT|OwnerKonto nosferatu-treasury-id)
@@ -1363,7 +1362,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (family-id:string (concat ["F" "|" ouro-id "|" auryn-id "|" elite-auryn-id]))
                 )
                 (ref-TS02-C3::AQP-FVT|C_IssueMultipletFamily
@@ -1385,7 +1384,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (wire-farm:bool
                         (and
                             (!= farm-id "")
@@ -1425,7 +1424,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (bar:string (ref-U|CT::CT_BAR))
                 )
@@ -1477,7 +1476,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (bar:string (ref-U|CT::CT_BAR))
                 )
@@ -1514,7 +1513,8 @@
         ;;   multiplet-family-id — from Step 10. MUST be the OURO|AURYN|ELITEAURYN family: the
         ;;                         quality split routes per-mille across t0/t1/t2 OF THIS LADDER, so
         ;;                         a different family silently redirects every payout.
-        ;; OUTPUT — fvt-id, pool-id, the four model ids. Step 14 needs the triplet model id.
+        ;; OUTPUT — fvt-id and the four model ids. Step 14 needs ONLY fvt-id now: it reads the
+        ;;          triplet model off the vault template rather than being handed it.
         ;;
         ;; ORDER IS FORCED, not stylistic:
         ;;   * C_SetQualitySplit's own guard (04_RPS.pact UEV_QualitySplitContext) demands the reward
@@ -1522,15 +1522,14 @@
         ;;     MULTIPLET_BASE precisely when C_AddRewardLink is passed a family id instead of BAR.
         ;;     So: family (Step 10) -> reward link -> split. It cannot be reordered.
         ;;   * C_DefineDelegationVault requires the FVT to exist and be class 0, owned by patron.
-        ;;   * The pool is issued here but its scores are added in Step 14 — they do not exist until
-        ;;     an agency instantiates the model.
+        ;;   * NO POOL IS ISSUED HERE since V60. Leg 8 below records why: the agency's pool is
+        ;;     issued BY the agency, stamped, in Step 14.
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_CUSTODIANS_VAULT))
-                    (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_CUSTODIANS))
                     (bronze-model-id:string (ref-U|DALOS::UDC_Makeid BOOT|MODEL_CUSTODIANS_BRONZE))
                     (silver-model-id:string (ref-U|DALOS::UDC_Makeid BOOT|MODEL_CUSTODIANS_SILVER))
                     (golden-model-id:string (ref-U|DALOS::UDC_Makeid BOOT|MODEL_CUSTODIANS_GOLDEN))
@@ -1581,11 +1580,30 @@
                 ;;    family and is admissible at any point.
                 (ref-TS02-C3::AQP-DSA|C_DefineDelegationVault patron patron fvt-id triplet-model-id
                     BOOT|CUSTODIANS_UNIT_SCORE multiplet-family-id)
-                ;; 8. the pool the Custodians SFT stakes into — aqp-class 3 (DPSF)
-                (ref-TS02-C3::AQP-POOL|C_Issue patron custodians-dpsf-owner BOOT|POOL_CUSTODIANS custodians-dpsf-id 3)
-                (format "AQP-BOOT Step 13 done. fvt={} pool={} triplet-model={} models=[bronze={} silver={} golden={}] og-boost-class={} (+5%% on nonce 4) unit-score={} (agency gate {}). NEXT=Step13a:C_Step13a_ConfigureDsaOracleGlobals -- RUN IT WITH external-oracle-on=false BEFORE any agency opens, or every agency captures ZERO: the switch DEFAULTS TO TRUE and TRUE with no oracle write means an effective capture of 0."
+                ;; 8. THE SHARED `CustodiansPool` IS NO LONGER CREATED, and its absence is the
+                ;;    structural half of V60's agency-pool fix.
+                ;;
+                ;;    It used to be issued here through `AQP-POOL|C_Issue` -- an ORDINARY pool,
+                ;;    carrying no delegation columns -- and handed to Step 14 as a parameter. One
+                ;;    pool, named after the VAULT, shared by every agency the vault would ever
+                ;;    have. That is what left the first agency's operator collateral unlocked
+                ;;    (`delegation-floor` 0.0 short-circuits `UEV_DelegationFloorOk` to true), and
+                ;;    it is why the live pool is called `CustodiansPool` rather than
+                ;;    `AncientHoldingsPool`.
+                ;;
+                ;;    Step 14 now calls `AQP-DSA|CC_IssueAgency`, which issues ONE pool PER AGENCY
+                ;;    through `AQP|XE_IssueDelegationPool` -- stamping fvt + operator + floor as it
+                ;;    creates it -- and names it `<agency-name>Pool`. So there is nothing left for
+                ;;    this leg to make: a pool created here could only be the ordinary, shared,
+                ;;    unstamped kind, and nothing would consume it.
+                ;;
+                ;;    THE LIVE `CustodiansPool` IS NOT ABANDONED. It still holds the existing
+                ;;    AncientHoldings agency's scores and stakes, and `Deploy/PureV60/`'s backfill
+                ;;    stamps it in place. This removal governs FUTURE boots only; code cannot
+                ;;    reach back, which is why the repair is a data transaction and not this edit.
+                (format "AQP-BOOT Step 13 done. fvt={} triplet-model={} models=[bronze={} silver={} golden={}] og-boost-class={} (+5%% on nonce 4) unit-score={} (agency gate {}). Each agency now brings its OWN stamped pool -- Step 14 issues it. NEXT=Step13a:C_Step13a_ConfigureDsaOracleGlobals -- RUN IT WITH external-oracle-on=false BEFORE any agency opens, or every agency captures ZERO: the switch DEFAULTS TO TRUE and TRUE with no oracle write means an effective capture of 0."
                     [
-                        fvt-id pool-id triplet-model-id
+                        fvt-id triplet-model-id
                         bronze-model-id silver-model-id golden-model-id
                         (ref-U|DALOS::UDC_Makeid BOOT|CUSTODIANS_OG_BOOST_CLASS)
                         BOOT|CUSTODIANS_UNIT_SCORE (/ (dec BOOT|CUSTODIANS_UNIT_SCORE) 2.0)
@@ -1620,7 +1638,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                 )
                 ;; 1. the switch. OFF ⇒ stored weight captures; ON ⇒ the freshness gate applies.
                 (ref-TS02-C3::AQP-DSA|A_ToggleExternalOracle patron executor external-oracle-on)
@@ -1664,7 +1682,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                 )
                 (ref-TS02-C3::AQP-DSA|C_SetOracleAuth patron executor fvt-id oracle-guard)
                 (format "AQP-BOOT Step 13b done. Oracle authority registered on vault {} and the oracle-on expiry is ARMED. Capture now requires a write fresher than the global validity window. NEXT=Step14:CC_Step14_OpenCustodiansAgency (per operator), then Step14b per agency."
@@ -1674,97 +1692,122 @@
         )
     )
     (defun CC_Step14_OpenCustodiansAgency:string
-        (patron:string agency-name:string fvt-id:string pool-id:string triplet-model-id:string
-         custodians-dpsf-id:string stake-nonces:[integer] fee-per-mille:integer)
-        @doc "Step 14 — open ONE Custodians agency: instantiate the triplet model for this operator, \
-            \ HEAVY (CC_): reaches RPS::URH_FvtEnabledScoreEntityIdsForFvt through CC_OpenAgency's \
-            \ stake leg, so its cost scales with the vault's score-entity count, not with a constant. \
-            \ employ its three scores in the Custodians pool, then open the agency and stake in one \
-            \ atomic Talos call. Run once per operator; the first run is the vault's first agency."
+        (patron:string agency-name:string fvt-id:string stake-nonces:[integer]
+         fee-per-mille:integer)
+        @doc "Step 14 — open ONE Custodians agency for <patron> on delegation vault <fvt-id>, \
+            \ staking that operator's WHOLE balance of the vault asset's <stake-nonces>. Run once \
+            \ per operator; the first run is the vault's first agency. \
+            \ HEAVY (CC_): reaches RPS::URH_FvtEnabledScoreEntityIdsForFvt through CC_IssueAgency's \
+            \ stake leg, so its cost scales with the vault's score-entity count, not with a constant."
         ;;
-        ;; INPUT
+        ;; ----------------------------------------------------------------------------------------
+        ;;  REWRITTEN FOR V60. THIS STEP USED TO HAND-ROLL AN AGENCY, AND IT SHIPPED A LIVE DEFECT.
+        ;; ----------------------------------------------------------------------------------------
+        ;; It took a PRE-EXISTING `pool-id` and performed the open as five legs of its own:
+        ;; C_IssueScoreFromModel, three C_AddScore calls, then CC_OpenAgency. The pool it was
+        ;; handed was `CustodiansPool` -- an ORDINARY pool created by Step 13 through
+        ;; `AQP-POOL|C_Issue`, which writes no delegation columns.
+        ;;
+        ;; WHAT THAT COST, measured on chain 2026-12-03 rather than reasoned about. The agency this
+        ;; step opened on mainnet (`AncientHoldings` on `CustodiansVault`) has:
+        ;;   delegation-fvt      BAR   -- the pool does not know which vault it serves
+        ;;   delegation-operator BAR   -- nor whose collateral it holds
+        ;;   delegation-floor    0.0   -- and `UEV_DelegationFloorOk` short-circuits to TRUE on
+        ;;                                0.0, so THE OPERATOR'S COLLATERAL WAS NEVER LOCKED
+        ;; plus NO `DSA|T|OperatorAgency` row at all, which left `URC_DsaOperatorHasAgency` FALSE
+        ;; for that operator -- so the "one agency per operator per vault, EVER" anti-respawn gate
+        ;; did not hold for them either. The four agencies opened later through `CC_IssueAgency`
+        ;; are all correct; only this step's was wrong, and it was wrong because it was a SECOND
+        ;; IMPLEMENTATION of a flow that already existed.
+        ;;
+        ;; THAT IS THE #C9 DEFECT CLASS `20_MTX-SWP.pact`'s header records -- a multi-step twin that
+        ;; forgets a call its single-tx sibling makes -- and it is why the fix is DELEGATION rather
+        ;; than three more lines here. `CC_IssueAgency` does every leg this step did, in the same
+        ;; order, plus the one it omitted: it issues the pool through `AQP|XE_IssueDelegationPool`,
+        ;; which stamps fvt + operator + floor as it creates it. There is now ONE implementation of
+        ;; "open an agency" in the system and this step is a caller of it.
+        ;;
+        ;; THE EXISTING ROW IS NOT REPAIRED BY THIS CHANGE. Code cannot reach back; a data repair
+        ;; can, and `Deploy/PureV60/` carries it as a backfill transaction. This rewrite stops the
+        ;; NEXT one.
+        ;;
+        ;; ----------------------------------------------------------------------------------------
+        ;;  INPUT
+        ;; ----------------------------------------------------------------------------------------
         ;;   patron         — THE OPERATOR. There is deliberately no separate operator parameter:
-        ;;                    the operator is whoever calls. C_AdmitAgency admits with
-        ;;                    `XE_AdmitDelegationMember fvt-id score-entity-id PATRON`, and
-        ;;                    FVT|XE>ADMIT-DELEGATION then enforces `silver-owner == operator` plus
-        ;;                    that operator's account ownership -- while CC_OpenAgency stakes from
-        ;;                    patron too. An earlier draft took an `operator-konto` alongside
-        ;;                    `patron`; it could only ever be the same value, and passing anything
-        ;;                    else failed inside RPS with a message naming neither parameter. The
-        ;;                    test passed because both were KST.ANHD, which is exactly how a
-        ;;                    parameter that cannot vary looks like one that can.
-        ;;                    The operator need NOT be the vault owner -- only the caller.
-        ;;   agency-name    — names the three scores <agency-name>Bronze/Silver/Golden, so it must be
-        ;;                    unique per agency or the second one collides on the branding table.
-        ;;   fvt-id         — CARRIED FROM STEP 13's OUTPUT STRING. All three of these were
-        ;;   pool-id          RECOMPUTED here with UDC_Makeid until 2026-11-22, which is the
-        ;;   triplet-model-id exact mis-wiring the file header warns about: UDC_Makeid returns
-        ;;                    `<ticker>-<12 chars of prev-block-hash>`, so an id recomputed in a
-        ;;                    LATER BLOCK than the one that created the entity does not match it.
-        ;;                    Step 13 creates all three and echoes all three precisely so this step
-        ;;                    can be fed them; it derived them instead and ignored the echo.
-        ;;                    THE REPL CANNOT FAIL ON THIS -- the whole suite shares one
+        ;;                    the operator is whoever calls. `CC_IssueAgency` threads `patron` as
+        ;;                    BOTH patron and executor below, and the executor is who ends up
+        ;;                    owning the pool and the three scores -- which is what makes
+        ;;                    `CAP_PoolOwner` pass on the employ legs and `silver-owner == operator`
+        ;;                    pass inside FVT|XE>ADMIT-DELEGATION. An earlier draft took an
+        ;;                    `operator-konto` alongside `patron`; it could only ever be the same
+        ;;                    value, and passing anything else failed inside RPS with a message
+        ;;                    naming neither parameter. The test passed because both were KST.ANHD,
+        ;;                    which is exactly how a parameter that cannot vary looks like one that
+        ;;                    can. The operator need NOT be the vault owner -- only the caller.
+        ;;   agency-name    — names the three scores <agency-name>Bronze/Silver/Golden AND the pool
+        ;;                    <agency-name>Pool, so it must be unique per agency or the second one
+        ;;                    collides on the branding table.
+        ;;
+        ;;                    THIS IS WHY THE LIVE POOL IS CALLED `CustodiansPool` AND NOT
+        ;;                    `AncientHoldingsPool`: under the old signature the pool was PASSED,
+        ;;                    and Step 13 had named it after the VAULT ("CustodiansPool").
+        ;;                    Every agency would have shared that one name. `CC_IssueAgency` derives
+        ;;                    the pool name from the AGENCY instead, which is why the four
+        ;;                    self-service agencies are named after themselves.
+        ;;   fvt-id         — CARRIED FROM STEP 13's OUTPUT STRING, and still is. `UDC_Makeid`
+        ;;                    returns `<name>-<12 chars of prev-block-hash>`, so an id recomputed in
+        ;;                    a LATER BLOCK than the one that minted it does not match. Step 14 used
+        ;;                    to re-derive all three of its ids that way until 2026-11-22; THE REPL
+        ;;                    CANNOT FAIL ON THAT, because the whole suite shares one
         ;;                    prev-block-hash, so [6.2.9] passed while mainnet could not have.
-        ;;                    On mainnet Step 14 would have looked up a CustodiansVault-<other hash>
-        ;;                    that does not exist and aborted inside AQP-FVT, naming an id the
-        ;;                    operator never typed.
+        ;;                    Two of the three ids are gone now -- pool-id and triplet-model-id are
+        ;;                    DERIVED inside the one call, in the block that creates them -- so this
+        ;;                    parameter is the last one that can be got wrong, and it is the one
+        ;;                    Step 13 echoes.
         ;;   stake-nonces   — the operator's OWN opening stake, e.g. [-1 -2 -3] for fragments of all
         ;;                    three tiers. This is not optional: UEV_OpenGate is TERMINAL inside
         ;;                    CC_OpenAgency, so a stake too small to reach unit-score/2 reverts the
         ;;                    whole open rather than leaving a half-built agency.
-        ;;   fee-per-mille  — 1..500 (0.1%..50%), skimmed from DELEGATORS only, never the operator.
+        ;;   fee-per-mille  — 1..500 (0.1%..50%), skimmed from DELEGATORS only, never the operator,
+        ;;                    and since V60 floored per-operator by Elite tier
+        ;;                    (`AQP-DSA::UEV_AgencyFeeAllowed`: floor = 50 - elite-index per-mille).
         ;;                    SET BY THE OPERATOR AT OPEN. Only the VAULT OWNER may change it
         ;;                    afterwards (DSA|C>SET-AGENCY-FEE enforces `executor == fvt-owner`),
         ;;                    and the change reprices only FUTURE injects.
         ;;
-        ;; WHY THE POOL LINKS HAPPEN HERE AND NOT IN STEP 13: the scores do not exist until this
-        ;; call mints them, and RPS's FVT|XE>ADMIT-DELEGATION requires the SILVER score to carry a
-        ;; pool link before it will admit the triplet. Employ-then-open, per agency.
+        ;; WHAT IS NO LONGER A PARAMETER, and why none of it is a loss of control:
+        ;;   pool-id           derived as `agency-name + "Pool"` and ISSUED here, so it cannot be an
+        ;;                     ordinary pool and cannot be another agency's.
+        ;;   triplet-model-id  read from the vault's own DSA template (`UR_DSA-TMP|ModelId`), so the
+        ;;                     agency is necessarily minted from the model the vault was DEFINED
+        ;;                     with. Passing it allowed a mismatch that `UEV_AgencyMatchesTemplate`
+        ;;                     then had to catch.
+        ;;   custodians-dpsf-id  read from that model (`URC_ModelCollectableId`), below, purely to
+        ;;                     size the whole-balance stake.
         (with-capability (GOV|AQP_BOOT_ADMIN)
-            (let
+            (let*
                 (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                    ;;PureV40: Step 14 now names the stake AMOUNT, so it needs the reader the
-                    ;;Talos wrapper used to call on its behalf.
+                    (ref-DSA:module{DsaV9} AQP-DSA)
                     (ref-DPDC:module{DpdcV3} DPDC)
-                    (pool-owner:string (AQP-POOL.URC_AqpOwnerKonto pool-id))
+                    ;;THE VAULT'S ASSET, ASKED OF THE VAULT. Step 14 used to be handed this as
+                    ;;`custodians-dpsf-id` and it is needed for exactly one thing: sizing the
+                    ;;whole-balance stake. Deriving it from the model the vault was defined with
+                    ;;means the amounts cannot be computed against a DIFFERENT asset from the one
+                    ;;`CC_IssueAgency` will actually stake.
+                    (collectable-id:string
+                        (ref-SCR::URC_ModelCollectableId (ref-DSA::UR_DSA-TMP|ModelId fvt-id)))
                 )
-                ;; 1. the factory: 3 scores + their SF definitions + the triplet, in one call
-                (ref-TS02-C3::AQP-SCR|C_IssueScoreFromModel patron patron triplet-model-id agency-name)
-                (let
-                    (
-                        (bronze-id:string (ref-U|DALOS::UDC_Makeid (concat [agency-name "Bronze"])))
-                        (silver-id:string (ref-U|DALOS::UDC_Makeid (concat [agency-name "Silver"])))
-                        (golden-id:string (ref-U|DALOS::UDC_Makeid (concat [agency-name "Golden"])))
-                    )
-                    ;; 2. employ all three in the Custodians pool (silver's link is the one admission reads).
-                    ;;    NOTE what is NOT here: boost-class links. Those used to be three explicit
-                    ;;    C_CreateScoreBoostClassLink calls at this point, which was the defect --
-                    ;;    they were made by the AGENCY, so an agency could decline the vault's anchor
-                    ;;    or point at another class. The class now rides on the MODEL and is applied
-                    ;;    by XI_IssueOneFromModel at issue, so step 1 above already linked all three.
-                    ;;    The vault admin defines how a score behaves; the agency just opens.
-                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-owner pool-id bronze-id)
-                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-owner pool-id silver-id)
-                    (ref-TS02-C3::AQP-POOL|C_AddScore patron pool-owner pool-id golden-id)
-                    ;; 3. admit + stake + gate, atomically
-                    (ref-TS02-C3::AQP-DSA|CC_OpenAgency patron patron fvt-id pool-id
-                        (ref-SCR::UC_ComputeTripletId bronze-id silver-id golden-id)
-                        ;;THE WHOLE BALANCE, SAID OUT LOUD (PureV40). CC_OpenAgency used to derive
-                        ;;this itself; AQP-BOOT's Step 14 is a bootstrap that genuinely does stake
-                        ;;the operator's entire holding, so it passes exactly what the wrapper
-                        ;;used to compute. An operator opening by hand now chooses.
-                        fee-per-mille custodians-dpsf-id stake-nonces
-                        (ref-DPDC::UR_AccountNoncesSupplies patron custodians-dpsf-id true stake-nonces))
-                    (format "AQP-BOOT Step 14 done. agency={} triplet={} operator={} fee={}/1000 scores=[bronze={} silver={} golden={}]. NEXT=Step15:C_Step15_CreateVestaPoolAndScores while oracling is OFF -- Step14b (the oracle write) only matters once Step13b has armed it. Repeat THIS step per operator first. OLD HINT: C_SetOracleAuth then C_OracleWrite — capture stays 0 until an oracle reports nodes."
-                        [
-                            agency-name
-                            (ref-SCR::UC_ComputeTripletId bronze-id silver-id golden-id)
-                            patron fee-per-mille bronze-id silver-id golden-id
-                        ]
-                    )
+                ;;THE WHOLE BALANCE, SAID OUT LOUD. `CC_OpenAgency` used to derive this itself;
+                ;;AQP-BOOT's Step 14 is a bootstrap that genuinely does stake the operator's
+                ;;entire holding of the nonces it names, so it passes exactly what the wrapper
+                ;;used to compute. An operator opening by hand now chooses.
+                (format "AQP-BOOT Step 14 done (V60: via CC_IssueAgency, one stamped pool per agency). {} NEXT=Step15:C_Step15_CreateVestaPoolAndScores while oracling is OFF -- Step14b (the oracle write) only matters once Step13b has armed it. Repeat THIS step per operator first."
+                    [ (ref-TS02-C3::AQP-DSA|CC_IssueAgency patron patron fvt-id agency-name
+                          fee-per-mille stake-nonces
+                          (ref-DPDC::UR_AccountNoncesSupplies patron collectable-id true stake-nonces)) ]
                 )
             )
         )
@@ -1800,7 +1843,7 @@
         ;; SECOND onwards do not, and are not modelled here.
         (let
             (
-                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
             )
             (ref-TS02-C3::AQP-DSA|C_OracleWrite patron fvt-id triplet-id nodes uptime)
             (format "AQP-BOOT Step 14b done. Agency {} reported nodes={} uptime={}/1000 on vault {}; capture recomputed with a fresh timestamp. {} NEXT=Step15:C_Step15_CreateVestaPoolAndScores."
@@ -1852,7 +1895,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_VESTA))
                     (umi-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_UNIFIED_MINING))
                     (vp-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_VESTA_POWER))
@@ -1901,7 +1944,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (miner-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_VESTA_MINER))
                     (maker-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_VESTA_MAKER))
@@ -1955,7 +1998,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (pool-id:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_UNITY))
                     (score-id:string (ref-U|DALOS::UDC_Makeid BOOT|SCORE_UNITY_POWER))
@@ -2056,7 +2099,7 @@
             (let
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (fvt-id:string (ref-U|DALOS::UDC_Makeid BOOT|FVT_SILVER_STOA_LP_FARM))
                     (pool:string (ref-U|DALOS::UDC_Makeid BOOT|POOL_SSTOA_LP))
@@ -2116,7 +2159,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (ref-U|CT:module{OuronetConstantsV2} U|CT)
                     (bar:string (ref-U|CT::CT_BAR))
                 )
@@ -2162,7 +2205,7 @@
         (with-capability (GOV|AQP_BOOT_ADMIN)
             (let
                 (
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV16} TS02-C3)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 )
                 (let
