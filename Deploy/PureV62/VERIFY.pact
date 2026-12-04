@@ -22,5 +22,29 @@
     ;;---- fail-closed past the end: no wrap, no second walk of the FVT
   , "past_end_done"     : (let ((e (ouronet-ns.AQP-EVCT.URHC_EvictPage f 99 "" 10)))
                             [(at "done" e) (at "scanned" e) (length (at "legs" e))]) ;; [true 0 0]
+    ;;---- THE OURO EMISSION FIX. The five constants the inject legs are built from must now
+    ;;     be the LIVE vault ids. Before this round the legs carried
+    ;;     `<name>-<current block hash>`, matched nothing, and every fire died on
+    ;;     "Reward link row must exist".
+    ;;
+    ;;     READ THE CONSTANTS, NOT THE LEGS. An earlier draft of this file read
+    ;;     `UR_OuroEmissionLegs(URC_OuroEmissionDue)` and aborted with
+    ;;     `No value found in table ouronet-ns.DSP_OuroEmission for key: 1` -- because
+    ;;     `URC_OuroEmissionDue` returns the day that WOULD be minted, and the legs row does
+    ;;     not exist until the mint writes it. That check could only ever pass AFTER the thing
+    ;;     it verifies had already run. The constants are readable now and are what the legs
+    ;;     are built from.
+  , "emission_targets"  : [ ouronet-ns.DSP.DH|FVT-CUSTODIANS-VAULT
+                          , ouronet-ns.DSP.DH|FVT-SNAKES-TREASURY
+                          , ouronet-ns.DSP.DH|FVT-COMPANYSHARES-TREASURY
+                          , ouronet-ns.DSP.DH|FVT-OURO-LP-FARM
+                          , ouronet-ns.DSP.DH|FVT-SUBSIDIARY-TREASURY ]
+    ;;     MUST BE exactly, in order:
+    ;;       CustodiansVault-ps_bB-76OYCJ        SnakesTreasury-x_P-KU2bWWt9
+    ;;       CompanySharesTreasury-x_P-KU2bWWt9  OuroLpFarm-x_P-KU2bWWt9
+    ;;       SubsidiaryTreasury-x_P-KU2bWWt9
+    ;;     and every one of these MUST be true -- the exact enforce that was failing:
+  , "emission_last_minted" : (ouronet-ns.DSP.URC_OuroEmissionLastMinted)  ;; 0 before the first good fire
+  , "emission_due"         : (ouronet-ns.DSP.URC_OuroEmissionDue)         ;; the day it will settle
   }
 )

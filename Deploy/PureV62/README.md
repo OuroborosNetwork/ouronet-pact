@@ -1,12 +1,63 @@
-# PureV62 — a bounded, windowed eviction reader
+# PureV62 — the OURO emission unblocked, and a bounded eviction reader
 
-**2 transactions, 3 modules, 1 interface bump. ADDITIVE — nothing is deleted.** Replayed against
-live chain content by `_livesandbox.py` — **`ROUND OK`**.
+**3 transactions, 4 modules, 1 interface bump.** Replayed against live chain content by
+`_livesandbox.py` — **`ROUND OK`**.
 
 | # | file | what it does |
 |---|---|---|
-| 01 | `01_deploy.pact` | `08b_EVCT.pact` — **interface `AcquisitionRewardEvictionV4`** + `AQP-EVCT`, then `04_TS02-C3.pact` (cascade) |
-| 02 | `02_deploy.pact` | `09_AQP-INFO.pact` (cascade) |
+| 01 | `01_deploy.pact` | `08b_EVCT.pact` — **interface `AcquisitionRewardEvictionV4`** + `AQP-EVCT`, then `04_TS02-C3.pact` |
+| 02 | `02_deploy.pact` | `03_DSP+.pact` — **the OURO emission fix** |
+| 03 | `03_deploy.pact` | `09_AQP-INFO.pact` (cascade) |
+
+**Send in order.** Transaction 02 is the urgent one.
+
+---
+
+## THE URGENT HALF — the OURO emission is stuck and this unblocks it
+
+`AA_OuroMinterStageTwoFullFlow` has been failing since day-1 genesis. **No OURO has been
+distributed.**
+
+`UDC_EmissionLegs` built its five inject targets by calling `U|DALOS::UDC_Makeid` on the vault
+NAMES — an id **generator** used as a **resolver**. makeid returns
+`<name>-<12 chars of the CURRENT block's prev-hash>`, so the legs pointed at vaults that do not
+exist, and every fire died on `"Reward link row must exist"` (`AQP-FVT::UEV_InjectContext`),
+rolling the whole atomic flow back.
+
+**Verified on chain 0** before changing anything: all five REAL `(id, token)` pairs return
+`true` from `RPS::URC_FvtRpsGlobalRowExists`; the makeid id of that block —
+`CustodiansVault-Sye0BqEX5n_N` — returns `false`. The four non-Custodians vaults carry
+`-x_P-KU2bWWt9` and Custodians carries `-ps_bB-76OYCJ`, so they were not even created in the
+same block: **no single makeid call could ever reproduce both.**
+
+The five ids now come from ONE `DH|FVT-*` block. That block also **replaced** the duplicate
+`IGNIS-DIST|*` and `VESTA-MINT|OURO-LP-FARM` copies of the same strings — `VESTA-MINT|OURO-LP-FARM`
+was a verbatim duplicate of `IGNIS-DIST|OURO-LP-FARM`, and a second copy of a literal is a thing
+that can disagree with the first.
+
+**No backfill is needed.** `last-minted` is 0, so nothing is half-done; the first good fire mints
+day 1 cleanly.
+
+### Why the test suite did not catch it, and why AQP-FVT is in this round
+
+Every transaction in a REPL session shares **one** prev-block-hash, so makeid answered the same
+string on both sides of the comparison — **the suite passed against its own mistake.**
+
+The fixture now stands the five LIVE ids up locally and the emission settles against them, so
+the test checks the emission's *real* targets. That needed a new door: `REPL_BootstrapVault`
+ends on `XE_CreateFvtLink`, which requires a score whose fvt-link is still unset, and the boot
+has wired **every** score it owns (measured — all twelve candidates already carry a link). So
+`REPL_BootstrapLane` creates a vault at a given id with one reward lane and no member score.
+
+The alternative was the `IGNIS-DIST` pattern — assert the WIRING and give up on settling — which
+would have cost the six balance-delta assertions. Those are the ones that prove money actually
+moved, and the ones that would have caught this bug. Giving them up to fix it would be the wrong
+trade.
+
+**AQP-FVT is NOT in this round, though it was for one cut.** `_deploybundle`'s `strip_repl()`
+removes every `REPL_*` defun — interface declaration and module body alike — so a REPL-only
+helper never reaches mainnet and the module's deployed bytes do not change by adding one.
+Shipping it would have been a 330 KB transaction that deploys the module the chain already has.
 
 ---
 
@@ -97,6 +148,12 @@ Paste `VERIFY.pact` as a read. It is proven to **fail before** the round
 Expect: `candidate_count` **108**, `slots` **4**, `users` **27**, `p0_scanned` **10**,
 `p0_done` **false**, `p0_next_slot` **0**, `p1_resumed_above` **true**,
 `past_end_done` **[true 0 0]**.
+
+**And the emission half**, which is the one to read first:
+`emission_targets` must be exactly the five live ids in order, and `emission_lanes_ok` must be
+**[true true true true true]** — that is the precise enforce that was failing. Then fire the
+cronoton (or wait for it) and confirm `emission_last_minted` advances to the day
+`emission_due` reported, with `URC_OuroEmissionOutstanding(day)` going empty.
 
 `p0_scanned == 10` with a 108-candidate FVT is the whole point: the page is bounded by the
 limit, not by the FVT.

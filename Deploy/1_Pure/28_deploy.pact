@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 28 of 28
 ;; This is STEP 29 of 29 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-28 must have run first, including the init steps between deploys.
-;; 1 source file(s), 111,848 gas measured in the REPL gas model, 217,727 bytes
+;; 1 source file(s), 111,848 gas measured in the REPL gas model, 220,699 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/Stage_Z/03_DSP+.pact
@@ -500,6 +500,42 @@
     ;; 0-indexed, and UCv_EmissionLegIndex is the ONE place that converts -- it also
     ;; bounds-checks, which `(at leg ...)` never did: an out-of-range leg used to die
     ;; on a raw index error instead of saying what was wrong.
+    ;; ===================== THE FIVE LIVE VAULT IDS, ONCE =====================
+    ;; EVERY FLOW IN THIS MODULE THAT TARGETS A DEMIOURGOS VAULT USES THESE. They are LITERALS
+    ;; because a vault id embeds the 12-character prefix of the prev-block-hash of the block the
+    ;; vault was CREATED in -- `U|DALOS::UDC_Makeid` -- and that is not re-derivable afterwards.
+    ;; The four non-Custodians vaults share `-x_P-KU2bWWt9` and Custodians carries
+    ;; `-ps_bB-76OYCJ`, so they were not even created in the same block: no single call could
+    ;; reproduce both, whatever block it ran in.
+    ;;
+    ;; THIS BLOCK EXISTS BECAUSE THE ALTERNATIVE ALREADY FAILED ON MAINNET, 2026-12-04.
+    ;; `UDC_EmissionLegs` built its five inject targets by CALLING `UDC_Makeid` on the vault
+    ;; NAMES at mint time -- an id GENERATOR used as a resolver. It produced five ids carrying
+    ;; the CURRENT block's hash, matching no deployed vault, and the first real
+    ;; `AA_OuroMinterStageTwoFullFlow` fire died on
+    ;;
+    ;;     "Reward link row must exist"   (AQP-FVT::UEV_InjectContext)
+    ;;
+    ;; rolling the whole atomic flow back. Day 1 of the OURO emission could not settle. Proven
+    ;; against chain 0 the same day: every (real id, token) pair returns TRUE from
+    ;; `RPS::URC_FvtRpsGlobalRowExists`, and `(UDC_Makeid "CustodiansVault")` -- which answered
+    ;; `CustodiansVault-Sye0BqEX5n_N` that block -- returns FALSE.
+    ;;
+    ;; THE BUG WAS ALREADY WRITTEN DOWN AND NOT ACTED ON. The IGNIS-DIST constants below carried
+    ;; "(A latent concern in UDC_EmissionLegs' own use of it, flagged separately.)" -- someone
+    ;; saw it, recorded it beside the correct code, and left the incorrect code in place.
+    ;;
+    ;; ONE DEFINITION, THREE CONSUMERS -- which is why these replaced the old per-flow constants
+    ;; rather than being added beside them. `IGNIS-DIST|*` and `DH|FVT-OURO-LP-FARM` held
+    ;; these same strings under two names already, and `DH|FVT-OURO-LP-FARM` was a verbatim
+    ;; duplicate of `DH|FVT-OURO-LP-FARM`. A second copy of a literal is a thing that can
+    ;; disagree with the first, and the emission bug is what disagreeing costs.
+    (defconst DH|FVT-CUSTODIANS-VAULT:string      "CustodiansVault-ps_bB-76OYCJ")
+    (defconst DH|FVT-SNAKES-TREASURY:string       "SnakesTreasury-x_P-KU2bWWt9")
+    (defconst DH|FVT-COMPANYSHARES-TREASURY:string "CompanySharesTreasury-x_P-KU2bWWt9")
+    (defconst DH|FVT-OURO-LP-FARM:string          "OuroLpFarm-x_P-KU2bWWt9")
+    (defconst DH|FVT-SUBSIDIARY-TREASURY:string   "SubsidiaryTreasury-x_P-KU2bWWt9")
+    ;;
     (defconst EMISSION-LEG|CUSTODIANS:integer 1)
     (defconst EMISSION-LEG|SNAKES:integer 2)
     (defconst EMISSION-LEG|COMPANYSHARES:integer 3)
@@ -683,25 +719,33 @@
             \ settlement order were different until 2026-11-28 and the explorer printed the \
             \ row numbers, so a correct run looked scrambled. They are the same list now. \
             \ \
-            \ FVT IDS AND THE TREASURY ACCOUNT ARE PARAMETERS OF THE ROW, NOT CONSTANTS HERE \
-            \ -- they are read from DALOS/U|DALOS by the mint, so no mainnet id is baked in."
+            \ THE FIVE INJECT TARGETS ARE THE LIVE VAULT IDS (DH|FVT-*), DELIBERATELY BAKED IN. \
+            \ \
+            \ THIS DOC USED TO SAY THE OPPOSITE -- \"read from DALOS/U|DALOS by the mint, so no \
+            \ mainnet id is baked in\" -- and that sentence is why the bug survived review. It \
+            \ described an INTENT that `U|DALOS::UDC_Makeid` structurally cannot fulfil: makeid \
+            \ MINTS an id from the CURRENT block's prev-hash, it does not resolve an existing \
+            \ one. A reader checking the claim against the call saw a DALOS call and agreed. \
+            \ Day 1 of the OURO emission failed on mainnet 2026-12-04 because of it. \
+            \ \
+            \ The TREASURY leg's account (GOV|DHV1|SC_NAME) genuinely IS read from DALOS, and \
+            \ the FUEL leg takes its auryndex as a parameter -- both were always correct."
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
             )
             ;;1..7 -- the SAME order the cronoton settles them in. `emission` keeps its own
             ;;canonical shape, so the indices into it are deliberately NOT 1..7.
-            [ (UDC_EmissionLeg "inject"   ouro  (at 1 emission)
-                  (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
-              (UDC_EmissionLeg "inject"   auryn snakes-auryn
-                  (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
-              (UDC_EmissionLeg "inject"   ouro  (at 4 emission)
-                  (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
-              (UDC_EmissionLeg "inject"   ouro  (at 5 emission)
-                  (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
-              (UDC_EmissionLeg "inject"   auryn subs-auryn
-                  (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
+            ;;THE FIVE TARGETS ARE THE LIVE VAULT IDS, NOT RE-DERIVED ONES. These called
+            ;;`UDC_Makeid` on the vault NAMES until 2026-12-04 -- an id GENERATOR used as a
+            ;;resolver -- which minted ids from the CURRENT block's hash and matched no
+            ;;deployed vault, so day 1 of the emission died on "Reward link row must exist".
+            ;;See the DH|FVT-* block for the proof and the ids.
+            [ (UDC_EmissionLeg "inject"   ouro  (at 1 emission) DH|FVT-CUSTODIANS-VAULT)
+              (UDC_EmissionLeg "inject"   auryn snakes-auryn   DH|FVT-SNAKES-TREASURY)
+              (UDC_EmissionLeg "inject"   ouro  (at 4 emission) DH|FVT-COMPANYSHARES-TREASURY)
+              (UDC_EmissionLeg "inject"   ouro  (at 5 emission) DH|FVT-OURO-LP-FARM)
+              (UDC_EmissionLeg "inject"   auryn subs-auryn     DH|FVT-SUBSIDIARY-TREASURY)
               (UDC_EmissionLeg "transfer" ouro  (at 2 emission)
                   (ref-DALOS::GOV|DHV1|SC_NAME))
               (UDC_EmissionLeg "fuel"     ouro  (at 6 emission) auryndex)
@@ -1862,11 +1906,6 @@
         "First block IgnisDistributor is allowed to fire. Its OWN constant -- shares a start \
         \ block with the OURO emission's genesis today by owner choice, not by shared \
         \ dependency, same reasoning as CUSTODIANS-DRAIN|GENESIS-BLOCK.")
-    (defconst IGNIS-DIST|CUSTODIANS-VAULT:string "CustodiansVault-ps_bB-76OYCJ")
-    (defconst IGNIS-DIST|SNAKES-TREASURY:string "SnakesTreasury-x_P-KU2bWWt9")
-    (defconst IGNIS-DIST|COMPANYSHARES-TREASURY:string "CompanySharesTreasury-x_P-KU2bWWt9")
-    (defconst IGNIS-DIST|OURO-LP-FARM:string "OuroLpFarm-x_P-KU2bWWt9")
-    (defconst IGNIS-DIST|SUBSIDIARY-TREASURY:string "SubsidiaryTreasury-x_P-KU2bWWt9")
     (defconst IGNIS-DIST-LEG|CUSTODIANS:integer 1)
     (defconst IGNIS-DIST-LEG|SNAKES:integer 2)
     (defconst IGNIS-DIST-LEG|COMPANYSHARES:integer 3)
@@ -2021,15 +2060,15 @@
             \ on its own, exactly as UDC_EmissionLegs is split from the Stage-Two mint."
         [
           { "kind" : "inject", "rt-id" : ignis-id, "amount" : (at 0 split)
-          , "target" : IGNIS-DIST|CUSTODIANS-VAULT, "executed" : false }
+          , "target" : DH|FVT-CUSTODIANS-VAULT, "executed" : false }
           { "kind" : "inject", "rt-id" : ignis-id, "amount" : (at 1 split)
-          , "target" : IGNIS-DIST|SNAKES-TREASURY, "executed" : false }
+          , "target" : DH|FVT-SNAKES-TREASURY, "executed" : false }
           { "kind" : "inject", "rt-id" : ignis-id, "amount" : (at 2 split)
-          , "target" : IGNIS-DIST|COMPANYSHARES-TREASURY, "executed" : false }
+          , "target" : DH|FVT-COMPANYSHARES-TREASURY, "executed" : false }
           { "kind" : "inject", "rt-id" : ignis-id, "amount" : (at 3 split)
-          , "target" : IGNIS-DIST|OURO-LP-FARM, "executed" : false }
+          , "target" : DH|FVT-OURO-LP-FARM, "executed" : false }
           { "kind" : "inject", "rt-id" : ignis-id, "amount" : (at 4 split)
-          , "target" : IGNIS-DIST|SUBSIDIARY-TREASURY, "executed" : false }
+          , "target" : DH|FVT-SUBSIDIARY-TREASURY, "executed" : false }
           { "kind" : "compress-fuel", "rt-id" : ignis-id, "amount" : (at 5 split)
           , "target" : auryndex, "executed" : false }
         ]
@@ -2540,7 +2579,7 @@
             \ for a reason that is not configurability: a DPTF id embeds the first 12 \
             \ characters of a block hash (U|DALOS::UDC_Makeid), so it is NOT KNOWABLE until \
             \ the token is actually issued. Literals would mean redeploying this module after \
-            \ issuance; IGNIS-DIST|CUSTODIANS-VAULT gets away with being a literal only \
+            \ issuance; DH|FVT-CUSTODIANS-VAULT gets away with being a literal only \
             \ because that vault already existed when it was written. \
             \ \
             \ <primal-id> is the lane token -- injected by the minter, burned at collect. \
@@ -3255,7 +3294,6 @@
     (defconst VESTA-MINT|UNITY-VAULT:string "UnityVault-g7T0BfIwYqWN")
     (defconst VESTA-MINT|VESTAMAKER-VAULT:string "VestaMakerVault-u-w5Z6mfnao2")
     (defconst VESTA-MINT|STOICISM-VAULT:string "StoicismVault-VbI5pmK2CWEf")
-    (defconst VESTA-MINT|OURO-LP-FARM:string "OuroLpFarm-x_P-KU2bWWt9")
     (defconst VESTA-MINT|SILVER-STOA-LP-FARM:string "SilverStoaLpFarm-TauC554dYjI9")
     (defconst VESTA-MINT-LEG|VESTAMAKER:integer 1)
     (defconst VESTA-MINT-LEG|STOICISM:integer 2)
@@ -3333,7 +3371,7 @@
                       { "kind" : "inject", "rt-id" : primal-id, "amount" : 20.0
                       , "target" : VESTA-MINT|STOICISM-VAULT, "executed" : false }
                       { "kind" : "inject", "rt-id" : primal-id, "amount" : 27.0
-                      , "target" : VESTA-MINT|OURO-LP-FARM, "executed" : false }
+                      , "target" : DH|FVT-OURO-LP-FARM, "executed" : false }
                       { "kind" : "inject", "rt-id" : primal-id, "amount" : 34.0
                       , "target" : VESTA-MINT|SILVER-STOA-LP-FARM, "executed" : false }
                     ]

@@ -1,8 +1,8 @@
 ;; ---------------------------------------------------------------------------
-;; OURONET DEPLOY -- file 1 of 2
-;; This is STEP 1 of 2 in the full sequence (see Deploy/MANIFEST.md).
+;; OURONET DEPLOY -- file 1 of 3
+;; This is STEP 1 of 3 in the full sequence (see Deploy/MANIFEST.md).
 ;; NOTHING precedes it.
-;; 2 source file(s), 326,201 gas measured in the REPL gas model, 313,328 bytes
+;; 2 source file(s), 326,201 gas measured in the REPL gas model, 313,993 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact

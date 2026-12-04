@@ -50,8 +50,8 @@ Counts are of definitions in the tree, interface declarations included.
 | `XIv_` | 8 | internal write with an intrinsic guard |
 | `URv_` | 8 | `UR_` with an intrinsic guard |
 | `AAp_` | 8 | admin recipe that reaches a scan |
+| `REPL_` | 6 | **test fixture only.** Bootstrap helpers that exist for the harness. Present in the repository and, where a module has been redeployed since, absent from the chain — which is why the module pages compare the two |
 | `URU_` | 4 | version-upgrade read, admin only |
-| `REPL_` | 4 | **test fixture only.** Bootstrap helpers that exist for the harness. Present in the repository and, where a module has been redeployed since, absent from the chain — which is why the module pages compare the two |
 | `AUx_` | 1 | admin-utility auxiliary |
 | `URCix_` | 1 | cost-reader auxiliary |
 | `Ap_` | 1 | admin multi-transaction recipe |

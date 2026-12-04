@@ -19,9 +19,9 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `OJqK90Z-AKH2RSVqTc47xvsAFRX5EVnr6LbIvKFCe8U` |
-| deployed size | 49,291 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionRewardEvictionV3` |
+| module hash | `7LTgwEFyJAxCDyUYTC_aD9XPGb0Df-5HzYZRh_G1gF8` |
+| deployed size | 57,616 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionRewardEvictionV4` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact` |
 
 **Tables it owns** — 2
@@ -32,15 +32,15 @@ _To be written._
 
 `EVCT|C>EVICT-MULTI`, `EVCT|C>EVICT-SINGLE`, `EVCT|C>FULL-EVICT`, `GOV`, `GOV|EVCT_ADMIN`, `P|EVCT|CALLER`, `P|EVCT|RECIPE`, `SECURE`
 
-**Functions** — 30, grouped by what their prefix promises
+**Functions** — 33, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
 | `URCi_` cost readers | 3 | returns what an operation will charge | `URCi_EvictMultiRewards`, `URCi_EvictSingleReward`, `URCi_FullEvictRewards` |
-| `URHC_` heavy derived reads | 3 | a scan, then derivation | `URHC_BuildEvictPlans`, `URHC_BuildEvictSlicePlan`, `URHC_EvictLegCount` |
+| `URHC_` heavy derived reads | 5 | a scan, then derivation | `URHC_BuildEvictPlans`, `URHC_BuildEvictSlicePlan`, `URHC_EvictCandidateCount`, `URHC_EvictLegCount`, `URHC_EvictPage` |
 | `URH_` heavy reads | 1 | a scan -- expensive by construction | `URH_EvictInventory` |
 | `UEV_` validators | 1 | read and enforce; may abort the transaction | `UEV_EvictSliceShape` |
-| `UC_` pure compute | 6 | arguments only -- no reads, no enforce | `UC_CeilDiv`, `UC_EmptyOc`, `UC_EvictBulkArrays`, `UC_EvictLaneAmounts`, `UC_EvictLaneReceivers`, `UC_EvictLegsFromParallelArrays` |
+| `UC_` pure compute | 7 | arguments only -- no reads, no enforce | `UC_CeilDiv`, `UC_EmptyOc`, `UC_EvictBulkArrays`, `UC_EvictLaneAmounts`, `UC_EvictLaneReceivers`, `UC_EvictLegsFromParallelArrays` …+1 |
 | `CAP_` ownership gates | 1 | account-ownership enforcement | `CAP_EvctFvtOwner` |
 | `XI_` protected (internal) | 2 | this module only | `XI_EvictLegs`, `XI_EvictPlainLegsBulked` |
 | `CCp_` client recipe (heavy) | 1 | multi-transaction, reaches a scan | `CCp_EvictMultiRewards` |
@@ -48,23 +48,21 @@ _To be written._
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 1 | carries no StoicSyntax prefix | `GOV|Demiurgoi` |
 
-> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
->
-> - **functions** in the repository only: `UC_EvictSlots`, `URHC_EvictCandidateCount`, `URHC_EvictPage`
+> Repository and chain agree on every declared shape.
 
 **Capabilities** -- 8
 
 `EVCT|C>EVICT-MULTI`, `EVCT|C>EVICT-SINGLE`, `EVCT|C>FULL-EVICT`, `GOV`, `GOV|EVCT_ADMIN`, `P|EVCT|CALLER`, `P|EVCT|RECIPE`, `SECURE`
 
-**Functions** -- 30, grouped by what the prefix promises
+**Functions** -- 33, grouped by what the prefix promises
 
 *Cost readers* (3) — price an operation; the exec path and the preview both call these
 
 `URCi_EvictMultiRewards`, `URCi_EvictSingleReward`, `URCi_FullEvictRewards`
 
-*Heavy derived reads* (3) — scan and derive -- OFF the execution path
+*Heavy derived reads* (5) — scan and derive -- OFF the execution path
 
-`URHC_BuildEvictPlans`, `URHC_BuildEvictSlicePlan`, `URHC_EvictLegCount`
+`URHC_BuildEvictPlans`, `URHC_BuildEvictSlicePlan`, `URHC_EvictCandidateCount`, `URHC_EvictLegCount`, `URHC_EvictPage`
 
 *Heavy reads* (1) — scan a table -- OFF the execution path, cost grows with data
 
@@ -78,9 +76,9 @@ _To be written._
 
 `P|UEV_IMC`, `UEV_EvictSliceShape`
 
-*Pure compute* (6) — arguments only; no reads, no enforce
+*Pure compute* (7) — arguments only; no reads, no enforce
 
-`UC_CeilDiv`, `UC_EmptyOc`, `UC_EvictBulkArrays`, `UC_EvictLaneAmounts`, `UC_EvictLaneReceivers`, `UC_EvictLegsFromParallelArrays`
+`UC_CeilDiv`, `UC_EmptyOc`, `UC_EvictBulkArrays`, `UC_EvictLaneAmounts`, `UC_EvictLaneReceivers`, `UC_EvictLegsFromParallelArrays`, `UC_EvictSlots`
 
 *Ownership checks* (1) — account-ownership enforcement
 

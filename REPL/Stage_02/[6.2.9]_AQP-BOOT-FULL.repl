@@ -1213,6 +1213,71 @@
 ;;|| NEXT >
 ;;||
 ;;|| ================================================================================
+(begin-tx "TX-BOOT-S2EMIT-IDS - stand the five LIVE vault ids up in the sandbox")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;
+;; THE EMISSION TARGETS THE REAL MAINNET VAULT IDS, SO THE SANDBOX HAS TO HAVE THEM.
+;;
+;; `UDC_EmissionLegs` used to build its five inject targets by calling `U|DALOS::UDC_Makeid`
+;; on the vault NAMES. That is an id GENERATOR used as a RESOLVER: makeid returns
+;; `<name>-<12 chars of the CURRENT block's prev-hash>`, so it mints a fresh id rather than
+;; finding an existing vault. On mainnet the five legs pointed at vaults that do not exist and
+;; the first real fire died on "Reward link row must exist", rolling the whole atomic flow back.
+;;
+;; THIS SUITE COULD NOT HAVE CAUGHT IT, and that is the part worth keeping. Every transaction
+;; in a REPL session shares ONE prev-block-hash, so makeid answered the same string on both
+;; sides of the comparison and the test passed against its own mistake. The ids are hardcoded
+;; in DSP (`DH|FVT-*`) because a vault id embeds the hash of the block that vault was CREATED
+;; in and is not re-derivable afterwards -- the four non-Custodians vaults carry
+;; `-x_P-KU2bWWt9` and Custodians carries `-ps_bB-76OYCJ`, so no single call could produce both.
+;;
+;; SO THE FIXTURE BOOTSTRAPS THOSE EXACT IDS rather than the test being weakened to match.
+;; `REPL_BootstrapVault` takes the fvt-id EXPLICITLY -- it is the one door that does -- and
+;; inserts the reward-enabled `RPS|Global` row the inject checks for. The alternative was the
+;; `IGNIS-DIST` pattern: assert the WIRING and give up on settling, which would have cost the
+;; six balance-delta assertions below. Those are the ones that prove money actually moved.
+;;
+;; THE TOKEN IDS ARE STILL THE SANDBOX'S OWN. Only the FVT ids are pinned; `ouro` and `auryn`
+;; come from DALOS as they always did.
+(env-sigs [ { "key": "PK_AOZ", "caps": [] } { "key": "PK_AncientHodler", "caps": [] } ])
+(let
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+    )
+    (let
+        (
+            (owner:string (DALOS.GOV|DALOS|SC_NAME))
+            (ouro:string  (ref-DALOS::UR_OuroborosID))
+            (auryn:string (ref-DALOS::UR_AurynID))
+        )
+        ;;ONE CALL PER (VAULT, TOKEN) -- the two AURYN vaults need an AURYN lane, not an OURO one.
+        ;;
+        ;;`REPL_BootstrapLane`, NOT `REPL_BootstrapVault`, and the difference is forced rather
+        ;;than chosen. The latter ends on `XE_CreateFvtLink`, which enforces the score's own
+        ;;fvt-link is still unset -- one score belongs to one FVT forever -- and by this point
+        ;;the boot has wired EVERY score it owns. Measured, not assumed: all twelve candidate
+        ;;scores already carry a link (SilverSnakePower -> OuroLpFarm, DemiourgosSnakes ->
+        ;;SnakesTreasury, and so on). No score was available to lend.
+        (ref-TS02-C3::AQP-FVT|REPL_BootstrapLane owner DSP.DH|FVT-CUSTODIANS-VAULT       owner ouro)
+        (ref-TS02-C3::AQP-FVT|REPL_BootstrapLane owner DSP.DH|FVT-SNAKES-TREASURY        owner auryn)
+        (ref-TS02-C3::AQP-FVT|REPL_BootstrapLane owner DSP.DH|FVT-COMPANYSHARES-TREASURY owner ouro)
+        (ref-TS02-C3::AQP-FVT|REPL_BootstrapLane owner DSP.DH|FVT-OURO-LP-FARM           owner ouro)
+        (ref-TS02-C3::AQP-FVT|REPL_BootstrapLane owner DSP.DH|FVT-SUBSIDIARY-TREASURY    owner auryn)
+        (print
+            (expect "<<TX-BOOT-S2EMIT-IDS>> the five LIVE ids now carry their reward lanes"
+                [true true true true true]
+                [ (RPS.URC_FvtRpsGlobalRowExists DSP.DH|FVT-CUSTODIANS-VAULT ouro)
+                  (RPS.URC_FvtRpsGlobalRowExists DSP.DH|FVT-SNAKES-TREASURY auryn)
+                  (RPS.URC_FvtRpsGlobalRowExists DSP.DH|FVT-COMPANYSHARES-TREASURY ouro)
+                  (RPS.URC_FvtRpsGlobalRowExists DSP.DH|FVT-OURO-LP-FARM ouro)
+                  (RPS.URC_FvtRpsGlobalRowExists DSP.DH|FVT-SUBSIDIARY-TREASURY auryn) ]))))
+(env-sigs [])
+(commit-tx)
+(print "")
+
 (begin-tx "TX-BOOT-S2EMIT - the Stage Two emission: mint, coil, and all seven legs")
 (print "")
 (print "=== TX-BOOT-S2EMIT - mint + coil + 7 ledgered legs, balance deltas and gas =========")
@@ -1255,11 +1320,16 @@
         (treasury:string    (ref-DALOS::GOV|DHV1|SC_NAME))
         (dispenser:string   DSP.S2-BUCKET|SC_NAME)
         ;;
-        (f-cust:string      (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
-        (f-snak:string      (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
-        (f-shar:string      (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
-        (f-farm:string      (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
-        (f-subs:string      (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
+        ;;THE LIVE IDS, NOT RE-DERIVED ONES -- the same five constants `UDC_EmissionLegs` now
+        ;;targets, stood up in the sandbox by TX-BOOT-S2EMIT-IDS. Reading them from DSP rather
+        ;;than restating the literals is what makes these a check on the emission's REAL targets
+        ;;instead of a check that two makeid calls agree with each other -- which is what they
+        ;;were, and why mainnet broke while this suite stayed green.
+        (f-cust:string      DSP.DH|FVT-CUSTODIANS-VAULT)
+        (f-snak:string      DSP.DH|FVT-SNAKES-TREASURY)
+        (f-shar:string      DSP.DH|FVT-COMPANYSHARES-TREASURY)
+        (f-farm:string      DSP.DH|FVT-OURO-LP-FARM)
+        (f-subs:string      DSP.DH|FVT-SUBSIDIARY-TREASURY)
         ;;BEFORE
         (b-supply:decimal   (ref-DPTF::UR_Supply ouro))
         (b-treasury:decimal (ref-DPTF::UR_AccountSupply ouro treasury))
@@ -1678,11 +1748,16 @@
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
         ;;
         (ouro:string        (ref-DALOS::UR_OuroborosID))
-        (f-cust:string      (ref-U|DALOS::UDC_Makeid "CustodiansVault"))
-        (f-snak:string      (ref-U|DALOS::UDC_Makeid "SnakesTreasury"))
-        (f-shar:string      (ref-U|DALOS::UDC_Makeid "CompanySharesTreasury"))
-        (f-farm:string      (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
-        (f-subs:string      (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
+        ;;THE LIVE IDS, NOT RE-DERIVED ONES -- the same five constants `UDC_EmissionLegs` now
+        ;;targets, stood up in the sandbox by TX-BOOT-S2EMIT-IDS. Reading them from DSP rather
+        ;;than restating the literals is what makes these a check on the emission's REAL targets
+        ;;instead of a check that two makeid calls agree with each other -- which is what they
+        ;;were, and why mainnet broke while this suite stayed green.
+        (f-cust:string      DSP.DH|FVT-CUSTODIANS-VAULT)
+        (f-snak:string      DSP.DH|FVT-SNAKES-TREASURY)
+        (f-shar:string      DSP.DH|FVT-COMPANYSHARES-TREASURY)
+        (f-farm:string      DSP.DH|FVT-OURO-LP-FARM)
+        (f-subs:string      DSP.DH|FVT-SUBSIDIARY-TREASURY)
         ;;1]MINT ONLY -- exactly what step zero does, and then nothing else. This IS the
         ;;"step 1 worked, the injects never ran" state the question asks about.
         (m:[decimal]        (DSP.A_OuroMinterStageTwo_Mint))
@@ -3249,7 +3324,7 @@
 ;;proving the manual step actually compiles and runs, not just reads plausibly.
 ;;
 ;;TARGETS ARE THIS FIXTURE'S OWN LOCAL ENTITIES (UDC_Makeid "CustodiansVault" etc, the SAME
-;;derivation <<TX-BOOT-S2EMIT>> already relies on), NOT DSP.IGNIS-DIST|CUSTODIANS-VAULT and
+;;derivation <<TX-BOOT-S2EMIT>> already relies on), NOT DSP.DH|FVT-CUSTODIANS-VAULT and
 ;;its siblings. Those five constants are the REAL, mainnet-confirmed ids -- deliberately
 ;;hardcoded, per UC_IgnisDistributionSplit's own doc, specifically so they do NOT depend on
 ;;this REPL's own prev-block-hash the way UDC_Makeid does. That is exactly why they cannot
@@ -3412,9 +3487,9 @@
         ;;the reason explained at block [3]). No injection is attempted against them; a point
         ;;read on the ledger row is enough to prove the constants reached the row correctly.
         (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [6] leg 1's target is the REAL CustodiansVault id"
-            DSP.IGNIS-DIST|CUSTODIANS-VAULT (at "target" (DSP.UR_IgnisDistributionLeg day DSP.IGNIS-DIST-LEG|CUSTODIANS)))
+            DSP.DH|FVT-CUSTODIANS-VAULT (at "target" (DSP.UR_IgnisDistributionLeg day DSP.IGNIS-DIST-LEG|CUSTODIANS)))
         (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [6] leg 5's target is the REAL SubsidiaryTreasury id"
-            DSP.IGNIS-DIST|SUBSIDIARY-TREASURY (at "target" (DSP.UR_IgnisDistributionLeg day DSP.IGNIS-DIST-LEG|SUBSIDIARY)))
+            DSP.DH|FVT-SUBSIDIARY-TREASURY (at "target" (DSP.UR_IgnisDistributionLeg day DSP.IGNIS-DIST-LEG|SUBSIDIARY)))
         (expect "<<TX-BOOT-IGNIS-DISTRIBUTOR>> [6] leg 6 is kind compress-fuel, rt-id is IGNIS (the token LEAVING DALOS)"
             ["compress-fuel" (DALOS.UR_IgnisID)]
             (let ((l (DSP.UR_IgnisDistributionLeg day DSP.IGNIS-DIST-LEG|AUTOSTAKE)))

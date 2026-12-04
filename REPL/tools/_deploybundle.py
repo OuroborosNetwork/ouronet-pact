@@ -3998,7 +3998,23 @@ ROUNDS["2026-12-v60-dsa-caps-fees-names"] = {
 }
 
 ROUNDS["2026-12-v62-evict-paging"] = {
-    "why": "THE EVICTION READ STOPS BEING ONE WHOLE-SURFACE SCAN. `URHC_BuildEvictPlans` returns "
+    "why": "TWO UNRELATED THINGS, FOLDED DELIBERATELY: the windowed eviction reader, and the "
+           "OURO emission fix that unblocks a STUCK mainnet cronoton. The emission half is the "
+           "urgent one -- `AA_OuroMinterStageTwoFullFlow` has been failing since day 1 genesis "
+           "and no OURO has been distributed. "
+           "\n\n"
+           "THE EMISSION BUG: `UDC_EmissionLegs` built its five inject targets by calling "
+           "`U|DALOS::UDC_Makeid` on the vault NAMES -- an id GENERATOR used as a RESOLVER. "
+           "makeid mints an id from the CURRENT block's prev-hash, so the legs pointed at vaults "
+           "that do not exist and every fire died on `\"Reward link row must exist\"` "
+           "(AQP-FVT::UEV_InjectContext), rolling the atomic flow back. Proven on chain 0: all "
+           "five REAL (id, token) pairs return TRUE from `RPS::URC_FvtRpsGlobalRowExists`, and "
+           "the makeid id of that block -- `CustodiansVault-Sye0BqEX5n_N` -- returns FALSE. "
+           "Nothing is corrupted and no backfill is needed: last-minted is 0, so the first good "
+           "fire mints day 1 cleanly. The five ids now come from ONE `DH|FVT-*` block that also "
+           "replaced the duplicate `IGNIS-DIST|*` and `VESTA-MINT|*` copies of the same strings. "
+           "\n\n"
+           "THE EVICTION READ STOPS BEING ONE WHOLE-SURFACE SCAN. `URHC_BuildEvictPlans` returns "
            "every leg an FVT owes in ONE gas-metered read, and at enough stakers no single call "
            "completes. This adds a bounded, resumable window beside it. ADDITIVE -- nothing is "
            "deleted until the khronoton planner and OuronetUI are cut over. "
@@ -4031,9 +4047,20 @@ ROUNDS["2026-12-v62-evict-paging"] = {
            "`AcquisitionRewardEvictionV3 -> V4` because the interface is LIVE and gained three "
            "members. NO interface names it, so the cascade is exactly the three modules that do.",
     "interfaces": ["AcquisitionRewardEvictionV4"],
+    # DSP RIDES ALONG, and it is an unrelated fix folded in rather than a cascade. It names
+    # `TalosStageTwo_ClientThreeV17`, which is LIVE and now pinned, so the interface is stripped
+    # and only the module ships.
     "also": [
         "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact",
         "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
+        "2_CITIZEN/Stage_Z/03_DSP+.pact",
+        # AQP-FVT IS DELIBERATELY *NOT* HERE, and it was for one cut. The emission fixture
+        # needed a new bootstrap door (`REPL_BootstrapLane` in 05_FVT.pact) to stand the five
+        # LIVE vault ids up in a sandbox, so the module was added -- and the emitted file then
+        # contained no trace of it. `strip_repl()` removes every `REPL_*` defun, interface
+        # declaration and module body alike, so a REPL-only helper NEVER reaches mainnet and
+        # the module's deployed bytes do not change by adding one. Shipping AQP-FVT would have
+        # been a 330 KB transaction that deploys the module it already has.
     ],
     "new": [],
     # AQP-INFO is in NO deploy chain, so `also` cannot place it -- the lesson V60 learned the
@@ -5033,6 +5060,12 @@ DEPLOYABLE_RE = re.compile(r'^\((interface|module)\s+([A-Za-z0-9|_\-\.]+)', re.M
 # instruction to version-bump instead. An unversioned interface that changes has exactly one
 # correct answer, and it is not "skip it".
 LIVE_INTERFACES = {
+    # PureV62, pinned 2026-12-04 the same day it shipped -- the step whose OMISSION after V60
+    # cost V62 its first cut. `04_TS02-C3.pact` co-hosts nothing of this, but `08b_EVCT.pact`
+    # does, and the next round to ship that file for any reason would re-emit a live interface
+    # and abort at transaction 01. Verified byte-identical to chain before pinning (2868 B).
+    "AcquisitionRewardEvictionV4": "560553ef0b152be6a71f030f1e9dda25",
+
     # PureV60's THREE, pinned 2026-12-04 — the round shipped that evening and every one of them
     # is now on chain. THIS IS THE STEP THAT IS EASY TO MISS AND FAILS LOUDLY ONE ROUND LATER:
     # the next round to ship a file that CO-HOSTS one of these re-emits the interface, and Pact

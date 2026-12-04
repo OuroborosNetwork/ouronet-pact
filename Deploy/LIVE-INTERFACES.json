@@ -64,8 +64,14 @@
    "repo_bytes": 4449
   },
   "AcquisitionRewardEvictionV4": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "25d85d9c48c4934e",
+   "live_sig_count": 20,
+   "live_bytes": 2868,
+   "repo_bytes": 2868
   },
   "AcquisitionRewardPerShareV15": {
    "live": true,

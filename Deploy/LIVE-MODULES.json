@@ -881,7 +881,7 @@
   },
   "AQP-INFO": {
    "deployed": true,
-   "hash": "Sf51GoK1HwX1QKVhmZqYPQ3bpchIS_qSmyPWO2kNIO8",
+   "hash": "Dt-mVV_R-SPFrifXIr0DJqIQ4GN7W8ASmxoThEmgiIc",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact",
    "interfaces": [],
    "chars": 150896,
@@ -5204,13 +5204,13 @@
   },
   "DSP": {
    "deployed": true,
-   "hash": "BoNPc-vLbsZkOAwSbDgE41Nmh8p2FrzLU8TzhJvrHUo",
+   "hash": "801rs2ADgzPZWJ0nS5htSkHzZZdhyupAwCjkTktf6yM",
    "repoPath": "2_CITIZEN/Stage_Z/03_DSP+.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.DispenserV11"
    ],
-   "chars": 204908,
+   "chars": 207880,
    "shapes": {
     "schemas": [
      "EmissionLeg|Schema",
@@ -5410,6 +5410,11 @@
      "CST|SC_STOA-NAME",
      "CUSTODIANS-DRAIN|DAILY-AMOUNT",
      "CUSTODIANS-DRAIN|GENESIS-BLOCK",
+     "DH|FVT-COMPANYSHARES-TREASURY",
+     "DH|FVT-CUSTODIANS-VAULT",
+     "DH|FVT-OURO-LP-FARM",
+     "DH|FVT-SNAKES-TREASURY",
+     "DH|FVT-SUBSIDIARY-TREASURY",
      "DSP-S2|SC_NAME",
      "DSP1|SC_NAME",
      "DSP2|SC_NAME",
@@ -5434,12 +5439,7 @@
      "IGNIS-DIST-LEG|FARM",
      "IGNIS-DIST-LEG|SNAKES",
      "IGNIS-DIST-LEG|SUBSIDIARY",
-     "IGNIS-DIST|COMPANYSHARES-TREASURY",
-     "IGNIS-DIST|CUSTODIANS-VAULT",
      "IGNIS-DIST|GENESIS-BLOCK",
-     "IGNIS-DIST|OURO-LP-FARM",
-     "IGNIS-DIST|SNAKES-TREASURY",
-     "IGNIS-DIST|SUBSIDIARY-TREASURY",
      "OURO|EMISSION-BLOCKS-PER-DAY",
      "OURO|EMISSION-CEILING-PER-BLOCK",
      "OURO|EMISSION-GENESIS-BLOCK",
@@ -5458,7 +5458,6 @@
      "VESTA-MINT-LEG|UNITY",
      "VESTA-MINT-LEG|VESTAMAKER",
      "VESTA-MINT|GENESIS-BLOCK",
-     "VESTA-MINT|OURO-LP-FARM",
      "VESTA-MINT|SILVER-STOA-LP-FARM",
      "VESTA-MINT|STOICISM-VAULT",
      "VESTA-MINT|UNITY-GENESIS-BLOCK",
@@ -9286,7 +9285,7 @@
   },
   "TS02-C3": {
    "deployed": true,
-   "hash": "hUH7EQcrAizRz6dyEFwryImqMi8mEWNU6XMQ8xpsFII",
+   "hash": "IJrysB01MI5oRpTVRUIu691y-ZB3RLXBulKaZbc2bPc",
    "repoPath": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
@@ -10391,13 +10390,13 @@
   },
   "AQP-EVCT": {
    "deployed": true,
-   "hash": "OJqK90Z-AKH2RSVqTc47xvsAFRX5EVnr6LbIvKFCe8U",
+   "hash": "7LTgwEFyJAxCDyUYTC_aD9XPGb0Df-5HzYZRh_G1gF8",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
-    "ouronet-ns.AcquisitionRewardEvictionV3"
+    "ouronet-ns.AcquisitionRewardEvictionV4"
    ],
-   "chars": 49291,
+   "chars": 57616,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -10435,13 +10434,16 @@
      "UC_EvictLaneAmounts",
      "UC_EvictLaneReceivers",
      "UC_EvictLegsFromParallelArrays",
+     "UC_EvictSlots",
      "UEV_EvictSliceShape",
      "URCi_EvictMultiRewards",
      "URCi_EvictSingleReward",
      "URCi_FullEvictRewards",
      "URHC_BuildEvictPlans",
      "URHC_BuildEvictSlicePlan",
+     "URHC_EvictCandidateCount",
      "URHC_EvictLegCount",
+     "URHC_EvictPage",
      "URH_EvictInventory",
      "XI_EvictLegs",
      "XI_EvictPlainLegsBulked"

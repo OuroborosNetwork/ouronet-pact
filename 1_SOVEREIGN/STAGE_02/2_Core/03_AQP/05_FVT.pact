@@ -5920,6 +5920,48 @@
         fvt-id
     )
     )
+    (defun REPL_BootstrapLane:string
+        (fvt-id:string owner-konto:string reward-dptf-id:string)
+        @doc "REPL-only: a class-1 vault AT A GIVEN ID carrying ONE reward-enabled lane, and NO \
+            \ member score. \
+            \ \
+            \ THE SIBLING ABOVE CANNOT SERVE THIS CASE. `REPL_BootstrapVault` ends on \
+            \ `XE_CreateFvtLink`, which enforces the score's own fvt-link is still unset -- one \
+            \ score belongs to one FVT, forever. A fixture that has already wired every score it \
+            \ owns has none left to lend, so standing up a SECOND vault at a different id is \
+            \ impossible through that door however many scores exist. \
+            \ \
+            \ WHAT IT IS FOR. `DSP::UDC_EmissionLegs` targets the five LIVE mainnet vault ids, \
+            \ hardcoded, because a vault id embeds the hash of the block it was created in and \
+            \ cannot be re-derived afterwards. A sandbox has no such vaults, so without this the \
+            \ emission suite could only assert the WIRING and would lose the balance-delta \
+            \ assertions -- the ones that prove money actually moved. Those are the assertions \
+            \ that would have caught the 2026-12-04 mainnet failure had they been pointed at the \
+            \ real ids, so giving them up to fix that same bug would be the wrong trade. \
+            \ \
+            \ NO SCORE IS NEEDED FOR WHAT IT PROVES: an inject into a member-less lane credits \
+            \ the lane and the suite reads `AvailableRewards + ZombieRewards`, which is the same \
+            \ sum either way. It asserts money ARRIVED, not who can claim it."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV15} RPS)
+            )
+            (with-capability (GOV|FVT_ADMIN)
+                (with-capability (SECURE)
+                    (WI_Fvt fvt-id
+                        (UDC_FVT|Schema true true "|" false false fvt-id)
+                    )
+                    (ref-RPS::XE_FvtRewardAggregate fvt-id
+                        (UDC_FVT|RewardAggregate 1 owner-konto true CT_MEMBERSHIP_MODE_BAR CT_SPLIT_MODE_NA 0.0 0.0 0.0 0.0 0 0 1 1 BAR 0 fvt-id)
+                    )
+                    (ref-RPS::XE_RpsGlobal fvt-id reward-dptf-id
+                        (RPS.UDC_FVT|RPS|Global true 0.0 0.0 0 0 0.0 false CT_REWARD_KIND_PLAIN BAR 0 STREAM_EPOCH 0.0 0.0 RPS.CT_DEFAULT_MIN_INJECT 0 RPS.BAR RPS.BAR fvt-id reward-dptf-id)
+                    )
+                )
+            )
+            fvt-id
+        )
+    )
     (defun REPL_BootstrapTreasury:string
         (fvt-id:string owner-konto:string score-id:string reward-dptf-id:string)
         @doc "REPL-only: insert class-2 treasury + enabled ScoreEntityLink (type 1) + reward-enabled RPS|Global."

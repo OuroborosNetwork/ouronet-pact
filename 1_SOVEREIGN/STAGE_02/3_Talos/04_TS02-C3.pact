@@ -4460,6 +4460,20 @@
             )
         )
     )
+    (defun AQP-FVT|REPL_BootstrapLane:string
+        (patron:string fvt-id:string owner-konto:string reward-dptf-id:string)
+        @doc "REPL-only Talos shell: a vault AT A GIVEN ID with one reward lane and NO member \
+            \ score -- the one shape `REPL_BootstrapVault` cannot produce, because its \
+            \ `XE_CreateFvtLink` needs a score whose fvt-link is still unset."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                )
+                (ref-FVT::REPL_BootstrapLane fvt-id owner-konto reward-dptf-id)
+            )
+        )
+    )
     (defun AQP-FVT|REPL_BootstrapTreasury:string
         (patron:string fvt-id:string owner-konto:string score-id:string reward-dptf-id:string)
         @doc "REPL-only Talos shell: class-2 treasury bootstrap for OF score pools."
