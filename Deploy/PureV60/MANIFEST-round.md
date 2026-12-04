@@ -4,7 +4,7 @@
 
 - per-transaction gas budget: **1,700,000** (StoaChain block limit 2,000,000)
 - module-deploy transactions: **5**
-- modules deployed: **6**
+- modules deployed: **7**
 - measured module gas: **498,063**
 
 ## Read this before deploying
@@ -26,19 +26,7 @@ These are real transactions that no generator can emit (a schema backfill, a con
 
 **Nothing in `Deploy/2_Init/` belongs to this round.** That directory holds hand-authored steps from EARLIER rounds, and they are already applied. Do not work down it.
 
-*(Coverage: 83 tree file(s) are not in this round. That is expected -- they name no bumped interface and are byte-identical to the last shipped checkpoint. They are NOT something to deploy; `_deploybundle.py --round <name> --check` lists them if you want the names.)*
-
-## ⚠ Modules that must redeploy but are in no deploy chain
-
-These name an interface that bumped this round, so Pact's cascade rule requires them to be redeployed -- but no deploy chain loads them, so **they are not in the files below**:
-
-- `2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact`
-
-`01_DPL-UR.pact` is expected: Stage Z deploys from `deploy-stagezz.repl`, a separate chain that runs last.
-
-**RESOLVED 2026-10-07, and the resolution is that this list means something narrower than it says.** It used to end: *"`09_AQP-INFO.pact` is **not** expected ... nothing deploys it ... if it is live on mainnet today, it is about to be left on a stale interface."* All three of these are LIVE and CURRENT. `09_AQP-INFO.pact` and `14_O-UI-FOURTEEN.pact` shipped in `Deploy/PureV3/08` (confirmed on chain: `URH_AQP|AllPoolIds` returns 7, and those pools exist only if Step 7 ran, which that transaction carries); `13_O-UI-THIRTEEN.pact` shipped in `Deploy/PureV2/33`; and all three are in `Deploy/PureV4` for the EquityV3 round. `01_DPL-UR.pact` is expected -- Stage Z deploys from `deploy-stagezz.repl`, a separate chain that runs last.
-
-So read this heading as **"not in the FROM-SCRATCH chain"**, not as "not deployed". This tool globs the `deploy-stage0*.repl` loaders, which build a virgin chain; the hand-deploy rounds (`Deploy/PureV2`, `PureV3`, `PureV4`) are a different mechanism it cannot see, and `AppReads` modules load from `modules/APPREADS-OuronetUI.repl` rather than any stage loader. A warning that cannot distinguish "absent" from "shipped by another route" will cry wolf every round, and this one did for three.
+*(Coverage: 82 tree file(s) are not in this round. That is expected -- they name no bumped interface and are byte-identical to the last shipped checkpoint. They are NOT something to deploy; `_deploybundle.py --round <name> --check` lists them if you want the names.)*
 
 ## What was verified, and what was not
 
@@ -113,4 +101,4 @@ Read top to bottom. **`step`** is the position in the full sequence; **`file`** 
 | 2 | **02** | DEPLOY 1 modules: 04_TS02-C3 | 270,529 | `Deploy/1_Pure/02_deploy.pact` |
 | 3 | **03** | DEPLOY 1 modules: 04_AQP-BOOT | 0 | `Deploy/1_Pure/03_deploy.pact` |
 | 4 | **04** | DEPLOY 2 modules: 03_DSP+, 02_IGNIS | 111,848 | `Deploy/1_Pure/04_deploy.pact` |
-| 5 | **05** | DEPLOY 1 modules: 09_AQP-INFO | 0 | `Deploy/1_Pure/05_deploy.pact` |
+| 5 | **05** | DEPLOY 2 modules: 09_AQP-INFO, 15_O-UI-FIFTEEN | 0 | `Deploy/1_Pure/05_deploy.pact` |

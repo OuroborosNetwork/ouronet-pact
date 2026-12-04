@@ -3949,7 +3949,29 @@ ROUNDS["2026-12-v60-dsa-caps-fees-names"] = {
     # DSP+ in 04 AND 06. Harmless on chain (the second deploy is a no-op upgrade) but it cost
     # two transactions and a seventh-power size charge for nothing.
     "extra": [("1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact", None),
-              ("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", None)],
+              ("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", None),
+              # O-UI-FIFTEEN IS HERE BECAUSE IT IS A LIVE CONSUMER, and it was very nearly
+              # missed. It is an AppRead, so it sits in NO deploy chain -- the bundler's own
+              # coverage report called it "NEITHER PLANNED NOR EXCLUDED" -- and an interface
+              # cascade computed from the deploy chain therefore cannot see it. But it IS
+              # deployed (hash sASn3E0j..., interface OUiFifteenV2) and its live code holds
+              # a DsaV8-typed modref bound to AQP-DSA. V60 makes AQP-DSA implement DsaV9 and
+              # DROP DsaV8, so that modref stops binding and every DSA read in the agency
+              # panel aborts. (Spelled without the brace syntax on purpose: `_generatormodrefs.py`
+              # scans generators for superseded `module{...}` literals, because a generator that
+              # names an old interface regenerates its artefact back to it -- and it cannot tell
+              # a literal in prose from one in a template. Rewording is cheaper than an
+              # exemption entry, and leaves the check with nothing to waive.)
+              #
+              # FOUND BY PROBING THE CHAIN, not by reading the tree: all 103 live modules were
+              # asked whether their deployed source names DsaV8, TalosStageTwo_ClientThreeV16 or
+              # AcquisitionPoolBootV3. Five do -- AQP-DSA, TS02-C3, AQP-BOOT, DSP and this one --
+              # and the first four were already in the round. That probe is the check
+              # `_roundseeds.py` was meant to be and is not (it was withdrawn for false
+              # positives), so until something replaces it this is a MANUAL step for any round
+              # that retires an interface. `--diff` could not have found it either: an AppRead
+              # that only renames a modref changes no function shape.
+              ("2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact", None)],
     "init": [],
     "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
 }

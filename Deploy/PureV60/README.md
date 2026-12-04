@@ -1,7 +1,7 @@
 # PureV60 — delegated agencies: fee floor, admission caps, admin names, and a live repair
 
 **7 transactions: 5 module deploys, 1 `create-table`, 1 backfill. 3 new interfaces, 1 new table,
-6 modules.**
+7 modules.**
 
 | # | file | what it does |
 |---|---|---|
@@ -9,12 +9,41 @@
 | 02 | `02_deploy.pact` | `04_TS02-C3.pact` — **interface `TalosStageTwo_ClientThreeV17`** + module `TS02-C3` |
 | 03 | `03_deploy.pact` | `04_AQP-BOOT.pact` — **interface `AcquisitionPoolBootV4`** + module `AQP-BOOT` |
 | 04 | `04_deploy.pact` | `03_DSP+.pact` (cascade: names the Talos interface) + `02_IGNIS.pact` (pricing) |
-| 05 | `05_deploy.pact` | `09_AQP-INFO.pact` — two new `INFO_` previews |
+| 05 | `05_deploy.pact` | `09_AQP-INFO.pact` (two new `INFO_` previews) + `15_O-UI-FIFTEEN.pact` (live consumer — see below) |
 | 06 | `06_create-table_dsa_agency_admin.pact` | **`AQP-DSA.DSA|T|AgencyAdmin`** — hand-written |
 | 07 | `07_backfill_dsa_agency_pool.pact` | **the live-defect repair** — hand-written |
 
 **Send them in order.** 06 needs 01 to have landed (the module must declare the table). 07 needs
 01 too, and is independent of 06.
+
+**One runtime note on ordering.** `IGNIS` is in transaction 04 but the two new setters it prices
+(`set-agency-admin` / `AQP-DSA|C_SetAgencyAdmin`) become *reachable* at transaction 02, when
+`TS02-C3` lands. Between 02 and 04 a call to either setter would abort in `UC_IgnisPrice` on a
+deter key the live IGNIS does not yet carry. Nothing else is affected and the window closes when
+04 lands — but **do not exercise the new setters until all five module transactions are in.**
+
+---
+
+## A live consumer that was very nearly missed
+
+`O-UI-FIFTEEN` is an **AppRead**, so it sits in **no deploy chain** — the bundler's own coverage
+report called it *"NEITHER PLANNED NOR EXCLUDED"*, and an interface cascade computed from the
+deploy chain cannot see it. But it **is deployed**, and its live source holds a `DsaV8`-typed
+modref to `AQP-DSA`. This round makes `AQP-DSA` implement `DsaV9` and **drop** `DsaV8`, so that
+modref would stop binding and every DSA read behind the agency panel would abort.
+
+It is in transaction 05, **after** `AQP-DSA` in 01, because a modref binds at the *caller's*
+deploy time.
+
+**It was found by probing the chain, not by reading the tree.** All 103 live modules were asked
+whether their deployed source names `DsaV8`, `TalosStageTwo_ClientThreeV16` or
+`AcquisitionPoolBootV3`. Five do — `AQP-DSA`, `TS02-C3`, `AQP-BOOT`, `DSP` and this one — and the
+first four were already in the round.
+
+`_livemodules.py --diff` could not have caught it: an AppRead that only renames a modref changes
+no function shape. **And `_roundseeds.py` does not exist** — it was written to answer exactly this
+question and withdrawn for false positives. Until something replaces it, *probing live modules for
+retired interface names is a manual step for any round that retires an interface.*
 
 ---
 
