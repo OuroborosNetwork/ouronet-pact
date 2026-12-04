@@ -1,5 +1,5 @@
 {
- "probed": "2026-12-03",
+ "probed": "2026-12-04",
  "node": "https://node2.stoachain.com",
  "note": "Written ONLY by _livetables.py --probe. Editing by hand reintroduces the assumption that lost eight tables in round V1.",
  "tables": {
@@ -24,6 +24,7 @@
   "AQP-DOM.P|MT": true,
   "AQP-DOM.P|T": true,
   "AQP-DSA.DSA|T|Agency": true,
+  "AQP-DSA.DSA|T|AgencyAdmin": true,
   "AQP-DSA.DSA|T|OperatorAgency": true,
   "AQP-DSA.DSA|T|OracleAuth": true,
   "AQP-DSA.DSA|T|Template": true,

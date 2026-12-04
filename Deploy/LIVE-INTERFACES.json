@@ -1,5 +1,5 @@
 {
- "probed": "2026-12-03",
+ "probed": "2026-12-04",
  "node": "https://node2.stoachain.com",
  "note": "Written ONLY by _liveinterfaces.py --probe. Hand-editing reintroduces the assumption that aborted the V26 round at transaction 01.",
  "interfaces": {
@@ -34,8 +34,14 @@
    "repo_bytes": 19257
   },
   "AcquisitionPoolBootV4": {
-   "live": false,
-   "source": "2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact"
+   "live": true,
+   "source": "2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "aec7e68c4fdf252a",
+   "live_sig_count": 31,
+   "live_bytes": 7375,
+   "repo_bytes": 7375
   },
   "AcquisitionPoolsV5": {
    "live": true,
@@ -402,8 +408,14 @@
    "repo_bytes": 3869
   },
   "DsaV9": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "fc2650eb780b4ecd",
+   "live_sig_count": 61,
+   "live_bytes": 8607,
+   "repo_bytes": 8607
   },
   "EliteV2": {
    "live": true,
@@ -916,8 +928,14 @@
    "repo_bytes": 13019
   },
   "TalosStageTwo_ClientThreeV17": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
+   "identical": true,
+   "signatures_match": true,
+   "live_sig_hash": "12e732b99f5788e2",
+   "live_sig_count": 132,
+   "live_bytes": 25578,
+   "repo_bytes": 25578
   },
   "TalosStageTwo_ClientTwoV3": {
    "live": true,

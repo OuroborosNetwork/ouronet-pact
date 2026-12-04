@@ -142,8 +142,15 @@ SHIPPING = {
     # AND THE SCHEMA LIVES IN THE MODULE, NOT IN `AcquisitionSchemasV10`, which is the other
     # cascade this round declined -- see `08_DSA.pact` {3.2}. That has no bearing on this entry:
     # where a schema is declared does not change whether its table exists.
-    "AQP-DSA.DSA|T|AgencyAdmin":
-        "Deploy/PureV60/06_create-table_dsa_agency_admin.pact",
+    # EMPTIED AN EIGHTH TIME 2026-12-04, HOURS AFTER IT WAS FILLED, and again by the tool
+    # rather than by anyone remembering. `AQP-DSA.DSA|T|AgencyAdmin` was queued behind
+    # `Deploy/PureV60/06_create-table_dsa_agency_admin.pact`; V60 was sent the same evening and
+    # `--probe` now finds the table on chain (243 exist, 0 missing), so `--check` reported
+    # `STALE QUEUE ... now EXISTS on chain; remove it from SHIPPING` and went red.
+    #
+    # EIGHT FOR EIGHT. Every entry ever written here has been removed by its own staleness
+    # check, none by anybody noticing -- which remains the argument for the queue being a claim
+    # with an expiry rather than a waiver list.
 }
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --
 # create it -- or the SOURCE RENAMED IT and the data sits under the old name, in which case
