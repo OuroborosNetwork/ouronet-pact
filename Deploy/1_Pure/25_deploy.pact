@@ -2394,7 +2394,7 @@
             \ live stream, because the payout is read pre-drip."
         (let
             (
-                (ref-EVCT:module{AcquisitionRewardEvictionV3} AQP-EVCT)
+                (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -2425,7 +2425,7 @@
             \ payout is read pre-drip."
         (let
             (
-                (ref-EVCT:module{AcquisitionRewardEvictionV3} AQP-EVCT)
+                (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo
@@ -2475,7 +2475,7 @@
             \ come from one reader."
         (let
             (
-                (ref-EVCT:module{AcquisitionRewardEvictionV3} AQP-EVCT)
+                (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
                 (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
             )
             (ref-I|OURONET::OI|UDC_ClientInfo

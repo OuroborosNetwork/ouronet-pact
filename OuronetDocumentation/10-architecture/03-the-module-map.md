@@ -15,7 +15,7 @@ arrange.
   interface and no module.
 - **fn / cap** — counts of `defun` and `defcap` **forms** in the module body. A function declared in
   an interface and defined in the module is counted once here (the interface half is excluded),
-  which is why these sum lower than the tree-wide 10,176 on the front page. Different question,
+  which is why these sum lower than the tree-wide 10,182 on the front page. Different question,
   different number, both stated.
 - **sch/tbl** — `defschema` and `deftable` forms in the file.
 - **`@doc`** — the module author's own first clause, truncated. It is orientation, not a
@@ -87,7 +87,7 @@ is*; that section answers *what it does and why*.
 
 ### Core — Stage 2
 
-25 file(s) · 24 module(s) · 25 interface(s) · 55,516 lines
+25 file(s) · 24 module(s) · 25 interface(s) · 55,646 lines
 
 | module | file | lines | fn | cap | sch/tbl | its own one-line `@doc` |
 |---|---|---:|---:|---:|---:|---|
@@ -114,7 +114,7 @@ is*; that section answers *what it does and why*.
 | `AQP-VCT` | `STAGE_02/2_Core/03_AQP/06_VCT.pact` | 3,826 | 144 | 15 | 0/2 | Sovereign vacate module that unwinds an AQP pool by returning every staked position to owners. |
 | `MTX-AQP` | `STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact` | 596 | 16 | 9 | 0/2 | Holds all AQP multi-transaction (defpact) flows. |
 | `AQP-DSA` | `STAGE_02/2_Core/03_AQP/08_DSA.pact` | 2,487 | 95 | 20 | 1/7 | Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm settle. |
-| `AQP-EVCT` | `STAGE_02/2_Core/03_AQP/08b_EVCT.pact` | 1,015 | 30 | 8 | 0/2 | Reward eviction for an AQP FVT: the owner collects on behalf of every staker carrying a positive claimable. |
+| `AQP-EVCT` | `STAGE_02/2_Core/03_AQP/08b_EVCT.pact` | 1,145 | 33 | 8 | 0/2 | Reward eviction for an AQP FVT: the owner collects on behalf of every staker carrying a positive claimable. |
 | `AQP-INFO` | `STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` | 2,513 | 124 | 2 | 0/0 | Read-only pre-execution cost-preview module for the AQP family. |
 
 ### Talos
@@ -203,8 +203,8 @@ is*; that section answers *what it does and why*.
 | files | 111 |
 | module forms | 105 |
 | interface forms | 104 |
-| lines | 145,979 |
-| `defun` forms | 6,219 |
+| lines | 146,109 |
+| `defun` forms | 6,222 |
 | `defcap` forms | 1077 |
 | schemas / tables | 226 / 252 |
 <!-- @end:module-map -->
@@ -237,9 +237,9 @@ identical to a regex.)
 
 | figure | front page | this page | why |
 |---|---|---|---|
-| `defun` forms | 10,176 | **6,199** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,940** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
+| `defun` forms | 10,182 | **6,199** | the front page counts the whole file; this page counts the module BODY only. The difference — **3,940** — is interface declarations: the same function named in an interface and defined in the module implementing it. |
 | `defcap` forms | 1,078 | **1,077** | exactly one `defcap` is declared in an *interface* rather than a module: `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/01_ANK.pact`. The difference has been 1 at every re-measurement, which is the only claim this row makes. |
-| lines | 145,979 | **145,979** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
+| lines | 146,109 | **146,109** | THEY NOW AGREE, and this row is kept to record why they once did not. The front page uses `cat **/*.pact \| wc -l` — NEWLINE semantics. A file whose last line carries no terminating newline contributes a line `wc -l` cannot see, so a LOGICAL per-file count charges one extra for each: the tree holds **73** such files, and a logical count gives a smaller figure. This page used to do that, which put a discrepancy between two generated figures in the same folder. It was changed to match the documented command. |
 
 **THIS TABLE IS HAND-MAINTAINED AND HAS DRIFTED EVERY TIME THE TREE MOVED.** Both columns it
 compares are GENERATED — the left from `_docsfigures.py`'s tree-wide counts, the right from the

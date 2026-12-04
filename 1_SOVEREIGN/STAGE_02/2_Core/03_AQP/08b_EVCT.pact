@@ -100,7 +100,7 @@
 ;; partial run returns only what is left.
 ;; ==============================================================================
 
-(interface AcquisitionRewardEvictionV3
+(interface AcquisitionRewardEvictionV4
     @doc "Reward eviction for an FVT: the owner collects on behalf of every staker with a \
         \ positive claimable. Plan readers, the slice partitioner, cost readers and THREE \
         \ owner-gated client entrypoints that differ only in how many legs one transaction \
@@ -118,6 +118,9 @@
     (defun UC_CeilDiv:integer (numerator:integer denominator:integer))
     ;;{5.2}  Read [UR]
     ;;{5.3}  Read-Compute [URC/URCv]
+    (defun UC_EvictSlots:[object] (plans:[object{AcquisitionSchemasV10.FVT|SettleScorePlan}]))
+    (defun URHC_EvictCandidateCount:integer (fvt-id:string))
+    (defun URHC_EvictPage:object (fvt-id:string slot:integer after-user:string limit:integer))
     (defun URHC_BuildEvictPlans:[object] (fvt-id:string))
     (defun URH_EvictInventory:object (fvt-id:string))
     (defun URHC_EvictLegCount:integer (fvt-id:string))
@@ -147,7 +150,7 @@
 
     ;;{0}  IMPLEMENTERS
     (implements OuronetPolicyV2)
-    (implements AcquisitionRewardEvictionV3)
+    (implements AcquisitionRewardEvictionV4)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -531,6 +534,133 @@
             )
         )
     )
+    (defun UC_EvictSlots:[object] (plans:[object{AcquisitionSchemasV10.FVT|SettleScorePlan}])
+        @doc "THE SLOTS OF AN FVT: every (score-entity, reward-lane) pair, flattened and ordered. \
+            \ \
+            \ THIS IS THE AXIS EVICTION COST ACTUALLY RUNS ON, and naming it is the point of the \
+            \ paged path. The work an eviction read performs is NOT the number of legs it returns \
+            \ -- it is |present users| x |slots|, because `URC_LiveClaimable` must be asked about \
+            \ every pair before the zero ones can be filtered away. \
+            \ \
+            \ MEASURED ON CHAIN 2026-12-04, which is where the ~46,000 below comes from: \
+            \   OuroLpFarm       27 users x  4 slots = 108 candidates -> 22 legs, 5,016,497 gas \
+            \   CustodiansVault  16 users x 10 slots = 160 candidates ->  3 legs, 7,685,424 gas \
+            \ Subtract the ~120,000 of fixed scans and both divide out at ~46,000 per CANDIDATE. \
+            \ Note which is dearer: CustodiansVault returns THREE legs and costs MORE than \
+            \ OuroLpFarm's twenty-two. A scheme that windows over LEGS windows over the output of \
+            \ the very thing it is trying to bound. \
+            \ \
+            \ PURE: it reshapes the plans it is handed and reads nothing. The pool-id each slot \
+            \ needs is a table read, so the caller resolves it once per slot it actually touches."
+        (fold
+            (lambda (acc:[object] plan:object{AcquisitionSchemasV10.FVT|SettleScorePlan})
+                (+ acc
+                   (map (lambda (lane:string)
+                          {"score-entity-type" : (at "score-entity-type" plan)
+                          ,"score-entity-id"   : (at "score-entity-id" plan)
+                          ,"reward-dptf-id"    : lane})
+                        (at "reward-dptf-ids" plan))))
+            []
+            plans)
+    )
+
+    (defun URHC_EvictCandidateCount:integer (fvt-id:string)
+        @doc "HOW MUCH WORK AN EVICTION PLAN IS, before any of it is done: |present users| x \
+            \ |slots|. Two selects and no `URC_LiveClaimable` at all, so it is ~120,000 gas on any \
+            \ FVT regardless of size -- which is what makes it safe for a UI to poll. \
+            \ \
+            \ IT IS A WORK COUNT, NOT A LEG COUNT, and the difference is the honest part. The \
+            \ number of OUTSTANDING legs cannot be known without evaluating every candidate, which \
+            \ is the whole-surface read this path exists to replace -- so nothing here pretends to \
+            \ offer it cheaply. What this gives a caller is the denominator: how many candidates \
+            \ must be walked, hence how many pages at a given limit, hence a progress bar that is \
+            \ honest about what it is measuring."
+        (* (length (RPS.URH_FvtPresentUsers fvt-id))
+           (length (UC_EvictSlots (RPS.URHC_BuildInjectScorePlans fvt-id))))
+    )
+
+    (defun URHC_EvictPage:object (fvt-id:string slot:integer after-user:string limit:integer)
+        @doc "ONE BOUNDED WINDOW of eviction legs. Compute is O(limit), not O(FVT). \
+            \ \
+            \ CALL IT: first page `(fvt-id, 0, \"\", limit)`. Then feed `next-slot` and \
+            \ `next-after-user` straight back in until `done` is true. \
+            \ \
+            \ RETURNS {legs, next-slot, next-after-user, done, scanned}: \
+            \   legs     the SAME leg shape the write already consumes -- beneficiary, \
+            \            score-entity-type, score-entity-id, reward-dptf-id -- carrying pool-id and \
+            \            claimable as well, exactly as `URHC_BuildEvictPlans` did. \
+            \   scanned  candidates EVALUATED this page. Multiply by ~46,000 for the gas it cost. \
+            \ \
+            \ TWO PARAMETERS AND NOT ONE OPAQUE CURSOR STRING, which is a deliberate departure \
+            \ from the handoff's shape. An Ouronet account id is an arbitrary unicode string and \
+            \ nothing forbids a `|` inside one, so packing `<slot>|<user>` into a single string \
+            \ makes correctness depend on a split that can be ambiguous on exactly the data this \
+            \ walks. The pair IS the cursor; it is simply not encoded. \
+            \ \
+            \ KEYSET, NOT OFFSET. `after-user` resumes by VALUE -- the next page takes the users \
+            \ sorted ABOVE it -- so a staker entering or leaving between pages cannot shift a \
+            \ window and make the walk skip or repeat somebody. An offset into a recomputed list \
+            \ would do both. The order is `sort` over present users, which is total and stable. \
+            \ \
+            \ ONE SLOT PER PAGE, AT MOST. A page never spans two slots even when `limit` would \
+            \ allow it: a slot boundary is where the pool-id changes, and stopping there keeps the \
+            \ cursor a pair of plain values rather than a nested position. The cost is an extra \
+            \ call per slot on FVTs with few users -- cheap, since a short page is a cheap page. \
+            \ \
+            \ IDEMPOTENT: `claimable` is read live and the zero rows are filtered, so re-reading a \
+            \ window whose legs have since been paid returns only what is STILL outstanding. A \
+            \ retried page never re-emits a paid leg. \
+            \ \
+            \ FAIL-CLOSED ON THE TAIL: an exhausted slot that is also the last slot returns \
+            \ `done: true`; an exhausted slot with slots remaining advances and returns \
+            \ `done: false`. An FVT with no slots at all is `done: true` with no legs -- never a \
+            \ silent false done that leaves a tail unwalked."
+        (let*
+            (
+                (users:[string] (sort (RPS.URH_FvtPresentUsers fvt-id)))
+                (slots:[object] (UC_EvictSlots (RPS.URHC_BuildInjectScorePlans fvt-id)))
+                (slot-count:integer (length slots))
+                (past-end:bool (or (<= slot-count 0) (>= slot slot-count)))
+                ;;THE USERS THIS PAGE MAY STILL VISIT IN THIS SLOT. `after-user` is a VALUE, so a
+                ;;user who left is simply absent and one who arrived below the cursor is passed
+                ;;over -- which is what makes the walk churn-safe rather than merely ordered.
+                (pending:[string]
+                    (if (= after-user "") users (filter (lambda (u:string) (> u after-user)) users)))
+                (batch:[string] (if past-end [] (take limit pending)))
+                (exhausted:bool (<= (length pending) (length batch)))
+                (last-slot:bool (>= (+ slot 1) slot-count))
+            )
+            (if past-end
+                {"legs": [], "next-slot": slot, "next-after-user": "", "done": true, "scanned": 0}
+                (let*
+                    (
+                        (s:object (at slot slots))
+                        (set-type:integer (at "score-entity-type" s))
+                        (set-id:string (at "score-entity-id" s))
+                        (lane:string (at "reward-dptf-id" s))
+                        ;;ONCE PER PAGE, not once per user -- the pool is a property of the SLOT.
+                        (pool-id:string (AQP-FVT.URC_CollectPoolId set-type set-id))
+                    )
+                    {"legs":
+                        (filter (lambda (leg:object) (> (at "claimable" leg) 0.0))
+                            (map (lambda (u:string)
+                                   {"beneficiary"       : u
+                                   ,"score-entity-type" : set-type
+                                   ,"score-entity-id"   : set-id
+                                   ,"reward-dptf-id"    : lane
+                                   ,"pool-id"           : pool-id
+                                   ,"claimable"         :
+                                       (RPS.URC_LiveClaimable u fvt-id pool-id set-type set-id lane)})
+                                 batch))
+                    ,"next-slot"       : (if exhausted (+ slot 1) slot)
+                    ,"next-after-user" : (if exhausted "" (at (- (length batch) 1) batch))
+                    ,"done"            : (and exhausted last-slot)
+                    ,"scanned"         : (length batch)}
+                )
+            )
+        )
+    )
+
     (defun URHC_EvictLegCount:integer (fvt-id:string)
         @doc "HEAVY. How many legs an eviction of this FVT would run -- the UI's preflight for sizing \
             \ slices. Same scan as URHC_BuildEvictPlans; call that one if the rows are wanted too."

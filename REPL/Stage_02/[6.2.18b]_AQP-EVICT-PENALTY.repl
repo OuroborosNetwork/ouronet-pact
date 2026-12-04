@@ -43,7 +43,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-EVCT:module{AcquisitionRewardEvictionV3} AQP-EVCT)
+        (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "SubsidiaryTreasury"))
         (auryn-id:string "AURYN-98c486052a51")

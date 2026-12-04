@@ -63,15 +63,9 @@
    "live_bytes": 4449,
    "repo_bytes": 4449
   },
-  "AcquisitionRewardEvictionV3": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "7265f2fb0e0b48c5",
-   "live_sig_count": 17,
-   "live_bytes": 2617,
-   "repo_bytes": 2617
+  "AcquisitionRewardEvictionV4": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact"
   },
   "AcquisitionRewardPerShareV15": {
    "live": true,

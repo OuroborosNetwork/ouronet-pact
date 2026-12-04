@@ -4038,7 +4038,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV3} AQP-EVCT)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-EVCT::CCp_EvictMultiRewards patron executor fvt-id beneficiaries
@@ -4072,7 +4072,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV3} DALOS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV3} AQP-EVCT)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
                     ;;THE GASLESS PATRON, RESOLVED LOCALLY. `GASLESS-PATRON` is a defconst in
                     ;;01_TS01-A, not something every Talos module has, and the bare name reads as a
                     ;;MODULE reference to Pact. Read from the same source URC_Gassless reads: one
@@ -4113,7 +4113,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV3} AQP-EVCT)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-EVCT::CC_EvictSingleReward patron executor fvt-id beneficiary
@@ -4138,7 +4138,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV3} DALOS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV3} AQP-EVCT)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -4162,7 +4162,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV3} AQP-EVCT)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-EVCT::CC_FullEvictRewards patron executor fvt-id))
@@ -4180,7 +4180,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV3} DALOS)
-                    (ref-EVCT:module{AcquisitionRewardEvictionV3} AQP-EVCT)
+                    (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless

@@ -63,7 +63,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-EVCT:module{AcquisitionRewardEvictionV3} AQP-EVCT)
+        (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
@@ -243,7 +243,7 @@
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-        (ref-EVCT:module{AcquisitionRewardEvictionV3} AQP-EVCT)
+        (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
         (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
         (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
         (score-id:string (ref-U|DALOS::UDC_Makeid "TfStakeScore"))
@@ -499,3 +499,99 @@
 (print "")
 (print "=== [6.2.18]_AQP-EVICT complete ================================")
 (print "")
+
+;;|| NEXT >
+;;|| ================================================================
+;;|| TX-EVICT-PAGE — THE WINDOWED READER, AGAINST THE WHOLE-SURFACE ONE
+;;||
+;;|| `URHC_BuildEvictPlans` scans the FVT's entire candidate surface in ONE gas-metered read.
+;;|| Measured on chain 2026-12-04 that is 5,016,497 gas for OuroLpFarm (27 users x 4 slots =
+;;|| 108 candidates, 22 legs) and 7,685,424 for CustodiansVault (16 x 10 = 160 candidates,
+;;|| THREE legs). Both divide out at ~46,000 gas per CANDIDATE once the ~120,000 of fixed
+;;|| selects is removed — so cost tracks the candidate product, NOT the leg count, and the
+;;|| smaller-output vault is the dearer read. At enough stakers no single call completes.
+;;||
+;;|| `URHC_EvictPage` walks the same product in bounded windows. These assertions pin the one
+;;|| property that makes it a replacement rather than a second implementation: THE PAGES
+;;|| ACCUMULATE TO EXACTLY WHAT THE WHOLE-SURFACE READ RETURNS. A paging scheme that skips or
+;;|| duplicates is not slower or faster, it is WRONG, and nothing else in the suite would say so.
+;;
+(begin-tx "TX-EVICT-PAGE - the windowed reader equals the whole-surface one")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;==== TX-EVICT-PAGE · 01 · let / invocation ====
+(print "--- [TX-EVICT-PAGE · 01 · windowed vs whole-surface] ---")
+(let
+    (
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
+        (ref-RPS:module{AcquisitionRewardPerShareV15} RPS)
+    )
+    (let*
+        (
+            (fvt-id:string (ref-U|DALOS::UDC_Makeid "TfStakeVault"))
+            (whole:[object] (ref-EVCT::URHC_BuildEvictPlans fvt-id))
+            (users:[string] (ref-RPS::URH_FvtPresentUsers fvt-id))
+            (slots:[object] (ref-EVCT::UC_EvictSlots (ref-RPS::URHC_BuildInjectScorePlans fvt-id)))
+            ;;ONE USER PER PAGE — the harshest window this fixture allows, so the walk is forced
+            ;;across page boundaries instead of finishing in one call and proving nothing.
+            (p0:object (ref-EVCT::URHC_EvictPage fvt-id 0 "" 1))
+            (p1:object (ref-EVCT::URHC_EvictPage fvt-id
+                          (at "next-slot" p0) (at "next-after-user" p0) 1))
+            ;;AND THE SAME WALK WITH A WINDOW BIG ENOUGH TO SWALLOW A WHOLE SLOT.
+            (w0:object (ref-EVCT::URHC_EvictPage fvt-id 0 "" 999))
+        )
+        (map print
+          [ ;;THE DENOMINATOR IS THE PRODUCT, not the leg count. This is the figure a progress
+            ;;bar divides by and the one the cost actually tracks.
+            (expect "<<EVICT-PAGE-1>> candidate count == |present users| x |slots|"
+                (* (length users) (length slots))
+                (ref-EVCT::URHC_EvictCandidateCount fvt-id))
+            ;;A PAGE NEVER SPANS A SLOT, so with one slot a 999-window takes every user at once.
+            (expect "<<EVICT-PAGE-2>> a window wider than the slot scans every user in it, once"
+                (length users) (at "scanned" w0))
+            ;;AND IT REPORTS DONE ONLY WHEN THE LAST SLOT IS EXHAUSTED.
+            (expect "<<EVICT-PAGE-3>> exhausting the final slot reports done"
+                (= (length slots) 1) (at "done" w0))
+            ;;THE EQUIVALENCE. One slot, so the full window must reproduce the whole-surface read
+            ;;leg for leg -- same count, same contents, same order.
+            (expect "<<EVICT-PAGE-4>> one full window == URHC_BuildEvictPlans, leg for leg"
+                whole (at "legs" w0))
+            ;;NO SKIP, NO DUP ACROSS A FORCED BOUNDARY. Two single-user pages must between them
+            ;;scan two distinct users -- the property an offset-into-a-recomputed-set breaks.
+            (expect "<<EVICT-PAGE-5>> two 1-user pages scan exactly one candidate each"
+                [1 1] [(at "scanned" p0) (at "scanned" p1)])
+            ;;THE HEADLINE PROPERTY: TWO WINDOWS ACCUMULATE TO EXACTLY THE WHOLE-SURFACE READ.
+            ;;
+            ;;This is the one assertion that makes the paged reader a REPLACEMENT rather than a
+            ;;second implementation. `p0` and `p1` are one user each, so the walk is forced
+            ;;across a real boundary INSIDE a slot -- and their legs concatenated must equal what
+            ;;`URHC_BuildEvictPlans` returns in a single scan. Skip or duplicate and this fails;
+            ;;nothing else in the suite would notice either.
+            ;;
+            ;;IT ALSO PINS THE CURSOR'S RESET. The first draft of this asserted that `p1`'s
+            ;;cursor sorted ABOVE `p0`'s, which is false by design: exhausting a slot sets
+            ;;`next-after-user` back to "" and advances `next-slot`, so the comparison was
+            ;;between "a" and "" and said nothing about ordering. The accumulation says what that
+            ;;attempt was reaching for, and says it about the data rather than the bookkeeping.
+            (expect "<<EVICT-PAGE-6>> two 1-user windows accumulate to the whole-surface read"
+                whole (+ (at "legs" p0) (at "legs" p1)))
+            (expect "<<EVICT-PAGE-6b>> ...the first is NOT done, the second is"
+                [false true] [(at "done" p0) (at "done" p1)])
+            ;;IDEMPOTENT BY CONSTRUCTION: `claimable` is read live and zeroes are filtered, so the
+            ;;same window asked twice answers the same thing while nothing has been paid.
+            (expect "<<EVICT-PAGE-7>> re-reading a window is stable while nothing is paid"
+                (at "legs" w0) (at "legs" (ref-EVCT::URHC_EvictPage fvt-id 0 "" 999)))
+            ;;FAIL-CLOSED PAST THE END: a slot index beyond the last returns done with no legs,
+            ;;rather than wrapping to slot 0 and walking the FVT a second time.
+            (expect "<<EVICT-PAGE-8>> a slot past the end is done, empty, and scans nothing"
+                [true 0 0]
+                (let ((past:object (ref-EVCT::URHC_EvictPage fvt-id (+ (length slots) 5) "" 10)))
+                  [(at "done" past) (length (at "legs" past)) (at "scanned" past)])) ])
+        ""
+    )
+)
+(env-sigs [])
+(commit-tx)
+(print "")
+(print "=== TX-EVICT-PAGE complete =====================================")
