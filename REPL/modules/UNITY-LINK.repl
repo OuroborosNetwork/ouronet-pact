@@ -375,6 +375,110 @@
 (commit-tx)
 
 ;;|| NEXT >
+;;====  TX-UL · 05b · STAKING FOR SOMEONE ELSE credits the BENEFICIARY, not the owner  ====
+;;
+;;THE CASE TX-UL-05 DOES NOT COVER, and it took asking to notice. That block binds
+;;`owner-id` and `beneficiary-id` to the SAME account (KST.ANHD), so every assertion in it
+;;holds identically whether the mirror keys on the owner or on the beneficiary. It proves the
+;;vault follows a stake; it cannot distinguish WHOSE.
+;;
+;;AQP SEPARATES THE TWO ON PURPOSE: the OWNER's tokens are spent and custody returns to them,
+;;the BENEFICIARY earns the score. `CC_StakeTrueFungible(patron, owner, beneficiary, ...)`
+;;takes both, and the whole chain down to the vault is one parameter:
+;;
+;;    executee -> settle-beneficiary -> beneficiary-id -> ouronet-account
+;;                                   -> WW_UserScore  AND  XB_UVV|Sync
+;;
+;;THE FAILURE THIS GUARDS IS NOT "the beneficiary was missed". It is "THE OWNER WAS CREDITED
+;;INSTEAD" -- and that one is invisible to every total: the vault's score and AQP's deb total
+;;would still agree, the audit drift would still be zero, and UL-22 would still pass. Only a
+;;PER-ACCOUNT comparison can see it, which is why <<UL-27d>> asserts the owner did NOT move.
+;;
+;;NOT CHECKABLE ON MAINNET. Measured 2026-12-04: `UnifiedMiningIndex-yyjX6W3vjtLJ` is the live
+;;critical score, `UR_UVV|IzScoreCritical` is true, and its base, deb and holders are all ZERO
+;;-- so the vault reads 0 and the invariant holds vacuously. There is no live stake to inspect,
+;;which is exactly why the proof has to live here.
+(begin-tx "UNITY-LINK — a stake FOR ANOTHER credits that other")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)
+;;ONLY THE OWNER SIGNS. A beneficiary does not authorise being paid, and requiring their
+;;signature here would make the test pass for a reason the chain does not require.
+(env-sigs [{"key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": []}
+           {"key": "PK_AncientHodler", "caps": []}])
+(let
+    (
+        (patron:string KST.ANHD)
+        (owner-id:string KST.ANHD)
+        ;;A DIFFERENT ACCOUNT. The single character this whole block turns on.
+        (beneficiary-id:string KST.EMMA)
+        (ouro-id:string "OURO-98c486052a51")
+        (stake-amount:decimal 50.0)
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
+    )
+    (let
+        (
+            (score-id:string (ref-U|DALOS::UDC_Makeid "ResumeVacScore"))
+            (pool-id:string  (ref-U|DALOS::UDC_Makeid "ResumeVacPool"))
+        )
+        ;;THE OWNER'S WEIGHT BEFORE. TX-UL-05 left ANHD staked here (100 in, 40 out), so this is
+        ;;NON-ZERO -- which makes <<UL-27d>> a real comparison rather than 0.0 == 0.0. The
+        ;;witness for that is <<UL-27a>>.
+        (let
+            (
+                (owner-before:decimal (ref-UVV::UR_UVV|UserScore owner-id))
+                (ben-before:decimal (ref-UVV::UR_UVV|UserScore beneficiary-id))
+            )
+            (map print
+                [
+                    (expect "<<UL-27a>> the OWNER already carries weight, so the no-change check below is real"
+                        true (> owner-before 0.0))
+                    (expect "<<UL-27b>> the BENEFICIARY carries none yet"
+                        0.0 ben-before)
+                    ;;THE STAKE: owner's tokens, beneficiary's score.
+                    (format "<(AQP-POOL|CC_StakeTrueFungible owner={} beneficiary={} {})> => {}"
+                        [ owner-id beneficiary-id stake-amount
+                          (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible
+                              patron owner-id beneficiary-id pool-id ouro-id stake-amount) ])
+                    ;;AQP CREDITED THE BENEFICIARY.
+                    (expect "<<UL-27c>> AQP gave the DEB weight to the BENEFICIARY"
+                        true (> (ref-SCR::UR_U-SCR|UserScoreDebScore
+                                    beneficiary-id pool-id score-id) 0.0))
+                    ;;AND THE OWNER DID NOT MOVE. THE ASSERTION THIS BLOCK EXISTS FOR -- a mirror
+                    ;;keyed on the owner would raise this and every total would still agree.
+                    (expect "<<UL-27d>> the OWNER's vault weight is UNCHANGED -- they paid, they did not earn"
+                        owner-before (ref-UVV::UR_UVV|UserScore owner-id))
+                    ;;AND UNITY CREDITED THE SAME ACCOUNT AQP DID, at the same number.
+                    (expect "<<UL-27e>> UNITY carries the BENEFICIARY at exactly AQP's weight"
+                        (ref-SCR::UR_U-SCR|UserScoreDebScore beneficiary-id pool-id score-id)
+                        (ref-UVV::UR_UVV|UserScore beneficiary-id))
+                    (expect "<<UL-27f>> ...and it is non-zero, so the equality is not 0.0 == 0.0"
+                        true (> (ref-UVV::UR_UVV|UserScore beneficiary-id) 0.0))
+                    ;;THE TOTAL STILL RECONCILES ACROSS BOTH PARTICIPANTS.
+                    (expect "<<UL-27g>> the vault TOTAL still equals AQP's deb total for the Score"
+                        (ref-SCR::UR_SCR|ScoreTotalDebScore score-id)
+                        (ref-UVV::UR_UVV|VaultScore))
+                    (expect "<<UL-27h>> the vault's drift and books-drift are still zero"
+                        [0.0 0.0]
+                        [ (at "drift" (ref-UVV::URH_UVV|ScoreAudit))
+                          (at "books-drift" (ref-UVV::URH_UVV|ScoreAudit)) ])
+                    ;;AND THE UNSTAKE MUST COME OFF THE BENEFICIARY TOO. The owner withdraws
+                    ;;their own custody; the weight that falls is the one that rose.
+                    (format "<(AQP-POOL|CC_UnstakeTrueFungible 20.0)> => {}"
+                        [ (ref-TS02-C3::AQP-POOL|CC_UnstakeTrueFungible
+                              patron owner-id beneficiary-id pool-id ouro-id 20.0) ])
+                    (expect "<<UL-27i>> UNITY followed the BENEFICIARY down, to AQP's new weight"
+                        (ref-SCR::UR_U-SCR|UserScoreDebScore beneficiary-id pool-id score-id)
+                        (ref-UVV::UR_UVV|UserScore beneficiary-id))
+                    (expect "<<UL-27j>> and the OWNER is STILL untouched by either leg"
+                        owner-before (ref-UVV::UR_UVV|UserScore owner-id))
+                ]))))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
 ;;====  TX-UL · 06 · a critical score cannot be VACATED out from under the vault  ====
 ;;
 ;;THE ONE PATH THAT BYPASSES THE CHOKE POINT. `XE_NukeScoreForVacate` bulk-zeroes the aggregates
