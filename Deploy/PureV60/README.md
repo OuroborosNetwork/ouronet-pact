@@ -1,14 +1,14 @@
 # PureV60 — delegated agencies: fee floor, admission caps, admin names, and a live repair
 
 **7 transactions: 5 module deploys, 1 `create-table`, 1 backfill. 3 new interfaces, 1 new table,
-7 modules.**
+7 modules.** Replayed against live chain content by `_livesandbox.py` — **`ROUND OK`**.
 
 | # | file | what it does |
 |---|---|---|
-| 01 | `01_deploy.pact` | `08_DSA.pact` — **interface `DsaV9`** + module `AQP-DSA` |
+| 01 | `01_deploy.pact` | **`02_IGNIS.pact` FIRST**, then `08_DSA.pact` — **interface `DsaV9`** + `AQP-DSA` |
 | 02 | `02_deploy.pact` | `04_TS02-C3.pact` — **interface `TalosStageTwo_ClientThreeV17`** + module `TS02-C3` |
 | 03 | `03_deploy.pact` | `04_AQP-BOOT.pact` — **interface `AcquisitionPoolBootV4`** + module `AQP-BOOT` |
-| 04 | `04_deploy.pact` | `03_DSP+.pact` (cascade: names the Talos interface) + `02_IGNIS.pact` (pricing) |
+| 04 | `04_deploy.pact` | `03_DSP+.pact` (cascade: names the Talos interface) |
 | 05 | `05_deploy.pact` | `09_AQP-INFO.pact` (two new `INFO_` previews) + `15_O-UI-FIFTEEN.pact` (live consumer — see below) |
 | 06 | `06_create-table_dsa_agency_admin.pact` | **`AQP-DSA.DSA|T|AgencyAdmin`** — hand-written |
 | 07 | `07_backfill_dsa_agency_pool.pact` | **the live-defect repair** — hand-written |
@@ -16,11 +16,24 @@
 **Send them in order.** 06 needs 01 to have landed (the module must declare the table). 07 needs
 01 too, and is independent of 06.
 
-**One runtime note on ordering.** `IGNIS` is in transaction 04 but the two new setters it prices
-(`set-agency-admin` / `AQP-DSA|C_SetAgencyAdmin`) become *reachable* at transaction 02, when
-`TS02-C3` lands. Between 02 and 04 a call to either setter would abort in `UC_IgnisPrice` on a
-deter key the live IGNIS does not yet carry. Nothing else is affected and the window closes when
-04 lands — but **do not exercise the new setters until all five module transactions are in.**
+**IGNIS SHIPS FIRST, IN THE SAME TRANSACTION AS AQP-DSA, AND THAT ORDER IS LOAD-BEARING.**
+`GAS|SET-AGENCY-ADMIN` is a `defconst`, so it evaluates **at module load** and reaches into
+IGNIS's `IG|DETER` for the `set-agency-admin` key only the new IGNIS carries. With IGNIS later in
+the round, transaction 01 died outright:
+
+```
+Key "set-agency-admin" not found in object: {...}   at UC_IgnisDeter
+```
+
+This is **not** a "don't call the setter too early" window, which is how it was first written up
+here — **the whole transaction aborts and 02-05 never run.** Caught by `_livesandbox.py`, which
+replays the round on a virtual chain built from LIVE source. No offline check could have: the gate
+loads the tree in genesis order, where IGNIS is always already present, so every suite passes.
+
+**Re-run the simulator after any change to the round's module list or order:**
+```bash
+python3 REPL/tools/_livesandbox.py --round Deploy/PureV60     # expect: ROUND OK
+```
 
 ---
 
