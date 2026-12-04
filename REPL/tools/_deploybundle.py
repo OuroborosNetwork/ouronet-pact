@@ -3997,6 +3997,52 @@ ROUNDS["2026-12-v60-dsa-caps-fees-names"] = {
     "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
 }
 
+ROUNDS["2026-12-v62-evict-paging"] = {
+    "why": "THE EVICTION READ STOPS BEING ONE WHOLE-SURFACE SCAN. `URHC_BuildEvictPlans` returns "
+           "every leg an FVT owes in ONE gas-metered read, and at enough stakers no single call "
+           "completes. This adds a bounded, resumable window beside it. ADDITIVE -- nothing is "
+           "deleted until the khronoton planner and OuronetUI are cut over. "
+           "\n\n"
+           "THE DATA SHAPE WAS MEASURED, NOT ASSUMED, and it is not what the brief guessed. "
+           "`URHC_BuildEvictPlans` is a CARTESIAN PRODUCT -- present-users x score-entity-plans x "
+           "lanes -- every pair pushed through `URC_LiveClaimable` and only THEN filtered to "
+           "claimable > 0. Measured on chain 2026-12-04: "
+           "\n\n"
+           "    OuroLpFarm       27 users x  4 slots = 108 candidates -> 22 legs  5,016,497 gas \n"
+           "    CustodiansVault  16 users x 10 slots = 160 candidates ->  3 legs  7,685,424 gas \n"
+           "    URH_FvtPresentUsers 40,098 + URHC_BuildInjectScorePlans 80,102 = the 'scans', 2% \n"
+           "\n"
+           "Subtract the ~120,000 of fixed selects and both divide out at ~46,000 gas PER "
+           "CANDIDATE. So the enumerable unit is the CANDIDATE TRIPLE, not the staker and not the "
+           "leg -- and CustodiansVault returns THREE legs while costing MORE than OuroLpFarm's "
+           "twenty-two, because its candidate product is larger. A scheme that windows over LEGS "
+           "windows over the output of the very thing it is trying to bound. "
+           "\n\n"
+           "WHAT SHIPS: `UC_EvictSlots` (pure, the slot axis), `URHC_EvictCandidateCount` "
+           "(|users| x |slots|, ~120,000 gas on any size FVT) and `URHC_EvictPage(fvt-id, slot, "
+           "after-user, limit)` -> {legs, next-slot, next-after-user, done, scanned}. A page "
+           "costs 120,000 + min(limit, users-left-in-slot) x ~46,000; limit 25 is ~1.3M. "
+           "\n\n"
+           "KEYSET, NOT OFFSET: `after-user` resumes BY VALUE over sorted users, so a staker "
+           "entering or leaving between pages cannot shift a window into skipping or repeating "
+           "anybody. ONE SLOT PER PAGE, because a slot boundary is where pool-id changes and "
+           "stopping there keeps the cursor two plain values rather than a nested position. "
+           "\n\n"
+           "`AcquisitionRewardEvictionV3 -> V4` because the interface is LIVE and gained three "
+           "members. NO interface names it, so the cascade is exactly the three modules that do.",
+    "interfaces": ["AcquisitionRewardEvictionV4"],
+    "also": [
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact",
+        "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
+    ],
+    "new": [],
+    # AQP-INFO is in NO deploy chain, so `also` cannot place it -- the lesson V60 learned the
+    # hard way when moving it to `also` dropped it from the round entirely.
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", None)],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -4987,6 +5033,26 @@ DEPLOYABLE_RE = re.compile(r'^\((interface|module)\s+([A-Za-z0-9|_\-\.]+)', re.M
 # instruction to version-bump instead. An unversioned interface that changes has exactly one
 # correct answer, and it is not "skip it".
 LIVE_INTERFACES = {
+    # PureV60's THREE, pinned 2026-12-04 — the round shipped that evening and every one of them
+    # is now on chain. THIS IS THE STEP THAT IS EASY TO MISS AND FAILS LOUDLY ONE ROUND LATER:
+    # the next round to ship a file that CO-HOSTS one of these re-emits the interface, and Pact
+    # refuses to upgrade an interface, so transaction 01 aborts and the whole round deploys
+    # nothing. V62 hit exactly that — it ships `04_TS02-C3.pact` for an unrelated reason
+    # (AcquisitionRewardEvictionV4) and died on
+    #
+    #     Interface cannot be upgraded: ouronet-ns.TalosStageTwo_ClientThreeV17
+    #
+    # caught by `_livesandbox.py` replaying against live content, which is the only check that
+    # models "what the chain has RIGHT NOW". No offline check can: the tree is self-consistent.
+    #
+    # VERIFIED BOTH WAYS BEFORE PINNING, as this registry's own discipline requires —
+    # `describe-module` against the chain is byte-identical to the tree block for all three
+    # (25,578 B / 8,607 B / 7,375 B). A pin is a claim that the chain already has this exact
+    # text; pinning without checking ships a module against a contract the chain does not have.
+    "TalosStageTwo_ClientThreeV17": "056009361d5549b4c5095625a9c9ab22",
+    "DsaV9":                        "ec2549257b0ca40212aa09bf0f45b38b",
+    "AcquisitionPoolBootV4":        "a2bf57ac04c45a45cefa139f545acb02",
+
     # LANDED IN PureV31, 2026-11-22, and pinned here because V32 ships the FILE that hosts it.
     # `03_TS01-C2.pact` declares `TalosStageOne_ClientTwoV6` beside the TS01-C2 module; the
     # interface did not change this round and is already on chain, so emitting it again would

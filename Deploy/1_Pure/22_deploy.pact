@@ -9,10 +9,9 @@
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact
 ;;   1_SOVEREIGN/STAGE_02/3_Talos/01_TS02-C1.pact
 ;;
-;; TOTAL: 2 interface(s), 3 module(s), 11 table(s)
+;; TOTAL: 1 interface(s), 3 module(s), 11 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact
-;;      interface  DsaV9
 ;;      module     AQP-DSA
 ;;      table      P|T
 ;;      table      P|MT
@@ -47,148 +46,8 @@
 ;;   agency open (Phase 2); capture recompute + delegated oracle (Phase 3); royalty disposal + collect (later).
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface DsaV9
-    @doc "Delegated Staking Agencies — client/reader surface (v1; grows as the module is built)."
+;; DsaV9: already deployed and unchanged -- see LIVE_INTERFACES
 
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    (defun UR_DSA-TMP|UnitScore:integer (fvt-id:string))
-    (defun UR_DSA-TMP|Active:bool (fvt-id:string))
-    (defun UR_DSA-AGN|Operator:string (fvt-id:string score-entity-id:string))
-    (defun UR_DSA-AGN|Nodes:integer (fvt-id:string score-entity-id:string))
-    (defun UR_DSA-AGN|Uptime:integer (fvt-id:string score-entity-id:string))
-    ;;
-    ;;DECLARED IN V6, AND THEY ALREADY EXISTED. Both are the LIVE derivations the delegated
-    ;;screens must show, and both were module-only -- so no modref reached them and the read
-    ;;module fell back to the STORED `UR_FVT-SEL|Capture*` fields instead. Those are written by
-    ;;the oracle and are 0 until it first runs, so a real agency holding 369,920 quintessence
-    ;;against a 20,000 unit score rendered "capture 0.0 / 0 units" while `URC_CaptureUnits`
-    ;;answered 18. The stored field was not wrong; it was the wrong field.
-    ;;
-    ;;`URC_CaptureUnits` is ORACLE-AWARE, which is the whole reason it cannot be replaced by
-    ;;reading a column: with external-oracle OFF it falls back to floor(Q / unit-score) rather
-    ;;than capping at the oracle's node count, and that fallback IS how an agency earns from its
-    ;;stake while no oracle runs.
-    (defun URC_AgencyQuintessence:decimal (score-entity-id:string))
-    (defun URC_CaptureUnits:decimal (fvt-id:string score-entity-id:string))
-    (defun URC_OperatorBaseScore:decimal (fvt-id:string score-entity-id:string))
-    (defun URC_AgencyAdmissionCap:decimal (fvt-id:string score-entity-id:string))
-    (defun URC_ScoreEntityDebTotal:decimal (score-entity-id:string))
-    (defun URC_OperatorDebScore:decimal (fvt-id:string score-entity-id:string))
-    (defun URC_AgencyDilution:object (fvt-id:string score-entity-id:string))
-    (defun URC_AgencyDisplayName:string (fvt-id:string score-entity-id:string))
-    ;; [URH] heavy-read
-    ;;
-    (defun URH_DSA|AllVaultIds:[string] ())
-    (defun URH_DSA|AgenciesOfVault:[object] (fvt-id:string))
-    (defun URH_DSA|AgenciesOfOperator:[object] (operator-konto:string))
-    ;;
-    ;; [URCi]   cost readers — single source for exec billing + INFO preview
-    (defun URCi_DefineDelegationVault:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
-    (defun URCi_OpenAgency:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
-    (defun URCi_RecomputeCapture:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
-    (defun URCi_SetOracleAuth:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
-    (defun URCi_OracleWrite:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
-    (defun URCi_WithdrawRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
-    (defun URCi_BurnRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
-    (defun URCi_FuelRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
-    (defun URCi_SetAgencyFee:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
-    (defun URCi_SetAgencyAdmin:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
-    (defun URCi_IssueAgency:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
-    ;;{5.4}  Validate [UEV/CAP]
-    (defun URC_DsaOpenGate:decimal (fvt-id:string))
-    (defun UEV_AgencyFeeAllowed:bool (operator-konto:string fee-per-mille:integer))
-    (defun UEV_DelegationPoolStamped:bool (pool-id:string fvt-id:string))
-    (defun UEV_PoolAdmission:bool (pool-id:string))
-    (defun UEV_AgencyMatchesTemplate:bool (fvt-id:string score-entity-id:string))
-    (defun UEV_OpenGate:bool (fvt-id:string score-entity-id:string))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    (defun C_DefineDelegationVault:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string model-id:string unit-score:integer
-         multiplet-family-id:string))
-    (defun C_AdmitAgency:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer))
-    (defun C_RecomputeCapture:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string fvt-id:string score-entity-id:string))
-    (defun C_SetOracleAuth:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string oracle-guard:guard))
-    (defun C_OracleWrite:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string fvt-id:string score-entity-id:string nodes:integer uptime:integer))
-    (defun C_WithdrawRoyalty:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string reward-dptf-id:string))
-    (defun C_BurnRoyalty:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string reward-dptf-id:string))
-    (defun C_FuelRoyalty:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string reward-dptf-id:string swpair:string))
-    (defun C_SetAgencyFee:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer))
-    (defun C_SetAgencyAdminName:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string score-entity-id:string admin-name:string))
-    (defun C_SetAgencySlots:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string score-entity-id:string slot-limit:integer topup-pct:integer))
-    (defun C_CloseAgency:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string score-entity-id:string))
-    (defun C_ReopenAgency:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer display-name:string))
-    (defun A_ToggleExternalOracle:string (patron:string executor:string on:bool))
-    (defun A_SetOracleValidity:string (patron:string executor:string seconds:integer))
-
-
-    ;;<=========================================================================>
-    ;; ADDED 2026-10-12 -- interface-membership sweep (StoicSyntax-Prefixes.md Sec5,
-    ;; owner ruling). Every one of these was already live in the module body; this
-    ;; closes the gap between what the module DOES and what its interface SAYS it does.
-    ;;<=========================================================================>
-    (defun UC_EliteIndex:integer (major:integer minor:integer))
-    (defun UC_AgencyFeeFloor:integer (elite-index:integer))
-    (defun UC_CaptureWeight:decimal (capture-units:decimal uptime:integer))
-    (defun UCk_Agency:string (fvt-id:string score-entity-id:string))
-    (defun UR_DSA-AGN|FeePerMille:integer (fvt-id:string score-entity-id:string))
-    (defun URC_DsaOperatorHasAgency:bool (fvt-id:string operator-konto:string))
-    (defun UR_DSA-OPA|ScoreEntityId:string (fvt-id:string operator-konto:string))
-    (defun UR_DSA-OPA|PoolId:string (fvt-id:string operator-konto:string))
-    (defun UR_DSA-AGN|Closed:bool (fvt-id:string score-entity-id:string))
-    (defun UR_DSA-AGN|DisplayName:string (fvt-id:string score-entity-id:string))
-    (defun UCk_OperatorAgency:string (fvt-id:string operator-konto:string))
-    (defun UR_DSA-ORA|Guard:guard (fvt-id:string))
-    (defun UR_DSA-TMP|ModelId:string (fvt-id:string))
-)
 ;;
 (module AQP-DSA GOV
     @doc "Delegated Staking Agencies — a delegation layer over AQP-FVT's two-tier farm \

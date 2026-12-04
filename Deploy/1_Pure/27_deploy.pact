@@ -7,10 +7,9 @@
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact
 ;;
-;; TOTAL: 1 interface(s), 1 module(s), 0 table(s)
+;; TOTAL: 0 interface(s), 1 module(s), 0 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 2_CITIZEN/5_VaultsMinter/04_AQP-BOOT.pact
-;;      interface  AcquisitionPoolBootV4
 ;;      module     AQP-BOOT
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
@@ -78,161 +77,8 @@
 ;;     against those numbers.
 ;;
 ;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-(interface AcquisitionPoolBootV4
+;; AcquisitionPoolBootV4: already deployed and unchanged -- see LIVE_INTERFACES
 
-
-
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-    (defun GOV|Demiurgoi ())
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
-    ;;DECLARED AS OF V3. For V1 and V2 it was not, and the comment that stood here said it never
-    ;;should be -- "an internal guard, not public API ... declaring it would force a bump and a
-    ;;cascade for a helper nobody calls from outside." The 2026-10-12 owner ruling on interface
-    ;;membership (StoicSyntax-Prefixes.md Sec5) decided the other way: the interface is where a
-    ;;reader sees a module's WHOLE callable surface, and "nobody outside calls it" is an argument
-    ;;about today's callers rather than about the surface. V3 is the bump that paid for it.
-    (defun UEV_BootStepState (step-name:string what:string actual:integer expected:integer))
-
-    ;;{5.7}  User [A/C]
-    ;;
-    ;;IN RUN ORDER, and that is load-bearing rather than tidy. Until 2026-11-22 this list read
-    ;;0-14, then C_IssueGenericEarningVault, then 20, 12b, 15, 16, 17, 18, 19, 7b, 8b, 9b -- the
-    ;;order the declarations were APPENDED in, across two sweeps. An interface is the first thing
-    ;;a reader opens to find out what to run, and that one answered in an order that would have
-    ;;split the Vesta emission before the vaults it splits into existed.
-    ;;
-    ;;The module body below is in the SAME order. Keep them in step.
-    (defun C_Step0_WireImcAndGovernor:string
-        (patron:string)
-    )
-    (defun C_Step1_CreateBunnySet:string
-        (patron:string kbn-id:string)
-    )
-    (defun C_Step2_CreateSnakePowerAnchorClasses:string
-        (patron:string kbn-id:string)
-    )
-    (defun C_Step3_CreateBoosterAnchorClasses:string
-        (patron:string kbn-id:string)
-    )
-    (defun C_Step4_CreateCoreScores:string
-        (patron:string owner-konto:string)
-    )
-    (defun C_Step5_CreateSubsidiaryScores:string
-        (patron:string owner-konto:string)
-    )
-    (defun C_Step6_CreateOuroLpTriplet:string
-        (patron:string owner-konto:string lp-denominator:string boost-class-ids:[string])
-    )
-    (defun C_Step7_CreatePoolsAndScores:string
-        (patron:string dh-asset-ids:[string] ouro-lp-asset-id:string dh-score-ids:[string] ouro-triplet-score-ids:[string])
-    )
-    (defun C_Step7b_CreateStoicismPool:string
-        (patron:string stoicism-dptf-id:string stoic-power-score-id:string)
-    )
-    (defun C_Step8_IssueFvtEntities:string
-        (patron:string owner-konto:string lp-denominator:string)
-    )
-    (defun C_Step8b_IssueLateFvtEntities:string
-        (patron:string owner-konto:string)
-    )
-    (defun C_Step9_AddFvtScoreEntities:string
-        (patron:string sub-treasury-id:string coding-treasury-id:string snakes-treasury-id:string shares-treasury-id:string bloodshed-treasury-id:string subsidiary-score-ids:[string] coding-score-id:string snakes-score-id:string shares-score-id:string bloodshed-score-id:string)
-    )
-    (defun C_Step9b_AddLateFvtScoreEntities:string
-        (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string core-nosferatu-score-id:string core-wondercoach-score-id:string stoic-power-score-id:string)
-    )
-    (defun C_Step10_IssueMultipletFamily:string
-        (patron:string ouro-id:string auryn-id:string elite-auryn-id:string ats-0-1-id:string ats-1-2-id:string)
-    )
-    (defun C_Step11_WireFarmTriplet:string
-        (patron:string farm-id:string bronze-score-id:string silver-score-id:string golden-score-id:string ouro-id:string multiplet-family-id:string)
-    )
-    (defun C_Step12_AddFvtRewardLinks:string
-        (patron:string sub-treasury-id:string coding-treasury-id:string snakes-treasury-id:string shares-treasury-id:string bloodshed-treasury-id:string reward-auryn-id:string reward-ouroboros-id:string reward-wstoa-id:string)
-    )
-    (defun C_Step12b_AddLateFvtRewardLinks:string
-        (patron:string nosferatu-treasury-id:string wondercoach-treasury-id:string stoicism-vault-id:string nosferatu-reward-id:string wondercoach-reward-id:string stoicism-reward-id:string)
-    )
-    (defun C_Step13_CreateCustodiansVault:string
-        (patron:string owner-konto:string custodians-dpsf-id:string ouro-id:string multiplet-family-id:string)
-    )
-    (defun C_Step13a_ConfigureDsaOracleGlobals:string
-        (patron:string executor:string external-oracle-on:bool oracle-validity-seconds:integer)
-    )
-    (defun C_Step13b_SetCustodiansOracleAuth:string
-        (patron:string executor:string fvt-id:string oracle-guard:guard)
-    )
-    (defun CC_Step14_OpenCustodiansAgency:string
-        (patron:string agency-name:string fvt-id:string stake-nonces:[integer]
-         fee-per-mille:integer)
-    )
-    (defun C_Step14b_WriteCustodiansOracle:string
-        (patron:string fvt-id:string triplet-id:string nodes:integer uptime:integer)
-    )
-    (defun C_Step15_CreateVestaPoolAndScores:string
-        (patron:string owner-konto:string vesta-id:string vesta-boost-class-id:string)
-    )
-    (defun C_Step16_CreateVestaVaults:string
-        (patron:string owner-konto:string unified-mining-score-id:string vesta-power-score-id:string vesta-id:string wstoa-id:string)
-    )
-    (defun C_Step17_CreateUnityVault:string
-        (patron:string owner-konto:string unity-dptf-id:string unity-boost-class-id:string vesta-id:string)
-    )
-    (defun C_Step18_CreateSilverStoaLpFarm:string
-        (patron:string owner-konto:string sstoa-lp-id:string lp-denominator-id:string stoa-boost-class-id:string vesta-id:string)
-    )
-    (defun C_Step19_AddLegacyVestaLanes:string
-        (patron:string ouro-lp-farm-id:string stoicism-vault-id:string vesta-id:string unity-dptf-id:string)
-    )
-    (defun CC_Step20_SplitVestaEmission:string
-        (patron:string executor:string unity-vault-id:string vesta-maker-id:string stoicism-vault-id:string ouro-lp-farm-id:string silver-lp-farm-id:string vesta-id:string amount:decimal)
-    )
-    ;;NOT A STEP -- a thin delegate to Talos, kept for existing callers. Declared last because it
-    ;;is not part of the chain above and must not read as step 21.
-    (defun C_IssueGenericEarningVault:string
-        (patron:string owner-konto:string vault-name:string stake-dptf-id:string reward-dptf-id:string)
-    )
-)
 
 (module AQP-BOOT GOV
 
