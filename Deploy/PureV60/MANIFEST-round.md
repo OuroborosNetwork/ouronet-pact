@@ -5,7 +5,7 @@
 - per-transaction gas budget: **1,700,000** (StoaChain block limit 2,000,000)
 - module-deploy transactions: **5**
 - modules deployed: **7**
-- measured module gas: **498,063**
+- measured module gas: **577,040**
 
 ## Read this before deploying
 
@@ -23,6 +23,7 @@ These are real transactions that no generator can emit (a schema backfill, a con
   &nbsp;&nbsp;*RUN THIS AFTER TRANSACTION 01 (which deploys AQP-DSA) AND BEFORE 07 (the backfill).*
 - `07_backfill_dsa_agency_pool.pact`  
   &nbsp;&nbsp;*RUN THIS AFTER TRANSACTIONS 01..06. It may be run at ANY time thereafter, and more than once.*
+- `VERIFY.pact`
 
 **Nothing in `Deploy/2_Init/` belongs to this round.** That directory holds hand-authored steps from EARLIER rounds, and they are already applied. Do not work down it.
 
@@ -97,8 +98,8 @@ Read top to bottom. **`step`** is the position in the full sequence; **`file`** 
 
 | step | file | what | gas | source |
 |---:|:---:|---|---:|---|
-| 1 | **01** | DEPLOY 1 modules: 08_DSA | 115,686 | `Deploy/1_Pure/01_deploy.pact` |
+| 1 | **01** | DEPLOY 2 modules: 02_IGNIS, 08_DSA | 194,663 | `Deploy/1_Pure/01_deploy.pact` |
 | 2 | **02** | DEPLOY 1 modules: 04_TS02-C3 | 270,529 | `Deploy/1_Pure/02_deploy.pact` |
 | 3 | **03** | DEPLOY 1 modules: 04_AQP-BOOT | 0 | `Deploy/1_Pure/03_deploy.pact` |
-| 4 | **04** | DEPLOY 2 modules: 03_DSP+, 02_IGNIS | 111,848 | `Deploy/1_Pure/04_deploy.pact` |
+| 4 | **04** | DEPLOY 1 modules: 03_DSP+ | 111,848 | `Deploy/1_Pure/04_deploy.pact` |
 | 5 | **05** | DEPLOY 2 modules: 09_AQP-INFO, 15_O-UI-FIFTEEN | 0 | `Deploy/1_Pure/05_deploy.pact` |

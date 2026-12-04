@@ -3937,7 +3937,25 @@ ROUNDS["2026-12-v60-dsa-caps-fees-names"] = {
            "next one; the backfill transaction fixes the existing one, because code cannot reach "
            "backwards.",
     "interfaces": ["DsaV9", "TalosStageTwo_ClientThreeV17", "AcquisitionPoolBootV4"],
+    # `also` AND NOT `extra` FOR IGNIS, AND THE SIMULATOR IS WHY. `extra` entries are APPENDED;
+    # `also` entries widen the keep-set and are then placed in CANONICAL DEPLOY-CHAIN ORDER.
+    # IGNIS was in `extra`, so it landed in transaction 04 -- AFTER AQP-DSA in 01 -- and
+    # AQP-DSA FAILED TO LOAD:
+    #
+    #     Key "set-agency-admin" not found in object: {...}   at UC_IgnisDeter
+    #
+    # `GAS|SET-AGENCY-ADMIN` is a `defconst`, so it evaluates AT MODULE LOAD and reaches into
+    # IGNIS's `IG|DETER` for a key only the NEW IGNIS carries. This was NOT the harmless
+    # "call the setter too early" window it was first written up as -- the whole transaction
+    # aborts, and transactions 02-05 never run. `_livesandbox.py` caught it by replaying the
+    # round on a virtual chain built from LIVE source; nothing offline could have, because the
+    # gate loads the tree in genesis order where IGNIS is always already there.
+    #
+    # The rule this encodes: a module in a deploy chain belongs in `also`, and `extra` is only
+    # for modules in NO chain (here, the AppRead). A deploy-ORDER dependency is invisible to
+    # the interface cascade, which is why it has to come from the chain's own ordering.
     "also": [
+        "1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact",
         "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
         "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
     ],
@@ -3948,8 +3966,11 @@ ROUNDS["2026-12-v60-dsa-caps-fees-names"] = {
     # deduplicated against it. The emitted round had AQP-BOOT in transactions 03 AND 05 and
     # DSP+ in 04 AND 06. Harmless on chain (the second deploy is a no-op upgrade) but it cost
     # two transactions and a seventh-power size charge for nothing.
-    "extra": [("1_SOVEREIGN/STAGE_01/2_Core/02_IGNIS.pact", None),
-              ("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", None),
+    # AQP-INFO IS BACK IN `extra` AND HAS TO BE. Moving it to `also` alongside IGNIS dropped it
+    # from the round ENTIRELY -- `also` widens the keep-set, but a file still has to appear in
+    # some loader block to be PLACED, and like the AppReads this one appears in none. Appending
+    # is correct for it anyway: it is a reader that depends on AQP-DSA, which is now first.
+    "extra": [("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact", None),
               # O-UI-FIFTEEN IS HERE BECAUSE IT IS A LIVE CONSUMER, and it was very nearly
               # missed. It is an AppRead, so it sits in NO deploy chain -- the bundler's own
               # coverage report called it "NEITHER PLANNED NOR EXCLUDED" -- and an interface
