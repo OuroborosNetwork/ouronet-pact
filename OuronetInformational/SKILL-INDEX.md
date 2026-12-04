@@ -13,7 +13,7 @@
 > Dated captures (`memories/`, `HANDOFFS/`, `kursan/`, `agents/`) are **records, not rules**,
 > and are excluded by directory. Generated artefacts are excluded so nobody edits them.
 
-**100 guidance documents.** Read [`SKILL.md`](SKILL.md) first — it gives the ORDER.
+**101 guidance documents.** Read [`SKILL.md`](SKILL.md) first — it gives the ORDER.
 This page gives the COVERAGE.
 
 ## Start here
@@ -53,6 +53,7 @@ This page gives the COVERAGE.
 | [`StoicSyntax-Prefixes.md`](StoicSyntax-Prefixes.md) | Every prefix decoded left-to-right, plus the patron/executor canon and the archive-mode spec. |
 | [`StoicSyntax.md`](StoicSyntax.md) | The naming and structure discipline the whole codebase is written in: prefix = contract. |
 | [`UI-INCORPORATION-PLAN.md`](UI-INCORPORATION-PLAN.md) | Plan for wiring the Pact surface into OuronetUI. |
+| [`UNITY-VESTA-ECONOMY.md`](UNITY-VESTA-ECONOMY.md) | particular the Unity website, which is stale on every section below. |
 | [`pythia-dirty-read-access.md`](pythia-dirty-read-access.md) | How to keyless dirty-read live chain code and state via describe-module, for comparing repo against chain. |
 
 ## Pact language mechanics

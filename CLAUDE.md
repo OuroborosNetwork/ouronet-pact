@@ -27,6 +27,12 @@ Authoritative docs live under `OuronetInformational/`:
   authoritative reference** (cost model, every price decision, architecture, status, lessons);
   `IGNIS-PRICE-SHEET.md` is the GENERATED per-function price list that feeds the Chapter-2
   documentation. Do not add more pricing docs to this folder — fold new facts into the one file.
+- [`UNITY-VESTA-ECONOMY.md`](OuronetInformational/UNITY-VESTA-ECONOMY.md) — how Vesta is
+  mined and how Unity is generated, end to end: the five-way emission split, the Primal
+  burn and the dominance-point split into Raw/Condensed, the Forge's four doors and their
+  Elite gates, the two DIFFERENT elite multipliers (DEB widens the point, `M` scales the
+  payout), and the Unity Vesta Vault mirror. Every figure read from the live chain, with
+  the reader named. Written for the Unity website, which is stale on all of it.
 - `HANDOFFS/` — long-form handover documents (PYTHIA, SWP path search, bulk transfer).
 - `skills/` — repeatable procedures (enforce grouping, UR layout, REPL test layout, etc.).
 - `memories/` — dated conversation captures and decisions.
