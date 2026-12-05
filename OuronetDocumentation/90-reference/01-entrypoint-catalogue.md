@@ -3,7 +3,7 @@
 > **This page is GENERATED.** Edit `REPL/tools/_docsref.py`, never this file — the
 > gate regenerates it and diffs the result. It carries no prose for that reason.
 
-Every client entrypoint Ouronet exposes — **465** of them — with the preview
+Every client entrypoint Ouronet exposes — **466** of them — with the preview
 that prices it and whether the gas station pays for it.
 
 **Bind preview arguments by NAME, never by position.** A preview's parameter list
@@ -13,7 +13,7 @@ mapping type-checks and returns a confident price for a different question.
 
 | sponsorship | entrypoints |
 |---|---:|
-| fully sponsored | 447 |
+| fully sponsored | 448 |
 | step-0-only | 10 |
 | not sponsored | 8 |
 
@@ -447,6 +447,7 @@ mapping type-checks and returns a confident price for a different question.
 | `AQP-FVT|C_Issue` | `AQP-INFO.INFO_AQP-FVT|Issue` | yes |
 | `AQP-FVT|C_IssueGenericEarningVault` | `AQP-INFO.INFO_AQP-FVT|IssueGenericEarningVault` | yes |
 | `AQP-FVT|C_IssueMultipletFamily` | `AQP-INFO.INFO_AQP-FVT|IssueMultipletFamily` | yes |
+| `AQP-FVT|C_IssueScoreFromLatchedTemplate` | `—` | yes |
 | `AQP-FVT|C_RegisterScoreEntity` | `AQP-INFO.INFO_AQP-FVT|RegisterScoreEntity` | yes |
 | `AQP-FVT|C_RejectScoreEntity` | `AQP-INFO.INFO_AQP-FVT|RejectScoreEntity` | yes |
 | `AQP-FVT|C_RotateOwnership` | `AQP-INFO.INFO_AQP-FVT|RotateOwnership` | yes |

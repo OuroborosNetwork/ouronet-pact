@@ -7169,13 +7169,13 @@
   },
   "RPS": {
    "deployed": true,
-   "hash": "P493ERGcxaiPro9bsKM0pEADOPwfNpv2xQlcj5BjZSs",
+   "hash": "RU9Bv0VmM1lIiuOudHi1REvll1BhBb-v4owgeLC6Ty4",
    "repoPath": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact",
    "interfaces": [
     "ouronet-ns.OuronetPolicyV2",
     "ouronet-ns.AcquisitionRewardPerShareV16"
    ],
-   "chars": 309816,
+   "chars": 311232,
    "shapes": {
     "schemas": [],
     "tables": [
@@ -7286,6 +7286,7 @@
      "URC_FvtUserStaleMemberCountIn",
      "URC_FvtUserStillPresent",
      "URC_InjectDenominator",
+     "URC_InjectDenominatorFresh",
      "URC_LiveClaimable",
      "URC_MaxStreamLanes",
      "URC_MemberEffectiveCapture",

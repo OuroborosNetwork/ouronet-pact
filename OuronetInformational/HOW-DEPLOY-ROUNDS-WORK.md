@@ -670,8 +670,39 @@ python3 REPL/tools/_liveinterfaces.py --seal     # 5. record that the round SHIP
 cd ../../_libs/ouronet-libs/packages/talos-registry
 npm run build && npm test                        # 6. sync + tsc, then the builder-arity tests
 #    -> bump version, publish, raise the dep in the consumer
-python3 REPL/tools/_gate.py                      # 7. confirm
+python3 REPL/tools/_uiregistry.py --fix          # 7. does the BROWSER have it? patch local dev
+python3 REPL/tools/_gate.py                      # 8. confirm
 ```
+
+**STEP 7 IS THE ONE THAT WAS MISSING, AND A USER FOUND IT RATHER THAN A TEST.** On 2026-12-05
+someone pressed "set an agency cover name" and the UI crashed:
+
+```
+Unknown entrypoint "TS02-C3.AQP-DSA|C_SetAgencyAdminName".
+It is not in surface 82e32361b330202c
+```
+
+The function was fine — live since **PureV60**. The browser was validating against the **PureV57**
+surface, two days and four rounds old, because step 6's *"publish, raise the dep"* is prose and
+prose does not run. Four rounds had shipped through that gap; `C_IssueScoreFromLatchedTemplate`
+and `A_RepairLanePot` were sitting in it too, waiting for the next button.
+
+**No check in this repo could see it**, and that is the structural point. `_pkgsync.py` compares
+the package to `Deploy/OURONET-REGISTRY.json` — two artefacts that were perfectly consistent with
+each other **at the old surface**. The chain of custody runs
+
+```
+chain -> Deploy/OURONET-REGISTRY.json -> _libs package -> npm -> app node_modules -> browser
+         [gated]                         [gated]          ^^^^^^^^^^^^^^^^^^^^^^ nothing
+```
+
+and every guard lived on the left of the break. `_uiregistry.py` walks it to the right-hand end,
+**discovers** consumers rather than listing them (it found `MonkeyOuronetUI`, which nobody had
+thought to check), and reports the surface each one would actually validate against.
+
+It patches `node_modules` for local dev and **says so** — that is wiped by the next
+`npm install`. The durable fix is still publish + pin bump via `/wasp:cross-pollinate`; what
+changed is that the gap is now visible in one command instead of surfacing as a crash.
 
 ### Step 5 is not bookkeeping — it is what stops the gate lying in BOTH directions
 

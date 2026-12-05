@@ -16,10 +16,18 @@ over live state — tier discounts, fee toggles, per-pool settings, route length
 concatenation that exists nowhere outside its reader.
 
 So the only honest way to show a cost is to **ask the chain**, through the `INFO_` reader paired
-with the operation. The registry carries **478** of them, paired with **465 of the 465** client
+with the operation. The registry carries **478** of them, paired with **465 of the 466** client
 entrypoints.
 
-**NONE ARE UNPAIRED, as of PureV52 — and a client must STILL handle the absence.** The three that
+**ONE IS UNPAIRED AGAIN, as of PureV63, and the claim below is kept because being wrong is the
+point of it.** `AQP-FVT|C_IssueScoreFromLatchedTemplate` shipped with no `INFO_` reader. It is
+not unpriced — it collects once over the concatenated cumulators of legs that each already carry
+an op-key — but a client cannot quote that figure before signing, which is the exact symptom
+described below. The "Register LP to the Farm" button will hit it. This paragraph read *"NONE ARE
+UNPAIRED"* for eleven rounds and went stale the moment a new entrypoint shipped ahead of its
+preview, which is what the warning two paragraphs down said would happen.
+
+**The previous time, as of PureV52 — and a client must STILL handle the absence.** The three that
 were missing are `AQP-DSA|CC_IssueAgency`, `C_CloseAgency` and `CC_ReopenAgency`, unpaired since
 PureV38. They were never unpriced: each composed legs that collected IGNIS exactly as they always
 had, so the absence was of a PREVIEW, not of a price — the one thing a client could not do was
@@ -27,7 +35,8 @@ show a figure before signing. That is what a user hit, reported as a lock button
 engage because the client could not quote a cost against the IGNIS they held.
 
 PureV52 gave all three a preview (`URCi_IssueAgency` on the core, three `INFO_AQP-DSA|*` readers
-on AQP-INFO), and `unpaired` is **0** for the first time since this figure was checked.
+on AQP-INFO), and `unpaired` reached **0** for the first time since this figure was checked. It
+held until PureV63. **NONE ARE UNPAIRED** is therefore a measurement, never a property.
 
 **DO NOT READ THAT AS A GUARANTEE.** `paired == entrypoints` has been true before and stopped
 being true the next time an entrypoint shipped ahead of its preview — the comment in

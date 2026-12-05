@@ -169,6 +169,39 @@ DEFPACT_DECL = re.compile(r'\(defpact\s+([A-Za-z0-9|_-]+)')
 # the post-V32 sweep, alongside emptying `NEW_MODULES` and sealing the interfaces; `stale_ex`
 # fails the gate the moment they pair, so the deletion cannot be forgotten.
 PREVIEW_EXEMPT = {
+    "TS02-C3.AQP-FVT|C_IssueScoreFromLatchedTemplate":
+        "PREVIEW OWED, NOT WAIVED -- and this entry is a debt with the work written down, not a "
+        "decision that the op does not need a figure. It DOES: the UI's `Register LP to the "
+        "Farm` button is step 1 of a four-transaction chain, and a user who cannot see the price "
+        "before signing hits exactly the symptom CHAPTER-INTEGRATION/03-cost-preview.md "
+        "describes -- a button that will not engage because the client cannot quote a cost "
+        "against the IGNIS they hold. That chapter's `NONE ARE UNPAIRED` claim went stale on "
+        "this very entrypoint; it now reads as a measurement rather than a property. "
+        "\n"
+        "IT IS PRICED. The op collects ONCE over the concatenated cumulators of legs that each "
+        "already carry an op-key (`AQP-SCR|C_IssueLiquidityScore`, "
+        "`AQP-SCR|C_CreateScoreBoostClassLink`, the boost-link, the deb-boost enable, "
+        "`AQP-SCR|C_IssueTriplet`). Nothing is unbilled; what is missing is the FIGURE. "
+        "\n"
+        "WHY IT COULD NOT BE WRITTEN IN THE SAME BREATH, which is the part worth knowing. The "
+        "obvious implementation -- concatenate the five `URCi_` readers the execution path uses "
+        "-- DOES NOT WORK at preview time. Each of them ends on "
+        "`(UR_SCR|ScoreOwnerKonto score-id)` to set the billed konto, and at preview the scores "
+        "DO NOT EXIST YET: the whole point of the op is that it creates them. So the reader has "
+        "to rebuild the cumulator with `UDC_ConstructOutputCumulator` against the EXECUTOR's "
+        "konto and re-state each op-key by hand, with the leg COUNTS derived from "
+        "`AQP-FVT.URC_FarmTemplateBoostShape` (slots, how many rungs carry a boost class, how "
+        "many carry deb-boost, whether a triplet bundle is charged). "
+        "\n"
+        "Re-stating five op-keys by hand is precisely how a price goes wrong, and a WRONG figure "
+        "shown before signing is worse than no figure -- it is the one failure a user cannot "
+        "detect. Written carefully, with a `[6.5.1]_AQP-INFO-GROUNDTRUTH` assertion pinning the "
+        "preview against what execution actually charges, it is a small job. Written in a hurry "
+        "beside a solvency fix, it is a liability. "
+        "\n"
+        "THE FOLLOW-UP: `INFO_AQP-FVT|IssueScoreFromLatchedTemplate` in `09_AQP-INFO.pact` -- a "
+        "leaf module in no deploy chain, so a one-transaction round. Drop this entry when it "
+        "lands.",
     # THE UNITY PAIR IS GONE FROM HERE, 2026-11-24, and it did NOT leave by itself. Both entries
     # read "remove this entry once V32 is SENT"; V32 is sent, their `INFO_` readers are live on
     # chain, and they still were not pairing — because the LQD -> LIQUID rename needs a
