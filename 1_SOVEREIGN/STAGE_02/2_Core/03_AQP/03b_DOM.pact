@@ -38,7 +38,7 @@
 ;; no other Ouronet interface — so a Schemas or RPS bump does NOT cascade into it." Every
 ;; clause of that is now false: two tables (DOM|T|Epoch, DOM|T|Mint), two forward X_ caps,
 ;; and four named interfaces — OuronetDalosV3, DemiourgosPactTrueFungibleV4,
-;; AcquisitionScoresV14 and OuronetConstantsV2. It stopped being true in stages, each one
+;; AcquisitionScoresV15 and OuronetConstantsV2. It stopped being true in stages, each one
 ;; locally justified: the epoch table came here because RPS had no bytes for it, the score
 ;; reads because AQP-SCORE deploys earlier still, and the elite reads because the capacity
 ;; terms are per-account BY DEFINITION and nothing per-account is pure compute.
@@ -1042,7 +1042,7 @@
             \ HEAVY (`URHC_`): one AQP-SCORE read per member, three for a triplet."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (fold (+) 0.0
                 (zip
@@ -1069,7 +1069,7 @@
             \ reading total-boosted-score alone is wrong."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (+ (ref-SCR::UR_SCR|ScoreTotalBaseScore score-id)
                (ref-SCR::UR_SCR|ScoreTotalBoostedScore score-id))
@@ -1085,7 +1085,7 @@
             \ whole accrual to the ABOVE token; the sum is what makes them visible."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (+ (ref-SCR::UR_U-SCR|UserScoreBaseScore user-id pool-id score-id)
                (ref-SCR::UR_U-SCR|UserScoreBoostedScore user-id pool-id score-id))
@@ -1113,7 +1113,7 @@
             \ HEAVY (`URHC_`): two AQP-SCORE reads per member, six for a triplet."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (fold (+) 0.0
                 (zip
@@ -1138,7 +1138,7 @@
             \ across the 3 bundled scores, each at its own aqpool-link."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
                 (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
                 (golden-id:string (ref-SCR::UR_SCR|TripletGoldenScoreId triplet-id))
@@ -1159,7 +1159,7 @@
             \ nobody, so it carries no conservation duty against any divisor."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
                 (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
                 (golden-id:string (ref-SCR::UR_SCR|TripletGoldenScoreId triplet-id))
@@ -1190,7 +1190,7 @@
             \ earlier still -- and because RPS has no bytes left to spare."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (URC_TripletUserBaseSum user-id score-entity-id)
@@ -1327,7 +1327,7 @@
             \ (2) The ladders are evaluated ONCE, at write time, so a later ladder edit cannot \
             \ re-price epochs that stakers have not yet settled -- the reason the columns are \
             \ stored at all rather than recomputed at collect. \
-            \ (3) AcquisitionRewardPerShareV15 is LIVE and a deployed interface cannot be \
+            \ (3) AcquisitionRewardPerShareV16 is LIVE and a deployed interface cannot be \
             \ edited, so RPS::XI_DomRecord's parameter list is frozen at seven. Sending V in \
             \ the slot that used to carry g is what let the ceiling ship without bumping that \
             \ interface and cascading through AQP-FVT, AQP-EVCT, TS02-C3 and two AppReads. \

@@ -150,7 +150,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV18} TS02-C3)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
@@ -192,7 +192,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV18} TS02-C3)
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (sstoa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
         (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
@@ -235,11 +235,19 @@
 ;;====  TX-FT-LATCH · 01 · latch, and refuse what does not match  ====
 (print "--- [TX-FT-LATCH · 01 · latch, and refuse what does not match] ---")
 (namespace "ouronet-ns")
-(env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
+;;EMMA SIGNS TOO, and only for <<FT-11d..f>>. Building a score from the latch is the
+;;BUILDER's act, not the farm owner's -- `FVT|C>ISSUE-FROM-LATCHED-TEMPLATE` enforces
+;;ownership of the account the scores will belong to and deliberately does NOT ask whether
+;;that account owns the farm. Without her key the first attempt failed on
+;;`Keyset failure (keys-all): [PK_Emma...]`, which is the authorisation working.
+(env-sigs [ { "key": "PK_AncientHodler", "caps": [] }
+            { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+              "caps": [] }
+            { "key": "PK_Emma", "caps": [] } ])
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV18} TS02-C3)
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (sstoa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
         (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
@@ -255,7 +263,64 @@
         (expect "<<FT-11>> the stored template equals the exemplar's derived shape"
             (RPS.URC_ScoreEntityTemplateFields 1 mixed)
             (RPS.URC_FarmTemplateFields farm))
+        ;;====  THE BOOST HALF OF THE LATCH  ====
+        ;;
+        ;;`URC_FarmTemplateFields` above is the COMPARISON snapshot and is deliberately lossy:
+        ;;`boosted` is a boolean and a triplet is read anchor-to-anchor. Neither can REBUILD an
+        ;;exemplar. Owner, 2026-12-04: *"latching has to latch the whole score"*.
+        ;;
+        ;;IT IS DERIVED, NOT STORED, AND THAT IS THE SECOND VERSION OF THIS BLOCK. The first cut
+        ;;snapshotted the wiring into a NEW TABLE beside the template. Owner, 2026-12-05: *"we
+        ;;dont need a new table for this ... only a single new field in the fvt properties"* --
+        ;;and the field already existed. `FVT|FarmTemplate.exemplar-id` records the member the
+        ;;template was taken from, so `URC_FarmTemplateBoostShape` reads the wiring off that
+        ;;score LIVE. The table, its create-table transaction and its migration argument are all
+        ;;gone, and the two live farms became buildable with no re-latch.
+        (expect "<<FT-11a>> a latched farm is BUILDABLE -- no second capture step"
+            true (AQP-FVT.URC_FarmTemplateBuildable farm))
+        ;;ONE SLOT FOR A SINGLE SCORE. A single score is not a one-rung triplet, and the shape
+        ;;says so: one entry per list, and no hub -- there is no rung for another to point at.
+        (expect "<<FT-11b>> a single-score exemplar derives ONE slot and NO hub"
+            [1 -1]
+            [ (length (at "rung-boost-classes" (AQP-FVT.URC_FarmTemplateBoostShape farm)))
+              (at "hub-slot" (AQP-FVT.URC_FarmTemplateBoostShape farm)) ])
+        ;;AND IT IS THE EXEMPLAR'S OWN WIRING, not a default. This is the assertion that would
+        ;;fail if the shape read the wrong score, or read the template's boolean instead.
+        (expect "<<FT-11c>> the derived class, deb and multipliers are the EXEMPLAR's"
+            [ (AQP-SCORE.UR_SCR|ScoreBoostClassLink mixed)
+              (AQP-SCORE.UR_SCR|ScoreDebBoost mixed)
+              (AQP-SCORE.UR_SCR|ScorePrecision mixed)
+              (AQP-SCORE.UR_SCR|ScoreMxFrozen mixed) ]
+            [ (at 0 (at "rung-boost-classes" (AQP-FVT.URC_FarmTemplateBoostShape farm)))
+              (at 0 (at "rung-deb-boosts"    (AQP-FVT.URC_FarmTemplateBoostShape farm)))
+              (at 0 (at "rung-precisions"    (AQP-FVT.URC_FarmTemplateBoostShape farm)))
+              (at 0 (at "rung-mx-frozens"    (AQP-FVT.URC_FarmTemplateBoostShape farm)) ) ])
         ;;THE RULE HE ASKED FOR: a disabled member that does not fit cannot come back.
+        ;;====  BUILDING A MEMBER *FROM* THE LATCH  ====
+        ;;
+        ;;THE WHOLE POINT, IN ONE ASSERTION. A pool operator supplies a NAME; everything that
+        ;;decides whether the farm will take the result -- entity type, precision, the
+        ;;multipliers, which boost class, which hub, deb-boost -- is read from what the farm
+        ;;stored. The test is not "it ran": it is that the thing it built compares EQUAL to the
+        ;;template, by the farm's own comparison function.
+        (expect "<<FT-11d>> a score built from the latch MATCHES the latch, by the farm's own test"
+            (RPS.URC_FarmTemplateFields farm)
+            (let ((_ (ref-TS::AQP-FVT|C_IssueScoreFromLatchedTemplate
+                         patron KST.EMMA farm "EmmaBuiltLp")))
+                (RPS.URC_ScoreEntityTemplateFields 1 (U|DALOS.UDC_Makeid "EmmaBuiltLp"))))
+        ;;AND IT BELONGS TO THE BUILDER, not to the farm owner. The farm owner is not consulted
+        ;;at all -- which is what lets a stranger with an LP produce an admissible score.
+        (expect "<<FT-11e>> the built score is owned by the BUILDER"
+            KST.EMMA
+            (AQP-SCORE.UR_SCR|ScoreOwnerKonto (U|DALOS.UDC_Makeid "EmmaBuiltLp")))
+        ;;THE BOOST WIRING CAME ACROSS TOO -- the half the template cannot express. Without the
+        ;;capture this reads BAR and the score is `boosted: false`, which FT-11d would catch.
+        (expect "<<FT-11f>> the built score carries the exemplar's boost class and deb flag"
+            [ (AQP-SCORE.UR_SCR|ScoreBoostClassLink mixed)
+              (AQP-SCORE.UR_SCR|ScoreDebBoost mixed) ]
+            [ (AQP-SCORE.UR_SCR|ScoreBoostClassLink (U|DALOS.UDC_Makeid "EmmaBuiltLp"))
+              (AQP-SCORE.UR_SCR|ScoreDebBoost (U|DALOS.UDC_Makeid "EmmaBuiltLp")) ])
+
         (expect-failure "<<FT-12>> the disabled non-conforming member cannot be RE-ENABLED"
             "does not match the one this farm was latched to"
             (ref-TS::AQP-FVT|C_ToggleScoreEntityLink patron
@@ -285,7 +350,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV18} TS02-C3)
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (sstoa:string (U|DALOS.UDC_Makeid "SStoaLpPower"))
         (mixed:string (U|DALOS.UDC_Makeid "MixedLpPower"))
@@ -396,7 +461,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV18} TS02-C3)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (emma-score:string (U|DALOS.UDC_Makeid "EmmaLpPower"))
@@ -412,15 +477,28 @@
         ;;
         ;;<<FT-16>> left the farm latched on SStoaLpPower, which carries a StoaBooster link, so
         ;;`boosted` is TRUE in its template. `C_IssueLiquidityScore` has no boost parameter --
-        ;;a boost link is made afterwards by `C_CreateScoreBoostClassLink`, against a boost
-        ;;class somebody else owns. So a farm latched on a BOOSTED exemplar can only ever admit
-        ;;BOOSTED scores, which means every pool operator would first have to obtain a
-        ;;boost-class link from its owner. That is a hard barrier for exactly the people this
-        ;;feature exists for.
+        ;;a boost link is made afterwards by `C_CreateScoreBoostClassLink`. So a farm latched on
+        ;;a BOOSTED exemplar can only ever admit BOOSTED scores.
         ;;
         ;;The first version of this block did not notice, built Emma an unboosted score from
         ;;the template's OTHER fields, and <<FT-22>> failed with the template refusal instead
-        ;;of the ownership one -- which is how the barrier was found.
+        ;;of the ownership one -- which is how this was found.
+        ;;
+        ;;CORRECTED 2026-12-04, AND THE CORRECTION IS THE USEFUL PART. This note used to end
+        ;;*"every pool operator would first have to obtain a boost-class link from its owner.
+        ;;That is a hard barrier for exactly the people this feature exists for."* THAT IS NOT
+        ;;TRUE. `SCR|C>CREATE-BOOST-CLASS-LINK-SCORE` enforces `UR_BC|Active` on the class and
+        ;;`CAP_EnforceAccountOwnership` on the SCORE's owner -- it never asks who owns the
+        ;;class. Measured on mainnet the same day: all four live boost classes
+        ;;(Bronze/Silver/GoldenSnakePower-k7qp4IxC984L, StoaBooster-yd67psaR1LFA) answer
+        ;;`active: true`, so any LP owner can link to any of them. The barrier was INFERRED from
+        ;;the phrase "a boost class somebody else owns" and never checked against the defcap.
+        ;;
+        ;;WHAT THAT CHANGES: the re-latch below is now a CHOICE, not a necessity. It is kept,
+        ;;because an unboosted exemplar is what the <<FT-22>> ownership refusal needs to be
+        ;;reachable WITHOUT first building a boost link -- but a boosted farm is admissible by
+        ;;strangers, and `C_IssueScoreFromLatchedTemplate` is what makes it easy: it reads the
+        ;;template's captured boost classes and links them for the builder.
         ;;
         ;;It is PINNED as <<FT-21b>> below rather than worked around silently, because whether
         ;;`boosted` belongs in the template at all is a policy question: PHASE 0 MEASURED that
@@ -536,7 +614,7 @@
 (let
     (
         (patron:string KST.ANHD)
-        (ref-TS:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-TS:module{TalosStageTwo_ClientThreeV18} TS02-C3)
         (lp:string (SWP.UR_TokenLP "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51"))
         (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
         (second:string (U|DALOS.UDC_Makeid "EmmaLpPower2"))

@@ -731,6 +731,7 @@ DSA A_→C_ rename DONE (substage 4) — only 2 genuine GOV fns remain A_ in DSA
 
 | op | role | ins/wr | upd | R | S | X | components | cur GAS\| | **deter** | final | rationale |
 |----|------|--:|--:|--:|--:|--:|-------:|-----:|------:|-----:|-----------|
+| <span style="color:#8250df">A_RepairLanePot</span> | <span style="color:#57606a">SETUP</span> | · | <span style="color:#e36209">1</span> | · | · | · | <span style="color:#0b7285">1</span> | · | <span style="color:#bf3989">exempt</span> | <span style="color:#116329">0</span> | IGNIS-EXEMPT — admin function (Ouronet Admin only): fully FREE (no STOA, no IGNIS) |
 | <span style="color:#8250df">P|A_Add</span> | <span style="color:#57606a">SETUP</span> | <span style="color:#cf222e">1</span> | · | · | · | · | <span style="color:#0b7285">3</span> | · | <span style="color:#bf3989">exempt</span> | <span style="color:#116329">0</span> | IGNIS-EXEMPT — admin function (Ouronet Admin only): fully FREE (no STOA, no IGNIS) |
 | <span style="color:#8250df">P|A_AddIMP</span> | <span style="color:#57606a">SETUP</span> | <span style="color:#cf222e">1</span> | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">1</span> | <span style="color:#0b7285">6</span> | · | <span style="color:#bf3989">exempt</span> | <span style="color:#116329">0</span> | IGNIS-EXEMPT — admin function (Ouronet Admin only): fully FREE (no STOA, no IGNIS) |
 | <span style="color:#8250df">P|A_Define</span> | <span style="color:#57606a">ISSUE</span> | · | · | · | · | <span style="color:#8b5cf6">11</span> | <span style="color:#0b7285">22</span> | · | <span style="color:#bf3989">exempt</span> | <span style="color:#116329">0</span> | IGNIS-EXEMPT — admin function (Ouronet Admin only): fully FREE (no STOA, no IGNIS) |
@@ -748,6 +749,7 @@ DSA A_→C_ rename DONE (substage 4) — only 2 genuine GOV fns remain A_ in DSA
 | <span style="color:#8250df">C_Control</span> | <span style="color:#57606a">SETUP</span> | · | <span style="color:#e36209">1</span> | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">3</span> | <span style="color:#0b7285">8</span> | · | <span style="color:#bf3989">5x</span> | <span style="color:#116329">13</span> | management/config/property change — slightly expensive |
 | <span style="color:#8250df">C_Issue</span> | <span style="color:#57606a">ISSUE</span> | <span style="color:#cf222e">1</span> | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">5</span> | <span style="color:#0b7285">17</span> | · | <span style="color:#bf3989">50x</span> | <span style="color:#116329">67</span> | token/collection issuance — STOA-priced (20-50) + modest IGNIS deterrent |
 | <span style="color:#8250df">C_IssueMultipletFamily</span> | <span style="color:#57606a">ISSUE</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">4</span> | <span style="color:#0b7285">9</span> | · | <span style="color:#bf3989">50x</span> | <span style="color:#116329">59</span> | token/collection issuance — STOA-priced (20-50) + modest IGNIS deterrent |
+| <span style="color:#8250df">C_IssueScoreFromLatchedTemplate</span> | <span style="color:#57606a">ISSUE</span> | · | · | <span style="color:#0969da">2</span> | · | <span style="color:#8b5cf6">22</span> | <span style="color:#0b7285">47</span> | · | <span style="color:#bf3989">50x</span> | <span style="color:#116329">97</span> | token/collection issuance — STOA-priced (20-50) + modest IGNIS deterrent |
 | <span style="color:#8250df">C_RegisterScoreEntity</span> | <span style="color:#57606a">SETUP</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">26</span> | <span style="color:#0b7285">53</span> | · | <span style="color:#bf3989">5x</span> | <span style="color:#116329">58</span> | management/config/property change — slightly expensive |
 | <span style="color:#8250df">C_RejectScoreEntity</span> | <span style="color:#57606a">SETUP</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">3</span> | <span style="color:#0b7285">7</span> | · | <span style="color:#bf3989">5x</span> | <span style="color:#116329">12</span> | management/config/property change — slightly expensive |
 | <span style="color:#8250df">C_RotateOwnership</span> | <span style="color:#57606a">SETUP</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">3</span> | <span style="color:#0b7285">7</span> | · | <span style="color:#bf3989">10x</span> | <span style="color:#116329">17</span> | role/authority/guard setup |
@@ -760,7 +762,7 @@ DSA A_→C_ rename DONE (substage 4) — only 2 genuine GOV fns remain A_ in DSA
 | <span style="color:#8250df">C_ToggleScoreEntityLink</span> | <span style="color:#57606a">SETUP</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">12</span> | <span style="color:#0b7285">25</span> | · | <span style="color:#bf3989">50x</span> | <span style="color:#116329">75</span> | owner-priced deterrent — FVT reward/score-entity link toggle |
 | <span style="color:#8250df">C_WithdrawScoreEntity</span> | <span style="color:#57606a">USAGE</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">3</span> | <span style="color:#0b7285">7</span> | · | <span style="color:#bf3989">1x</span> | <span style="color:#116329">8</span> | legit activity — pure compute, no deterrent |
 | <span style="color:#8250df">CC_ClearPoolSweep</span> | <span style="color:#57606a">USAGE</span> | · | · | <span style="color:#0969da">2</span> | <span style="color:#1f883d">1</span> | <span style="color:#8b5cf6">6</span> | <span style="color:#0b7285">15</span> | · | <span style="color:#bf3989">1x</span> | <span style="color:#116329">16</span> | legit activity — pure compute, no deterrent |
-| <span style="color:#8250df">CC_Collect</span> | <span style="color:#57606a">USAGE</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">31</span> | <span style="color:#0b7285">63</span> | · | <span style="color:#bf3989">1x</span> | <span style="color:#116329">64</span> | legit activity — pure compute, no deterrent |
+| <span style="color:#8250df">CC_Collect</span> | <span style="color:#57606a">USAGE</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">32</span> | <span style="color:#0b7285">65</span> | · | <span style="color:#bf3989">1x</span> | <span style="color:#116329">66</span> | legit activity — pure compute, no deterrent |
 | <span style="color:#8250df">CC_CollectableStakeFlow</span> | <span style="color:#57606a">USAGE</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">2</span> | <span style="color:#0b7285">5</span> | · | <span style="color:#bf3989">1x</span> | <span style="color:#116329">6</span> | legit activity — pure compute, no deterrent |
 | <span style="color:#8250df">CC_Inject</span> | <span style="color:#57606a">USAGE</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">11</span> | <span style="color:#0b7285">23</span> | · | <span style="color:#bf3989">1x</span> | <span style="color:#116329">24</span> | legit activity — pure compute, no deterrent |
 | <span style="color:#8250df">CC_InjectFinalize</span> | <span style="color:#57606a">USAGE</span> | · | · | <span style="color:#0969da">1</span> | · | <span style="color:#8b5cf6">3</span> | <span style="color:#0b7285">7</span> | · | <span style="color:#bf3989">1x</span> | <span style="color:#116329">8</span> | legit activity — pure compute, no deterrent |
@@ -931,13 +933,13 @@ Deter is a multiplier on IG|TX: `25x` = 25·IG|TX added on top of the compute co
 
 | deter | ops | meaning |
 |------:|----:|---------|
-| exempt | 294 | IGNIS-exempt (ALL admin fns + account deploys + ignis machinery + DalosFuel transfer) |
+| exempt | 295 | IGNIS-exempt (ALL admin fns + account deploys + ignis machinery + DalosFuel transfer) |
 | split | 1 | son:bool split issuance (SFT/NFT) |
 | 1x | 82 | activity — no deterrent |
 | 5x | 154 | config/property change |
 | 10x | 33 | role/authority/guard setup |
 | 25x | 15 | fee/price/rate change |
-| 50x | 33 | small deterrent (toggles, links, token-account deploy, legacy issuance) |
+| 50x | 34 | small deterrent (toggles, links, token-account deploy, legacy issuance) |
 | 100x | 8 | owner-priced 100x |
 | 200x | 1 | AddScore |
 | 250x | 1 | RevokeScore |
@@ -949,4 +951,4 @@ Deter is a multiplier on IG|TX: `25x` = 25·IG|TX added on top of the compute co
 | 5000x | 5 | SWP pair $50 / DSA vault $50 |
 | 10000x | 1 | ShareholderCollection $100 |
 
-656 ops · 280 with deter>1 (rest default 1 or exempt). Regenerate: python3 REPL/tools/_ignis_deter_worksheet.py > OuronetInformational/IGNIS-PRICING/IGNIS-DETER-WORKSHEET.md
+658 ops · 281 with deter>1 (rest default 1 or exempt). Regenerate: python3 REPL/tools/_ignis_deter_worksheet.py > OuronetInformational/IGNIS-PRICING/IGNIS-DETER-WORKSHEET.md

@@ -89,6 +89,7 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 | `C_Issue` | `C_Issue` | ISSUE | **1019** | 100 | $10.19 | deter:issue-fvt 1000 + components:AQP-FVT|C_Issue 19 | STOA: stoa:issue-fvt 100 |
 | `C_IssueGenericEarningVault` | `C_IssueTrueFungibleScore` ×6 | ISSUE | **1028** | 100 | $10.28 | deter:issue-score 1000 + components:AQP-SCR|C_IssueTrueFungibleScore 28 | STOA: stoa:issue-score 100 |
 | `C_IssueMultipletFamily` | `C_IssueMultipletFamily` | ISSUE | **509** | — | $5.09 | deter:issue-multiplet 500 + components:AQP-FVT|C_IssueMultipletFamily 9 |
+| `C_IssueScoreFromLatchedTemplate` | `C_IssueScoreFromLatchedTemplate` | ISSUE | **1624** | 100 | $16.24 | deter:issue-score 1000 + components:AQP-SCR|C_IssueTrueFungibleScore 28 + deter:setup 5 + components:AQP-SCR|C_CreateScoreBoostClassLink 26 + components:AQP-SCR|C_CreateScoreBoostLink 13 + components:AQP-SCR|C_EnableDebBoost 13 + deter:issue-triplet 500 + components:AQP-SCR|C_IssueTriplet 39 | STOA: stoa:issue-score 100 |
 | `C_RegisterScoreEntity` | `C_RegisterScoreEntity` | SETUP | **539** | — | $5.39 | deter:add-score-entity 500 + components:AQP-FVT|C_RegisterScoreEntity 39 |
 | `C_RejectScoreEntity` | `C_RejectScoreEntity` | USAGE | **8** | — | $0.08 | deter:usage 1 + components:AQP-FVT|C_RejectScoreEntity 7 |
 | `C_RotateOwnership` | `C_RotateOwnership` | AUTH | **17** | — | $0.17 | deter:auth 10 + components:AQP-FVT|C_RotateOwnership 7 |
@@ -692,7 +693,7 @@ another Talos wrapper, not a core op) or admin entrypoints that are exempt by ru
 | P\|A_SetIMP | admin entrypoint -- IGNIS + STOA free by owner rule, nothing to price |
 
 ---
-215 simple (exact price) · 197 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 16 unpriced · 480 Talos client functions
+216 simple (exact price) · 197 complex (floor price) · 2 STOA-only · 66 exempt · 5 unresolved · 16 unpriced · 481 Talos client functions
 
 `×N` on a core op = the wrapper drives N priced core ops in a FIXED composition (still exactly knowable).
 

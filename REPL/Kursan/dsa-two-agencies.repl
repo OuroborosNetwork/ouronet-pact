@@ -154,7 +154,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-DALOS:module{OuronetDalosV3} DALOS)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
     )
     (let
         (
@@ -214,8 +214,8 @@
         (anhd:string KST.ANHD) (lumy:string KST.LUMY)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
     )
     (let
         (
@@ -292,8 +292,8 @@
         (anhd:string KST.ANHD) (lumy:string KST.LUMY) (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
     )
     (let
         (
@@ -387,12 +387,12 @@
         (anhd:string KST.ANHD) (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
         (ref-DSA:module{DsaV9} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-DPDC:module{DpdcV3} DPDC)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
     )
     ;;EMMA's frag -2 went into poolB earlier, so she is refunded here. 150000 frag -2 at the
     ;;TwSilverModel value (10.0, x0.001 fragment scale) = 1500 quintessence, which clears
@@ -479,11 +479,11 @@
         (emma:string KST.EMMA)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
         (ref-DSA:module{DsaV9} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-RPS:module{AcquisitionRewardPerShareV15} RPS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
     )
     (let
         (
@@ -579,7 +579,7 @@
     (
         (emma:string KST.EMMA)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
         (ref-DSA:module{DsaV9} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
     )
@@ -693,10 +693,10 @@
         (dhoc:string "DHOC-98c486052a51")
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
         (ref-DSA:module{DsaV9} AQP-DSA)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
     )
     (let
         (
@@ -949,9 +949,9 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
     )
     (let
         (
@@ -1078,9 +1078,9 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
         (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
     )
     (let
         (
@@ -1374,7 +1374,7 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
     )
     (let*
         (

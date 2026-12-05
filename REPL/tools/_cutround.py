@@ -119,6 +119,21 @@ PENDING = [
     # the entry goes anyway, because that is the rule rather than a judgement about this round.
     # The three entries above are each a case where "harmless today" stopped being true while
     # nobody was looking at it.
+    #
+    # IN FLIGHT 2026-12-04 -- the LP-to-farm join. SIXTEEN modules, FOUR interface bumps
+    # (AcquisitionScores V14->V15, AcquisitionFarmsVaultsTreasuries V11->V12,
+    # TalosStageTwo_ClientThree V17->V18, OUiFourteen V2->V3) and ONE hand-authored
+    # create-table step (12) that `--check-pending` does not and cannot diff -- the generator
+    # emits that table SUPPRESSED, which is the whole reason the file exists. Drop this entry
+    # the moment the owner reports it sent and `_liveinterfaces.py --seal PureV63` has written
+    # SHIPPED.json.
+    #
+    # THE FOURTH BUMP IS THE ONE THAT WOULD HAVE BEEN MISSED. `OUiFourteenV2` is LIVE and the
+    # tree added one member to it, but `14_O-UI-FOURTEEN.pact` is in NO deploy chain, so
+    # `_liveinterfaces.py` filed it as "backlog, not blocking this round" -- correct right up
+    # to the moment this round added the file as `extra`. The file's own comment still read
+    # "`OUiFourteenV2` has NOT been deployed", written when that was true and never revisited.
+    ("2026-12-v63-lp-farm-join", "Deploy/PureV63"),
 ]
 
 SEAL = "SHIPPED.json"

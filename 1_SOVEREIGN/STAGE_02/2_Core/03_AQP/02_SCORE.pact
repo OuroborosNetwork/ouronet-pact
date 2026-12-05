@@ -5,7 +5,7 @@
 ;; PRIOR: AcquisitionScoresV2 -> V2 (2026-10-06): five URH_ definition-inspection
 ;; readers added. The bump was affordable only because the canon sweep already redeploys all ten
 ;; modules that name the interface; on its own it would not have been worth the cascade.
-(interface AcquisitionScoresV14
+(interface AcquisitionScoresV15
     @doc "Interface for the AQP scoring layer. Declares readers for score config/totals, \
         \ per-(account,pool,score) user weights, SF nonce weights, and NF trait/class \
         \ definitions with revision nonces; stake-weight URC_ deltas; XE_ hooks for \
@@ -189,6 +189,15 @@
     (defun XE_ApplyTrueFungibleStakeDelta:object{IgnisCollectorV4.OutputCumulator}
         (pool-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool employed-ids:[string] native-leg:bool)
     )
+    ;;FORWARD ISSUANCE — the primitives AQP-FVT composes into one latched build. See the block
+    ;;above their definitions for why they are XE_ and why they return a cumulator they do not
+    ;;collect: deploy order puts 02_SCORE before 04_RPS, so this module can never read a farm
+    ;;template, and the module that can (AQP-FVT) had no issuance it could call.
+    (defun XE_IssueLiquidityScore:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string score-name:string precision:integer lp-denominator:string mx-frozen:decimal mx-sleeping:decimal))
+    (defun XE_CreateBoostClassLink:object{IgnisCollectorV4.OutputCumulator} (score-id:string boost-class-id:string))
+    (defun XE_CreateBoostLink:object{IgnisCollectorV4.OutputCumulator} (score-id:string boost-score-id:string))
+    (defun XE_EnableDebBoost:object{IgnisCollectorV4.OutputCumulator} (executor:string score-id:string))
+    (defun XE_IssueTriplet:object{IgnisCollectorV4.OutputCumulator} (executor:string bronze-score-id:string silver-score-id:string golden-score-id:string))
     (defun XE_RefreshUserScoreDeb:string (ouronet-account:string pool-id:string score-id:string))
     (defun XE_NukeScoreForVacate:string (score-id:string))
     (defun XE_ApplyOrtoFungibleStakeDelta:object{IgnisCollectorV4.OutputCumulator}
@@ -307,7 +316,7 @@
     ;; REPL: REPL/Stage_02/[6.2.2]_AQP-SCORE.repl — intra-tx groups TX-SCORE-nn · mm in ;;==== … ==== lines (mm = 01.. within each begin-tx).
     ;;
     (implements OuronetPolicyV2)
-    (implements AcquisitionScoresV14)
+    (implements AcquisitionScoresV15)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
@@ -5343,6 +5352,117 @@
             "score deb already fresh — no refresh"
         )
     )
+    ;;<=========================================================================>
+    ;;{F?}  FORWARD ISSUANCE — the primitives AQP-FVT composes into one latched build
+    ;;
+    ;;WHY THESE EXIST, AND WHY THEY ARE XE_ RATHER THAN A SECOND SET OF CLIENTS.
+    ;;
+    ;;`AQP-FVT::C_IssueScoreFromLatchedTemplate` builds, in ONE transaction, the exact score
+    ;;entity a latched farm will admit -- triplet or single, with its boost wiring. It must live
+    ;;in AQP-FVT because DEPLOY ORDER forbids the alternative: 02_SCORE deploys BEFORE 04_RPS, so
+    ;;this module cannot read a farm template at all. FVT is the first module that can see both.
+    ;;
+    ;;FVT therefore needs issuance it can CALL. It had none: of this module's 24 XE_ functions
+    ;;not one issues, links or triplets. These five close that, and they are deliberately THIN --
+    ;;each one acquires the SAME capability its C_ sibling does, so every gate (ownership, slot
+    ;;emptiness, drift lock, class activity) runs identically whichever door is used. A second
+    ;;validation path is the thing this file cannot afford.
+    ;;
+    ;;THEY RETURN THEIR CUMULATOR AND COLLECT NOTHING. That is what lets the caller charge ONCE:
+    ;;`UDC_ConcatenateOutputCumulators` sums them and the single parent cumulator is what Talos
+    ;;collects -- the same shape `XE_ApplyTrueFungibleStakeDelta` already uses for its per-score
+    ;;legs. Owner, 2026-12-04: *"one single function with a single ignis collect event that is
+    ;;the sum of all ignis cumulators of the transactions it is making."*
+    ;;
+    ;;STOA IS STILL COLLECTED PER COMPONENT, and that is not an inconsistency. IGNIS is the
+    ;;virtual-chain fee the cumulator carries; the STOA usage price is a separate charge each
+    ;;issuance pays on its own, exactly as it does through the C_ door.
+    ;;<=========================================================================>
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          SCR|C>ISSUE-LIQUIDITY-SCORE
+    (defun XE_IssueLiquidityScore:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string score-name:string precision:integer lp-denominator:string
+         mx-frozen:decimal mx-sleeping:decimal)
+        @doc "Forward (AQP-FVT): issue ONE score-class-0 (LP) score and return its cumulator. \
+            \ Same capability and same write as C_IssueLiquidityScore; `mx-hibernated` is \
+            \ CT_MX_HIBERNATED_DEFAULT because an LP score has no parameter for it."
+        (P|UEV_IMC)
+        (with-capability (SCR|C>ISSUE-LIQUIDITY-SCORE executor score-name precision lp-denominator
+                mx-frozen mx-sleeping)
+            (let
+                (
+                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    ;;
+                    (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
+                )
+                (ref-IGNIS::XE_CollectStoa patron (URCi_IssueScoreStoa))
+                (XI_Issue score-name executor precision 0 lp-denominator mx-frozen mx-sleeping
+                    CT_MX_HIBERNATED_DEFAULT true -1)
+                (URCi_IssueScore executor [score-id])
+            )
+        )
+    )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          SCR|C>CREATE-BOOST-CLASS-LINK-SCORE
+    (defun XE_CreateBoostClassLink:object{IgnisCollectorV4.OutputCumulator}
+        (score-id:string boost-class-id:string)
+        @doc "Forward (AQP-FVT): link <score-id> to an ACTIVE boost class. \
+            \  \
+            \ THE CLASS NEED NOT BE OWNED BY ANYONE IN PARTICULAR, and that is the chain's rule rather \
+            \ than a relaxation introduced here: SCR|C>CREATE-BOOST-CLASS-LINK-SCORE enforces \
+            \ `UR_BC|Active` on the class and CAP_EnforceAccountOwnership on the SCORE's owner. \
+            \ `farm-mixed-scores` records a belief that an operator \"would first have to obtain a \
+            \ boost-class link from its owner\" and calls it a hard barrier; measured against the \
+            \ capability, no such gate exists."
+        (P|UEV_IMC)
+        (with-capability (SCR|C>CREATE-BOOST-CLASS-LINK-SCORE score-id boost-class-id)
+            (XI_CreateBoostClassLink score-id boost-class-id)
+        )
+        (URCi_CreateBoostClassLink score-id)
+    )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          SCR|C>CREATE-BOOST-LINK-SCORE
+    (defun XE_CreateBoostLink:object{IgnisCollectorV4.OutputCumulator}
+        (score-id:string boost-score-id:string)
+        @doc "Forward (AQP-FVT): point <score-id>'s boost at another score -- the SATELLITE half of a \
+            \ true triplet. Re-settable only while the score is empty, like the class link."
+        (P|UEV_IMC)
+        (with-capability (SCR|C>CREATE-BOOST-LINK-SCORE score-id boost-score-id)
+            (XI_CreateBoostLink score-id boost-score-id)
+        )
+        (URCi_CreateBoostLink score-id)
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_EnableDebBoost:object{IgnisCollectorV4.OutputCumulator}
+        (executor:string score-id:string)
+        @doc "Forward (AQP-FVT): switch on the elite-tier multiplier for <score-id>. ONE-WAY -- there \
+            \ is no C_DisableDebBoost, which is why the caller only reaches this when the latched \
+            \ template says `deb-boost` is true."
+        (P|UEV_IMC)
+        (UEV_ExecutorIzScoreOwner executor score-id)
+        (with-capability (SCR|C>ENABLE-DEB-BOOST-SCORE score-id)
+            (XI_EnableDebBoost score-id)
+        )
+        (URCi_EnableDebBoost score-id)
+    )
+
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          SCR|C>ISSUE-TRIPLET
+    (defun XE_IssueTriplet:object{IgnisCollectorV4.OutputCumulator}
+        (executor:string bronze-score-id:string silver-score-id:string golden-score-id:string)
+        @doc "Forward (AQP-FVT): bundle three issued scores into one triplet and return its \
+            \ cumulator. Same capability as C_IssueTriplet, which already forces one owner \
+            \ and one score-class across the three."
+        (P|UEV_IMC)
+        (with-capability (SCR|C>ISSUE-TRIPLET executor bronze-score-id silver-score-id golden-score-id)
+            (XI_IssueTriplet executor bronze-score-id silver-score-id golden-score-id)
+        )
+        (URCi_IssueTriplet silver-score-id
+            [(UC_ComputeTripletId bronze-score-id silver-score-id golden-score-id)]
+        )
+    )
+
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          SCR|XE>NUKE-SCORE-FOR-VACATE
     (defun XE_NukeScoreForVacate:string

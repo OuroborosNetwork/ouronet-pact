@@ -150,7 +150,7 @@
         (ouro:string "OURO-98c486052a51")
         (ref-U|CT:module{OuronetConstantsV2} U|CT)
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
     )
     (let
         (
@@ -207,8 +207,8 @@
         (anhd:string KST.ANHD)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
     )
     (let
         (
@@ -259,8 +259,8 @@
         (lumy:string KST.LUMY)
         (dhoc:string "DHOC-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
     )
     (let
         (
@@ -331,9 +331,9 @@
         (lumy:string KST.LUMY)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
     )
     (let
         (
@@ -417,9 +417,9 @@
         (lumy:string KST.LUMY)
         (ouro:string "OURO-98c486052a51")
         (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
     )
     (let
         (

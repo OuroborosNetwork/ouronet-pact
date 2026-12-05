@@ -31,9 +31,9 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
         (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
         (bunnies-pool:string (ref-U|DALOS::UDC_Makeid "DHBunnies"))
@@ -248,8 +248,8 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
-        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
         (silver-score:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
@@ -354,7 +354,7 @@
                     ;; divisor is now the maintained snapshot aggregate (point-read), not the retired staker scan
                     (w-sum:decimal (ref-FVT::UR_FVT-SEL|TotalLaneWeight farm-id triplet-id))
                     (base-e:decimal
-                        (let ((ref-SCR:module{AcquisitionScoresV14} AQP-SCORE))
+                        (let ((ref-SCR:module{AcquisitionScoresV15} AQP-SCORE))
                             (ref-SCR::UR_U-SCR|UserScoreBaseScore emma pool-id silver-score)
                         )
                     )
@@ -423,9 +423,16 @@
                                     true
                                     (<= (+ pay-a pay-e) (+ inject-amt 0.000001))
                                 )
-                                (expect (format "<<TX-AQP-CL04>> available-rewards residual small got={}" [ar-left])
+                                ;;TWO-SIDED SINCE 2026-12-05, AND THE OLD FORM IS WHY. It read
+                                ;;`(< ar-left 0.05)` -- which is TRUE for ar-left = -156.5, and
+                                ;;that is exactly what `OuroLpFarm|OURO` stood at on mainnet
+                                ;;while 8,387 assertions passed over it. The test was written to
+                                ;;prove the pot DRAINED (dust is small) and was blind to the pot
+                                ;;going NEGATIVE. A conservation check that bounds a residual
+                                ;;from above only is not a solvency check.
+                                (expect (format "<<TX-AQP-CL04>> available-rewards residual small AND NOT NEGATIVE got={}" [ar-left])
                                     true
-                                    (< ar-left 0.05)
+                                    (and (>= ar-left 0.0) (< ar-left 0.05))
                                 )
                             ]
                         )
@@ -615,9 +622,9 @@
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
         (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
         (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
         (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
         (pool-id:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
@@ -827,8 +834,8 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
     )
     (let*
@@ -1012,8 +1019,8 @@
         (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
         (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
-        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
         (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
     )
     (let*

@@ -8600,6 +8600,24 @@
     "type": "string"
    }
   ],
+  "TS02-C3.AQP-FVT|C_IssueScoreFromLatchedTemplate": [
+   {
+    "name": "patron",
+    "type": "string"
+   },
+   {
+    "name": "executor",
+    "type": "string"
+   },
+   {
+    "name": "fvt-id",
+    "type": "string"
+   },
+   {
+    "name": "base-name",
+    "type": "string"
+   }
+  ],
   "TS02-C3.AQP-FVT|C_RegisterScoreEntity": [
    {
     "name": "patron",
@@ -20180,5 +20198,5 @@
   "TS02-DPAD.DEMIPAD|C_RetrieveTrueFungible": "INFO-TWO.INFO_DEMIPAD|RetrieveTrueFungible",
   "TS02-DPAD.DEMIPAD|C_Withdraw": "INFO-TWO.INFO_DEMIPAD|Withdraw"
  },
- "surfaceHash": "a7813232a7dce045"
+ "surfaceHash": "20a5ac3c5713200b"
 }

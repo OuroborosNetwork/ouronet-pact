@@ -34,7 +34,9 @@ _To be written._
 |---|---:|---|---|
 | *(unclassified)* | 12 | carries no StoicSyntax prefix | `GOV|Demiurgoi`, `URC_14|MyScoreInPool`, `URC_14|PoolLabel`, `URC_14|ScoreDefinition`, `URC_14|ScoreEntityFull`, `URC_14|ScoreKind` …+6 |
 
-> Repository and chain agree on every declared shape.
+> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
+>
+> - **functions** in the repository only: `URC_14|LpFarmJoinProgress`
 
 **Capabilities** -- 2
 

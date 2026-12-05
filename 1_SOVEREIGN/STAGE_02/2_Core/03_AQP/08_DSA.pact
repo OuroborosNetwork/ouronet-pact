@@ -418,12 +418,12 @@
     ;;reason is the interface cascade rather than taste. `AcquisitionSchemasV10` is LIVE, and a
     ;;deployed interface cannot be changed -- so adding a fifth DSA schema to it meant bumping it
     ;;to V11, which meant bumping every LIVE interface whose body names it
-    ;;(`AcquisitionScoresV14`, `AcquisitionRewardPerShareV15`, `AcquisitionVacateV12`), which
+    ;;(`AcquisitionScoresV15`, `AcquisitionRewardPerShareV16`, `AcquisitionVacateV12`), which
     ;;meant redeploying all 16 modules in the AQP family. Measured with the transitive closure,
     ;;not guessed.
     ;;
     ;;AND IT WOULD NOT HAVE FIT. `04_RPS.pact` is 376,551 bytes of source against a 376,000-byte
-    ;;transaction cap, and it only ships today because `AcquisitionRewardPerShareV15` is live and
+    ;;transaction cap, and it only ships today because `AcquisitionRewardPerShareV16` is live and
     ;;therefore STRIPPED from the emitted transaction. Bumping it to V16 puts the whole interface
     ;;body back into the file -- emitted at 378,633 bytes, over the cap -- and `_deploybundle.py`
     ;;carries a standing instruction that its cap must not be raised again, because RPS is within
@@ -514,7 +514,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (fvt-owner:string (RPS.UR_FVT|OwnerKonto fvt-id))
             )
             (enforce (= (RPS.UR_FVT|FvtClass fvt-id) 0) "DSA vault must be a class-0 FVT")
@@ -1059,7 +1059,7 @@
             \ noise than signal."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (fold (+) 0.0
                 (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreTotalBaseScore sid))
@@ -1148,7 +1148,7 @@
         ;;would show as a silent zero for two of three rungs.
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
             )
             (fold (+) 0.0
@@ -1392,7 +1392,7 @@
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
             )
             (ref-IGNIS::UDC_ConcatenateOutputCumulators
@@ -1633,7 +1633,7 @@
             \ that, which is exactly why it earns more without occupying another slot."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (fold (+) 0.0
                 (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreTotalDebScore sid))
@@ -1648,7 +1648,7 @@
             \ pools they are separately employed by rather than one shared id."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (operator:string (UR_DSA-AGN|Operator fvt-id score-entity-id))
             )
             (fold (+) 0.0
@@ -1797,7 +1797,7 @@
             \ has exactly three named slots."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 (model-id:string (UR_DSA-TMP|ModelId fvt-id))
             )
@@ -2038,7 +2038,7 @@
         (with-capability (DSA|C>SET-ORACLE-AUTH patron executor fvt-id)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                 )
@@ -2439,7 +2439,7 @@
                 ;;MODREF, NOT A DOT CALL. A dot call pins the callee's code at THIS module's
                 ;;deploy time -- `_dotpin.py` caught exactly that here. The modref binds through
                 ;;the interface instead, so AQP-SCORE can be redeployed without stranding DSA.
-                (let ((ref-SCR:module{AcquisitionScoresV14} AQP-SCORE))
+                (let ((ref-SCR:module{AcquisitionScoresV15} AQP-SCORE))
                     (WI_OperatorAgency fvt-id executor
                         (UDC_DSA|OperatorAgency score-entity-id
                             (ref-SCR::UR_SCR|ScoreAqpoolLink

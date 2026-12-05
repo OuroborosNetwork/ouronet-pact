@@ -151,6 +151,26 @@ SHIPPING = {
     # EIGHT FOR EIGHT. Every entry ever written here has been removed by its own staleness
     # check, none by anybody noticing -- which remains the argument for the queue being a claim
     # with an expiry rather than a waiver list.
+    #
+    # THE NINTH ENTRY WAS WRITTEN AND THEN DELETED THE SAME DAY, 2026-12-05, WITHOUT EVER
+    # BEING SENT -- and the reason belongs here because it is the only way this queue stays
+    # short. `AQP-FVT.FVT|T|FarmTemplateBoost` was to hold the boost wiring of a farm's
+    # latched exemplar, so a new member could be BUILT to match rather than merely compared.
+    # Owner, on reading the round: *"we dont need a new table for this ... only a single new
+    # field in the fvt properties"* -- and `FVT|FarmTemplate.exemplar-id` already WAS that
+    # field, recording the member the template was taken from. The wiring is now derived live
+    # off the exemplar by `URC_FarmTemplateBoostShape`.
+    #
+    # WHAT THE TABLE WOULD HAVE COST, beyond itself: every farm latched before it existed
+    # would have read as NOT BUILDABLE and had to be RE-LATCHED by its owner before anyone
+    # could build a member for it. Both live farms were in that state. Deriving instead of
+    # snapshotting made them buildable with no migration and no owner action.
+    #
+    # THE LESSON IS NOT "PREFER DERIVED". The template's own doc says the ADMISSION snapshot
+    # must stay a snapshot -- an exemplar owner must not be able to move what the farm admits
+    # by editing their own score. Construction is the opposite case: what it builds is checked
+    # against that snapshot anyway, so reading live is self-correcting. The question to ask is
+    # which of the two a given reader is, and the first cut never asked it.
 }
 # A MISSING TABLE HAS TWO CAUSES AND ONLY ONE SAFE REPAIR EACH.  Either it was never created --
 # create it -- or the SOURCE RENAMED IT and the data sits under the old name, in which case

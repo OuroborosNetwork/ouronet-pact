@@ -600,3 +600,71 @@ disagreed about who paid. The HOMOGENEOUS sibling always kept the two distinct; 
 now consistent with it. Unreachable on mainnet at the time of the fix -- FVT|T|QualitySplit
 holds zero rows, so every live lane is HOMOGENEOUS -- and reachable the first time any FVT
 owner calls C_SetQualitySplit. require SECURE.
+
+## 21 — `UC_CapToPot`, and why the solvency cap goes in `URC_CollectClaimableRewards`
+
+A payout is `weight × (index − checkpoint)`. The index is a **history**; the weights are a
+**present**; and nothing in that expression consults the pot. RPS arithmetic is inexact by
+construction, so it must round **down** every time and let dust accumulate for the last-claimant
+sweep to drain. Round the other way even once — or let a weight move against a checkpoint it was
+not priced for — and the lane computes more than was ever injected.
+
+**Measured on mainnet 2026-12-05.** `OuroLpFarm|OURO` stood at `available-rewards =
+-156.499164994671775788496640`, having paid out `191.686907837766101012401524` OURO more than was
+injected over its life. Every AQP reward pool shares ONE custody account (`AQP|SC_NAME`), so the
+excess came out of CustodiansVault's and CompanySharesTreasury's OURO. The first thing to refuse
+was the DPTF debit on that shared account — four days later, in an unrelated FVT, as
+`dispo capabilities exceeded`. 23 of 25 legs had already been overpaid.
+
+**The cap belongs in `URC_CollectClaimableRewards` and nowhere else.** A collect computes the
+payout **twice** — PHASE 1 moves the tokens, PHASE 5 decrements the books — and both call that one
+function. Capping at PHASE 5 is too late: the tokens have moved. Capping in both is two copies of
+one rule, free to drift.
+
+**It under-pays rather than aborting, deliberately.** An abort on an underfunded lane would strand
+every holder behind whoever is owed most. The remainder is preserved — see note 22.
+
+The originating over-credit was **never identified**. Every scenario reproducible against current
+code conserves exactly (`REPL/modules/RPS-SOLVENCY.repl` `<<SOLV-1>>`..`<<SOLV-14>>`: a staker
+arriving after a lane has accrued, a weight growing mid-accrual, drain by collect, drain by evict,
+the MULTIPLET_BASE coil ladder). That lane's history spans seven RPS/FVT rounds in two weeks, one
+of which (V58) shipped **neither** of the two modules it existed to change. The cap is therefore
+defence in depth, not a patch to a known line — and it is what turns four days of silent sibling
+draining into a refusal at the first bad payout, naming the lane.
+
+## 22 — `URC_CollectShortfall`: why a cap must not become a theft
+
+The collect resets `pending` to 0 and advances `last-rps` to the index. Together those say *you
+have been paid in full*. If the payout was **capped** and that reset still ran, the difference
+would vanish from the holder's position silently — the cap would protect the pot by robbing the
+user. PHASE 2 writes this figure back to `pending` instead of 0, so an underfunded lane **defers**
+a claim rather than cancelling it.
+
+It is derived from the same two expressions the payout is — `URC_UserOwnClaimable` and
+`URC_CollectClaimableRewards` — never a second copy. A sweep branch can pay **more** than `own`
+(it takes the lane's dust too), so the difference is clamped at zero rather than allowed to go
+negative and invent pending out of a sweep.
+
+**It must be bound BEFORE any write and threaded**, which is the same trap `payout` is threaded
+into `XE_BookCollectUnclaimed` to avoid. PHASE 5 runs first in the cumulator list and decrements
+`available-rewards`, so a shortfall derived afterwards measures the claim against a pot that has
+already paid it. Worked through: own 100, pot 60 → PHASE 5 pays the capped 60 and leaves the pot
+at 0 → a re-derived shortfall reads `100 − 0 = 100` and credits pending 100 on top of the 60 just
+paid. The cap would have **invented** 60.
+
+## 23 — `A_RepairLanePot`: the recapitalisation primitive the system lacked
+
+`available-rewards` is the lane's **book**; the tokens live in the shared `AQP|SC_NAME` custody
+account. Before this, nothing could bring the two back into agreement. Sending tokens in is a
+plain DPTF transfer the owner makes unaided (the account's **sovereign** guard satisfies
+`UEV_SmartAccOwn`'s `enforce-one`, so `method = true` works with the sender's and the sovereign's
+signatures). What no door could do was credit the **book** without also advancing the index — an
+inject does both, pot `+X` and claims `+X`, so it can fund a lane and **cannot repair one**.
+
+It lives on the module rather than in the round because the write is behind `require-capability
+(SECURE)`, which a top-level `acquire-module-admin` block cannot obtain — registered reason 2 in
+`_fixupcanon.py`'s `EXCEPTIONS`.
+
+**It is not retired after use.** `UC_CapToPot` refuses to fund anything from a negative pot, so a
+future divergence stops at the lane instead of draining siblings — and this door is the only way
+back out of that state. The check is `REPL/tools/_lanesolvency.py`, before and after.

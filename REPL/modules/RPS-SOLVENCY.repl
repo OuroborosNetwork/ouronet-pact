@@ -1,0 +1,497 @@
+
+;;<=========================================================================>
+;;|| FILE  REPL/modules/RPS-SOLVENCY.repl
+;;||
+;;|| Legend:  <<SOLV-n>>  PER-LANE SOLVENCY -- the invariant that must hold unconditionally:
+;;||
+;;||              for every (FVT, reward-DPTF):  Sum(claimable)  <=  available-rewards
+;;||
+;;|| Source:  1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact   UC_CapToPot, URC_CollectShortfall
+;;||          1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact   XI_1|CollectPayCore phases 2 and 5
+;;||
+;;|| WHY THIS SUITE EXISTS. On 2026-12-05 `OuroLpFarm|OURO` was found on mainnet at
+;;|| available-rewards = -156.499164994671775788496640, having paid out
+;;|| 191.686907837766101012401524 OURO more than was ever injected into it. Every AQP reward
+;;|| pool shares ONE custody account, so the excess came out of CustodiansVault's and
+;;|| CompanySharesTreasury's OURO, and the first thing to refuse was the DPTF debit on that
+;;|| shared account -- four days later, in an unrelated FVT, as `dispo capabilities exceeded`.
+;;|| 23 of 25 legs had already been overpaid.
+;;||
+;;|| THE SUITE DID NOT CATCH IT AND COULD NOT. The assertion that should have found it,
+;;|| `[6.4]_AQP-TRIPLET-COLLECT` <<TX-AQP-CL04>>, read `(< ar-left 0.05)` -- true for -156.5.
+;;|| Written to prove the pot DRAINED, blind to the pot going negative. It is two-sided now.
+;;||
+;;|| WHAT THESE SCENARIOS CLEAR, and it is worth knowing what they DID NOT find. Every one of
+;;|| them passed against the code as it stood, which is why the fix is a CAP rather than a
+;;|| patch to a line: a staker arriving after a lane has accrued, a weight growing mid-accrual,
+;;|| a drain by collect, a drain by evict, and the MULTIPLET_BASE triplet coil ladder. The
+;;|| originating line was never identified; the lane's history spans seven RPS/FVT rounds in
+;;|| two weeks, one of which (V58) shipped NEITHER of the two modules it existed to change.
+;;||
+;;|| ROUNDING DIRECTION IS THE WHOLE GAME. Owner, 2026-12-05: *"the math must be capped such
+;;|| that the computed amounts exactly fit the available amounts."* RPS arithmetic is inexact,
+;;|| so it must round DOWN every time and let dust accumulate for the last-claimant sweep to
+;;|| drain. Round the other way even once and the lane spends more than it holds.
+;;||
+;;|| The on-chain twin is `REPL/tools/_lanesolvency.py`, which asserts the same inequality
+;;|| against mainnet. It cannot join the gate (it asks the chain); this can, and does.
+;;||
+;;|| REPL tests: <<SOLV-1>> .. <<SOLV-14>>
+;;<=========================================================================>
+(load "../Stage00_Sanboxes.repl")
+(load "../Stage01_Tester.repl")
+;;#P2 REPAIR: hand-rolled Stage-2 block predating deploy-stage02.repl; no longer deploys KBN,
+;;which [5.4]_PopulateBunnies stopped deploying once deploy-stage02 took it over.
+(load "../deploy-stage02.repl")
+(load "../Stage_02/[5.2]_PopulateBloodshed.repl")
+(load "../Stage_02/[5.1]_PopulateNosferatu.repl")
+(load "../Stage_02/[5.4]_PopulateBunnies.repl")
+(begin-tx "TX-BOOT-04 - AQP-BOOT Step4 core scores")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+;;==== TX-BOOT-04 - AQP-BOOT Step4 core scores · 01 · let / invocation ==== =======================
+(print "--- [TX-BOOT-04 - AQP-BOOT Step4 core scores · 01 · let / invocation] ---")
+(let
+    (
+        (patron:string KST.ANHD)
+        (owner-konto:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (split-stoa:[decimal] (ref-DALOS::URC_SplitSTOAPrices patron (* 4.0 (ref-DALOS::UR_UsagePrice "smart"))))
+    )
+    (env-sigs
+        [
+            { "key": "PK_AncientHodler", "caps": [] }
+            { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+              "caps":
+                []
+            }
+        ]
+    )
+    (print (format "<(AQP-BOOT|C_Step4_CreateCoreScores)> => \"{}\"" [(AQP-BOOT.C_Step4_CreateCoreScores patron owner-konto)]))
+)
+(env-sigs [])
+(commit-tx)
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+(print "")
+(begin-tx "TX-BOOT-05 - AQP-BOOT Step5 subsidiary scores")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+(namespace "ouronet-ns")
+;;==== TX-BOOT-05 - AQP-BOOT Step5 subsidiary scores · 01 · let / invocation ==== =================
+(print "--- [TX-BOOT-05 - AQP-BOOT Step5 subsidiary scores · 01 · let / invocation] ---")
+(let
+    (
+        (patron:string KST.ANHD)
+        (owner-konto:string KST.ANHD)
+        (ref-DALOS:module{OuronetDalosV3} DALOS)
+        (split-stoa:[decimal] (ref-DALOS::URC_SplitSTOAPrices patron (* 5.0 (ref-DALOS::UR_UsagePrice "smart"))))
+    )
+    (env-sigs
+        [
+            { "key": "PK_AncientHodler", "caps": [] }
+            { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+              "caps":
+                []
+            }
+        ]
+    )
+    (print (format "<(AQP-BOOT|C_Step5_CreateSubsidiaryScores)> => \"{}\"" [(AQP-BOOT.C_Step5_CreateSubsidiaryScores patron owner-konto)]))
+)
+(env-sigs [])
+(commit-tx)
+(load "../Stage_02/[6.2.9]_AQP-BOOT-FULL.repl")
+
+;;<=========================================================================>
+;;|| PROBE: does a staker ARRIVING at a lane that has already accrued get
+;;||        credited retroactively?  If yes, the lane goes insolvent.
+;;<=========================================================================>
+
+(begin-tx "TX-SOLV-01 — ANHD stakes, then ONE inject")
+(print "=== TX-SOLV-01 ======================================================")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "PK_Emma", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps": [] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (anhd:string KST.ANHD)
+        (emma:string KST.EMMA)
+        (ouro-id:string "OURO-98c486052a51")
+        (kbn-id:string "KBN-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DPDC:module{DpdcV3} DPDC)
+        (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+        (ref-SWP:module{SwapperV5} SWP)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS01-C3:module{TalosStageOne_ClientThreeV6} TS01-C3)
+        (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+    )
+    (let
+        (
+            (pool-id:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
+            (bunnies-pool:string (ref-U|DALOS::UDC_Makeid "DHBunnies"))
+            (silver-score:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
+            (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
+            (swpair:string "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
+        )
+        (let
+            (
+                (lp-id:string (ref-SWP::UR_TokenLP swpair))
+                (triplet-id:string (ref-SCR::UR_SCR|ScoreTripletId silver-score))
+            )
+            ;;1] ANHD needs the bunny promile so the triplet legs carry weight
+            (if (= (ref-ANK::UR_UB|AggregatePromile anhd silver-score) 0.0)
+                (let ((anhd-kbn:[integer] (ref-DPDC::URH_AccountNonces anhd kbn-id false)))
+                    (if (not (contains 75 anhd-kbn))
+                        (ref-TS02-C2::DPNF|C_TransferNonce patron emma anhd kbn-id 75 1 false)
+                        "has it")
+                    (ref-TS02-C3::AQP-POOL|CC_StakeNonFungibleCollectable
+                        patron anhd anhd bunnies-pool kbn-id [75]))
+                "already promiled")
+            ;;2] seed LP
+            (if (< (ref-DPTF::UR_AccountSupply lp-id anhd) 200.0)
+                (ref-TS01-C3::SWP|C_AddLiquidity patron patron swpair [80.0 80.0 80.0])
+                "funded")
+            ;;3] ANHD stakes 100 LP
+            (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible patron anhd anhd pool-id lp-id 100.0)
+            ;;4] ONE inject of 100 OURO — the index advances with ONLY ANHD present
+            (ref-TS02-C3::AQP-FVT|CC_Inject patron patron farm-id ouro-id 100.0)
+            (let
+                (
+                    (L1:decimal (RPS.URC_FvtTier1IndexRps farm-id triplet-id ouro-id))
+                    (av1:decimal (RPS.UR_FVT-RG|AvailableRewards farm-id ouro-id))
+                    (cl-a:decimal (RPS.URC_LiveClaimable anhd farm-id pool-id 3 triplet-id ouro-id))
+                )
+                (map print
+                  [ (format "<(SOLV-01 after 1 inject)> L={} available={} ANHD-claim={}" [L1 av1 cl-a])
+                    (expect (format "<<SOLV-1>> the lane holds the inject: available={}" [av1])
+                        true (>= av1 99.9))
+                    (expect (format "<<SOLV-2>> SOLVENT after inject: owed={} available={}" [cl-a av1])
+                        true (<= cl-a av1)) ])
+                ""))))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-SOLV-02 — EMMA ARRIVES AFTER the inject; she must be owed NOTHING")
+(print "=== TX-SOLV-02 ======================================================")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "PK_Emma", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps": [] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (anhd:string KST.ANHD)
+        (emma:string KST.EMMA)
+        (ouro-id:string "OURO-98c486052a51")
+        (kbn-id:string "KBN-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DPDC:module{DpdcV3} DPDC)
+        (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+        (ref-SWP:module{SwapperV5} SWP)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+    )
+    (let
+        (
+            (pool-id:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
+            (bunnies-pool:string (ref-U|DALOS::UDC_Makeid "DHBunnies"))
+            (silver-score:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
+            (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
+            (swpair:string "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
+        )
+        (let
+            (
+                (lp-id:string (ref-SWP::UR_TokenLP swpair))
+                (triplet-id:string (ref-SCR::UR_SCR|ScoreTripletId silver-score))
+            )
+            ;;EMMA gets a bunny promile too (her own nonce 85)
+            (if (= (ref-ANK::UR_UB|AggregatePromile emma silver-score) 0.0)
+                (ref-TS02-C3::AQP-POOL|CC_StakeNonFungibleCollectable
+                    patron emma emma bunnies-pool kbn-id [85])
+                "already promiled")
+            ;;fund EMMA with LP from ANHD
+            (if (< (ref-DPTF::UR_AccountSupply lp-id emma) 50.0)
+                (ref-TS01-C1::DPTF|C_Transfer patron anhd emma lp-id 50.0 true)
+                "funded")
+            (let
+                (
+                    (L-before:decimal (RPS.URC_FvtTier1IndexRps farm-id triplet-id ouro-id))
+                )
+                ;;EMMA STAKES — she arrives at a lane whose index is already L-before
+                (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible patron emma emma pool-id lp-id 50.0)
+                (let
+                    (
+                        (av:decimal (RPS.UR_FVT-RG|AvailableRewards farm-id ouro-id))
+                        (cl-a:decimal (RPS.URC_LiveClaimable anhd farm-id pool-id 3 triplet-id ouro-id))
+                        (cl-e:decimal (RPS.URC_LiveClaimable emma farm-id pool-id 3 triplet-id ouro-id))
+                        (lrps-e:decimal (RPS.UR_FVT-RU|LastRps emma farm-id triplet-id ouro-id))
+                        (w-e:decimal (RPS.URC_ScoreEntityUserWeight emma farm-id pool-id 3 triplet-id))
+                    )
+                    (map print
+                      [ (format "<(SOLV-02)> L-before={} EMMA-last-rps={} EMMA-w={}" [L-before lrps-e w-e])
+                        (format "<(SOLV-02)> available={} ANHD-claim={} EMMA-claim={} SUM={}"
+                            [av cl-a cl-e (+ cl-a cl-e)])
+                        (expect (format "<<SOLV-3>> EMMA is anchored at the CURRENT index: last-rps={} L={}" [lrps-e L-before])
+                            true (= lrps-e L-before))
+                        (expect (format "<<SOLV-4>> EMMA earns NOTHING retroactively: claim={}" [cl-e])
+                            true (= cl-e 0.0))
+                        (expect (format "<<SOLV-5>> LANE SOLVENT: owed={} available={}" [(+ cl-a cl-e) av])
+                            true (<= (+ cl-a cl-e) av)) ])
+                    "")))))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-SOLV-03 — second inject, then EMMA's weight GROWS, then DRAIN")
+(print "=== TX-SOLV-03 ======================================================")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "PK_Emma", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps": [] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (anhd:string KST.ANHD)
+        (emma:string KST.EMMA)
+        (ouro-id:string "OURO-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+        (ref-SWP:module{SwapperV5} SWP)
+        (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+    )
+    (let
+        (
+            (pool-id:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
+            (silver-score:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
+            (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
+            (swpair:string "W|DLK-98c486052a51|OURO-98c486052a51|DWK-98c486052a51")
+        )
+        (let
+            (
+                (triplet-id:string (ref-SCR::UR_SCR|ScoreTripletId silver-score))
+                (lp-id:string (ref-SWP::UR_TokenLP swpair))
+            )
+            ;;1] SECOND inject -- now BOTH stakers carry a positive index delta.
+            (ref-TS02-C3::AQP-FVT|CC_Inject patron patron farm-id ouro-id 100.0)
+            (let
+                (
+                    (av2:decimal (RPS.UR_FVT-RG|AvailableRewards farm-id ouro-id))
+                    (cl-a2:decimal (RPS.URC_LiveClaimable anhd farm-id pool-id 3 triplet-id ouro-id))
+                    (cl-e2:decimal (RPS.URC_LiveClaimable emma farm-id pool-id 3 triplet-id ouro-id))
+                )
+                (map print
+                  [ (format "<(SOLV-03 after 2nd inject)> available={} ANHD={} EMMA={} SUM={}"
+                        [av2 cl-a2 cl-e2 (+ cl-a2 cl-e2)])
+                    (expect (format "<<SOLV-6>> SOLVENT after 2nd inject: owed={} available={}"
+                        [(+ cl-a2 cl-e2) av2])
+                        true (<= (+ cl-a2 cl-e2) av2)) ])
+                ;;2] EMMA'S WEIGHT GROWS WHILE SHE IS OWED. The farm's own stake flow runs, so it
+                ;;   SHOULD settle her at the old weight first and re-anchor. If the settle is not
+                ;;   exact, the lane goes insolvent here and nowhere else.
+                (if (< (ref-DPTF::UR_AccountSupply lp-id emma) 40.0)
+                    (ref-TS01-C1::DPTF|C_Transfer patron anhd emma lp-id 40.0 true)
+                    "funded")
+                (ref-TS02-C3::AQP-POOL|CC_StakeTrueFungible patron emma emma pool-id lp-id 40.0)
+                (let
+                    (
+                        (av3:decimal (RPS.UR_FVT-RG|AvailableRewards farm-id ouro-id))
+                        (cl-a3:decimal (RPS.URC_LiveClaimable anhd farm-id pool-id 3 triplet-id ouro-id))
+                        (cl-e3:decimal (RPS.URC_LiveClaimable emma farm-id pool-id 3 triplet-id ouro-id))
+                        (w-a3:decimal (RPS.URC_ScoreEntityUserWeight anhd farm-id pool-id 3 triplet-id))
+                        (w-e3:decimal (RPS.URC_ScoreEntityUserWeight emma farm-id pool-id 3 triplet-id))
+                        (div3:decimal (RPS.URC_ScoreEntityMemberTier2Divisor farm-id 3 triplet-id))
+                    )
+                    (map print
+                      [ (format "<(SOLV-03 after EMMA grows)> w-a={} w-e={} divisor={}" [w-a3 w-e3 div3])
+                        (format "<(SOLV-03)> available={} ANHD={} EMMA={} SUM={}"
+                            [av3 cl-a3 cl-e3 (+ cl-a3 cl-e3)])
+                        (expect (format "<<SOLV-7>> partition intact: Sum(w)={} divisor={}" [(+ w-a3 w-e3) div3])
+                            true (< (abs (- div3 (+ w-a3 w-e3))) 0.000001))
+                        (expect (format "<<SOLV-8>> SOLVENT after a mid-accrual weight GROWTH: owed={} available={}"
+                            [(+ cl-a3 cl-e3) av3])
+                            true (<= (+ cl-a3 cl-e3) av3)) ])
+                    ;;3] DRAIN. Everyone who is owed collects. The pot must never go negative.
+                    (if (> cl-a3 0.0)
+                        (ref-TS02-C3::AQP-FVT|CC_Collect anhd anhd farm-id 3 triplet-id ouro-id)
+                        "ANHD owed nothing")
+                    (if (> (RPS.URC_LiveClaimable emma farm-id pool-id 3 triplet-id ouro-id) 0.0)
+                        (ref-TS02-C3::AQP-FVT|CC_Collect emma emma farm-id 3 triplet-id ouro-id)
+                        "EMMA owed nothing")
+                    (let
+                        (
+                            (av4:decimal (RPS.UR_FVT-RG|AvailableRewards farm-id ouro-id))
+                            (mv4:decimal (RPS.UR_FVT-MV|AvailableRewards farm-id triplet-id ouro-id))
+                            (cl-a4:decimal (RPS.URC_LiveClaimable anhd farm-id pool-id 3 triplet-id ouro-id))
+                            (cl-e4:decimal (RPS.URC_LiveClaimable emma farm-id pool-id 3 triplet-id ouro-id))
+                        )
+                        (map print
+                          [ (format "<(SOLV-03 DRAINED)> available={} member-vault={} ANHD-left={} EMMA-left={}"
+                                [av4 mv4 cl-a4 cl-e4])
+                            (expect (format "<<SOLV-9>> THE POT NEVER GOES NEGATIVE: available={}" [av4])
+                                true (>= av4 0.0))
+                            (expect (format "<<SOLV-10>> the member vault never goes negative: {}" [mv4])
+                                true (>= mv4 0.0))
+                            (expect (format "<<SOLV-11>> STILL SOLVENT after the drain: owed={} available={}"
+                                [(+ cl-a4 cl-e4) av4])
+                                true (<= (+ cl-a4 cl-e4) av4)) ])
+                        ""))))))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-SOLV-04 — the EVICT pay path: inject, then the OWNER evicts both legs")
+(print "=== TX-SOLV-04 ======================================================")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 100000000)(env-gas 0)
+(env-sigs
+  [ { "key": "PK_AncientHodler", "caps": [] }
+    { "key": "PK_Emma", "caps": [] }
+    { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263", "caps": [] } ])
+(let
+    (
+        (patron:string KST.ANHD)
+        (anhd:string KST.ANHD)
+        (emma:string KST.EMMA)
+        (ouro-id:string "OURO-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+    )
+    (let
+        (
+            (pool-id:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
+            (silver-score:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
+            (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
+        )
+        (let
+            (
+                (triplet-id:string (ref-SCR::UR_SCR|ScoreTripletId silver-score))
+            )
+            ;;fresh accrual so there is something to evict
+            (ref-TS02-C3::AQP-FVT|CC_Inject patron patron farm-id ouro-id 100.0)
+            (let
+                (
+                    (av-pre:decimal (RPS.UR_FVT-RG|AvailableRewards farm-id ouro-id))
+                    (plan:[object] (AQP-EVCT.URHC_BuildEvictPlans farm-id))
+                )
+                (let
+                    (
+                        (owed-pre:decimal (fold (+) 0.0 (map (lambda (p:object) (at "claimable" p)) plan)))
+                    )
+                    (map print
+                      [ (format "<(SOLV-04 plan legs)> {}  owed={}  available={}"
+                            [(length plan) owed-pre av-pre])
+                        (expect (format "<<SOLV-12>> the EVICT PLAN is solvent: owed={} available={}"
+                            [owed-pre av-pre])
+                            true (<= owed-pre av-pre)) ])
+                    ;;EVICT every leg the plan names, exactly as the cronoton does
+                    (map (lambda (p:object)
+                            (ref-TS02-C3::AQP-EVCT|CC_EvictSingleReward
+                                patron anhd farm-id (at "beneficiary" p)
+                                (at "score-entity-type" p) (at "score-entity-id" p)
+                                (at "reward-dptf-id" p)))
+                         plan)
+                    (let
+                        (
+                            (av-post:decimal (RPS.UR_FVT-RG|AvailableRewards farm-id ouro-id))
+                            (mv-post:decimal (RPS.UR_FVT-MV|AvailableRewards farm-id triplet-id ouro-id))
+                            (left:decimal
+                                (fold (+) 0.0 (map (lambda (p:object) (at "claimable" p))
+                                    (AQP-EVCT.URHC_BuildEvictPlans farm-id))))
+                        )
+                        (map print
+                          [ (format "<(SOLV-04 EVICTED)> available {} -> {}  member-vault={}  legs-left-owed={}"
+                                [av-pre av-post mv-post left])
+                            (expect (format "<<SOLV-13>> THE POT NEVER GOES NEGATIVE AFTER EVICT: available={}" [av-post])
+                                true (>= av-post 0.0))
+                            (expect (format "<<SOLV-14>> SOLVENT after evict: owed={} available={}" [left av-post])
+                                true (<= left av-post)) ])
+                        "")))))) 
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-SOLV-05 — THE CAP ITSELF, at its boundaries")
+(print "=== TX-SOLV-05 ======================================================")
+(namespace "ouronet-ns")
+;;WHY THE CAP IS PINNED AS A PURE FUNCTION RATHER THAN DRIVEN FROM A SHORT LANE.
+;;
+;;No sequence this contract permits produces an underfunded lane -- that is exactly what
+;;<<SOLV-1>>..<<SOLV-14>> establish, and why the mainnet 191.686907837766101012401524 could
+;;not be reproduced here. So there is no fixture that makes the cap FIRE end to end, and a
+;;guard nothing exercises is a guard that can quietly become a no-op.
+;;
+;;`UC_CapToPot` is a `UC_` -- pure compute, no reads, no capability -- so its behaviour can be
+;;pinned directly at the three boundaries that matter. The integration proof is the pair above
+;;and below it: every solvent scenario is UNCHANGED by the cap's presence (<<SOLV-9>> still
+;;lands the pot on exactly 0), and <<SOLV-19>> shows the deferral term is 0 on a healthy lane,
+;;so a collect still says "paid in full" when it is.
+(let
+    (
+        (anhd:string KST.ANHD)
+        (ouro-id:string "OURO-98c486052a51")
+        (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+        (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+    )
+    (let
+        (
+            (pool-id:string (ref-U|DALOS::UDC_Makeid "DHOuroLp"))
+            (farm-id:string (ref-U|DALOS::UDC_Makeid "OuroLpFarm"))
+            (silver-score:string (ref-U|DALOS::UDC_Makeid "SilverSnakePower"))
+        )
+        (let
+            (
+                (triplet-id:string (ref-SCR::UR_SCR|ScoreTripletId silver-score))
+            )
+            (map print
+              [ (expect "<<SOLV-15>> a claim the pot CAN fund passes through untouched"
+                    40.0 (RPS.UC_CapToPot 40.0 100.0))
+                (expect "<<SOLV-16>> a claim the pot CANNOT fund is capped AT the pot"
+                    60.0 (RPS.UC_CapToPot 100.0 60.0))
+                ;;THE EXACT MAINNET SHAPE: a pot already underwater. OuroLpFarm|OURO stood at
+                ;;-156.499164994671775788496640 while a 23.864851749759404680343394 leg was
+                ;;asking to be paid. Unclamped, that leg took the OURO out of CustodiansVault.
+                (expect "<<SOLV-17>> a NEGATIVE pot funds nothing -- the mainnet shape"
+                    0.0 (RPS.UC_CapToPot 23.864851749759404680343394 -156.499164994671775788496640))
+                (expect "<<SOLV-18>> an empty pot funds nothing"
+                    0.0 (RPS.UC_CapToPot 1.0 0.0))
+                ;;AND THE DEFERRAL IS ZERO WHEN THE LANE IS HEALTHY, which is what keeps the cap
+                ;;from becoming a theft in the ordinary case: pending still resets to 0, because
+                ;;0 is what is genuinely left unpaid.
+                (expect "<<SOLV-19>> a solvent lane defers NOTHING"
+                    0.0
+                    (RPS.URC_CollectShortfall anhd pool-id farm-id 3 triplet-id ouro-id)) ])
+            "")))
+(commit-tx)

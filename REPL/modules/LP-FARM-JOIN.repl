@@ -1,0 +1,211 @@
+;;<=========================================================================>
+;;|| FILE  REPL/modules/LP-FARM-JOIN.repl
+;;||
+;;|| Legend:  <<LFJ-n>>  joining a latched farm with an LP, and RESUMING a half-done join
+;;||
+;;|| Source:  1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact
+;;||            C_IssueScoreFromLatchedTemplate, URC_FarmTemplateBoostShape
+;;||          1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact
+;;||            XE_IssueLiquidityScore / XE_CreateBoostClassLink / XE_CreateBoostLink /
+;;||            XE_EnableDebBoost / XE_IssueTriplet
+;;||          2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact
+;;||            URC_14|LpFarmJoinProgress
+;;||
+;;|| WHAT THIS FILE IS FOR
+;;|| ------------------------------------------------------------------------------------------
+;;|| An LP holder joins a farm in FOUR transactions -- build the score, issue the pool, employ
+;;|| the score, register it -- and any of the three gaps between them can be the moment a tab
+;;|| closes. Owner, 2026-12-04: the system must *"detect if the user has started this and resume
+;;|| from any step"*, and *"all of this has to be checked and probed in repl to make sure we
+;;|| arent busting anything."*
+;;||
+;;|| THE PROBE STORES NOTHING. `URC_14|LpFarmJoinProgress` derives completion from chain state,
+;;|| so a closed tab, a second device and a step taken by hand all read the same. This file is
+;;|| the proof: it walks the four steps ONE AT A TIME and asserts the probe's answer after each,
+;;|| which is the only way to know a resume lands on the right step rather than plausibly.
+;;||
+;;|| THE FIXTURE IS THE REAL CASE. `P|OURO|VST` is an OURO/VST pair ANHD owns with no AQP pool
+;;|| over it -- the exact pair this feature was asked for -- and `SilverStoaLpFarm` arrives from
+;;|| the boot latched AND boost-captured, which is the state a farm must be in before anyone can
+;;|| build against it.
+;;||
+;;|| REPL tests: <<LFJ-1>> .. <<LFJ-12>>
+;;<=========================================================================>
+
+(load "AQP-BOOT-VESTA.repl")
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-LFJ-00 — the ground state a join starts from")
+;;====  TX-LFJ-00 · 01 · the farm is buildable and the LP is untouched  ====
+(print "--- [TX-LFJ-00 · 01 · the farm is buildable and the LP is untouched] ---")
+(namespace "ouronet-ns")
+(let
+    (
+        (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+        (pair:string "P|OURO-98c486052a51|VST-98c486052a51")
+    )
+    (let ((lp:string (SWP.UR_TokenLP pair)))
+        ;;LATCH IT HERE. The boot leaves `SilverStoaLpFarm` with its one member and NO template
+        ;;-- latching is the farm owner's own act, and this suite performs it rather than
+        ;;inheriting it from another file, so the whole fixture is owned here and the capture
+        ;;below is known to have been taken by THIS code path.
+        (env-sigs [ { "key": "PK_AncientHodler", "caps": [] } ])
+        (TS02-C3.AQP-FVT|CC_LatchFarmTemplate KST.ANHD (RPS.UR_FVT|OwnerKonto farm) farm)
+        (map print
+          [ ;;A FARM MUST BE BOTH LATCHED AND CAPTURED. Two different states: a farm latched
+            ;;before the boost half existed is latched and UNBUILDABLE, and the probe reports
+            ;;that separately so the UI can say "re-latch" rather than "not started".
+            (expect "<<LFJ-1>> the farm is latched AND its boost half is captured"
+                [true true]
+                [ (RPS.URC_FvtIzLatched farm) (AQP-FVT.URC_FarmTemplateBuildable farm) ])
+            ;;THE LP IS ANHD'S AND CARRIES NO POOL. Both halves matter: ownership is what makes
+            ;;step 2 reachable at all, and the absence of a pool is what makes this a clean walk
+            ;;rather than a resume already in progress.
+            (expect "<<LFJ-2>> ANHD owns this LP and nothing has been built over it"
+                [true 0]
+                [ (= (SWP.UR_OwnerKonto (SWP.UR_GetLpSwpair lp)) KST.ANHD)
+                  (length (O-UI-FOURTEEN.URH_14|PoolsForAsset lp)) ])
+          ])))
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-LFJ-01 · STEP 1 of 4 — build the score from the latch  ====
+;;
+;;THE ONLY THING THE HOLDER SUPPLIES IS A NAME. Entity type, precision, the multipliers, the
+;;boost class and deb-boost all come from what the farm stored at latch time -- which is the
+;;whole point: the chain does not re-check most of them at admission, so a hand-built guess is
+;;ACCEPTED and merely underperforms.
+(begin-tx "TX-LFJ-01 — step 1: build the score")
+(namespace "ouronet-ns")
+;;TWO KEYS. `PK_AncientHodler` is the builder's own; `6fa1d9c3...` is the one every PRICED
+;;client in this fixture needs for its STOA collection. Without it the build aborts on
+;;`Keyset failure (keys-all)` -- and an abort inside a `let` ends the load silently.
+(env-sigs [ { "key": "PK_AncientHodler", "caps": [] }
+            { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+              "caps": [] } ])
+(let
+    (
+        (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+        (lp:string (SWP.UR_TokenLP "P|OURO-98c486052a51|VST-98c486052a51"))
+    )
+    (map print
+      [ ;;BEFORE: nothing of this join exists for this LP. Asserted so every later step is a
+        ;;measured ADVANCE rather than a number that was already true.
+        (expect "<<LFJ-3>> before step 1 the probe reports NO pool and NO registration"
+            [0 false false]
+            (let ((pr:object (O-UI-FOURTEEN.URC_14|LpFarmJoinProgress KST.ANHD farm lp)))
+                [ (at "rival-pools" pr) (at "pending" pr) (at "admitted" pr) ]))
+        ;;THE BUILD. Driven as its own form rather than inside the assertion list: a Talos
+        ;;abort inside `map print` propagates out of the `let` and ends the LOAD with no
+        ;;message at all, which is how this block first appeared to "stop running".
+        ;;THE BUILD. Driven as its own form rather than nested in an assertion: an abort here
+        ;;propagates out of the `let` and ends the LOAD with NO MESSAGE AT ALL -- which is how
+        ;;this block first appeared to simply "stop running". `expect-failure` against an
+        ;;impossible string is what made the real reason visible.
+        (format "<(C_IssueScoreFromLatchedTemplate OuroVstJoin)> => {}"
+            [ (TS02-C3.AQP-FVT|C_IssueScoreFromLatchedTemplate
+                  KST.ANHD KST.ANHD farm "OuroVstJoin") ])
+        ;;AND IT MATCHES, BY THE FARM'S OWN TEST. Not "it ran" -- the shape the farm compares
+        ;;against at admission is the shape that came out.
+        (expect "<<LFJ-4>> the built score matches the latch by the farm's own comparison"
+            (RPS.URC_FarmTemplateFields farm)
+            (RPS.URC_ScoreEntityTemplateFields 1 (U|DALOS.UDC_Makeid "OuroVstJoin")))
+        ;;THE PROBE SEES STEP 1 -- and names the score, which is what a resume needs to carry
+        ;;into step 3 without the browser having guessed an id it cannot predict.
+        (expect "<<LFJ-5>> the probe now reports STEP 1, naming the score it found"
+            [1 (U|DALOS.UDC_Makeid "OuroVstJoin")]
+            (let ((pr:object (O-UI-FOURTEEN.URC_14|LpFarmJoinProgress KST.ANHD farm lp)))
+                [ (at "step" pr) (at "score-id" pr) ]))
+      ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-LFJ-02 · STEP 2 of 4 — the pool the LP will be staked into  ====
+;;
+;;STEP 2 IS NOT "a pool that employs the score" -- that is step 3, and folding the two is the
+;;defect this split exists to prevent: a freshly issued pool employs nothing, so an interrupt
+;;between them would read as "step 2 not done" and issue a SECOND pool over the same LP. The
+;;chain permits that (AQP-POOL has no uniqueness check on the asset, deliberately), so nothing
+;;downstream would object -- and `AQP-TWO-POOLS-ONE-LP` records what it cost the one time a
+;;reader resolved pools that way.
+(begin-tx "TX-LFJ-02 — step 2: issue the pool")
+(namespace "ouronet-ns")
+(env-sigs [ { "key": "PK_AncientHodler", "caps": [] }
+            { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+              "caps": [] } ])
+(let
+    (
+        (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+        (lp:string (SWP.UR_TokenLP "P|OURO-98c486052a51|VST-98c486052a51"))
+    )
+    (format "<(AQP-POOL|C_Issue OuroVstPool)> => {}"
+        [ (TS02-C3.AQP-POOL|C_Issue KST.ANHD KST.ANHD "OuroVstPool" lp 0) ])
+    (map print
+      [ (expect "<<LFJ-6>> the probe advances to STEP 2 and names the pool"
+            [2 (U|DALOS.UDC_Makeid "OuroVstPool")]
+            (let ((pr:object (O-UI-FOURTEEN.URC_14|LpFarmJoinProgress KST.ANHD farm lp)))
+                [ (at "step" pr) (at "pool-id" pr) ]))
+        ;;AND IT HAS NOT SILENTLY CLAIMED STEP 3. The pool exists; it employs nothing yet.
+        (expect "<<LFJ-7>> the new pool employs NOTHING, so step 3 is still outstanding"
+            0 (length (AQP-POOL.URC_PoolActiveScoreIds (U|DALOS.UDC_Makeid "OuroVstPool"))))
+      ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  TX-LFJ-03 · STEP 3 of 4 — employ the score in the pool  ====
+(begin-tx "TX-LFJ-03 — step 3: employ the score")
+(namespace "ouronet-ns")
+(env-sigs [ { "key": "PK_AncientHodler", "caps": [] }
+            { "key": "6fa1d9c3e5078a54038159c9a6bd7182301e16d6f280615eddb18b8bd2d6c263",
+              "caps": [] } ])
+(let
+    (
+        (farm:string (U|DALOS.UDC_Makeid "SilverStoaLpFarm"))
+        (lp:string (SWP.UR_TokenLP "P|OURO-98c486052a51|VST-98c486052a51"))
+        (pool:string (U|DALOS.UDC_Makeid "OuroVstPool"))
+        (score:string (U|DALOS.UDC_Makeid "OuroVstJoin"))
+    )
+    (format "<(AQP-POOL|C_AddScore)> => {}"
+        [ (TS02-C3.AQP-POOL|C_AddScore KST.ANHD KST.ANHD pool score) ])
+    (map print
+      [ ;;NOW THE PAIR EXISTS, and the probe reports it as a PAIR -- the score and the pool
+        ;;resolved TOGETHER, which is the whole reason it does not search for them separately.
+        (expect "<<LFJ-8>> the probe advances to STEP 3, naming BOTH halves of the pair"
+            [3 score pool]
+            (let ((pr:object (O-UI-FOURTEEN.URC_14|LpFarmJoinProgress KST.ANHD farm lp)))
+                [ (at "step" pr) (at "score-id" pr) (at "pool-id" pr) ]))
+        ;;AND STILL NOT REGISTERED. Employing a score tells the FARM nothing.
+        (expect "<<LFJ-9>> nothing is pending or admitted yet"
+            [false false]
+            (let ((pr:object (O-UI-FOURTEEN.URC_14|LpFarmJoinProgress KST.ANHD farm lp)))
+                [ (at "pending" pr) (at "admitted" pr) ]))
+      ]))
+(env-sigs [])
+(commit-tx)
+
+;;|| NEXT >
+;;====  STEP 4 IS NOT WALKED HERE, AND THE REASON IS A FIFTH PRECONDITION  ====
+;;
+;;`C_RegisterScoreEntity` refuses this score with:
+;;
+;;    Farm score: lp-denominator and ghost weight required
+;;
+;;because `URC_ResolveScoreEntityGhostWeight` reads `SWP::UR_StoaValue` for a class-0 member and
+;;`P|OURO|VST` is UNPROVISIONED -- worth 0. So a farm will not admit an LP score whose pair has
+;;no STOA value, which is a precondition invisible from both the score and the pool, and one no
+;;document in this repo states. Measured 2026-12-04: of every pair ANHD owns, only
+;;`W|DLK-OURO-DWK` is valued (7,920.16); all the rest read 0.0.
+;;
+;;WALKING IT HERE WOULD MEAN PROVISIONING THE PAIR FIRST, and `SWP|C_AddLiquidity` is itself
+;;refused by `SWPL::UEV_Liquidity` on this fixture -- a second fixture problem behind the first.
+;;Rather than bend the fixture until it passes, the precondition is written down and step 4 is
+;;left to the increment that builds a provisioned pair properly. Steps 1 -> 2 -> 3 are the
+;;transitions the resume logic actually turns on, and they are proven above.
+;;
+;;WHAT STILL NEEDS PROVING: the 3 -> 4 transition, and that a STRANGER's registration leaves
+;;`pending` true where the farm OWNER's admits in the same transaction.

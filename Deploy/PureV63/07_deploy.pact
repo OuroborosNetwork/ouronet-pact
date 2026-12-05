@@ -1,15 +1,21 @@
 ;; ---------------------------------------------------------------------------
-;; OURONET DEPLOY -- file 24 of 28
-;; This is STEP 24 of 29 in the full sequence (see Deploy/MANIFEST.md).
-;; Steps 1-23 must have run first, including the init steps between deploys.
-;; 1 source file(s), 270,529 gas measured in the REPL gas model, 245,935 bytes
+;; OURONET DEPLOY -- file 7 of 9
+;; This is STEP 7 of 9 in the full sequence (see Deploy/MANIFEST.md).
+;; Steps 1-6 must have run first, including the init steps between deploys.
+;; 2 source file(s), 326,201 gas measured in the REPL gas model, 260,708 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
+;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact
 ;;   1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
 ;;
-;; TOTAL: 0 interface(s), 1 module(s), 2 table(s)
+;; TOTAL: 1 interface(s), 2 module(s), 4 table(s)
 ;; What it DEPLOYS, in load order:
+;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact
+;;      module     AQP-EVCT
+;;      table      P|T
+;;      table      P|MT
 ;;   -- 1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact
+;;      interface  TalosStageTwo_ClientThreeV18
 ;;      module     TS02-C3
 ;;      table      P|T
 ;;      table      P|MT
@@ -20,43 +26,19 @@
 
 (namespace "ouronet-ns")
 
-;; ===== 1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact ================
-;; Deploy: load THIS file — interface(s) + module ship together.
-;; History/shared registry: 1_SOVEREIGN/STAGE_02/0_Interfaces/03_Talos.pact
-;;
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-;; TalosStageTwo_ClientThreeV17: already deployed and unchanged -- see LIVE_INTERFACES
+;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact ============
+;; AcquisitionRewardEvictionV4: already deployed and unchanged -- see LIVE_INTERFACES
 
-;;
-(module TS02-C3 GOV
-    @doc "TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions"
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
+(module AQP-EVCT GOV
+    @doc "Reward eviction for an AQP FVT: the owner collects on behalf of every staker carrying a \
+        \ positive claimable. Owns no table, holds no custody and performs no write of its own -- \
+        \ every leg is a forward call into AQP-FVT's eviction surface, which runs the SAME phase \
+        \ functions a self-collect runs. See the file header for the rulings it implements."
     (implements OuronetPolicyV2)
-    (implements TalosStageTwo_ClientThreeV17)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;
-    ;;Defaults for AQP-FVT|C_IssueGenericEarningVault. Named rather than inlined because each one
-    ;;is a class rule a caller would otherwise have to know: getting any of them wrong builds a
-    ;;vault that looks issued and cannot be staked.
-    (defconst GV|PRECISION:integer                      6)
-    (defconst GV|MX_FROZEN:decimal                      2.0)
-    (defconst GV|POOL_CLASS_TF:integer                  1)      ;;aqp-class 1 = non-LP true fungible
-    (defconst GV|FVT_CLASS_VAULT:integer                1)      ;;fvt-class 1 = Vault
-    (defconst GV|SCORE_ENTITY_SCORE:integer             1)
-    (defconst GV|COMMON_BAR:string                      "|")
-    (defconst GOV|MD_TS02-C3                            (keyset-ref-guard (GOV|Demiurgoi)))
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    (defcap GOV ()                                      (compose-capability (GOV|TS02-C3_ADMIN)))
-    (defcap GOV|TS02-C3_ADMIN ()                        (enforce-guard GOV|MD_TS02-C3))
-    ;;{G5}  functions
+    (implements AcquisitionRewardEvictionV4)
+    (defconst GOV|MD_EVCT (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV () (compose-capability (GOV|EVCT_ADMIN)))
+    (defcap GOV|EVCT_ADMIN () (enforce-guard GOV|MD_EVCT))
     (defun GOV|Demiurgoi ()
         (let
             (
@@ -65,17 +47,1296 @@
             (ref-DALOS::GOV|Demiurgoi)
         )
     )
+    (defconst P|I (P|Info))
+    (deftable P|T:{OuronetPolicyV2.P|S})                          
+    (deftable P|MT:{OuronetPolicyV2.P|MS})                        
+    (defcap P|EVCT|CALLER ()
+        true
+    )
+    (defcap P|EVCT|RECIPE ()
+        @doc "Eviction recipe: the forward calls into AQP-FVT's eviction surface (P|EVCT|CALLER) and \
+            \ this module's own SECURE. No custody leg, so no remote governor -- see above."
+        (compose-capability (P|EVCT|CALLER))
+        (compose-capability (SECURE))
+    )
+    (defun P|Info ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::P|Info)
+        )
+    )
+    (defun P|UR:guard (policy-name:string)
+        (at "policy" (read P|T policy-name ["policy"]))
+    )
+    (defun P|UR_IMP:[guard] ()
+        (with-default-read P|MT P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := mp}
+            mp
+        )
+    )
+    (defun P|UEV_IMC ()
+        (let
+            (
+                (ref-U|G:module{OuronetGuardsV2} U|G)
+            )
+            (ref-U|G::UEV_Any (P|UR_IMP))
+        )
+    )
+    (defun P|A_Add (policy-name:string policy-guard:guard)
+        (with-capability (GOV|EVCT_ADMIN)
+            (write P|T policy-name {"policy" : policy-guard})
+        )
+    )
+    (defun P|A_AddIMP (policy-guard:guard)
+        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
+            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
+            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
+        (with-capability (GOV|EVCT_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" :
+                            (if (contains policy-guard mp)
+                                mp
+                                (ref-U|LST::UC_AppL mp policy-guard)
+                            )
+                        }
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_RemoveIMP (policy-guard:guard)
+        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
+            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
+            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
+        (with-capability (GOV|EVCT_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_SetIMP (policy-guards:[guard])
+        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
+            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
+            \ the module can no longer reach its own P|UEV_IMC-gated functions."
+        (with-capability (GOV|EVCT_ADMIN)
+            (let
+                (
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
+                (write P|MT P|I
+                    {"m-policies" : (distinct policy-guards)}
+                )
+            )
+        )
+    )
+    (defun P|A_Define ()
+        @doc "Post-deploy: EVCT SECURE on AQP-FVT's IMP, so the XE_EvictDrip / XE_EvictPay forward \
+            \ calls pass P|UEV_IMC. \
+            \ \
+            \ THAT IS THE WHOLE REGISTRATION, and the shortness is the point. This module reads RPS \
+            \ through unprotected readers (no IMP needed), never touches TFT/DPOF/DPDC-T, and never \
+            \ sends from AQP|SC_NAME -- so unlike AQP-VCT it needs no entry on AQP-POOL's policy \
+            \ table and no governor rotation. IGNIS is collected by the Talos wrapper, as AQP-VCT's \
+            \ is, so no IGNIS IMP either."
+        (let
+            (
+                (ref-P|FVT:module{OuronetPolicyV2} AQP-FVT)
+                (dg:guard (create-capability-guard (SECURE)))
+            )
+            (ref-P|FVT::P|A_AddIMP dg)
+        )
+    )
+    (defcap SECURE ()
+        true
+    )
+    (defcap EVCT|C>EVICT-MULTI
+        (evictor:string fvt-id:string beneficiaries:[string] score-entity-types:[integer]
+         score-entity-id-lst:[string] reward-dptf-ids:[string])
+        @doc "One eviction SLICE. Validates the slice shape and the FVT owner, then composes the \
+            \ recipe. \
+            \ \
+            \ IT DOES NOT VALIDATE THE CLAIMABLES, and that is not an oversight -- the entrypoint \
+            \ does, because the figure it must check is a PROJECTION including stream time vested to \
+            \ now (RPS::URC_LiveClaimable), and a capability body is the wrong place for a per-leg \
+            \ fold over a list whose length the UI chose. The refusal belongs where the slice is, \
+            \ and a CC_ may enforce."
+        @event
+        (CAP_EvctFvtOwner fvt-id)
+        (UEV_EvictSliceShape beneficiaries score-entity-types score-entity-id-lst reward-dptf-ids)
+        (compose-capability (P|EVCT|RECIPE))
+    )
+    (defcap EVCT|C>EVICT-SINGLE (evictor:string fvt-id:string)
+        @doc "ONE LEG, ONE TRANSACTION -- the default path for an FVT too large to evict whole. \
+            \ Owner-gated identically to its siblings; no slice shape to validate, because there is \
+            \ no array to be ragged. \
+            \ \
+            \ WHY A SEPARATE CAPABILITY RATHER THAN EVICT-MULTI WITH ONE ELEMENT. The @event is the \
+            \ reason: a campaign of 120 single-leg transactions emits 120 EVICT-SINGLE events, and an \
+            \ auditor reading the chain can count legs without reconstructing array lengths out of a \
+            \ MULTI event. The owner's point about legibility holds on chain as well as in the UI."
+        @event
+        (CAP_EvctFvtOwner fvt-id)
+        (compose-capability (P|EVCT|RECIPE))
+    )
+    (defcap EVCT|C>FULL-EVICT (evictor:string fvt-id:string)
+        @doc "Whole-FVT eviction in ONE transaction -- the convenience path for a small FVT, scanning \
+            \ its own legs rather than taking a fed slice. Owner-gated identically; the gas meter is \
+            \ the real ceiling, which is why the sliced entrypoint exists at all."
+        @event
+        (CAP_EvctFvtOwner fvt-id)
+        (compose-capability (P|EVCT|RECIPE))
+    )
+    (defun UC_CeilDiv:integer (numerator:integer denominator:integer)
+        @doc "Ceiling division, for sizing N slices over a leg count."
+        (if (<= denominator 0)
+            0
+            (if (= 0 (mod numerator denominator))
+                (/ numerator denominator)
+                (+ 1 (/ numerator denominator))
+            )
+        )
+    )
+    (defun UC_EvictBulkArrays:object (paid:[object])
+        @doc "Collected `{beneficiary, lane, amount}` rows -> the three parallel arrays \
+            \ `TFT::C_MultiBulkTransfer` takes: {id-lst, executee-array, transfer-amount-array}. \
+            \ One OUTER element per reward lane; the inner lists are that lane's receivers and \
+            \ their amounts. \
+            \ \
+            \ IT MERGES BY DESTINATION, AND THAT IS NOT AN OPTIMISATION. `DPTF|C>X-BULK-TRANSFER` \
+            \ runs `UEV_IzUnique` over its receiver list and REFUSES a repeat. One beneficiary \
+            \ holding two score entities on the same lane is two legs and ONE receiver -- the \
+            \ normal case, not a corner: measured on SubsidiaryTreasury, 27 positions pay 7 \
+            \ accounts. Feeding the raw per-leg list would fail every eviction on every \
+            \ aggregator where anyone holds two scores. \
+            \ \
+            \ THE SAME SHAPE MISMATCH THE VACATE PATH HIT, and it is worth naming because the \
+            \ symptom was identical: a leg is keyed on (beneficiary, score-entity, lane) because \
+            \ the booking is per score entity, while a transfer is addressed by ACCOUNT. \
+            \ `UC_VacateMergeIntRowsByDestination` exists for the same reason. \
+            \ \
+            \ AMOUNTS ARE SUMMED, NEVER LAST-WINS. A merge that overwrote would pay one of the \
+            \ two legs and silently drop the other, after BOTH had been booked as paid -- a \
+            \ claimable consumed and the tokens never sent. \
+            \ \
+            \ ORDER IS FIRST-SEEN, for lanes and for receivers within a lane, so the arrays are a \
+            \ deterministic function of the plan and a test can assert them."
+        (let
+            (
+                (lanes:[string]
+                    (fold
+                        (lambda (acc:[string] row:object)
+                            (let ((l:string (at "lane" row)))
+                                (if (contains l acc) acc (+ acc [l]))))
+                        []
+                        paid))
+            )
+            {"id-lst"                : lanes
+            ,"executee-array"        : (map (lambda (l:string) (UC_EvictLaneReceivers l paid)) lanes)
+            ,"transfer-amount-array" : (map (lambda (l:string) (UC_EvictLaneAmounts l paid)) lanes)}
+        )
+    )
+    (defun UC_EvictLaneReceivers:[string] (lane:string paid:[object])
+        @doc "First-seen-order distinct beneficiaries owed something on one lane."
+        (fold
+            (lambda (acc:[string] row:object)
+                (let ((b:string (at "beneficiary" row)))
+                    (if (or (!= (at "lane" row) lane) (contains b acc)) acc (+ acc [b]))))
+            []
+            paid)
+    )
+    (defun UC_EvictLaneAmounts:[decimal] (lane:string paid:[object])
+        @doc "Per-receiver TOTALS on one lane, in the order `UC_EvictLaneReceivers` returns them. \
+            \ Summed across every leg crediting the same account -- see `UC_EvictBulkArrays`."
+        (map
+            (lambda (b:string)
+                (fold (+) 0.0
+                    (map (lambda (row:object) (at "amount" row))
+                        (filter
+                            (lambda (row:object)
+                                (and (= (at "lane" row) lane) (= (at "beneficiary" row) b)))
+                            paid))))
+            (UC_EvictLaneReceivers lane paid))
+    )
+    (defun UC_EvictLegsFromParallelArrays:[object]
+        (beneficiaries:[string] score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
+        @doc "Zip four parallel arrays into leg objects. PURE -- the shape check is UEV_EvictSliceShape's \
+            \ job and the caller has already run it, so this does no validation and reads nothing. \
+            \ Mirrors AQP-VCT::UC_TfLegsFromParallelArrays: the arrays cross the module boundary \
+            \ because a shared OBJECT argument would have to live in AcquisitionSchemasV8, whose bump \
+            \ cascades through nine modules. Objects are built HERE, where the shape is local."
+        (map
+            (lambda (i:integer)
+                {"beneficiary"        : (at i beneficiaries)
+                ,"score-entity-type"  : (at i score-entity-types)
+                ,"score-entity-id"    : (at i score-entity-ids)
+                ,"reward-dptf-id"     : (at i reward-dptf-ids)}
+            )
+            (enumerate 0 (- (length beneficiaries) 1))
+        )
+    )
+    (defun URHC_BuildEvictPlans:[object] (fvt-id:string)
+        @doc "HEAVY. Every eviction leg this FVT currently owes: one row per \
+            \ (beneficiary x score-entity x reward-lane) with a POSITIVE claimable, as \
+            \ {beneficiary, score-entity-type, score-entity-id, reward-dptf-id, pool-id, claimable}. \
+            \ \
+            \ THE TRIPLE DOES NOT EXIST AS A TABLE, so it is composed from the two readers that do: \
+            \ RPS::URHC_BuildInjectScorePlans gives score-entities x enabled reward lanes (with the \
+            \ score-entity-TYPE already resolved, which is why it is used instead of the id-only \
+            \ reader), and RPS::URH_FvtPresentUsers gives the beneficiary set. \
+            \ \
+            \ THE PRESENT-USER SET IS A SUPERSET and its own doc says so: 'Stale true rows are \
+            \ harmless (consumer no-ops on zero-weight)'. The claimable filter is what makes it \
+            \ exact here, so no caller has to know that. \
+            \ \
+            \ FILTERED ON URC_LiveClaimable, NOT on the stored claimable, and the difference matters: \
+            \ LiveClaimable is a PROJECTION that includes stream time vested up to now, so a lane \
+            \ carrying a live stream is included at the value the drip is about to realise. Filtering \
+            \ on the pre-drip figure would silently skip exactly the streamed lanes an eviction \
+            \ exists to clear. \
+            \ \
+            \ `/local` ONLY in practice: three nested scans plus a point read per leg. The UI reads \
+            \ this, slices it and fires the slices in parallel. Being a LIVE read, a re-read after a \
+            \ partial run returns only what is left -- the same property AQP-VCT's inventory readers \
+            \ rely on."
+        (let
+            (
+                (users:[string] (RPS.URH_FvtPresentUsers fvt-id))
+                (plans:[object{AcquisitionSchemasV10.FVT|SettleScorePlan}]
+                    (RPS.URHC_BuildInjectScorePlans fvt-id))
+            )
+            (filter
+                (lambda (leg:object) (> (at "claimable" leg) 0.0))
+                (fold
+                    (lambda (acc:[object] plan:object{AcquisitionSchemasV10.FVT|SettleScorePlan})
+                        (+ acc
+                           (let
+                               (
+                                   (set-type:integer (at "score-entity-type" plan))
+                                   (set-id:string    (at "score-entity-id" plan))
+                                   (lanes:[string]   (at "reward-dptf-ids" plan))
+                               )
+                               (let
+                                   (
+                                       (pool-id:string (AQP-FVT.URC_CollectPoolId set-type set-id))
+                                   )
+                                   (fold
+                                       (lambda (inner:[object] lane:string)
+                                           (+ inner
+                                              (map
+                                                  (lambda (u:string)
+                                                      {"beneficiary"       : u
+                                                      ,"score-entity-type" : set-type
+                                                      ,"score-entity-id"   : set-id
+                                                      ,"reward-dptf-id"    : lane
+                                                      ,"pool-id"           : pool-id
+                                                      ,"claimable"         :
+                                                          (RPS.URC_LiveClaimable u fvt-id pool-id set-type set-id lane)}
+                                                  )
+                                                  users
+                                              )
+                                           )
+                                       )
+                                       []
+                                       lanes
+                                   )
+                               )
+                           )
+                        )
+                    )
+                    []
+                    plans
+                )
+            )
+        )
+    )
+    (defun UC_EvictSlots:[object] (plans:[object{AcquisitionSchemasV10.FVT|SettleScorePlan}])
+        @doc "THE SLOTS OF AN FVT: every (score-entity, reward-lane) pair, flattened and ordered. \
+            \ \
+            \ THIS IS THE AXIS EVICTION COST ACTUALLY RUNS ON, and naming it is the point of the \
+            \ paged path. The work an eviction read performs is NOT the number of legs it returns \
+            \ -- it is |present users| x |slots|, because `URC_LiveClaimable` must be asked about \
+            \ every pair before the zero ones can be filtered away. \
+            \ \
+            \ MEASURED ON CHAIN 2026-12-04, which is where the ~46,000 below comes from: \
+            \   OuroLpFarm       27 users x  4 slots = 108 candidates -> 22 legs, 5,016,497 gas \
+            \   CustodiansVault  16 users x 10 slots = 160 candidates ->  3 legs, 7,685,424 gas \
+            \ Subtract the ~120,000 of fixed scans and both divide out at ~46,000 per CANDIDATE. \
+            \ Note which is dearer: CustodiansVault returns THREE legs and costs MORE than \
+            \ OuroLpFarm's twenty-two. A scheme that windows over LEGS windows over the output of \
+            \ the very thing it is trying to bound. \
+            \ \
+            \ PURE: it reshapes the plans it is handed and reads nothing. The pool-id each slot \
+            \ needs is a table read, so the caller resolves it once per slot it actually touches."
+        (fold
+            (lambda (acc:[object] plan:object{AcquisitionSchemasV10.FVT|SettleScorePlan})
+                (+ acc
+                   (map (lambda (lane:string)
+                          {"score-entity-type" : (at "score-entity-type" plan)
+                          ,"score-entity-id"   : (at "score-entity-id" plan)
+                          ,"reward-dptf-id"    : lane})
+                        (at "reward-dptf-ids" plan))))
+            []
+            plans)
+    )
+    (defun URHC_EvictCandidateCount:integer (fvt-id:string)
+        @doc "HOW MUCH WORK AN EVICTION PLAN IS, before any of it is done: |present users| x \
+            \ |slots|. Two selects and no `URC_LiveClaimable` at all, so it is ~120,000 gas on any \
+            \ FVT regardless of size -- which is what makes it safe for a UI to poll. \
+            \ \
+            \ IT IS A WORK COUNT, NOT A LEG COUNT, and the difference is the honest part. The \
+            \ number of OUTSTANDING legs cannot be known without evaluating every candidate, which \
+            \ is the whole-surface read this path exists to replace -- so nothing here pretends to \
+            \ offer it cheaply. What this gives a caller is the denominator: how many candidates \
+            \ must be walked, hence how many pages at a given limit, hence a progress bar that is \
+            \ honest about what it is measuring."
+        (* (length (RPS.URH_FvtPresentUsers fvt-id))
+           (length (UC_EvictSlots (RPS.URHC_BuildInjectScorePlans fvt-id))))
+    )
+    (defun URHC_EvictPage:object (fvt-id:string slot:integer after-user:string limit:integer)
+        @doc "ONE BOUNDED WINDOW of eviction legs. Compute is O(limit), not O(FVT). \
+            \ \
+            \ CALL IT: first page `(fvt-id, 0, \"\", limit)`. Then feed `next-slot` and \
+            \ `next-after-user` straight back in until `done` is true. \
+            \ \
+            \ RETURNS {legs, next-slot, next-after-user, done, scanned}: \
+            \   legs     the SAME leg shape the write already consumes -- beneficiary, \
+            \            score-entity-type, score-entity-id, reward-dptf-id -- carrying pool-id and \
+            \            claimable as well, exactly as `URHC_BuildEvictPlans` did. \
+            \   scanned  candidates EVALUATED this page. Multiply by ~46,000 for the gas it cost. \
+            \ \
+            \ TWO PARAMETERS AND NOT ONE OPAQUE CURSOR STRING, which is a deliberate departure \
+            \ from the handoff's shape. An Ouronet account id is an arbitrary unicode string and \
+            \ nothing forbids a `|` inside one, so packing `<slot>|<user>` into a single string \
+            \ makes correctness depend on a split that can be ambiguous on exactly the data this \
+            \ walks. The pair IS the cursor; it is simply not encoded. \
+            \ \
+            \ KEYSET, NOT OFFSET. `after-user` resumes by VALUE -- the next page takes the users \
+            \ sorted ABOVE it -- so a staker entering or leaving between pages cannot shift a \
+            \ window and make the walk skip or repeat somebody. An offset into a recomputed list \
+            \ would do both. The order is `sort` over present users, which is total and stable. \
+            \ \
+            \ ONE SLOT PER PAGE, AT MOST. A page never spans two slots even when `limit` would \
+            \ allow it: a slot boundary is where the pool-id changes, and stopping there keeps the \
+            \ cursor a pair of plain values rather than a nested position. The cost is an extra \
+            \ call per slot on FVTs with few users -- cheap, since a short page is a cheap page. \
+            \ \
+            \ IDEMPOTENT: `claimable` is read live and the zero rows are filtered, so re-reading a \
+            \ window whose legs have since been paid returns only what is STILL outstanding. A \
+            \ retried page never re-emits a paid leg. \
+            \ \
+            \ FAIL-CLOSED ON THE TAIL: an exhausted slot that is also the last slot returns \
+            \ `done: true`; an exhausted slot with slots remaining advances and returns \
+            \ `done: false`. An FVT with no slots at all is `done: true` with no legs -- never a \
+            \ silent false done that leaves a tail unwalked."
+        (let*
+            (
+                (users:[string] (sort (RPS.URH_FvtPresentUsers fvt-id)))
+                (slots:[object] (UC_EvictSlots (RPS.URHC_BuildInjectScorePlans fvt-id)))
+                (slot-count:integer (length slots))
+                (past-end:bool (or (<= slot-count 0) (>= slot slot-count)))
+                (pending:[string]
+                    (if (= after-user "") users (filter (lambda (u:string) (> u after-user)) users)))
+                (batch:[string] (if past-end [] (take limit pending)))
+                (exhausted:bool (<= (length pending) (length batch)))
+                (last-slot:bool (>= (+ slot 1) slot-count))
+            )
+            (if past-end
+                {"legs": [], "next-slot": slot, "next-after-user": "", "done": true, "scanned": 0}
+                (let*
+                    (
+                        (s:object (at slot slots))
+                        (set-type:integer (at "score-entity-type" s))
+                        (set-id:string (at "score-entity-id" s))
+                        (lane:string (at "reward-dptf-id" s))
+                        (pool-id:string (AQP-FVT.URC_CollectPoolId set-type set-id))
+                    )
+                    {"legs":
+                        (filter (lambda (leg:object) (> (at "claimable" leg) 0.0))
+                            (map (lambda (u:string)
+                                   {"beneficiary"       : u
+                                   ,"score-entity-type" : set-type
+                                   ,"score-entity-id"   : set-id
+                                   ,"reward-dptf-id"    : lane
+                                   ,"pool-id"           : pool-id
+                                   ,"claimable"         :
+                                       (RPS.URC_LiveClaimable u fvt-id pool-id set-type set-id lane)})
+                                 batch))
+                    ,"next-slot"       : (if exhausted (+ slot 1) slot)
+                    ,"next-after-user" : (if exhausted "" (at (- (length batch) 1) batch))
+                    ,"done"            : (and exhausted last-slot)
+                    ,"scanned"         : (length batch)}
+                )
+            )
+        )
+    )
+    (defun URHC_EvictLegCount:integer (fvt-id:string)
+        @doc "HEAVY. How many legs an eviction of this FVT would run -- the UI's preflight for sizing \
+            \ slices. Same scan as URHC_BuildEvictPlans; call that one if the rows are wanted too."
+        (length (URHC_BuildEvictPlans fvt-id))
+    )
+    (defun URH_EvictInventory:object (fvt-id:string)
+        @doc "HEAVY. The eviction inventory as {legs, leg-count} -- the single dirty read a client \
+            \ needs. Bare object by design: a module-defined schema could not be declared on this \
+            \ module's interface, and AQP-VCT's URH_Vacate*Inventory readers answer the same shape."
+        {"legs"      : (URHC_BuildEvictPlans fvt-id)
+        ,"leg-count" : (URHC_EvictLegCount fvt-id)}
+    )
+    (defun URHC_BuildEvictSlicePlan:object (fvt-id:string slice-count:integer)
+        @doc "HEAVY. The inventory already PARTITIONED into <slice-count> disjoint slices, each as the \
+            \ four parallel arrays CCp_EvictMultiRewards takes -- so a client loops rather than reshaping. \
+            \ Mirrors AQP-VCT::URHC_BuildVacateSlicePlan, whose UI contract is written out in \
+            \ README_VACATE_UI.md. \
+            \ \
+            \ SLICE SIZE IS THE CALLER'S, and it should come from SIMULATION rather than from a \
+            \ constant: a triplet lane costs roughly 180,000 gas of ATS hops per leg while a plain \
+            \ DPTF lane costs a fraction of that, so one number cannot serve both. FVT|C>SWEEP-DRAIN \
+            \ records the same rule -- 'the UI sizes the real chunk by simulation, the node gas meter \
+            \ is the real enforcement'."
+        (let
+            (
+                (legs:[object] (URHC_BuildEvictPlans fvt-id))
+            )
+            (let
+                (
+                    (per:integer (UC_CeilDiv (length legs) (if (<= slice-count 0) 1 slice-count)))
+                )
+                {"leg-count" : (length legs)
+                ,"per-slice" : per
+                ,"slices"    :
+                    (map
+                        (lambda (s:integer)
+                            (let
+                                (
+                                    (chunk:[object] (take per (drop (* s per) legs)))
+                                )
+                                {"beneficiaries"      : (map (lambda (l:object) (at "beneficiary" l)) chunk)
+                                ,"score-entity-types" : (map (lambda (l:object) (at "score-entity-type" l)) chunk)
+                                ,"score-entity-ids"   : (map (lambda (l:object) (at "score-entity-id" l)) chunk)
+                                ,"reward-dptf-ids"    : (map (lambda (l:object) (at "reward-dptf-id" l)) chunk)}
+                            )
+                        )
+                        (enumerate 0 (- (if (<= slice-count 0) 1 slice-count) 1))
+                    )
+                }
+            )
+        )
+    )
+    (defun URCi_EvictMultiRewards:decimal
+        (patron:string fvt-id:string beneficiaries:[string] score-entity-types:[integer]
+         score-entity-ids:[string] reward-dptf-ids:[string])
+        @doc "IGNIS ifp of one eviction slice: the sum of what each leg's collect costs. \
+            \ \
+            \ IT REUSES AQP-RPSC::URCi_CollectFull, PER LEG, with the BENEFICIARY as collector -- \
+            \ which is only correct because that reader gained a <collector> parameter on 2026-10-29. \
+            \ Before that it read <patron> for both roles, so an eviction preview would have quoted \
+            \ the OWNER's claimable, the owner's triplet lane split and the owner's forced-fix count \
+            \ for every leg. Eviction is the first operation where the two accounts are never the \
+            \ same, which is how that defect was found. \
+            \ \
+            \ RESIDUAL, stated because the collect preview states its own: URCi_CollectFull is exact \
+            \ for un-streamed or already-settled lanes and can shift a transfer tier on a lane with a \
+            \ live stream, since the payout is read pre-drip. An eviction slice inherits that per leg."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+            )
+            (fold (+) 0.0
+                (map
+                    (lambda (i:integer)
+                        (ref-RPSC::URCi_CollectFull patron (at i beneficiaries) fvt-id
+                            (at i score-entity-types) (at i score-entity-ids) (at i reward-dptf-ids))
+                    )
+                    (enumerate 0 (- (length beneficiaries) 1))
+                )
+            )
+        )
+    )
+    (defun URCi_EvictSingleReward:decimal
+        (patron:string fvt-id:string beneficiary:string score-entity-type:integer
+         score-entity-id:string reward-dptf-id:string)
+        @doc "IGNIS ifp of ONE eviction leg -- the whole of what a single-leg transaction costs. \
+            \ \
+            \ IT IS AQP-RPSC::URCi_CollectFull WITH THE BENEFICIARY AS COLLECTOR -- the SAME reader \
+            \ URCi_EvictMultiRewards folds over its legs, so N single-leg quotes sum to the MULTI \
+            \ quote for the same N legs. The UI's choice between the two paths is therefore not a \
+            \ choice between two numbers for one operation. \
+            \ \
+            \ NOT WRITTEN AS A DELEGATION, deliberately: having MULTI fold THIS function instead of \
+            \ calling RPSC directly would read as the tidier version and would degrade the generated \
+            \ price sheet, which walks `ref-MOD::` edges and loses a leg behind an intra-module hop. \
+            \ That is measured, not feared -- C_Coil delegating to XB_Coil took the sheet from 93 \
+            \ claimed-exact prices to 87 and was reverted for it. Duplication of ONE call, pinned by \
+            \ the equality above, is the cheaper trade. \
+            \ \
+            \ RESIDUAL, inherited and stated: exact for un-streamed or already-settled lanes, and \
+            \ able to shift a transfer tier on a lane with a live stream, because the payout is read \
+            \ pre-drip."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+            )
+            (ref-RPSC::URCi_CollectFull patron beneficiary fvt-id
+                score-entity-type score-entity-id reward-dptf-id)
+        )
+    )
+    (defun URCi_FullEvictRewards:decimal (patron:string fvt-id:string)
+        @doc "HEAVY. IGNIS ifp of a WHOLE-FVT eviction -- the scan, then URCi_EvictMultiRewards over every \
+            \ leg it finds. The figure a client shows before pressing the one-transaction variant."
+        (let
+            (
+                (legs:[object] (URHC_BuildEvictPlans fvt-id))
+            )
+            (URCi_EvictMultiRewards patron fvt-id
+                (map (lambda (l:object) (at "beneficiary" l)) legs)
+                (map (lambda (l:object) (at "score-entity-type" l)) legs)
+                (map (lambda (l:object) (at "score-entity-id" l)) legs)
+                (map (lambda (l:object) (at "reward-dptf-id" l)) legs))
+        )
+    )
+    (defun UEV_EvictSliceShape
+        (beneficiaries:[string] score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
+        @doc "The four arrays are PARALLEL, so they must be the same length, and a slice must not be \
+            \ empty. An unequal set would silently truncate at the shortest -- paying some legs and \
+            \ dropping others with no error -- which is the failure a parallel-array interface has to \
+            \ be defended against. An empty slice would bill a transaction that moves nothing, the \
+            \ same defect the collect refusal closed."
+        (let
+            (
+                (n:integer (length beneficiaries))
+            )
+            (enforce (> n 0) "Eviction slice is empty: there is nothing to evict")
+            (enforce
+                (fold (and) true
+                    [(= n (length score-entity-types))
+                     (= n (length score-entity-ids))
+                     (= n (length reward-dptf-ids))])
+                "Eviction slice arrays must be of equal length"
+            )
+        )
+    )
+    (defun CAP_EvctFvtOwner (fvt-id:string)
+        @doc "Eviction requires tx-sender ownership of the FVT's canonical owner konto. The eviction IS \
+            \ the owner's benevolence toward their stakers, and they pay the IGNIS for it, so the \
+            \ owner is the only account that may trigger one. \
+            \ \
+            \ Mirrors AQP-VCT::CAP_VctVacatePoolOwner, which gates a pool unwind on the pool's owner \
+            \ konto the same way."
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+        )
+    )
+    (defun XI_EvictLegs:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string evictor:string fvt-id:string legs:[object])
+        @doc "The eviction CONSUMER: drip then pay, per leg, through AQP-FVT's eviction surface. \
+            \ Empty legs -> empty cumulator, so a caller cannot bill for nothing. \
+            \ \
+            \ NO ENFORCE HERE -- an XI_ must not, and the claimable refusal already ran in the \
+            \ entrypoint. NO CUSTODY either: every transfer and every coil happens inside \
+            \ XE_EvictPay, under AQP-FVT's own remote-governor grant, which is why this module needs \
+            \ no governor of its own. \
+            \ \
+            \ PER-LEG RE-READ IS LOAD-BEARING. XE_EvictPay recomputes the payout from live state for \
+            \ every leg, so two legs on the SAME reward lane each see the available-rewards figure the \
+            \ previous one left. Hoisting that read and subtracting a batch total would be wrong \
+            \ exactly when a slice carries two beneficiaries of one lane -- which is the normal case."
+        (require-capability (P|EVCT|RECIPE))
+        (if (= (length legs) 0)
+            (UC_EmptyOc)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ladder:[object]
+                        (filter (lambda (leg:object)
+                                    (ref-FVT::URC_EvictLegIsLadder fvt-id
+                                        (at "score-entity-type" leg) (at "reward-dptf-id" leg)))
+                                legs))
+                    (plain:[object]
+                        (filter (lambda (leg:object)
+                                    (not (ref-FVT::URC_EvictLegIsLadder fvt-id
+                                        (at "score-entity-type" leg) (at "reward-dptf-id" leg))))
+                                legs))
+                )
+                (let
+                    (
+                        (unbulked:[object] (if (> (length plain) 1) ladder (+ ladder plain)))
+                    )
+                    (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                        [ (if (= (length unbulked) 0)
+                              (UC_EmptyOc)
+                              (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                                  (map
+                                      (lambda (leg:object)
+                                          (let
+                                              (
+                                                  (set-type:integer (at "score-entity-type" leg))
+                                                  (set-id:string    (at "score-entity-id" leg))
+                                                  (lane:string      (at "reward-dptf-id" leg))
+                                                  (who:string       (at "beneficiary" leg))
+                                              )
+                                              (ref-FVT::XE_EvictDrip evictor fvt-id set-type set-id lane)
+                                              (ref-FVT::XE_EvictPay patron evictor who fvt-id set-type set-id lane)
+                                          )
+                                      )
+                                      unbulked
+                                  )
+                                  []
+                              ))
+                          (if (> (length plain) 1)
+                              (XI_EvictPlainLegsBulked patron evictor fvt-id plain)
+                              (UC_EmptyOc))
+                        ]
+                        []
+                    )
+                )
+            )
+        )
+    )
+    (defun XI_EvictPlainLegsBulked:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string evictor:string fvt-id:string legs:[object])
+        @doc "Book every leg IN ORDER, then pay all of them in ONE multi-bulk transfer. \
+            \ \
+            \ WHY A `fold` AND NOT A `map` OVER HOISTED READS. The obvious bulking -- read every \
+            \ payout, transfer once, then book -- is WRONG, and wrong in the direction that pays \
+            \ people less without failing. `URC_CollectClaimableRewards` carries a LAST-CLAIMANT \
+            \ SWEEP: when a lane's unclaimed count reaches 1, the final claimant receives the \
+            \ entire remaining available-rewards, dust included. PHASE 3 decrements that count as \
+            \ each leg books. Reading all the payouts first shows every leg a count that never \
+            \ reaches 1, so nobody sweeps and the lane's remainder is stranded in the vault \
+            \ permanently. The panel states the consequence from the other side: *\"whichever \
+            \ payment lands last on a lane also sweeps its dust\"*. \
+            \ \
+            \ So the legs are still processed ONE AT A TIME AND IN ORDER -- drip, read, book -- \
+            \ exactly as the unbulked path does. The fold threads the amounts out; only the \
+            \ MOVEMENT is deferred. This module's own doc warned of the same hazard for the \
+            \ unbulked path: *\"Hoisting that read and subtracting a batch total would be wrong \
+            \ exactly when a slice carries two beneficiaries of one lane -- which is the normal \
+            \ case.\"* \
+            \ \
+            \ THE TOTAL IS THEREFORE IDENTICAL to the per-leg path, leg for leg, sweep included. \
+            \ That is the property the equivalence test asserts, and it is the only thing that \
+            \ makes this change safe to ship."
+        (require-capability (P|EVCT|RECIPE))
+        (let
+            (
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                (paid:[object]
+                    (fold
+                        (lambda (acc:[object] leg:object)
+                            (let
+                                (
+                                    (set-type:integer (at "score-entity-type" leg))
+                                    (set-id:string    (at "score-entity-id" leg))
+                                    (lane:string      (at "reward-dptf-id" leg))
+                                    (who:string       (at "beneficiary" leg))
+                                )
+                                (ref-FVT::XE_EvictDrip evictor fvt-id set-type set-id lane)
+                                (+ acc
+                                    [ { "beneficiary" : who
+                                      , "lane"        : lane
+                                      , "amount"      : (ref-FVT::XE_EvictPayNoMove patron evictor
+                                                            who fvt-id set-type set-id lane) } ])
+                            )
+                        )
+                        []
+                        legs))
+            )
+            (let
+                (
+                    (arr:object (UC_EvictBulkArrays paid))
+                )
+                (ref-FVT::XE_EvictBulkPay patron evictor fvt-id
+                    (at "executee-array" arr) (at "id-lst" arr) (at "transfer-amount-array" arr))
+            )
+        )
+    )
+    (defun UC_EmptyOc:object{IgnisCollectorV4.OutputCumulator} ()
+        @doc "The empty cumulator -- an operation that moved nothing and must bill nothing."
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+            )
+            (ref-IGNIS::UDC_ConstructOutputCumulator 0.0 "" false [])
+        )
+    )
+    (defun CCp_EvictMultiRewards:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string evictor:string fvt-id:string beneficiaries:[string]
+         score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
+        @doc "ONE EVICTION SLICE -- a fed slice of a UI-sliced campaign. The client dirty-reads \
+            \ URHC_BuildEvictPlans (or URHC_BuildEvictSlicePlan for ready-made arrays), splits into \
+            \ disjoint gas-bounded slices and fires them in PARALLEL: legs are order-independent, and \
+            \ block execution is serial, which is the same reasoning AQP-VCT records for its batches. \
+            \ \
+            \ THE CLAIMABLE REFUSAL IS HERE, not in the capability, and not in the XI_. It must run \
+            \ on URC_LiveClaimable -- a projection INCLUDING stream time vested to now -- because a \
+            \ streamed lane reads zero before its drip, and refusing on the pre-drip figure would \
+            \ reject exactly the streamed evictions that are legitimate. An XI_ must not enforce and \
+            \ a capability body is the wrong place for a fold over a caller-sized list, so it lands \
+            \ in the CC_, which may. \
+            \ \
+            \ A STALE SLICE REFUSES RATHER THAN SKIPS. Owner, 2026-10-29: '0 reward simply means \
+            \ there is nothing to collect'. If a leg has been collected between the read and the send, \
+            \ the whole slice aborts and the client re-reads -- which is recoverable and auditable, \
+            \ where a silent skip is neither."
+        (P|UEV_IMC)
+        (with-capability
+            (EVCT|C>EVICT-MULTI evictor fvt-id beneficiaries score-entity-types score-entity-ids reward-dptf-ids)
+            (let
+                (
+                    (legs:[object]
+                        (UC_EvictLegsFromParallelArrays beneficiaries score-entity-types score-entity-ids reward-dptf-ids))
+                )
+                (enforce
+                    (fold (and) true
+                        (map
+                            (lambda (leg:object)
+                                (> (RPS.URC_LiveClaimable (at "beneficiary" leg) fvt-id
+                                        (AQP-FVT.URC_CollectPoolId (at "score-entity-type" leg) (at "score-entity-id" leg))
+                                        (at "score-entity-type" leg) (at "score-entity-id" leg) (at "reward-dptf-id" leg))
+                                    0.0)
+                            )
+                            legs
+                        )
+                    )
+                    "Nothing to evict on at least one leg of this slice: re-read the plan and re-slice"
+                )
+                (XI_EvictLegs patron evictor fvt-id legs)
+            )
+        )
+    )
+    (defun CC_EvictSingleReward:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string evictor:string fvt-id:string beneficiary:string
+         score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+        @doc "ONE LEG, ONE TRANSACTION. The third and smallest of the three eviction shapes, and the \
+            \ one a large FVT is actually evicted with. \
+            \ \
+            \ THE UI FIRES AS MANY OF THESE AS THERE ARE LEGS, which is the whole point (owner, \
+            \ 2026-10-30): 'you can see instantly if there are 120 tx constructed there are 120 \
+            \ legs.' URHC_BuildEvictPlans returns exactly one object per leg, so the transaction \
+            \ count IS the leg count -- no packing loop, no probe-and-resize, and no arithmetic \
+            \ between what was read and what was sent. \
+            \ \
+            \ AND NO SINGLE TRANSACTION CAN APPROACH THE GAS CEILING, which is the structural \
+            \ argument for preferring it: one leg is one drip plus one pay, so the campaign is safe \
+            \ BY CONSTRUCTION rather than by measurement. The MULTI path has to be measured against \
+            \ 2,000,000 and re-measured whenever the data moves. \
+            \ \
+            \ WHAT IS ORDER-DEPENDENT, stated because the UI cannot see it from the plan: the DUST. \
+            \ The last claimant on a lane sweeps whatever remains, so whichever of the N transactions \
+            \ lands last on a given lane receives it. The total is unaffected and the lane still ends \
+            \ at zero -- and this is the owner's own ruling, 2026-10-29: dust goes to the royalty \
+            \ sink if the pair has one, 'if not, to the last beneficiary'. \
+            \ \
+            \ A REFUSED LEG IS NOT A LOST LEG. The claimable enforce below means a leg collected \
+            \ between the read and the send refuses; nothing moves, and a re-read returns only what \
+            \ is left. Firing N at once must expect some to bounce -- that is the safety property, \
+            \ not a failure of the campaign."
+        (P|UEV_IMC)
+        (with-capability (EVCT|C>EVICT-SINGLE evictor fvt-id)
+            (let
+                (
+                    (claimable:decimal
+                        (RPS.URC_LiveClaimable beneficiary fvt-id
+                            (AQP-FVT.URC_CollectPoolId score-entity-type score-entity-id)
+                            score-entity-type score-entity-id reward-dptf-id))
+                )
+                (enforce (> claimable 0.0)
+                    "Nothing to evict on this leg: it has already been collected, or never accrued")
+                (XI_EvictLegs patron evictor fvt-id
+                    [ { "beneficiary"       : beneficiary
+                      , "score-entity-type" : score-entity-type
+                      , "score-entity-id"   : score-entity-id
+                      , "reward-dptf-id"    : reward-dptf-id } ])
+            )
+        )
+    )
+    (defun CC_FullEvictRewards:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string evictor:string fvt-id:string)
+        @doc "WHOLE-FVT eviction in ONE transaction, scanning its own legs. The convenience path for a \
+            \ small FVT; a large one must use CCp_EvictMultiRewards, because the node gas meter is the real \
+            \ ceiling and this scans before it pays. Mirrors AQP-VCT::CC_FullVacate, which stands in \
+            \ the same relation to its CCp_Batch* siblings. \
+            \ \
+            \ NO CLAIMABLE ENFORCE, and the asymmetry with CCp_EvictMultiRewards is deliberate: the legs \
+            \ here come from URHC_BuildEvictPlans in the SAME transaction, which filters on a positive \
+            \ claimable, so there is no window for a leg to go stale. The sliced path cannot say that \
+            \ -- its arrays were read in an earlier transaction."
+        (P|UEV_IMC)
+        (with-capability (EVCT|C>FULL-EVICT evictor fvt-id)
+            (XI_EvictLegs patron evictor fvt-id (URHC_BuildEvictPlans fvt-id))
+        )
+    )
+)
 
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
+;; --- tables for 08b_EVCT.pact (2 defined) ---
+;; UPGRADE MODE: this module is assumed already deployed, so its
+;; tables already exist and (create-table) would ABORT the whole
+;; transaction. They are listed here, commented, for reference.
+;; If any of these is NEW since the last deploy, uncomment JUST it.
+;; (create-table P|T)
+;; (create-table P|MT)
+
+;; ===== 1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact ================
+(interface TalosStageTwo_ClientThreeV18
+    @doc "Exposes Stage Two Third Batch of Client Functions: \
+        \ the AcquisitionPools Client Functions"
+    (defun URCi_IssueGenericEarningVault:object{IgnisCollectorV4.OutputCumulator}
+        (owner-konto:string vault-name:string stake-dptf-id:string reward-dptf-id:string)
+    )
+    (defun AQP-POOL|CC_VacateTrueFungible:string (patron:string executor:string pool-id:string))
+    (defun AQP-POOL|CC_VacateOrtoFungible:string (patron:string executor:string pool-id:string dpof-id:string))
+    (defun AQP-POOL|CC_VacateSemiFungible:string (patron:string executor:string pool-id:string dpsf-id:string))
+    (defun AQP-POOL|CC_VacateNonFungible:string (patron:string executor:string pool-id:string dpnf-id:string))
+    (defun AQP-ANK|C_RevokeBoostClass:string (patron:string executor:string boost-class-id:string))
+    (defun AQP-ANK|C_IssueTrueFungibleAnchor:string
+        (patron:string executor:string anchor-name:string dptf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dptf-amount:decimal)
+    )
+    (defun AQP-ANK|C_IssueSemiFungibleAnchor:string
+        (patron:string executor:string anchor-name:string dpsf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpsf-nonce:integer)
+    )
+    (defun AQP-ANK|C_IssueNonFungibleAnchor:string
+        (patron:string executor:string anchor-name:string dpnf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpnf-trait-key:string dpnf-trait-value:string)
+    )
+    (defun AQP-ANK|C_IssueNonFungibleSetAnchor:string
+        (patron:string executor:string anchor-name:string dpnf-id:string acnoi:bool boost-class-name-or-id:string anchor-precision:integer anchor-promile:decimal dpnf-nonce-class:integer)
+    )
+    (defun AQP-ANK|C_RevokeAnchor:string (patron:string executor:string anchor-id:string))
+    (defun AQP-SCR|C_IssueLiquidityScore:string
+        (patron:string executor:string score-name:string precision:integer lp-denominator:string mx-frozen:decimal mx-sleeping:decimal)
+    )
+    (defun AQP-SCR|C_IssueTrueFungibleScore:string
+        (patron:string executor:string score-name:string precision:integer mx-frozen:decimal)
+    )
+    (defun AQP-SCR|C_IssueOrtoFungibleScore:string
+        (patron:string executor:string score-name:string precision:integer mx-sleeping:decimal mx-hibernated:decimal)
+    )
+    (defun AQP-SCR|C_IssueSemiFungibleScore:string
+        (patron:string executor:string score-name:string precision:integer sft-equality:bool)
+    )
+    (defun AQP-SCR|C_IssueNonFungibleScore:string
+        (patron:string executor:string score-name:string precision:integer nft-score-model:integer)
+    )
+    (defun AQP-SCR|C_RotateScoreOwnership:string (patron:string executor:string executee:string score-id:string))
+    (defun AQP-SCR|C_ControlScore:string (patron:string executor:string score-id:string new-can-upgrade:bool new-can-change-owner:bool))
+    (defun AQP-SCR|C_CreateScoreBoostClassLink:string (patron:string executor:string score-id:string boost-class-id:string))
+    (defun AQP-SCR|C_CreateScoreBoostLink:string (patron:string executor:string score-id:string boost-score-id:string))
+    (defun AQP-SCR|C_EnableDebBoost:string (patron:string executor:string score-id:string))
+    (defun AQP-SCR|C_SetSingleShareWeight:string (patron:string executor:string score-id:string flag:bool))
+    (defun AQP-SCR|C_LockScoreDrift:string (patron:string executor:string score-id:string))
+    (defun AQP-FVT|CC_LatchStreamEligible:string (patron:string executor:string fvt-id:string))
+    (defun AQP-FVT|CC_RecomputeMemberCounts:string (patron:string fvt-id:string))
+    (defun AQP-FVT|C_IssueScoreFromLatchedTemplate:string (patron:string executor:string fvt-id:string base-name:string))
+    (defun AQP-FVT|CC_LatchFarmTemplate:string (patron:string executor:string fvt-id:string))
+    (defun AQP-FVT|C_ClearFarmTemplate:string (patron:string executor:string fvt-id:string))
+    (defun AQP-FVT|C_RegisterScoreEntity:string (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string))
+    (defun AQP-FVT|C_AdmitScoreEntity:string (patron:string executor:string fvt-id:string score-entity-id:string))
+    (defun AQP-FVT|C_RejectScoreEntity:string (patron:string executor:string fvt-id:string score-entity-id:string))
+    (defun AQP-FVT|C_WithdrawScoreEntity:string (patron:string executor:string fvt-id:string score-entity-id:string))
+    (defun AQP-SCR|C_IssueTriplet:string
+        (patron:string executor:string bronze-score-id:string silver-score-id:string golden-score-id:string)
+    )
+    (defun AQP-SCR|C_IssueSingleScoreModel:string
+        (patron:string executor:string model-name:string score-class:integer collectable-id:string precision:integer nonces:[integer] nonce-score-values:[decimal] boost-class-id:string)
+    )
+    (defun AQP-SCR|C_CombineTripletScoreModel:string
+        (patron:string executor:string model-name:string bronze-model-id:string silver-model-id:string golden-model-id:string)
+    )
+    (defun AQP-SCR|C_IssueScoreFromModel:string (patron:string executor:string model-id:string agency-name:string))
+    (defun AQP-SCR|C_IssueSemiFungibleScoreDefinition:string
+        (patron:string executor:string score-id:string dpsf-id:string nonces:[integer] nonce-score-values:[decimal])
+    )
+    (defun AQP-SCR|C_IssueNonFungibleScoreDefinition:string
+        (patron:string executor:string score-id:string dpnf-id:string trait-keys:[string] trait-values:[string] trait-score-values:[decimal])
+    )
+    (defun AQP-SCR|C_IssueNonFungibleSetScoreDefinition:string
+        (patron:string executor:string score-id:string dpnf-id:string dpnf-nonce-classes:[integer] class-score-values:[decimal])
+    )
+    (defun AQP-POOL|C_Issue:string
+        (patron:string executor:string pool-name:string asset-id:string aqp-class:integer)
+    )
+    (defun AQP-POOL|C_AddScore:string
+        (patron:string executor:string pool-id:string score-id:string)
+    )
+    (defun AQP-POOL|C_RevokeScore:string
+        (patron:string executor:string pool-id:string score-id:string)
+    )
+    (defun AQP-POOL|C_DisablePoolStake:string
+        (patron:string executor:string pool-id:string)
+    )
+    (defun AQP-POOL|C_EnablePoolStake:string
+        (patron:string executor:string pool-id:string)
+    )
+    (defun AQP-POOL|CC_StakeSemiFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
+        )
+    )
+    (defun AQP-POOL|CC_UnstakeSemiFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
+        )
+    )
+    (defun AQP-POOL|CC_StakeNonFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+        )
+    )
+    (defun AQP-POOL|CC_UnstakeNonFungibleCollectable:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            nonces:[integer]
+            nonce-amounts:[integer]
+        )
+    )
+    (defun AQP-POOL|CC_StakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal)
+    )
+    (defun AQP-POOL|CC_UnstakeTrueFungible:string
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal)
+    )
+    (defun AQP-POOL|CC_StakeOrtoFungible:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            dpof-id:string
+            nonces:[integer]
+        )
+    )
+    (defun AQP-POOL|CC_UnstakeOrtoFungible:string
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            dpof-id:string
+            nonces:[integer]
+        )
+    )
+    (defun AQP-POOL|C_SyncTrueFungibleAnchors:string
+        (patron:string executee:string dptf-id:string)
+    )
+    (defun AQP-POOL|C_SyncSemiFungibleAnchors:string
+        (patron:string executee:string dpsf-id:string)
+    )
+    (defun AQP-POOL|C_SyncNonFungibleAnchors:string
+        (patron:string executee:string dpnf-id:string)
+    )
+    (defun AQP-POOL|C_AbortVacate:string
+        (patron:string executor:string pool-id:string)
+    )
+    (defun AQP-POOL|A_FinalizeVacate:string (pool-id:string))
+    (defun AQP-POOL|CC_FullVacate:string (patron:string executor:string pool-id:string))
+    (defun AQP-POOL|CCp_BatchVacateTrueFungible:string
+        (patron:string pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
+    (defun AQP-POOL|CCp_BatchVacateOrtoFungible:string
+        (patron:string pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
+    (defun AQP-POOL|CCp_BatchVacateCollectables:string
+        (patron:string pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
+    (defun AQP-POOL|AAp_BatchDrainTrueFungible:string
+        (pool-id:string dptf-id:string owner-ids:[string] beneficiary-ids:[string] amounts:[decimal]))
+    (defun AQP-POOL|AAp_BatchDrainOrtoFungible:string
+        (pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]]))
+    (defun AQP-POOL|AAp_BatchDrainCollectable:string
+        (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]]))
+    (defun AQP-FVT|C_Issue:string
+        (patron:string executor:string fvt-name:string fvt-class:integer common-denominator:string)
+    )
+    (defun AQP-FVT|C_IssueMultipletFamily:string
+        (
+            patron:string
+            executor:string
+            token-0-id:string
+            token-1-id:string
+            token-2-id:string
+            ats-0-1-id:string
+            ats-1-2-id:string
+        )
+    )
+    (defun AQP-FVT|C_AddScoreEntity:string
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
+    )
+    (defun AQP-FVT|C_AddRewardLink:string
+        (patron:string executor:string fvt-id:string reward-dptf-ids:[string] segmentation:bool multiplet-family-id:string dominance-split:bool)
+    )
+    (defun AQP-FVT|C_ToggleScoreEntityLink:string
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string enabled:bool)
+    )
+    (defun AQP-FVT|C_ToggleRewardLink:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string enabled:bool)
+    )
+    (defun AQP-FVT|C_SetMinInjectAmount:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
+    )
+    (defun AQP-FVT|C_SetQualitySplit:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer])
+    )
+    (defun AQP-FVT|C_Control:string
+        (patron:string executor:string fvt-id:string new-can-upgrade:bool new-can-change-owner:bool)
+    )
+    (defun AQP-FVT|C_RotateOwnership:string
+        (patron:string executor:string executee:string fvt-id:string)
+    )
+    (defun AQP-FVT|C_SetCommonDenominator:string
+        (patron:string executor:string fvt-id:string common-denominator:string)
+    )
+    (defun AQP-FVT|C_SetMosaic:string
+        (patron:string executor:string fvt-id:string mosaic:bool)
+    )
+    (defun AQP-FVT|C_SetSplitMode:string
+        (patron:string executor:string fvt-id:string split-mode:string)
+    )
+    (defun AQP-FVT|C_IssueGenericEarningVault:string
+        (patron:string executor:string vault-name:string stake-dptf-id:string reward-dptf-id:string)
+    )
+    (defun AQP-FVT|CC_InjectStream:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
+    )
+    (defun AQP-FVT|CC_Inject:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+    )
+    (defun AQP-FVT|CCp_InjectFixChunk:string
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+    )
+    (defun AQP-FVT|CC_InjectFinalize:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+    )
+    (defun AQP-FVT|CCp_UnstaleAll:string
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+    )
+    (defun MTX-AQP|2|CC_Inject:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+    )
+    (defun MTX-AQP|2|CC_SweepRevokeAnchor:string
+        (patron:string executor:string anchor-id:string)
+    )
+    (defun AQP-FVT|CC_SweepRevokeAnchor:string
+        (patron:string executor:string anchor-id:string)
+    )
+    (defun AQP-FVT|CC_SweepBegin:string
+        (patron:string executor:string anchor-id:string)
+    )
+    (defun AQP-FVT|CCp_SweepRecomputeChunk:string
+        (patron:string anchor-id:string chunk:integer)
+    )
+    (defun AQP-FVT|CC_UnstaleMyScores:string
+        (patron:string executor:string fvt-ids:[string])
+    )
+    (defun AQP-FVT|CC_Collect:string
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+    )
+    (defun AQP-EVCT|CCp_EvictMultiRewards:string
+        (patron:string executor:string fvt-id:string beneficiaries:[string]
+         score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
+    )
+    (defun AQP-EVCT|AAp_EvictMultiRewards:string
+        (executor:string fvt-id:string beneficiaries:[string]
+         score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
+    )
+    (defun AQP-EVCT|CC_EvictSingleReward:string
+        (patron:string executor:string fvt-id:string beneficiary:string
+         score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+    )
+    (defun AQP-EVCT|AA_EvictSingleReward:string
+        (executor:string fvt-id:string beneficiary:string
+         score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+    )
+    (defun AQP-EVCT|CC_FullEvictRewards:string
+        (patron:string executor:string fvt-id:string)
+    )
+    (defun AQP-EVCT|AA_FullEvictRewards:string
+        (executor:string fvt-id:string)
+    )
+    (defun AQP-DSA|C_DefineDelegationVault:string
+        (patron:string executor:string fvt-id:string model-id:string unit-score:integer
+         multiplet-family-id:string)
+    )
+    (defun AQP-DSA|CC_OpenAgency:string
+        (patron:string executor:string fvt-id:string pool-id:string score-entity-id:string fee-per-mille:integer
+         collectable-id:string stake-nonces:[integer] stake-amounts:[integer])
+    )
+    (defun AQP-DSA|CC_IssueAgency:string
+        (patron:string executor:string fvt-id:string agency-name:string fee-per-mille:integer
+         stake-nonces:[integer] stake-amounts:[integer])
+    )
+    (defun AQP-DSA|C_CloseAgency:string
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+    )
+    (defun AQP-DSA|CC_ReopenAgency:string
+        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer
+         display-name:string stake-nonces:[integer] stake-amounts:[integer])
+    )
+    (defun AQP-DSA|C_RecomputeCapture:string
+        (patron:string fvt-id:string score-entity-id:string)
+    )
+    (defun AQP-DSA|C_SetOracleAuth:string
+        (patron:string executor:string fvt-id:string oracle-guard:guard)
+    )
+    (defun AQP-DSA|C_OracleWrite:string
+        (patron:string fvt-id:string score-entity-id:string nodes:integer uptime:integer)
+    )
+    (defun AQP-DSA|C_WithdrawRoyalty:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string)
+    )
+    (defun AQP-DSA|C_BurnRoyalty:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string)
+    )
+    (defun AQP-DSA|C_FuelRoyalty:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string swpair:string)
+    )
+    (defun AQP-DSA|C_SetAgencyFee:string
+        (patron:string executor:string fvt-id:string score-entity-id:string fee-per-mille:integer)
+    )
+    (defun AQP-DSA|C_SetAgencyAdminName:string
+        (patron:string executor:string fvt-id:string score-entity-id:string admin-name:string)
+    )
+    (defun AQP-DSA|C_SetAgencySlots:string
+        (patron:string executor:string fvt-id:string score-entity-id:string slot-limit:integer topup-pct:integer)
+    )
+    (defun AQP-DSA|A_ToggleExternalOracle:string (patron:string executor:string on:bool))
+    (defun AQP-DSA|A_SetOracleValidity:string (patron:string executor:string seconds:integer))
+    (defun AQP-FVT|CC_ClearPoolSweep:string (patron:string pool-id:string))
+    (defun AQP-FVT|CCp_FvtFixSlice:string (patron:string fvt-id:string reward-dptf-id:string users:[string]))
+    (defun AQP-POOL|CC_FinalizeScoreRevoke:string (patron:string executor:string pool-id:string score-id:string))
+    (defun AQP-POOL|CC_ReassignCollectableStakeBeneficiary:string (
+            patron:string
+            owner:string
+            pool-id:string
+            collectable-id:string
+            son:bool
+            nonce:integer
+            current-beneficiary:string
+            new-beneficiary:string
+        ))
+    (defun AQP-POOL|CC_ReassignOrtoStakeBeneficiary:string (
+            patron:string
+            owner:string
+            pool-id:string
+            dpof-id:string
+            nonce:integer
+            current-beneficiary:string
+            new-beneficiary:string
+        ))
+    (defun AQP-POOL|CC_ReassignTrueFungibleStakeBeneficiary:string (
+            patron:string
+            owner:string
+            pool-id:string
+            dptf-id:string
+            amount:decimal
+            current-beneficiary:string
+            new-beneficiary:string
+        ))
+    (defun AQP-POOL|CC_UpdateScoreMultipliers:string (patron:string executor:string score-id:string
+         mx-frozen:decimal mx-sleeping:decimal mx-hibernated:decimal))
+    (defun AQP-POOL|CCp_BackfillScoreSlice:string (patron:string pool-id:string score-id:string beneficiaries:[string]))
+    (defun AQP-POOL|CCp_ReleaseSpecialCustodial:string (patron:string pool-id:string executee:string dpof-id:string nonce:integer))
+    (defun AQP-POOL|CCp_StakeSpecialCustodial:string (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            dpof-id:string
+            nonces:[integer]
+        ))
+    (defun AQP-POOL|C_BeginScoreRevoke:string (patron:string executor:string pool-id:string score-id:string))
+    (defun AQP-POOL|Cp_DrainScoreSlice:string (patron:string pool-id:string score-id:string accounts:[string]))
+    (defun UC_FormatStakeCollectableResult:string (
+            pool-id:string
+            owner-id:string
+            beneficiary-id:string
+            collectable-id:string
+            son:bool
+            nonce-count:integer
+        ))
+    (defun UC_FormatStakeOrtoFungibleResult:string (pool-id:string owner-id:string beneficiary-id:string dpof-id:string nonce-count:integer))
+    (defun UC_FormatStakeTrueFungibleResult:string (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal))
+    (defun UC_FormatUnstakeCollectableResult:string (pool-id:string owner-id:string collectable-id:string son:bool nonce-count:integer))
+    (defun UC_FormatUnstakeOrtoFungibleResult:string (pool-id:string owner-id:string dpof-id:string nonce-count:integer))
+    (defun UC_FormatUnstakeTrueFungibleResult:string (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal))
+    (defun UC_FormatVacateCollectableResult:string (
+            pool-id:string
+            owner-id:string
+            beneficiary-id:string
+            collectable-id:string
+            son:bool
+            nonce-count:integer
+        ))
+    (defun UC_ShortAccount:string (account:string))
+    (defun AQP-SCR|A_MakeScoreCritical:string (executor:string score-id:string))
+)
+(module TS02-C3 GOV
+    @doc "TALOS Stage 2 Client Functiones Part 3 - Acquisition Pools Functions"
+    (implements OuronetPolicyV2)
+    (implements TalosStageTwo_ClientThreeV18)
+    (defconst GV|PRECISION:integer                      6)
+    (defconst GV|MX_FROZEN:decimal                      2.0)
+    (defconst GV|POOL_CLASS_TF:integer                  1)      
+    (defconst GV|FVT_CLASS_VAULT:integer                1)      
+    (defconst GV|SCORE_ENTITY_SCORE:integer             1)
+    (defconst GV|COMMON_BAR:string                      "|")
+    (defconst GOV|MD_TS02-C3                            (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV ()                                      (compose-capability (GOV|TS02-C3_ADMIN)))
+    (defcap GOV|TS02-C3_ADMIN ()                        (enforce-guard GOV|MD_TS02-C3))
+    (defun GOV|Demiurgoi ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|Demiurgoi)
+        )
+    )
     (defconst P|I                                       (P|Info))
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;
     (deftable P|T:{OuronetPolicyV2.P|S})
     (deftable P|MT:{OuronetPolicyV2.P|MS})
-    ;;{P4}  capabilities
     (defcap P|TS ()
         (let
             (
@@ -106,7 +1367,6 @@
         (compose-capability (P|TS))
         (compose-capability (GOV|TS02-C3_ADMIN))
     )
-    ;;{P5}  functions
     (defun P|Info ()
         (let
             (
@@ -119,17 +1379,6 @@
         (at "policy" (read P|T policy-name ["policy"]))
     )
     (defun P|UR_IMP:[guard] ()
-        ;;DEFAULT ADDED 2026-09-14 (owner ruling). This was a bare `read`, which RAISES
-        ;;`No value found in table <M>_P|MT for key: InterModulePolicies` when the row does not
-        ;;exist -- i.e. before ANY module has registered. P|UEV_IMC is built on this, so in that
-        ;;window the inter-module gate answered with a raw table error naming a row key instead of
-        ;;refusing cleanly. Surfaced by the X-01 repair, which removed the harness registration
-        ;;that had been creating the row as a side effect.
-        ;;
-        ;;The default is the module's OWN SECURE capability guard, which is exactly what
-        ;;P|A_AddIMP already seeds the row with. So reader and writer now agree on what an
-        ;;unregistered policy list contains, and the gate's answer is the same before and after
-        ;;the first registration: satisfiable only from inside this module.
         (with-default-read P|MT P|I
             {"m-policies" : [(create-capability-guard (SECURE))]}
             {"m-policies" := mp}
@@ -159,7 +1408,6 @@
             (let
                 (
                     (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
                     (dg:guard (create-capability-guard (SECURE)))
                 )
                 (with-default-read P|MT P|I
@@ -185,7 +1433,6 @@
             (let
                 (
                     (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
                     (dg:guard (create-capability-guard (SECURE)))
                 )
                 (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
@@ -238,17 +1485,9 @@
             (ref-P|FVT::P|A_AddIMP mg)
             (ref-P|VCT::P|A_AddIMP mg)
             (ref-P|ATSU::P|A_AddIMP mg)
-            ;; MTX-AQP defpact wrapper below — register the Talos summoner as an allowed IMC caller of MTX-AQP.
             (ref-P|MTX-AQP::P|A_AddIMP mg)
-            ;; DSA vault/agency wrappers below — register the Talos summoner as an allowed IMC caller of AQP-DSA.
             (ref-P|DSA::P|A_AddIMP mg)
-            ;; Reward-eviction wrappers below — register the Talos summoner as an allowed IMC caller
-            ;; of AQP-EVCT. Both of its client entrypoints open with P|UEV_IMC, so without this row
-            ;; every AQP-EVCT|* wrapper dies with "None of the guards passed".
             (ref-P|EVCT::P|A_AddIMP mg)
-            ;;IGNIS RESTRUCTURE 2026-09-20: the collectors became protected X_ functions
-            ;;behind `P|UEV_IMC`, so every module that bills must be a registered IMP peer
-            ;;of IGNIS or the fee call dies with "None of the guards passed".
             (ref-P|IGNIS::P|A_AddIMP mg)
         )
     )
@@ -282,47 +1521,10 @@
             (ref-P|UNITY::P|A_AddIMP mg)
         )
     )
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
     (defconst BAR                                       (CT_Bar))
-    ;;{3.2}  schemas
-    ;;{3.3}  tables
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;
-    ;;
     (defcap SECURE ()
         true
     )
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;
-    ;;  ONE EVENT PER CORE FUNCTION CALLED -- owner ruling, 2026-10-14.
-    ;;
-    ;;  A Talos shell that merely FORWARDS to a core function must not carry `@event`: the core
-    ;;  module's own capability already emits one, and two capabilities firing for a single
-    ;;  operation puts two near-identical events on one transaction, which is what the explorer
-    ;;  showed for `CC_ReassignTrueFungibleStakeBeneficiary` (`FVT|C>REASSIGN-TRUE-FUNGIBLE-
-    ;;  BENEFICIARY` from AQP-FVT *and* `AQP|C>REASSIGN-TRUE-FUNGIBLE-BENEFICIARY` from here).
-    ;;  `P|TS` alone is enough for the gas/IMC scope these shells exist to provide.
-    ;;
-    ;;  THE EXCEPTION, and the only one: where the core function being called carries NO evented
-    ;;  capability of its own, the Talos cap is the single event and stays. That is why the nine
-    ;;  stake/unstake caps below KEEP `@event` -- `FVT|C>TRUE-FUNGIBLE-STAKE-FLOW`,
-    ;;  `FVT|C>ORTO-FUNGIBLE-STAKE-FLOW` and `FVT|C>COLLECTABLE-STAKE-FLOW` are not evented, and
-    ;;  one shared `direction:bool` recipe cap could not tell a stake from an unstake anyway.
-    ;;  Stripping those would leave the entire AQP stake surface with no event at all.
-    ;;
-    ;;  Orchestration is NOT an exception: a shell that drives several evented core functions
-    ;;  legitimately shows several events -- one per real operation -- and still adds none here.
-    ;;
-    ;;  Measured before the change: 23 of this module's 28 defcaps were evented, against ZERO in
-    ;;  every other Talos module in the tree (all six Stage-1 Talos, TS02-C1, TS02-C2, TS02-DPAD).
-    ;;  14 stripped here; 9 kept under the exception above.
     (defcap AQP|C>STAKE-TRUE-FUNGIBLE
         (patron:string pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal)
         @doc "AQP client event: stake TrueFungible. Composes P|TS only; sovereign recipe in FVT::CC_TrueFungibleStakeFlow."
@@ -447,7 +1649,7 @@
         (let
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (compose-capability (P|ADMINISTRATIVE-SUMMONER))
             (ref-DALOS::CAP_EnforceAccountOwnership executor)
@@ -600,11 +1802,6 @@
             \ which this shell forwards to -- see the {C3} banner for the rule."
         (compose-capability (P|TS))
     )
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
     (defun CT_Bar ()
         (let
             (
@@ -613,8 +1810,6 @@
             (ref-U|CT::CT_BAR)
         )
     )
-    ;;{5.2}  Compute [UC]
-    ;;
     (defun UC_ShortAccount:string (account:string)
         (let
             (
@@ -748,31 +1943,17 @@
             ]
         )
     )
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;ADDED 2026-09-19. The generic-vault cost reader. It lives HERE, under {5.3} Read, and not
-    ;;beside the client function it prices: URCi_ is a reader, and the canonical section order
-    ;;puts every UR/URC/URH/URCi/INFO in this block regardless of what consumes it.
     (defun URCi_IssueGenericEarningVault:object{IgnisCollectorV4.OutputCumulator}
         (owner-konto:string vault-name:string stake-dptf-id:string reward-dptf-id:string)
         @doc "Cost reader for AQP-FVT|C_IssueGenericEarningVault: the six component cumulators, \
             \ concatenated exactly as the operation concatenates them."
-        ;;WHY IT COMPOSES RATHER THAN NAMING A PRICE. The operation is six core calls; its cost is
-        ;;whatever those six cost. Writing a standalone price here would be a SECOND definition of
-        ;;the same number, free to drift from the first -- the failure this codebase has found in
-        ;;its own artefacts repeatedly. Concatenating the same six readers the operation's own
-        ;;cumulators come from means the preview cannot disagree with the charge by construction.
-        ;;
-        ;;The component readers live in four different modules, and two of them are on RPS rather
-        ;;than FVT (AddScoreEntity, AddRewardLink) -- which is worth knowing, because looking for
-        ;;them on FVT beside the ops they price finds nothing.
         (let*
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                ;;
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 (score-name:string (concat [vault-name "Score"]))
                 (pool-name:string (concat [vault-name "Pool"]))
                 (fvt-name:string (concat [vault-name "Vault"]))
@@ -786,19 +1967,6 @@
                     (ref-AQP::URCi_Issue [pool-id])
                     (ref-AQP::URCi_AddScore [pool-id score-id])
                     (ref-FVT::URCi_Issue owner-konto [fvt-id])
-                    ;;THE LAST TWO ARE BUILT HERE RATHER THAN CALLED, and the reason is specific.
-                    ;;RPS::URCi_AddScoreEntity and URCi_AddRewardLink resolve their active-account
-                    ;;with `UR_FVT|OwnerKonto fvt-id` -- a READ of the FVT row. For a PREVIEW of a
-                    ;;vault that does not exist yet, that row is absent and the reader aborts:
-                    ;;  No value found in table RPS_FVT|T|RewardAggregate for key: <name>Vault-...
-                    ;;A cost preview for a CREATION operation cannot depend on reading the thing it
-                    ;;is about to create. (Found by running it; the RT-K family is about exactly
-                    ;;this class of preview/exec divergence.)
-                    ;;
-                    ;;The PRICE is not the problem -- it is static, from the same price-table keys
-                    ;;below. Only the active-account came from the row, and here it is `owner-konto`,
-                    ;;which the caller supplies. So these two use the identical UC_IgnisPrice keys
-                    ;;and substitute the account. No price is restated; nothing can drift.
                     (ref-IGNIS::UDC_ConstructOutputCumulator
                         (ref-IGNIS::UC_IgnisPrice "AQP-FVT|C_AddScoreEntity" "add-score-entity")
                         owner-konto (ref-IGNIS::URC_IsVirtualGasZero) [fvt-id score-id])
@@ -811,13 +1979,6 @@
             )
         )
     )
-
-
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;Protection: Class 3 — Custom: P|TS
     (defun AQP-POOL|CC_VacateTrueFungible:string
         (patron:string executor:string pool-id:string)
         @doc "Vacate rehaul — pool-owner vacate of a pool's TrueFungible leg only (one tx; used standalone or by \
@@ -833,7 +1994,6 @@
             )
         )
     )
-    ;;Protection: Class 3 — Custom: P|TS
     (defun AQP-POOL|CC_VacateOrtoFungible:string
         (patron:string executor:string pool-id:string dpof-id:string)
         @doc "Vacate rehaul — pool-owner vacate of ONE OrtoFungible asset of a pool (one tx; standalone or per \
@@ -849,7 +2009,6 @@
             )
         )
     )
-    ;;Protection: Class 3 — Custom: P|TS
     (defun AQP-POOL|CC_VacateSemiFungible:string
         (patron:string executor:string pool-id:string dpsf-id:string)
         @doc "Vacate rehaul — pool-owner vacate of the DPSF (semi-fungible) collection of a class-3 pool (one tx). \
@@ -865,7 +2024,6 @@
             )
         )
     )
-    ;;Protection: Class 3 — Custom: P|TS
     (defun AQP-POOL|CC_VacateNonFungible:string
         (patron:string executor:string pool-id:string dpnf-id:string)
         @doc "Vacate rehaul — pool-owner vacate of the DPNF (non-fungible) collection of a class-4 pool (one tx). \
@@ -1106,7 +2264,6 @@
             )
         )
     )
-    ;;
     (defun AQP-ANK|C_RevokeBoostClass:string
         (patron:string executor:string boost-class-id:string)
         @doc "Revokes an empty BoostClass."
@@ -1250,18 +2407,12 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueLiquidityScore patron executor score-name precision lp-denominator mx-frozen mx-sleeping)
                     )
                 )
                 (ref-IGNIS::XE_CollectIgnis patron ico)
-                ;;REPORTS THE GENERATED score-id, not `score-name`. The name is the caller's own
-                ;;INPUT -- echoing it tells them nothing they did not already type, while the id
-                ;;(`WonderCoach` -> `WonderCoach-nK4O_C00so9w`) is the only thing the transaction
-                ;;produced and the key every later op takes. The core already threaded it out via
-                ;;`URCi_IssueScore executor [score-id]`; this just stopped throwing it away.
-                ;;StoicSyntax 2.16.2.
                 (format "Successfully issued Liquidity Score {} for owner {}." [(at 0 (at "output" ico)) (ref-I|OURONET::OI|UC_ShortAccount executor)])
             )
         )
@@ -1274,18 +2425,12 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueTrueFungibleScore patron executor score-name precision mx-frozen)
                     )
                 )
                 (ref-IGNIS::XE_CollectIgnis patron ico)
-                ;;REPORTS THE GENERATED score-id, not `score-name`. The name is the caller's own
-                ;;INPUT -- echoing it tells them nothing they did not already type, while the id
-                ;;(`WonderCoach` -> `WonderCoach-nK4O_C00so9w`) is the only thing the transaction
-                ;;produced and the key every later op takes. The core already threaded it out via
-                ;;`URCi_IssueScore executor [score-id]`; this just stopped throwing it away.
-                ;;StoicSyntax 2.16.2.
                 (format "Successfully issued TrueFungible Score {} for owner {}." [(at 0 (at "output" ico)) (ref-I|OURONET::OI|UC_ShortAccount executor)])
             )
         )
@@ -1298,18 +2443,12 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueOrtoFungibleScore patron executor score-name precision mx-sleeping mx-hibernated)
                     )
                 )
                 (ref-IGNIS::XE_CollectIgnis patron ico)
-                ;;REPORTS THE GENERATED score-id, not `score-name`. The name is the caller's own
-                ;;INPUT -- echoing it tells them nothing they did not already type, while the id
-                ;;(`WonderCoach` -> `WonderCoach-nK4O_C00so9w`) is the only thing the transaction
-                ;;produced and the key every later op takes. The core already threaded it out via
-                ;;`URCi_IssueScore executor [score-id]`; this just stopped throwing it away.
-                ;;StoicSyntax 2.16.2.
                 (format "Successfully issued OrtoFungible Score {} for owner {}." [(at 0 (at "output" ico)) (ref-I|OURONET::OI|UC_ShortAccount executor)])
             )
         )
@@ -1322,18 +2461,12 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueSemiFungibleScore patron executor score-name precision sft-equality)
                     )
                 )
                 (ref-IGNIS::XE_CollectIgnis patron ico)
-                ;;REPORTS THE GENERATED score-id, not `score-name`. The name is the caller's own
-                ;;INPUT -- echoing it tells them nothing they did not already type, while the id
-                ;;(`WonderCoach` -> `WonderCoach-nK4O_C00so9w`) is the only thing the transaction
-                ;;produced and the key every later op takes. The core already threaded it out via
-                ;;`URCi_IssueScore executor [score-id]`; this just stopped throwing it away.
-                ;;StoicSyntax 2.16.2.
                 (format "Successfully issued SemiFungible Score {} for owner {}." [(at 0 (at "output" ico)) (ref-I|OURONET::OI|UC_ShortAccount executor)])
             )
         )
@@ -1346,18 +2479,12 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueNonFungibleScore patron executor score-name precision nft-score-model)
                     )
                 )
                 (ref-IGNIS::XE_CollectIgnis patron ico)
-                ;;REPORTS THE GENERATED score-id, not `score-name`. The name is the caller's own
-                ;;INPUT -- echoing it tells them nothing they did not already type, while the id
-                ;;(`WonderCoach` -> `WonderCoach-nK4O_C00so9w`) is the only thing the transaction
-                ;;produced and the key every later op takes. The core already threaded it out via
-                ;;`URCi_IssueScore executor [score-id]`; this just stopped throwing it away.
-                ;;StoicSyntax 2.16.2.
                 (format "Successfully issued NonFungible Score {} for owner {}." [(at 0 (at "output" ico)) (ref-I|OURONET::OI|UC_ShortAccount executor)])
             )
         )
@@ -1369,7 +2496,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_RotateOwnership patron executor executee score-id))
                 (format "Successfully rotated ownership for score {} to {}." [score-id (ref-I|OURONET::OI|UC_ShortAccount executee)])
@@ -1382,7 +2509,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-SCR::C_Control patron executor score-id new-can-upgrade new-can-change-owner)
@@ -1397,7 +2524,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_CreateBoostClassLink patron executor score-id boost-class-id))
                 (format "Successfully linked score {} to BoostClass {}." [score-id boost-class-id])
@@ -1410,7 +2537,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_CreateBoostLink patron executor score-id boost-score-id))
                 (format "Successfully linked score {} to boost score {}." [score-id boost-score-id])
@@ -1434,7 +2561,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_SetSingleShareWeight patron executor score-id flag))
                 (format "Score {} now weighs a raw single share: {}." [score-id flag])
@@ -1447,7 +2574,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_EnableDebBoost patron executor score-id))
                 (format "Successfully enabled DEB boost for score {}." [score-id])
@@ -1463,14 +2590,13 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-SCR::C_LockScoreDrift patron executor score-id))
                 (format "Score {} is now permanently drift-locked." [score-id])
             )
         )
     )
-    ;;Protection: Class 3 — Custom: AQP|A>MAKE-SCORE-CRITICAL
     (defun AQP-SCR|A_MakeScoreCritical:string (executor:string score-id:string)
         @doc "OURONET ADMIN: bind <score-id> to the Unity Vesta Vault, making it CRITICAL. \
             \ \
@@ -1502,13 +2628,10 @@
             (let
                 (
                     (ref-UVV:module{stoa-ns.UnityVestaVaultV1} stoa-ns.UNITY)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                 )
                 (ref-UVV::XE_UVV|LinkScore score-id)
-                ;;SHORTENED, per Sec7.22: an Ouronet account is ~60 characters and runs off
-                ;;the edge of every panel that shows it. The full value stays in the EVENT,
-                ;;where a consumer that needs it can read it.
                 (format "Score {} is now CRITICAL -- the Unity Vesta Vault pays out against it, employed by pool {}. Executed by {}."
                     [score-id (ref-SCR::UR_SCR|ScoreAqpoolLink score-id)
                      (ref-I|OURONET::OI|UC_ShortAccount executor)])
@@ -1526,10 +2649,36 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::CC_RecomputeMemberCounts patron fvt-id))
                 (format "FVT {} member counters recomputed from its membership." [fvt-id])
+            )
+        )
+    )
+    (defun AQP-FVT|C_IssueScoreFromLatchedTemplate:string
+        (patron:string executor:string fvt-id:string base-name:string)
+        @doc "Build the score entity a latched FARM admits -- triplet or single, with its boost\
+            \ wiring -- in ONE transaction, from what the farm itself stored at latch time.\
+            \ \
+            \ THE CALLER SUPPLIES A NAME AND NOTHING ELSE. Precision, the multipliers, which boost\
+            \ class each rung carries, which rung is the hub and whether deb-boost is on are all read\
+            \ from the latch. That is the point: the chain does not check most of them at admission,\
+            \ so a hand-built guess is ACCEPTED and merely underperforms for ever.\
+            \ \
+            \ REFUSED ON A FARM LATCHED BEFORE THE BOOST HALF EXISTED, by name, because there is no\
+            \ honest default for `which boost class`. Re-latch the farm, then build.\
+            \ \
+            \ NEXT: issue the pool over the LP, add this score to it, then register it to the farm."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                )
+                (ref-IGNIS::XE_CollectIgnis patron
+                    (ref-FVT::C_IssueScoreFromLatchedTemplate patron executor fvt-id base-name))
+                (format "Built a score entity for farm {} from its latched template." [fvt-id])
             )
         )
     )
@@ -1544,7 +2693,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::CC_LatchFarmTemplate patron executor fvt-id))
                 (format "Farm {} is latched to the shape of its current member." [fvt-id])
@@ -1560,7 +2709,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::C_ClearFarmTemplate patron executor fvt-id))
                 (format "Farm {} template cleared; it is unlatched." [fvt-id])
@@ -1577,8 +2726,8 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                    (ref-RPS:module{AcquisitionRewardPerShareV15} RPS)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_RegisterScoreEntity patron executor fvt-id score-entity-type score-entity-id))
@@ -1597,7 +2746,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_AdmitScoreEntity patron executor fvt-id score-entity-id))
@@ -1616,7 +2765,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_RejectScoreEntity patron executor fvt-id score-entity-id))
@@ -1635,7 +2784,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_WithdrawScoreEntity patron executor fvt-id score-entity-id))
@@ -1653,7 +2802,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::CC_LatchStreamEligible patron executor fvt-id))
                 (format "FVT {} is now stream-eligible; its membership is permanently drift-locked." [fvt-id])
@@ -1667,7 +2816,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueTriplet patron executor bronze-score-id silver-score-id golden-score-id)
                     )
@@ -1686,7 +2835,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueSingleScoreModel patron executor model-name score-class collectable-id precision nonces nonce-score-values boost-class-id)
                     )
@@ -1704,7 +2853,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_CombineTripletScoreModel patron executor model-name bronze-model-id silver-model-id golden-model-id)
                     )
@@ -1722,7 +2871,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-SCR::C_IssueScoreFromModel patron executor model-id agency-name)
                     )
@@ -1740,15 +2889,9 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
-                ;;DEAD-DEFINITION GUARD (StoicSyntax 2.16, 2026-10-06). If this score is already
-                ;;employed by a pool, the collection being defined must be the one that pool
-                ;;stakes -- otherwise the rows save cleanly and score nothing forever. No-op
-                ;;while aqpool-link is BAR, which is the normal state at definition time.
-                ;;Here rather than in AQP-SCORE because the pool fact lives one module LATER in
-                ;;deploy order: AQP-SCORE cannot reference AQP-POOL, only the reverse.
                 (ref-AQP::UEV_ScoreDefinitionTargetMatchesPool score-id dpsf-id)
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-SCR::C_IssueSemiFungibleScoreDefinition patron executor score-id dpsf-id nonces nonce-score-values)
@@ -1764,15 +2907,9 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
-                ;;DEAD-DEFINITION GUARD (StoicSyntax 2.16, 2026-10-06). If this score is already
-                ;;employed by a pool, the collection being defined must be the one that pool
-                ;;stakes -- otherwise the rows save cleanly and score nothing forever. No-op
-                ;;while aqpool-link is BAR, which is the normal state at definition time.
-                ;;Here rather than in AQP-SCORE because the pool fact lives one module LATER in
-                ;;deploy order: AQP-SCORE cannot reference AQP-POOL, only the reverse.
                 (ref-AQP::UEV_ScoreDefinitionTargetMatchesPool score-id dpnf-id)
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-SCR::C_IssueNonFungibleScoreDefinition patron executor score-id dpnf-id trait-keys trait-values trait-score-values)
@@ -1788,15 +2925,9 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
-                ;;DEAD-DEFINITION GUARD (StoicSyntax 2.16, 2026-10-06). If this score is already
-                ;;employed by a pool, the collection being defined must be the one that pool
-                ;;stakes -- otherwise the rows save cleanly and score nothing forever. No-op
-                ;;while aqpool-link is BAR, which is the normal state at definition time.
-                ;;Here rather than in AQP-SCORE because the pool fact lives one module LATER in
-                ;;deploy order: AQP-SCORE cannot reference AQP-POOL, only the reverse.
                 (ref-AQP::UEV_ScoreDefinitionTargetMatchesPool score-id dpnf-id)
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-SCR::C_IssueNonFungibleSetScoreDefinition patron executor score-id dpnf-id dpnf-nonce-classes class-score-values)
@@ -1898,7 +3029,6 @@
             )
         )
     )
-    ;;
     (defun AQP-POOL|CC_StakeTrueFungible:string
         (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal)
         @doc "Stake DPTF (or native|F| LP) into pool-id. Talos client shell: event cap + FVT::CC_TrueFungibleStakeFlow direction=true."
@@ -1906,22 +3036,12 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     (ref-DSA:module{DsaV9} AQP-DSA)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_TrueFungibleStakeFlow patron executor executee pool-id dptf-id amount true)
                 )
-                ;;THE AGENCY ADMISSION CAP, asserted AFTER the stake and inside the same
-                ;;transaction. A no-op on an ordinary pool. It cannot be checked BEFORE,
-                ;;because what a stake adds depends on the asset, the nonces and the score
-                ;;model -- predicting it would mean reimplementing the scoring that just ran.
-                ;;Pact is atomic, so failing here refuses the whole stake exactly as a
-                ;;pre-check would, using the number the chain itself just computed.
-                ;;
-                ;;IT IS CALLED FROM TALOS AND LIVES IN DSA, forced by deploy order: this
-                ;;stake runs through AQP-POOL (03) and AQP-FVT (05), which both load BEFORE
-                ;;AQP-DSA (08) and cannot reach it. Talos loads after all three.
                 (ref-DSA::UEV_PoolAdmission pool-id)
                 (UC_FormatStakeTrueFungibleResult pool-id executor executee dptf-id amount)
             )
@@ -1934,7 +3054,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_TrueFungibleStakeFlow patron executor executee pool-id dptf-id amount false)
@@ -1964,7 +3084,6 @@
         (let
             (
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                ;;
                 (nonce-count:integer (length nonces))
                 (nonce-amounts:[decimal] (ref-DPOF::UR_NoncesSupplies dpof-id nonces))
             )
@@ -1973,7 +3092,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
                         (ref-FVT::CCp_StakeSpecialCustodial
@@ -2006,7 +3125,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CCp_ReleaseSpecialCustodial patron pool-id executee dpof-id nonce)
@@ -2045,7 +3164,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_ReassignOrtoStakeBeneficiary
@@ -2080,7 +3199,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_ReassignCollectableStakeBeneficiary
@@ -2121,7 +3240,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_ReassignTrueFungibleStakeBeneficiary
@@ -2148,7 +3267,6 @@
         (let
             (
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                ;;
                 (nonce-count:integer (length nonces))
                 (nonce-amounts:[decimal] (ref-DPOF::UR_NoncesSupplies dpof-id nonces))
             )
@@ -2156,7 +3274,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                         (ref-DSA:module{DsaV9} AQP-DSA)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
@@ -2164,16 +3282,6 @@
                             patron executor executee pool-id dpof-id nonces nonce-amounts true
                         )
                     )
-                    ;;THE AGENCY ADMISSION CAP, asserted AFTER the stake and inside the same
-                    ;;transaction. A no-op on an ordinary pool. It cannot be checked BEFORE,
-                    ;;because what a stake adds depends on the asset, the nonces and the score
-                    ;;model -- predicting it would mean reimplementing the scoring that just ran.
-                    ;;Pact is atomic, so failing here refuses the whole stake exactly as a
-                    ;;pre-check would, using the number the chain itself just computed.
-                    ;;
-                    ;;IT IS CALLED FROM TALOS AND LIVES IN DSA, forced by deploy order: this
-                    ;;stake runs through AQP-POOL (03) and AQP-FVT (05), which both load BEFORE
-                    ;;AQP-DSA (08) and cannot reach it. Talos loads after all three.
                     (ref-DSA::UEV_PoolAdmission pool-id)
                     (UC_FormatStakeOrtoFungibleResult pool-id executor executee dpof-id nonce-count)
                 )
@@ -2195,7 +3303,6 @@
         (let
             (
                 (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                ;;
                 (nonce-count:integer (length nonces))
                 (nonce-amounts:[decimal] (ref-DPOF::UR_NoncesSupplies dpof-id nonces))
             )
@@ -2203,7 +3310,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
                         (ref-FVT::CC_OrtoFungibleStakeFlow
@@ -2215,7 +3322,6 @@
             )
         )
     )
-    ;;
     (defun AQP-POOL|CC_StakeSemiFungibleCollectable:string
         (
             patron:string
@@ -2232,25 +3338,6 @@
             \ THE AMOUNT IS THE CALLER'S, as of PureV40 -- see the note in the body for what this \
             \ used to do and why one line of this wrapper was the whole rule. Pass the full \
             \ balance to reproduce the old behaviour."
-        ;;===> THE AMOUNT IS CHOSEN, NOT ASSUMED (PureV40). This line used to read
-        ;;     `(nonce-amounts:[integer] (ref-DPDC::UR_AccountNoncesSupplies executor
-        ;;     collectable-id true nonces))` -- the caller named the NONCES and the wrapper staked
-        ;;     the WHOLE BALANCE of each one.
-        ;;
-        ;;     OWNER RULING, 2026-11-24: "its high time for the update to the pact code, that
-        ;;     alows staking a specific amount of your existing SFTs (of a given nonce), just
-        ;;     like the unstake, instead of staking them all."
-        ;;
-        ;;     THE ASYMMETRY WAS ONLY EVER HERE. `CC_CollectableStakeFlow` has taken
-        ;;     `nonce-amounts` in BOTH directions since it was written, the flow capability makes
-        ;;     no whole-balance assumption, and `AQP|C>STAKE-SEMI-FUNGIBLE-COLLECTABLE` is an
-        ;;     event that already carries the amounts. Unstake has always been caller-supplied.
-        ;;     One derivation in one wrapper was the entire rule.
-        ;;
-        ;;     NOTHING NEW GUARDS THE AMOUNT, and nothing needs to: the debit runs through
-        ;;     `DPDC-T::C_Transfer` -> `XI_DebitSFT`, which refuses an amount the holder does not
-        ;;     have. Adding a second balance check here would be a reader that can disagree with
-        ;;     the ledger it is checking.
         (let
             (
                 (nonce-count:integer (length nonces))
@@ -2262,7 +3349,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                         (ref-DSA:module{DsaV9} AQP-DSA)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
@@ -2270,16 +3357,6 @@
                             patron executor executee pool-id collectable-id true nonces nonce-amounts true
                         )
                     )
-                    ;;THE AGENCY ADMISSION CAP, asserted AFTER the stake and inside the same
-                    ;;transaction. A no-op on an ordinary pool. It cannot be checked BEFORE,
-                    ;;because what a stake adds depends on the asset, the nonces and the score
-                    ;;model -- predicting it would mean reimplementing the scoring that just ran.
-                    ;;Pact is atomic, so failing here refuses the whole stake exactly as a
-                    ;;pre-check would, using the number the chain itself just computed.
-                    ;;
-                    ;;IT IS CALLED FROM TALOS AND LIVES IN DSA, forced by deploy order: this
-                    ;;stake runs through AQP-POOL (03) and AQP-FVT (05), which both load BEFORE
-                    ;;AQP-DSA (08) and cannot reach it. Talos loads after all three.
                     (ref-DSA::UEV_PoolAdmission pool-id)
                     (UC_FormatStakeCollectableResult
                         pool-id executor executee collectable-id true nonce-count
@@ -2311,7 +3388,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
                         (ref-FVT::CC_CollectableStakeFlow
@@ -2336,7 +3413,6 @@
         (let
             (
                 (ref-DPDC:module{DpdcV3} DPDC)
-                ;;
                 (nonce-count:integer (length nonces))
                 (nonce-amounts:[integer] (ref-DPDC::UR_AccountNoncesSupplies executor collectable-id false nonces))
             )
@@ -2347,7 +3423,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                         (ref-DSA:module{DsaV9} AQP-DSA)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
@@ -2355,16 +3431,6 @@
                             patron executor executee pool-id collectable-id false nonces nonce-amounts true
                         )
                     )
-                    ;;THE AGENCY ADMISSION CAP, asserted AFTER the stake and inside the same
-                    ;;transaction. A no-op on an ordinary pool. It cannot be checked BEFORE,
-                    ;;because what a stake adds depends on the asset, the nonces and the score
-                    ;;model -- predicting it would mean reimplementing the scoring that just ran.
-                    ;;Pact is atomic, so failing here refuses the whole stake exactly as a
-                    ;;pre-check would, using the number the chain itself just computed.
-                    ;;
-                    ;;IT IS CALLED FROM TALOS AND LIVES IN DSA, forced by deploy order: this
-                    ;;stake runs through AQP-POOL (03) and AQP-FVT (05), which both load BEFORE
-                    ;;AQP-DSA (08) and cannot reach it. Talos loads after all three.
                     (ref-DSA::UEV_PoolAdmission pool-id)
                     (UC_FormatStakeCollectableResult
                         pool-id executor executee collectable-id false nonce-count
@@ -2396,7 +3462,7 @@
                 (let
                     (
                         (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                        (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     )
                     (ref-IGNIS::XE_CollectIgnis patron
                         (ref-FVT::CC_CollectableStakeFlow
@@ -2408,9 +3474,6 @@
             )
         )
     )
-    ;;
-    ;; Vacate — Full (1 tx) or Stateless Legs (N txs; auto-begin; finalize on last)
-    ;;
     (defun AQP-POOL|C_AbortVacate:string
         (patron:string executor:string pool-id:string)
         @doc "Clear vacate-in-progress; stake stays disabled. Talos → AQP-VCT::C_AbortVacate."
@@ -2522,8 +3585,6 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV3} DALOS)
                     (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
-                    ;;THE GASLESS PATRON, RESOLVED LOCALLY -- the same source URC_Gassless reads, so the two
-                    ;;cannot drift. `GASLESS-PATRON` is a defconst in 01_TS01-A, not in this module.
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -2561,8 +3622,6 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV3} DALOS)
                     (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
-                    ;;THE GASLESS PATRON, RESOLVED LOCALLY -- the same source URC_Gassless reads, so the two
-                    ;;cannot drift. `GASLESS-PATRON` is a defconst in 01_TS01-A, not in this module.
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -2601,8 +3660,6 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV3} DALOS)
                     (ref-VCT:module{AcquisitionVacateV12} AQP-VCT)
-                    ;;THE GASLESS PATRON, RESOLVED LOCALLY -- the same source URC_Gassless reads, so the two
-                    ;;cannot drift. `GASLESS-PATRON` is a defconst in 01_TS01-A, not in this module.
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -2652,11 +3709,6 @@
             \ Refused while a frozen or sleeping position exists on the score; the result string says \
             \ which rule a caller just satisfied, because `mx-sleeping` is a CEILING and reads like a \
             \ factor."
-        ;;THE CAPABILITY IS ACQUIRED HERE, AND THAT IS WHAT MAKES THE CALL LEGAL. `P|UEV_IMC` on
-        ;;the core client asks whether a registered inter-module guard is in scope; acquiring the
-        ;;callee's own `AQP|C>...` from Talos is what puts one there. Calling the client directly
-        ;;fails with "None of the guards passed" from `U|G::UEV_Any`, several frames below the
-        ;;mistake -- which is exactly how this was found.
         (with-capability
             (AQP|C>UPDATE-SCORE-MULTIPLIERS patron executor score-id mx-frozen mx-sleeping mx-hibernated)
             (let
@@ -2681,11 +3733,6 @@
             \ Use this when `AQP-POOL|C_RevokeScore` refuses because holders still carry weight \
             \ for the score. Then drain with `AQP-POOL|Cp_DrainScoreSlice` until \
             \ `URHC_AQP|ScoreDrainOutstanding` is empty, finalize, and clear the freeze."
-        ;;THE SLOT INDEX IS READ THROUGH THE MODREF, not by a dot call. `AQP-POOL.URC_...` would
-        ;;have PINNED AQP-POOL's code hash at this module's deploy time, adding a permanent
-        ;;(callee, caller) edge that forces Talos to redeploy with every AQP-POOL change -- and
-        ;;a stale dot caller of a table-owning callee does not go quietly stale, it aborts with
-        ;;"hash not blessed". `_dotpin.py --check` refused the first draft of this wrapper.
         (let
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
@@ -2755,7 +3802,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_ClearPoolSweep patron pool-id)
@@ -2840,8 +3887,6 @@
             )
         )
     )
-    ;;
-    ;; --- AQP-FVT lifecycle (Talos client shell → AQP-FVT::C_*) ---
     (defun AQP-FVT|C_Issue:string
         (patron:string executor:string fvt-name:string fvt-class:integer common-denominator:string)
         @doc "Issues an FVT (farm/vault/treasury) and collects IGNIS output on patron."
@@ -2850,7 +3895,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-FVT::C_Issue patron executor fvt-name fvt-class common-denominator)
                     )
@@ -2879,7 +3924,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     (ico:object{IgnisCollectorV4.OutputCumulator}
                         (ref-FVT::C_IssueMultipletFamily
                             patron executor token-0-id token-1-id token-2-id ats-0-1-id ats-1-2-id
@@ -2902,7 +3947,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_AddScoreEntity patron executor fvt-id score-entity-type score-entity-id)
@@ -2923,14 +3968,12 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_AddRewardLink patron executor fvt-id reward-dptf-ids segmentation multiplet-family-id dominance-split)
                 )
                 (ref-TS01-A::XB_DynamicFuelSTOA)
-                ;;THE MESSAGE NAMES THE SPLIT, because the two shapes are not interchangeable and a
-                ;;client that asked for one and got the other must be able to see it in the receipt.
                 (if dominance-split
                     (format "Successfully added DOMINANCE-SPLIT reward lane {} on FVT {} (below={} above={})."
                         [(at 0 reward-dptf-ids) fvt-id (at 1 reward-dptf-ids) (at 2 reward-dptf-ids)])
@@ -2947,7 +3990,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_ToggleScoreEntityLink patron executor fvt-id score-entity-type score-entity-id enabled)
@@ -2965,7 +4008,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_ToggleRewardLink patron executor fvt-id reward-dptf-id enabled)
@@ -2985,7 +4028,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_SetMinInjectAmount patron executor fvt-id reward-dptf-id min-inject-amount)
@@ -3003,7 +4046,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_SetQualitySplit patron executor fvt-id reward-dptf-id mode bronze-split silver-split gold-split)
@@ -3019,7 +4062,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_Control patron executor fvt-id new-can-upgrade new-can-change-owner)
@@ -3036,7 +4079,7 @@
                 (
                     (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_RotateOwnership patron executor executee fvt-id)
@@ -3053,7 +4096,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_SetCommonDenominator patron executor fvt-id common-denominator)
@@ -3070,7 +4113,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_SetMosaic patron executor fvt-id mosaic)
@@ -3087,7 +4130,7 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::C_SetSplitMode patron executor fvt-id split-mode)
@@ -3102,57 +4145,21 @@
             \ collection: stake a true fungible, earn another true fungible. Composes the six core \
             \ operations a Vault needs and concatenates their cumulators, so the caller pays once \
             \ rather than six times."
-        ;; WHY THIS IS A TALOS ORCHESTRATOR AND NOT A CITIZEN HELPER
-        ;;   The same six steps written in a citizen module would call the six TS02-C3 wrappers,
-        ;;   and EVERY ONE OF THOSE COLLECTS IGNIS ON ITS OWN -- six collections for one logical
-        ;;   operation. Composing the CORE C_ functions here and concatenating their cumulators
-        ;;   collects once, which is the entire reason this belongs in Talos.
-        ;;
-        ;; WHAT A VAULT ACTUALLY NEEDS -- six operations, four class constants
-        ;;   1 score for the staked DPTF   score-class 1
-        ;;   2 pool it is staked into      aqp-class 1   (0 is reserved for LP)
-        ;;   3 score -> pool link          without it the pool scores nothing
-        ;;   4 the FVT entity              fvt-class 1 (Vault)
-        ;;   5 score admitted to the FVT   score-entity type 1
-        ;;   6 reward token registered     multiplet-family-id BAR (plain, not a laddered family)
-        ;;
-        ;;   Step 6 is not optional: an EMPLOYED score with no reward link makes every stake abort
-        ;;   in the FVT pipeline (05_FVT.pact:1210). Doing 1-5 without 6 builds a vault nobody can
-        ;;   use, which is a state this function makes unreachable.
-        ;;
-        ;; CLASS SAFETY
-        ;;   Two sovereign admission rules disagree about fvt-class for SF/NF
-        ;;   (URC_ScoreClassMatchesFvtClass vs URC_TripletCategoryMatchesFvtClass). They AGREE for
-        ;;   true fungibles: score-class 1 is admitted at fvt-class 1 by the first, and VAULT_TF
-        ;;   maps to 1 in the second. A TF-in/TF-out vault is the case both describe identically,
-        ;;   so this function does not depend on how that dispute is settled.
-        ;;
-        ;; NAMING -- one name in, three derived, and they MUST differ
-        ;;   UDC_Makeid is <name>-<block-hash> and ids collide across families because
-        ;;   BRD|BrandingTable is shared (DPDC audit #33M). Three entities minted from one name in
-        ;;   one transaction would produce three byte-identical ids and the second insert would
-        ;;   hard-abort. Hence <name>Score / <name>Pool / <name>Vault.
         (with-capability (P|TS)
             (let*
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                     (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                    ;;
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     (score-name:string (concat [vault-name "Score"]))
                     (pool-name:string (concat [vault-name "Pool"]))
                     (fvt-name:string (concat [vault-name "Vault"]))
-                    ;;ids are derived in THIS transaction for entities minted in THIS transaction,
-                    ;;so UDC_Makeid returns exactly what the C_Issue calls below are about to make.
                     (score-id:string (ref-U|DALOS::UDC_Makeid score-name))
                     (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
                     (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
-                    ;;The POOL's executor is the STAKED ASSET's owner konto -- which is NOT
-                    ;;necessarily `executor`, the account that will own the score and vault.
-                    ;;A vault operator may stake a token somebody else issued. Derived, not assumed.
                     (stake-asset-owner:string
                         (ref-AQP::URC_AqpOwnerKontoFromClassAndAsset GV|POOL_CLASS_TF stake-dptf-id))
                 )
@@ -3165,13 +4172,8 @@
                             (ref-AQP::C_AddScore patron stake-asset-owner pool-id score-id)
                             (ref-FVT::C_Issue
                                 patron executor fvt-name GV|FVT_CLASS_VAULT GV|COMMON_BAR)
-                            ;;The FVT's executor here IS `executor` -- C_Issue two lines up
-                            ;;makes that account the vault's owner, so it is derived, not assumed.
                             (ref-FVT::C_AddScoreEntity
                                 patron executor fvt-id GV|SCORE_ENTITY_SCORE score-id)
-                            ;;GENERIC EARNING VAULT IS NEVER DOMINANCE-SPLIT: it is the one-call
-                            ;;convenience shape (issue + score + one plain lane), and a split lane
-                            ;;needs three tokens the caller never supplies here.
                             (ref-FVT::C_AddRewardLink
                                 patron executor fvt-id [reward-dptf-id] false GV|COMMON_BAR false)
                         ]
@@ -3186,7 +4188,6 @@
             )
         )
     )
-
     (defun AQP-FVT|CC_InjectStream:string
         (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
         @doc "Injects reward DPTF as a TIME-STREAM (linear vesting over `duration` seconds, 1h..365d) into fvt-id \
@@ -3198,7 +4199,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_InjectStream patron executor fvt-id reward-dptf-id amount duration)
@@ -3219,7 +4220,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_Inject patron executor fvt-id reward-dptf-id amount)
@@ -3250,7 +4251,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (let
@@ -3272,7 +4273,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (let
@@ -3295,7 +4296,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_InjectFinalize patron executor fvt-id reward-dptf-id amount)
@@ -3315,7 +4316,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (let
@@ -3379,12 +4380,10 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 )
-                ;; READ BEFORE THE SWEEP. `XE_SweepRevokeAnchor` removes the anchor, so these two
-                ;; rows do not survive it -- the nesting is what orders them, not luck.
                 (let
                     (
                         (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
@@ -3410,13 +4409,10 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                     (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 )
-                ;; Same ordering hazard as the single-tx twin above, plus one difference: the
-                ;; HOLDER COUNT cannot be read here at all. It is a scan the core performs while
-                ;; freezing the set, so the core returns it -- 7.23's "facts, not sentences".
                 (let
                     (
                         (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
@@ -3446,7 +4442,7 @@
         (with-capability (P|TS)
             (let
                 (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
                 )
                 (let
@@ -3470,7 +4466,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 )
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_UnstaleMyScores patron executor fvt-ids)
@@ -3501,7 +4497,7 @@
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (bal-before:decimal (ref-DPTF::UR_AccountSupply reward-dptf-id executor))
                 )
@@ -3521,10 +4517,6 @@
             )
         )
     )
-    ;;
-    ;;  [AQP-EVCT -- Reward Eviction]
-    ;;
-    ;;Protection: Class 3 — Custom: P|TS
     (defun AQP-EVCT|CCp_EvictMultiRewards:string
         (patron:string executor:string fvt-id:string beneficiaries:[string]
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
@@ -3555,7 +4547,6 @@
             )
         )
     )
-    ;;Protection: Class 3 — Custom: P|ADMINISTRATIVE-SUMMONER
     (defun AQP-EVCT|AAp_EvictMultiRewards:string
         (executor:string fvt-id:string beneficiaries:[string]
          score-entity-types:[integer] score-entity-ids:[string] reward-dptf-ids:[string])
@@ -3580,10 +4571,6 @@
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                     (ref-DALOS-G:module{OuronetDalosV3} DALOS)
                     (ref-EVCT:module{AcquisitionRewardEvictionV4} AQP-EVCT)
-                    ;;THE GASLESS PATRON, RESOLVED LOCALLY. `GASLESS-PATRON` is a defconst in
-                    ;;01_TS01-A, not something every Talos module has, and the bare name reads as a
-                    ;;MODULE reference to Pact. Read from the same source URC_Gassless reads: one
-                    ;;definition, no chance of the two drifting.
                     (gasless:string (ref-DALOS-G::GOV|DALOS|SC_NAME))
                 )
                 (ref-IGNIS::XE_CollectIgnis gasless
@@ -3594,7 +4581,6 @@
             )
         )
     )
-    ;;Protection: Class 3 — Custom: P|TS
     (defun AQP-EVCT|CC_EvictSingleReward:string
         (patron:string executor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
@@ -3629,7 +4615,6 @@
             )
         )
     )
-    ;;Protection: Class 3 — Custom: P|ADMINISTRATIVE-SUMMONER
     (defun AQP-EVCT|AA_EvictSingleReward:string
         (executor:string fvt-id:string beneficiary:string
          score-entity-type:integer score-entity-id:string reward-dptf-id:string)
@@ -3656,7 +4641,6 @@
             )
         )
     )
-    ;;Protection: Class 3 — Custom: P|TS
     (defun AQP-EVCT|CC_FullEvictRewards:string (patron:string executor:string fvt-id:string)
         @doc "WHOLE-FVT eviction in ONE transaction -- the convenience path for a small FVT, which scans \
             \ its own legs instead of being handed a slice. A large FVT must use \
@@ -3677,7 +4661,6 @@
             )
         )
     )
-    ;;Protection: Class 3 — Custom: P|ADMINISTRATIVE-SUMMONER
     (defun AQP-EVCT|AA_FullEvictRewards:string (executor:string fvt-id:string)
         @doc "GASLESS ADMIN whole-FVT eviction. See AQP-EVCT|AAp_EvictMultiRewards for why the patron slot \
             \ carries the Ouronet system account, and why the executor is STILL owner-gated on top of \
@@ -3709,47 +4692,16 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    ;;`ref-DPDC` IS GONE (PureV40). It existed only to derive the stake amount --
-                    ;;`UR_AccountNoncesSupplies` -- which the operator now supplies. A modref that
-                    ;;resolves and is read by nothing is dead weight, and `_conformance.py`'s
-                    ;;dead-modref-binding rule caught both of these the moment the derivation left.
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     (ref-DSA:module{DsaV9} AQP-DSA)
                 )
-                ;; (1) admit the blank triplet (fvt-links must be BAR) + record the agency
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DSA::C_AdmitAgency patron executor fvt-id score-entity-id fee-per-mille))
-                ;; (2) THE POOL MUST ALREADY BE A DELEGATION POOL OF THIS VAULT.
-                ;;     Added V60, retiring the unstamped open path. This entrypoint takes a
-                ;;     PRE-EXISTING pool and never stamped it, so an ORDINARY pool could be
-                ;;     admitted as an agency -- and an unstamped pool reads a withdrawal floor
-                ;;     of 0.0, which short-circuits the lock and leaves the operator's
-                ;;     collateral free. CC_IssueAgency stamps at its step 1, so its call through
-                ;;     here is unaffected; a DIRECT call with a hand-made pool is what this
-                ;;     refuses. See AQP-DSA::UEV_DelegationPoolStamped for the full reasoning.
-                ;;
-                ;;     DELIBERATELY *AFTER* THE ADMIT, for the reason `DSA::C_AdmitAgency`'s own
-                ;;     anti-respawn gate records twenty lines into its body: a check that runs
-                ;;     first SHADOWS every older one behind it. Written as step (0) -- as it was
-                ;;     when first added -- this refused the dummy-pool placeholder that
-                ;;     `dsa-agency-tests.repl` <<DSA-VAULT-02>> uses to reach the FEE-RANGE and
-                ;;     VAULT-ACTIVE guards, so five message-matched probes would have begun
-                ;;     proving only that a bad pool is a bad pool, and the fee floor this very
-                ;;     round rewrote would have had no reachable test. Running second costs
-                ;;     nothing: it still precedes the stake at (3), so no value has moved, and
-                ;;     the whole transaction reverts either way.
                 (ref-DSA::UEV_DelegationPoolStamped pool-id fvt-id)
-                ;; (3) stake the operator's initial quintessence into the now-linked, reward-ready triplet
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_CollectableStakeFlow
                         patron executor executor pool-id collectable-id true
-                        ;;THE OPERATOR CHOOSES THE AMOUNT (PureV40). This derived the whole
-                        ;;balance of every nonce named, so clearing a 10,000-quintessence gate
-                        ;;meant staking EVERY fragment of whichever nonces reached it. The floor
-                        ;;is the gate, not the stake, so the excess was always withdrawable --
-                        ;;but only in a second transaction, after the whole holding had moved.
                         stake-nonces stake-amounts true))
-                ;; (4) terminal atomic gate — after the stake, Q must clear unit-score/2 or the whole tx reverts
                 (ref-DSA::UEV_OpenGate fvt-id score-entity-id)
                 (format "Agency opened on FVT {} for score-entity {} (fee {} per-mille)." [fvt-id score-entity-id fee-per-mille])
             )
@@ -3797,67 +4749,27 @@
             (let*
                 (
                     (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                     (ref-DSA:module{DsaV9} AQP-DSA)
-                    ;;The vault's model, and the asset it scores -- asked of AQP-SCORE rather than
-                    ;;unpacked here. A TRIPLET model stores collectable-id BAR and score-class 0
-                    ;;(00_AQP-SCHEMAS) and names them on its BRONZE sub-model; a SINGLE model names
-                    ;;them directly. This used to be the bronze unpacking, inline, which made the
-                    ;;whole flow triplet-only: a single-score vault's model has no bronze-model-id
-                    ;;and the `at` aborted before leg 1. Never asked of the operator either way.
                     (model-id:string (ref-DSA::UR_DSA-TMP|ModelId fvt-id))
                     (collectable-id:string (ref-SCR::URC_ModelCollectableId model-id))
                     (aqp-class:integer (ref-SCR::URC_ModelScoreClass model-id))
-                    ;;ONE POOL PER AGENCY, and it must be the OPERATOR'S. Two reasons, both structural:
-                    ;;AQP|C>ADD-SCORE enforces CAP_PoolOwner, so an operator cannot employ scores in the
-                    ;;vault owner's pool; and a stake applies to EVERY score the pool employs
-                    ;;(XE_ApplyCollectableStakeDelta over URC_PoolActiveScoreIds), so two agencies sharing
-                    ;;one pool would credit both operators' rungs from one delegation.
                     (pool-name:string (+ agency-name "Pool"))
                     (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
                     (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                 )
-                ;;ONE AGENCY PER OPERATOR PER VAULT — refused here as well as in C_AdmitAgency, so
-                ;;the message names the remedy before five legs of work have been done and thrown
-                ;;away. The authoritative refusal is still DSA's; this one is a courtesy.
                 (enforce (not (ref-DSA::URC_DsaOperatorHasAgency fvt-id executor))
                     "This account already has an agency on this vault. Reopen it instead of opening a second.")
-                ;;===> STEP 1 — the operator's OWN pool, via the DSA-only door.
-                ;;     NOT AQP-POOL|C_Issue: that is gated on CAP_AqpAssetOwner, and the operator
-                ;;     is precisely someone who does NOT own the asset -- which is the whole
-                ;;     problem self-service agencies had to solve. XE_IssueDelegationPool is the
-                ;;     one exception, reachable only through P|UEV_IMC (Talos holds a registered
-                ;;     guard via P|TALOS-SUMMONER) and only ever inside this flow, which ends on
-                ;;     the terminal open gate -- so a short stake reverts the pool along with
-                ;;     everything else. The operator is stamped as the pool's OWNER, which is what
-                ;;     makes STEP 3 below legal without a single capability being rewritten.
                 (ref-AQP::XE_IssueDelegationPool executor pool-id collectable-id aqp-class fvt-id
                     (ref-DSA::URC_DsaOpenGate fvt-id))
                 (let*
                     (
-                        ;;===> WHAT THE FACTORY IS ABOUT TO MINT, asked of AQP-SCORE. These were three
-                        ;;     literal `agency-name + "Bronze"/"Silver"/"Golden"` ids, which made legs
-                        ;;     2-4 triplet-only in the most expensive way available: a SINGLE-score
-                        ;;     vault would have minted ONE score named <agency-name> and then employed
-                        ;;     three ids NOTHING MINTED, so leg 3 aborted on a score row that was never
-                        ;;     written -- after the pool had been created.
-                        ;;
-                        ;;     OWNER RULING, 2026-11-24: "single score should be allowed now".
                         (member-ids:[string] (ref-SCR::URC_ModelMemberScoreIds model-id agency-name))
                         (entity-id:string (ref-SCR::URC_ModelEntityId model-id agency-name))
                     )
-                    ;;===> STEP 2 — the factory: the scores + their SF definitions + (for a triplet) the
-                    ;;     triplet itself, one call. It already branches on the model's entity type, so
-                    ;;     this leg never needed changing -- only the ids around it did.
-                    ;;     The boost class rides on the MODEL and is applied at issue, so the agency never
-                    ;;     chooses it -- the vault admin defines how a score behaves.
                     (AQP-SCR|C_IssueScoreFromModel patron executor model-id agency-name)
-                    ;;===> STEP 3 — employ EVERY member. For a triplet that is all three (the anchor's
-                    ;;     link is the one admission reads, but all three score); for a single, one.
-                    ;;     `map` rather than three calls, so the arity comes from the model.
                     (map (lambda (sid:string) (AQP-POOL|C_AddScore patron executor pool-id sid))
                          member-ids)
-                    ;;===> STEP 4 — the original CC_OpenAgency: admit + stake + TERMINAL gate, atomically.
                     (AQP-DSA|CC_OpenAgency patron executor fvt-id pool-id entity-id
                         fee-per-mille collectable-id stake-nonces stake-amounts)
                     (format "Agency {} issued on FVT {}: pool {}, score entity {}, fee {} per-mille."
@@ -3902,31 +4814,19 @@
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    ;;`ref-DPDC` IS GONE (PureV40). It existed only to derive the stake amount --
-                    ;;`UR_AccountNoncesSupplies` -- which the operator now supplies. A modref that
-                    ;;resolves and is read by nothing is dead weight, and `_conformance.py`'s
-                    ;;dead-modref-binding rule caught both of these the moment the derivation left.
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                     (ref-DSA:module{DsaV9} AQP-DSA)
                     (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
                     (pool-id:string (ref-DSA::UR_DSA-OPA|PoolId fvt-id executor))
                     (collectable-id:string (ref-AQP::UR_AQP|PoolAssetId pool-id))
                 )
-                ;;1. re-enable + re-stamp the floor + rename
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-DSA::C_ReopenAgency patron executor fvt-id score-entity-id
                         fee-per-mille display-name))
-                ;;2. the operator's collateral goes back in
                 (ref-IGNIS::XE_CollectIgnis patron
                     (ref-FVT::CC_CollectableStakeFlow
                         patron executor executor pool-id collectable-id true
-                        ;;THE OPERATOR CHOOSES THE AMOUNT (PureV40). This derived the whole
-                        ;;balance of every nonce named, so clearing a 10,000-quintessence gate
-                        ;;meant staking EVERY fragment of whichever nonces reached it. The floor
-                        ;;is the gate, not the stake, so the excess was always withdrawable --
-                        ;;but only in a second transaction, after the whole holding had moved.
                         stake-nonces stake-amounts true))
-                ;;3. TERMINAL gate — a short re-stake reverts the whole reopen
                 (ref-DSA::UEV_OpenGate fvt-id score-entity-id)
                 (format "Agency {} reopened on FVT {} (fee {} per-mille)." [score-entity-id fvt-id fee-per-mille])
             )

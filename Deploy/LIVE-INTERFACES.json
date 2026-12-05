@@ -1,5 +1,5 @@
 {
- "probed": "2026-12-04",
+ "probed": "2026-12-05",
  "node": "https://node2.stoachain.com",
  "note": "Written ONLY by _liveinterfaces.py --probe. Hand-editing reintroduces the assumption that aborted the V26 round at transaction 01.",
  "interfaces": {
@@ -23,15 +23,9 @@
    "live_bytes": 9003,
    "repo_bytes": 9003
   },
-  "AcquisitionFarmsVaultsTreasuriesV11": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "e48fad34e0862b17",
-   "live_sig_count": 146,
-   "live_bytes": 19257,
-   "repo_bytes": 19257
+  "AcquisitionFarmsVaultsTreasuriesV12": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact"
   },
   "AcquisitionPoolBootV4": {
    "live": true,
@@ -73,15 +67,9 @@
    "live_bytes": 2868,
    "repo_bytes": 2868
   },
-  "AcquisitionRewardPerShareV15": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "1189f4464549d55b",
-   "live_sig_count": 188,
-   "live_bytes": 18601,
-   "repo_bytes": 18601
+  "AcquisitionRewardPerShareV16": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact"
   },
   "AcquisitionSchemasV10": {
    "live": true,
@@ -93,15 +81,9 @@
    "live_bytes": 78166,
    "repo_bytes": 78166
   },
-  "AcquisitionScoresV14": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "abf41ee9cb75f90e",
-   "live_sig_count": 167,
-   "live_bytes": 19767,
-   "repo_bytes": 19767
+  "AcquisitionScoresV15": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact"
   },
   "AcquisitionVacateV12": {
    "live": true,
@@ -497,15 +479,9 @@
    "live_bytes": 344,
    "repo_bytes": 344
   },
-  "OUiFourteenV2": {
-   "live": true,
-   "source": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "29d4711d0445ade0",
-   "live_sig_count": 10,
-   "live_bytes": 1760,
-   "repo_bytes": 1760
+  "OUiFourteenV3": {
+   "live": false,
+   "source": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact"
   },
   "OUiNineV2": {
    "live": true,
@@ -927,15 +903,9 @@
    "live_bytes": 13019,
    "repo_bytes": 13019
   },
-  "TalosStageTwo_ClientThreeV17": {
-   "live": true,
-   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
-   "identical": true,
-   "signatures_match": true,
-   "live_sig_hash": "12e732b99f5788e2",
-   "live_sig_count": 132,
-   "live_bytes": 25578,
-   "repo_bytes": 25578
+  "TalosStageTwo_ClientThreeV18": {
+   "live": false,
+   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact"
   },
   "TalosStageTwo_ClientTwoV3": {
    "live": true,

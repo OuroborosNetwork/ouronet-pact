@@ -1,7 +1,7 @@
 ;; net: v1   ·   dev: v2   ;; AcquisitionRewardPerShare V4 -> V5 (2026-10-29): 14 declarations
 ;; REMOVED -- the cost/client surface moved to AQP-RPSC (04b_RPSC.pact) to free deploy
 ;; bytes for the AQP|SC_NAME reward ladder. See that file's header for the seam.
-(interface AcquisitionRewardPerShareV15
+(interface AcquisitionRewardPerShareV16
     @doc "RPS reward-per-share ledger interface (extracted from AQP-FVT, #75). Per-field \
         \ global/member/user/stream + member-vault + forced-fix readers, the SECURE-composed \
         \ IMC-gated XE_ writer entrypoints FVT drives, and the royalty-custody XE_/URCi that \
@@ -9,6 +9,8 @@
     (defun UC_EmptyOc:object{IgnisCollectorV4.OutputCumulator} ())
     (defun UCk_MultipletFamily:string (token-0-id:string token-1-id:string token-2-id:string))
     (defun URC_CollectClaimableRewards:decimal (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URC_CollectShortfall:decimal (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun UC_CapToPot:decimal (amount:decimal pot:decimal))
     (defun URC_FvtHasScoreEntityLinks:bool (fvt-id:string))
     (defun URC_FvtRpsGlobalRowExists:bool (fvt-id:string dptf-id:string))
     (defun URC_FvtScoreEntityLinkRowExists:bool (fvt-id:string score-entity-id:string))
@@ -61,6 +63,7 @@
     (defun XE_FvtForcedFixCount|Zero:string (fvt-id:string dptf-id:string user-id:string))
     (defun XE_MemberVault|AvailableRewards:string (fvt-id:string score-entity-id:string dptf-id:string available-rewards:decimal))
     (defun XE_RpsGlobal|AvailableRewards:string (fvt-id:string dptf-id:string available-rewards:decimal))
+    (defun A_RepairLanePot:string (patron:string executor:string fvt-id:string reward-dptf-id:string available-rewards:decimal))
     (defun XE_RpsUser|LastRps:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string last-rps:decimal))
     (defun XE_RpsUser|PendingRewards:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string pending-rewards:decimal))
     (defun XE_RpsUser|BelowSettle:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string below-share:decimal last-epoch:integer))
@@ -227,13 +230,34 @@
     ;;<=========================================================================>
     ;;{0}  IMPLEMENTERS
     (implements OuronetPolicyV2)
-    (implements AcquisitionRewardPerShareV15)
+    (implements AcquisitionRewardPerShareV16)
 
     ;;<=========================================================================>
     ;;{1}  GOVERNANCE
     (defconst GOV|MD_RPS                                (keyset-ref-guard (GOV|Demiurgoi)))
     (defcap GOV ()                                      (compose-capability (GOV|RPS_ADMIN)))
     (defcap GOV|RPS_ADMIN ()                            (enforce-guard GOV|MD_RPS))
+    (defcap GOV|REPAIR-LANE-POT (executor:string fvt-id:string reward-dptf-id:string available-rewards:decimal)
+        @doc "ONE-SHOT REPAIR of a lane's available-rewards. Admin; composes SECURE so the \
+            \ field writer is reachable. Authorisation first, then the shape rule. \
+            \ <executor> is PROVEN, not decorative: this is the one op that can rewrite a \
+            \ reward book, so the event must name an account that actually signed."
+        @event
+        ;;AUTHORISATION BEFORE VALIDATION (owner ruling 2026-09-14): a business rule in front of
+        ;;the admin gate makes the gate untestable -- a stranger and an admin are refused by the
+        ;;same message and deleting the gate changes nothing.
+        (compose-capability (GOV|RPS_ADMIN))
+        ;;AND THE EXECUTOR IS PROVEN. The admin key authorises the OP; this binds the op to a
+        ;;NAMED account. Without it the caller picks the string and the event implicates whoever
+        ;;they type -- which is not an audit trail, it is a free-text field.
+        (let ((ref-DALOS:module{OuronetDalosV3} DALOS))
+            (ref-DALOS::CAP_EnforceAccountOwnership executor))
+        (enforce (>= available-rewards 0.0)
+            "A repaired pot cannot be negative -- that is the condition being repaired")
+        (enforce (URC_FvtRpsGlobalRowExists fvt-id reward-dptf-id)
+            "No such reward lane")
+        (compose-capability (SECURE))
+    )
     (defun GOV|Demiurgoi ()
         (let
             (
@@ -541,11 +565,11 @@
         ;;and PureV39 widened what is ACCEPTED without changing what is refused. Rewording it would turn
         ;;a widening into a test change, which is the shape of an accidentally-weakened guard.
         ;;Full note: rps-design-notes.md 13
-        (let ((ref-SCR:module{AcquisitionScoresV14} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV15} AQP-SCORE))
             (enforce (ref-SCR::URC_ScoreEntityExists triplet-id) "Triplet must be issued in AQP-SCORE"))
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
                 ;;RATIONALE: ARCHITECTURE/RPS-RATIONALE.md#L597 (moved verbatim, not dropped)
                 (anchor-id:string (ref-SCR::URC_ScoreEntityAnchorId triplet-id))
@@ -829,6 +853,22 @@
         (concat [fvt-id BAR dptf-id BAR (int-to-str 10 position)])
     )
 
+    (defun UC_CapToPot:decimal (amount:decimal pot:decimal)
+        @doc "<amount>, never more than <pot>, never below zero. THE SOLVENCY CAP. \
+            \ A payout is weight x (index - checkpoint) and nothing in that expression consults \
+            \ the pot, so the lane can compute more than was ever injected. Measured on mainnet \
+            \ 2026-12-05: OuroLpFarm|OURO at -156.499164994671775788496640, having overpaid \
+            \ 191.686907837766101012401524 out of sibling lanes through the shared custody \
+            \ account. Capped HERE because the collect computes the payout twice (PHASE 1 moves \
+            \ tokens, PHASE 5 moves books) and both call this one function. UNDER-PAYS rather \
+            \ than aborting; the remainder is preserved by URC_CollectShortfall. \
+            \ Full note: rps-design-notes.md 21"
+        (if (<= pot 0.0)
+            0.0
+            (if (> amount pot) pot amount)
+        )
+    )
+
     (defun UC_ComputeInjectGainedRps:decimal (reward-amount:decimal denominator:decimal)
         @doc "Pure: Tier-2 G increment for one inject — floor(R / S, CT_FVT_RPS_PREC). UrStoa ≡ floor(stoa/S, STOA_PREC)."
         (if (<= denominator 0.0)
@@ -1037,7 +1077,7 @@
             \ `dsa-two-agencies` <<2A-45>> asserts they are equal on a live agency."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (fold (+) 0.0
                 (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreTotalBaseScore sid))
@@ -1603,7 +1643,7 @@
         (let
             (
                 (ref-SWP:module{SwapperV5} SWP)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 ;;
                 (staked-amount:decimal
                     (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
@@ -1835,7 +1875,7 @@
             \ rule into a snapshot is the trap named above."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (let
                 (
@@ -2004,7 +2044,7 @@
         @doc "Vault/treasury Tier-2 member weight: score total-deb or sum of triplet score totals."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (let
@@ -2062,7 +2102,7 @@
             \ weight, and it equals URC_TripletUserDebSum by construction — same basis as the non-true path."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
                 (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
                 (golden-id:string (ref-SCR::UR_SCR|TripletGoldenScoreId triplet-id))
@@ -2090,7 +2130,7 @@
             \ its own aqpool-link. Matches the non-true divisor (Σ of the 3 scores' total-deb) → conservation."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
                 (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
                 (golden-id:string (ref-SCR::UR_SCR|TripletGoldenScoreId triplet-id))
@@ -2117,7 +2157,7 @@
             \ to pay anyone, which is why no admin correction tx is needed to recover the zeroed snapshots."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
                 (URC_TripletUserDebSum user-id score-entity-id)
@@ -2134,7 +2174,7 @@
             \ singular members (BAR for triplets, whose branch ignores it)."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (fold (or) false
                 (map
@@ -2160,7 +2200,7 @@
         @doc "Map employed SCR score-id to score-entity-type + score-entity-id for RPS banking."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (if (ref-SCR::UR_SCR|ScoreTriplet score-id)
                 {"score-entity-type" : CT_SCORE_ENTITY_TRIPLET
@@ -2201,7 +2241,7 @@
         @doc "True when employed score maps to enabled ScoreEntityLink on issued FVT with ≥1 reward DPTF."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (entity:object (URC_ResolveEmployedScoreEntity score-id))
                 (fvt-id:string (ref-SCR::UR_SCR|ScoreFvtLink score-id))
                 (score-entity-id:string (at "score-entity-id" entity))
@@ -2239,7 +2279,7 @@
         @doc "Employed scores that run phase 2.1 settle — fvt-link≠BAR and parent ScoreEntityLink enabled."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (filter
                 (lambda (score-id:string)
@@ -2267,7 +2307,7 @@
         @doc "Internal: distinct SCR|ScoreFvtLink values for settle-scores — one FVT entity counted once for IGNIS and settle scope."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (distinct
                 ;; map: settle-eligible scores → SCR fvt-link (dedupe for URD bundle scope)
@@ -2391,15 +2431,43 @@
                         (URC_UserOwnClaimable patron pool-id fvt-id score-entity-type
                             score-entity-id reward-dptf-id))
                 )
-                (if (and (= gc 1) (> own 0.0))
-                    (UR_FVT-RG|AvailableRewards fvt-id reward-dptf-id)
-                    (if (fold (and) true
-                            [(= (UR_FVT|FvtClass fvt-id) 0) (= mc 1) (> own 0.0)])
-                        (UR_FVT-MV|AvailableRewards fvt-id score-entity-id reward-dptf-id)
-                        own
+                ;;CAPPED AT WHAT THE LANE ACTUALLY HOLDS. See UC_CapToPot for why this is the
+                ;;only place it can be done.
+                (UC_CapToPot
+                    (if (and (= gc 1) (> own 0.0))
+                        (UR_FVT-RG|AvailableRewards fvt-id reward-dptf-id)
+                        (if (fold (and) true
+                                [(= (UR_FVT|FvtClass fvt-id) 0) (= mc 1) (> own 0.0)])
+                            (UR_FVT-MV|AvailableRewards fvt-id score-entity-id reward-dptf-id)
+                            own
+                        )
                     )
-                )
+                    (UR_FVT-RG|AvailableRewards fvt-id reward-dptf-id))
             )
+        )
+    )
+
+    (defun URC_CollectShortfall:decimal
+        (patron:string pool-id:string fvt-id:string score-entity-type:integer
+         score-entity-id:string reward-dptf-id:string)
+        @doc "What a collect RIGHT NOW would leave UNPAID -- own claimable minus what the lane \
+            \ can fund. 0 on every solvent lane, which is every lane every day. \
+            \ EXISTS SO A CAP CANNOT BECOME A THEFT: the collect resets pending to 0 and \
+            \ advances last-rps, which together say `paid in full`. After a CAPPED payout that \
+            \ reset would delete the difference. PHASE 2 writes THIS instead, so a short lane \
+            \ DEFERS rather than cancels. Clamped at 0 -- a sweep branch can pay more than own. \
+            \ MUST be bound before any write and threaded, never re-derived. \
+            \ Full note: rps-design-notes.md 22"
+        (let
+            (
+                (own:decimal
+                    (URC_UserOwnClaimable patron pool-id fvt-id score-entity-type
+                        score-entity-id reward-dptf-id))
+                (paid:decimal
+                    (URC_CollectClaimableRewards patron pool-id fvt-id score-entity-type
+                        score-entity-id reward-dptf-id))
+            )
+            (if (> own paid) (- own paid) 0.0)
         )
     )
 
@@ -2510,7 +2578,7 @@
         @doc "Distinct score-entity settle plans — triplet members collapse to one triplet-id plan."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (entity-ids:[string]
                     (distinct
                         (map
@@ -2551,7 +2619,7 @@
         @doc "Internal: true when SCR|T|UserScore base, boosted, or deb is > 0 for (beneficiary, pool, score)."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (fold (or) false
                 [
@@ -2583,7 +2651,7 @@
         @doc "Employed SCR score-ids for nz/unclaimed probes — triplet plans expand to bronze/silver/golden."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (entity-type:integer (at "score-entity-type" plan))
                 (entity-id:string (at "score-entity-id" plan))
             )
@@ -2685,7 +2753,7 @@
             \ never refresh. The exemption is therefore gone and ALL members are deb-based."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (triplet:bool (= score-entity-type CT_SCORE_ENTITY_TRIPLET))
             )
             (if triplet
@@ -2730,7 +2798,7 @@
             \ both fold the SAME URH_FvtPresentUsers, so they agree by construction."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (fold (+) 0
                 (map
@@ -3450,7 +3518,7 @@
             \ when below either floor, which is the sentinel AQP-DOM reads to mean `no \
             \ dominance point existed for this inject`. \
             \ THE NAME IS WRONG AND CANNOT BE FIXED, so read this instead of it. It is declared \
-            \ on AcquisitionRewardPerShareV15, which is LIVE, and a deployed Pact interface \
+            \ on AcquisitionRewardPerShareV16, which is LIVE, and a deployed Pact interface \
             \ cannot be edited -- not its signatures and not its text. Changing the name would \
             \ bump the interface and cascade through AQP-FVT (86 references), AQP-EVCT, \
             \ TS02-C3 and two AppReads, for a rename. The signature is unchanged, so every \
@@ -3498,7 +3566,7 @@
             \ PACT CHECKS PARAMETER NAMES when a module implements an interface -- renaming \
             \ this to `fvt-value` was tried on 2026-12-03 and the module stopped loading with \
             \ `does not correctly implement the function XI_DomRecord`. \
-            \ AcquisitionRewardPerShareV15 is LIVE and a deployed interface cannot be edited, \
+            \ AcquisitionRewardPerShareV16 is LIVE and a deployed interface cannot be edited, \
             \ so the name is frozen for as long as V15 is; the alternative was bumping it and \
             \ cascading through AQP-FVT (86 references), AQP-EVCT, TS02-C3 and two AppReads to \
             \ rename one argument. \
@@ -3744,7 +3812,7 @@
         @doc "Under SECURE: insert enabled ScoreEntityLink; farm adds W_i to S; lock membership-mode when non-mosaic."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (WI_ScoreEntityLink fvt-id score-entity-id
                 (UDC_FVT|ScoreEntityLink score-entity-type 0 true swpair ghost-weight 0.0 false 0.0 0.0 STREAM_EPOCH fvt-id score-entity-id)
@@ -4217,7 +4285,7 @@
         ;; SECURE: granted by WU_ScoreEntityLink|TotalLaneWeight / WW_MemberUserWeight (underlying W_).
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (map
                 (lambda (plan:object{AcquisitionSchemasV10.FVT|SettleScorePlan})
@@ -4904,7 +4972,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (triplet:bool (= score-entity-type CT_SCORE_ENTITY_TRIPLET))
                 (bronze-id:string (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletBronzeScoreId score-entity-id) score-entity-id))
                 (silver-id:string (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id) score-entity-id))
@@ -4973,7 +5041,7 @@
         (require-capability (SECURE))
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (triplet:bool (= score-entity-type CT_SCORE_ENTITY_TRIPLET))
                 (triplet-true:bool (and (= score-entity-type CT_SCORE_ENTITY_TRIPLET) (ref-SCR::UR_SCR|TripletTrueTriplet score-entity-id)))
@@ -5379,7 +5447,7 @@
                 (lambda (acc:object sid:string)
                     (let
                         (
-                            (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                            (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                             (seen-before:integer (at "seen" acc))
                             (fvt:string (ref-SCR::UR_SCR|ScoreFvtLink sid))
                             (member:string
@@ -6059,7 +6127,7 @@
         (with-capability (FVT|XE>ADMIT-DELEGATION fvt-id triplet-id operator)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 )
                 ;;===> ONE CALL AND A DERIVED TYPE, both PureV39. This was three literal
                 ;;     XE_CreateFvtLink calls and a hardcoded CT_SCORE_ENTITY_TRIPLET -- and the
@@ -6266,6 +6334,25 @@
             (WU_MemberVault|AvailableRewards fvt-id score-entity-id dptf-id available-rewards)
         )
     )
+    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
+    ;;Protection:          RPS|XE>WRITE
+    (defun A_RepairLanePot:string
+        (patron:string executor:string fvt-id:string reward-dptf-id:string available-rewards:decimal)
+        @doc "ONE-SHOT, ADMIN: set a reward lane's available-rewards to a measured figure. \
+            \ MOVES NO TOKENS -- the transfer is a plain DPTF op the owner makes unaided. What \
+            \ no other door can do is credit the BOOK without advancing the index; an inject \
+            \ raises pot AND claims by the same amount, so it funds a lane and cannot repair \
+            \ one. Written for OuroLpFarm|OURO, 2026-12-05: -156.499164994671775788496640 \
+            \ against 35.187742843094325223904884 outstanding, repaired to the latter after the \
+            \ owner sent 191.686907837766101012401524 into AQP|SC_NAME. Ships in the SAME round \
+            \ as UC_CapToPot, repair FIRST -- the cap funds nothing from a negative pot. \
+            \ The check is REPL/tools/_lanesolvency.py, before and after. \
+            \ Full note: rps-design-notes.md 23"
+        (with-capability (GOV|REPAIR-LANE-POT executor fvt-id reward-dptf-id available-rewards)
+            (WU_RpsGlobal|AvailableRewards fvt-id reward-dptf-id available-rewards)
+        )
+    )
+
     ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
     ;;Protection:          RPS|XE>WRITE
     (defun XE_RpsGlobal|AvailableRewards:string (fvt-id:string dptf-id:string available-rewards:decimal)

@@ -1,29 +1,22 @@
 ;; ---------------------------------------------------------------------------
-;; OURONET DEPLOY -- file 16 of 28
-;; This is STEP 16 of 29 in the full sequence (see Deploy/MANIFEST.md).
+;; OURONET DEPLOY -- file 16 of 23
+;; This is STEP 16 of 24 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-15 must have run first, including the init steps between deploys.
-;; 1 source file(s), 259,308 gas measured in the REPL gas model, 284,131 bytes
+;; 1 source file(s), 347,555 gas measured in the REPL gas model, 293,707 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
-;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact
+;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact
 ;;
-;; TOTAL: 0 interface(s), 1 module(s), 13 table(s)
+;; TOTAL: 1 interface(s), 1 module(s), 5 table(s)
 ;; What it DEPLOYS, in load order:
-;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact
-;;      module     AQP-POOL
+;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact
+;;      interface  AcquisitionFarmsVaultsTreasuriesV12
+;;      module     AQP-FVT
 ;;      table      P|T
 ;;      table      P|MT
-;;      table      AQP|T|Pool
-;;      table      AQP|T|DPTFTracker
-;;      table      AQP|T|DPOFTracker
-;;      table      AQP|T|DPSFTracker
-;;      table      AQP|T|DPNFTracker
-;;      table      AQP|T|BenDptfTotal
-;;      table      AQP|T|BenDpsfNonceTotal
-;;      table      AQP|T|BenDpnfNonceTotal
-;;      table      AQP|T|BenDpsfAnkMeta
-;;      table      AQP|T|BenDpnfAnkMeta
-;;      table      AQP|T|UserOccupancy
+;;      table      FVT|T
+;;      table      FVT|T|VacateFreeze
+;;      table      FVT|T|SweepProgress
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
 ;; and the `ouronet-ns` namespace, which the first line sets.
@@ -31,37 +24,276 @@
 
 (namespace "ouronet-ns")
 
-;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03_AQP.pact ==============
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-;; AcquisitionPoolsV5: already deployed and unchanged -- see LIVE_INTERFACES
-
-(module AQP-POOL GOV
-    @doc "Sovereign acquisition-pool module. Owns pool definitions (asset, aqp-class, up to \
-        \ 7 employed scores, stake-enabled/vacate/sweep state, occupancy counts), \
-        \ per-position stake trackers for TF/OF/SF/NF assets, and per-beneficiary balance \
-        \ rollups with anchor-sync counters. Handles pool issuance, add/revoke score, \
-        \ enable/disable staking, custody transfers and anchor sync; stake/unstake token \
-        \ movement and tracker/rollup writes flow through its XE_/XB_ blocks driven by \
-        \ Talos/FVT."
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
+;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact ==============
+(interface AcquisitionFarmsVaultsTreasuriesV12
+    @doc "Interface for the AQP reward-distribution layer (Farms/Vaults/Treasuries). \
+        \ Declares readers for FVT config, member score-entity links, RPS (reward-per-share) \
+        \ global/member/user/stream accumulators, and per-user presence/weight state; UC_ \
+        \ key builders; and the CC_*StakeFlow, CC_Inject/InjectStream/InjectFinalize, \
+        \ CC_Collect, CC_SweepRevokeAnchor/SweepBegin, CC_UnstaleMyScores and FVT config C_ \
+        \ entrypoints returning IGNIS OutputCumulators."
+    (defun GOV|Demiurgoi ())
+    (defun UCk_ScoreEntityLink:string (fvt-id:string score-entity-id:string))
+    (defun UCk_RpsGlobal:string (fvt-id:string dptf-id:string))
+    (defun UCk_RpsMember:string (fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UCk_RpsUser:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UR_FVT|CanUpgrade:bool (fvt-id:string))
+    (defun UR_FVT|CanChangeOwner:bool (fvt-id:string))
+    (defun UR_FVT|VacateFrozen:bool (fvt-id:string))
+    (defun UR_FVT|CommonDenominator:string (fvt-id:string))
+    (defun UR_FVT|OracleOn:bool (fvt-id:string))
+    (defun UR_FVT|FvtId:string (fvt-id:string))
+    (defun UR_FVT|SweepActive:bool (anchor-id:string))
+    (defun URCi_Issue:object{IgnisCollectorV4.OutputCumulator} (owner-konto:string output:[string]))
+    (defun URCi_IssueStoa:decimal ())
+    (defun URCi_IssueMultipletFamily:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string]))
+    (defun URCi_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string]))
+    (defun XE_EvictDrip:string
+        (evictor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun XE_EvictPay:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string evictor:string beneficiary:string fvt-id:string score-entity-type:integer
+         score-entity-id:string reward-dptf-id:string))
+    (defun XE_SweepBegin:string (anchor-id:string))
+    (defun XE_SweepEnd:string (anchor-id:string))
+    (defun XE_SetFvtVacateFrozen:string (fvt-id:string frozen:bool))
+    (defun XE_SetFvtOracleOn:string (fvt-id:string oracle-on:bool))
+    (defun XE_RefreshTrueFungibleStakeAnchors:object{IgnisCollectorV4.OutputCumulator}
+        (beneficiary-id:string dptf-id:string)
+    )
+    (defun XE_RefreshCollectableStakeAnchors:object{IgnisCollectorV4.OutputCumulator}
+        (
+            beneficiary-id:string
+            collectable-id:string
+            son:bool
+            nonces:[integer]
+            nonce-amounts:[integer]
+            direction:bool
+        )
+    )
+    (defun XB_FvtInject:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+    )
+    (defun C_SetQualitySplit:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer])
+    )
+    (defun CC_TrueFungibleStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal direction:bool)
+    )
+    (defun CC_OrtoFungibleStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string nonces:[integer] nonce-amounts:[decimal] direction:bool)
+    )
+    (defun CC_CollectableStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (
+            patron:string
+            executor:string
+            executee:string
+            pool-id:string
+            collectable-id:string
+            son:bool
+            nonces:[integer]
+            nonce-amounts:[integer]
+            direction:bool
+        )
+    )
+    (defun C_Issue:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-name:string fvt-class:integer common-denominator:string)
+    )
+    (defun C_RotateOwnership:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string fvt-id:string)
+    )
+    (defun C_Control:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string new-can-upgrade:bool new-can-change-owner:bool)
+    )
+    (defun C_SetCommonDenominator:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string common-denominator:string)
+    )
+    (defun C_SetMosaic:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string mosaic:bool)
+    )
+    (defun C_SetSplitMode:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string split-mode:string)
+    )
+    (defun C_AddScoreEntity:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
+    )
+    (defun CC_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator} (patron:string fvt-id:string))
+    (defun URC_FarmTemplateBuildable:bool (fvt-id:string))
+    (defun URC_FarmTemplateBoostShape:object (fvt-id:string))
+    (defun C_IssueScoreFromLatchedTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string base-name:string))
+    (defun CC_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
+    (defun C_ClearFarmTemplate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string))
+    (defun C_RegisterScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string))
+    (defun C_AdmitScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-id:string))
+    (defun C_RejectScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-id:string))
+    (defun C_WithdrawScoreEntity:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-id:string score-entity-id:string))
+    (defun UEV_FarmMembershipOk (fvt-id:string score-entity-type:integer score-entity-id:string))
+    (defun C_ToggleScoreEntityLink:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string enabled:bool)
+    )
+    (defun C_IssueMultipletFamily:object{IgnisCollectorV4.OutputCumulator}
+        (
+            patron:string
+            executor:string
+            token-0-id:string
+            token-1-id:string
+            token-2-id:string
+            ats-0-1-id:string
+            ats-1-2-id:string
+        )
+    )
+    (defun UEV_RewardLinkShape (fvt-id:string reward-dptf-ids:[string] dominance-split:bool multiplet-family-id:string))
+    (defun C_AddRewardLink:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-ids:[string] segmentation:bool multiplet-family-id:string dominance-split:bool)
+    )
+    (defun C_ToggleRewardLink:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string enabled:bool)
+    )
+    (defun C_SetMinInjectAmount:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
+    )
+    (defun UR_FVT-RG|MinInjectAmount:decimal (fvt-id:string dptf-id:string))
+    (defun CC_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string)
+    )
+    (defun CC_InjectStream:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
+    )
+    (defun CC_Inject:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+    )
+    (defun CCp_InjectFixChunk:string
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+    )
+    (defun CC_InjectFinalize:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+    )
+    (defun CCp_UnstaleAll:string
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+    )
+    (defun CC_SweepRevokeAnchor (patron:string executor:string anchor-id:string))
+    (defun CC_SweepBegin:integer (patron:string executor:string anchor-id:string))
+    (defun CCp_SweepRecomputeChunk:string (patron:string anchor-id:string chunk:integer))
+    (defun CC_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string fvt-ids:[string]))
+    (defun CC_Collect:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+    )
+    (defun URC_CollectClaimableRewards:decimal (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URC_FvtUserStillPresent:bool (fvt-id:string user-id:string))
+    (defun URC_InjectDenominator:decimal (fvt-id:string))
+    (defun URC_LiveClaimable:decimal (user-id:string fvt-id:string pool-id:string score-entity-type:integer score-entity-id:string dptf-id:string))
+    (defun URC_MemberEffectiveCapture:decimal (fvt-id:string score-entity-id:string))
+    (defun URC_MemberLevel2Weight:decimal (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string))
+    (defun URC_PoolEmployedScoresFvtStakeReady:bool (pool-id:string))
+    (defun URC_ScoreEntityUserWeight:decimal (user-id:string fvt-id:string pool-id:string score-entity-type:integer score-entity-id:string))
+    (defun URC_StakeScoreDeltaSum:decimal (pool-id:string))
+    (defun URC_StreamStatus:object (fvt-id:string dptf-id:string))
+    (defun URC_UserTier1AvailableRewards:decimal (user-id:string fvt-id:string score-entity-id:string dptf-id:string deb-user:decimal))
+    (defun URCi_CollectFull:decimal (patron:string collector:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun URH_FvtEnabledScoreEntityIdsForFvt:[string] (fvt-id:string))
+    (defun URH_FvtPresentUsers:[string] (fvt-id:string))
+    (defun URH_FvtStalePresentUsers:[string] (fvt-id:string))
+    (defun UR_ExternalOracle:bool ())
+    (defun UR_FVT-FFC|Count:integer (fvt-id:string dptf-id:string user-id:string))
+    (defun UR_FVT-MV|AvailableRewards:decimal (fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UR_FVT-QS|BronzeSplit:[integer] (fvt-id:string dptf-id:string))
+    (defun UR_FVT-QS|GoldSplit:[integer] (fvt-id:string dptf-id:string))
+    (defun UR_FVT-QS|Mode:string (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|AvailableRewards:decimal (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|CurrentRps:decimal (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|RewardEnabled:bool (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|RewardKind:string (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|RoyaltyRewards:decimal (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|StreamCount:integer (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|StreamUnreleased:decimal (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|UnclaimedCount:integer (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RG|DormantClaimCount:integer (fvt-id:string dptf-id:string))
+    (defun UR_FVT|EarningLegCount:integer (fvt-id:string))
+    (defun UR_FVT-SEL|EarningUserCount:integer (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-MV|DormantClaimCount:integer (fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UR_FVT-RG|ZombieRewards:decimal (fvt-id:string dptf-id:string))
+    (defun UR_FVT-RM|LastFarmRpsG:decimal (fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UR_FVT-RM|MemberDebRps:decimal (fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UR_FVT-RU|LastRps:decimal (user-id:string fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UR_FVT-RU|PendingRewards:decimal (user-id:string fvt-id:string score-entity-id:string dptf-id:string))
+    (defun UR_FVT-SEL|CaptureUnits:decimal (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|CaptureWeight:decimal (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|Delegation:bool (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|Enabled:bool (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|GhostTvlWeight:decimal (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|OracleTs:time (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|ScoreEntityType:integer (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|Swpair:string (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-SEL|TotalLaneWeight:decimal (fvt-id:string score-entity-id:string))
+    (defun UR_FVT-UP|IsPresent:bool (fvt-id:string ouronet-account:string))
+    (defun UR_FVT|EnabledRewardCount:integer (fvt-id:string))
+    (defun UR_FVT|FvtClass:integer (fvt-id:string))
+    (defun UR_FVT|MembershipMode:string (fvt-id:string))
+    (defun UR_FVT|Mosaic:bool (fvt-id:string))
+    (defun UR_FVT|OwnerKonto:string (fvt-id:string))
+    (defun UR_FVT|SplitMode:string (fvt-id:string))
+    (defun UR_FVT|StreamEligible:bool (fvt-id:string))
+    (defun UR_FVT|TotalDebScore:decimal (fvt-id:string))
+    (defun UR_FVT|TotalGhostTvlWeight:decimal (fvt-id:string))
+    (defun UR_OracleValidity:integer ())
+    (defun CC_ClearPoolSweep:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string))
+    (defun CC_ReassignCollectableStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
+         current-beneficiary:string new-beneficiary:string))
+    (defun CC_ReassignOrtoStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dpof-id:string nonce:integer
+         current-beneficiary:string new-beneficiary:string))
+    (defun CC_ReassignTrueFungibleStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator} (patron:string owner:string pool-id:string dptf-id:string amount:decimal
+         current-beneficiary:string new-beneficiary:string))
+    (defun CCp_FvtFixSlice:string (patron:string fvt-id:string reward-dptf-id:string users:[string]))
+    (defun CCp_ReleaseSpecialCustodial:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string executee:string dpof-id:string nonce:integer))
+    (defun CCp_StakeSpecialCustodial:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal]))
+    (defun UC_EmptyOc:object{IgnisCollectorV4.OutputCumulator} ())
+    (defun UEV_AddScoreEntityContextFor (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal claimant:string))
+    (defun UEV_AddScoreEntityContext (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal))
+    (defun UEV_AddScoreEntityScoreContext (fvt-id:string score-id:string swpair:string ghost-weight:decimal))
+    (defun UEV_AddScoreEntityTripletContext (fvt-id:string triplet-id:string swpair:string ghost-weight:decimal))
+    (defun UEV_DriftLockedScoreEntity (score-entity-type:integer score-entity-id:string))
+    (defun UEV_StreamEligibleMemberOk (fvt-id:string score-entity-type:integer score-entity-id:string))
+    (defun UEV_AddScoreEntityScoreContextFor (fvt-id:string score-id:string swpair:string ghost-weight:decimal claimant:string))
+    (defun UEV_AddScoreEntityTripletContextFor (fvt-id:string triplet-id:string swpair:string ghost-weight:decimal claimant:string))
+    (defun UEV_CollectContext (patron:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
+    (defun UEV_ExecutorIzFvtOwner (executor:string fvt-id:string))
+    (defun UEV_FVT|PoolReleasable (pool-id:string))
+    (defun UEV_InjectContext (patron:string fvt-id:string reward-dptf-id:string amount:decimal))
+    (defun UEV_IssueMultipletFamilyContext (
+            token-0-id:string
+            token-1-id:string
+            token-2-id:string
+            ats-0-1-id:string
+            ats-1-2-id:string
+        ))
+    (defun UEV_SetCommonDenominatorContext (fvt-id:string common-denominator:string))
+    (defun UEV_SetMosaicContext (fvt-id:string mosaic:bool))
+    (defun UEV_StreamParams:bool (reward-dptf-id:string amount:decimal duration:integer))
+    (defun URH_FVT|ActiveSweepCoversPool:bool (pool-id:string))
+)
+(module AQP-FVT GOV
+    @doc "THE FARM TEMPLATE GATE -- one predicate, called from every client function that can \
+            \ put a member into a farm: C_AddScoreEntity, C_RegisterScoreEntity, \
+            \ C_AdmitScoreEntity, and the enable branch of C_ToggleScoreEntityLink. \
+            \ \
+            \ IN THE `C_` BODIES, NOT THE DEFCAPS, and the exception is forced. The unlatched \
+            \ branch needs the enabled-member count, and a `select` inside a defcap acquired \
+            \ under another module's capability is refused -- measured: AQP-BOOT Step 11 aborted \
+            \ with \"Operation disallowed in read-only or sys-only mode\". (FVT|C>LATCH-STREAM- \
+            \ ELIGIBLE scans in a defcap and works, because it is acquired at the top of its own \
+            \ C_ -- the rule is about the nesting.) COST: a door added later does not inherit \
+            \ this. The four doors are listed above; a fifth must call it explicitly. \
+            \ \
+            \ TWO STATES. LATCHED: the candidate must match the pinned shape. UNLATCHED: the farm \
+            \ must have NO enabled member -- which is what forces the latch to happen while there \
+            \ is still exactly one member to take the template from. Disabling the lone member \
+            \ returns the farm to that branch, which is the escape hatch for a wrong first pick."
     (implements OuronetPolicyV2)
-    (implements AcquisitionPoolsV5)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;(implements DemiourgosPactDigitalCollectibles-UtilityPrototype)
-    ;;
-    (defconst GOV|MD_AQP                                (keyset-ref-guard (GOV|Demiurgoi)))
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    (defcap GOV ()                                      (compose-capability (GOV|AQP_ADMIN)))
-    (defcap GOV|AQP_ADMIN ()                            (enforce-guard GOV|MD_AQP))
-    ;;{G5}  functions
+    (implements AcquisitionFarmsVaultsTreasuriesV12)
+    (defconst GOV|MD_FVT                                (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV ()                                      (compose-capability (GOV|FVT_ADMIN)))
+    (defcap GOV|FVT_ADMIN ()                            (enforce-guard GOV|MD_FVT))
     (defun GOV|Demiurgoi ()
         (let
             (
@@ -70,29 +302,20 @@
             (ref-DALOS::GOV|Demiurgoi)
         )
     )
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
     (defconst P|I                                       (P|Info))
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;
-    (deftable P|T:{OuronetPolicyV2.P|S})
-    (deftable P|MT:{OuronetPolicyV2.P|MS})
-    ;;{P4}  capabilities
-    (defcap P|AQP|CALLER ()
+    (deftable P|T:{OuronetPolicyV2.P|S})                      
+    (deftable P|MT:{OuronetPolicyV2.P|MS})                     
+    (defcap P|FVT|CALLER ()
         true
     )
-    (defcap P|AQP|REMOTE-GOV ()
-        @doc "Reserved local remote-gov slot — forward modules register P|*|REMOTE-GOV on P|T (FVT|RemoteAqpGov, VCT|RemoteAqpGov)."
+    (defcap P|FVT|REMOTE-GOV ()
+        @doc "Remote governor for AQP|SC_NAME vault TFT legs (inject/collect). Registered on AQP-POOL P|T as FVT|RemoteAqpGov."
         true
     )
     (defcap P|SECURE-CALLER ()
-        (compose-capability (P|AQP|CALLER))
+        (compose-capability (P|FVT|CALLER))
         (compose-capability (SECURE))
     )
-    ;;{P5}  functions
     (defun P|Info ()
         (let
             (
@@ -105,17 +328,6 @@
         (at "policy" (read P|T policy-name ["policy"]))
     )
     (defun P|UR_IMP:[guard] ()
-        ;;DEFAULT ADDED 2026-09-14 (owner ruling). This was a bare `read`, which RAISES
-        ;;`No value found in table <M>_P|MT for key: InterModulePolicies` when the row does not
-        ;;exist -- i.e. before ANY module has registered. P|UEV_IMC is built on this, so in that
-        ;;window the inter-module gate answered with a raw table error naming a row key instead of
-        ;;refusing cleanly. Surfaced by the X-01 repair, which removed the harness registration
-        ;;that had been creating the row as a side effect.
-        ;;
-        ;;The default is the module's OWN SECURE capability guard, which is exactly what
-        ;;P|A_AddIMP already seeds the row with. So reader and writer now agree on what an
-        ;;unregistered policy list contains, and the gate's answer is the same before and after
-        ;;the first registration: satisfiable only from inside this module.
         (with-default-read P|MT P|I
             {"m-policies" : [(create-capability-guard (SECURE))]}
             {"m-policies" := mp}
@@ -131,7 +343,7 @@
         )
     )
     (defun P|A_Add (policy-name:string policy-guard:guard)
-        (with-capability (GOV|AQP_ADMIN)
+        (with-capability (GOV|FVT_ADMIN)
             (write P|T policy-name
                 {"policy" : policy-guard}
             )
@@ -141,11 +353,10 @@
         @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
             \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
             \ a second time. See OuronetPolicyV2 for why that is load-bearing."
-        (with-capability (GOV|AQP_ADMIN)
+        (with-capability (GOV|FVT_ADMIN)
             (let
                 (
                     (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
                     (dg:guard (create-capability-guard (SECURE)))
                 )
                 (with-default-read P|MT P|I
@@ -167,11 +378,10 @@
         @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
             \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
             \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
-        (with-capability (GOV|AQP_ADMIN)
+        (with-capability (GOV|FVT_ADMIN)
             (let
                 (
                     (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
                     (dg:guard (create-capability-guard (SECURE)))
                 )
                 (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
@@ -189,7 +399,7 @@
         @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
             \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
             \ the module can no longer reach its own P|UEV_IMC-gated functions."
-        (with-capability (GOV|AQP_ADMIN)
+        (with-capability (GOV|FVT_ADMIN)
             (let
                 (
                     (dg:guard (create-capability-guard (SECURE)))
@@ -202,242 +412,1069 @@
         )
     )
     (defun P|A_Define ()
-        @doc "Post-deploy IMC wiring (AQP-BOOT Step 0). TFT + DPOF vault transfer/receive on AQP|SC_NAME."
+        @doc "Post-deploy (AQP-BOOT Step 0): FVT SECURE on AQP-SCORE + AQP-POOL IMP; \
+            \ P|FVT|CALLER on TFT/DPOF/DPDC-T; FVT|RemoteAqpGov on AQP-POOL for inject/collect vault legs. \
+            \ Vacate recipes live in AQP-VCT."
         (let
             (
+                (ref-P|SCR:module{OuronetPolicyV2} AQP-SCORE)
+                (ref-P|AQP:module{OuronetPolicyV2} AQP-POOL)
+                (ref-P|RPS:module{OuronetPolicyV2} RPS)
                 (ref-P|TFT:module{OuronetPolicyV2} TFT)
                 (ref-P|DPOF:module{OuronetPolicyV2} DPOF)
                 (ref-P|DPDC-T:module{OuronetPolicyV2} DPDC-T)
-                ;;
+                (ref-P|DPTF:module{OuronetPolicyV2} DPTF)
+                (ref-P|SWPLC:module{OuronetPolicyV2} SWPLC)
+                (ref-P|ORBR:module{OuronetPolicyV2} OUROBOROS)
+                (ref-P|ATSU:module{OuronetPolicyV2} ATSU)
+                (ref-P|VST:module{OuronetPolicyV2} VST)
+                (dg:guard (create-capability-guard (SECURE)))
                 (ref-P|IGNIS:module{OuronetPolicyV2} IGNIS)
-                (mg:guard (create-capability-guard (P|AQP|CALLER)))
+                (mg:guard (create-capability-guard (P|FVT|CALLER)))
+                (rg:guard (create-capability-guard (P|FVT|REMOTE-GOV)))
             )
-            ;; AQP-POOL → TFT: XE_TrueFungibleTransfer calls TFT::C_Transfer; TFT P|UEV_IMC requires this guard.
+            (ref-P|RPS::P|A_AddIMP dg)
+            (ref-P|SCR::P|A_AddIMP dg)
+            (ref-P|AQP::P|A_AddIMP dg)
+            (ref-P|AQP::P|A_Add "FVT|RemoteAqpGov" rg)
             (ref-P|TFT::P|A_AddIMP mg)
-            ;; AQP-POOL → DPOF: XE_OrtoFungibleTransfer calls DPOF::C_Transfer; vacate batch is AQP-VCT → DPOF::C_BulkTransfer.
             (ref-P|DPOF::P|A_AddIMP mg)
-            ;; AQP-POOL → DPDC-T: XE_CollectableTransfer calls DPDC-T::C_Transfer; vacate batch is AQP-VCT → DPDC-T::C_BulkTransfer.
             (ref-P|DPDC-T::P|A_AddIMP mg)
+            (ref-P|DPTF::P|A_AddIMP mg)
+            (ref-P|SWPLC::P|A_AddIMP mg)
+            (ref-P|ORBR::P|A_AddIMP mg)
+            (ref-P|ATSU::P|A_AddIMP mg)
+            (ref-P|VST::P|A_AddIMP mg)
             (ref-P|IGNIS::P|A_AddIMP mg)
-            true
         )
     )
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
+    (defconst CT_FVT_RPS_PREC 48)
+    (defconst FVT|DSA-ORACLE-KEY:string "GLOBAL")
+    (defconst STREAM_EPOCH:time (time "1970-01-01T00:00:00Z")
+        "Default stream-last-release for a lane with no live stream (irrelevant while stream-count = 0).")
+    (defconst STREAM_MIN_UPS 10000000
+        "Anti-degeneracy floor: min smallest-token-units released per second for a streamed inject. \
+       \ Precision-normalized — the effective min rate is STREAM_MIN_UPS * 10^(-reward-decimals), so it is \
+       \ uniform across tokens (a 24-dp token clears it with a tiny amount; a 12-dp token needs ~0.864/24h).")
+    (defconst STREAM_MAX_DURATION 31536000
+        "Max stream duration in seconds (365 days).")
+    (defconst STREAM_MIN_DURATION 3600
+        "Min stream duration in seconds (1 hour). duration = 0 means an INSTANT inject (unchanged path).")
+    (defconst STREAM_MAX_LANES 49
+        "Hard ceiling on concurrent streams per lane (7x7 grid). The per-account cap (URC_MaxStreamLanes, by \
+       \ Elite tier of the FVT owner konto) is always <= this.")
+    (defconst DSA_ORACLE_TTL 90000
+        "Oracle validity window in seconds (25h = a daily oracle write + 1h overlap, so there is never a gap \
+       \ between last-write-expired and next-write). At inject, a delegation member whose last oracle write is \
+       \ older than this (now − oracle-ts > DSA_ORACLE_TTL) captures NOTHING (effective weight 0 ⇒ its whole \
+       \ share routes to the royalty pool). Only consulted when the FVT's oracle-on flag is set.")
+    (defconst SWEEP-CHUNK-GAS-BUDGET 2000000
+        "Nominal per-tx gas envelope the sweep CC-batch chunk cap is sized against (backstop, not the optimizer).")
+    (defconst SWEEP-GAS-PER-HOLDER 2000
+        "Per-holder backstop for the re-score recompute (settle across every reward stream + ANK aggregate \
+       \ refold + deb refresh + mirror resync). MEASURED (REPL/Kursan/AQP-scale-sweep.repl, final hoisted \
+       \ code): gas(n) = 81,040 + 1,684*n on a single-score/single-stream FVT → ~1,139 holders fit 2M. Set to \
+       \ 2,000 (slope + ~19% margin) → SWEEP-CHUNK-MAX = 1,000 (1,000 holders = 1.77M, headroom). NOT the \
+       \ optimizer: the UI sizes real chunks by simulating (/local) against the true model-dependent gas (richer \
+       \ FVTs settle across more streams → higher per-holder → simulate lower), and the node gas meter is the \
+       \ real enforcement (an oversized chunk aborts atomically — submitter's gas, offset unchanged, retry smaller).")
+    (defconst SWEEP-CHUNK-MAX (/ SWEEP-CHUNK-GAS-BUDGET SWEEP-GAS-PER-HOLDER)
+        "1,000 holders/chunk — the UI's optimistic seed + a coarse safety ceiling; refined by simulation.")
+    (defconst INJECT-FIX-CHUNK-GAS-BUDGET 2000000
+        "Nominal per-tx gas envelope the inject-fix chunk cap is sized against (backstop, not the optimizer).")
+    (defconst INJECT-FIX-GAS-PER-USER 6500
+        "Per-stale-user backstop for the enforced-fresh deb-fix (settle across every reward stream + deb refresh \
+       \ + mirror resync). MEASURED (REPL/Kursan/AQP-scale-inject.repl, final hoisted code): gas(n) = 199,096 + \
+       \ 5,189*n on a single-score/single-stream FVT → ~347 users fit 2M. Set to 6,500 (slope + ~25% margin) → \
+       \ INJECT-FIX-CHUNK-MAX = 307 (307 users = 1.79M, headroom). NOT the optimizer — the UI sizes real chunks \
+       \ by simulating (/local) and the node gas meter is the real ceiling; an oversized chunk aborts atomically \
+       \ (retry smaller). Richer FVTs → higher fixed + per-user → simulate lower.")
+    (defconst INJECT-FIX-CHUNK-MAX (/ INJECT-FIX-CHUNK-GAS-BUDGET INJECT-FIX-GAS-PER-USER)
+        "307 stale users/chunk — the UI's optimistic seed + a coarse safety ceiling; refined by simulation.")
+    (defconst CT_FORCED_FIX_RATE:decimal 10.0)
     (defconst BAR                                       (CT_Bar))
-    (defconst GAS|ISSUE-POOL                        (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "issue-pool")))
-    (defconst GAS|ADD-SCORE                         (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "add-score")))
-    (defconst GAS|REVOKE-SCORE                      (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "revoke-score")))
-    (defconst GAS|SET-POOL-STAKE                    (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "pool-stake-toggle")))
-    (defconst GAS|SYNC-TF-ANCHORS                   (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "sync-anchors")))
-    (defconst GAS|SYNC-COLLECTABLE-ANCHORS          (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "sync-anchors")))
-    (defconst EOC                                       (CT_EmptyCumulator))
     (defconst AQP|SC_NAME                               (CT_AqpScName))
-    ;;{3.2}  schemas
-    ;;
-    ;; [1] AQP|T|Pool
-    ;;
-    ;; [2] AQP|T|DPTFTracker
-    ;;
-    ;; [3] AQP|T|DPOFTracker
-    ;;
-    ;; [4] AQP|T|DPSFTracker
-    ;;
-    ;; [5] AQP|T|DPNFTracker
-    ;;
-    ;; [8] AQP|T|BenDptfTotal
-    ;;Ben × asset rollups (pool-agnostic totals for ANK sync — see README_AQP.md § Anchor sync)
-    ;;
-    ;; [9] AQP|T|BenDpsfNonceTotal
-    ;;
-    ;; [10] AQP|T|BenDpnfNonceTotal
-    ;;
-    ;; [11] AQP|T|BenDpsfAnkMeta
-    ;;
-    ;; [12] AQP|T|BenDpnfAnkMeta
-    ;;
-    ;; [13] AQP|T|UserOccupancy
-    ;;{3.3}  tables
-    ;;
-    (deftable AQP|T|Pool:{AcquisitionSchemasV10.AQP|Schema})                                  ;;1] Key = <Pool-ID>
-    (deftable AQP|T|DPTFTracker:{AcquisitionSchemasV10.AQP|TrueFungibleTracker})              ;;2] Key = <Pool-ID> | <DPTF-ID> | <Owner-ID> | <Beneficiary-ID>
-    (deftable AQP|T|DPOFTracker:{AcquisitionSchemasV10.AQP|OrtoFungibleTracker})              ;;3] Key = <Pool-ID> | <DPOF-ID> | <Owner-ID> | <Beneficiary-ID> | <Nonce>
-    (deftable AQP|T|DPSFTracker:{AcquisitionSchemasV10.AQP|SemiFungibleTracker})              ;;4] Key = <Pool-ID> | <DPSF-ID> | <Owner-ID> | <Beneficiary-ID> | <Nonce>
-    (deftable AQP|T|DPNFTracker:{AcquisitionSchemasV10.AQP|NonFungibleTracker})               ;;5] Key = <Pool-ID> | <DPNF-ID> | <Owner-ID> | <Beneficiary-ID> | <Nonce>
-    (deftable AQP|T|BenDptfTotal:{AcquisitionSchemasV10.AQP|BenDptfTotal})                    ;;8] Key = <Beneficiary-ID> | <DPTF-ID>
-    (deftable AQP|T|BenDpsfNonceTotal:{AcquisitionSchemasV10.AQP|BenDpsfNonceTotal})          ;;9] Key = <Beneficiary-ID> | <DPSF-ID> | <Nonce>
-    (deftable AQP|T|BenDpnfNonceTotal:{AcquisitionSchemasV10.AQP|BenDpnfNonceTotal})          ;;10] Key = <Beneficiary-ID> | <DPNF-ID> | <Nonce>
-    (deftable AQP|T|BenDpsfAnkMeta:{AcquisitionSchemasV10.AQP|BenDpsfAnkMeta})                ;;11] Key = <Beneficiary-ID> | <DPSF-ID>
-    (deftable AQP|T|BenDpnfAnkMeta:{AcquisitionSchemasV10.AQP|BenDpnfAnkMeta})                ;;12] Key = <Beneficiary-ID> | <DPNF-ID>
-    (deftable AQP|T|UserOccupancy:{AcquisitionSchemasV10.AQP|UserOccupancy})                  ;;13] Key = <Pool-ID> | <Beneficiary-ID>
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;
+    (defconst GAS|ISSUE-FVT                         (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "issue-fvt")))
+    (defconst GAS|ADD-SCORE-ENTITY                  (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "add-score-entity")))
+    (defconst GAS|ISSUE-MULTIPLET-FAMILY            (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "issue-multiplet")))
+    (defconst GAS|TOGGLE-SCORE-ENTITY-LINK          (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "fvt-link-toggle")))
+    (defconst GAS|SET-MOSAIC                        (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "fvt-split-setup")))
+    (defconst GAS|ADD-REWARD-LINK                   (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "add-reward-link")))
+    (defconst GAS|TOGGLE-REWARD-LINK                (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "fvt-link-toggle")))
+    (defconst GAS|SET-QUALITY-SPLIT                 (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "fvt-split-setup")))
+    (defconst GAS|SET-COMMON-DENOMINATOR            (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "fvt-split-setup")))
+    (defconst GAS|SET-SPLIT-MODE                    (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "fvt-split-setup")))
+    (defconst GAS|INJECT                            (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "aqp-inject")))
+    (defconst GAS|COLLECT                           (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "aqp-collect")))
+    (defconst GAS|UNSTALE                           (let ((ref-IGNIS:module{IgnisCollectorV4} IGNIS)) (ref-IGNIS::UC_IgnisDeter "unstale")))
+    (defconst CT_REWARD_KIND_PLAIN                      "PLAIN")
+    (defconst CT_REWARD_KIND_MULTIPLET_BASE             "MULTIPLET_BASE")
+    (defconst CT_REWARD_KIND_DOMINANCE_SPLIT            "DOMINANCE_SPLIT")
+    (defconst CT_DOM_FORBIDDEN_PREFIXES:[string]        ["F|" "R|" "B|" "S|" "W|" "P|"])
+    (defconst CT_REWARD_MODE_HOMOGENEOUS                "HOMOGENEOUS")
+    (defconst CT_REWARD_MODE_HETEROGENEOUS              "HETEROGENEOUS")
+    (defconst CT_SCORE_ENTITY_SCORE                     1)
+    (defconst CT_SCORE_ENTITY_TRIPLET                   3)
+    (defconst CT_FVT_NO_HUB                             -1)
+    (defconst CT_MEMBERSHIP_MODE_BAR                    "BAR")
+    (defconst CT_MEMBERSHIP_MODE_SCORE                  "SCORE")
+    (defconst CT_MEMBERSHIP_MODE_TRUE_TRIPLET           "TRUE-TRIPLET")
+    (defconst CT_MEMBERSHIP_MODE_STANDARD_TRIPLET       "STANDARD-TRIPLET")
+    (defconst CT_SPLIT_MODE_STAKED                      "SPLIT|STAKED") 
+    (defconst CT_SPLIT_MODE_TVL                         "SPLIT|TVL")    
+    (defconst CT_SPLIT_MODE_NA                          "|")            
+    (deftable FVT|T:{AcquisitionSchemasV10.FVT|Schema})                               
+    (deftable FVT|T|VacateFreeze:{AcquisitionSchemasV10.FVT|VacateFreeze})            
+    (deftable FVT|T|SweepProgress:{AcquisitionSchemasV10.FVT|SweepProgress})          
     (defcap SECURE ()
         true
     )
-    ;;{C2}  Simple
-    (defcap AQP|GOV ()
-        @doc "Governor capability for the AQP|SC_NAME smart DALOS account (TFT/DPOF/DPDC vault send and receive). \
-            \ Composed only from this module — never compose AQP-ANK.AQP|GOV cross-module."
-        true
-    )
-    ;;{C3}  Composed
-    (defcap AQP|C>ISSUE-POOL
-        (executor:string pool-name:string asset-id:string aqp-class:integer)
-        @doc "Issue one acquisition pool (single @event). Validates pool-name, class, and asset-id; \
-            \ enforces canonical asset ownership from aqp-class + asset-id; composes SECURE for XI_IssuePool."
-        @event
-        (let
-            (
-                (ref-U|ATS:module{UtilityAtsV3} U|ATS)
-            )
-            ;;1] pool-name is a valid autostake index (unique pool id stem)
-            (ref-U|ATS::UEV_AutostakeIndex pool-name)
-            ;;2] aqp-class in 0..4 and asset-id matches class rules (native id, not a special prefix)
-            (UEV_IssuePoolClassAndAsset aqp-class asset-id)
-            ;;3] tx sender must own the canonical asset behind this pool class + asset-id
-            (CAP_AqpAssetOwner aqp-class asset-id)
-            (UEV_ExecutorIzAqpAssetOwner executor aqp-class asset-id)
-            (compose-capability (SECURE))
-        )
-    )
-    (defcap AQP|C>ADD-SCORE
-        (executor:string pool-id:string score-id:string slot-index:integer)
-        @doc "Assign score-id to score slot slot-index (first free; computed once in C_AddScore). Validates \
-            \ slot claim, pool/score pairing; CAP_PoolOwner. Score owner in SCR|XE>CREATE-AQPOOL-LINK on XE. \
-            \ Composes SECURE for XI_AddScoreToPool."
-        @event
-        (UEV_AddScorePoolAndScore pool-id score-id slot-index)
-        (CAP_PoolOwner pool-id)
-        (UEV_ExecutorIzPoolOwner executor pool-id)
-        (compose-capability (SECURE))
-    )
-    (defcap AQP|C>REVOKE-SCORE
-        (executor:string pool-id:string score-id:string slot-index:integer)
-        @doc "Revoke score-id from score slot slot-index (computed once in C_RevokeScore). Validates \
-            \ slot claim, zero totals, fvt-link BAR, boost-link dependents; CAP_PoolOwner. Score owner in \
-            \ SCR|XE>REVOKE-AQPOOL-LINK on XE. Composes SECURE for XI_RevokeScoreFromPool."
-        @event
-        (UEV_RevokeScorePoolAndScore pool-id score-id slot-index)
-        (CAP_PoolOwner pool-id)
-        (UEV_ExecutorIzPoolOwner executor pool-id)
-        (compose-capability (SECURE))
-    )
-    (defcap AQP|C>DISABLE-POOL-STAKE
-        (executor:string pool-id:string)
-        @doc "Pool owner pauses new stakes (stake-enabled → false). Idempotent when already false. \
-            \ Unstake and vacate are unaffected."
-        @event
-        (CAP_PoolOwner pool-id)
-        (UEV_ExecutorIzPoolOwner executor pool-id)
-        (compose-capability (SECURE))
-    )
-    (defcap AQP|C>ENABLE-POOL-STAKE
-        (executor:string pool-id:string)
-        @doc "Pool owner re-enables new stakes (stake-enabled → true). BLOCKED while a vacate session is in \
-            \ progress — the owner must finish the vacate or C_AbortVacate first (audit H2 / fix #5). \
-            \ Idempotent when already true; admission still requires ≥1 employed score and FVT pipeline ready."
+    (defcap FVT|C>RELEASE-SPECIAL-CUSTODIAL
+        (patron:string pool-id:string executee:string dpof-id:string nonce:integer staked:decimal)
+        @doc "Release a MATURED custodial sleeping position: dissolve the batch and pay the staker \
+            \ its native counterpart. Patron pays IGNIS; composes SECURE. \
+            \ \
+            \ PERMISSIONLESS, AND THAT IS A GUARANTEE RATHER THAN A CONVENIENCE. A custodial stake \
+            \ records `AQP|SC_NAME` in the tracker's owner column, which is what stops the staker \
+            \ exiting early -- but it also means the staker cannot trigger the exit themselves, \
+            \ because they do not own the pool's account. If release needed the pool owner's \
+            \ signature, an absent owner could hold somebody's matured LP indefinitely. So anyone \
+            \ may call it, and nobody can profit from doing so: the native tokens go to the \
+            \ BENEFICIARY recorded in the tracker, never to the caller. \
+            \ \
+            \ MATURITY IS NOT CHECKED HERE as the authority -- `VST|XE>UNSLEEP` enforces it, by \
+            \ the same `nonce-supply = culled-amount` test a user's own unsleep must pass. \
+            \ Duplicating \
+            \ it would be a second copy free to disagree, and the transaction is atomic, so an \
+            \ early attempt unwinds the score and the tracker and then aborts on the real gate, \
+            \ leaving nothing behind. One gate, in the module that owns the lock. \
+            \ \
+            \ What IS checked here is that there is a custodial position to release at all: a \
+            \ tracker row keyed to the POOL as owner, carrying a positive balance."
         @event
         (enforce
-            (not (UR_AQP|PoolVacateInProgress pool-id))
-            "Cannot enable pool stake while a vacate is in progress; finish or abort the vacate first"
+            (> staked 0.0)
+            "No custodial sleeping position for that (pool, dpof, nonce, beneficiary)"
         )
-        (CAP_PoolOwner pool-id)
-        (UEV_ExecutorIzPoolOwner executor pool-id)
-        (compose-capability (SECURE))
-    )
-    (defcap AQP|XE>TRUE-FUNGIBLE-POOL-CUSTODY
-        (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool)
-        @doc "Forward-only (FVT::CC_TrueFungibleStakeFlow phase 1]): validation for XE_TrueFungibleTransfer. \
-            \ Pool/beneficiary/tracker/rollup rules here; dptf-id/amount/debit via TFT::C_Transfer. \
-            \ CAP_StakeOwner (owner wallet); compose P|AQP|CALLER (TFT IMC); compose AQP|GOV (AQP|SC_NAME smart account — \
-            \ send and receive both require governor proof). XI_* writers have no enforce. Not @event — P|UEV_IMC on XE entry."
         (let
             (
-                (staked-bal:decimal (UR_AQP|DPTFTrackerBalance pool-id dptf-id owner-id beneficiary-id))
-                (rollup-bal:decimal (UR_AQP|BenDptfTotalBalance beneficiary-id dptf-id))
-                (class-ok:bool (URC_StakeTrueFungiblePoolClassOk pool-id))
-                (stake-admission-ok:bool (if direction (URC_PoolStakeAdmissionOk pool-id) (URC_PoolUnstakeAdmissionOk pool-id)))
-                (dptf-ok:bool (URC_StakeTrueFungibleDptfMatchesPool pool-id dptf-id))
-                (tracker-ok:bool (or direction (>= staked-bal amount)))
-                (rollup-ok:bool (or direction (>= rollup-bal amount)))
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (ref-VST:module{VestingV5} VST)
+            )
+            (ref-DALOS::UEV_EnforceAccountExists executee)
+            (let
+                (
+                    (supply:decimal (ref-DPOF::UR_NonceSupply dpof-id nonce))
+                    (culled:decimal (at 0 (ref-VST::URC_CullMetaDataAmountWithObject dpof-id nonce)))
+                )
+                (enforce
+                    (= supply culled)
+                    (format "{} Nonce {} cannot be unsleeped yet" [dpof-id nonce])
+                )
+            )
+        )
+        (compose-capability (P|SECURE-CALLER))
+    )
+    (defcap FVT|C>REASSIGN-ORTO-BENEFICIARY
+        (patron:string pool-id:string owner:string dpof-id:string nonce:integer
+         current-beneficiary:string new-beneficiary:string staked:decimal)
+        @doc "Redirect who EARNS from an already-staked orto position -- including a sleeping \
+            \ batch still inside its maturity lock -- without unstaking and restaking it. \
+            \ <owner> stays the tracker owner throughout; only the beneficiary column moves. \
+            \ \
+            \ REPLACES `FVT|C>REASSIGN-CUSTODIAL-BENEFICIARY`, 2026-10-11 owner ruling. Custody \
+            \ is retired: the staker never stops being the tracker owner, so a maturing sleeping \
+            \ position already has an exit -- the owner's OWN ordinary unstake, once the lock \
+            \ expires. What this adds is the thing an unstake cannot do: change who earns \
+            \ WITHOUT waiting for maturity and without moving the asset at all. \
+            \ \
+            \ THE OWNER'S WORDS, verbatim: \"i am the owner of the staked batch, while \
+            \ specifying a beneficiary (me or someone else) ... allowing switching directly for \
+            \ the beneficiary while the batch is staked.\" \
+            \ \
+            \ NO TRANSFER-ROLE CHECK, and that is a consequence of the model rather than an \
+            \ omission. The predecessor needed one because its release paid the NATIVE \
+            \ counterpart to whoever was beneficiary at maturity -- a deferred delivery of the \
+            \ asset. Here the asset NEVER goes to the beneficiary: `XE_OrtoFungibleTransfer` \
+            \ always returns a position to `transfer-sender`, which is fixed to <owner> on every \
+            \ ordinary unstake regardless of who held the beneficiary column. Reassignment is \
+            \ therefore pure score/earnings bookkeeping with no claim on the underlying asset, \
+            \ so the token's transfer rules have nothing to say about it. \
+            \ \
+            \ SIGNED BY THE OWNER, not the current beneficiary -- the owner is who is entitled to \
+            \ decide who earns, exactly as they decide it at the original stake."
+        @event
+        (enforce
+            (> staked 0.0)
+            "No position for that (pool, dpof, nonce, owner, current beneficiary)"
+        )
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership owner)
+            (ref-DALOS::UEV_EnforceAccountExists new-beneficiary)
+            (ref-DALOS::UEV_EnforceAccountType new-beneficiary false)
+            (enforce
+                (!= current-beneficiary new-beneficiary)
+                "Reassignment must name a different beneficiary"
+            )
+            (compose-capability (P|SECURE-CALLER))
+        )
+    )
+    (defcap FVT|C>REASSIGN-COLLECTABLE-BENEFICIARY
+        (patron:string pool-id:string owner:string collectable-id:string son:bool nonce:integer
+         current-beneficiary:string new-beneficiary:string staked:integer)
+        @doc "The same in-place switch as `FVT|C>REASSIGN-ORTO-BENEFICIARY`, for a staked NFT \
+            \ (son=false) or SFT (son=true) nonce. Collectables carry no maturity lock at all -- \
+            \ this exists purely because redirecting earnings without an unstake/restake round \
+            \ trip is useful on its own, not because anything here is time-locked."
+        @event
+        (enforce
+            (> staked 0)
+            "No position for that (pool, collectable, nonce, owner, current beneficiary)"
+        )
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership owner)
+            (ref-DALOS::UEV_EnforceAccountExists new-beneficiary)
+            (ref-DALOS::UEV_EnforceAccountType new-beneficiary false)
+            (enforce
+                (!= current-beneficiary new-beneficiary)
+                "Reassignment must name a different beneficiary"
+            )
+            (compose-capability (P|SECURE-CALLER))
+        )
+    )
+    (defcap FVT|C>REASSIGN-TRUE-FUNGIBLE-BENEFICIARY
+        (patron:string pool-id:string owner:string dptf-id:string amount:decimal
+         current-beneficiary:string new-beneficiary:string staked:decimal rollup:decimal)
+        @doc "Redirect part or all of who EARNS from an already-staked true-fungible position -- \
+            \ native or its frozen counterpart -- without unstaking and restaking it. <owner> \
+            \ stays the tracker owner throughout; only the beneficiary column moves, and only for \
+            \ <amount> of it. \
+            \ \
+            \ THE TF COUNTERPART OF `FVT|C>REASSIGN-ORTO-BENEFICIARY`, with one real difference: \
+            \ a TF position carries no nonce, so there is no natural all-or-nothing unit to move. \
+            \ <amount> is bounded by the CURRENT tracker balance AND the cross-pool rollup for \
+            \ <current-beneficiary> -- both checked here because `move-asset` false (in \
+            \ `XI_TrueFungibleStakePhases`) skips the transfer leg that would otherwise enforce \
+            \ sufficiency on an ordinary unstake. \
+            \ \
+            \ NO TRANSFER-ROLE CHECK, same reasoning as the OF cap: the asset never goes to the \
+            \ beneficiary on an ordinary TF unstake either -- it always returns to <owner> -- so \
+            \ reassignment is pure score/earnings bookkeeping with no claim on the underlying \
+            \ asset. \
+            \ \
+            \ SIGNED BY THE OWNER, not the current beneficiary -- the owner is who is entitled to \
+            \ decide who earns, exactly as they decide it at the original stake."
+        @event
+        (enforce
+            (fold (and) true [(> amount 0.0) (<= amount staked) (<= amount rollup)])
+            "Invalid amount: must be positive and not exceed the current staked/rollup balance"
+        )
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership owner)
+            (ref-DALOS::UEV_EnforceAccountExists new-beneficiary)
+            (ref-DALOS::UEV_EnforceAccountType new-beneficiary false)
+            (enforce
+                (!= current-beneficiary new-beneficiary)
+                "Reassignment must name a different beneficiary"
+            )
+            (compose-capability (P|SECURE-CALLER))
+        )
+    )
+    (defcap FVT|C>CLEAR-POOL-SWEEP
+        (patron:string pool-id:string)
+        @doc "Lift a pool's sweep freeze and return it to trading. Patron pays IGNIS; composes \
+            \ SECURE. The real condition is `UEV_FVT|PoolReleasable`, enforced in the client body \
+            \ because it scans. PERMISSIONLESS: there is no authority to grant -- the pool reopens \
+            \ because the work is provably done, and anybody may be the one to notice, including a \
+            \ holder who wants to exit a frozen pool."
+        @event
+        (compose-capability (SECURE))
+    )
+    (defcap FVT|C>ISSUE-FVT
+        (fvt-name:string owner-konto:string fvt-class:integer common-denominator:string)
+        @doc "Issue one FVT|T row: autostake fvt-name, owner, class 0..2, farm common-denominator or vault/treasury \"|\". Composes SECURE for XI_IssueFvt."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (let
+            (
+                (ref-U|ATS:module{UtilityAtsV3} U|ATS)
+                (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
             )
             (enforce
-                (fold (and) true [class-ok stake-admission-ok dptf-ok tracker-ok rollup-ok])
-                "Invalid TF pool custody: pool class/stake admission/dptf-id or insufficient staked/rollup balance"
+                (fold (and) true
+                    [
+                        (>= fvt-class 0)
+                        (<= fvt-class 2)
+                        (not (ref-RPS::URC_FvtExists fvt-id))
+                    ]
+                )
+                "Invalid FVT issue: fvt-class must be 0..2 and fvt-name must be unused"
             )
-            (UEV_StakeBeneficiaryAccount beneficiary-id)
-            (CAP_StakeOwner owner-id)
-            (compose-capability (P|AQP|CALLER))
-            (compose-capability (AQP|GOV))
+            (if (= fvt-class 0)
+                (enforce
+                    (fold (and) true
+                        [
+                            (!= common-denominator BAR)
+                            (!= common-denominator "|")
+                        ]
+                    )
+                    "Farm FVT requires a full native DPTF common-denominator"
+                )
+                (enforce (= common-denominator "|") "Vault/Treasury FVT common-denominator must be |")
+            )
+            (if (= fvt-class 0)
+                (ref-DPTF::UEV_id common-denominator)
+                true
+            )
+            (ref-U|ATS::UEV_AutostakeIndex fvt-name)
+            (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (ref-DALOS::UEV_EnforceAccountType owner-konto false)
             (compose-capability (SECURE))
         )
     )
-    (defcap AQP|XE>ORTO-FUNGIBLE-POOL-CUSTODY
-        (
-            pool-id:string
-            owner-id:string
-            beneficiary-id:string
-            dpof-id:string
-            nonces:[integer]
-            nonce-amounts:[decimal]
-            direction:bool
-        )
-        @doc "Forward-only (FVT::CC_OrtoFungibleStakeFlow phase 1]): validation for XE_OrtoFungibleTransfer. \
-            \ Whole-nonce DPOF::C_Transfer only. CAP_StakeOwner; compose P|AQP|CALLER + AQP|GOV for vault custody."
+    )
+    (defcap FVT|C>ROTATE-OWNERSHIP-FVT (executor:string fvt-id:string new-owner-konto:string)
+        @doc "Rotate FVT owner-konto: current owner, can-change-owner true, distinct new standard account. Composes SECURE."
+        @event
         (let
             (
-                (stake-admission-ok:bool (if direction (URC_PoolStakeAdmissionOk pool-id) (URC_PoolUnstakeAdmissionOk pool-id)))
-                (class-ok:bool (URC_StakeOrtoFungiblePoolClassOk pool-id))
-                (dpof-ok:bool (URC_StakeOrtoFungibleDpofMatchesPool pool-id dpof-id))
-                ;; L1 #16: no whole-nonce-amount check — DPOF::C_Transfer moves WHOLE nonces (ignores amounts),
-                ;; and every caller sources nonce-amounts from UR_NoncesSupplies, so "amount == nonce supply" was a
-                ;; tautology. Whole-nonce is a structural invariant of the token transfer, not a cap-level check.
-                (tracker-ok:bool
-                    (if direction
-                        true
-                        (URC_OrtoUnstakeNoncesSufficient pool-id dpof-id owner-id beneficiary-id nonces nonce-amounts)
-                    )
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (owner-now:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                (can-change-owner:bool (UR_FVT|CanChangeOwner fvt-id))
+            )
+            (enforce
+                (and can-change-owner (!= new-owner-konto owner-now))
+                "FVT owner rotation requires can-change-owner true and a distinct new owner-konto"
+            )
+            (enforce (= executor owner-now)
+                (format "Executor {} is not the current owner of FVT {} (owner is {})"
+                    [executor fvt-id owner-now]))
+            (ref-DALOS::CAP_EnforceAccountOwnership owner-now)
+            (ref-DALOS::UEV_EnforceAccountType new-owner-konto false)
+            (compose-capability (SECURE))
+        )
+    )
+    )
+    (defcap FVT|C>CONTROL-FVT (executor:string fvt-id:string new-can-upgrade:bool new-can-change-owner:bool)
+        @doc "Update FVT can-upgrade and can-change-owner: owner ownership and current can-upgrade true. Composes SECURE."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                (can-upgrade:bool (UR_FVT|CanUpgrade fvt-id))
+            )
+            (enforce can-upgrade "FVT control update requires can-upgrade true")
+            (UEV_ExecutorIzFvtOwner executor fvt-id)
+            (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (compose-capability (SECURE))
+        )
+    )
+    )
+    (defcap FVT|C>SET-COMMON-DENOMINATOR (executor:string fvt-id:string common-denominator:string)
+        @doc "Farm-only: set common-denominator before any ScoreEntityLink rows. Owner + can-upgrade. Composes SECURE."
+        @event
+        (UEV_ExecutorIzFvtOwner executor fvt-id)
+        (UEV_SetCommonDenominatorContext fvt-id common-denominator)
+        (compose-capability (SECURE))
+    )
+    (defcap FVT|C>SET-MOSAIC (executor:string fvt-id:string mosaic:bool)
+        @doc "Toggle mosaic membership policy when FVT has zero ScoreEntityLink rows. Owner + can-upgrade. Composes SECURE."
+        @event
+        (UEV_ExecutorIzFvtOwner executor fvt-id)
+        (UEV_SetMosaicContext fvt-id mosaic)
+        (compose-capability (SECURE))
+    )
+    (defcap FVT|C>ADD-SCORE-ENTITY
+        (executor:string fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal)
+        @doc "The FVT OWNER admits their OWN score (type 1) or triplet (type 3). Composes SECURE. \
+            \ \
+            \ UNCHANGED BY THE 2026-11-25 FARM WORK, deliberately. This is the only path for a \
+            \ vault or a treasury, and it stays what it always was: the owner, adding something \
+            \ they own. `claimant = fvt-owner` below is what makes that explicit now that the \
+            \ context gate takes the claimant as a parameter. A stranger's score reaches a FARM \
+            \ through FVT|C>REGISTER-SCORE-ENTITY and FVT|C>ADMIT-SCORE-ENTITY instead."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (let
+                (
+                    (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
                 )
+                (UEV_ExecutorIzFvtOwner executor fvt-id)
+                (ref-DALOS::CAP_EnforceAccountOwnership fvt-owner)
+                (UEV_AddScoreEntityContextFor fvt-id score-entity-type score-entity-id
+                    swpair ghost-weight fvt-owner)
+                (UEV_StreamEligibleMemberOk fvt-id score-entity-type score-entity-id)
+            )
+        )
+        (compose-capability (SECURE))
+    )
+    (defcap FVT|C>RECOMPUTE-MEMBER-COUNTS (patron:string fvt-id:string)
+        @doc "Recompute an FVT's member counters. PERMISSIONLESS -- no executor, no ownership. The \
+            \ counters gate admission and fail CLOSED, so a drifted farm would be stuck until one \
+            \ account acted; the repair derives and writes what it found, so the worst a stranger \
+            \ can do is make them correct. Same shape as DSA|C>RECOMPUTE-CAPTURE. \
+            \ EXISTS ONLY TO PUT A CAPABILITY IN SCOPE: without one, RPS's P|UEV_IMC refuses with \
+            \ \"None of the guards passed\" -- the forward module's gate needs the calling module's \
+            \ guard live, which a bare defun body does not provide."
+        @event
+        (compose-capability (SECURE))
+    )
+    (defcap FVT|C>ISSUE-FROM-LATCHED-TEMPLATE (executor:string fvt-id:string base-name:string)
+        @doc "Build the entity a latched farm admits. Composes SECURE.\
+            \ \
+            \ THE EXECUTOR IS THE *BUILDER*, NOT THE FARM OWNER -- the whole point is that a stranger\
+            \ with an LP can produce an admissible score without asking anyone. So there is no\
+            \ `UEV_ExecutorIzFvtOwner` here, unlike every other capability in this block; what is\
+            \ enforced is ownership of the account that will OWN the scores, which is the same account\
+            \ every AQP-SCORE issuance gate checks one level down.\
+            \ \
+            \ THE FARM MUST BE LATCHED *AND* CAPTURED, and those are two different states. A farm\
+            \ latched before the boost half existed is latched and uncaptured, and has no honest\
+            \ default for which boost class a rung should carry -- so it is refused by name rather\
+            \ than built wrong and admitted."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
+            (enforce (= (ref-RPS::UR_FVT|FvtClass fvt-id) 0)
+                "Only a farm has a template to build from")
+            (enforce (= (ref-RPS::UR_FVT|DsaFamilyId fvt-id) BAR)
+                "A delegation vault carries its own template -- open an agency instead")
+            (enforce (ref-RPS::URC_FvtIzLatched fvt-id)
+                "This farm has no template yet -- nothing to build from")
+            (enforce (URC_FarmTemplateBuildable fvt-id)
+                "This farm's template names no exemplar to build from")
+            (enforce (!= base-name "") "A score needs a name")
+            (compose-capability (SECURE))
+        )
+    )
+    (defcap FVT|C>LATCH-FARM-TEMPLATE (executor:string fvt-id:string)
+        @doc "Pin this farm's template from its ONE enabled member. Composes SECURE. \
+            \ THE EXEMPLAR IS NOT A PARAMETER: it is whatever single member the farm has enabled, \
+            \ so an unsatisfiable template is unconstructible. EXACTLY ONE enabled member -- at \
+            \ zero there is nothing to copy, and at two or more UEV_FarmMembershipOk should \
+            \ already have refused, so reaching here means something upstream is wrong. \
+            \ NOT ALREADY LATCHED: changing a template under members who were admitted against \
+            \ the old one goes through C_ClearFarmTemplate, which demands the farm be empty."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (let
+                (
+                    (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                )
+                (UEV_ExecutorIzFvtOwner executor fvt-id)
+                (ref-DALOS::CAP_EnforceAccountOwnership fvt-owner)
+                (enforce (= (ref-RPS::UR_FVT|FvtClass fvt-id) 0)
+                    "Only a farm takes a template -- vaults and treasuries are single-user")
+                (enforce (= (ref-RPS::UR_FVT|DsaFamilyId fvt-id) BAR)
+                    "A delegation vault has its own template -- this is for ordinary farms")
+                (enforce (not (ref-RPS::URC_FvtIzLatched fvt-id))
+                    "This farm is already latched -- clear the template first, which needs it empty")
+                (enforce (ref-RPS::URC_FvtMemberCountsCoherent fvt-id)
+                    "Farm member counters disagree with the membership: run AQP-FVT|CC_RecomputeMemberCounts first")
+                (enforce (= (ref-RPS::URC_FvtEnabledMemberCount fvt-id) 1)
+                    "Latching takes the template from the farm's ONE enabled member: add exactly one first")
+            )
+        )
+        (compose-capability (SECURE))
+    )
+    (defcap FVT|C>CLEAR-FARM-TEMPLATE (executor:string fvt-id:string)
+        @doc "Return a farm to unlatched so a different exemplar can be pinned. Composes SECURE. \
+            \ ONLY WHILE NO MEMBER IS ENABLED (owner ruling): clearing under live members would \
+            \ leave them admitted against a template that no longer exists, and the next latch \
+            \ could pin a shape they do not match -- the farm would then refuse to re-enable its \
+            \ own members. Disable everything, clear, add or re-enable the new exemplar, latch."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (let
+                (
+                    (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                )
+                (UEV_ExecutorIzFvtOwner executor fvt-id)
+                (ref-DALOS::CAP_EnforceAccountOwnership fvt-owner)
+                (enforce (= (ref-RPS::UR_FVT|DsaFamilyId fvt-id) BAR)
+                    "A delegation vault has its own template -- this is for ordinary farms")
+                (enforce (ref-RPS::URC_FvtIzLatched fvt-id)
+                    "This farm has no template to clear")
+                (enforce (ref-RPS::URC_FvtMemberCountsCoherent fvt-id)
+                    "Farm member counters disagree with the membership: run AQP-FVT|CC_RecomputeMemberCounts first")
+                (enforce (= (ref-RPS::URC_FvtEnabledMemberCount fvt-id) 0)
+                    "Disable every member before clearing the template")
+            )
+        )
+        (compose-capability (SECURE))
+    )
+    (defcap FVT|C>REGISTER-SCORE-ENTITY
+        (executor:string fvt-id:string score-entity-type:integer score-entity-id:string
+         swpair:string ghost-weight:decimal)
+        @doc "A POOL OPERATOR offers their OWN score to somebody else's FARM. Composes SECURE. \
+            \ FARMS ONLY -- a vault/treasury is single-user and has no business taking a \
+            \ stranger's score; `fvt-class = 0` is enforced here so the refusal names the reason. \
+            \ EVERY ADMISSION GATE RUNS HERE, not at admission (owner ruling), so the farm owner \
+            \ accepts something already known to be admissible. The CLAIMANT IS THE EXECUTOR: you \
+            \ may register your own score and nobody else's, and the signature check beside it is \
+            \ what makes that a fact rather than a claim about a string."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
+            (enforce (= (ref-RPS::UR_FVT|FvtClass fvt-id) 0)
+                "Only a farm admits other accounts' scores -- vaults and treasuries are single-user")
+            (enforce (not (ref-RPS::URC_FvtPendingExists fvt-id score-entity-id))
+                "This score is already registered with this farm and awaiting a decision")
+            (UEV_AddScoreEntityContextFor fvt-id score-entity-type score-entity-id
+                swpair ghost-weight executor)
+            (UEV_StreamEligibleMemberOk fvt-id score-entity-type score-entity-id)
+        )
+        (compose-capability (SECURE))
+    )
+    (defcap FVT|C>ADMIT-SCORE-ENTITY
+        (executor:string fvt-id:string score-entity-type:integer score-entity-id:string
+         swpair:string ghost-weight:decimal)
+        @doc "The FARM OWNER accepts a standing registration. Composes SECURE. \
+            \ THE GATES RE-RUN: between register and admit the score can have been linked to a \
+            \ different FVT (`fvt-link` is [..]), the farm can have been cleared and re-latched, \
+            \ and the score's owner can have changed ([Mu]). A pending row records that the gates \
+            \ passed WHEN IT WAS WRITTEN, which is not the same claim as now. The claimant is the \
+            \ STORED REGISTRANT: the owner signs, but the score must still belong to whoever \
+            \ offered it."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (let
+                (
+                    (fvt-owner:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                    (registrant:string (ref-RPS::UR_FVT-PND|Registrant fvt-id score-entity-id))
+                )
+                (UEV_ExecutorIzFvtOwner executor fvt-id)
+                (ref-DALOS::CAP_EnforceAccountOwnership fvt-owner)
+                (enforce (!= registrant BAR)
+                    "No standing registration for this score on this farm")
+                (UEV_AddScoreEntityContextFor fvt-id score-entity-type score-entity-id
+                    swpair ghost-weight registrant)
+                (UEV_StreamEligibleMemberOk fvt-id score-entity-type score-entity-id)
+            )
+        )
+        (compose-capability (SECURE))
+    )
+    (defcap FVT|C>REJECT-SCORE-ENTITY (executor:string fvt-id:string score-entity-id:string)
+        @doc "The FARM OWNER declines a standing registration, dropping the pending row. \
+            \ Composes SECURE. \
+            \ \
+            \ NO MEMBERSHIP GATE RUNS HERE, and that is the difference from ADMIT. Admission \
+            \ WRITES a member, so it re-runs every check; a rejection only clears a row that \
+            \ grants nothing. Re-running the gates would be worse than useless: a registration \
+            \ that has since STOPPED qualifying is exactly the one an owner most wants to \
+            \ clear, and gating the rejection on it would strand the row forever. \
+            \ \
+            \ A REJECTION IS NOT A BAN. The row is dropped and the registrant may apply again \
+            \ -- there is no deny-list, by design, because one would need an unbounded table \
+            \ nobody can clear. What stops a resubmission loop is that each attempt costs the \
+            \ REGISTRANT the IGNIS."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (UEV_ExecutorIzFvtOwner executor fvt-id)
+            (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+            (enforce (ref-RPS::URC_FvtPendingExists fvt-id score-entity-id)
+                "No standing registration for this score on this farm")
+        )
+        (compose-capability (SECURE))
+    )
+    (defcap FVT|C>WITHDRAW-SCORE-ENTITY (executor:string fvt-id:string score-entity-id:string)
+        @doc "The REGISTRANT withdraws their own standing registration. Composes SECURE. \
+            \ \
+            \ THE EXECUTOR MUST BE THE STORED REGISTRANT, not the score's current owner. The \
+            \ two can differ: a score can change hands between registering and withdrawing, \
+            \ and the row records who OFFERED it. Keying on present ownership would let a new \
+            \ owner cancel an offer they never made, and would strand the row when the \
+            \ registrant no longer owns the score -- the case where withdrawing matters most."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (let
+                (
+                    (registrant:string (ref-RPS::UR_FVT-PND|Registrant fvt-id score-entity-id))
+                )
+                (enforce (!= registrant BAR)
+                    "No standing registration for this score on this farm")
+                (enforce (= executor registrant)
+                    "Only the account that registered this score may withdraw it")
+                (ref-DALOS::CAP_EnforceAccountOwnership registrant)
+            )
+        )
+        (compose-capability (SECURE))
+    )
+    (defcap FVT|C>LATCH-STREAM-ELIGIBLE (executor:string fvt-id:string)
+        @doc "Permanently latch an FVT as eligible to open TIME-STREAMED injects. FVT owner; \
+            \ one-way; HEAVY -- it scans every enabled member and requires each to be drift-locked. \
+            \ \
+            \ WHY THE SCAN IS THE POINT. CC_InjectStream divides by the STORED total-deb mirror and \
+            \ pays each member against their STORED deb for the stream's whole duration, with no \
+            \ fix loop and no freshness enforce; a mis-split is never corrected retroactively \
+            \ (memories/2026-10-23 §4). Proving the membership cannot drift is therefore a \
+            \ precondition for honest streaming, and it is paid ONCE here rather than at every \
+            \ drip -- where nobody could afford it. \
+            \ \
+            \ A LATCH, NOT A MODE. It cannot be unset, and from here on \
+            \ UEV_StreamEligibleMemberOk refuses any drift-capable member at admission and at \
+            \ re-enable, so the proof cannot be invalidated after the fact. An FVT with NO enabled \
+            \ member latches vacuously -- which is harmless, because the first member it admits \
+            \ must then itself be drift-locked. Composes SECURE for the XE write."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+            )
+            (UEV_ExecutorIzFvtOwner executor fvt-id)
+            (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (enforce (not (UR_FVT|StreamEligible fvt-id))
+                "FVT is already stream-eligible — the latch is one-way")
+            (map
+                (lambda (m:string)
+                    (UEV_DriftLockedScoreEntity (ref-RPS::UR_FVT-SEL|ScoreEntityType fvt-id m) m)
+                )
+                (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id)
+            )
+            (compose-capability (SECURE))
+        )
+    )
+    (defcap FVT|C>ISSUE-MULTIPLET-FAMILY
+        (
+            executor:string
+            token-0-id:string
+            token-1-id:string
+            token-2-id:string
+            ats-0-1-id:string
+            ats-1-2-id:string
+        )
+        @doc "Issue one FVT|T|MultipletFamily reward ladder. Distinct tokens and ATS pairs; family id unused. Composes SECURE."
+        @event
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
+        )
+        (UEV_IssueMultipletFamilyContext token-0-id token-1-id token-2-id ats-0-1-id ats-1-2-id)
+        (compose-capability (SECURE))
+    )
+    (defcap FVT|C>TOGGLE-SCORE-ENTITY-LINK
+        (executor:string fvt-id:string score-entity-type:integer score-entity-id:string enabled:bool)
+        @doc "Toggle ScoreEntityLink.enabled; farm adjusts S. FVT owner. Composes SECURE."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+            )
+            (enforce (ref-RPS::URC_FvtScoreEntityLinkRowExists fvt-id score-entity-id) "ScoreEntityLink row must exist")
+            (enforce (= score-entity-type (ref-RPS::UR_FVT-SEL|ScoreEntityType fvt-id score-entity-id)) "score-entity-type mismatch")
+            (if enabled (UEV_StreamEligibleMemberOk fvt-id score-entity-type score-entity-id) true)
+            (UEV_ExecutorIzFvtOwner executor fvt-id)
+            (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (compose-capability (SECURE))
+        )
+    )
+    )
+    (defcap FVT|C>ADD-REWARD-LINK
+        (executor:string fvt-id:string reward-dptf-ids:[string] segmentation:bool reward-kind:string multiplet-family-id:string dominance-split:bool)
+        @doc "Insert FVT|T|RPS|Global with reward-enabled true. FVT owner; issued reward DPTF. Composes SECURE."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (UEV_ExecutorIzFvtOwner executor fvt-id)
+            (ref-RPS::UEV_AddRewardLinkContext fvt-id (at 0 reward-dptf-ids) reward-kind multiplet-family-id)
+        (compose-capability (SECURE))
+    )
+    )
+    (defcap FVT|C>SET-QUALITY-SPLIT
+        (executor:string fvt-id:string reward-dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer])
+        @doc "Set a MULTIPLET_BASE reward's quality-split mode + heterogeneous matrix. FVT owner. Composes SECURE."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (UEV_ExecutorIzFvtOwner executor fvt-id)
+            (ref-RPS::UEV_QualitySplitContext fvt-id reward-dptf-id mode bronze-split silver-split gold-split)
+        (compose-capability (SECURE))
+    )
+    )
+    (defcap FVT|C>SET-SPLIT-MODE (executor:string fvt-id:string split-mode:string)
+        @doc "Set the farm reward-split mode (D1-G2): SPLIT|STAKED (participation) | SPLIT|TVL (pool-size). Farm \
+            \ (class 0) only; FVT owner; FREELY mutable (no cooldown) — a change re-weights only FUTURE injects \
+            \ (RPS is checkpoint-based, past rewards untouched). Composes SECURE."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+            )
+            (enforce
+                (and (= (ref-RPS::UR_FVT|FvtClass fvt-id) 0)
+                     (or (= split-mode CT_SPLIT_MODE_STAKED) (= split-mode CT_SPLIT_MODE_TVL)))
+                "Split-mode: farm (class 0) only, value must be SPLIT|STAKED or SPLIT|TVL")
+            (UEV_ExecutorIzFvtOwner executor fvt-id)
+            (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (compose-capability (SECURE))
+        )
+    )
+    )
+    (defcap FVT|C>SET-MIN-INJECT-AMOUNT (executor:string fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
+        @doc "Set one lane's minimum injection. FVT owner. Composes SECURE. \
+            \ AUTHORISATION FIRST, then the business rules (owner ruling 2026-09-14): a floor that \
+            \ is already correct is the normal state, so validating before authorising would turn \
+            \ every refusal into the SAME refusal and leave the owner gate untestable."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+            )
+            (UEV_ExecutorIzFvtOwner executor fvt-id)
+            (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (enforce (ref-RPS::URC_FvtRpsGlobalRowExists fvt-id reward-dptf-id) "Reward link row must exist")
+            (enforce (> min-inject-amount 0.0) "Minimum inject amount must be positive")
+            (compose-capability (SECURE))
+        )
+    )
+    )
+    (defcap FVT|C>TOGGLE-REWARD-LINK (executor:string fvt-id:string reward-dptf-id:string enabled:bool)
+        @doc "Toggle RPS|Global.reward-enabled; ±1 enabled-reward-count on flip. FVT owner. Composes SECURE."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+            )
+            (enforce (ref-RPS::URC_FvtRpsGlobalRowExists fvt-id reward-dptf-id) "Reward link row must exist")
+            (UEV_ExecutorIzFvtOwner executor fvt-id)
+            (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (compose-capability (SECURE))
+        )
+    )
+    )
+    (defcap FVT|C>UNSTALED
+        (op:string subject:string lane:string fixed-count:integer penalized:bool)
+        @doc "THE RESULT OF AN UN-STALING, for every path that performs one. ONE event per \
+            \ transaction, carrying how much work actually happened: \
+            \   `op`          the entrypoint that did it (CC_Inject, CCp_UnstaleAll, ...) \
+            \   `subject`     the fvt-id, or the anchor-id for a booster sweep, or the caller for \
+            \                 the self-service path -- whatever the un-staling was scoped to \
+            \   `lane`        the reward token, or the boost class for a sweep, BAR when neither \
+            \   `fixed-count` HOW MANY were actually refreshed -- not how many were asked for \
+            \   `penalized`   whether the 2e forced-fix count was recorded against them \
+            \ Event-only: it guards nothing, is never acquired with with-capability, and `emit-event` \
+            \ is its sole use. \
+            \ \
+            \ WHY IT EXISTS, 2026-10-27: every un-staling write runs through RPS|XE>WRITE, which composes \
+            \ SECURE and carries NO @event, and the operation capabilities that DO fire announce the \
+            \ REQUEST (the page size asked for) and not the RESULT. EMITTED EVEN WHEN `fixed-count` IS 0, \
+            \ deliberately -- an event that fires only on the expensive path leaves the cheap path looking \
+            \ like the broken one. \
+            \ Full note: fvt-design-notes.md 26"
+        @event
+        true
+    )
+    (defcap FVT|C>INJECT
+        (patron:string fvt-id:string reward-dptf-id:string amount:decimal)
+        @doc "Inject reward DPTF into FVT RPS (UrStoa URV|INJECT). Farm: S>0; vault/treasury: total-deb-score>0; reward-enabled. \
+            \ Composes P|SECURE-CALLER + P|FVT|REMOTE-GOV for TFT custody to AQP|SC_NAME."
+        @event
+        (UEV_InjectContext patron fvt-id reward-dptf-id amount)
+        (compose-capability (P|SECURE-CALLER))
+        (compose-capability (P|FVT|REMOTE-GOV))
+    )
+    (defcap FVT|C>INJECT-STREAM
+        (patron:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
+        @doc "Inject a reward DPTF as a TIME-STREAM (linear vesting over `duration` seconds). Same reward context \
+            \ as an instant inject (UEV_InjectContext: not vacate-frozen, reward-enabled, patron/amount valid) plus \
+            \ the count-independent stream-param guard (UEV_StreamParams: duration bounds + min rate). The slot-cap \
+            \ (Elite-tier concurrent-stream limit on the FVT owner konto) is enforced in XIv_FvtAddStream AFTER the \
+            \ drip. Composes the same P|SECURE-CALLER + P|FVT|REMOTE-GOV as an inject (TFT custody to AQP|SC_NAME)."
+        @event
+        (UEV_InjectContext patron fvt-id reward-dptf-id amount)
+        (UEV_StreamParams reward-dptf-id amount duration)
+        (enforce (UR_FVT|StreamEligible fvt-id)
+            "FVT is not stream-eligible: the owner must latch it (AQP-FVT|CC_LatchStreamEligible) after making every member drift-locked — use an instant inject instead, which fixes staleness inline")
+        (compose-capability (P|SECURE-CALLER))
+        (compose-capability (P|FVT|REMOTE-GOV))
+    )
+    (defcap FVT|C>INJECT-FIX (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+        @doc "Protects a paginated enforced-fresh inject FIX chunk (CCp_InjectFixChunk) — the scalable prelude to \
+            \ CC_InjectFinalize, for stale sets exceeding one tx. Validates the SAME reward context as an inject \
+            \ (not vacate-frozen, reward link row exists + enabled) minus the amount, so a fix pass is always tied \
+            \ to a real reward link (the fix force-refreshes stale stakers + records the 2e penalty, exactly as \
+            \ the MTX|2|C_Inject defpact does). `chunk` is bounded by the loose INJECT-FIX-CHUNK-MAX backstop (the \
+            \ UI sizes it by simulation; the node gas meter is the real ceiling). Composes P|SECURE-CALLER for the \
+            \ intra-module fix + the cross-module XE_RefreshUserScoreDeb into AQP-SCORE. `patron` retained for \
+            \ symmetry / the event."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (enforce (not (UR_FVT|VacateFrozen fvt-id)) "FVT is frozen: a pool it serves is mid-vacate")
+        (enforce (and (ref-RPS::URC_FvtRpsGlobalRowExists fvt-id reward-dptf-id) (ref-RPS::UR_FVT-RG|RewardEnabled fvt-id reward-dptf-id))
+            "Reward link row must exist and be enabled for a fix pass")
+        (enforce (and (> chunk 0) (<= chunk INJECT-FIX-CHUNK-MAX))
+            "Inject-fix chunk out of range — the UI sizes it by simulation, the gas meter is the real ceiling")
+        (compose-capability (P|SECURE-CALLER))
+    )
+    )
+    (defcap FVT|C>UNSTALE-ALL (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+        @doc "Protects the OWNER-run mass deb-unstale (CCp_UnstaleAll): the FVT entity owner force-refreshes up to \
+            \ `chunk` currently-stale present stakers to make the entity INJECTION-READY, WITHOUT injecting. Uses \
+            \ the SAME penalized fix as an inject's fix-phase (ref-RPS::XE_FixUserFvtDebPenalizedIn records the 2e forced-fix \
+            \ count on (fvt, reward-dptf, user) → the user reimburses it in non-discountable IGNIS at his next \
+            \ collect of this lane), so a standalone prep and a real inject tag stale users identically. Validates \
+            \ the SAME reward context as an inject (not vacate-frozen, reward link row exists + enabled) minus the \
+            \ amount, plus the `chunk` bound. Unlike the permissionless inject-fix (part of a billed inject flow), \
+            \ this standalone op is OWNER-GATED — only the FVT owner may pre-unstale their own entity. Composes \
+            \ P|SECURE-CALLER for the intra-module fix + the cross-module XE_RefreshUserScoreDeb into AQP-SCORE."
+        @event
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+        )
+        (enforce (not (UR_FVT|VacateFrozen fvt-id)) "FVT is frozen: a pool it serves is mid-vacate")
+        (enforce (and (ref-RPS::URC_FvtRpsGlobalRowExists fvt-id reward-dptf-id) (ref-RPS::UR_FVT-RG|RewardEnabled fvt-id reward-dptf-id))
+            "Reward link row must exist and be enabled for an unstale pass")
+        (enforce (and (> chunk 0) (<= chunk INJECT-FIX-CHUNK-MAX))
+            "Unstale chunk out of range — the UI sizes it by simulation, the gas meter is the real ceiling")
+        (compose-capability (P|SECURE-CALLER))
+    )
+    )
+    (defcap FVT|C>SWEEP-REVOKE (patron:string executor:string anchor-id:string)
+        @doc "Protects the single-tx re-score sweep (CC_SweepRevokeAnchor). Composes P|SECURE-CALLER so SECURE is \
+            \ granted for the intra-module recompute (XI_*) AND FVT's registered SECURE guard is satisfied for the \
+            \ cross-module XE calls into AQP-ANK (aggregate refold + swept anchor removal) and AQP-POOL (freeze) — \
+            \ FVT is in both IMPs (P|A_Define). The anchor owner (= anchored-asset owner) is enforced inside \
+            \ ANK|XE>SWEEP-REVOKE; the EXECUTOR is pinned to that SAME authority here, at the FRONT of the \
+            \ flow, via ANK's shared disjunction helper rather than a second copy of the rule -- the downstream \
+            \ check is only reached after pools are frozen and the anchor revoked."
+        @event
+        (let
+            (
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+            )
+            (ref-ANK::UEV_ExecutorIzAnchorAuthority executor anchor-id)
+        )
+        (compose-capability (P|SECURE-CALLER))
+    )
+    (defcap FVT|C>COLLECT
+        (patron:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+        @doc "Collect accrued rewards for patron on one score-entity × reward DPTF. Composes P|SECURE-CALLER + P|FVT|REMOTE-GOV."
+        @event
+        (UEV_CollectContext patron fvt-id score-entity-type score-entity-id reward-dptf-id)
+        (compose-capability (P|SECURE-CALLER))
+        (compose-capability (P|FVT|REMOTE-GOV))
+    )
+    (defcap FVT|XE>SWEEP-BRACKET (anchor-id:string)
+        @doc "Forward (paginated MTX|n|C_SweepRevokeAnchor defpact): authorize the sweep BRACKET — freeze/unfreeze \
+            \ every affected pool and the one-shot swept-revoke of the anchor. Composes P|SECURE-CALLER so FVT's \
+            \ SECURE guard is satisfied for the cross-module XE calls into AQP-POOL (freeze) and AQP-ANK (revoke); \
+            \ the anchor owner (= anchored-asset owner) is enforced inside ANK|XE>SWEEP-REVOKE."
+        (compose-capability (P|SECURE-CALLER))
+    )
+    (defcap FVT|C>SWEEP-DRAIN (patron:string anchor-id:string chunk:integer)
+        @doc "Protects a paginated re-score sweep CHUNK (CCp_SweepRecomputeChunk). The sweep was authorized + the \
+            \ anchor swept-revoked at CC_SweepBegin (owner enforced in ANK|XE>SWEEP-REVOKE); a chunk only COMPLETES \
+            \ the already-committed recompute under the freeze, so it re-checks the cursor is ACTIVE (honest \
+            \ completion — re-enforcing owner per chunk is unnecessary; premature unfreeze is impossible because \
+            \ the body unfreezes only when offset reaches total). `chunk` is bounded by the loose gas backstop \
+            \ SWEEP-CHUNK-MAX — the UI sizes the real chunk by simulation, the node gas meter is the real \
+            \ enforcement. Composes P|SECURE-CALLER for the intra-module recompute + cross-module XE calls."
+        @event
+        (enforce (UR_FVT|SweepActive anchor-id) "No active sweep for this anchor")
+        (enforce (and (> chunk 0) (<= chunk SWEEP-CHUNK-MAX))
+            "Sweep chunk out of range — the UI sizes it by simulation, the gas meter is the real ceiling")
+        (compose-capability (P|SECURE-CALLER))
+    )
+    (defcap FVT|C>UNSTALE-MY-SCORES (executor:string)
+        @doc "User SELF-SERVICE deb-unstale (CC_UnstaleMyScores): the caller refreshes THEIR OWN stale scores \
+            \ across the listed FVTs — settle pending at the old deb, refresh the score deb to the live Elite-DEB, \
+            \ resync the FVT total-deb mirror — NON-penalized (contrast the inject's forced fix, which bills the \
+            \ 2e penalty; self-service is deliberately the cheaper path so users proactively unstale). Auth = \
+            \ account ownership of `executor`: you may only unstale your OWN scores, and refreshing your deb to the \
+            \ live value is always safe. RENAMED FROM `patron` 2026-09-22: the parameter was the ACTOR all along -- \
+            \ its ownership is what this capability enforces -- and a patron is who PAYS, which the gas station lets \
+            \ be somebody else entirely. One word, two roles, and the split now has a name for each. \
+            \ live value is always safe (no fund movement — pending is banked, not paid). Composes P|SECURE-CALLER \
+            \ for the intra-module fix + the cross-module XE_RefreshUserScoreDeb into AQP-SCORE."
+        @event
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership executor)
+        )
+        (compose-capability (P|SECURE-CALLER))
+    )
+    (defcap FVT|C>TRUE-FUNGIBLE-STAKE-FLOW
+        (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool)
+        @doc "TrueFungible stake/unstake recipe (direction=true stake, false unstake). \
+            \ Composes SECURE for FVT XI_* phases. \
+            \ Input validation: numbered matrix in cap body below. \
+            \ Phase 1 transfer/custody/balance: AQP|XE>TRUE-FUNGIBLE-POOL-CUSTODY."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (pool-class-ok:bool (ref-AQP::URC_StakeTrueFungiblePoolClassOk pool-id))
+                (stake-admission-ok:bool (if direction (ref-AQP::URC_PoolStakeAdmissionOk pool-id) (ref-AQP::URC_PoolUnstakeAdmissionOk pool-id)))
+                (dptf-pool-ok:bool (ref-AQP::URC_StakeTrueFungibleDptfMatchesPool pool-id dptf-id))
+                (fvt-ready:bool (if direction (ref-RPS::URC_PoolEmployedScoresFvtStakeReady pool-id) true))
+            )
+            (enforce pool-class-ok "Invalid pool-id: TF stake requires aqp-class 0 or 1")
+            (enforce stake-admission-ok "Invalid pool-id: pool stake disabled or has no employed scores")
+            (enforce dptf-pool-ok "Invalid dptf-id: leg does not match pool canonical asset")
+            (if direction
+                (enforce fvt-ready "Invalid FVT reward pipeline: employed score missing enabled FVT ScoreEntityLink or reward DPTF")
+                true
+            )
+            (ref-RPS::UEV_TrueFungibleStakeOwnerAccount owner-id)
+            (ref-RPS::UEV_TrueFungibleStakeBeneficiaryAccount beneficiary-id)
+            (ref-RPS::UEV_TrueFungibleStakeNotReserved dptf-id)
+            (compose-capability (SECURE))
+        )
+    )
+    )
+    (defcap FVT|C>ORTO-FUNGIBLE-STAKE-FLOW
+        (pool-id:string owner-id:string tracker-owner:string beneficiary-id:string dpof-id:string nonces:[integer] nonce-amounts:[decimal] direction:bool)
+        @doc "OrtoFungible stake/unstake recipe (direction=true stake, false unstake). \
+            \ Whole-nonce DPOF::C_Transfer only — no Transmit / partial segmentation on stake. \
+            \ Four phases — no ANK leg (anchors are TF/SF/NF only; DPOF stake does not move anchor balances). \
+            \ Phase 1 custody: AQP|XE>ORTO-FUNGIBLE-POOL-CUSTODY."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (mx-earning:bool
+                    (and (ref-SCR::URC_OrtoDpofIsSpecialLeg dpof-id)
+                         (ref-SCR::URC_OrtoDpofUsesSleepingMultiplier dpof-id)))
+                (custodial:bool (= tracker-owner AQP|SC_NAME))
+                (all-matured:bool
+                    (if (and (not direction) mx-earning)
+                        (fold (and) true
+                            (map (lambda (n:integer)
+                                     (<= (ref-SCR::URC_SCR|LiveRemainingTerm dpof-id n) 0.0))
+                                 nonces))
+                        true))
+                (stake-admission-ok:bool (if direction (ref-AQP::URC_PoolStakeAdmissionOk pool-id) (ref-AQP::URC_PoolUnstakeAdmissionOk pool-id)))
+                (fvt-ready:bool (if direction (ref-RPS::URC_PoolEmployedScoresFvtStakeReady pool-id) true))
                 (l-n:integer (length nonces))
                 (l-a:integer (length nonce-amounts))
             )
+            (enforce stake-admission-ok "Invalid pool-id: pool stake disabled or has no employed scores")
             (enforce
-                (fold (and) true [(> l-n 0) (= l-n l-a) stake-admission-ok class-ok dpof-ok tracker-ok])
-                "Invalid OF pool custody: pool class/dpof-id, equal nonce/amount length, stake admission, or insufficient tracker balance"
+                (fold (and) true [(> l-n 0) (= l-n l-a)])
+                "Invalid nonces / nonce-amounts: equal positive length required"
             )
             (if direction
-                (let
-                    (
-                        (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    )
-                    (ref-DPOF::UEV_NoncesToAccount dpof-id owner-id nonces)
-                    (ref-DPOF::UEV_NoncesCirculating dpof-id nonces)
-                    (map
-                        (lambda (idx:integer)
-                            (ref-DPOF::UEV_Amount dpof-id (at idx nonce-amounts))
-                        )
-                        (enumerate 0 (- l-n 1))
-                    )
-                )
+                (enforce fvt-ready "Invalid FVT reward pipeline: employed score missing enabled FVT ScoreEntityLink or reward DPTF")
                 true
             )
-            (UEV_StakeOrtoFungibleDpofLeg dpof-id)
-            ;; M5: beneficiary account must exist BOTH directions (owner may stake for self OR a foreign beneficiary;
-            ;; unstake removes that exact (owner, beneficiary) row). Mirror TF custody cap.
-            (UEV_StakeBeneficiaryAccount beneficiary-id)
-            (CAP_StakeOwner owner-id)
-            (compose-capability (P|AQP|CALLER))
-            (compose-capability (AQP|GOV))
+            (if direction
+                (enforce (not custodial)
+                    "Invalid stake path: pool custody is retired -- the staker owns the position and the maturity lock holds it to term")
+                true
+            )
+            (enforce all-matured
+                "A sleeping position that earns a duration multiplier cannot be unstaked before its release date")
+            (ref-RPS::UEV_TrueFungibleStakeOwnerAccount owner-id)
+            (ref-RPS::UEV_TrueFungibleStakeBeneficiaryAccount beneficiary-id)
             (compose-capability (SECURE))
         )
     )
-    (defcap AQP|XE>COLLECTABLE-POOL-CUSTODY
+    )
+    (defcap FVT|C>COLLECTABLE-STAKE-FLOW
         (
             pool-id:string
             owner-id:string
@@ -448,251 +1485,46 @@
             nonce-amounts:[integer]
             direction:bool
         )
-        @doc "Forward-only (FVT::CC_CollectableStakeFlow phase 1]): DPDC::C_Transfer + tracker validation. \
-            \ son=true DPSF (class-3 pool); son=false DPNF (class-4 pool)."
+        @doc "DPDC collectable stake/unstake recipe. son=true DPSF (class-3 pool); son=false DPNF (class-4 pool). \
+            \ Phase 1 custody: AQP|XE>COLLECTABLE-POOL-CUSTODY."
         (let
             (
-                (stake-admission-ok:bool (if direction (URC_PoolStakeAdmissionOk pool-id) (URC_PoolUnstakeAdmissionOk pool-id)))
-                (class-ok:bool (URC_StakeCollectablePoolClassOk pool-id son))
-                (collectable-ok:bool (URC_StakeCollectableMatchesPool pool-id collectable-id))
-                (tracker-ok:bool
-                    (if direction
-                        true
-                        (URC_CollectableUnstakeNoncesSufficient
-                            pool-id collectable-id son owner-id beneficiary-id nonces nonce-amounts
-                        )
-                    )
-                )
-                (rollup-ok:bool
-                    (if direction
-                        true
-                        (URC_CollectableUnstakeRollupSufficient
-                            pool-id collectable-id son owner-id beneficiary-id nonces nonce-amounts
-                        )
-                    )
-                )
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (stake-admission-ok:bool (if direction (ref-AQP::URC_PoolStakeAdmissionOk pool-id) (ref-AQP::URC_PoolUnstakeAdmissionOk pool-id)))
+                (fvt-ready:bool (if direction (ref-RPS::URC_PoolEmployedScoresFvtStakeReady pool-id) true))
+                (class-ok:bool (ref-AQP::URC_StakeCollectablePoolClassOk pool-id son))
+                (collectable-ok:bool (ref-AQP::URC_StakeCollectableMatchesPool pool-id collectable-id))
                 (l-n:integer (length nonces))
                 (l-a:integer (length nonce-amounts))
             )
+            (enforce stake-admission-ok "Invalid pool-id: pool stake disabled or has no employed scores")
+            (enforce class-ok "Invalid pool-id: collectable son does not match pool aqp-class")
+            (enforce collectable-ok "Invalid collectable-id: leg does not match pool canonical asset")
             (enforce
-                (fold (and) true [(> l-n 0) (= l-n l-a) stake-admission-ok class-ok collectable-ok tracker-ok rollup-ok])
-                "Invalid collectable pool custody: pool class/collectable-id, stake admission, or insufficient tracker balance"
+                (fold (and) true [(> l-n 0) (= l-n l-a)])
+                "Invalid nonces / nonce-amounts: equal positive length required"
             )
             (if direction
-                (let
-                    (
-                        (ref-DPDC:module{DpdcV3} DPDC)
-                    )
-                    (ref-DPDC::UEV_NonceQuantityInclusionMapper owner-id collectable-id son nonces nonce-amounts)
-                )
-                true
+                (enforce fvt-ready "Invalid FVT reward pipeline: employed score missing enabled FVT ScoreEntityLink or reward DPTF")
+                (ref-AQP::UEV_DelegationFloorOk pool-id owner-id collectable-id nonces nonce-amounts)
             )
-            (UEV_StakeCollectableLeg collectable-id son)
-            ;; M5: beneficiary account must exist BOTH directions (self OR foreign beneficiary). Mirror TF custody cap.
-            (UEV_StakeBeneficiaryAccount beneficiary-id)
-            (CAP_StakeOwner owner-id)
-            (compose-capability (P|AQP|CALLER))
-            (compose-capability (AQP|GOV))
+            (ref-RPS::UEV_TrueFungibleStakeOwnerAccount owner-id)
+            (ref-RPS::UEV_TrueFungibleStakeBeneficiaryAccount beneficiary-id)
             (compose-capability (SECURE))
         )
     )
-    (defcap AQP|XE>SET-BENEFICIARY-DPTF-ANK-SYNC
-        (beneficiary-id:string dptf-id:string)
-        @doc "Backward-only (FVT::CC_TrueFungibleStakeFlow phase 2.2]): stamp last-ank-sync-count on BenDptfTotal. \
-            \ beneficiary/dptf validation here; full stake rules in FVT|C>TRUE-FUNGIBLE-STAKE-FLOW. \
-            \ Composes SECURE for XE write body. Not @event — P|UEV_IMC on XE entry."
-        (UEV_StakeBeneficiaryAccount beneficiary-id)
-        (UEV_StakeTrueFungibleDptfLeg dptf-id)
-        (compose-capability (SECURE))
     )
-    (defcap AQP|C>UPDATE-SCORE-MULTIPLIERS
-        (patron:string executor:string score-id:string mx-frozen:decimal mx-sleeping:decimal mx-hibernated:decimal)
-        @doc "Re-set a score's frozen/sleeping multipliers. THE EMPTINESS GATE LIVES HERE because \
-            \ this is the only module that can see both the pool tracker and the score: AQP-SCORE \
-            \ deploys first and cannot read this tracker at all. Ownership, fee validity and the \
-            \ ordering invariant are enforced by the callee's own capability, which is where they \
-            \ belong — each layer proves what it can see. Patron pays IGNIS; composes SECURE."
-        @event
-        ;;THE EXECUTOR IS BOUND, not merely declared. `CAP_EnforceAccountOwnership` in the callee
-        ;;proves somebody signed for the score's OWNER, but the owner is a DERIVED account that
-        ;;names no actor (HANDOFF 4g) — without this the caller could put any name in the
-        ;;`executor` slot and the emitted event would implicate an account that never took part.
-        ;;`UEV_ExecutorIzScoreOwner` does this inside AQP-SCORE but is not interface-declared, so
-        ;;the same binding is made here from the reader that is.
-        (let
-            (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-            )
-            (enforce
-                (= executor (ref-SCR::UR_SCR|ScoreOwnerKonto score-id))
-                "executor must be the score owner"
-            )
-        )
-        ;;THE EMPTINESS GATE IS ENFORCED IN THE CLIENT BODY (`UEV_AQP|ScoreMxChangeSafe`), which
-        ;;binds its tracker scan before enforcing it -- a scan cannot be an `enforce` ARGUMENT
-        ;;anywhere, defcap or not. Kept out here so the heavy read is visible at the call site.
-        (compose-capability (SECURE))
-    )
-    (defcap AQP|C>BACKFILL-SCORE-SLICE
-        (patron:string pool-id:string score-id:string beneficiaries:[string])
-        @doc "One fed slice of the re-rate sweep: drive each listed holder's stored base to the \
-            \ canonical target for (pool-id, score-id). Patron pays IGNIS; composes SECURE. \
-            \ \
-            \ PERMISSIONLESS, LIKE THE ANCHOR SYNCS BESIDE IT, and that is a safety argument rather \
-            \ than a convenience. The slice cannot express a wrong outcome: it carries no amounts \
-            \ and no deltas, only WHICH ACCOUNTS to recompute, and the figure written is derived \
-            \ from the live tracker inside the transaction. So the worst a hostile caller achieves \
-            \ is paying IGNIS to make the chain MORE correct, while the pool stays repairable even \
-            \ if its owner never returns. Gating it on the owner would buy nothing and could strand \
-            \ a pool whose scores are provably mis-rated. \
-            \ \
-            \ NO MEMBERSHIP CHECK ON THE SLICE, DELIBERATELY. A listed account that is already \
-            \ correctly rated computes a delta of 0.0 and writes nothing, so a stale slice, an \
-            \ overlapping slice and a REPEATED account are all harmless — the target is recomputed \
-            \ immediately before each write, never batched ahead of the writes. That is the same \
-            \ property that makes two slices order-independent, and it is why this needs no job \
-            \ state: `URHC_AQP|ScoreBackfillOutstanding` reading [] is the completion record. \
-            \ \
-            \ THE ONE THING IT REFUSES is a score whose base is not Σ(amount × mx) at all \
-            \ (`URC_AQP|ScoreBackfillSupported`). There the formula itself is wrong, so every delta \
-            \ would be invented — and unlike a stale slice, that does not converge to anything."
-        @event
-        (enforce
-            (> (length beneficiaries) 0)
-            "Empty slice"
-        )
-        (enforce
-            (URC_AQP|ScoreBackfillSupported pool-id score-id)
-            "Score is not re-ratable: it must be a class-0/1/3 score employed by this pool and not an additive satellite"
-        )
-        (compose-capability (SECURE))
-    )
-    (defcap AQP|C>BEGIN-SCORE-REVOKE
-        (patron:string executor:string pool-id:string score-id:string slot-index:integer)
-        @doc "Phase 1 of 3 — vacate the score's POOL SLOT and freeze the pool for the drain. \
-            \ Pool owner only; patron pays IGNIS; composes SECURE. \
-            \ \
-            \ VACATING THE SLOT IS WHAT MAKES THE DRAIN LEGAL, and it is deliberately the only \
-            \ state this phase changes. A score that is LINKED to a pool but holds no SLOT is \
-            \ exactly 'being retired': it no longer scores anything new (it is out of \
-            \ `URC_PoolActiveScoreIds`, so no stake credits it), while the link that survives is \
-            \ what still identifies the pool its orphaned rows belong to. That one bit of \
-            \ asymmetry is the pending-revoke marker -- which is why this needs no new column and \
-            \ no migration. \
-            \ \
-            \ THE POOL FREEZES because the drain and the stake path would otherwise write the same \
-            \ score rows from both ends: a stake crediting a score mid-drain would re-create the \
-            \ weight the drain just retired, and the sweep would never converge."
-        @event
-        (UEV_BeginScoreRevoke pool-id score-id slot-index)
-        (CAP_PoolOwner pool-id)
-        (UEV_ExecutorIzPoolOwner executor pool-id)
-        (compose-capability (SECURE))
-    )
-    (defcap AQP|C>DRAIN-SCORE-SLICE
-        (patron:string pool-id:string score-id:string accounts:[string])
-        @doc "Phase 2 of 3 — retire one SLICE of the holders of a score this pool has stopped \
-            \ employing. Patron pays IGNIS; composes SECURE. \
-            \ \
-            \ THE GATE IS 'NOT SLOTTED, STILL LINKED', and both halves matter. Not slotted proves \
-            \ the owner has begun a revoke, so this cannot zero weight in a live score. Still \
-            \ linked proves the rows belong to THIS pool, so a caller cannot aim the drain at an \
-            \ unrelated pair. The score-side capability re-checks the link from its own tables; \
-            \ this checks the slot, which only this module can see. \
-            \ \
-            \ PERMISSIONLESS, for the same reason the re-rate sweep is: the slice carries no \
-            \ figures, only WHICH ACCOUNTS to retire, and the target is 0.0 by definition. There is \
-            \ no wrong outcome a hostile caller can express -- only IGNIS they can waste -- and a \
-            \ pool whose owner vanishes mid-revoke stays finishable by anyone."
-        @event
-        (enforce
-            (> (length accounts) 0)
-            "Empty slice"
-        )
-        (let
-            (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-            )
-            (enforce
-                (and
-                    (not (contains score-id (URC_PoolActiveScoreIds pool-id)))
-                    (= (ref-SCR::UR_SCR|ScoreAqpoolLink score-id) pool-id)
-                )
-                "Score is not mid-revoke on this pool: it must be unslotted but still linked"
-            )
-        )
-        (compose-capability (SECURE))
-    )
-    (defcap AQP|C>FINALIZE-SCORE-REVOKE
-        (patron:string executor:string pool-id:string score-id:string)
-        @doc "Phase 3 of 3 — cut the aqpool-link once the drain is provably complete. Pool owner; \
-            \ patron pays IGNIS; composes SECURE. \
-            \ \
-            \ COMPLETENESS IS MEASURED, NOT ASSERTED. The gate re-reads the drain's own work list \
-            \ and refuses while a single holder remains, so the link cannot be cut over weight that \
-            \ still exists. A client that trusted a caller's 'done' flag would strand exactly the \
-            \ rows nothing can find afterwards -- with the link gone, even the orphan scan loses \
-            \ the pool it belonged to."
-        @event
-        ;;COMPLETENESS IS ENFORCED IN THE CLIENT BODY (`UEV_AQP|ScoreDrainComplete`), which binds
-        ;;its user-score scan before enforcing it. Authorisation stays here, where it belongs.
-        (CAP_PoolOwner pool-id)
-        (UEV_ExecutorIzPoolOwner executor pool-id)
-        (compose-capability (SECURE))
-    )
-    (defcap AQP|C>SYNC-TF-ANCHORS
-        (patron:string beneficiary-id:string dptf-id:string)
-        @doc "Pool-agnostic ANK repair for one beneficiary × dptf-id leg. Patron pays IGNIS; composes SECURE."
-        @event
-        (enforce
-            (> (UR_AQP|BenDptfTotalBalance beneficiary-id dptf-id) 0.0)
-            "No cross-pool TF stake to sync"
-        )
-        (UEV_StakeBeneficiaryAccount beneficiary-id)
-        (UEV_StakeTrueFungibleDptfLeg dptf-id)
-        (compose-capability (SECURE))
-    )
-    (defcap AQP|C>SYNC-COLLECTABLE-ANCHORS
-        (patron:string beneficiary-id:string collectable-id:string son:bool)
-        @doc "Pool-agnostic ANK repair for DPSF (son=true) or DPNF (son=false). Patron pays IGNIS; composes SECURE."
-        @event
-        (enforce
-            (URC_BenCollectableHasStake beneficiary-id collectable-id son)
-            "No cross-pool collectable stake to sync"
-        )
-        (UEV_StakeBeneficiaryAccount beneficiary-id)
-        (UEV_StakeCollectableLeg collectable-id son)
-        (compose-capability (SECURE))
-    )
-    (defcap AQP|XE>SET-BEN-COLLECTABLE-ANK-SYNC
-        (beneficiary-id:string collectable-id:string son:bool)
-        @doc "Backward (FVT stake phase 3 / C_SyncCollectableAnchors): stamp BenDpsfAnkMeta or BenDpnfAnkMeta."
-        (UEV_StakeBeneficiaryAccount beneficiary-id)
-        (UEV_StakeCollectableLeg collectable-id son)
-        (compose-capability (SECURE))
-    )
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    (defun CT_Bar:string
-        ()
+    (defun CT_Bar ()
         @doc "Returns CT_BAR constant."
         (let
             (
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
             )
             (ref-U|CT::CT_BAR)
-        )
-    )
-    (defun CT_EmptyCumulator ()
-        @doc "Empty IGNIS OutputCumulator for stub transfer legs."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_EmptyOutputCumulatorV2)
         )
     )
     (defun CT_AqpScName:string
@@ -705,4161 +1537,3660 @@
             (ref-ANK::GOV|AQP|SC_NAME)
         )
     )
-    ;;
-    ;; [UDC] construct
-    ;;
-    ;; Default tracker and attribution rows for UR with-default-read.
-    (defun UDC_AQP|TrueFungibleTracker:object{AcquisitionSchemasV10.AQP|TrueFungibleTracker}
-        (bal:decimal pool-id:string dptf-id:string owner-id:string beneficiary-id:string)
-        @doc "Default DPTF tracker row (zero balance, key fields from arguments)."
-        {"balance"          : bal
-        ,"pool-id"          : pool-id
-        ,"dptf-id"          : dptf-id
-        ,"owner-id"         : owner-id
-        ,"beneficiary-id"   : beneficiary-id}
-    )
-    (defun UDC_AQP|OrtoFungibleTracker:object{AcquisitionSchemasV10.AQP|OrtoFungibleTracker}
-        (bal:decimal pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Default DPOF tracker row (zero balance, key fields from arguments)."
-        {"balance"          : bal
-        ,"pool-id"          : pool-id
-        ,"dpof-id"          : dpof-id
-        ,"owner-id"         : owner-id
-        ,"beneficiary-id"   : beneficiary-id
-        ,"nonce"            : nonce}
-    )
-    (defun UDC_AQP|SemiFungibleTracker:object{AcquisitionSchemasV10.AQP|SemiFungibleTracker}
-        (bal:decimal pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Default DPSF tracker row (zero balance, key fields from arguments)."
-        {"balance"          : bal
-        ,"pool-id"          : pool-id
-        ,"dpsf-id"          : dpsf-id
-        ,"owner-id"         : owner-id
-        ,"beneficiary-id"   : beneficiary-id
-        ,"nonce"            : nonce}
-    )
-    (defun UDC_AQP|NonFungibleTracker:object{AcquisitionSchemasV10.AQP|NonFungibleTracker}
-        (bal:decimal pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Default DPNF tracker row (zero balance, key fields from arguments)."
-        {"balance"          : bal
-        ,"pool-id"          : pool-id
-        ,"dpnf-id"          : dpnf-id
-        ,"owner-id"         : owner-id
-        ,"beneficiary-id"   : beneficiary-id
-        ,"nonce"            : nonce}
-    )
-    (defun UDC_AQP|BenDptfTotal:object{AcquisitionSchemasV10.AQP|BenDptfTotal}
-        (total:decimal sync-count:integer beneficiary-id:string dptf-id:string)
-        @doc "Default beneficiary DPTF rollup row (zero total, never synced)."
-        {"total-balance"        : total
-        ,"last-ank-sync-count"  : sync-count
-        ,"beneficiary-id"       : beneficiary-id
-        ,"dptf-id"              : dptf-id}
-    )
-    (defun UDC_AQP|BenDpsfNonceTotal:object{AcquisitionSchemasV10.AQP|BenDpsfNonceTotal}
-        (amount:integer beneficiary-id:string dpsf-id:string nonce:integer)
-        @doc "Default DPSF per-nonce rollup row (zero amount)."
-        {"amount"           : amount
-        ,"beneficiary-id"   : beneficiary-id
-        ,"dpsf-id"          : dpsf-id
-        ,"nonce"            : nonce}
-    )
-    (defun UDC_AQP|BenDpnfNonceTotal:object{AcquisitionSchemasV10.AQP|BenDpnfNonceTotal}
-        (amount:integer beneficiary-id:string dpnf-id:string nonce:integer)
-        @doc "Default DPNF per-nonce rollup row (zero amount)."
-        {"amount"           : amount
-        ,"beneficiary-id"   : beneficiary-id
-        ,"dpnf-id"          : dpnf-id
-        ,"nonce"            : nonce}
-    )
-    (defun UDC_AQP|BenDpsfAnkMeta:object{AcquisitionSchemasV10.AQP|BenDpsfAnkMeta}
-        (sync-count:integer active-nonce-count:integer beneficiary-id:string dpsf-id:string)
-        @doc "Default DPSF ANK meta row (never synced, no active nonces)."
-        {"last-ank-sync-count"  : sync-count
-        ,"active-nonce-count"   : active-nonce-count
-        ,"beneficiary-id"       : beneficiary-id
-        ,"dpsf-id"              : dpsf-id}
-    )
-    (defun UDC_AQP|BenDpnfAnkMeta:object{AcquisitionSchemasV10.AQP|BenDpnfAnkMeta}
-        (sync-count:integer active-nonce-count:integer beneficiary-id:string dpnf-id:string)
-        @doc "Default DPNF ANK meta row (never synced, no active nonces)."
-        {"last-ank-sync-count"  : sync-count
-        ,"active-nonce-count"   : active-nonce-count
-        ,"beneficiary-id"       : beneficiary-id
-        ,"dpnf-id"              : dpnf-id}
-    )
-    (defun UDC_AQP|UserOccupancy:object{AcquisitionSchemasV10.AQP|UserOccupancy}
-        (unn:integer pool-id:string beneficiary-id:string)
-        @doc "Vacate-v2 §4: default per (pool, beneficiary) occupancy row (unn = 0 when absent)."
-        {"unn"                  : unn
-        ,"pool-id"              : pool-id
-        ,"beneficiary-id"       : beneficiary-id}
-    )
-    (defun UDC_AQP|Schema:object{AcquisitionSchemasV10.AQP|Schema}
-        (aqp-class:integer asset-id:string aqp-id:string)
-        @doc "Default new pool row: all seven score slots BAR; aqp-id equals pool-id (table key). #FP1 universal \
-            \ nns: starts -1 only for LP pools (class 0, complex multi-leg — still nzs-based finalize) and 0 for \
-            \ occupancy-tracked pools (class 1 TF legs, 2/3/4 OF/SF/NF nonce positions)."
-        {"aqp-class"            : aqp-class
-        ,"asset-id"             : asset-id
-        ,"score-primary"        : BAR
-        ,"score-secondary"      : BAR
-        ,"score-tertiary"       : BAR
-        ,"score-quaternary"     : BAR
-        ,"score-quinary"        : BAR
-        ,"score-senary"         : BAR
-        ,"score-septenary"      : BAR
-        ,"stake-enabled"        : true
-        ,"vacate-in-progress"   : false
-        ,"sweep-in-progress"    : false
-        ,"nns"                  : (if (< aqp-class 1) -1 0)
-        ;;ORDINARY BY DEFAULT. A delegation pool is made by UDC_AQP|DelegationSchema below, which
-        ;;is reachable only from XE_IssueDelegationPool -- so the ONLY way these become non-BAR is
-        ;;the DSA path, and every other caller of this constructor keeps the pre-2026-11-24 shape.
-        ,"delegation-fvt"       : BAR
-        ,"delegation-operator"  : BAR
-        ,"delegation-floor"     : 0.0
-        ,"aqp-id"               : aqp-id}
-    )
-    (defun UDC_AQP|DelegationSchema:object{AcquisitionSchemasV10.AQP|Schema}
-        (aqp-class:integer asset-id:string aqp-id:string
-         delegation-fvt:string delegation-operator:string delegation-floor:decimal)
-        @doc "A DSA AGENCY pool row: an ordinary pool plus the three delegation marks. Built on \
-            \ UDC_AQP|Schema rather than restating its seventeen fields, so a future field added \
-            \ to a pool cannot be forgotten on the delegation path -- the exact divergence \
-            \ `20_MTX-SWP.pact`'s header records as #C9."
-        (+ {"delegation-fvt"      : delegation-fvt
-           ,"delegation-operator" : delegation-operator
-           ,"delegation-floor"    : delegation-floor}
-           (UDC_AQP|Schema aqp-class asset-id aqp-id))
-    )
-    (defun UDC_AQP|SchemaWithScoreSlots:object{AcquisitionSchemasV10.AQP|Schema}
-        (pool:object{AcquisitionSchemasV10.AQP|Schema}
-            score-primary:string
-            score-secondary:string
-            score-tertiary:string
-            score-quaternary:string
-            score-quinary:string
-            score-senary:string
-            score-septenary:string
+    (defun UDC_FVT|Schema:object{AcquisitionSchemasV10.FVT|Schema}
+        (
+            can-upgrade:bool
+            can-change-owner:bool
+            common-denominator:string
+            oracle-on:bool
+            stream-eligible:bool
+            fvt-id:string
         )
-        @doc "Returns pool row with all seven score slots replaced (merge over the existing row)."
-        ;;MERGE ORDER FIX (2026-09-13). This was `(+ pool {…seven slots…})` and was therefore a
-        ;;COMPLETE NO-OP: Pact's object `+` gives precedence to the LEFT operand on key collisions
-        ;;-- verified live, `(+ {"a": 1, "b": 9} {"a": 2, "c": 3})` is `{"a": 1, "b": 9, "c": 3}`.
-        ;;The pool row already carries all seven slot keys, so every supplied value was discarded and
-        ;;the function returned its input unchanged, flatly contradicting its own @doc ("all seven
-        ;;score slots replaced").
-        ;;
-        ;;Caught by writing the first test this function has ever had: addressing slot N and reading
-        ;;back slot N returned the row's ORIGINAL score, not the one just written.
-        ;;
-        ;;NO BLAST RADIUS, which is why this is a repair rather than a deletion: its only caller is
-        ;;`UDC_AQP|SchemaWithScoreAtSlot` directly below, and THAT has no callers anywhere in the
-        ;;codebase. Neither is on the AcquisitionPoolsV1 interface, so no cascade. The live slot
-        ;;writer is a different mechanism entirely -- `UC_PoolScoreSlotPatch` builds a PARTIAL update
-        ;;map consumed by `WU_Pool|ScoreSlot`, which is correct and unaffected.
-        ;;Pinned slot-by-slot by REPL/modules/AQP.repl <<AQP-F10>>.
-        (+  {"score-primary"    : score-primary
-            ,"score-secondary"  : score-secondary
-            ,"score-tertiary"   : score-tertiary
-            ,"score-quaternary" : score-quaternary
-            ,"score-quinary"    : score-quinary
-            ,"score-senary"     : score-senary
-            ,"score-septenary"  : score-septenary}
-            pool
+        @doc "Core constructor for object{AcquisitionSchemasV10.FVT|Schema} (identity/config). oracle-on (DSA toggle) passes through. \
+            \ owner-konto/mosaic/membership-mode/split-mode moved to FVT|RewardAggregate (#75 B' Stage 2b)."
+        {"can-upgrade"              : can-upgrade
+        ,"can-change-owner"         : can-change-owner
+        ,"common-denominator"       : common-denominator
+        ,"oracle-on"                : oracle-on
+        ,"stream-eligible"          : stream-eligible
+        ,"fvt-id"                   : fvt-id}
+    )
+    (defun UDC_FVT|RewardAggregate:object{AcquisitionSchemasV10.FVT|RewardAggregate}
+        (
+            fvt-class:integer
+            owner-konto:string
+            mosaic:bool
+            membership-mode:string
+            split-mode:string
+            total-ghost-tvl-weight:decimal
+            total-base-score:decimal
+            total-boosted-score:decimal
+            total-deb-score:decimal
+            total-nzs-count:integer
+            earning-leg-count:integer
+            enabled-reward-count:integer
+            member-link-count:integer
+            dsa-family-id:string
+            dsa-unit-score:integer
+            fvt-id:string
         )
+        @doc "Constructor for object{AcquisitionSchemasV10.FVT|RewardAggregate} — fvt-class + entity config the reward engine owns + reward aggregates (#75 B' Stage 1/2). \
+            \ `dsa-family-id` is the PureV39 DSA lane pin: BAR for an ordinary aggregator, the \
+            \ multiplet family every lane on a delegation vault must use."
+        {"fvt-class"                : fvt-class
+        ,"owner-konto"              : owner-konto
+        ,"mosaic"                   : mosaic
+        ,"membership-mode"          : membership-mode
+        ,"split-mode"               : split-mode
+        ,"total-ghost-tvl-weight"   : total-ghost-tvl-weight
+        ,"total-base-score"         : total-base-score
+        ,"total-boosted-score"      : total-boosted-score
+        ,"total-deb-score"          : total-deb-score
+        ,"total-nzs-count"          : total-nzs-count
+        ,"earning-leg-count"        : earning-leg-count
+        ,"enabled-reward-count"     : enabled-reward-count
+        ,"member-link-count"        : member-link-count
+        ,"dsa-family-id"            : dsa-family-id
+        ,"dsa-unit-score"           : dsa-unit-score
+        ,"fvt-id"                   : fvt-id}
     )
-    (defun UDC_AQP|SchemaWithScoreAtSlot:object{AcquisitionSchemasV10.AQP|Schema}
-        (pool:object{AcquisitionSchemasV10.AQP|Schema} slot-index:integer score-id:string)
-        @doc "Returns pool row with score-id written into slot-index (0=primary .. 6=septenary)."
-        (UDC_AQP|SchemaWithScoreSlots pool
-            (if (= slot-index 0) score-id (at "score-primary" pool))
-            (if (= slot-index 1) score-id (at "score-secondary" pool))
-            (if (= slot-index 2) score-id (at "score-tertiary" pool))
-            (if (= slot-index 3) score-id (at "score-quaternary" pool))
-            (if (= slot-index 4) score-id (at "score-quinary" pool))
-            (if (= slot-index 5) score-id (at "score-senary" pool))
-            (if (= slot-index 6) score-id (at "score-septenary" pool))
-        )
+    (defun UCk_ScoreEntityLink:string (fvt-id:string score-entity-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UCk_ScoreEntityLink fvt-id score-entity-id)
     )
-    ;;{5.2}  Compute [UC]
-    ;; [UC]  compute
-    (defun UCk_DPTFTracker:string (pool-id:string dptf-id:string owner-id:string beneficiary-id:string)
-        @doc "Composite key for AQP|T|DPTFTracker: pool-id | dptf-id | owner-id | beneficiary-id."
-        (concat [pool-id BAR dptf-id BAR owner-id BAR beneficiary-id])
+    (defun UCk_RpsGlobal:string (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UCk_RpsGlobal fvt-id dptf-id)
     )
-    (defun UCk_DPOFTracker:string (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Composite key for AQP|T|DPOFTracker: pool-id | dpof-id | owner-id | beneficiary-id | nonce."
-        (concat [pool-id BAR dpof-id BAR owner-id BAR beneficiary-id BAR (format "{}" [nonce])])
+    (defun UCk_RpsMember:string (fvt-id:string score-entity-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UCk_RpsMember fvt-id score-entity-id dptf-id)
     )
-    (defun UCk_DPSFTracker:string (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Composite key for AQP|T|DPSFTracker: pool-id | dpsf-id | owner-id | beneficiary-id | nonce."
-        (concat [pool-id BAR dpsf-id BAR owner-id BAR beneficiary-id BAR (format "{}" [nonce])])
+    (defun UCk_RpsUser:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UCk_RpsUser user-id fvt-id score-entity-id dptf-id)
     )
-    (defun UCk_DPNFTracker:string (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Composite key for AQP|T|DPNFTracker: pool-id | dpnf-id | owner-id | beneficiary-id | nonce."
-        (concat [pool-id BAR dpnf-id BAR owner-id BAR beneficiary-id BAR (format "{}" [nonce])])
-    )
-    (defun UCk_BenDptfTotal:string (beneficiary-id:string dptf-id:string)
-        @doc "Composite key for AQP|T|BenDptfTotal: beneficiary-id | dptf-id."
-        (concat [beneficiary-id BAR dptf-id])
-    )
-    (defun UCk_BenDpsfNonceTotal:string (beneficiary-id:string dpsf-id:string nonce:integer)
-        @doc "Composite key for AQP|T|BenDpsfNonceTotal: beneficiary-id | dpsf-id | nonce."
-        (concat [beneficiary-id BAR dpsf-id BAR (format "{}" [nonce])])
-    )
-    (defun UCk_BenDpnfNonceTotal:string (beneficiary-id:string dpnf-id:string nonce:integer)
-        @doc "Composite key for AQP|T|BenDpnfNonceTotal: beneficiary-id | dpnf-id | nonce."
-        (concat [beneficiary-id BAR dpnf-id BAR (format "{}" [nonce])])
-    )
-    (defun UCk_BenDpsfAnkMeta:string (beneficiary-id:string dpsf-id:string)
-        @doc "Composite key for AQP|T|BenDpsfAnkMeta: beneficiary-id | dpsf-id."
-        (concat [beneficiary-id BAR dpsf-id])
-    )
-    (defun UCk_BenDpnfAnkMeta:string (beneficiary-id:string dpnf-id:string)
-        @doc "Composite key for AQP|T|BenDpnfAnkMeta: beneficiary-id | dpnf-id."
-        (concat [beneficiary-id BAR dpnf-id])
-    )
-    (defun UCk_UserOccupancy:string (pool-id:string beneficiary-id:string)
-        @doc "Composite key for AQP|T|UserOccupancy: pool-id | beneficiary-id."
-        (concat [pool-id BAR beneficiary-id])
-    )
-    (defun UC_PoolScoreSlotPatch:object
-        (slot-index:integer score-id:string)
-        @doc "Partial AQP|T|Pool update map for one score slot (0=primary .. 6=septenary)."
-        (if (= slot-index 0)
-            {"score-primary": score-id}
-            (if (= slot-index 1)
-                {"score-secondary": score-id}
-                (if (= slot-index 2)
-                    {"score-tertiary": score-id}
-                    (if (= slot-index 3)
-                        {"score-quaternary": score-id}
-                        (if (= slot-index 4)
-                            {"score-quinary": score-id}
-                            (if (= slot-index 5)
-                                {"score-senary": score-id}
-                                {"score-septenary": score-id}
-                            )
-                        )
-                    )
-                )
-            )
-        )
-    )
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;; [UR]  read
-    (defun UR_AQP|Pool:object{AcquisitionSchemasV10.AQP|Schema} (pool-id:string)
-        @doc "Reads full pool definition row from AQP|T|Pool."
-        (read AQP|T|Pool pool-id)
-    )
-    (defun UR_AQP|PoolAqpClass:integer (pool-id:string)
-        @doc "Reads aqp-class from pool row."
-        (at "aqp-class" (read AQP|T|Pool pool-id ["aqp-class"]))
-    )
-    (defun URC_AQP|ScoreMxChangeSafe:bool (score-id:string)
-        @doc "HEAVY (three tracker scans). True iff this score has NO frozen, NO sleeping and NO \
-            \ HIBERNATING position, which is exactly the condition under which its multipliers \
-            \ may be re-set without corrupting anybody's weight. \
-            \ \
-            \ WHY NOT `nzs-count = 0`, the obvious gate: it is the count of holders with ANY weight, \
-            \ so a score with ordinary native stakers fails it — and on the live chain that is \
-            \ SilverSnakePower, with three native holders, the score most in need of the change. \
-            \ Native stakes multiply by 1.0 and never read `mx` \
-            \ (`URC_SignedBaseDeltaForDptfLpStake`), so they are not what makes a change unsafe. \
-            \ The frozen, sleeping and hibernating LEGS are. \
-            \ \
-            \ THE HIBERNATING LEG WAS OMITTED UNTIL 2026-11-08, and that is the whole reason this \
-            \ doc now enumerates three. `CC_UpdateScoreMultipliers` sets THREE multipliers — \
-            \ `mx-frozen`, `mx-sleeping`, `mx-hibernated` — and this gate scanned two. An `H|` leg \
-            \ is admitted on aqp-class 1 (`URC_StakeOrtoFungibleDpofMatchesPool`), selects \
-            \ `mx-hibernated` (`URC_OrtoDpofUsesSleepingMultiplier` returns false for `H|`), and is \
-            \ FLAT-rated — `UC_MxForRemaining` returns `mx-ceiling` unchanged for \
-            \ `CT_HIBERNATE_MONTHS`, so there is no decay to damp the delta and `UEV_Fee` admits up \
-            \ to 999.0. The leg was dead code until 2026-10-10 and was made live by routing on the \
-            \ LEG rather than the score class; the gate was not extended with it. \
-            \ \
-            \ AND THE SLEEP-STAKE LEDGER DOES NOT COVER FOR IT. `URC_SCR|SleepingLegWeight` binds \
-            \ `mx-ceiling` OUTSIDE its `from-ledger` branch — its own doc says that flag \
-            \ \"SELECTS THE CLOCK, AND ONLY THE CLOCK\" — so the stamp records the TERM, never the \
-            \ MULTIPLIER, and a reversal re-reads `mx` live. No special leg is protected by the \
-            \ stamp; all three are protected only by this predicate. \
-            \ \
-            \ WHAT MAKES A CHANGE UNSAFE is not staleness. The base is an accumulated SIGNED delta \
-            \ that promises 'a full unstake reverses exactly and nets to 0'; change `mx` between a \
-            \ stake and its unstake and the reversal stops cancelling, the row can go NEGATIVE and \
-            \ the global total with it. Deb-staleness never compares `mx`, so nothing reports it. \
-            \ \
-            \ TEMPORARY. The owner's standing decision is that a change triggers a parallel re-rate \
-            \ sweep instead of being refused. When that sweep lands, this predicate stops being a \
-            \ gate and becomes the test for whether the sweep is NEEDED."
+    (defun UC_EmptyOc:object{IgnisCollectorV4.OutputCumulator} ()
+        @doc "Empty OutputCumulator for write-only inject/collect phase slots."
         (let
             (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                ;;
-                (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
             )
-            ;;A COLLECTION POOL HAS NO DPTF ASSET, AND READING ONE ABORTS. aqp-class 3 (DPSF) and
-            ;;4 (DPNF) hold a collection, which has no row in `DPTF|PropertiesTable` -- so the bare
-            ;;`UR_Frozen` below does not return a default, it ABORTS the whole transaction with
-            ;;"No value found in table ... for key: DHB-...". Measured 2026-10-10 against mainnet:
-            ;;ELEVEN of the fifteen live scores failed this way, which made
-            ;;`CC_UpdateScoreMultipliers` unusable for every collection score and reported it with
-            ;;a message naming neither the score nor the cause.
-            ;;
-            ;;TRUE IS THE CORRECT ANSWER, not merely the safe one: freezing and sleeping are
-            ;;variants of a FUNGIBLE. An asset that has no DPTF properties cannot have a frozen or
-            ;;sleeping DPTF leg, so there is nothing a multiplier change could mis-rate.
-            ;;CLASS 2 JOINED THE SHORT-CIRCUIT ON 2026-11-09, and the old bound was an off-by-one
-            ;;against its own stated reason. The comment above explains the branch as "an asset that
-            ;;has no DPTF properties cannot have a frozen or sleeping DPTF leg" -- and aqp-class 2 is
-            ;;DPOF, an ORTOFUNGIBLE, which has no `DPTF|PropertiesTable` row either. It was left
-            ;;inside the scanning branch when 3 and 4 were lifted out on 2026-10-10, so
-            ;;`CC_UpdateScoreMultipliers` on a class-2 score would reach `ref-DPTF::UR_Frozen` on a
-            ;;DPOF id and ABORT with "No value found in table ... for key" -- naming neither the
-            ;;score nor the cause, exactly the failure that fix was written to end for 3 and 4.
-            ;;
-            ;;NO CLASS-2 POOL IS LIVE (measured 2026-11-08: the eight live pools are classes 0, 1, 3
-            ;;and 4), so this ships as a PREVENTION. `true` is the correct answer and not merely the
-            ;;safe one, for the same reason it is correct for 3 and 4.
-            (if (or (= pool-id BAR) (> (UR_AQP|PoolAqpClass pool-id) 1))
-                true
-                (let
-                    (
-                        (asset:string (UR_AQP|PoolAssetId pool-id))
-                    )
-                    (let
-                        (
-                            (frozen:string (ref-DPTF::UR_Frozen asset))
-                            (sleeping:string (ref-DPTF::UR_Sleeping asset))
-                            ;;THE HIBERNATING LEG IS TRACKED IN THE **DPOF** TRACKER, like sleeping
-                            ;;and unlike frozen, under its own `H|` dpof-id -- so the sleeping scan
-                            ;;cannot see it and a separate scan is required rather than a wider one.
-                            (hibernating:string (ref-DPTF::UR_Hibernation asset))
-                        )
-                        ;;THREE conditions, so `fold (and) true` rather than a nested `and`.
-                        (fold (and) true
-                            [
-                                (if (= frozen BAR) true
-                                    (= (length (URH_AQP|ActiveDptfTrackerRows pool-id frozen)) 0))
-                                (if (= sleeping BAR) true
-                                    (= (length (URH_AQP|ActiveDpofTrackerRows pool-id sleeping)) 0))
-                                (if (= hibernating BAR) true
-                                    (= (length (URH_AQP|ActiveDpofTrackerRows pool-id hibernating)) 0))
-                            ])
-                    )
-                )
-            )
+            (ref-IGNIS::UDC_EmptyOutputCumulatorV2)
         )
     )
-    (defun UR_AQP|PoolAssetId:string (pool-id:string)
-        @doc "Reads canonical asset-id from pool row."
-        (at "asset-id" (read AQP|T|Pool pool-id ["asset-id"]))
+    (defun UR_FVT|Fvt:object{AcquisitionSchemasV10.FVT|Schema} (fvt-id:string)
+        @doc "Reads full FVT definition row from FVT|T."
+        (read FVT|T fvt-id)
     )
-    (defun UR_AQP|PoolScorePrimary:string (pool-id:string)
-        @doc "Reads score-primary slot from pool row."
-        (at "score-primary" (read AQP|T|Pool pool-id ["score-primary"]))
+    (defun UR_FVT|CanUpgrade:bool (fvt-id:string)
+        @doc "Reads can-upgrade from FVT row."
+        (at "can-upgrade" (read FVT|T fvt-id ["can-upgrade"]))
     )
-    (defun UR_AQP|PoolScoreSecondary:string (pool-id:string)
-        @doc "Reads score-secondary slot from pool row."
-        (at "score-secondary" (read AQP|T|Pool pool-id ["score-secondary"]))
+    (defun UR_FVT|CanChangeOwner:bool (fvt-id:string)
+        @doc "Reads can-change-owner from FVT row."
+        (at "can-change-owner" (read FVT|T fvt-id ["can-change-owner"]))
     )
-    (defun UR_AQP|PoolScoreTertiary:string (pool-id:string)
-        @doc "Reads score-tertiary slot from pool row."
-        (at "score-tertiary" (read AQP|T|Pool pool-id ["score-tertiary"]))
-    )
-    (defun UR_AQP|PoolScoreQuaternary:string (pool-id:string)
-        @doc "Reads score-quaternary slot from pool row."
-        (at "score-quaternary" (read AQP|T|Pool pool-id ["score-quaternary"]))
-    )
-    (defun UR_AQP|PoolScoreQuinary:string (pool-id:string)
-        @doc "Reads score-quinary slot from pool row."
-        (at "score-quinary" (read AQP|T|Pool pool-id ["score-quinary"]))
-    )
-    (defun UR_AQP|PoolScoreSenary:string (pool-id:string)
-        @doc "Reads score-senary slot from pool row."
-        (at "score-senary" (read AQP|T|Pool pool-id ["score-senary"]))
-    )
-    (defun UR_AQP|PoolScoreSeptenary:string (pool-id:string)
-        @doc "Reads score-septenary slot from pool row."
-        (at "score-septenary" (read AQP|T|Pool pool-id ["score-septenary"]))
-    )
-    (defun UR_AQP|PoolAqpId:string (pool-id:string)
-        @doc "Reads aqp-id field from pool row."
-        (at "aqp-id" (read AQP|T|Pool pool-id ["aqp-id"]))
-    )
-    (defun UR_AQP|PoolStakeEnabled:bool (pool-id:string)
-        @doc "Reads stake-enabled from pool row (true at issue; owner may disable to pause new stakes)."
-        (at "stake-enabled" (read AQP|T|Pool pool-id ["stake-enabled"]))
-    )
-    ;;DELEGATION MARKS — read with `with-default-read`, NOT a bare `read`, and that is
-    ;;load-bearing rather than defensive. These three fields were added 2026-11-24; every pool row
-    ;;written before that date HAS NO SUCH FIELD, and `with-default-read` defaults an absent ROW,
-    ;;not an absent FIELD -- so `(at "delegation-operator" (read ...))` aborts on every
-    ;;pre-existing pool, which is every pool on mainnet. A backfill writes the defaults, but these
-    ;;readers must already be correct BEFORE it runs, and must stay correct if a row is ever
-    ;;missed. The defaults ARE what "ordinary pool" means.
-    ;;CORRECTED 2026-11-24 (PureV39). The three readers below used `with-default-read`, and the
-    ;;comment above got the DIAGNOSIS right and the REMEDY wrong -- which is why it is worth
-    ;;recording rather than quietly fixing. `with-default-read` defaults an ABSENT ROW. These rows
-    ;;EXIST; it is the BINDING of a column they lack that raises, so the default never gets a
-    ;;chance to apply and the reader ABORTS instead of answering "ordinary pool".
-    ;;
-    ;;`_newcolumnsafety.py` states all three traps and all three are measured: `with-default-read`
-    ;;does not help, `(try 0 (at "f" row))` does not catch it, `(try 0 (with-default-read ...))`
-    ;;does not either. Only reading the row as an OBJECT and testing `contains` before `at`
-    ;;survives; `try {}` covers the absent ROW in the same expression.
-    ;;
-    ;;NOT CURRENTLY BROKEN ON MAINNET, and say so plainly: PureV38's backfill ran within hours of
-    ;;the deploy, so no live pool row lacks these columns and the abort cannot fire. The window
-    ;;was real and nobody was watching it -- the ledger these five are now in was not probed
-    ;;during V38's cycle, so the check that exists for exactly this could not speak. This is the
-    ;;idiom that halted chain 0 for ~16h on 2026-11-09.
-    (defun UR_AQP|PoolDelegationFvt:string (pool-id:string)
-        @doc "The DSA vault this agency pool serves, or BAR for an ordinary pool."
-        (let ((row:object (try {} (read AQP|T|Pool pool-id))))
-            (if (contains "delegation-fvt" row) (at "delegation-fvt" row) BAR))
-    )
-    (defun UR_AQP|PoolDelegationOperator:string (pool-id:string)
-        @doc "This agency pool's operator -- who OWNS it (see URC_AqpOwnerKonto) -- or BAR for an \
-            \ ordinary pool, whose governor is derived from the asset instead."
-        (let ((row:object (try {} (read AQP|T|Pool pool-id))))
-            (if (contains "delegation-operator" row) (at "delegation-operator" row) BAR))
-    )
-    (defun UR_AQP|PoolDelegationFloor:decimal (pool-id:string)
-        @doc "Quintessence the operator may never withdraw below. 0.0 on an ordinary pool AND on a \
-            \ CLOSED agency -- the floor IS the open/closed mark, which is why closing is simply \
-            \ zeroing it and why nothing in this module needs to know what a closed agency is."
-        (let ((row:object (try {} (read AQP|T|Pool pool-id))))
-            (if (contains "delegation-floor" row) (at "delegation-floor" row) 0.0))
-    )
-    (defun UR_AQP|PoolNns:integer (pool-id:string)
-        @doc "#FP1: reads the pool nns occupancy counter — -1 for amount pools (class 0/1); for nonce pools \
-            \ (class 2/3/4) the number of occupied nonce positions (0 = tracker empty, the finalize oracle)."
-        (at "nns" (read AQP|T|Pool pool-id ["nns"]))
-    )
-    (defun UR_AQP|UserUnn:integer (pool-id:string beneficiary-id:string)
-        @doc "Vacate-v2 §4: reads the (pool, beneficiary) occupancy counter — occupied tracker positions for \
-            \ this beneficiary (0 when absent). The fast-vacate drain settles a beneficiary the moment this \
-            \ decrements to 0 (their last position drained)."
-        (with-default-read AQP|T|UserOccupancy (UCk_UserOccupancy pool-id beneficiary-id)
-            {"unn" : 0} {"unn" := u} u)
-    )
-    (defun UR_AQP|PoolVacateInProgress:bool (pool-id:string)
-        @doc "Point read: true while an AQP-VCT vacate session is active on this pool (audit H2 / fix #5)."
-        (at "vacate-in-progress" (read AQP|T|Pool pool-id ["vacate-in-progress"]))
-    )
-    (defun UR_AQP|PoolSweepInProgress:bool (pool-id:string)
-        @doc "Point read: true while a re-score sweep (anchor retire/re-price) is active on this pool — blocks new \
-            \ stakes AND collect until the sweep completes (the aggregate-promile is in flux; sweep D3)."
-        (at "sweep-in-progress" (read AQP|T|Pool pool-id ["sweep-in-progress"]))
-    )
-    ;;
-    (defun UR_AQP|DPTFTracker:object{AcquisitionSchemasV10.AQP|TrueFungibleTracker}
-        (pool-id:string dptf-id:string owner-id:string beneficiary-id:string)
-        @doc "Reads DPTF tracker row; absent rows read as zero balance via default object."
-        (with-default-read AQP|T|DPTFTracker (UCk_DPTFTracker pool-id dptf-id owner-id beneficiary-id)
-            (UDC_AQP|TrueFungibleTracker 0.0 pool-id dptf-id owner-id beneficiary-id)
-            {"balance"          := bal
-            ,"pool-id"          := pid
-            ,"dptf-id"          := did
-            ,"owner-id"         := oid
-            ,"beneficiary-id"   := bid}
-            (UDC_AQP|TrueFungibleTracker bal pid did oid bid)
+    (defun UR_FVT|VacateFrozen:bool (fvt-id:string)
+        @doc "True when the FVT is frozen for a pool vacate (blocks collect + inject). Default false (unset)."
+        (with-default-read FVT|T|VacateFreeze fvt-id
+            {"frozen": false}
+            {"frozen":= frozen}
+            frozen
         )
     )
-    (defun UR_AQP|DPTFTrackerBalance:decimal (pool-id:string dptf-id:string owner-id:string beneficiary-id:string)
-        @doc "Reads staked DPTF balance from tracker row."
-        (at "balance" (UR_AQP|DPTFTracker pool-id dptf-id owner-id beneficiary-id))
-    )
-    (defun UR_AQP|DPTFTrackerPoolId:string (pool-id:string dptf-id:string owner-id:string beneficiary-id:string)
-        @doc "Reads pool-id from DPTF tracker row."
-        (at "pool-id" (UR_AQP|DPTFTracker pool-id dptf-id owner-id beneficiary-id))
-    )
-    (defun UR_AQP|DPTFTrackerDptfId:string (pool-id:string dptf-id:string owner-id:string beneficiary-id:string)
-        @doc "Reads dptf-id from DPTF tracker row."
-        (at "dptf-id" (UR_AQP|DPTFTracker pool-id dptf-id owner-id beneficiary-id))
-    )
-    (defun UR_AQP|DPTFTrackerOwnerId:string (pool-id:string dptf-id:string owner-id:string beneficiary-id:string)
-        @doc "Reads owner-id from DPTF tracker row."
-        (at "owner-id" (UR_AQP|DPTFTracker pool-id dptf-id owner-id beneficiary-id))
-    )
-    (defun UR_AQP|DPTFTrackerBeneficiaryId:string (pool-id:string dptf-id:string owner-id:string beneficiary-id:string)
-        @doc "Reads beneficiary-id from DPTF tracker row."
-        (at "beneficiary-id" (UR_AQP|DPTFTracker pool-id dptf-id owner-id beneficiary-id))
-    )
-    ;;
-    (defun UR_AQP|BenDptfTotal:object{AcquisitionSchemasV10.AQP|BenDptfTotal}
-        (beneficiary-id:string dptf-id:string)
-        @doc "Reads cross-pool DPTF stake rollup for beneficiary × dptf-id; absent row reads as zero total."
-        (with-default-read AQP|T|BenDptfTotal (UCk_BenDptfTotal beneficiary-id dptf-id)
-            (UDC_AQP|BenDptfTotal 0.0 0 beneficiary-id dptf-id)
-            {"total-balance"        := tb
-            ,"last-ank-sync-count"  := sc
-            ,"beneficiary-id"       := bid
-            ,"dptf-id"              := did}
-            (UDC_AQP|BenDptfTotal tb sc bid did)
+    (defun UR_FVT|SweepProgress:object{AcquisitionSchemasV10.FVT|SweepProgress} (anchor-id:string)
+        @doc "The paginated re-score sweep cursor for anchor-id; defaults to an inactive empty cursor when no \
+            \ sweep is open. Module-only (returns a module schema)."
+        (with-default-read FVT|T|SweepProgress anchor-id
+            {"total": 0, "offset": 0, "active": false}
+            {"total" := t, "offset" := o, "active" := a}
+            {"total": t, "offset": o, "active": a}
         )
     )
-    (defun UR_AQP|BenDptfTotalBalance:decimal (beneficiary-id:string dptf-id:string)
-        @doc "Total DPTF staked by beneficiary across all pools for this exact dptf-id leg."
-        (at "total-balance" (UR_AQP|BenDptfTotal beneficiary-id dptf-id))
+    (defun UR_FVT|SweepActive:bool (anchor-id:string)
+        @doc "True while a paginated re-score sweep is open for anchor-id (gates CCp_SweepRecomputeChunk; blocks a \
+            \ double CC_SweepBegin)."
+        (at "active" (UR_FVT|SweepProgress anchor-id))
     )
-    (defun UR_AQP|BenDptfLastAnkSyncCount:integer (beneficiary-id:string dptf-id:string)
-        @doc "ANK anchors-active count recorded at last anchor sync for this beneficiary × dptf-id."
-        (at "last-ank-sync-count" (UR_AQP|BenDptfTotal beneficiary-id dptf-id))
+    (defun UR_FVT|CommonDenominator:string (fvt-id:string)
+        @doc "Reads common-denominator from FVT row."
+        (at "common-denominator" (read FVT|T fvt-id ["common-denominator"]))
     )
-    (defun URC_BenDptfAnchorsNeedSync:bool (beneficiary-id:string dptf-id:string)
-        @doc "True when beneficiary has positive cross-pool stake on dptf-id and ANK has more live anchors \
-            \ than were applied at last sync — UI signal for C_SyncTrueFungibleAnchors."
-        (let
-            (
-                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                ;;
-                (total:decimal (UR_AQP|BenDptfTotalBalance beneficiary-id dptf-id))
-                (last-sync:integer (UR_AQP|BenDptfLastAnkSyncCount beneficiary-id dptf-id))
-                (live-count:integer (ref-ANK::UR_AA|AnchorsActive dptf-id))
-            )
-            (and (> total 0.0) (> live-count last-sync))
-        )
+    (defun UR_FVT|StreamEligible:bool (fvt-id:string)
+        @doc "The streaming latch: may this FVT open a TIME-STREAMED inject. One-way to true, \
+            \ owner-set, and true only once every enabled member was proven drift-locked. \
+            \ CC_InjectStream refuses while false; the instant CC_Inject path ignores it entirely, \
+            \ because that path fixes staleness inline and needs no such promise."
+        (at "stream-eligible" (read FVT|T fvt-id ["stream-eligible"]))
     )
-    ;;
-    (defun UR_AQP|BenDpsfNonceTotal:object{AcquisitionSchemasV10.AQP|BenDpsfNonceTotal}
-        (beneficiary-id:string dpsf-id:string nonce:integer)
-        @doc "Reads cross-pool per-nonce DPSF rollup; absent row reads as zero amount."
-        (with-default-read AQP|T|BenDpsfNonceTotal
-            (UCk_BenDpsfNonceTotal beneficiary-id dpsf-id nonce)
-            (UDC_AQP|BenDpsfNonceTotal 0 beneficiary-id dpsf-id nonce)
-            {"amount"           := amt
-            ,"beneficiary-id"   := bid
-            ,"dpsf-id"          := did
-            ,"nonce"            := n}
-            (UDC_AQP|BenDpsfNonceTotal amt bid did n)
-        )
+    (defun UR_FVT|OracleOn:bool (fvt-id:string)
+        @doc "DSA: does the node/uptime oracle govern capture on this FVT? false ⇒ capture = units, uptime ≡ 1000, no expiry."
+        (at "oracle-on" (read FVT|T fvt-id ["oracle-on"]))
     )
-    (defun UR_AQP|BenDpsfNonceAmount:integer (beneficiary-id:string dpsf-id:string nonce:integer)
-        @doc "Staked integer supply on one DPSF nonce across all pools for (beneficiary, dpsf-id)."
-        (at "amount" (UR_AQP|BenDpsfNonceTotal beneficiary-id dpsf-id nonce))
+    (defun UR_FVT|FvtId:string (fvt-id:string)
+        @doc "Reads fvt-id field from FVT row."
+        (at "fvt-id" (read FVT|T fvt-id ["fvt-id"]))
     )
-    (defun UR_AQP|BenDpsfAnkMeta:object{AcquisitionSchemasV10.AQP|BenDpsfAnkMeta}
-        (beneficiary-id:string dpsf-id:string)
-        @doc "Reads ANK sync metadata for one DPSF leg; absent row reads as never synced / no active nonces."
-        (with-default-read AQP|T|BenDpsfAnkMeta
-            (UCk_BenDpsfAnkMeta beneficiary-id dpsf-id)
-            (UDC_AQP|BenDpsfAnkMeta 0 0 beneficiary-id dpsf-id)
-            {"last-ank-sync-count"  := sc
-            ,"active-nonce-count"   := anc
-            ,"beneficiary-id"       := bid
-            ,"dpsf-id"              := did}
-            (UDC_AQP|BenDpsfAnkMeta sc anc bid did)
-        )
+    (defun URC_MaxStreamLanes:integer (account:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.URC_MaxStreamLanes account)
     )
-    (defun UR_AQP|BenDpsfLastAnkSyncCount:integer (beneficiary-id:string dpsf-id:string)
-        @doc "ANK anchors-active count recorded at last DPSF anchor sync for (beneficiary, dpsf-id)."
-        (at "last-ank-sync-count" (UR_AQP|BenDpsfAnkMeta beneficiary-id dpsf-id))
-    )
-    (defun UR_AQP|BenDpsfActiveNonceCount:integer (beneficiary-id:string dpsf-id:string)
-        @doc "O(1) count of positive BenDpsfNonceTotal rows — defcap-safe has-stake signal."
-        (at "active-nonce-count" (UR_AQP|BenDpsfAnkMeta beneficiary-id dpsf-id))
-    )
-    (defun URC_BenDpsfHasStake:bool (beneficiary-id:string dpsf-id:string)
-        @doc "True when beneficiary has any positive DPSF per-nonce rollup under dpsf-id (O(1) meta counter)."
-        (> (UR_AQP|BenDpsfActiveNonceCount beneficiary-id dpsf-id) 0)
-    )
-    (defun URC_BenDpsfAnchorsNeedSync:bool (beneficiary-id:string dpsf-id:string)
-        @doc "True when beneficiary has active DPSF stake and ANK has more live anchors on dpsf-id than at last sync."
-        (let
-            (
-                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                ;;
-                (last-sync:integer (UR_AQP|BenDpsfLastAnkSyncCount beneficiary-id dpsf-id))
-                (live-count:integer (ref-ANK::UR_AA|AnchorsActive dpsf-id))
-            )
-            (and (URC_BenDpsfHasStake beneficiary-id dpsf-id) (> live-count last-sync))
-        )
-    )
-    ;;
-    (defun UR_AQP|BenDpnfNonceTotal:object{AcquisitionSchemasV10.AQP|BenDpnfNonceTotal}
-        (beneficiary-id:string dpnf-id:string nonce:integer)
-        @doc "Reads cross-pool per-nonce DPNF rollup; absent row reads as zero amount."
-        (with-default-read AQP|T|BenDpnfNonceTotal
-            (UCk_BenDpnfNonceTotal beneficiary-id dpnf-id nonce)
-            (UDC_AQP|BenDpnfNonceTotal 0 beneficiary-id dpnf-id nonce)
-            {"amount"           := amt
-            ,"beneficiary-id"   := bid
-            ,"dpnf-id"          := nid
-            ,"nonce"            := n}
-            (UDC_AQP|BenDpnfNonceTotal amt bid nid n)
-        )
-    )
-    (defun UR_AQP|BenDpnfNonceAmount:integer (beneficiary-id:string dpnf-id:string nonce:integer)
-        @doc "Staked integer supply on one DPNF nonce across all pools for (beneficiary, dpnf-id)."
-        (at "amount" (UR_AQP|BenDpnfNonceTotal beneficiary-id dpnf-id nonce))
-    )
-    (defun UR_AQP|BenDpnfAnkMeta:object{AcquisitionSchemasV10.AQP|BenDpnfAnkMeta}
-        (beneficiary-id:string dpnf-id:string)
-        @doc "Reads ANK sync metadata for one DPNF leg; absent row reads as never synced / no active nonces."
-        (with-default-read AQP|T|BenDpnfAnkMeta
-            (UCk_BenDpnfAnkMeta beneficiary-id dpnf-id)
-            (UDC_AQP|BenDpnfAnkMeta 0 0 beneficiary-id dpnf-id)
-            {"last-ank-sync-count"  := sc
-            ,"active-nonce-count"   := anc
-            ,"beneficiary-id"       := bid
-            ,"dpnf-id"              := nid}
-            (UDC_AQP|BenDpnfAnkMeta sc anc bid nid)
-        )
-    )
-    (defun UR_AQP|BenDpnfLastAnkSyncCount:integer (beneficiary-id:string dpnf-id:string)
-        @doc "ANK anchors-active count recorded at last DPNF anchor sync for (beneficiary, dpnf-id)."
-        (at "last-ank-sync-count" (UR_AQP|BenDpnfAnkMeta beneficiary-id dpnf-id))
-    )
-    (defun UR_AQP|BenDpnfActiveNonceCount:integer (beneficiary-id:string dpnf-id:string)
-        @doc "O(1) count of positive BenDpnfNonceTotal rows — defcap-safe has-stake signal."
-        (at "active-nonce-count" (UR_AQP|BenDpnfAnkMeta beneficiary-id dpnf-id))
-    )
-    (defun URC_BenDpnfHasStake:bool (beneficiary-id:string dpnf-id:string)
-        @doc "True when beneficiary has any positive DPNF per-nonce rollup under dpnf-id (O(1) meta counter)."
-        (> (UR_AQP|BenDpnfActiveNonceCount beneficiary-id dpnf-id) 0)
-    )
-    (defun URC_BenDpnfAnchorsNeedSync:bool (beneficiary-id:string dpnf-id:string)
-        @doc "True when beneficiary has active DPNF stake and ANK has more live anchors on dpnf-id than at last sync."
-        (let
-            (
-                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                ;;
-                (last-sync:integer (UR_AQP|BenDpnfLastAnkSyncCount beneficiary-id dpnf-id))
-                (live-count:integer (ref-ANK::UR_AA|AnchorsActive dpnf-id))
-            )
-            (and (URC_BenDpnfHasStake beneficiary-id dpnf-id) (> live-count last-sync))
-        )
-    )
-    ;;
-    (defun UR_AQP|DPOFTracker:object{AcquisitionSchemasV10.AQP|OrtoFungibleTracker}
-        (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads DPOF tracker row; absent rows read as zero balance via default object."
-        (with-default-read AQP|T|DPOFTracker (UCk_DPOFTracker pool-id dpof-id owner-id beneficiary-id nonce)
-            (UDC_AQP|OrtoFungibleTracker 0.0 pool-id dpof-id owner-id beneficiary-id nonce)
-            {"balance"          := bal
-            ,"pool-id"          := pid
-            ,"dpof-id"          := did
-            ,"owner-id"         := oid
-            ,"beneficiary-id"   := bid
-            ,"nonce"            := n}
-            (UDC_AQP|OrtoFungibleTracker bal pid did oid bid n)
-        )
-    )
-    (defun UR_AQP|DPOFTrackerBalance:decimal (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads staked DPOF balance from tracker row."
-        (at "balance" (UR_AQP|DPOFTracker pool-id dpof-id owner-id beneficiary-id nonce))
-    )
-    (defun UR_AQP|DPOFTrackerPoolId:string (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads pool-id from DPOF tracker row."
-        (at "pool-id" (UR_AQP|DPOFTracker pool-id dpof-id owner-id beneficiary-id nonce))
-    )
-    (defun UR_AQP|DPOFTrackerDpofId:string (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads dpof-id from DPOF tracker row."
-        (at "dpof-id" (UR_AQP|DPOFTracker pool-id dpof-id owner-id beneficiary-id nonce))
-    )
-    (defun UR_AQP|DPOFTrackerOwnerId:string (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads owner-id from DPOF tracker row."
-        (at "owner-id" (UR_AQP|DPOFTracker pool-id dpof-id owner-id beneficiary-id nonce))
-    )
-    (defun UR_AQP|DPOFTrackerBeneficiaryId:string (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads beneficiary-id from DPOF tracker row."
-        (at "beneficiary-id" (UR_AQP|DPOFTracker pool-id dpof-id owner-id beneficiary-id nonce))
-    )
-    (defun UR_AQP|DPOFTrackerNonce:integer (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads nonce from DPOF tracker row."
-        (at "nonce" (UR_AQP|DPOFTracker pool-id dpof-id owner-id beneficiary-id nonce))
-    )
-    ;;
-    (defun UR_AQP|DPSFTracker:object{AcquisitionSchemasV10.AQP|SemiFungibleTracker}
-        (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads DPSF tracker row; absent rows read as zero balance via default object."
-        (with-default-read AQP|T|DPSFTracker (UCk_DPSFTracker pool-id dpsf-id owner-id beneficiary-id nonce)
-            (UDC_AQP|SemiFungibleTracker 0.0 pool-id dpsf-id owner-id beneficiary-id nonce)
-            {"balance"          := bal
-            ,"pool-id"          := pid
-            ,"dpsf-id"          := did
-            ,"owner-id"         := oid
-            ,"beneficiary-id"   := bid
-            ,"nonce"            := n}
-            (UDC_AQP|SemiFungibleTracker bal pid did oid bid n)
-        )
-    )
-    (defun UR_AQP|DPSFTrackerBalance:decimal (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads staked DPSF balance from tracker row."
-        (at "balance" (UR_AQP|DPSFTracker pool-id dpsf-id owner-id beneficiary-id nonce))
-    )
-    (defun UR_AQP|DPSFTrackerPoolId:string (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads pool-id from DPSF tracker row."
-        (at "pool-id" (UR_AQP|DPSFTracker pool-id dpsf-id owner-id beneficiary-id nonce))
-    )
-    (defun UR_AQP|DPSFTrackerDpsfId:string (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads dpsf-id from DPSF tracker row."
-        (at "dpsf-id" (UR_AQP|DPSFTracker pool-id dpsf-id owner-id beneficiary-id nonce))
-    )
-    (defun UR_AQP|DPSFTrackerOwnerId:string (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads owner-id from DPSF tracker row."
-        (at "owner-id" (UR_AQP|DPSFTracker pool-id dpsf-id owner-id beneficiary-id nonce))
-    )
-    (defun UR_AQP|DPSFTrackerBeneficiaryId:string (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads beneficiary-id from DPSF tracker row."
-        (at "beneficiary-id" (UR_AQP|DPSFTracker pool-id dpsf-id owner-id beneficiary-id nonce))
-    )
-    (defun UR_AQP|DPSFTrackerNonce:integer (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads nonce from DPSF tracker row."
-        (at "nonce" (UR_AQP|DPSFTracker pool-id dpsf-id owner-id beneficiary-id nonce))
-    )
-    ;;
-    (defun UR_AQP|DPNFTracker:object{AcquisitionSchemasV10.AQP|NonFungibleTracker}
-        (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads DPNF tracker row; absent rows read as zero balance via default object."
-        (with-default-read AQP|T|DPNFTracker (UCk_DPNFTracker pool-id dpnf-id owner-id beneficiary-id nonce)
-            (UDC_AQP|NonFungibleTracker 0.0 pool-id dpnf-id owner-id beneficiary-id nonce)
-            {"balance"          := bal
-            ,"pool-id"          := pid
-            ,"dpnf-id"          := did
-            ,"owner-id"         := oid
-            ,"beneficiary-id"   := bid
-            ,"nonce"            := n}
-            (UDC_AQP|NonFungibleTracker bal pid did oid bid n)
-        )
-    )
-    (defun UR_AQP|DPNFTrackerBalance:decimal (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads staked DPNF balance from tracker row."
-        (at "balance" (UR_AQP|DPNFTracker pool-id dpnf-id owner-id beneficiary-id nonce))
-    )
-    (defun UR_AQP|DPNFTrackerPoolId:string (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads pool-id from DPNF tracker row."
-        (at "pool-id" (UR_AQP|DPNFTracker pool-id dpnf-id owner-id beneficiary-id nonce))
-    )
-    (defun UR_AQP|DPNFTrackerDpnfId:string (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads dpnf-id from DPNF tracker row."
-        (at "dpnf-id" (UR_AQP|DPNFTracker pool-id dpnf-id owner-id beneficiary-id nonce))
-    )
-    (defun UR_AQP|DPNFTrackerOwnerId:string (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads owner-id from DPNF tracker row."
-        (at "owner-id" (UR_AQP|DPNFTracker pool-id dpnf-id owner-id beneficiary-id nonce))
-    )
-    (defun UR_AQP|DPNFTrackerBeneficiaryId:string (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads beneficiary-id from DPNF tracker row."
-        (at "beneficiary-id" (UR_AQP|DPNFTracker pool-id dpnf-id owner-id beneficiary-id nonce))
-    )
-    (defun UR_AQP|DPNFTrackerNonce:integer (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer)
-        @doc "Reads nonce from DPNF tracker row."
-        (at "nonce" (UR_AQP|DPNFTracker pool-id dpnf-id owner-id beneficiary-id nonce))
-    )
-    ;;
-    (defun URC_AqpOwnerKontoFromClassAndAsset:string (aqp-class:integer asset-id:string)
-        @doc "Resolve pool governor konto from aqp-class and canonical native asset-id (issue-time or pre-pool-row). \
-            \ \
-            \ AN EQUITY COLLECTION RESOLVES TO ITS CREATOR, not its owner, and that exception is \
-            \ the whole point of this reader having a branch at all. \
-            \ \
-            \ Every other sovereign asset's owner-konto is a smart account whose key a human \
-            \ holds, so deriving the governor from the ASSET is the same thing as naming its \
-            \ controller. An `E|` collection breaks that assumption: its owner-account IS the \
-            \ DPDC smart account, deliberately, because the collection is automanaged and its \
-            \ nonce set is sealed. So the derivation named a contract, and the twelve operations \
-            \ downstream of this one line -- pool creation, add/revoke score, enable/disable \
-            \ stake, the three-phase score revoke, and the entire vacate surface -- were \
-            \ unreachable by the company that owned the shares. The pool could not even be made \
-            \ functional: C_AddScore is gated here, and C_EnablePoolStake requires a score. \
-            \ \
-            \ The creator is the only party to an equity collection that is not a contract."
-        (let
-            (
-                (ref-SWP:module{SwapperV5} SWP)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                (ref-DPDC:module{DpdcV3} DPDC)
-                (ref-EQUITY:module{EquityV6} EQUITY)
-            )
-            (if (= aqp-class 0)
-                (ref-SWP::UR_OwnerKonto (ref-SWP::UR_GetLpSwpair asset-id))
-                (if (= aqp-class 1)
-                    (ref-DPTF::UR_Konto asset-id)
-                    (if (= aqp-class 2)
-                        (ref-DPOF::UR_Konto asset-id)
-                        (if (= aqp-class 3)
-                            (if (ref-EQUITY::URC_IzEquitySemiFungible asset-id)
-                                (ref-DPDC::UR_CreatorKonto asset-id true)
-                                (ref-DPDC::UR_OwnerKonto asset-id true)
-                            )
-                            (ref-DPDC::UR_OwnerKonto asset-id false)
-                        )
-                    )
-                )
-            )
-        )
-    )
-    (defun URC_AqpOwnerKonto:string (pool-id:string)
-        @doc "Resolve this pool's governor konto. \
-            \ \
-            \ TWO SOURCES, AND THE BRANCH IS THE WHOLE DELEGATION AUTHORITY CHANGE. An ORDINARY \
-            \ pool's governor is DERIVED from its asset -- for a sovereign asset that is the same \
-            \ thing as naming its controller, which is why the derivation exists and why a pool \
-            \ has never needed a stored owner. An AGENCY pool's governor is the OPERATOR, stored \
-            \ on the row at issue, because the operator does not own the asset and never will. \
-            \ \
-            \ EVERY POOL-OWNER GATE IN THE FAMILY READS THIS ONE FUNCTION -- CAP_PoolOwner, \
-            \ UEV_ExecutorIzPoolOwner, and VCT's CAP_VctVacatePoolOwner / \
-            \ UEV_ExecutorIzVacatePoolOwner all resolve through it, by design, so the two halves \
-            \ of each pair can never disagree. That is what lets an operator employ scores in \
-            \ their own agency pool without a single capability being rewritten: the question \
-            \ those capabilities ask is unchanged, only the answer moved."
-        (let ((operator:string (UR_AQP|PoolDelegationOperator pool-id)))
-            (if (!= operator BAR)
-                operator
-                (URC_AqpOwnerKontoFromClassAndAsset
-                    (UR_AQP|PoolAqpClass pool-id) (UR_AQP|PoolAssetId pool-id))))
-    )
-    (defun URC_PoolActiveScoreIds:[string] (pool-id:string)
-        @doc "Non-BAR score-id values currently assigned on pool-id (primary through septenary order)."
-        (filter
-            (lambda (sid:string) (!= sid BAR))
-            [
-                (UR_AQP|PoolScorePrimary pool-id)
-                (UR_AQP|PoolScoreSecondary pool-id)
-                (UR_AQP|PoolScoreTertiary pool-id)
-                (UR_AQP|PoolScoreQuaternary pool-id)
-                (UR_AQP|PoolScoreQuinary pool-id)
-                (UR_AQP|PoolScoreSenary pool-id)
-                (UR_AQP|PoolScoreSeptenary pool-id)
-            ]
-        )
-    )
-    (defun URC_StakeTrueFungibleDptfMatchesPool:bool (pool-id:string dptf-id:string)
-        @doc "True when dptf-id (native, or its REAL frozen counterpart) matches pool canonical \
-            \ asset-id for class 0/1 TF stake. \
-            \ \
-            \ THE FROZEN COUNTERPART'S ID IS NOT \"F|\" + THE NATIVE ID. It is a SEPARATELY \
-            \ minted token (`VST::XI_CreateSpecialTrueFungibleLink` -> `DPTF::XB_IssueFree` -> \
-            \ `XIv_Issue`'s `UDC_Makeid`), which appends its OWN block-hash-derived suffix, not \
-            \ the native token's. Stripping \"F|\" off a real frozen id and comparing the \
-            \ remainder to asset-id therefore matched almost nothing -- live proof: native \
-            \ `...LP-6D_MJJXmhuz3`, frozen `F|...LP-_MYr9VcKUkBx`, different suffixes; refused \
-            \ with \"Invalid dptf-id: leg does not match pool canonical asset\" on a real \
-            \ frozen-LP stake. The only correct test is the STORED link -- `frozen-link` is \
-            \ written bidirectionally by `XE_UpdateSpecialTrueFungible` (`XI_UpdateFrozen` runs \
-            \ once each direction), so `DPTF::UR_Frozen asset-id` IS the frozen counterpart's \
-            \ real id (BAR if none exists yet), the same lookup `URCv_CoreDptf` already uses \
-            \ for the reverse direction. DEFECT-LEDGER."
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (c:integer (UR_AQP|PoolAqpClass pool-id))
-                (asset-id:string (UR_AQP|PoolAssetId pool-id))
-                (core-ok:bool
-                    (or
-                        (= dptf-id asset-id)
-                        (or
-                            (and
-                                (= (URC_DptfLegPrefix dptf-id) "F|")
-                                (= dptf-id (ref-DPTF::UR_Frozen asset-id))
-                            )
-                            ;;BLESSED IS ADMITTED HERE, and by the STORED LINK for exactly the
-                            ;;reason this function's own doc gives about Frozen: a B| token is
-                            ;;separately minted with its own suffix, so stripping the prefix and
-                            ;;comparing would match almost nothing. `blessing-link` is written
-                            ;;bidirectionally by `XE_UpdateSpecialTrueFungible` (fr-tag 3), so
-                            ;;`UR_Blessing asset-id` IS the real counterpart id.
-                            ;;
-                            ;;THIS IS THE OPPOSITE SIGN FROM SWP AND ATS, deliberately: Blessed
-                            ;;is refused a liquidity pool and an autostake pool, and admitted to
-                            ;;an acquisition pool. Being stakeable here is its whole purpose.
-                            (and
-                                (= (URC_DptfLegPrefix dptf-id) "B|")
-                                (= dptf-id (ref-DPTF::UR_Blessing asset-id))
-                            )
-                        )
-                    )
-                )
-            )
-            (if (= c 1)
-                core-ok
-                (if (= c 0)
-                    (and (URC_DptfIsLpNomenclature dptf-id) core-ok)
+    (defun URC_ScoreClassMatchesFvtClass:bool (fvt-class:integer score-class:integer)
+        @doc "Admission rule: farm↔LP(0), vault↔TF/OF(1/2), treasury↔SF/NF(3/4). \
+            \ Score classes are 0=LP 1=DPTF 2=DPOF 3=DPSF 4=DPNF; FVT classes 0=Farm \
+            \ 1=Vault 2=Treasury. CORRECTED 2026-09-19 (owner ruling): this used to read \
+            \ vault↔1/3/4 and treasury↔2, i.e. it admitted COLLECTABLES into the vault and \
+            \ sent ORTOFUNGIBLES to the treasury -- the two swapped. It disagreed with \
+            \ URC_TripletCategoryMatchesFvtClass (VAULT_TF↔1, TREASURY_SF_NF↔2), which was \
+            \ right, and nothing caught it because AQP-BOOT Step8 issued its four entities \
+            \ NAMED Treasury at class 1, so the broken rule was exactly what let them work."
+        (if (= fvt-class 0)
+            (= score-class 0)
+            (if (= fvt-class 1)
+                (or (= score-class 1) (= score-class 2))
+                (if (= fvt-class 2)
+                    (or (= score-class 3) (= score-class 4))
                     false
                 )
             )
         )
     )
-    (defun URC_PoolScoreSlotValue:string (pool-id:string slot-index:integer)
-        @doc "Score-id at pool score slot 0..6 (primary..septenary); read via UR_AQP|PoolScore* helpers."
-        (if (= slot-index 0)
-            (UR_AQP|PoolScorePrimary pool-id)
-            (if (= slot-index 1)
-                (UR_AQP|PoolScoreSecondary pool-id)
-                (if (= slot-index 2)
-                    (UR_AQP|PoolScoreTertiary pool-id)
-                    (if (= slot-index 3)
-                        (UR_AQP|PoolScoreQuaternary pool-id)
-                        (if (= slot-index 4)
-                            (UR_AQP|PoolScoreQuinary pool-id)
-                            (if (= slot-index 5)
-                                (UR_AQP|PoolScoreSenary pool-id)
-                                (UR_AQP|PoolScoreSeptenary pool-id)
-                            )
-                        )
+    (defun URC_ResolveScoreEntitySwpair:string
+        (score-entity-type:integer score-entity-id:string fvt-class:integer)
+        @doc "Farm class-0: SWP pair from native LP (score) or silver-score pool (triplet); vault/treasury |."
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-SWP:module{SwapperV5} SWP)
+                (sentinel:string "|")
+                (pool-score-id:string
+                    (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
+                        (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id)
+                        score-entity-id
                     )
                 )
+                (pool-id:string (ref-SCR::UR_SCR|ScoreAqpoolLink pool-score-id))
+                (asset-id:string (ref-AQP::UR_AQP|PoolAssetId pool-id))
+                (aqp-class:integer (ref-AQP::UR_AQP|PoolAqpClass pool-id))
+            )
+            (if (= fvt-class 0)
+                (if (= aqp-class 0)
+                    (ref-SWP::UR_GetLpSwpair asset-id)
+                    sentinel
+                )
+                sentinel
             )
         )
     )
-    (defun URC_PriorScoreSlotsOccupied:bool (pool-id:string slot-index:integer)
-        @doc "Every slot index below slot-index is non-BAR; vacuously true when slot-index is 0."
-        (if (= slot-index 0)
-            true
-            (fold (and) true
-                (map
-                    (lambda (i:integer) (!= (URC_PoolScoreSlotValue pool-id i) BAR))
-                    (enumerate 0 (- slot-index 1))
+    (defun URC_ResolvePoolScoreId:string (score-entity-type:integer score-entity-id:string)
+        @doc "Pool id for collect/settle SCR reads: score pool or triplet silver pool."
+        (let 
+            (
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+            )
+            (if (= score-entity-type CT_SCORE_ENTITY_SCORE)
+                (ref-SCR::UR_SCR|ScoreAqpoolLink score-entity-id)
+                (ref-SCR::UR_SCR|ScoreAqpoolLink
+                    (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id)
                 )
             )
         )
     )
-    (defun URC_FirstFreeScoreSlotIndex:integer (pool-id:string)
-        @doc "First empty score slot index 0..6 (primary..septenary), or -1 when all slots are taken."
-        (if (= (UR_AQP|PoolScorePrimary pool-id) BAR)
-            0
-            (if (= (UR_AQP|PoolScoreSecondary pool-id) BAR)
-                1
-                (if (= (UR_AQP|PoolScoreTertiary pool-id) BAR)
-                    2
-                    (if (= (UR_AQP|PoolScoreQuaternary pool-id) BAR)
-                        3
-                        (if (= (UR_AQP|PoolScoreQuinary pool-id) BAR)
-                            4
-                            (if (= (UR_AQP|PoolScoreSenary pool-id) BAR)
-                                5
-                                (if (= (UR_AQP|PoolScoreSeptenary pool-id) BAR)
-                                    6
-                                    -1
-                                )
-                            )
-                        )
-                    )
-                )
-            )
-        )
-    )
-    (defun URC_ScoreSlotIndexForScore:integer (pool-id:string score-id:string)
-        @doc "Slot index 0..6 where score-id is assigned on pool-id, or -1 when not employed."
-        (let
-            (
-                (lst:[string]
-                    [
-                        (UR_AQP|PoolScorePrimary pool-id)
-                        (UR_AQP|PoolScoreSecondary pool-id)
-                        (UR_AQP|PoolScoreTertiary pool-id)
-                        (UR_AQP|PoolScoreQuaternary pool-id)
-                        (UR_AQP|PoolScoreQuinary pool-id)
-                        (UR_AQP|PoolScoreSenary pool-id)
-                        (UR_AQP|PoolScoreSeptenary pool-id)
-                    ]
-                )
-            )
-            (cond
-                ((= score-id (at 0 lst)) 0)
-                ((= score-id (at 1 lst)) 1)
-                ((= score-id (at 2 lst)) 2)
-                ((= score-id (at 3 lst)) 3)
-                ((= score-id (at 4 lst)) 4)
-                ((= score-id (at 5 lst)) 5)
-                ((= score-id (at 6 lst)) 6)
-                -1
-            )
-        )
-    )
-    (defun URC_NoEmployedBoostLinkTarget:bool (pool-id:string score-id:string)
-        @doc "True when no other employed pool score has boost-link pointing at score-id (triplet hub protection)."
-        (let
-            (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                ;;
-                (active-ids:[string] (URC_PoolActiveScoreIds pool-id))
-            )
-            (fold (and) true
-                (map
-                    (lambda (peer-id:string)
-                        (if (= peer-id score-id)
-                            true
-                            (!= (ref-SCR::UR_SCR|ScoreBoostLink peer-id) score-id)
-                        )
-                    )
-                    active-ids
-                )
-            )
-        )
-    )
-    (defun URC_DptfLegPrefix:string (dptf-id:string)
-        @doc "First two characters of dptf-id (F|, R|, S|, W|, P|, or empty for short ids)."
-        (take 2 dptf-id)
-    )
-    (defun URC_DptfStakeIsNativeLeg:bool (dptf-id:string)
-        @doc "True when dptf-id is a native TF stake leg (not F| frozen prefix). Used for SCORE native-or-frozen internal flag."
-        (!= (URC_DptfLegPrefix dptf-id) "F|")
-    )
-    (defun URC_DptfStakeIsReservedLeg:bool (dptf-id:string)
-        @doc "True when dptf-id is R| reserved — stake paths reject this leg."
-        (= (URC_DptfLegPrefix dptf-id) "R|")
-    )
-    (defun URC_DptfIsLpNomenclature:bool (dptf-id:string)
-        @doc "True when dptf-id (after optional F| strip) uses LP token nomenclature S|, W|, or P|."
-        (let
-            (
-                (p2:string (URC_DptfLegPrefix dptf-id))
-                (core:string
-                    (if (= p2 "F|")
-                        (drop 2 dptf-id)
-                        dptf-id
-                    )
-                )
-            )
-            (contains (take 2 core) ["S|" "W|" "P|"])
-        )
-    )
-    (defun URC_PoolHasEmployedScores:bool (pool-id:string)
-        @doc "True when pool-id has at least one non-BAR score slot (required before stake)."
-        (> (length (URC_PoolActiveScoreIds pool-id)) 0)
-    )
-    (defun URC_PoolStakeAdmissionOk:bool (pool-id:string)
-        @doc "True when stake-enabled, pool has ≥1 employed score, AND no vacate session NOR re-score sweep is in \
-            \ progress (stake direction only). The vacate guard blocks new stakes mid-vacate (audit H2 / fix #5); \
-            \ the sweep guard blocks new stakes mid-sweep so the recompute set stays bounded (sweep D3)."
-        (fold (and) true
-            [
-                (UR_AQP|PoolStakeEnabled pool-id)
-                (URC_PoolHasEmployedScores pool-id)
-                (not (UR_AQP|PoolVacateInProgress pool-id))
-                (not (UR_AQP|PoolSweepInProgress pool-id))
-            ]
-        )
-    )
-    (defun URC_PoolUnstakeAdmissionOk:bool (pool-id:string)
-        @doc "True when the UNSTAKE direction is allowed: the pool must be neither vacate-in-progress \
-            \ NOR sweep-in-progress. A vacate session (begin→finalize) force-unwinds every staker \
-            \ itself, so a concurrent user-initiated unstake would race the same tracker/aggregate \
-            \ rows the drain writes — freeze it until finalize. (Unlike stake admission, this does \
-            \ NOT require stake-enabled or employed scores — exiting a disabled/empty pool stays \
-            \ allowed.) \
-            \ \
-            \ UNSTAKE IS NOW BLOCKED MID-SWEEP TOO, and it was not before — stake admission has \
-            \ carried the sweep guard since D3 while this direction only ever checked vacate. The \
-            \ asymmetry was wrong in a way that only a re-rate makes reachable: a sweep exists \
-            \ precisely because stored weights DISAGREE with their canonical targets, and an \
-            \ unstake reverses the STORED figure. Exiting mid-sweep therefore reverses a number \
-            \ the chain has already decided is wrong, and the residue it leaves behind is \
-            \ unrecoverable — the position is gone, so no later sweep can recompute what it \
-            \ should have been. Blocking the exit is the only way the reversal stays exact. \
-            \ \
-            \ The freeze is never a trap: every sweep that sets it is PERMISSIONLESS to run and \
-            \ `CC_ClearPoolSweep` is permissionless to call, so a holder who wants out can finish \
-            \ the work themselves rather than wait for an admin."
-        (and
-            (not (UR_AQP|PoolVacateInProgress pool-id))
-            (not (UR_AQP|PoolSweepInProgress pool-id))
-        )
-    )
-    (defun URC_StakeTrueFungiblePoolClassOk:bool (pool-id:string)
-        @doc "True when pool aqp-class is 0 (LP via TF) or 1 (non-LP DPTF)."
-        (let
-            (
-                (c:integer (UR_AQP|PoolAqpClass pool-id))
-            )
-            (or (= c 0) (= c 1))
-        )
-    )
-    (defun URC_StakeOrtoFungiblePoolClassOk:bool (pool-id:string)
-        @doc "True when pool aqp-class is 0 (LP + Z| orto), 1 (DPTF + sleep/hib DPOF satellites), or 2 (native DPOF)."
-        (let
-            (
-                (c:integer (UR_AQP|PoolAqpClass pool-id))
-            )
-            (or (= c 0) (or (= c 1) (= c 2)))
-        )
-    )
-    (defun URC_DpofLegPrefix:string (dpof-id:string)
-        @doc "First two characters of dpof-id (Z|, H|, or native collection prefix)."
-        (take 2 dpof-id)
-    )
-    (defun URC_StakeOrtoFungibleDpofMatchesPool:bool (pool-id:string dpof-id:string)
-        @doc "True when dpof-id is an allowed OF leg for pool aqp-class and canonical asset-id: \
-            \ class 2 native circulating; class 1 Z|/H| satellite linked to pool DPTF; class 0 Z| orto LP linked to pool native LP."
-        (let
-            (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                ;;
-                (c:integer (UR_AQP|PoolAqpClass pool-id))
-                (asset-id:string (UR_AQP|PoolAssetId pool-id))
-                (p2:string (URC_DpofLegPrefix dpof-id))
-            )
-            (if (= c 2)
-                (and
-                    (= dpof-id asset-id)
-                    (not (contains p2 ["Z|" "H|"]))
-                )
-                (if (= c 1)
-                    (or
-                        (and (= p2 "Z|") (= (ref-DPOF::UR_Sleeping dpof-id) asset-id))
-                        (and (= p2 "H|") (= (ref-DPOF::UR_Hibernation dpof-id) asset-id))
-                    )
-                    (if (= c 0)
-                        (and
-                            (= p2 "Z|")
-                            (and
-                                (URC_DptfIsLpNomenclature asset-id)
-                                (= (ref-DPOF::UR_Sleeping dpof-id) asset-id)
-                            )
-                        )
-                        false
-                    )
-                )
-            )
-        )
-    )
-    (defun URC_OrtoUnstakeNoncesSufficient:bool
-        (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonces:[integer] nonce-amounts:[decimal])
-        @doc "Unstake: each nonce has tracker balance ≥ unstake amount at the exact (owner, beneficiary) row. \
-            \ M5: beneficiary-id is caller-supplied (self OR foreign), not a self-key derivation."
-        (let
-            (
-                (l:integer (length nonces))
-            )
-            (fold
-                (and)
-                true
-                (map
-                    (lambda (idx:integer)
-                        (let
-                            (
-                                (n:integer (at idx nonces))
-                                (q:decimal (at idx nonce-amounts))
-                                (bal:decimal (UR_AQP|DPOFTrackerBalance pool-id dpof-id owner-id beneficiary-id n))
-                            )
-                            (>= bal q)
-                        )
-                    )
-                    (enumerate 0 (- l 1))
-                )
-            )
-        )
-    )
-    (defun URC_StakeCollectablePoolClassOk:bool (pool-id:string son:bool)
-        @doc "True when pool aqp-class matches son: true→3 (DPSF), false→4 (DPNF)."
-        (= (UR_AQP|PoolAqpClass pool-id) (if son 3 4))
-    )
-    (defun URC_StakeCollectableMatchesPool:bool (pool-id:string collectable-id:string)
-        @doc "True when collectable-id equals pool canonical asset-id."
-        (= collectable-id (UR_AQP|PoolAssetId pool-id))
-    )
-    (defun URC_CollectableUnstakeNoncesSufficient:bool
-        (pool-id:string collectable-id:string son:bool owner-id:string beneficiary-id:string nonces:[integer] nonce-amounts:[integer])
-        @doc "Unstake: each nonce has tracker balance ≥ unstake amount at the exact (owner, beneficiary) row. \
-            \ M5: beneficiary-id is caller-supplied (self OR foreign), not a self-key derivation."
-        (let
-            (
-                (l:integer (length nonces))
-            )
-            (fold
-                (and)
-                true
-                (map
-                    (lambda (idx:integer)
-                        (let
-                            (
-                                (n:integer (at idx nonces))
-                                (q:integer (at idx nonce-amounts))
-                                (bal:decimal
-                                    (if son
-                                        (UR_AQP|DPSFTrackerBalance pool-id collectable-id owner-id beneficiary-id n)
-                                        (UR_AQP|DPNFTrackerBalance pool-id collectable-id owner-id beneficiary-id n)
-                                    )
-                                )
-                            )
-                            (>= bal (dec q))
-                        )
-                    )
-                    (enumerate 0 (- l 1))
-                )
-            )
-        )
-    )
-    (defun URC_BenCollectableHasStake:bool (beneficiary-id:string collectable-id:string son:bool)
-        @doc "True when beneficiary has active cross-pool collectable rollup (son dispatches DPSF vs DPNF table)."
-        (if son
-            (URC_BenDpsfHasStake beneficiary-id collectable-id)
-            (URC_BenDpnfHasStake beneficiary-id collectable-id)
-        )
-    )
-    (defun URC_CollectableUnstakeRollupSufficient:bool
-        (pool-id:string collectable-id:string son:bool owner-id:string beneficiary-id:string nonces:[integer] nonce-amounts:[integer])
-        @doc "Unstake: each nonce has cross-pool Ben* nonce rollup amount ≥ unstake amount for the beneficiary. \
-            \ M5: beneficiary-id is caller-supplied (self OR foreign), not a self-key derivation."
-        (let
-            (
-                (l:integer (length nonces))
-            )
-            (fold
-                (and)
-                true
-                (map
-                    (lambda (idx:integer)
-                        (let
-                            (
-                                (n:integer (at idx nonces))
-                                (q:integer (at idx nonce-amounts))
-                                (rollup-amt:integer
-                                    (if son
-                                        (UR_AQP|BenDpsfNonceAmount beneficiary-id collectable-id n)
-                                        (UR_AQP|BenDpnfNonceAmount beneficiary-id collectable-id n)
-                                    )
-                                )
-                            )
-                            (>= rollup-amt q)
-                        )
-                    )
-                    (enumerate 0 (- l 1))
-                )
-            )
-        )
-    )
-    ;;
-    (defun UR_AQP|PoolVacateSession:object
-        (pool-id:string)
-        @doc "Pool-row vacate session observability (AQP|T|Pool fields)."
-        (read AQP|T|Pool pool-id
-            ["vacate-in-progress"])
-    )
-    ;; [URH] heavy-read
-    ;; WU_BenDpnfAnkMeta|BeneficiaryId — select key; WU not needed.
-    ;; WU_BenDpnfAnkMeta|DpnfId — select key; WU not needed.
-    ;;
-    ;; Reads follow schema order: (1) AQP|Schema (2) TrueFungibleTracker (2b) BenDptfTotal \
-    ;;     (2c) BenDpsf* + BenDpnf* rollups \
-    ;;     (3) OrtoFungibleTracker (4) SemiFungibleTracker (5) NonFungibleTracker
-    ;;
-    (defun URH_AQP|AllPoolIds:[string] ()
-        @doc "Returns all row keys from AQP|T|Pool."
-        (keys AQP|T|Pool)
-    )
-    (defun URH_AQP|BenDpsfActiveNonceSupplies:[object] (beneficiary-id:string dpsf-id:string)
-        @doc "Nonce × amount objects for (beneficiary, dpsf-id) where rollup amount > 0 — DPSF resync inventory."
-        (let
-            (
-                (results
-                    (filter
-                        (lambda (x) (> (at "amount" x) 0))
-                        (select AQP|T|BenDpsfNonceTotal ["nonce" "amount"]
-                            (and?
-                                (where "beneficiary-id" (= beneficiary-id))
-                                (where "dpsf-id" (= dpsf-id))
-                            )
-                        )
-                    )
-                )
-            )
-            (if (= (length results) 0) [] results)
-        )
-    )
-    (defun URH_AQP|BenDpnfActiveNonceSupplies:[object] (beneficiary-id:string dpnf-id:string)
-        @doc "Nonce × amount objects for (beneficiary, dpnf-id) where rollup amount > 0 — DPNF resync inventory."
-        (let
-            (
-                (results
-                    (filter
-                        (lambda (x) (> (at "amount" x) 0))
-                        (select AQP|T|BenDpnfNonceTotal ["nonce" "amount"]
-                            (and?
-                                (where "beneficiary-id" (= beneficiary-id))
-                                (where "dpnf-id" (= dpnf-id))
-                            )
-                        )
-                    )
-                )
-            )
-            (if (= (length results) 0) [] results)
-        )
-    )
-    (defun URH_AQP|ActiveDptfTrackerRows:[object] (pool-id:string dptf-id:string)
-        @doc "Core pool read: active DPTF tracker rows (balance>0) for pool×asset."
-        (filter
-            (lambda (row:object) (> (at "balance" row) 0.0))
-            (select AQP|T|DPTFTracker ["owner-id" "beneficiary-id" "balance"]
-                (and?
-                    (where "pool-id" (= pool-id))
-                    (where "dptf-id" (= dptf-id))
-                )
-            )
-        )
-    )
-    (defun URH_AQP|ActiveDpofTrackerRows:[object] (pool-id:string dpof-id:string)
-        @doc "Core pool read: active DPOF tracker rows (balance>0) for pool×asset."
-        (map
-            (lambda (row:object)
-                {"owner-id": (at "owner-id" row), "beneficiary-id": (at "beneficiary-id" row),
-                 "nonce": (at "nonce" row), "balance": (at "balance" row)}
-            )
-            (filter
-                (lambda (row:object) (> (at "balance" row) 0.0))
-                (select AQP|T|DPOFTracker ["owner-id" "beneficiary-id" "nonce" "balance"]
-                    (and?
-                        (where "pool-id" (= pool-id))
-                        (where "dpof-id" (= dpof-id))
-                    )
-                )
-            )
-        )
-    )
-    (defun URH_AQP|ActiveDpsfTrackerRows:[object] (pool-id:string dpsf-id:string)
-        @doc "Core pool read: active DPSF tracker rows (balance>0) for pool×asset."
-        (map
-            (lambda (row:object)
-                {"owner-id": (at "owner-id" row), "beneficiary-id": (at "beneficiary-id" row),
-                 "nonce": (at "nonce" row), "balance": (at "balance" row)}
-            )
-            (filter
-                (lambda (row:object) (> (at "balance" row) 0.0))
-                (select AQP|T|DPSFTracker ["owner-id" "beneficiary-id" "nonce" "balance"]
-                    (and?
-                        (where "pool-id" (= pool-id))
-                        (where "dpsf-id" (= dpsf-id))
-                    )
-                )
-            )
-        )
-    )
-    (defun URH_AQP|DpsfStakedPools:[string] (dpsf-id:string)
-        @doc "HEAVY. Distinct pool-ids holding a live (balance>0) tracker position on <dpsf-id>, \
-            \ across every pool at once. \
-            \ \
-            \ SCANS THE TRACKER BY ASSET, NOT THE POOL TABLE BY ASSET. `dpsf-id` is a Select Key \
-            \ on AQP|SemiFungibleTracker, so ONE `select` answers for the whole chain; walking \
-            \ AQP|T|Pool and asking each pool would be a scan per pool instead. \
-            \ \
-            \ RETURNS POOL IDS RATHER THAN A BARE BOOL, so a refusal can NAME what blocks it. A \
-            \ creator told only 'something is staked' has no way to find out what."
-        (distinct
-            (map
-                (lambda (row:object) (at "pool-id" row))
-                (filter
-                    (lambda (row:object) (> (at "balance" row) 0.0))
-                    (select AQP|T|DPSFTracker ["pool-id" "balance"]
-                        (where "dpsf-id" (= dpsf-id))
-                    )
-                )
-            )
-        )
-    )
-    (defun URH_AQP|ActiveDpnfTrackerRows:[object] (pool-id:string dpnf-id:string)
-        @doc "Core pool read: active DPNF tracker rows (balance>0) for pool×asset."
-        (map
-            (lambda (row:object)
-                {"owner-id": (at "owner-id" row), "beneficiary-id": (at "beneficiary-id" row),
-                 "nonce": (at "nonce" row), "balance": (at "balance" row)}
-            )
-            (filter
-                (lambda (row:object) (> (at "balance" row) 0.0))
-                (select AQP|T|DPNFTracker ["owner-id" "beneficiary-id" "nonce" "balance"]
-                    (and?
-                        (where "pool-id" (= pool-id))
-                        (where "dpnf-id" (= dpnf-id))
-                    )
-                )
-            )
-        )
-    )
-    ;;
-    ;; ── RE-RATE / BACK-FILL ENGINE ─────────────────────────────────────────────
-    ;; One question, asked four ways: WHAT BASE SHOULD THIS HOLDER HAVE RIGHT NOW?
-    ;;
-    ;;   target(holder) = floor(Σn × 1.0, p) + floor(Σf × mx-frozen, p) + Σ ledger(sleeping slots)
-    ;;
-    ;; The stored base is a MAINTAINED SIGNED ACCUMULATOR -- every stake adds a delta, every
-    ;; unstake subtracts one, and nothing ever recomputes across holders. That is what makes the
-    ;; system cheap, and it is why several separate problems reduce to this one function:
-    ;;
-    ;;   1] A SCORE WAS ADDED to a pool that already had stakers: every target is non-zero while
-    ;;      every base is 0. (The owner's bunny-pool question.)
-    ;;   2] A SCORE WAS REVOKED, or a row was ORPHANED: base non-zero, target 0.
-    ;;   3] ROUNDING DRIFT from a position staked in several tranches and withdrawn in one.
-    ;;
-    ;; NOTE WHAT IS *NOT* ON THAT LIST ANY MORE: a maturing sleeping batch. Its weight is derived
-    ;; from the STORED TERM in `SCR|T|SleepStake` -- how much of the lock the nonce had left when
-    ;; it was staked -- and never from the live clock, because a sleeping multiplier is fixed at
-    ;; STAKE time. The term is what is stored, not the weight: a term is ceiling-INDEPENDENT, so
-    ;; ONE row per nonce serves all of a pool's scores, each re-deriving its own figure at its own
-    ;; precision (`URC_SCR|SleepingLegHeldWeight`).
-    ;; A target that re-derived it from today's multiplier would drag the base away from the
-    ;; figure the unstake will reverse, and once the position is gone that gap is unrecoverable.
-    ;; A sleeping holder's weight is therefore meant to hold still: they already committed what
-    ;; they committed, and because the rate was set by REMAINING time there was never anything to
-    ;; gamble. Changing a score's mx CEILING does not retroactively move them either; re-rating
-    ;; an existing ledger to a new ceiling is deliberately separate work.
-    ;;
-    ;; APPLIED AS A DELTA, NEVER AS AN ABSOLUTE WRITE -- `target - current` goes through
-    ;; `SCR::XE_ApplyRawBaseDelta`, the same writer every stake uses, so the user row, the score's
-    ;; vault totals and `nzs-count` stay maintained by ONE piece of code. The alternative (a second
-    ;; writer that sets the base directly) would have to reproduce all three and would be free to
-    ;; disagree with the first.
-    ;;
-    ;; IDEMPOTENT, ORDER-INDEPENDENT, AND SELF-CHECKING. A slice recomputes the target from the
-    ;; tracker, so a replayed slice computes delta 0 and writes nothing; two disjoint slices touch
-    ;; disjoint user rows and compose into a shared total by += ; and `URHC_AQP|ScoreBackfillOutstanding`
-    ;; returning [] IS the proof that no sweep is needed. No job state, no cursor: the live table is
-    ;; the completion ledger. This is a FED SLICE, the parallel-safe recipe shape.
-    (defun UC_AQP|BackfillUniqueBeneficiaries:[string] (rows:[object])
-        @doc "First-seen-order dedupe of `beneficiary-id` across tracker rows. \
-            \ ONE BENEFICIARY MAY HOLD THROUGH MANY OWNERS and across all three legs, so the same \
-            \ account appears in several rows while owning exactly ONE user-score row. Collapsing \
-            \ them is what makes the target one figure per ACCOUNT rather than per row."
-        (fold
-            (lambda (acc:[string] row:object)
-                (let
-                    (
-                        (b:string (at "beneficiary-id" row))
-                    )
-                    (if (contains b acc) acc (+ acc [b]))
-                )
-            )
-            []
-            rows
-        )
-    )
-    (defun UC_AQP|BackfillRowsForBeneficiary:[object] (beneficiary-id:string rows:[object])
-        @doc "The subset of tracker rows crediting one beneficiary."
-        (filter
-            (lambda (row:object) (= (at "beneficiary-id" row) beneficiary-id))
-            rows
-        )
-    )
-    (defun UC_AQP|BackfillSumForBeneficiary:decimal (beneficiary-id:string rows:[object])
-        @doc "Σ `balance` over the rows crediting one beneficiary. RAW amount, UNWEIGHTED -- the \
-            \ multiplier is applied once to this sum, never per row, because the stake path floors \
-            \ ONCE PER CALL and a per-row floor would not reproduce it."
-        (fold (+) 0.0
-            (map
-                (lambda (row:object) (at "balance" row))
-                (UC_AQP|BackfillRowsForBeneficiary beneficiary-id rows)
-            )
-        )
-    )
-    (defun UC_AQP|BackfillNoncePairsForBeneficiary:object (beneficiary-id:string rows:[object])
-        @doc "The ([nonces],[amounts]) vector one beneficiary's DPSF tracker rows represent, as \
-            \ {nonces, amounts}. \
-            \ \
-            \ IT GROUPS NOTHING, and does not need to: the DPSF tracker is keyed BY NONCE and \
-            \ `URH_AQP|ActiveDpsfTrackerRows` has already dropped the empty ones, so there is \
-            \ exactly one row per held nonce. This exists to turn those rows into the two PARALLEL \
-            \ LISTS every collectable stake-weight function takes. \
-            \ \
-            \ BALANCE IS ROUNDED, because the tracker stores `decimal` while those functions take \
-            \ `[integer]` amounts. Semi-fungible supply is integral by construction, so this is a \
-            \ type conversion and not a loss -- the same conversion the beneficiary-reassign path \
-            \ already performs on these same rows."
-        (let
-            (
-                (mine:[object] (UC_AQP|BackfillRowsForBeneficiary beneficiary-id rows))
-            )
-            {"nonces"  : (map (lambda (row:object) (at "nonce" row)) mine)
-            ,"amounts" : (map (lambda (row:object) (round (at "balance" row))) mine)}
-        )
-    )
-    (defun URC_AQP|PoolLiquidityLegs:object (pool-id:string)
-        @doc "The three asset-ids a liquidity pool weighs: the native LP DPTF, its FROZEN DPTF twin \
-            \ and its SLEEPING DPOF twin. BAR when the asset declares no such twin, which is what \
-            \ the callers branch on -- an absent twin contributes nothing rather than refusing."
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (asset:string (UR_AQP|PoolAssetId pool-id))
-            )
-            {"native"   : asset
-            ,"frozen"   : (ref-DPTF::UR_Frozen asset)
-            ,"sleeping" : (ref-DPTF::UR_Sleeping asset)}
-        )
-    )
-    (defun URC_AQP|ScoreBackfillSupported:bool (pool-id:string score-id:string)
-        @doc "True iff `target = Σ(amount × mx)` is the CORRECT formula for this score's base. \
-            \ Everything downstream refuses rather than computes when this is false, because a \
-            \ delta derived from the wrong formula does not fail -- it writes a plausible wrong \
-            \ number into a maintained accumulator, where it is indistinguishable from a real one. \
-            \ \
-            \ Three conditions, and the third is the one that is easy to miss: \
-            \ \
-            \ 1] THE SCORE IS EMPLOYED BY THIS POOL. A (pool, score) pair the chain does not relate \
-            \    has no holders and no meaning. \
-            \ 2] CLASS 0, CLASS 1 OR CLASS 3. Class 0 is LP via a true fungible, class 1 a plain \
-            \    via a true fungible, class 1 is a plain DPTF, and their per-leg arithmetic is \
-            \    IDENTICAL: `URC_SignedBaseDeltaForDptfStake` and \
-            \    `URC_SignedBaseDeltaForDptfLpStake` are both `floor(amount × mx, p)` with mx \
-            \    1.0 native / mx-frozen frozen. Pinned equal by [6.2.17] TX-RERATE-04, and the \
-            \    target still calls the one matching the class rather than relying on that. \
-            \    CLASS 3 WAS ADDED 2026-11-08 and does NOT share that formula: a semi-fungible \
-            \    base is per-nonce TABLE VALUES, not amounts. It is supported because the target \
-            \    CALLS `URC_SignedBaseDeltaForDpsfStake` instead of reimplementing Sigma(amount x \
-            \    mx) -- see `URH_AQP|ScoreTargetBaseForBeneficiarySf`. It was admitted because \
-            \    equity share counts can now MOVE (`EQUITY::C_IssueShares`), which re-values every \
-            \    staked package and leaves the stored base stale with no other repair path: \
-            \    deb-staleness cannot see it, since that compares against the STORED base. \
-            \    CLASS 4 WAS ADDED 2026-11-09 and, like class 3, does NOT share the LP formula: a \
-            \    DPNF base is per-trait and per-class TABLE VALUES. It is supported because the \
-            \    target CALLS `URC_SignedBaseDeltaForDpnfStake` rather than reimplementing it -- \
-            \    see `URH_AQP|ScoreTargetBaseForBeneficiaryNf`. It was admitted because while it \
-            \    was fenced out this reader returned `[]` for class 4 BOTH when nothing was wrong \
-            \    and when it was refusing to look, while its own @doc reads empty as fully rated: \
-            \    FIVE of the fifteen live scores are class 4, across four of the eight live pools, \
-            \    and every one read as clean. \
-            \    STILL EXCLUDED: class 2 (DPOF), which weighs per-nonce amounts through a \
-            \    different pair of functions and belongs to the sleeping-token custody work. \
-            \    Admitting it on the strength of these two would be exactly the invented-delta \
-            \    failure this gate exists to refuse. \
-            \ 3] NOT AN ADDITIVE SATELLITE. When a score has BOTH a boost-link and a boost-class- \
-            \    link, `URC_SingularUserScoreDeltaFromSignedUserBase` pins its stored base at \
-            \    EXACTLY 0.0 -- the hub owns the canonical base and the satellite is a boosting row. \
-            \    Its target under this formula is non-zero, so without this clause the sweep would \
-            \    compute a delta, apply it, read 0.0 back, and report the holder outstanding again \
-            \    FOREVER: a sweep that never converges and bills every pass. A satellite needs no \
-            \    back-fill of its own; when the HUB's base moves, the satellite's boosted/deb values \
-            \    go stale and the EXISTING deb-staleness sweep is what repairs them."
-        (let
-            (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-            )
-            (fold (and) true
-                [
-                    (= (ref-SCR::UR_SCR|ScoreAqpoolLink score-id) pool-id)
-                    (contains score-id (URC_PoolActiveScoreIds pool-id))
-                    (contains (ref-SCR::UR_SCR|ScoreClass score-id) [0 1 3 4])
-                    (not
-                        (and
-                            (!= (ref-SCR::UR_SCR|ScoreBoostLink score-id) BAR)
-                            (!= (ref-SCR::UR_SCR|ScoreBoostClassLink score-id) BAR)
-                        )
-                    )
-                ]
-            )
-        )
-    )
-    (defun URC_AQP|ScoreAutoFreezeOnAdd:bool (pool-id:string score-id:string)
-        @doc "True when employing <score-id> in <pool-id> should FREEZE the pool for a re-rate. \
-            \ \
-            \ DELIBERATELY NARROWER THAN `URC_AQP|ScoreBackfillSupported`, and the two must not be \
-            \ collapsed back together. That one answers CAN the engine re-rate this score; this \
-            \ one answers SHOULD employing it stop the pool. They agreed by coincidence for as \
-            \ long as the engine supported only classes 0 and 1, and `C_AddScore` borrowed the \
-            \ former to decide the latter. \
-            \ \
-            \ ADMITTING CLASS 3 TO THE ENGINE BROKE THAT BORROWING -- exactly as the comment at \
-            \ the freeze site predicted. `CC_Step14_OpenCustodiansAgency` employs an agency \
-            \ triplet in the class-3 `CustodiansPool` and STAKES IN THE SAME TRANSACTION, so a \
-            \ freeze on the way in makes the stake that follows it inadmissible. Re-measured \
-            \ 2026-11-08 when the class-3 target landed: AQP-FULL died at 311 assertions on that \
-            \ flow, with 'pool stake disabled or has no employed scores'. \
-            \ \
-            \ A CLASS-3 SCORE IS STILL RE-RATABLE. `CCp_BackfillScoreSlice` accepts it and an \
-            \ operator sweeps deliberately; what it no longer does is freeze a pool on arrival. \
-            \ The class list here is therefore a POLICY about auto-freezing, not a statement \
-            \ about what the engine can compute -- which is why it is written out rather than \
-            \ inherited."
-        (let
-            (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-            )
-            (and
-                (URC_AQP|ScoreBackfillSupported pool-id score-id)
-                (contains (ref-SCR::UR_SCR|ScoreClass score-id) [0 1])
-            )
-        )
-    )
-    (defun URH_AQP|ScoreTargetBaseForBeneficiary:decimal
-        (pool-id:string score-id:string beneficiary-id:string
-         nat-rows:[object] frz-rows:[object] slp-rows:[object])
-        @doc "The canonical base ONE beneficiary should carry -- dispatched on the SCORE CLASS, \
-            \ because the two supported families do not share a weighting formula. \
-            \ \
-            \ CLASS 0/1 weigh an AMOUNT through a multiplier across three liquidity legs. CLASS 3 \
-            \ weighs PER-NONCE TABLE VALUES on a single collectable leg, which is why the fence in \
-            \ `URC_AQP|ScoreBackfillSupported` excluded it until the class-3 route below existed: \
-            \ the engine's target was Sigma(amount x mx) and that is simply not what a \
-            \ semi-fungible base is. \
-            \ \
-            \ THE SPLIT IS A DISPATCHER OVER TWO WHOLE TARGETS, not a branch inside one formula. \
-            \ Mixing them would mean one function reading `frz-rows`/`slp-rows` that a class-3 \
-            \ pool never populates, and the LP arithmetic is left BYTE-IDENTICAL here on purpose."
-        (let
-            (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-            )
-            ;;THREE FAMILIES NOW, AND THE ORDER OF THE TESTS IS NOT ARBITRARY: class 3 and class 4
-            ;;are both single-leg collectable families and must be taken BEFORE the LP fall-through,
-            ;;which reads `frz-rows`/`slp-rows` that neither of them populates.
-            (if (= (ref-SCR::UR_SCR|ScoreClass score-id) 3)
-                (URH_AQP|ScoreTargetBaseForBeneficiarySf
-                    pool-id score-id beneficiary-id nat-rows)
-            (if (= (ref-SCR::UR_SCR|ScoreClass score-id) 4)
-                (URH_AQP|ScoreTargetBaseForBeneficiaryNf
-                    pool-id score-id beneficiary-id nat-rows)
-                (URH_AQP|ScoreTargetBaseForBeneficiaryLp
-                    pool-id score-id beneficiary-id nat-rows frz-rows slp-rows)
-            ))
-        )
-    )
-    (defun URH_AQP|ScoreTargetBaseForBeneficiarySf:decimal
-        (pool-id:string score-id:string beneficiary-id:string nat-rows:[object])
-        @doc "The canonical base ONE beneficiary should carry on a CLASS-3 score, from pre-scanned \
-            \ DPSF tracker rows. \
-            \ \
-            \ `URC_SignedBaseDeltaForDpsfStake` IS CALLED, NOT REIMPLEMENTED. That is the rule the \
-            \ LP target already follows and the one `URC_U-SCR|UserScoreDebStale` states for \
-            \ itself -- 'there is deliberately no second copy of it here'. It matters more on this \
-            \ leg than anywhere else, because THREE dispatches live inside that function (live \
-            \ equity share value, sft-equality, per-nonce definition weights) and a second copy \
-            \ would have to track all three forever. \
-            \ \
-            \ ONE CALL, NOT ONE PER NONCE. The stake path hands the whole ([nonces],[amounts]) \
-            \ vector over in a single call and it floors ONCE, so summing per-nonce results here \
-            \ would not reproduce it -- the same reason the LP target sums raw balances before \
-            \ applying the multiplier rather than after. \
-            \ \
-            \ AN EMPTY POSITION IS 0.0 BY SHORT-CIRCUIT, which is the ORPHAN case the candidate \
-            \ union exists to reach: base non-zero, nothing staked, target zero."
-        (let
-            (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                (pairs:object (UC_AQP|BackfillNoncePairsForBeneficiary beneficiary-id nat-rows))
-            )
-            (if (= (length (at "nonces" pairs)) 0)
-                0.0
-                (ref-SCR::URC_SignedBaseDeltaForDpsfStake
-                    score-id (UR_AQP|PoolAssetId pool-id)
-                    (at "nonces" pairs) (at "amounts" pairs) true)
-            )
-        )
-    )
-    (defun URH_AQP|ScoreTargetBaseForBeneficiaryNf:decimal
-        (pool-id:string score-id:string beneficiary-id:string nat-rows:[object])
-        @doc "The canonical base ONE beneficiary should carry on a CLASS-4 (DPNF) score, from \
-            \ pre-scanned DPNF tracker rows. \
-            \ \
-            \ `URC_SignedBaseDeltaForDpnfStake` IS CALLED, NOT REIMPLEMENTED -- the same rule the \
-            \ class-3 sibling follows, and it matters as much here: that function dispatches over \
-            \ FOUR weighting models (0 = DPDC native score read live, 1 = per-trait and per-class \
-            \ definition tables, plus the equal-unit fall-throughs), and a second copy would have \
-            \ to track all four forever. \
-            \ \
-            \ ONE CALL, NOT ONE PER NONCE, and the floor happens once inside it -- so summing \
-            \ per-nonce results here would not reproduce the stake path. Identical reasoning to \
-            \ the Sf leg. \
-            \ \
-            \ AMOUNTS ARE INTEGERS, which is why the shared pair-builder works unchanged: \
-            \ `UC_AQP|BackfillNoncePairsForBeneficiary` already rounds the tracker's `decimal` \
-            \ balance, because collectable supply is integral by construction. \
-            \ \
-            \ AN EMPTY POSITION IS 0.0 BY SHORT-CIRCUIT -- the ORPHAN case: base non-zero, nothing \
-            \ staked, target zero, so the sweep drives the stale weight out rather than leaving it."
-        (let
-            (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                (pairs:object (UC_AQP|BackfillNoncePairsForBeneficiary beneficiary-id nat-rows))
-            )
-            (if (= (length (at "nonces" pairs)) 0)
-                0.0
-                (ref-SCR::URC_SignedBaseDeltaForDpnfStake
-                    score-id (UR_AQP|PoolAssetId pool-id)
-                    (at "nonces" pairs) (at "amounts" pairs) true)
-            )
-        )
-    )
-    (defun URH_AQP|ScoreTargetBaseForBeneficiaryLp:decimal
-        (pool-id:string score-id:string beneficiary-id:string
-         nat-rows:[object] frz-rows:[object] slp-rows:[object])
-        @doc "The canonical base ONE beneficiary should carry, from pre-scanned tracker rows. \
-            \ \
-            \ Takes the rows rather than reading them so the three `select`s happen ONCE per \
-            \ transaction instead of once per holder. \
-            \ \
-            \ THE DPTF LEGS ARE RECOMPUTED, THE SLEEPING LEG IS READ. `URC_SignedBaseDeltaFor*` \
-            \ are CALLED rather than reimplemented, so there is exactly one copy of the weighting \
-            \ rule -- and for native and frozen that recomputation is EXACT, because their \
-            \ multipliers never move (1.0 and a flat `mx-frozen`). \
-            \ \
-            \ The SLEEPING leg is recomputed too, but from the STORED TERM rather than the live \
-            \ clock: its multiplier was fixed at STAKE time from the lock's remaining term, and \
-            \ `SCR|T|SleepStake` is what remembers that term. Deriving it from today's remaining \
-            \ time instead would move the base off the figure the unstake reverses, and once the \
-            \ position is gone that gap is unrecoverable. The stake, the unstake and this target \
-            \ all call ONE function -- `URC_SCR|SleepingLegHeldWeight` -- so they cannot drift."
-        (let
-            (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                (legs:object (URC_AQP|PoolLiquidityLegs pool-id))
-                (slp-mine:[object] (UC_AQP|BackfillRowsForBeneficiary beneficiary-id slp-rows))
-            )
-            (fold (+) 0.0
-                [
-                    ;;THE LEG FUNCTION FOLLOWS THE SCORE CLASS, not the other way round. The two
-                    ;;are the same arithmetic today -- `floor(amount x mx, p)` either way, pinned
-                    ;;equal by [6.2.17] TX-RERATE-04 -- so this branch changes no number. It is
-                    ;;here because the target must be whatever the STAKE PATH would have written,
-                    ;;and the stake path dispatches on class (XE_ApplyTrueFungibleStakeDelta sends
-                    ;;class 0 to XI_1|UpdateScoreDataForTrueFungibleLP and everything else to
-                    ;;XI_1|UpdateScoreDataForTrueFungible). Calling one function for both would
-                    ;;make the engine correct only while the two happen to agree, and silently
-                    ;;wrong the day one of them changes.
-                    (if (= (ref-SCR::UR_SCR|ScoreClass score-id) 0)
-                        (ref-SCR::URC_SignedBaseDeltaForDptfLpStake
-                            score-id (at "native" legs)
-                            (UC_AQP|BackfillSumForBeneficiary beneficiary-id nat-rows)
-                            true true)
-                        (ref-SCR::URC_SignedBaseDeltaForDptfStake
-                            score-id (at "native" legs)
-                            (UC_AQP|BackfillSumForBeneficiary beneficiary-id nat-rows)
-                            true true)
-                    )
-                    (if (= (at "frozen" legs) BAR)
-                        0.0
-                        (if (= (ref-SCR::UR_SCR|ScoreClass score-id) 0)
-                            (ref-SCR::URC_SignedBaseDeltaForDptfLpStake
-                                score-id (at "frozen" legs)
-                                (UC_AQP|BackfillSumForBeneficiary beneficiary-id frz-rows)
-                                false true)
-                            (ref-SCR::URC_SignedBaseDeltaForDptfStake
-                                score-id (at "frozen" legs)
-                                (UC_AQP|BackfillSumForBeneficiary beneficiary-id frz-rows)
-                                false true)
-                        )
-                    )
-                    ;;THE SLEEPING LEG IS DERIVED FROM THE STORED TERM, NOT FROM THE LIVE CLOCK,
-                    ;;and that is the difference between a sweep that converges and one that
-                    ;;quietly breaks every sleeping position it touches. A sleeping multiplier is
-                    ;;fixed when the lock is STAKED, from the time it had left at that moment, and
-                    ;;`SCR|T|SleepStake` records that term so the unstake gives back exactly what
-                    ;;the stake credited. If the target re-derived the leg from TODAY's remaining
-                    ;;time the sweep would move the base away from the figure the unstake will
-                    ;;reverse -- and once the position is gone that difference is unrecoverable.
-                    ;;
-                    ;;EXACT ONLY WHILE THE SCORE'S CEILING HOLDS STILL, and that is not an
-                    ;;assumption, it is an enforced pairing: `SCR|C>UPDATE-MULTIPLIERS` refuses a
-                    ;;change while any sleeping position exists. The two halves are one mechanism
-                    ;;-- the ledger stores a ceiling-independent TERM so one row can serve every
-                    ;;score on the pool, and the gate is what stops the ceiling moving underneath
-                    ;;it. Relaxing that gate without ALSO re-rating the stored legs would make the
-                    ;;unstake reverse at a rate the stake never credited.
-                    ;;
-                    ;;So the sweep repairs the NATIVE and FROZEN legs (whose multipliers are
-                    ;;constant, so recomputation is exact) and the add-score backfill, and leaves
-                    ;;sleeping weights where their owners earned them.
-                    ;;
-                    ;;CLASS 0 ONLY, still: a class-1 pool admits DPTF legs and nothing else
-                    ;;(URC_StakeTrueFungibleDptfMatchesPool), so its tracker can never hold a
-                    ;;sleeping row even when the asset declares a twin.
-                    (if (or (= (at "sleeping" legs) BAR)
-                            (!= (ref-SCR::UR_SCR|ScoreClass score-id) 0))
-                        0.0
-                        (ref-SCR::URC_SCR|SleepingLegHeldWeight
-                            score-id (at "sleeping" legs)
-                            (map (lambda (r:object) (at "nonce" r)) slp-mine)
-                            (map (lambda (r:object) (at "balance" r)) slp-mine)
-                            300
-                        )
-                    )
-                ]
-            )
-        )
-    )
-    (defun URH_AQP|ScoreBackfillLegRows:object (pool-id:string)
-        @doc "HEAVY (up to three tracker scans). The pool's whole live position, by leg: \
-            \ {nat-rows, frz-rows, slp-rows}. Scanned ONCE and threaded through every holder. \
-            \ \
-            \ A CLASS-3 POOL HAS ONE LEG, AND IT IS NOT A LIQUIDITY LEG. The branch is taken \
-            \ BEFORE `URC_AQP|PoolLiquidityLegs` rather than inside it, because that reader asks \
-            \ DPTF for an asset's frozen and sleeping twins and a class-3 pool's asset is a \
-            \ COLLECTABLE -- there is no DPTF row to ask about. \
-            \ \
-            \ ITS ROWS STILL ARRIVE AS `nat-rows`, carrying the extra `nonce` field the DPTF rows \
-            \ do not have. That keeps every consumer downstream working unchanged -- the candidate \
-            \ union in particular, which only ever reads `beneficiary-id`."
-        ;;CLASS 4 JOINED CLASS 3 ON 2026-11-09, and for the identical reason: a DPNF pool's asset is
-        ;;a COLLECTABLE with one leg and no DPTF twins. Its rows come from the DPNF tracker, which
-        ;;is keyed by nonce exactly as the DPSF one is, so every consumer downstream is unchanged.
-        ;;WHY IT WAS WORTH OPENING AT ALL. While class 4 was fenced out,
-        ;;`URHC_AQP|ScoreBackfillOutstanding` returned `[]` for it BOTH when nothing was wrong and
-        ;;when it was refusing to look -- and its own @doc calls empty "fully rated". Measured
-        ;;2026-11-08 against mainnet: FIVE of the fifteen live scores are class 4, spanning four of
-        ;;the eight live pools, and every one of them read as clean. A detector that cannot
-        ;;distinguish "healthy" from "not inspected" is not a detector.
-        (if (contains (UR_AQP|PoolAqpClass pool-id) [3 4])
-            {"nat-rows" : (if (= (UR_AQP|PoolAqpClass pool-id) 3)
-                            (URH_AQP|ActiveDpsfTrackerRows pool-id (UR_AQP|PoolAssetId pool-id))
-                            (URH_AQP|ActiveDpnfTrackerRows pool-id (UR_AQP|PoolAssetId pool-id)))
-            ,"frz-rows" : []
-            ,"slp-rows" : []}
-        (let
-            (
-                (legs:object (URC_AQP|PoolLiquidityLegs pool-id))
-            )
-            {"nat-rows" : (URH_AQP|ActiveDptfTrackerRows pool-id (at "native" legs))
-            ,"frz-rows" : (if (= (at "frozen" legs) BAR)
-                            []
-                            (URH_AQP|ActiveDptfTrackerRows pool-id (at "frozen" legs)))
-            ,"slp-rows" : (if (= (at "sleeping" legs) BAR)
-                            []
-                            (URH_AQP|ActiveDpofTrackerRows pool-id (at "sleeping" legs)))}
-        )
-        )
-    )
-    (defun URHC_AQP|ScoreBackfillCandidates:[string] (pool-id:string score-id:string leg-rows:object)
-        @doc "HEAVY. Every account the sweep must consider: the UNION of the pool tracker's \
-            \ beneficiaries and `SCR::URH_SCR|ScoreHolderAccounts`. \
-            \ \
-            \ THE UNION IS NOT REDUNDANT, and taking only the first half is the bug that makes a \
-            \ back-fill look complete while leaving the worst rows behind. The tracker answers 'who \
-            \ holds a position', the score table answers 'who carries a base'. The two disagree in \
-            \ both directions, and each direction is a real repair: \
-            \ \
-            \   TRACKER ONLY -> a holder who staked before the score existed (target > 0, base 0). \
-            \   SCORE ONLY   -> an ORPHAN: base non-zero with no position left (target 0). This is \
-            \                   what `C_AddScore`'s unguarded signed delta produces, and it was \
-            \                   measured BELOW ZERO on the deployed chain. Nothing else enumerates \
-            \                   it, so no other sweep in the system can reach it."
-        (fold
-            (lambda (acc:[string] a:string) (if (contains a acc) acc (+ acc [a])))
-            (UC_AQP|BackfillUniqueBeneficiaries
-                (+ (+ (at "nat-rows" leg-rows) (at "frz-rows" leg-rows)) (at "slp-rows" leg-rows))
-            )
-            (let
-                (
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                )
-                (ref-SCR::URH_SCR|ScoreHolderAccounts pool-id score-id)
-            )
-        )
-    )
-    (defun URHC_AQP|ScoreBackfillOutstanding:[object] (pool-id:string score-id:string)
-        @doc "HEAVY. The sweep's WORK LIST and its 'is it needed?' answer in one read: every holder \
-            \ whose stored base disagrees with the canonical target, as \
-            \ {beneficiary-id, target, current, delta}, delta != 0. \
-            \ \
-            \ EMPTY MEANS FULLY RATED -- every slice would be a no-op. That is the signal a UI shows \
-            \ an admin as 'score stale', and the condition a pool can clear itself on. \
-            \ \
-            \ ALSO EMPTY for a score this engine does not support (`URC_AQP|ScoreBackfillSupported`). \
-            \ Zero rows, never a wrong count: an unsupported score's base is not Σ(amount × mx), so \
-            \ a 'delta' measured against that formula would be invented work that CORRUPTS the row \
-            \ if executed. Refusing to answer is the only safe answer."
-        (if (not (URC_AQP|ScoreBackfillSupported pool-id score-id))
-            []
-            (let
-                (
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                    (leg-rows:object (URH_AQP|ScoreBackfillLegRows pool-id))
-                )
-                (filter
-                    (lambda (row:object) (!= (at "delta" row) 0.0))
-                    (map
-                        (lambda (b:string)
-                            (let
-                                (
-                                    (target:decimal
-                                        (URH_AQP|ScoreTargetBaseForBeneficiary
-                                            pool-id score-id b
-                                            (at "nat-rows" leg-rows)
-                                            (at "frz-rows" leg-rows)
-                                            (at "slp-rows" leg-rows)))
-                                    (current:decimal
-                                        (ref-SCR::UR_U-SCR|UserScoreBaseScore b pool-id score-id))
-                                )
-                                {"beneficiary-id" : b
-                                ,"target"         : target
-                                ,"current"        : current
-                                ,"delta"          : (- target current)}
-                            )
-                        )
-                        (URHC_AQP|ScoreBackfillCandidates pool-id score-id leg-rows)
-                    )
-                )
-            )
-        )
-    )
-    (defun URHC_AQP|ScoreBackfillNeeded:bool (pool-id:string score-id:string)
-        @doc "HEAVY. True when a re-rate sweep has work left on (pool-id, score-id). The cheap \
-            \ question a client asks before paying for a slice, and the one a pool clears on."
-        (> (length (URHC_AQP|ScoreBackfillOutstanding pool-id score-id)) 0)
-    )
-    (defun URC_AQP|PoolHasWeightedStakers:bool (pool-id:string)
-        @doc "CHEAP (at most seven point reads). True when some employed score of this pool already \
-            \ carries weight -- which is the only thing that makes adding or revoking a score an \
-            \ expensive operation rather than a free one. \
-            \ \
-            \ WHY NOT THE TRACKER, WHICH IS THE OBVIOUS PLACE TO ASK: answering from the tracker \
-            \ costs a `select` per asset leg, and this is consulted on the ADD-SCORE path, which \
-            \ every pool owner walks. `nzs-count` is already maintained on each score by the stake \
-            \ writer, so the question 'has anybody got weight here' is a handful of point reads. \
-            \ \
-            \ WHY NOT `nns`, WHICH SOUNDS EXACTLY RIGHT: `nns` is the nonce-occupancy counter and \
-            \ it is **-1 on class 0 and class 1 pools** by construction (they are AMOUNT pools --\
-            \ see UR_AQP|PoolNns). On the live LP pools it would therefore answer -1 forever, and \
-            \ a gate built on it would never fire where it matters most. \
-            \ \
-            \ ONE BLIND SPOT, STATED: a holder whose weight is exactly 0 is not counted, so a pool \
-            \ staked ONLY by additive satellites (whose base is pinned at 0.0 by design) reads \
-            \ false. That shape cannot occur -- a satellite boosts off a hub's base, so the hub is \
-            \ employed by the same pool and carries the weight that makes this true."
-        (let
-            (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-            )
-            (> (length
-                   (filter
-                       (lambda (sid:string) (> (ref-SCR::UR_SCR|ScoreNzsCount sid) 0))
-                       (URC_PoolActiveScoreIds pool-id)))
-               0)
-        )
-    )
-    (defun URHC_AQP|PoolOrphanedScores:[string] (pool-id:string)
-        @doc "HEAVY (one select over the user-score table). The scores this pool has STOPPED \
-            \ employing but whose holders still carry weight for them: \
-            \ \
-            \     orphans = (scores with holders in this pool) - (scores the pool employs) \
-            \ \
-            \ EVERY ENTRY IS A DRAIN SWEEP WAITING TO RUN, and an empty list is the pool saying it \
-            \ has no retired weight left anywhere. `C_RevokeScore` cannot do this work itself: the \
-            \ number of holders is unbounded, so retiring them is a paged, parallel job and not one \
-            \ transaction's writes."
-        (let
-            (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                (employed:[string] (URC_PoolActiveScoreIds pool-id))
-            )
-            (filter
-                (lambda (sid:string) (not (contains sid employed)))
-                (ref-SCR::URH_SCR|PoolScoreIdsWithHolders pool-id)
-            )
-        )
-    )
-    (defun URHC_AQP|ScoreDrainOutstanding:[string] (pool-id:string score-id:string)
-        @doc "HEAVY. The accounts still carrying weight for a score this pool no longer employs -- \
-            \ the drain sweep's work list, and its completion record when it reads []. \
-            \ \
-            \ EMPTY FOR A SCORE THE POOL STILL EMPLOYS, never a wrong list: a live score is \
-            \ re-rated, not drained, and reporting its holders here would invite a caller to zero \
-            \ weight that is genuinely earned. The mirror of `URHC_AQP|ScoreBackfillOutstanding`, \
-            \ which is empty for exactly the scores this one answers for."
-        (if (contains score-id (URC_PoolActiveScoreIds pool-id))
-            []
-            (let
-                (
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                )
-                (ref-SCR::URH_SCR|ScoreHolderAccounts pool-id score-id)
-            )
-        )
-    )
-    (defun URHC_AQP|PoolSweepClear:bool (pool-id:string)
-        @doc "HEAVY. True when this pool has NO outstanding re-rate and NO outstanding drain on any \
-            \ score -- the condition under which `sweep-in-progress` may be released and the pool \
-            \ returned to trading. \
-            \ \
-            \ THE WHOLE GATE IN ONE READ, and it is deliberately the SAME read the clearing client \
-            \ enforces. A pool is unfrozen because the work is provably done, never because \
-            \ somebody asserted it was: a client that trusted a caller's 'finished' flag would \
-            \ unfreeze a half-swept pool, and the half left behind is weight nobody can see is \
-            \ wrong."
-        (and
-            (= (length
-                   (filter
-                       (lambda (sid:string) (URHC_AQP|ScoreBackfillNeeded pool-id sid))
-                       (URC_PoolActiveScoreIds pool-id)))
-               0)
-            (= (length (URHC_AQP|PoolOrphanedScores pool-id)) 0)
-        )
-    )
-    ;;
-    ;; ── M5 (#14) UI OBSERVABILITY ──────────────────────────────────────────────
-    ;; Cross-pool, dirty-read `select` helpers over the trackers (no maintained tables). For a user U:
-    ;;   ByOwner(U)       → every leg U staked (as owner). Split: self = rows where beneficiary-id = U;
-    ;;                       staked-for-others = rows where beneficiary-id != U.  (answers query A + B)
-    ;;   ByBeneficiary(U) → every leg staked FOR U (as beneficiary). gifted-by-others = rows where owner-id != U.
-    ;;                       (answers query C; owner-id = U rows are U's own self-stakes)
-    ;; TF is amount-based (no nonce); OF/SF/NF carry nonce + amount. Rows include pool-id + asset-id + the
-    ;; counterparty so the UI can display everything and has all inputs for any unstake.
-    (defun URH_AQP|DptfStakesByOwner:[object] (owner-id:string)
-        @doc "UI: all TF legs where OWNER = owner-id (balance>0), cross-pool. Row: {pool-id, dptf-id, beneficiary-id, balance}."
-        (map
-            (lambda (row:object)
-                {"pool-id": (at "pool-id" row), "dptf-id": (at "dptf-id" row),
-                 "beneficiary-id": (at "beneficiary-id" row), "balance": (at "balance" row)}
-            )
-            (filter (lambda (row:object) (> (at "balance" row) 0.0))
-                (select AQP|T|DPTFTracker ["pool-id" "dptf-id" "beneficiary-id" "balance"]
-                    (where "owner-id" (= owner-id))))
-        )
-    )
-    (defun URH_AQP|DptfStakesByBeneficiary:[object] (beneficiary-id:string)
-        @doc "UI: all TF legs where BENEFICIARY = beneficiary-id (balance>0), cross-pool. Row: {pool-id, dptf-id, owner-id, balance}."
-        (map
-            (lambda (row:object)
-                {"pool-id": (at "pool-id" row), "dptf-id": (at "dptf-id" row),
-                 "owner-id": (at "owner-id" row), "balance": (at "balance" row)}
-            )
-            (filter (lambda (row:object) (> (at "balance" row) 0.0))
-                (select AQP|T|DPTFTracker ["pool-id" "dptf-id" "owner-id" "balance"]
-                    (where "beneficiary-id" (= beneficiary-id))))
-        )
-    )
-    (defun URH_AQP|DpofStakesByOwner:[object] (owner-id:string)
-        @doc "UI: all OF legs where OWNER = owner-id (balance>0), cross-pool. Row: {pool-id, dpof-id, beneficiary-id, nonce, balance}."
-        (map
-            (lambda (row:object)
-                {"pool-id": (at "pool-id" row), "dpof-id": (at "dpof-id" row),
-                 "beneficiary-id": (at "beneficiary-id" row), "nonce": (at "nonce" row), "balance": (at "balance" row)}
-            )
-            (filter (lambda (row:object) (> (at "balance" row) 0.0))
-                (select AQP|T|DPOFTracker ["pool-id" "dpof-id" "beneficiary-id" "nonce" "balance"]
-                    (where "owner-id" (= owner-id))))
-        )
-    )
-    (defun URH_AQP|DpofStakesByBeneficiary:[object] (beneficiary-id:string)
-        @doc "UI: all OF legs where BENEFICIARY = beneficiary-id (balance>0), cross-pool. Row: {pool-id, dpof-id, owner-id, nonce, balance}."
-        (map
-            (lambda (row:object)
-                {"pool-id": (at "pool-id" row), "dpof-id": (at "dpof-id" row),
-                 "owner-id": (at "owner-id" row), "nonce": (at "nonce" row), "balance": (at "balance" row)}
-            )
-            (filter (lambda (row:object) (> (at "balance" row) 0.0))
-                (select AQP|T|DPOFTracker ["pool-id" "dpof-id" "owner-id" "nonce" "balance"]
-                    (where "beneficiary-id" (= beneficiary-id))))
-        )
-    )
-    (defun URH_AQP|DpsfStakesByOwner:[object] (owner-id:string)
-        @doc "UI: all SF legs where OWNER = owner-id (balance>0), cross-pool. Row: {pool-id, dpsf-id, beneficiary-id, nonce, balance}."
-        (map
-            (lambda (row:object)
-                {"pool-id": (at "pool-id" row), "dpsf-id": (at "dpsf-id" row),
-                 "beneficiary-id": (at "beneficiary-id" row), "nonce": (at "nonce" row), "balance": (at "balance" row)}
-            )
-            (filter (lambda (row:object) (> (at "balance" row) 0.0))
-                (select AQP|T|DPSFTracker ["pool-id" "dpsf-id" "beneficiary-id" "nonce" "balance"]
-                    (where "owner-id" (= owner-id))))
-        )
-    )
-    (defun URH_AQP|DpsfStakesByBeneficiary:[object] (beneficiary-id:string)
-        @doc "UI: all SF legs where BENEFICIARY = beneficiary-id (balance>0), cross-pool. Row: {pool-id, dpsf-id, owner-id, nonce, balance}."
-        (map
-            (lambda (row:object)
-                {"pool-id": (at "pool-id" row), "dpsf-id": (at "dpsf-id" row),
-                 "owner-id": (at "owner-id" row), "nonce": (at "nonce" row), "balance": (at "balance" row)}
-            )
-            (filter (lambda (row:object) (> (at "balance" row) 0.0))
-                (select AQP|T|DPSFTracker ["pool-id" "dpsf-id" "owner-id" "nonce" "balance"]
-                    (where "beneficiary-id" (= beneficiary-id))))
-        )
-    )
-    (defun URH_AQP|DpnfStakesByOwner:[object] (owner-id:string)
-        @doc "UI: all NF legs where OWNER = owner-id (balance>0), cross-pool. Row: {pool-id, dpnf-id, beneficiary-id, nonce, balance}."
-        (map
-            (lambda (row:object)
-                {"pool-id": (at "pool-id" row), "dpnf-id": (at "dpnf-id" row),
-                 "beneficiary-id": (at "beneficiary-id" row), "nonce": (at "nonce" row), "balance": (at "balance" row)}
-            )
-            (filter (lambda (row:object) (> (at "balance" row) 0.0))
-                (select AQP|T|DPNFTracker ["pool-id" "dpnf-id" "beneficiary-id" "nonce" "balance"]
-                    (where "owner-id" (= owner-id))))
-        )
-    )
-    (defun URH_AQP|DpnfStakesByBeneficiary:[object] (beneficiary-id:string)
-        @doc "UI: all NF legs where BENEFICIARY = beneficiary-id (balance>0), cross-pool. Row: {pool-id, dpnf-id, owner-id, nonce, balance}."
-        (map
-            (lambda (row:object)
-                {"pool-id": (at "pool-id" row), "dpnf-id": (at "dpnf-id" row),
-                 "owner-id": (at "owner-id" row), "nonce": (at "nonce" row), "balance": (at "balance" row)}
-            )
-            (filter (lambda (row:object) (> (at "balance" row) 0.0))
-                (select AQP|T|DPNFTracker ["pool-id" "dpnf-id" "owner-id" "nonce" "balance"]
-                    (where "beneficiary-id" (= beneficiary-id))))
-        )
-    )
-    ;; [URCi]   cost readers — single source for exec billing + INFO preview (config/sync)
-    (defun URCi_Issue:object{IgnisCollectorV4.OutputCumulator} (output:[string])
+    (defun URCi_Issue:object{IgnisCollectorV4.OutputCumulator} (owner-konto:string output:[string])
         (let
             (
                 (r:module{IgnisCollectorV4} IGNIS)
             )
             (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-POOL|C_Issue" "issue-pool")
-                AQP|SC_NAME (r::URC_IsVirtualGasZero) output)
+                (r::UC_IgnisPrice "AQP-FVT|C_Issue" "issue-fvt")
+                owner-konto (r::URC_IsVirtualGasZero) output)
+        ))
+    (defun URCi_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string output:[string])
+        @doc "Cost preview for AQP-FVT|CC_LatchStreamEligible, billed to the FVT owner. HEAVY: the \
+            \ latch scans every enabled member, so the price carries the scan."
+        (let
+            (
+                (r:module{IgnisCollectorV4} IGNIS)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (r::UDC_ConstructOutputCumulator
+                (r::UC_IgnisPrice "AQP-FVT|CC_LatchStreamEligible" "setup")
+                (ref-RPS::UR_FVT|OwnerKonto fvt-id) (r::URC_IsVirtualGasZero) output)
         ))
     (defun URCi_IssueStoa:decimal ()
-        @doc "STOA cost for pool-issue: the deterrence expressed in DOLLARS, converted at the live \
-            \ STOA price by UC_StoaPrice (issue-pool = $10 => 100 STOA). Previously read the raw \
+        @doc "STOA cost for FVT-issue: the deterrence expressed in DOLLARS, converted at the live \
+            \ STOA price by UC_StoaPrice (issue-fvt = $10 => 100 STOA). Previously read the raw \
             \ 'smart' usage price (0.02), a pre-rehaul STOA amount that was never \
             \ dollar-denominated and so ignored the peg entirely."
         (let
             (
                 (r:module{IgnisCollectorV4} IGNIS)
             )
-            (r::UC_StoaPrice "issue-pool")
+            (r::UC_StoaPrice "issue-fvt")
         ))
-    (defun URCi_AddScore:object{IgnisCollectorV4.OutputCumulator} (output:[string])
+    (defun URCi_IssueMultipletFamily:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string])
         (let
             (
                 (r:module{IgnisCollectorV4} IGNIS)
             )
             (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-POOL|C_AddScore" "add-score")
-                AQP|SC_NAME (r::URC_IsVirtualGasZero) output)
+                (r::UC_IgnisPrice "AQP-FVT|C_IssueMultipletFamily" "issue-multiplet")
+                patron (r::URC_IsVirtualGasZero) output)
         ))
-    (defun URCi_RevokeScore:object{IgnisCollectorV4.OutputCumulator} (output:[string])
+    (defun URCi_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator} (patron:string output:[string])
+        @doc "GAS|UNSTALE gas leg (konto = patron); exec concats it with the per-fvt unstale walk."
         (let
             (
                 (r:module{IgnisCollectorV4} IGNIS)
             )
             (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-POOL|C_RevokeScore" "revoke-score")
-                AQP|SC_NAME (r::URC_IsVirtualGasZero) output)
+                (r::UC_IgnisPrice "AQP-FVT|CC_UnstaleMyScores" "unstale")
+                patron (r::URC_IsVirtualGasZero) output)
         ))
-    (defun URCi_SetPoolStake:object{IgnisCollectorV4.OutputCumulator} (output:[string])
-        @doc "Shared by Enable / Disable pool-stake — one component key is exact because \
-            \ AQP-POOL|C_EnablePoolStake and C_DisablePoolStake are both 6.0."
+    (defun UEV_ExecutorIzFvtOwner (executor:string fvt-id:string)
+        @doc "Enforces that <executor> IS the FVT's owner konto -- the SAME value every UEV_*Context \
+            \ helper resolves and key-checks, read through the same RPS reader so the two cannot \
+            \ disagree. It does NOT replace those gates: they prove the signer holds the owner's \
+            \ key, this proves the named actor IS that owner. Both are needed -- a sovereign FVT's \
+            \ owner can be a SMART account whose key a human holds, so the key check passes for an \
+            \ account the caller never names (see 01_ANK, 2026-09-20)."
         (let
             (
-                (r:module{IgnisCollectorV4} IGNIS)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
             )
-            (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-POOL|C_EnablePoolStake" "pool-stake-toggle")
-                AQP|SC_NAME (r::URC_IsVirtualGasZero) output)
-        ))
-    (defun URCi_SyncTrueFungibleAnchors:object{IgnisCollectorV4.OutputCumulator} (output:[string])
-        @doc "Gas leg for the TF anchor sync; exec concats it with the anchor-repair + meta \
-            \ legs (state-dependent)."
+            (enforce (= executor (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                (format "Executor {} is not the owner of FVT {} (owner is {})"
+                    [executor fvt-id (ref-RPS::UR_FVT|OwnerKonto fvt-id)]))
+        )
+    )
+    (defun UEV_SetMosaicContext (fvt-id:string mosaic:bool)
+        @doc "C_SetMosaic: owner, can-upgrade, zero member-link-count."
         (let
             (
-                (r:module{IgnisCollectorV4} IGNIS)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
             )
-            (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-POOL|C_SyncTrueFungibleAnchors" "sync-anchors")
-                AQP|SC_NAME (r::URC_IsVirtualGasZero) output)
-        ))
-    (defun URCi_UpdateScoreMultipliers:object{IgnisCollectorV4.OutputCumulator} (output:[string])
-        @doc "Cost of re-setting a score's frozen/sleeping multipliers — a settings write, priced \
-            \ alongside the other one-shot score settings."
-        (let
+            (let
             (
-                (r:module{IgnisCollectorV4} IGNIS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                (can-upgrade:bool (UR_FVT|CanUpgrade fvt-id))
             )
-            (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-POOL|CC_UpdateScoreMultipliers" "setup")
-                AQP|SC_NAME (r::URC_IsVirtualGasZero) output)
-        ))
-    (defun URCi_BackfillScoreSlice:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiaries:[string] output:[string])
-        @doc "Gas leg for one re-rate slice. PRICED PER HOLDER, because that is what the \
-            \ transaction actually does — one target recomputation and one delta write each. A flat \
-            \ price would make a 1-account slice as expensive as a 40-account one and push callers \
-            \ toward the single shape the recipe exists to avoid."
-        (let
-            (
-                (r:module{IgnisCollectorV4} IGNIS)
-            )
-            (r::UDC_ConstructOutputCumulator
-                (* (dec (length beneficiaries))
-                   (r::UC_IgnisPrice "AQP-POOL|CCp_BackfillScoreSlice" "backfill"))
-                AQP|SC_NAME (r::URC_IsVirtualGasZero) output)
-        ))
-    (defun URCi_BeginScoreRevoke:object{IgnisCollectorV4.OutputCumulator} (output:[string])
-        @doc "Cost of vacating a score's pool slot to begin a revoke — a config write, priced with \
-            \ the other pool-settings ops."
-        (let
-            (
-                (r:module{IgnisCollectorV4} IGNIS)
-            )
-            (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-POOL|C_BeginScoreRevoke" "setup")
-                AQP|SC_NAME (r::URC_IsVirtualGasZero) output)
-        ))
-    (defun URCi_DrainScoreSlice:object{IgnisCollectorV4.OutputCumulator}
-        (accounts:[string] output:[string])
-        @doc "Gas leg for one drain slice. PRICED PER HOLDER, like the re-rate slice and for the \
-            \ same reason: the transaction does one read and one delta write per account, so a flat \
-            \ price would make a one-account slice cost what a forty-account slice costs and push \
-            \ callers toward the shape the recipe exists to avoid."
-        (let
-            (
-                (r:module{IgnisCollectorV4} IGNIS)
-            )
-            (r::UDC_ConstructOutputCumulator
-                (* (dec (length accounts))
-                   (r::UC_IgnisPrice "AQP-POOL|Cp_DrainScoreSlice" "backfill"))
-                AQP|SC_NAME (r::URC_IsVirtualGasZero) output)
-        ))
-    (defun URCi_FinalizeScoreRevoke:object{IgnisCollectorV4.OutputCumulator} (output:[string])
-        @doc "Cost of cutting the aqpool-link once a drain is complete — a config write."
-        (let
-            (
-                (r:module{IgnisCollectorV4} IGNIS)
-            )
-            (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-POOL|CC_FinalizeScoreRevoke" "setup")
-                AQP|SC_NAME (r::URC_IsVirtualGasZero) output)
-        ))
-    (defun URCi_SyncCollectableAnchors:object{IgnisCollectorV4.OutputCumulator} (output:[string])
-        @doc "Gas leg for the SF+NF anchor sync; exec concats it with the anchor-repair + \
-            \ meta legs (state-dependent). One component key is exact because \
-            \ AQP-POOL|C_SyncSemiFungibleAnchors and C_SyncNonFungibleAnchors are both 36.0."
-        (let
-            (
-                (r:module{IgnisCollectorV4} IGNIS)
-            )
-            (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-POOL|C_SyncSemiFungibleAnchors" "sync-anchors")
-                AQP|SC_NAME (r::URC_IsVirtualGasZero) output)
-        ))
-    (defun URCi_SyncTrueFungibleAnchorsFull:decimal (beneficiary-id:string dptf-id:string)
-        @doc "FULL reconstructed IGNIS ifp of C_SyncTrueFungibleAnchors: the read-only mirror of the exec's \
-            \ UDC_ConcatenateOutputCumulators [ico-ank ico-meta ico-gas]. ico-ank = ANK anchor-refresh (ignis|small \
-            \ x n-live, n-live = live TF anchors on dptf-id) reproducing XE_UpdateTrueFungibleUserAnchorValues; \
-            \ ico-meta = the biggest-tier sync-count stamp (XB_SetBenDptfAnkSyncCount); ico-gas = URCi_SyncTrueFungibleAnchors."
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                ;;
-                (n-live:integer (length (ref-ANK::UR_ANK|AnchorsForAsset dptf-id)))
-            )
-            (fold (+) 0.0
-                [ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator                                     ;; ico-ank
-                      (ref-IGNIS::UDC_ConstructOutputCumulator
-                          (ref-ANK::URC_TrueFungibleStakeAnchorRefreshIgnis n-live)
-                          AQP|SC_NAME (ref-IGNIS::URC_IsVirtualGasZero) []))
-                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator                                     ;; ico-meta
-                      (ref-IGNIS::UDC_LegCumulator "ank-sync-count-tf" AQP|SC_NAME))
-                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator                                     ;; ico-gas
-                      (URCi_SyncTrueFungibleAnchors [beneficiary-id dptf-id]))
-                ])
-        ))
-    (defun URCi_SyncCollectableAnchorsFull:decimal (beneficiary-id:string collectable-id:string)
-        @doc "FULL reconstructed IGNIS ifp of C_SyncCollectableAnchors (SF son=true / NF son=false — cost is \
-            \ son-independent). Read-only mirror of the exec's UDC_ConcatenateOutputCumulators [ico-ank ico-meta ico-gas]. \
-            \ ico-ank = ANK anchor-refresh (ignis|small x n-live, n-live = live anchors on collectable-id) reproducing \
-            \ XE_Resync{Semi,Non}FungibleUserAnchorValues (both use URC_TrueFungibleStakeAnchorRefreshIgnis); ico-meta = \
-            \ the biggest-tier sync-count stamp (XB_SetBenCollectableAnkSyncCount); ico-gas = URCi_SyncCollectableAnchors."
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                ;;
-                (n-live:integer (length (ref-ANK::UR_ANK|AnchorsForAsset collectable-id)))
-            )
-            (fold (+) 0.0
-                [ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator                                     ;; ico-ank
-                      (ref-IGNIS::UDC_ConstructOutputCumulator
-                          (ref-ANK::URC_TrueFungibleStakeAnchorRefreshIgnis n-live)
-                          AQP|SC_NAME (ref-IGNIS::URC_IsVirtualGasZero) []))
-                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator                                     ;; ico-meta
-                      (ref-IGNIS::UDC_LegCumulator "ank-sync-count-tf" AQP|SC_NAME))
-                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator                                     ;; ico-gas
-                      (URCi_SyncCollectableAnchors [beneficiary-id collectable-id]))
-                ])
-        ))
-    ;;{5.4}  Validate [UEV/CAP]
-    ;; [UEV] enforce
-    (defun UEV_ScoreDefinitionTargetMatchesPool (score-id:string asset-id:string)
-        @doc "Refuses a weight definition written against a collection the score's EMPLOYING POOL \
-            \ does not stake. No-op while the score is employed by no pool. \
-            \ \
-            \ WHY (2026-10-06). A score carries no asset-id -- identity resolves Score -> \
-            \ aqpool-link -> Pool -> asset-id -- and the definition write validates the collection \
-            \ for EXISTENCE only. Pair that with `undefined nonce => 0` rather than a failure and a \
-            \ mistyped collection id writes a full set of structurally valid rows that are NEVER \
-            \ read: green transaction, dead weights, no signal anywhere. \
-            \ \
-            \ TWO POINT READS, NO SCAN, DELIBERATELY. The complete check -- enumerate every asset \
-            \ this score has definitions for and reject any that is not the pool's -- needs a \
-            \ URH_ table scan, which would make every caller in its tree HEAVY (CC_/AA_ doubling) \
-            \ and drag a rename through Talos for a guard that runs on a cold path. This asks the \
-            \ cheap half of the question and gets the case that actually bites: writing weights \
-            \ for the wrong collection on a score that is already employed, i.e. one that may \
-            \ already have stakers. \
-            \ \
-            \ WHAT IT DOES NOT CATCH, stated so nobody reads more into it: definitions written \
-            \ BEFORE the score is employed (aqpool-link is BAR, so there is nothing to compare \
-            \ against -- the UI flags these as unverified), and an NF trait-key no staked nonce \
-            \ carries, which no id comparison can detect."
-        (let
-            (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                ;;
-                (aqpool:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
-            )
+            (enforce can-upgrade "FVT mosaic update requires can-upgrade true")
             (enforce
-                (or (= aqpool BAR) (= asset-id (UR_AQP|PoolAssetId aqpool)))
-                (format
-                    "Score {} is employed by pool {}, which stakes {} -- a definition for {} would score nothing"
-                    [score-id aqpool (if (= aqpool BAR) BAR (UR_AQP|PoolAssetId aqpool)) asset-id]
+                (= (ref-RPS::UR_FVT|MemberLinkCount fvt-id) 0)
+                "Cannot change mosaic while ScoreEntityLink rows exist"
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+        )
+    )
+    )
+    (defun UEV_DriftLockedScoreEntity (score-entity-type:integer score-entity-id:string)
+        @doc "Enforces that a score ENTITY is permanently drift-proof. For a singular score (type 1) \
+            \ that is its own drift-locked latch; for a TRIPLET (type 3) it is all THREE legs, \
+            \ because a triplet member's weight is the sum of its legs and one drifting leg moves \
+            \ the whole member. See AQP-SCORE's SCR|C>LOCK-SCORE-DRIFT for what the latch proves."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+            )
+            (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
+                (enforce
+                    (fold (and) true
+                        [
+                            (ref-SCR::UR_SCR|ScoreDriftLocked (ref-SCR::UR_SCR|TripletBronzeScoreId score-entity-id))
+                            (ref-SCR::UR_SCR|ScoreDriftLocked (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id))
+                            (ref-SCR::UR_SCR|ScoreDriftLocked (ref-SCR::UR_SCR|TripletGoldenScoreId score-entity-id))
+                        ]
+                    )
+                    "Every leg of the triplet must be drift-locked (AQP-SCR|C_LockScoreDrift) — a streaming FVT admits no member whose weight can move between stakes"
+                )
+                (enforce
+                    (ref-SCR::UR_SCR|ScoreDriftLocked score-entity-id)
+                    "Score must be drift-locked (AQP-SCR|C_LockScoreDrift) — a streaming FVT admits no member whose weight can move between stakes"
                 )
             )
         )
     )
-    (defun UEV_IssuePoolClassAndAsset (aqp-class:integer asset-id:string)
-        @doc "aqp-class 0..4 and asset-id existence / shape for that class (native id only at issue)."
-        (let
-            (
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (ref-SWP:module{SwapperV5} SWP)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                (ref-DPDC:module{DpdcV3} DPDC)
-                ;;
-                (p2:string (take 2 asset-id))
-                (is-class-ok:bool (contains aqp-class (enumerate 0 4)))
-                (is-native:bool
-                    (not
-                        (fold (or) false
-                            [(= p2 "F|") (= p2 "Z|") (= p2 "H|") (= p2 "V|") (= p2 "R|")]
-                        )
-                    )
-                )
-            )
-            (enforce
-                (fold (and) true
-                    [
-                        is-class-ok
-                        is-native
-                        (if (<= aqp-class 2)
-                            (enforce-one
-                                "Invalid pool issue asset-id for aqp-class"
-                                [
-                                    (enforce
-                                        (fold (and) true
-                                            [
-                                                (= aqp-class 0)
-                                                (contains p2 ["S|" "W|" "P|"])
-                                                (= asset-id (ref-SWP::UR_TokenLP (ref-SWP::UR_GetLpSwpair asset-id)))
-                                            ]
-                                        )
-                                        "class 0 asset-id must be native LP nomenclature matching its swap pair"
-                                    )
-                                    (enforce
-                                        (fold (and) true
-                                            [
-                                                (= aqp-class 1)
-                                                (not (contains p2 ["S|" "W|" "P|"]))
-                                            ]
-                                        )
-                                        "class 1 asset-id must be a non-LP DPTF"
-                                    )
-                                    (enforce
-                                        (fold (and) true
-                                            [
-                                                (= aqp-class 2)
-                                                (not
-                                                    (fold (or) false
-                                                        [
-                                                            (= (take 2 (ref-DPOF::UR_Ticker asset-id)) "Z|")
-                                                            (= (take 2 (ref-DPOF::UR_Ticker asset-id)) "H|")
-                                                        ]
-                                                    )
-                                                )
-                                            ]
-                                        )
-                                        "class 2 asset-id must not be a sleeping or hibernating DPOF collection"
-                                    )
-                                ]
-                            )
-                            true
-                        )
-                    ]
-                )
-                "Invalid pool issue aqp-class or asset-id"
-            )
-            (if (or (= aqp-class 0) (= aqp-class 1))
-                (ref-DPTF::UEV_id asset-id)
-                (if (= aqp-class 2)
-                    (ref-DPOF::UEV_id asset-id)
-                    (if (= aqp-class 3)
-                        (ref-DPDC::UEV_id asset-id true)
-                        (ref-DPDC::UEV_id asset-id false)
-                    )
-                )
-            )
+    (defun UEV_StreamEligibleMemberOk (fvt-id:string score-entity-type:integer score-entity-id:string)
+        @doc "The membership half of the streaming invariant: while an FVT is stream-eligible, every \
+            \ member it carries must be drift-locked, so admitting or re-enabling a drift-capable \
+            \ one is refused. On an FVT that is NOT latched this is a no-op -- the latch is opt-in \
+            \ and costs an un-latched aggregator nothing. \
+            \ \
+            \ This is what makes the invariant LOCALLY checkable: the latch proves it once over the \
+            \ membership that existed then, and this keeps it true for every membership change \
+            \ afterwards -- no reverse index, no cross-module lock, nothing reaching into assets \
+            \ the FVT owner does not own."
+        (if (UR_FVT|StreamEligible fvt-id)
+            (UEV_DriftLockedScoreEntity score-entity-type score-entity-id)
+            true
         )
     )
-    (defun UEV_AddScorePoolAndScore (pool-id:string score-id:string slot-index:integer)
-        @doc "Validates slot-index is the first free slot (caller supplies index from one URC_FirstFreeScoreSlotIndex); \
-            \ score exists with BAR aqpool-link; score-class matches pool; class-0 lp-denominator fits pool LP pair."
+    (defun UEV_FarmMembershipOk
+        (fvt-id:string score-entity-type:integer score-entity-id:string)
+        @doc "THE FARM TEMPLATE GATE -- one predicate, called from every CLIENT FUNCTION that \
+            \ can put a member into a farm: C_AddScoreEntity, C_RegisterScoreEntity, \
+            \ C_AdmitScoreEntity, and the enable branch of C_ToggleScoreEntityLink. \
+            \ \
+            \ CALLED FROM THE `C_` BODIES AND NOT FROM THE DEFCAPS, and the exception is forced: the \
+            \ unlatched branch needs the ENABLED-MEMBER COUNT, which is a `select`, and PACT REFUSES A \
+            \ TABLE SCAN INSIDE A DEFCAP acquired in a nested capability context (MEASURED). THE COST: \
+            \ a FIFTH door added later does NOT inherit this gate -- it must call this explicitly. \
+            \ \
+            \ BOTH SITES OR NEITHER -- guarding admission alone is walked around in three steps (add a \
+            \ conforming score, disable it, enable a non-conforming one), which is why \
+            \ `UEV_StreamEligibleMemberOk` sits beside it. CLASS 0 ONLY: a vault or treasury is \
+            \ single-user by construction, so there is nobody to protect it from. \
+            \ \
+            \ TWO STATES, and the unlatched one is the subtle half: \
+            \   LATCHED    the candidate must match the pinned shape. \
+            \   UNLATCHED  the farm must have NO enabled member yet -- which is what forces the latch \
+            \              to happen while there is still exactly one member to take the template FROM. \
+            \ Disabling the lone member returns the farm to the first branch, the escape hatch for a \
+            \ wrong first pick -- available right up until the latch. \
+            \ Full note: fvt-design-notes.md 23"
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                (ref-SWP:module{SwapperV5} SWP)
-                ;;
-                (aqp-class:integer (UR_AQP|PoolAqpClass pool-id))
-                (asset-id:string (UR_AQP|PoolAssetId pool-id))
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
             )
-            (enforce
-                (fold (and) true
-                    [
-                        (contains slot-index (enumerate 0 6))
-                        (= (URC_PoolScoreSlotValue pool-id slot-index) BAR)
-                        (URC_PriorScoreSlotsOccupied pool-id slot-index)
-                    ]
-                )
-                "Invalid or unavailable score slot index for pool"
-            )
-            ;;PRODUCED-TRIAGED (_eagerlet --produced, 2026-09-16): this message claims EXISTENCE, and a
-            ;;hard read of the same subject raises before it can say so. Not actionable in isolation --
-            ;;it is one of SEVEN AQP guards sharing one root cause and one blocker: the readers are
-            ;;shared with the INFO_ previews, and `Stage_02/[6.5]_AQP-INFO.repl` is DELIBERATELY
-            ;;fixture-free (it passes "SCR-x"/"DPNF-x" to all 83 AQP readers because AQP prices are
-            ;;argument-independent) and PINS those aborts. Defaulting a shared reader turns a pinned
-            ;;expect-failure red. Full reasoning at 02_SCORE.pact's SCR|XI>X_ISSUE-NF-SCORE-DEFINITION
-            ;;and DEFECT-LEDGER G-37..G-41 + 7.2b; 7.3 records the same blocker for RT-K-007's preview half.
-            (enforce
-                (fold (and) true
-                    [
-                        (= (ref-SCR::UR_SCR|ScoreScoreId score-id) score-id)
-                        (= (ref-SCR::UR_SCR|ScoreAqpoolLink score-id) BAR)
-                        (= (ref-SCR::UR_SCR|ScoreClass score-id) aqp-class)
-                        (not (contains score-id (URC_PoolActiveScoreIds pool-id)))
-                    ]
-                )
-                "Invalid score-id for pool assignment (missing score, class mismatch, aqpool-link set, or duplicate slot)"
-            )
-            (enforce
-                (if (= aqp-class 0)
+            (if (or (!= (ref-RPS::UR_FVT|FvtClass fvt-id) 0)
+                    (!= (ref-RPS::UR_FVT|DsaFamilyId fvt-id) BAR))
+                true
+                (if (ref-RPS::URC_FvtIzLatched fvt-id)
+                    (enforce
+                        (= (ref-RPS::URC_FarmTemplateFields fvt-id)
+                           (ref-RPS::URC_ScoreEntityTemplateFields score-entity-type score-entity-id))
+                        "Farm template: this score's shape does not match the one this farm was latched to")
                     (let
                         (
-                            (lp-denom:string (ref-SCR::UR_SCR|ScoreLpDenominator score-id))
-                            (swpair:string (ref-SWP::UR_GetLpSwpair asset-id))
-                            (pool-tokens:[string] (ref-SWP::UR_PoolTokens swpair))
+                            (ignore:bool true)
                         )
-                        (contains lp-denom pool-tokens)
+                        (enforce (ref-RPS::URC_FvtMemberCountsCoherent fvt-id)
+                            "Farm member counters disagree with the membership: call AQP-FVT|CC_RecomputeMemberCounts on this farm first")
+                        (enforce
+                            (= (ref-RPS::URC_FvtEnabledMemberCount fvt-id) 0)
+                            "Farm has an enabled member and no template: latch the template before adding a second score")
                     )
-                    true
                 )
-                "Class 0 score lp-denominator must appear in the swap pair for the pool native LP asset-id"
             )
         )
     )
-    (defun UEV_RevokeScorePoolAndScore (pool-id:string score-id:string slot-index:integer)
-        @doc "Validates slot-index holds score-id with aqpool-link = pool-id, zero totals, fvt-link BAR, \
-            \ and no employed peer has boost-link = score-id (revoke dependents before hub)."
+    (defun UEV_AddScoreEntityContext
+        (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal)
+        @doc "The original four-argument gate, preserved: claimant = the FVT owner. \
+            \ KEPT AS A WRAPPER rather than resignatured because adding `claimant` broke TWENTY- \
+            \ TWO direct call sites across five REPL suites -- assertions that call the validator \
+            \ straight to reach ONE enforce. Pact turns the arity mismatch into a partial \
+            \ application, so each died with \"Expected Pact Value, got closure\": a type error \
+            \ standing where a named refusal used to be. Those assertions pin WHICH enforce \
+            \ fires; rewriting them to pass an owner they do not care about would re-baseline \
+            \ what they prove. `_callarity.py` catches this class and was not consulted."
+        (UEV_AddScoreEntityContextFor fvt-id score-entity-type score-entity-id swpair ghost-weight
+            (RPS.UR_FVT|OwnerKonto fvt-id))
+    )
+    (defun UEV_AddScoreEntityScoreContext
+        (fvt-id:string score-id:string swpair:string ghost-weight:decimal)
+        @doc "Four-argument twin of UEV_AddScoreEntityScoreContextFor: claimant = the FVT owner."
+        (UEV_AddScoreEntityScoreContextFor fvt-id score-id swpair ghost-weight
+            (RPS.UR_FVT|OwnerKonto fvt-id))
+    )
+    (defun UEV_AddScoreEntityTripletContext
+        (fvt-id:string triplet-id:string swpair:string ghost-weight:decimal)
+        @doc "Four-argument twin of UEV_AddScoreEntityTripletContextFor: claimant = the FVT owner."
+        (UEV_AddScoreEntityTripletContextFor fvt-id triplet-id swpair ghost-weight
+            (RPS.UR_FVT|OwnerKonto fvt-id))
+    )
+    (defun UEV_AddScoreEntityContextFor
+        (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal claimant:string)
+        @doc "Unified admission context: type 1 = score rules; type 3 = triplet rules + SCR fvt-links. \
+            \ \
+            \ <claimant> IS THE ACCOUNT THAT MUST OWN THE SCORE, and it is a PARAMETER rather than \
+            \ `fvt-owner` because three different parties can legitimately be offering a score to \
+            \ an FVT and the rest of this gate is identical for all three: \
+            \ \
+            \   C_AddScoreEntity        claimant = the FVT OWNER adding their own score (vaults, \
+            \                           treasuries, and a farm owner's own LP) -- the original \
+            \                           behaviour, unchanged. \
+            \   C_RegisterScoreEntity   claimant = the REGISTRANT, a pool operator offering their \
+            \                           own LP score to somebody else's farm. \
+            \   C_AdmitScoreEntity      claimant = the stored registrant, re-checked because a \
+            \                           score can be linked elsewhere between register and admit. \
+            \ \
+            \ Parameterising it is what stops the farm path from needing a SECOND copy of the \
+            \ structural rules, which is the duplication this subsystem has paid for repeatedly. \
+            \ \
+            \ SIGNATURE ENFORCEMENT IS NOT HERE. It moved to the capabilities, where authorisation \
+            \ belongs: at admission the FARM OWNER signs while the SCORE belongs to the registrant, \
+            \ so a `CAP_EnforceAccountOwnership claimant` inside this gate would make admission \
+            \ impossible."
+        (if (= score-entity-type CT_SCORE_ENTITY_SCORE)
+            (UEV_AddScoreEntityScoreContextFor fvt-id score-entity-id swpair ghost-weight claimant)
+            (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
+                (UEV_AddScoreEntityTripletContextFor fvt-id score-entity-id swpair ghost-weight claimant)
+                (enforce false "score-entity-type must be 1 (score) or 3 (triplet)")
+            )
+        )
+    )
+    (defun UEV_AddScoreEntityScoreContextFor
+        (fvt-id:string score-id:string swpair:string ghost-weight:decimal claimant:string)
+        @doc "Validates the context for linking a SCORE entity to <fvt-id>: score-owner matches FVT-owner, \
+            \ membership mode admits scores (or mosaic), no pre-existing link, score class matches FVT class, \
+            \ correct <swpair>, and the class-0 farm rule (lp-denominator = common-denominator + positive \
+            \ ghost-weight) vs the vault/treasury rule (swpair | + zero ghost-weight). Enforces FVT-owner ownership."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
             )
-            (enforce (!= slot-index -1) "score-id is not assigned to pool")
+            (let
+            (
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (fvt-class:integer (ref-RPS::UR_FVT|FvtClass fvt-id))
+                (score-owner:string (ref-SCR::UR_SCR|ScoreOwnerKonto score-id))
+                (score-class:integer (ref-SCR::UR_SCR|ScoreClass score-id))
+                (fvt-link:string (ref-SCR::UR_SCR|ScoreFvtLink score-id))
+                (aqpool-link:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
+                (lp-denom:string (ref-SCR::UR_SCR|ScoreLpDenominator score-id))
+                (common-denom:string (UR_FVT|CommonDenominator fvt-id))
+                (expected-swpair:string (URC_ResolveScoreEntitySwpair CT_SCORE_ENTITY_SCORE score-id fvt-class))
+            )
+            (enforce (= score-owner claimant) "Score owner must match the account offering it")
+            (enforce
+                (or (ref-RPS::UR_FVT|Mosaic fvt-id)
+                    (let
+                        (
+                            (mode:string (ref-RPS::UR_FVT|MembershipMode fvt-id))
+                        )
+                        (or (= mode CT_MEMBERSHIP_MODE_BAR) (= mode CT_MEMBERSHIP_MODE_SCORE))
+                    ))
+                "Non-mosaic FVT locked to score membership only")
             (enforce
                 (fold (and) true
-                    [
-                        (contains slot-index (enumerate 0 6))
-                        (= (URC_PoolScoreSlotValue pool-id slot-index) score-id)
-                        (= (ref-SCR::UR_SCR|ScoreAqpoolLink score-id) pool-id)
-                        (= (ref-SCR::UR_SCR|ScoreTotalBaseScore score-id) 0.0)
-                        (= (ref-SCR::UR_SCR|ScoreTotalBoostedScore score-id) 0.0)
-                        (= (ref-SCR::UR_SCR|ScoreTotalDebScore score-id) 0.0)
-                        (= (ref-SCR::UR_SCR|ScoreNzsCount score-id) 0)
-                        (= (ref-SCR::UR_SCR|ScoreFvtLink score-id) BAR)
-                        (URC_NoEmployedBoostLinkTarget pool-id score-id)
-                    ]
-                )
-                "Invalid score revoke for pool (slot, aqpool-link, zero totals, fvt-link, or boost-link dependents)"
-            )
+                    [(not (ref-RPS::URC_FvtScoreEntityLinkRowExists fvt-id score-id))
+                     (= fvt-link BAR) (!= aqpool-link BAR)
+                     (URC_ScoreClassMatchesFvtClass fvt-class score-class)
+                     (= swpair expected-swpair)])
+                "Invalid AddScoreEntity score: row exists, links, class, or swpair mismatch")
+            (if (= fvt-class 0)
+                (enforce (fold (and) true [(= lp-denom common-denom) (> ghost-weight 0.0)])
+                    "Farm score: lp-denominator and ghost weight required")
+                (enforce (fold (and) true [(= swpair "|") (= ghost-weight 0.0)])
+                    "Vault/Treasury score: swpair | and zero ghost weight"))
         )
     )
-    (defun UEV_AQP|ScoreMxChangeSafe (score-id:string)
-        @doc "HEAVY. Refuses a multiplier change while any frozen, sleeping or hibernating position exists on the score -- the condition under which nothing can yet be mis-rated. \
-            \ \
-            \ THE SCAN IS BOUND BEFORE THE `enforce`, AND IT HAS TO BE. Pact evaluates an \
-            \ `enforce` CONDITION in read-only/sys-only mode, where a table scan is refused \
-            \ outright -- `select` there aborts the transaction with \"Operation disallowed in \
-            \ read-only or sys-only mode\". Binding the result in a `let` first moves the scan \
-            \ out of that mode, which is exactly what the tree already does for \
-            \ `URC_PoolStakeAdmissionOk` (`(enforce stake-admission-ok ...)`). \
-            \ \
-            \ MEASURED, AND THE OBVIOUS DIAGNOSIS WAS WRONG. The first reading of the abort was \
-            \ \"a defcap cannot run a select\", so these checks were moved out of their \
-            \ capabilities -- and failed in exactly the same way from a function body, because \
-            \ the capability was never the problem. A bound scan works fine inside a defcap. \
-            \ What cannot work, anywhere, is a scan as the argument to `enforce`. \
-            \ \
-            \ It stayed hidden because the only fixture that reached the multiplier gate used a \
-            \ score whose pool link was BAR, which short-circuits before the scan. Every score \
-            \ actually linked to a pool would have aborted on chain."
+    )
+    (defun UEV_AddScoreEntityTripletContextFor
+        (fvt-id:string triplet-id:string swpair:string ghost-weight:decimal claimant:string)
+        @doc "Validates the context for linking a TRIPLET entity to <fvt-id>: triplet is issued with a category \
+            \ matching the FVT class, membership mode admits the triplet kind (true vs standard, or mosaic), \
+            \ silver-owner matches FVT-owner, no pre-existing link, silver has an aqpool link, all three \
+            \ (bronze/silver/golden) score fvt-links are BAR, correct <swpair>, and the class-0 farm vs \
+            \ vault/treasury weight rule. Enforces FVT-owner ownership."
+        (let ((ref-SCR:module{AcquisitionScoresV15} AQP-SCORE))
+            (enforce (ref-SCR::URC_TripletExists triplet-id) "Triplet must be issued in AQP-SCORE"))
         (let
             (
-                (safe:bool (URC_AQP|ScoreMxChangeSafe score-id))
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
             )
+            (let
+            (
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (fvt-class:integer (ref-RPS::UR_FVT|FvtClass fvt-id))
+                (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id))
+                (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id))
+                (golden-id:string (ref-SCR::UR_SCR|TripletGoldenScoreId triplet-id))
+                (triplet-cat:string (ref-SCR::UR_SCR|TripletCategory triplet-id))
+                (is-true-triplet:bool (ref-SCR::UR_SCR|TripletTrueTriplet triplet-id))
+                (silver-owner:string (ref-SCR::UR_SCR|ScoreOwnerKonto silver-id))
+                (silver-aqpool:string (ref-SCR::UR_SCR|ScoreAqpoolLink silver-id))
+                (common-denom:string (UR_FVT|CommonDenominator fvt-id))
+                (silver-lp-denom:string (ref-SCR::UR_SCR|ScoreLpDenominator silver-id))
+                (expected-swpair:string (URC_ResolveScoreEntitySwpair CT_SCORE_ENTITY_TRIPLET triplet-id fvt-class))
+            )
+            (enforce (ref-SCR::URC_TripletCategoryMatchesFvtClass triplet-cat fvt-class) "Triplet category must match FVT class")
             (enforce
-                safe
-                "A frozen, sleeping or hibernating position exists for this score -- re-rate it first"
-            )
-        )
-    )
-    (defun UEV_AQP|ScoreDrainComplete (pool-id:string score-id:string)
-        @doc "HEAVY. Refuses to cut a score's aqpool-link while any holder still carries weight for it -- the last moment at which the remaining work is discoverable, since the link is what tells the orphan scan which pool those rows belong to. \
-            \ \
-            \ THE SCAN IS BOUND BEFORE THE `enforce`, AND IT HAS TO BE. Pact evaluates an \
-            \ `enforce` CONDITION in read-only/sys-only mode, where a table scan is refused \
-            \ outright -- `select` there aborts the transaction with \"Operation disallowed in \
-            \ read-only or sys-only mode\". Binding the result in a `let` first moves the scan \
-            \ out of that mode, which is exactly what the tree already does for \
-            \ `URC_PoolStakeAdmissionOk` (`(enforce stake-admission-ok ...)`). \
-            \ \
-            \ MEASURED, AND THE OBVIOUS DIAGNOSIS WAS WRONG. The first reading of the abort was \
-            \ \"a defcap cannot run a select\", so these checks were moved out of their \
-            \ capabilities -- and failed in exactly the same way from a function body, because \
-            \ the capability was never the problem. A bound scan works fine inside a defcap. \
-            \ What cannot work, anywhere, is a scan as the argument to `enforce`. \
-            \ \
-            \ It stayed hidden because the only fixture that reached the multiplier gate used a \
-            \ score whose pool link was BAR, which short-circuits before the scan. Every score \
-            \ actually linked to a pool would have aborted on chain."
-        (let
-            (
-                (remaining:integer (length (URHC_AQP|ScoreDrainOutstanding pool-id score-id)))
-            )
-            (enforce
-                (= remaining 0)
-                "Drain is not complete: holders still carry weight for this score"
-            )
-        )
-    )
-    (defun UEV_AQP|NoLiveStakeOfAsset (dpsf-id:string)
-        @doc "HEAVY. Refuses an equity share-count change while any pool still holds a live stake of the collection. \
-            \ \
-            \ WHY THIS GATE EXISTS. A score's base is an ACCUMULATED SIGNED DELTA, and the equity \
-            \ leg weighs a position at the LIVE share value -- `URCx_EquityShareRawWeight` reads \
-            \ nonce-1 supply at call time. So a stake that added W(m) is reversed by an unstake \
-            \ computing W(m'), and the row keeps the difference. MEASURED on the DHCompany \
-            \ fixture: stake 5 tier-6 units at m=1, issue 1,000,000 shares, unstake in full -- \
-            \ base lands on -10,000 and the score total with it. \
-            \ \
-            \ THE SAME GATE ALREADY EXISTS ONE INPUT OVER. `SCR|C>UPDATE-MULTIPLIERS` refuses a \
-            \ multiplier change for exactly this reason and spells the arithmetic out in its own \
-            \ doc. Share count is a SECOND input to the same formula that simply never got the \
-            \ gate, because when the equity leg was written the share count could not move. \
-            \ \
-            \ HEAVY, AND DELIBERATELY SO (StoicSyntax 19.3). A maintained per-asset aggregate \
-            \ could replace the scan, but it would cost a new table, a table-creation step and a \
-            \ backfill of live positions -- and would put a write on the daily-hot stake path to \
-            \ spare a rare creator-only governance op. Issuance is not a hot path; staking is. \
-            \ \
-            \ THE SCAN IS BOUND BEFORE THE `enforce`, AND IT HAS TO BE. Pact evaluates an \
-            \ `enforce` CONDITION in read-only mode, where `select` aborts outright. Same shape \
-            \ as `UEV_AQP|ScoreMxChangeSafe`, which records the same lesson."
-        (let
-            (
-                (blocking:[string] (URH_AQP|DpsfStakedPools dpsf-id))
-            )
-            (enforce
-                (= (length blocking) 0)
-                (format
-                    "{} is staked in {} -- vacate or unstake these pools before changing its share count"
-                    [dpsf-id blocking]
-                )
-            )
-        )
-    )
-    (defun UEV_BeginScoreRevoke (pool-id:string score-id:string slot-index:integer)
-        @doc "Validates the STRUCTURAL half of a revoke: the slot really holds this score, the \
-            \ score links back, it is not wired into an FVT, and no employed peer boosts off it. \
-            \ \
-            \ EVERYTHING `UEV_RevokeScorePoolAndScore` CHECKS EXCEPT THE ZERO TOTALS, and the \
-            \ omission is the entire purpose. That validator refuses a score any holder still \
-            \ carries weight for -- correctly, because revoking it would strand that weight in the \
-            \ score's totals and its `nzs-count` with nothing left to reverse it. But it also made \
-            \ revoke UNREACHABLE on a pool anybody had staked into: there was no legitimate way to \
-            \ get the totals to zero, since an admin cannot unstake on a holder's behalf. \
-            \ \
-            \ So the zero-totals requirement moves from a precondition to a GOAL: this begins the \
-            \ revoke by vacating the slot, the drain sweep retires the holders in parallel slices, \
-            \ and `CC_FinalizeScoreRevoke` cuts the link once the work is provably done. The totals \
-            \ still have to be zero before the link goes -- just later, and reachably."
-        (let
-            (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-            )
-            (enforce (!= slot-index -1) "score-id is not assigned to pool")
+                (or (ref-RPS::UR_FVT|Mosaic fvt-id)
+                    (let
+                        (
+                            (mode:string (ref-RPS::UR_FVT|MembershipMode fvt-id))
+                        )
+                        (fold (or) false
+                            [(= mode CT_MEMBERSHIP_MODE_BAR)
+                             (and (= mode CT_MEMBERSHIP_MODE_TRUE_TRIPLET) is-true-triplet)
+                             (and (= mode CT_MEMBERSHIP_MODE_STANDARD_TRIPLET) (not is-true-triplet))])
+                    ))
+                "Non-mosaic FVT membership mode mismatch for triplet admission")
             (enforce
                 (fold (and) true
-                    [
-                        (contains slot-index (enumerate 0 6))
-                        (= (URC_PoolScoreSlotValue pool-id slot-index) score-id)
-                        (= (ref-SCR::UR_SCR|ScoreAqpoolLink score-id) pool-id)
-                        (= (ref-SCR::UR_SCR|ScoreFvtLink score-id) BAR)
-                        (URC_NoEmployedBoostLinkTarget pool-id score-id)
-                    ]
-                )
-                "Invalid score revoke-begin for pool (slot, aqpool-link, fvt-link, or boost-link dependents)"
-            )
+                    [(= silver-owner claimant)
+                     (not (ref-RPS::URC_FvtScoreEntityLinkRowExists fvt-id triplet-id))
+                     (!= silver-aqpool BAR) (= swpair expected-swpair)
+                     (= (ref-SCR::UR_SCR|ScoreFvtLink bronze-id) BAR)
+                     (= (ref-SCR::UR_SCR|ScoreFvtLink silver-id) BAR)
+                     (= (ref-SCR::UR_SCR|ScoreFvtLink golden-id) BAR)])
+                "Invalid AddScoreEntity triplet: row exists, links, or swpair mismatch")
+            (if (= fvt-class 0)
+                (enforce (fold (and) true [(= silver-lp-denom common-denom) (> ghost-weight 0.0)])
+                    "Farm triplet: lp-denominator and ghost weight required")
+                (enforce (fold (and) true [(= swpair "|") (= ghost-weight 0.0)])
+                    "Vault/Treasury triplet: swpair | and zero ghost weight"))
         )
     )
-    (defun UEV_StakeBeneficiaryAccount (beneficiary-id:string)
-        @doc "Stake paths: beneficiary must exist and be an activated standard (non-principal) Ouronet account."
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::UEV_EnforceAccountExists beneficiary-id)
-            (ref-DALOS::UEV_EnforceAccountType beneficiary-id false)
-        )
     )
-    (defun UEV_StakeTrueFungibleDptfLeg (dptf-id:string)
-        @doc "Reject R| reserved; validate DPTF id exists via DPTF::UEV_id."
+    (defun UEV_IssueMultipletFamilyContext
+        (
+            token-0-id:string
+            token-1-id:string
+            token-2-id:string
+            ats-0-1-id:string
+            ats-1-2-id:string
+        )
+        @doc "C_IssueMultipletFamily: distinct issued DPTF ids, distinct ATS pairs; ATS ladder must match Coil/Curl chain. \
+            \ BOTH ATS PAIRS MUST HAVE HIBERNATION OFF, and that is a CORRECTNESS gate rather than a \
+            \ preference: the collect ladder can only ever use Coil/Curl, whose own capabilities refuse \
+            \ on hibernation, and their hibernated counterparts (Brumate / Constrict) take a `dayz` \
+            \ lockup argument no collect can supply. A family built over a hibernated pair is not merely \
+            \ suboptimal, it is UNCOLLECTABLE. Checked here, at family issue, because that is the one \
+            \ place the operator names the pairs. \
+            \ \
+            \ NOT SUFFICIENT, AND THE GAP IS STRUCTURAL: ATS|S>CONTROL -> XI_Control can switch \
+            \ hibernation ON afterwards, and the symmetric guard is NOT reachable across the \
+            \ Stage-1 / Stage-2 deploy boundary. Recorded, not attempted. \
+            \ Full note: fvt-design-notes.md 29"
         (let
             (
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-ATS:module{AutostakeV4} ATS)
             )
-            (enforce (not (URC_DptfStakeIsReservedLeg dptf-id)) "Reserved DPTF (R|) cannot be staked")
-            (ref-DPTF::UEV_id dptf-id)
-        )
-    )
-    (defun UEV_StakeOrtoFungibleDpofLeg (dpof-id:string)
-        @doc "Validate issued DPOF id via DPOF::UEV_id."
-        (let
-            (
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-            )
-            (ref-DPOF::UEV_id dpof-id)
-        )
-    )
-    (defun UEV_StakeCollectableLeg (collectable-id:string son:bool)
-        @doc "Validate issued DPDC collectable id via DPDC::UEV_id."
-        (let
-            (
-                (ref-DPDC:module{DpdcV3} DPDC)
-            )
-            (ref-DPDC::UEV_id collectable-id son)
-        )
-    )
-    ;;
-    (defun UEV_ExecutorIzPoolOwner (executor:string pool-id:string)
-        @doc "Enforces that <executor> IS the pool's owner konto -- the SAME value CAP_PoolOwner \
-            \ resolves and key-checks, read through the same URC_ so the two can never disagree. \
-            \ It does not REPLACE that gate: CAP_PoolOwner proves the signer holds the owner's key, \
-            \ this proves the named actor IS that owner. Both are needed, because they are not the \
-            \ same question -- a sovereign asset's owner is a SMART account whose key a human holds, \
-            \ so the key check passes for an account the caller never names (see 01_ANK, 2026-09-20)."
-        (enforce (= executor (URC_AqpOwnerKonto pool-id))
-            (format "Executor {} is not the owner of pool {} (owner is {})"
-                [executor pool-id (URC_AqpOwnerKonto pool-id)]))
-    )
-    (defun UEV_ExecutorIzAqpAssetOwner (executor:string aqp-class:integer asset-id:string)
-        @doc "Issue-time form of UEV_ExecutorIzPoolOwner: the pool does not exist yet, so the \
-            \ authority is derived from the canonical asset for <aqp-class>/<asset-id>, mirroring \
-            \ CAP_AqpAssetOwner."
-        (enforce (= executor (URC_AqpOwnerKontoFromClassAndAsset aqp-class asset-id))
-            (format "Executor {} is not the owner of the canonical asset {} (owner is {})"
-                [executor asset-id (URC_AqpOwnerKontoFromClassAndAsset aqp-class asset-id)]))
-    )
-    (defun CAP_AqpAssetOwner (aqp-class:integer asset-id:string)
-        @doc "Issue / pre-pool: tx sender must own the canonical asset for aqp-class and asset-id."
-        (let 
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership (URC_AqpOwnerKontoFromClassAndAsset aqp-class asset-id))
-        )
-    )
-    (defun CAP_PoolOwner (pool-id:string)
-        @doc "Post-issue pool governance: tx sender must own the canonical asset behind pool-id (URC_AqpOwnerKonto)."
-        (let 
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership (URC_AqpOwnerKonto pool-id))
-        )
-    )
-    (defun CAP_StakeOwner (owner-id:string)
-        @doc "Stake / unstake: tx sender must own owner-id (depositor of tokens)."
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership owner-id)
-        )
-    )
-    ;;{5.5}  Write [W]
-    ;; [W]   write
-    ;;
-    ;; Twelve blocks — one per deftable (table order). Within each block: WI → WW → WU → WU2+ (only when needed).
-    ;; WU lists every schema field: defun when used; comment when [.], select key, or mutates via WW_*.
-    ;;
-    (defun WI_Pool:string
-        (pool-id:string row:object{AcquisitionSchemasV10.AQP|Schema})
-        @doc "Insert AQP|T|Pool full row (issue only)."
-        (require-capability (SECURE))
-        (insert AQP|T|Pool pool-id row)
-    )
-    ;; WW_Pool — not used: issue path is WI_Pool; other paths use WU_*.
-    (defun WU_Pool|StakeEnabled:string
-        (pool-id:string enabled:bool)
-        @doc "Update stake-enabled on AQP|T|Pool."
-        (require-capability (SECURE))
-        (update AQP|T|Pool pool-id {"stake-enabled": enabled})
-    )
-    (defun WU_Pool|DelegationFloor:string
-        (pool-id:string lock:decimal)
-        @doc "Update delegation-floor on AQP|T|Pool. Non-zero = the agency is OPEN and its \
-            \ operator's collateral is locked; 0.0 = ordinary pool, or an agency CLOSED and its \
-            \ operator free to exit."
-        (require-capability (SECURE))
-        (update AQP|T|Pool pool-id {"delegation-floor": lock})
-    )
-    (defun WU_Pool|SweepInProgress:string
-        (pool-id:string flag:bool)
-        @doc "Update sweep-in-progress on AQP|T|Pool (the re-score sweep freeze)."
-        (require-capability (SECURE))
-        (update AQP|T|Pool pool-id {"sweep-in-progress": flag})
-    )
-    (defun WU_Pool|ScoreSlot:string
-        (pool-id:string slot-index:integer score-id:string)
-        @doc "Write score-id into one pool score slot (0=primary .. 6=septenary)."
-        (require-capability (SECURE))
-        (update AQP|T|Pool pool-id (UC_PoolScoreSlotPatch slot-index score-id))
-    )
-    (defun WU4_Pool|VacateJobState:string
-        (pool-id:string vacate-in-progress:bool)
-        @doc "Update vacate-in-progress on AQP|T|Pool."
-        (require-capability (SECURE))
-        (update AQP|T|Pool pool-id
-            {"vacate-in-progress"   : vacate-in-progress}
-        )
-    )
-    (defun WU_Pool|Nns:string
-        (pool-id:string delta:integer)
-        @doc "#FP1: add <delta> to the pool nns occupancy counter. Defensive no-op on amount pools (nns=-1) — the \
-            \ nonce-tracker slot writers only call this for class 2/3/4, on a 0<->occupied position transition."
-        (require-capability (SECURE))
-        (let
-            (
-                (cur:integer (at "nns" (read AQP|T|Pool pool-id ["nns"])))
-            )
-            (if (= cur -1)
-                "nns N/A (amount pool)"
-                (update AQP|T|Pool pool-id {"nns" : (+ cur delta)})
-            )
-        )
-    )
-    (defun WU_User|Unn:string
-        (pool-id:string beneficiary-id:string delta:integer)
-        @doc "Vacate-v2 §4: add <delta> to the (pool, beneficiary) occupancy counter, in lockstep with the \
-            \ pool nns. Defensive no-op on amount pools (pool nns=-1, i.e. LP) — the tracker slot writers call \
-            \ this only on a 0<->occupied transition for occupancy-tracked pools (class 1/2/3/4)."
-        (require-capability (SECURE))
-        (if (= (at "nns" (read AQP|T|Pool pool-id ["nns"])) -1)
-            "unn N/A (amount pool)"
-            (with-default-read AQP|T|UserOccupancy (UCk_UserOccupancy pool-id beneficiary-id)
-                {"unn" : 0} {"unn" := cur}
-                (write AQP|T|UserOccupancy (UCk_UserOccupancy pool-id beneficiary-id)
-                    (UDC_AQP|UserOccupancy (+ cur delta) pool-id beneficiary-id))
-            )
-        )
-    )
-    (defun WU_Pool|Occupancy:string
-        (pool-id:string beneficiary-id:string delta:integer)
-        @doc "Vacate-v2: advance BOTH occupancy counters in lockstep on a tracker 0<->occupied transition — the \
-            \ pool nns (#FP1) and the (pool, beneficiary) unn (§4). Both share the nns=-1 LP guard internally, so \
-            \ this is a no-op on amount pools. The single call every tracker slot writer makes on a transition."
-        (require-capability (SECURE))
-        (WU_Pool|Nns pool-id delta)
-        (WU_User|Unn pool-id beneficiary-id delta)
-    )
-    (defun WU7_Pool|ScoreSlots:string
-        (pool-id:string
-            score-primary:string
-            score-secondary:string
-            score-tertiary:string
-            score-quaternary:string
-            score-quinary:string
-            score-senary:string
-            score-septenary:string
-        )
-        @doc "Replace all seven score slots on AQP|T|Pool (revoke compact path)."
-        (require-capability (SECURE))
-        (update AQP|T|Pool pool-id
-            {"score-primary"    : score-primary
-            ,"score-secondary"  : score-secondary
-            ,"score-tertiary"   : score-tertiary
-            ,"score-quaternary" : score-quaternary
-            ,"score-quinary"    : score-quinary
-            ,"score-senary"     : score-senary
-            ,"score-septenary"  : score-septenary}
-        )
-    )
-    ;; WU_Pool|AqpClass — not mutable [.]
-    ;; WU_Pool|AssetId — not mutable [.]
-    ;; WU_Pool|ScorePrimary — not used: mutates via WU_Pool|ScoreSlot or WU7_Pool|ScoreSlots.
-    ;; WU_Pool|ScoreSecondary — not used: mutates via WU_Pool|ScoreSlot or WU7_Pool|ScoreSlots.
-    ;; WU_Pool|ScoreTertiary — not used: mutates via WU_Pool|ScoreSlot or WU7_Pool|ScoreSlots.
-    ;; WU_Pool|ScoreQuaternary — not used: mutates via WU_Pool|ScoreSlot or WU7_Pool|ScoreSlots.
-    ;; WU_Pool|ScoreQuinary — not used: mutates via WU_Pool|ScoreSlot or WU7_Pool|ScoreSlots.
-    ;; WU_Pool|ScoreSenary — not used: mutates via WU_Pool|ScoreSlot or WU7_Pool|ScoreSlots.
-    ;; WU_Pool|ScoreSeptenary — not used: mutates via WU_Pool|ScoreSlot or WU7_Pool|ScoreSlots.
-    ;; WU_Pool|VacateInProgress — not used: mutates via WU4_Pool|VacateJobState.
-    ;; WU_Pool|AqpId — select key; WU not needed.
-    ;;
-    ;; WI_DPTFTracker — not used: first row touch is WW_DPTFTracker (upsert path).
-    (defun WW_DPTFTracker:string
-        (pool-id:string dptf-id:string owner-id:string beneficiary-id:string row:object{AcquisitionSchemasV10.AQP|TrueFungibleTracker})
-        @doc "Upsert full AQP|T|DPTFTracker row for (pool, dptf, owner, beneficiary)."
-        (require-capability (SECURE))
-        (write AQP|T|DPTFTracker (UCk_DPTFTracker pool-id dptf-id owner-id beneficiary-id) row)
-    )
-    ;; WU_DPTFTracker|Balance — not used: mutates via WW_DPTFTracker (full row).
-    ;; WU_DPTFTracker|PoolId — select key; WU not needed.
-    ;; WU_DPTFTracker|DptfId — select key; WU not needed.
-    ;; WU_DPTFTracker|OwnerId — select key; WU not needed.
-    ;; WU_DPTFTracker|BeneficiaryId — select key; WU not needed.
-    ;;
-    ;; WI_DPOFTracker — not used: first row touch is WW_DPOFTracker (upsert path).
-    (defun WW_DPOFTracker:string
-        (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonce:integer row:object{AcquisitionSchemasV10.AQP|OrtoFungibleTracker})
-        @doc "Upsert full AQP|T|DPOFTracker row for (pool, dpof, owner, beneficiary, nonce)."
-        (require-capability (SECURE))
-        (write AQP|T|DPOFTracker (UCk_DPOFTracker pool-id dpof-id owner-id beneficiary-id nonce) row)
-    )
-    ;; WU_DPOFTracker|Balance — not used: mutates via WW_DPOFTracker (full row).
-    ;; WU_DPOFTracker|PoolId — select key; WU not needed.
-    ;; WU_DPOFTracker|DpofId — select key; WU not needed.
-    ;; WU_DPOFTracker|OwnerId — select key; WU not needed.
-    ;; WU_DPOFTracker|BeneficiaryId — select key; WU not needed.
-    ;; WU_DPOFTracker|Nonce — select key; WU not needed.
-    ;;
-    ;; WI_DPSFTracker — not used: first row touch is WW_DPSFTracker (upsert path).
-    (defun WW_DPSFTracker:string
-        (pool-id:string dpsf-id:string owner-id:string beneficiary-id:string nonce:integer row:object{AcquisitionSchemasV10.AQP|SemiFungibleTracker})
-        @doc "Upsert full AQP|T|DPSFTracker row for (pool, dpsf, owner, beneficiary, nonce)."
-        (require-capability (SECURE))
-        (write AQP|T|DPSFTracker (UCk_DPSFTracker pool-id dpsf-id owner-id beneficiary-id nonce) row)
-    )
-    ;; WU_DPSFTracker|Balance — not used: mutates via WW_DPSFTracker (full row).
-    ;; WU_DPSFTracker|PoolId — select key; WU not needed.
-    ;; WU_DPSFTracker|DpsfId — select key; WU not needed.
-    ;; WU_DPSFTracker|OwnerId — select key; WU not needed.
-    ;; WU_DPSFTracker|BeneficiaryId — select key; WU not needed.
-    ;; WU_DPSFTracker|Nonce — select key; WU not needed.
-    ;;
-    ;; WI_DPNFTracker — not used: first row touch is WW_DPNFTracker (upsert path).
-    (defun WW_DPNFTracker:string
-        (pool-id:string dpnf-id:string owner-id:string beneficiary-id:string nonce:integer row:object{AcquisitionSchemasV10.AQP|NonFungibleTracker})
-        @doc "Upsert full AQP|T|DPNFTracker row for (pool, dpnf, owner, beneficiary, nonce)."
-        (require-capability (SECURE))
-        (write AQP|T|DPNFTracker (UCk_DPNFTracker pool-id dpnf-id owner-id beneficiary-id nonce) row)
-    )
-    ;; WU_DPNFTracker|Balance — not used: mutates via WW_DPNFTracker (full row).
-    ;; WU_DPNFTracker|PoolId — select key; WU not needed.
-    ;; WU_DPNFTracker|DpnfId — select key; WU not needed.
-    ;; WU_DPNFTracker|OwnerId — select key; WU not needed.
-    ;; WU_DPNFTracker|BeneficiaryId — select key; WU not needed.
-    ;; WU_DPNFTracker|Nonce — select key; WU not needed.
-    ;;
-    ;; WI_BenDptfTotal — not used: first row touch is WW_BenDptfTotal (upsert path).
-    (defun WW_BenDptfTotal:string
-        (beneficiary-id:string dptf-id:string row:object{AcquisitionSchemasV10.AQP|BenDptfTotal})
-        @doc "Upsert full AQP|T|BenDptfTotal row for (beneficiary, dptf-id)."
-        (require-capability (SECURE))
-        (write AQP|T|BenDptfTotal (UCk_BenDptfTotal beneficiary-id dptf-id) row)
-    )
-    (defun WU_BenDptfTotal|LastAnkSyncCount:string
-        (beneficiary-id:string dptf-id:string row:object{AcquisitionSchemasV10.AQP|BenDptfTotal} sync-count:integer)
-        @doc "Update last-ank-sync-count on AQP|T|BenDptfTotal; preserve other fields. \
-            \ <row> kept for call-site symmetry with collectable meta WU_*; write uses update (not object-+ merge)."
-        (require-capability (SECURE))
-        (update AQP|T|BenDptfTotal (UCk_BenDptfTotal beneficiary-id dptf-id)
-            {"last-ank-sync-count": sync-count}
-        )
-    )
-    ;; WU_BenDptfTotal|TotalBalance — not used: mutates via WW_BenDptfTotal (full row).
-    ;; WU_BenDptfTotal|BeneficiaryId — select key; WU not needed.
-    ;; WU_BenDptfTotal|DptfId — select key; WU not needed.
-    ;;
-    ;; WI_BenDpsfNonceTotal — not used: first row touch is WW_BenDpsfNonceTotal (upsert path).
-    (defun WW_BenDpsfNonceTotal:string
-        (beneficiary-id:string dpsf-id:string nonce:integer row:object{AcquisitionSchemasV10.AQP|BenDpsfNonceTotal})
-        @doc "Upsert full AQP|T|BenDpsfNonceTotal row for (beneficiary, dpsf-id, nonce)."
-        (require-capability (SECURE))
-        (write AQP|T|BenDpsfNonceTotal (UCk_BenDpsfNonceTotal beneficiary-id dpsf-id nonce) row)
-    )
-    ;; WU_BenDpsfNonceTotal|Amount — not used: mutates via WW_BenDpsfNonceTotal (full row).
-    ;; WU_BenDpsfNonceTotal|BeneficiaryId — select key; WU not needed.
-    ;; WU_BenDpsfNonceTotal|DpsfId — select key; WU not needed.
-    ;; WU_BenDpsfNonceTotal|Nonce — select key; WU not needed.
-    ;;
-    ;; WI_BenDpnfNonceTotal — not used: first row touch is WW_BenDpnfNonceTotal (upsert path).
-    (defun WW_BenDpnfNonceTotal:string
-        (beneficiary-id:string dpnf-id:string nonce:integer row:object{AcquisitionSchemasV10.AQP|BenDpnfNonceTotal})
-        @doc "Upsert full AQP|T|BenDpnfNonceTotal row for (beneficiary, dpnf-id, nonce)."
-        (require-capability (SECURE))
-        (write AQP|T|BenDpnfNonceTotal (UCk_BenDpnfNonceTotal beneficiary-id dpnf-id nonce) row)
-    )
-    ;; WU_BenDpnfNonceTotal|Amount — not used: mutates via WW_BenDpnfNonceTotal (full row).
-    ;; WU_BenDpnfNonceTotal|BeneficiaryId — select key; WU not needed.
-    ;; WU_BenDpnfNonceTotal|DpnfId — select key; WU not needed.
-    ;; WU_BenDpnfNonceTotal|Nonce — select key; WU not needed.
-    ;;
-    ;; WI_BenDpsfAnkMeta — not used: first row touch is WW_BenDpsfAnkMeta (upsert path).
-    (defun WW_BenDpsfAnkMeta:string
-        (beneficiary-id:string dpsf-id:string row:object{AcquisitionSchemasV10.AQP|BenDpsfAnkMeta})
-        @doc "Upsert full AQP|T|BenDpsfAnkMeta row for (beneficiary, dpsf-id)."
-        (require-capability (SECURE))
-        (write AQP|T|BenDpsfAnkMeta (UCk_BenDpsfAnkMeta beneficiary-id dpsf-id) row)
-    )
-    (defun WU_BenDpsfAnkMeta|LastAnkSyncCount:string
-        (beneficiary-id:string dpsf-id:string row:object{AcquisitionSchemasV10.AQP|BenDpsfAnkMeta} sync-count:integer)
-        @doc "Update last-ank-sync-count; preserve active-nonce-count from <row>."
-        (require-capability (SECURE))
-        (write AQP|T|BenDpsfAnkMeta (UCk_BenDpsfAnkMeta beneficiary-id dpsf-id)
-            (UDC_AQP|BenDpsfAnkMeta sync-count (at "active-nonce-count" row) beneficiary-id dpsf-id)
-        )
-    )
-    ;; WU_BenDpsfAnkMeta|BeneficiaryId — select key; WU not needed.
-    ;; WU_BenDpsfAnkMeta|DpsfId — select key; WU not needed.
-    ;;
-    ;; WI_BenDpnfAnkMeta — not used: first row touch is WW_BenDpnfAnkMeta (upsert path).
-    (defun WW_BenDpnfAnkMeta:string
-        (beneficiary-id:string dpnf-id:string row:object{AcquisitionSchemasV10.AQP|BenDpnfAnkMeta})
-        @doc "Upsert full AQP|T|BenDpnfAnkMeta row for (beneficiary, dpnf-id)."
-        (require-capability (SECURE))
-        (write AQP|T|BenDpnfAnkMeta (UCk_BenDpnfAnkMeta beneficiary-id dpnf-id) row)
-    )
-    (defun WU_BenDpnfAnkMeta|LastAnkSyncCount:string
-        (beneficiary-id:string dpnf-id:string row:object{AcquisitionSchemasV10.AQP|BenDpnfAnkMeta} sync-count:integer)
-        @doc "Update last-ank-sync-count; preserve active-nonce-count from <row>."
-        (require-capability (SECURE))
-        (write AQP|T|BenDpnfAnkMeta (UCk_BenDpnfAnkMeta beneficiary-id dpnf-id)
-            (UDC_AQP|BenDpnfAnkMeta sync-count (at "active-nonce-count" row) beneficiary-id dpnf-id)
-        )
-    )
-    ;;{5.6}  Aux/X
-    ;; [XI]
-    ;;Protection: Class 1 — Innate protection offered by WI_Pool
-    (defun XI_IssuePool:string
-        (pool-id:string aqp-class:integer asset-id:string)
-        @doc "Insert AQP|T|Pool under SECURE (from AQP|C>ISSUE-POOL). Write only; C_Issue builds IGNIS."
-        ;; SECURE: granted by WI_Pool (underlying W_).
-        (WI_Pool pool-id (UDC_AQP|Schema aqp-class asset-id pool-id))
-        pool-id
-    )
-    ;;Protection: Class 1 — Innate protection offered by WU_Pool|ScoreSlot
-    (defun XI_AddScoreToPool:string
-        (pool-id:string score-id:string slot-index:integer)
-        @doc "Write score-id into the first free slot (0=primary .. 6=septenary). Under SECURE from AQP|C>ADD-SCORE."
-        ;; SECURE: granted by WU_Pool|ScoreSlot (underlying W_).
-        (WU_Pool|ScoreSlot pool-id slot-index score-id)
-        score-id
-    )
-    ;;Protection: Class 1 — Innate protection offered by WU7_Pool|ScoreSlots
-    (defun XI_RevokeScoreFromPool:string
-        (pool-id:string slot-index:integer)
-        @doc "Remove score at slot-index and compact higher slots down (0=primary .. 6=septenary). Under SECURE from AQP|C>REVOKE-SCORE."
-        ;; SECURE: granted by WU7_Pool|ScoreSlots (underlying W_).
-        (let
-            (
-                (ref-U|LST:module{StringProcessorV2} U|LST)
-                ;;
-                (lst:[string]
+            (enforce
+                (fold (and) true
                     [
-                        (UR_AQP|PoolScorePrimary pool-id)
-                        (UR_AQP|PoolScoreSecondary pool-id)
-                        (UR_AQP|PoolScoreTertiary pool-id)
-                        (UR_AQP|PoolScoreQuaternary pool-id)
-                        (UR_AQP|PoolScoreQuinary pool-id)
-                        (UR_AQP|PoolScoreSenary pool-id)
-                        (UR_AQP|PoolScoreSeptenary pool-id)
+                        (not (ref-ATS::UR_Hibernate ats-0-1-id))
+                        (not (ref-ATS::UR_Hibernate ats-1-2-id))
                     ]
                 )
-                (lst-v1:[string] (ref-U|LST::UC_RemoveItemAt lst slot-index))
-                (lst-v2:[string] (ref-U|LST::UC_AppL lst-v1 BAR))
+                "MultipletFamily requires Hibernation OFF on both ATS pairs: the collect ladder can only Coil/Curl"
             )
-            (WU7_Pool|ScoreSlots pool-id
-                (at 0 lst-v2)
-                (at 1 lst-v2)
-                (at 2 lst-v2)
-                (at 3 lst-v2)
-                (at 4 lst-v2)
-                (at 5 lst-v2)
-                (at 6 lst-v2)
+            (enforce
+                (ref-DPTF::URC_IzRBTg ats-0-1-id token-1-id)
+                "MultipletFamily token-1 must be reward-bearing on first ATS pair (Coil output)"
             )
+            (enforce
+                (ref-DPTF::URC_IzRBTg ats-1-2-id token-2-id)
+                "MultipletFamily token-2 must be reward-bearing on second ATS pair (Curl output)"
+            )
+            (enforce
+                (fold (and) true
+                    [
+                        (!= token-0-id token-1-id)
+                        (!= token-1-id token-2-id)
+                        (!= token-0-id token-2-id)
+                        (!= ats-0-1-id BAR)
+                        (!= ats-1-2-id BAR)
+                        (!= ats-0-1-id ats-1-2-id)
+                    ]
+                )
+                "Invalid MultipletFamily issue: tokens and ATS pairs must be distinct"
+            )
+            (ref-DPTF::UEV_id token-0-id)
+            (ref-DPTF::UEV_id token-1-id)
+            (ref-DPTF::UEV_id token-2-id)
+            (ref-ATS::UEV_id ats-0-1-id)
+            (ref-ATS::UEV_id ats-1-2-id)
+            (ref-ATS::UEV_RewardTokenExistance ats-0-1-id token-0-id true)
+            (ref-ATS::UEV_RewardTokenExistance ats-1-2-id token-1-id true)
         )
     )
-    ;;Protection: Class 1 — Innate protection offered by WW_DPSFTracker, WU_Pool|Occupancy,
-    ;;Protection:          WW_DPNFTracker
-    (defun XI_1|WriteCollectableTrackerSlot:object{IgnisCollectorV4.OutputCumulator}
+    (defun UEV_InjectContext
+        (patron:string fvt-id:string reward-dptf-id:string amount:decimal)
+        @doc "C_Inject: patron account, issued reward DPTF, reward-enabled row, positive amount. \
+            \ Escrow-on-empty: the inject denominator is NO LONGER required to be positive — a zero-denominator \
+            \ inject (no stakers) is accepted and its amount is held as zombie-rewards (limbo), to be distributed \
+            \ by the next non-zero inject. The zero/non-zero split is handled in XI_FvtInjectCore (farm S and \
+            \ vault deb-sum are both computed there); this defcap only validates the token + amount + row."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+            )
+            (enforce (not (UR_FVT|VacateFrozen fvt-id)) "FVT is frozen: a pool it serves is mid-vacate")
+            (enforce (> amount 0.0) "Inject amount must be positive")
+            (enforce (ref-RPS::URC_FvtRpsGlobalRowExists fvt-id reward-dptf-id) "Reward link row must exist")
+            (enforce (ref-RPS::UR_FVT-RG|RewardEnabled fvt-id reward-dptf-id) "Reward token is disabled for inject")
+            (enforce
+                (>= amount (ref-RPS::UR_FVT-RG|MinInjectAmount fvt-id reward-dptf-id))
+                "Inject amount is below this lane's minimum"
+            )
+            (ref-DALOS::UEV_EnforceAccountExists patron)
+            (ref-DPTF::UEV_id reward-dptf-id)
+            (ref-DPTF::UEV_Amount reward-dptf-id amount)
+        )
+    )
+    )
+    (defun UEV_StreamParams:bool
+        (reward-dptf-id:string amount:decimal duration:integer)
+        @doc "Count-INDEPENDENT part of the streamed-inject guard (defcap-safe — no post-drip state): duration in \
+            \ [STREAM_MIN_DURATION, STREAM_MAX_DURATION] and a minimum release rate amount/duration >= \
+            \ STREAM_MIN_UPS * 10^(-reward-decimals) (precision-normalized via exact integer pow, so the floor is \
+            \ uniform across token decimals; 1e-5/sec for a 12-dp token). The count-DEPENDENT slot-cap check lives \
+            \ in XIv_FvtAddStream AFTER the drip — a finished stream frees its slot only once the drip prunes it."
+        (let
+            (
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (reward-dec:integer (ref-DPTF::UR_Decimals reward-dptf-id))
+                (min-rate:decimal (/ (dec STREAM_MIN_UPS) (dec (^ 10 reward-dec))))
+                (rate:decimal (/ amount (dec duration)))
+            )
+            (enforce
+                (fold (and) true
+                    [ (>= duration STREAM_MIN_DURATION)
+                      (<= duration STREAM_MAX_DURATION)
+                      (>= rate min-rate) ])
+                "FVT|Stream: duration must be 1h..365d and rate >= STREAM_MIN_UPS/sec (raise amount or shorten duration)")
+        )
+    )
+    (defun UEV_CollectContext
+        (patron:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+        @doc "CC_Collect: dispatch by score-entity-type; MULTIPLET_BASE triplet collect requires matching global."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (reward-kind:string (ref-RPS::UR_FVT-RG|RewardKind fvt-id reward-dptf-id))
+                (pool-id:string
+                    (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
+                        (ref-SCR::UR_SCR|ScoreAqpoolLink (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id))
+                        (ref-SCR::UR_SCR|ScoreAqpoolLink score-entity-id)))
+            )
+            (enforce (not (ref-AQP::UR_AQP|PoolSweepInProgress pool-id))
+                "Collect is frozen while a re-score sweep is in progress on this pool")
+            (enforce (not (UR_FVT|VacateFrozen fvt-id)) "FVT is frozen: a pool it serves is mid-vacate")
+            (enforce (ref-RPS::URC_FvtRpsGlobalRowExists fvt-id reward-dptf-id) "Reward link row must exist")
+            (enforce (ref-RPS::URC_FvtScoreEntityLinkRowExists fvt-id score-entity-id) "ScoreEntityLink row must exist")
+            (enforce (= score-entity-type (ref-RPS::UR_FVT-SEL|ScoreEntityType fvt-id score-entity-id)) "score-entity-type mismatch")
+            (if (and (= reward-kind CT_REWARD_KIND_MULTIPLET_BASE) (= score-entity-type CT_SCORE_ENTITY_TRIPLET))
+                (enforce
+                    (fold (and) true
+                        [
+                            (!= (ref-RPS::UR_FVT-RG|MultipletFamilyId fvt-id reward-dptf-id) BAR)
+                            (ref-RPS::URC_MultipletFamilyExists (ref-RPS::UR_FVT-RG|MultipletFamilyId fvt-id reward-dptf-id))
+                            (ref-RPS::UR_FVT-MF|Active (ref-RPS::UR_FVT-RG|MultipletFamilyId fvt-id reward-dptf-id))
+                        ]
+                    )
+                    "MULTIPLET_BASE collect requires active MultipletFamily on global row"
+                )
+                true
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership patron)
+            (ref-DPTF::UEV_id reward-dptf-id)
+        )
+    )
+    )
+    (defun UEV_SetCommonDenominatorContext (fvt-id:string common-denominator:string)
+        @doc "C_SetCommonDenominator: farm only, can-upgrade, no ScoreEntityLinks yet, valid DPTF id."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                (can-upgrade:bool (UR_FVT|CanUpgrade fvt-id))
+                (fvt-class:integer (ref-RPS::UR_FVT|FvtClass fvt-id))
+            )
+            (enforce can-upgrade "SetCommonDenominator requires can-upgrade true")
+            (enforce (= fvt-class 0) "SetCommonDenominator applies to farm (class 0) FVT only")
+            (enforce
+                (not (ref-RPS::URC_FvtHasScoreEntityLinks fvt-id))
+                "Cannot change common-denominator after ScoreEntityLink rows exist"
+            )
+            (enforce
+                (fold (and) true
+                    [
+                        (!= common-denominator BAR)
+                        (!= common-denominator "|")
+                    ]
+                )
+                "common-denominator must be a full native DPTF id"
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership owner-konto)
+            (ref-DPTF::UEV_id common-denominator)
+        )
+    )
+    )
+    (defun WI_Fvt:string
+        (fvt-id:string row:object{AcquisitionSchemasV10.FVT|Schema})
+        @doc "Insert FVT|T full row (issue only)."
+        (require-capability (SECURE))
+        (insert FVT|T fvt-id row)
+    )
+    (defun WU2_Fvt|Control:string
+        (fvt-id:string can-upgrade:bool can-change-owner:bool)
+        @doc "Update can-upgrade and can-change-owner on FVT|T."
+        (require-capability (SECURE))
+        (update FVT|T fvt-id
+            {"can-upgrade": can-upgrade, "can-change-owner": can-change-owner}
+        )
+    )
+    (defun WU_Fvt|CommonDenominator:string
+        (fvt-id:string common-denominator:string)
+        @doc "Update common-denominator on FVT|T."
+        (require-capability (SECURE))
+        (update FVT|T fvt-id {"common-denominator": common-denominator})
+    )
+    (defun WU_FvtVacateFreeze:string (fvt-id:string frozen:bool)
+        @doc "Set the FVT vacate-frozen flag on FVT|T|VacateFreeze (write = upsert; reader defaults false)."
+        (require-capability (SECURE))
+        (write FVT|T|VacateFreeze fvt-id {"frozen": frozen})
+    )
+    (defun WU_FvtSweepProgress:string (anchor-id:string total:integer offset:integer active:bool)
+        @doc "Upsert the paginated re-score sweep cursor on FVT|T|SweepProgress (write = upsert; reader defaults \
+            \ to an inactive empty cursor). SECURE."
+        (require-capability (SECURE))
+        (write FVT|T|SweepProgress anchor-id {"total": total, "offset": offset, "active": active})
+    )
+    (defun WU_Fvt|OracleOn:string
+        (fvt-id:string oracle-on:bool)
+        @doc "DSA: toggle the node/uptime oracle on this FVT."
+        (require-capability (SECURE))
+        (update FVT|T fvt-id {"oracle-on": oracle-on})
+    )
+    (defun WU_Fvt|StreamEligible:string
+        (fvt-id:string)
+        @doc "Set stream-eligible true on FVT|T (irreversible)."
+        (require-capability (SECURE))
+        (update FVT|T fvt-id {"stream-eligible": true})
+    )
+    (defun XI_IssueFvt:string
+        (fvt-id:string fvt-class:integer owner-konto:string common-denominator:string)
+        @doc "Under SECURE (FVT|C>ISSUE-FVT): insert FVT|T row with zeroed aggregates and enabled-reward-count 0."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (WI_Fvt fvt-id
+            (UDC_FVT|Schema true true common-denominator false false fvt-id)
+        )
+        (ref-RPS::XE_FvtRewardAggregate fvt-id
+            (UDC_FVT|RewardAggregate fvt-class owner-konto true CT_MEMBERSHIP_MODE_BAR
+                (if (= fvt-class 0) CT_SPLIT_MODE_STAKED CT_SPLIT_MODE_NA)
+                0.0 0.0 0.0 0.0 0 0 0 0 BAR 0 fvt-id)
+        )
+    )
+    )
+    (defun XI_LatchStreamEligible:string
+        (fvt-id:string)
+        @doc "Under SECURE (FVT|C>LATCH-STREAM-ELIGIBLE): set stream-eligible true only. The proof \
+            \ that every enabled member is drift-locked is enforced in that defcap, not here."
+        (WU_Fvt|StreamEligible fvt-id)
+    )
+    (defun XI_Control:string
+        (fvt-id:string new-can-upgrade:bool new-can-change-owner:bool)
+        @doc "Under SECURE (FVT|C>CONTROL-FVT): update can-upgrade and can-change-owner."
+        (WU2_Fvt|Control fvt-id new-can-upgrade new-can-change-owner)
+        fvt-id
+    )
+    (defun XI_SetCommonDenominator:string
+        (fvt-id:string common-denominator:string)
+        @doc "Under SECURE (FVT|C>SET-COMMON-DENOMINATOR): update farm common-denominator."
+        (WU_Fvt|CommonDenominator fvt-id common-denominator)
+    )
+    (defun XI_RefreshTrueFungibleStakeAnchors:object{IgnisCollectorV4.OutputCumulator}
+        (beneficiary-id:string dptf-id:string)
+        @doc "Internal (CC_TrueFungibleStakeFlow phase 3.1 · depth 0]): read post-ico1 BenDptfTotal balance, \
+            \ call backward ANK promile refresh + AQP last-ank-sync-count bump; concat IGNIS OCs. \
+            \ require-capability (SECURE) only — backward XE_* use P|UEV_IMC / domain caps."
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (total-dptf-amount:decimal (ref-AQP::UR_AQP|BenDptfTotalBalance beneficiary-id dptf-id))
+                (ico-ank:object{IgnisCollectorV4.OutputCumulator}
+                    (ref-ANK::XE_UpdateTrueFungibleUserAnchorValues beneficiary-id dptf-id total-dptf-amount)
+                )
+                (ico-aqp:object{IgnisCollectorV4.OutputCumulator}
+                    (ref-AQP::XB_SetBenDptfAnkSyncCount beneficiary-id dptf-id)
+                )
+            )
+            (ref-IGNIS::UDC_ConcatenateOutputCumulators [ico-ank ico-aqp] [])
+        )
+    )
+    (defun XI_RefreshCollectableStakeAnchors:object{IgnisCollectorV4.OutputCumulator}
         (
-            pool-id:string
-            owner-id:string
             beneficiary-id:string
             collectable-id:string
             son:bool
-            nonce:integer
-            amount:integer
+            nonces:[integer]
+            nonce-amounts:[integer]
             direction:bool
         )
-        @doc "One DPSF/DPNF tracker row — read balance, write ±amount (cap validates unstake sufficiency)."
-        ;; SECURE: granted by WW_DPSFTracker / WW_DPNFTracker (underlying W_).
+        @doc "Internal (CC_CollectableStakeFlow phase 3]): ANK promile refresh — DPSF (son=true) or DPNF (son=false)."
+        (require-capability (SECURE))
         (let
             (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                ;;
-                (delta:decimal (if direction (dec amount) (- (dec amount))))
             )
             (if son
-                (let
-                    (
-                        (bal:decimal (UR_AQP|DPSFTrackerBalance pool-id collectable-id owner-id beneficiary-id nonce))
-                        (new-bal:decimal (+ bal delta))
-                    )
-                    (WW_DPSFTracker pool-id collectable-id owner-id beneficiary-id nonce
-                        (UDC_AQP|SemiFungibleTracker new-bal pool-id collectable-id owner-id beneficiary-id nonce)
-                    )
-                    ;; #FP1: pool nns occupancy — +1 when this position goes empty->occupied, -1 on last-amount removal
-                    (if (and (= bal 0.0) (> new-bal 0.0)) (WU_Pool|Occupancy pool-id beneficiary-id 1)
-                        (if (and (> bal 0.0) (= new-bal 0.0)) (WU_Pool|Occupancy pool-id beneficiary-id -1) "no nns transition"))
+                (ref-ANK::XE_UpdateSemiFungibleUserAnchorValues
+                    beneficiary-id collectable-id nonces nonce-amounts direction
                 )
-                (let
-                    (
-                        (bal:decimal (UR_AQP|DPNFTrackerBalance pool-id collectable-id owner-id beneficiary-id nonce))
-                        (new-bal:decimal (+ bal delta))
-                    )
-                    (WW_DPNFTracker pool-id collectable-id owner-id beneficiary-id nonce
-                        (UDC_AQP|NonFungibleTracker new-bal pool-id collectable-id owner-id beneficiary-id nonce)
-                    )
-                    ;; #FP1: pool nns occupancy — +1 when this position goes empty->occupied, -1 on last-amount removal
-                    (if (and (= bal 0.0) (> new-bal 0.0)) (WU_Pool|Occupancy pool-id beneficiary-id 1)
-                        (if (and (> bal 0.0) (= new-bal 0.0)) (WU_Pool|Occupancy pool-id beneficiary-id -1) "no nns transition"))
+                (ref-ANK::XE_UpdateNonFungibleUserAnchorValues
+                    beneficiary-id collectable-id nonces direction
                 )
             )
-            (ref-IGNIS::UDC_LegCumulator "tracker-write-collectable" AQP|SC_NAME)
+            (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                [
+                    (ref-IGNIS::UDC_LegCumulator "stake-anchor-refresh" AQP|SC_NAME)
+                    (ref-AQP::XB_SetBenCollectableAnkSyncCount beneficiary-id collectable-id son)
+                ]
+                []
+            )
         )
     )
-    ;;Protection: Class 1 — Innate protection offered by XI_2|BumpBenDpsfNonceTotal,
-    ;;Protection:          XI_2|BumpBenDpnfNonceTotal
-    (defun XI_1|BumpBenCollectableNonceTotalSlot:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string collectable-id:string son:bool nonce:integer amount:integer direction:bool)
-        @doc "One BenDpsfNonceTotal or BenDpnfNonceTotal row — son dispatch to XI_2 leaf."
-        ;; SECURE: granted by XI_2|BumpBenDpsfNonceTotal / XI_2|BumpBenDpnfNonceTotal (underlying W_).
-        (if son
-            (XI_2|BumpBenDpsfNonceTotal beneficiary-id collectable-id nonce amount direction)
-            (XI_2|BumpBenDpnfNonceTotal beneficiary-id collectable-id nonce amount direction)
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by WW_BenDpsfNonceTotal,
-    ;;Protection:          WW_BenDpsfAnkMeta
-    (defun XI_2|BumpBenDpsfNonceTotal:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string dpsf-id:string nonce:integer amount:integer direction:bool)
-        @doc "AQP|T|BenDpsfNonceTotal: bump amount ±supply for (beneficiary, dpsf-id, nonce) across pools. \
-            \ Also bumps BenDpsfAnkMeta.active-nonce-count when amount crosses 0↔positive."
-        ;; SECURE: granted by WW_BenDpsfNonceTotal / WW_BenDpsfAnkMeta (underlying W_).
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                ;;
-                (amt:integer (UR_AQP|BenDpsfNonceAmount beneficiary-id dpsf-id nonce))
-                (delta:integer (if direction amount (- amount)))
-                (new-amt:integer (+ amt delta))
-                (meta:object{AcquisitionSchemasV10.AQP|BenDpsfAnkMeta} (UR_AQP|BenDpsfAnkMeta beneficiary-id dpsf-id))
-                (sc:integer (at "last-ank-sync-count" meta))
-                (anc:integer (at "active-nonce-count" meta))
-                (new-anc:integer
-                    (if (and (= amt 0) (> new-amt 0))
-                        (+ anc 1)
-                        (if (and (> amt 0) (= new-amt 0))
-                            (- anc 1)
-                            anc
-                        )
-                    )
+    (defun XE_SweepBegin:string (anchor-id:string)
+        @doc "Sweep bracket BEGIN (paginated MTX|n|C_SweepRevokeAnchor): freeze every affected pool (stake + collect \
+            \ blocked) then remove the anchor globally (swept-revoke — skips the #9 score-link lock). Mirrors steps \
+            \ 1-2 of the single-tx CC_SweepRevokeAnchor. P|UEV_IMC + FVT|XE>SWEEP-BRACKET (P|SECURE-CALLER)."
+        (P|UEV_IMC)
+        (with-capability (FVT|XE>SWEEP-BRACKET anchor-id)
+            (let
+                (
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (score-ids:[string]
+                        (ref-ANK::UR_BC|ScoreLinks (ref-ANK::UR_ANK|BoostClassId anchor-id)))
                 )
+                (map (lambda (sid:string) (ref-AQP::XE_SetSweepInProgress (ref-SCR::UR_SCR|ScoreAqpoolLink sid) true)) score-ids)
+                (ref-ANK::XE_SweepRevokeAnchor anchor-id)
+                (format "Sweep begun for anchor {}: froze {} affected pool(s), anchor swept-revoked." [anchor-id (length score-ids)])
             )
-            (WW_BenDpsfNonceTotal beneficiary-id dpsf-id nonce
-                (UDC_AQP|BenDpsfNonceTotal new-amt beneficiary-id dpsf-id nonce)
-            )
-            (if (!= new-anc anc)
-                (WW_BenDpsfAnkMeta beneficiary-id dpsf-id
-                    (UDC_AQP|BenDpsfAnkMeta sc new-anc beneficiary-id dpsf-id)
+        )
+    )
+    (defun XE_SweepEnd:string (anchor-id:string)
+        @doc "Sweep bracket END (paginated MTX|n|C_SweepRevokeAnchor terminal step): unfreeze every affected pool. \
+            \ The anchor was already swept-revoked in XE_SweepBegin; the reverse index is unchanged so score-ids \
+            \ still resolve. P|UEV_IMC + FVT|XE>SWEEP-BRACKET (P|SECURE-CALLER)."
+        (P|UEV_IMC)
+        (with-capability (FVT|XE>SWEEP-BRACKET anchor-id)
+            (let
+                (
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (score-ids:[string]
+                        (ref-ANK::UR_BC|ScoreLinks (ref-ANK::UR_ANK|BoostClassId anchor-id)))
                 )
-                true
+                (map (lambda (sid:string) (ref-AQP::XE_SetSweepInProgress (ref-SCR::UR_SCR|ScoreAqpoolLink sid) false)) score-ids)
+                (format "Sweep ended for anchor {}: unfroze {} affected pool(s)." [anchor-id (length score-ids)])
             )
-            (ref-IGNIS::UDC_LegCumulator "ben-nonce-total-sf" AQP|SC_NAME)
         )
     )
-    ;;Protection: Class 1 — Innate protection offered by WW_BenDpnfNonceTotal,
-    ;;Protection:          WW_BenDpnfAnkMeta
-    (defun XI_2|BumpBenDpnfNonceTotal:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string dpnf-id:string nonce:integer amount:integer direction:bool)
-        @doc "AQP|T|BenDpnfNonceTotal: bump amount ±supply for (beneficiary, dpnf-id, nonce) across pools. \
-            \ Also bumps BenDpnfAnkMeta.active-nonce-count when amount crosses 0↔positive."
-        ;; SECURE: granted by WW_BenDpnfNonceTotal / WW_BenDpnfAnkMeta (underlying W_).
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                ;;
-                (amt:integer (UR_AQP|BenDpnfNonceAmount beneficiary-id dpnf-id nonce))
-                (delta:integer (if direction amount (- amount)))
-                (new-amt:integer (+ amt delta))
-                (meta:object{AcquisitionSchemasV10.AQP|BenDpnfAnkMeta} (UR_AQP|BenDpnfAnkMeta beneficiary-id dpnf-id))
-                (sc:integer (at "last-ank-sync-count" meta))
-                (anc:integer (at "active-nonce-count" meta))
-                (new-anc:integer
-                    (if (and (= amt 0) (> new-amt 0))
-                        (+ anc 1)
-                        (if (and (> amt 0) (= new-amt 0))
-                            (- anc 1)
-                            anc
-                        )
-                    )
-                )
-            )
-            (WW_BenDpnfNonceTotal beneficiary-id dpnf-id nonce
-                (UDC_AQP|BenDpnfNonceTotal new-amt beneficiary-id dpnf-id nonce)
-            )
-            (if (!= new-anc anc)
-                (WW_BenDpnfAnkMeta beneficiary-id dpnf-id
-                    (UDC_AQP|BenDpnfAnkMeta sc new-anc beneficiary-id dpnf-id)
-                )
-                true
-            )
-            (ref-IGNIS::UDC_LegCumulator "ben-nonce-total-nf" AQP|SC_NAME)
+    (defun XE_SetFvtVacateFrozen:string (fvt-id:string frozen:bool)
+        @doc "AQP-VCT begin/finalize: set this FVT's vacate-frozen flag (blocks collect + inject during a pool \
+            \ vacate). Called once per the vacating pool's employed-score FVTs. P|UEV_IMC + SECURE."
+        (P|UEV_IMC)
+        (with-capability (SECURE)
+            (WU_FvtVacateFreeze fvt-id frozen)
         )
     )
-    ;;Protection: Class 1 — Innate protection offered by WW_DPTFTracker, WU_Pool|Occupancy
-    (defun XI_1|WriteDptfTrackerSlot:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool)
-        @doc "One AQP|T|DPTFTracker row — read balance, write ±amount (cap validates unstake sufficiency)."
-        ;; SECURE: granted by WW_DPTFTracker (underlying W_).
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                ;;
-                (bal:decimal (UR_AQP|DPTFTrackerBalance pool-id dptf-id owner-id beneficiary-id))
-                (delta:decimal (if direction amount (- amount)))
-                (new-bal:decimal (+ bal delta))
-            )
-            (WW_DPTFTracker pool-id dptf-id owner-id beneficiary-id
-                (UDC_AQP|TrueFungibleTracker new-bal pool-id dptf-id owner-id beneficiary-id)
-            )
-            ;; #FP1 universal nns: TF leg occupancy — +1 empty->occupied, -1 occupied->empty (last amount out).
-            ;; No-op on LP pools (class 0, nns=-1) via the WU_Pool|Nns guard. Covers TF stake AND unstake.
-            (if (and (= bal 0.0) (> new-bal 0.0)) (WU_Pool|Occupancy pool-id beneficiary-id 1)
-                (if (and (> bal 0.0) (= new-bal 0.0)) (WU_Pool|Occupancy pool-id beneficiary-id -1) "no nns transition"))
-            (ref-IGNIS::UDC_LegCumulator "tracker-write-tf" AQP|SC_NAME)
+    (defun XE_SetFvtOracleOn:string (fvt-id:string oracle-on:bool)
+        @doc "DSA: toggle this FVT's node/uptime oracle (off ⇒ capture = units, uptime ≡ 1000, no expiry). P|UEV_IMC + SECURE."
+        (P|UEV_IMC)
+        (with-capability (SECURE)
+            (WU_Fvt|OracleOn fvt-id oracle-on)
         )
     )
-    ;;Protection: Class 1 — Innate protection offered by WW_DPTFTracker, WU_Pool|Occupancy
-    (defun XI_1|ZeroDptfTrackerSlot:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string owner-id:string beneficiary-id:string dptf-id:string)
-        @doc "Vacate: write AQP|T|DPTFTracker balance=0. #FP1: reads the pre-balance so the pool nns occupancy \
-            \ counter can record the occupied->empty transition (the old 'no read' shortcut yields to correct nns)."
-        ;; SECURE: granted by WW_DPTFTracker (underlying W_).
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (bal:decimal (UR_AQP|DPTFTrackerBalance pool-id dptf-id owner-id beneficiary-id))
-            )
-            (WW_DPTFTracker pool-id dptf-id owner-id beneficiary-id
-                (UDC_AQP|TrueFungibleTracker 0.0 pool-id dptf-id owner-id beneficiary-id)
-            )
-            ;; #FP1 universal nns: zeroing an OCCUPIED leg is an occupied->empty transition (-1). No-op on LP.
-            (if (> bal 0.0) (WU_Pool|Occupancy pool-id beneficiary-id -1) "no nns transition")
-            (ref-IGNIS::UDC_LegCumulator "tracker-zero-tf" AQP|SC_NAME)
+    (defun XE_RefreshTrueFungibleStakeAnchors:object{IgnisCollectorV4.OutputCumulator}
+        (beneficiary-id:string dptf-id:string)
+        @doc "Forward (stake/unstake flow): recompute the beneficiary's true-fungible stake-anchor values for \
+            \ <dptf-id> after a stake delta, keeping the anchor aggregates in sync with the live stake. P|UEV_IMC + SECURE."
+        (P|UEV_IMC)
+        (with-capability (SECURE)
+            (XI_RefreshTrueFungibleStakeAnchors beneficiary-id dptf-id)
         )
     )
-    ;;Protection: Class 1 — Innate protection offered by WW_BenDptfTotal
-    (defun XI_1|BumpBenDptfTotalSlot:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool)
-        @doc "One AQP|T|BenDptfTotal row — bump total-balance ±amount; preserve last-ank-sync-count."
-        ;; SECURE: granted by WW_BenDptfTotal (underlying W_).
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                ;;
-                (tb:decimal (UR_AQP|BenDptfTotalBalance beneficiary-id dptf-id))
-                (sc:integer (UR_AQP|BenDptfLastAnkSyncCount beneficiary-id dptf-id))
-                (delta:decimal (if direction amount (- amount)))
-                (new-total:decimal (+ tb delta))
-            )
-            (WW_BenDptfTotal beneficiary-id dptf-id
-                (UDC_AQP|BenDptfTotal new-total sc beneficiary-id dptf-id)
-            )
-            (ref-IGNIS::UDC_LegCumulator "ben-total-tf" AQP|SC_NAME)
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by WW_DPOFTracker, WU_Pool|Occupancy
-    (defun XI_1|WriteDpofTrackerSlot:object{IgnisCollectorV4.OutputCumulator}
+    (defun XE_RefreshCollectableStakeAnchors:object{IgnisCollectorV4.OutputCumulator}
         (
-            pool-id:string
-            owner-id:string
             beneficiary-id:string
-            dpof-id:string
-            nonce:integer
-            amount:decimal
+            collectable-id:string
+            son:bool
+            nonces:[integer]
+            nonce-amounts:[integer]
             direction:bool
         )
-        @doc "One AQP|T|DPOFTracker row — read UR_AQP|DPOFTrackerBalance, write ±amount (cap validates unstake sufficiency)."
-        ;; SECURE: granted by WW_DPOFTracker (underlying W_).
+        @doc "Forward (stake/unstake flow): recompute the beneficiary's collectable (SF/NF) stake-anchor values \
+            \ for <collectable-id>'s <nonces>/<nonce-amounts> in <direction> (stake vs unstake), keeping the \
+            \ anchor aggregates in sync with the live nonce stake. P|UEV_IMC + SECURE."
+        (P|UEV_IMC)
+        (with-capability (SECURE)
+            (XI_RefreshCollectableStakeAnchors
+                beneficiary-id collectable-id son nonces nonce-amounts direction
+            )
+        )
+    )
+    (defun XB_FvtInject:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+        @doc "THE single authorized inject entry — usable BOTH internally (C_Inject delegates here) and externally \
+            \ (the MTX|n|C_Inject defpact terminal step calls it cross-module), hence `XB`. Just the auth wrapper: \
+            \ P|UEV_IMC + FVT|C>INJECT (validates + composes SECURE) around the one XI_FvtInjectCore. Any FVT class \
+            \ (farm/vault/treasury); the core branches on class. Distributes over the CURRENT divisor — enforced- \
+            \ fresh callers (CC_Inject / the defpact) fix stale members BEFORE calling. Replaces the former \
+            \ XE_FvtInject: after the class-guard removal (N2) it was byte-identical to C_Inject's body, so the two \
+            \ collapsed onto this one XB entry."
         (let
             (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                ;;
-                (bal:decimal (UR_AQP|DPOFTrackerBalance pool-id dpof-id owner-id beneficiary-id nonce))
-                (delta:decimal (if direction amount (- amount)))
-                (new-bal:decimal (+ bal delta))
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
             )
-            (WW_DPOFTracker pool-id dpof-id owner-id beneficiary-id nonce
-                (UDC_AQP|OrtoFungibleTracker new-bal pool-id dpof-id owner-id beneficiary-id nonce)
-            )
-            ;; #FP1: pool nns occupancy — OF moves the whole nonce, so every move is a full 0<->occupied transition
-            (if (and (= bal 0.0) (> new-bal 0.0)) (WU_Pool|Occupancy pool-id beneficiary-id 1)
-                (if (and (> bal 0.0) (= new-bal 0.0)) (WU_Pool|Occupancy pool-id beneficiary-id -1) "no nns transition"))
-            (ref-IGNIS::UDC_LegCumulator "tracker-write-of" AQP|SC_NAME)
+            (P|UEV_IMC)
+        (with-capability (FVT|C>INJECT patron fvt-id reward-dptf-id amount)
+            (ref-RPS::XE_FvtInjectCore "MTX-AQP|2|CC_Inject" patron executor fvt-id reward-dptf-id amount)
         )
     )
-    ;; [XE]
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          P|SECURE-CALLER
-    (defun XE_SetVacateJobState:string
-        (pool-id:string vacate-in-progress:bool)
-        @doc "Write vacate-in-progress on AQP|T|Pool. P|UEV_IMC gates AQP-VCT caller."
-        (P|UEV_IMC)
-        (with-capability (P|SECURE-CALLER)
-            ;; SECURE: granted by WU4_Pool|VacateJobState (underlying W_).
-            (WU4_Pool|VacateJobState pool-id vacate-in-progress)
-        )
-        pool-id
     )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          P|SECURE-CALLER
-    (defun XE_SetSweepInProgress:string
-        (pool-id:string flag:bool)
-        @doc "Forward (re-score sweep · MTX-AQP): freeze/unfreeze a pool for a sweep — blocks new stakes AND collect \
-            \ while true (D3). P|UEV_IMC gates the caller; P|SECURE-CALLER composes SECURE."
-        (P|UEV_IMC)
-        (with-capability (P|SECURE-CALLER)
-            ;; SECURE: granted by WU_Pool|SweepInProgress (underlying W_).
-            (WU_Pool|SweepInProgress pool-id flag)
-        )
-        pool-id
-    )
-    ;;
-    ;; --- Block B · Phase 1 custody (FVT::C_*StakeFlow) ---
-    ;;   Phase 1 — move assets user↔vault and record pool-local + cross-pool custody.
-    ;;   1.1 Transfer          UrStoa ≡ X_UR|Transfer
-    ;;   1.2 Pool tracker      UrStoa ≡ (implicit in vault accounting)
-    ;;   1.3 Beneficiary rollup UrStoa ≡ N/A (TF cross-pool O(1) for ANK)
-    ;;
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          AQP|XE>TRUE-FUNGIBLE-POOL-CUSTODY
-    (defun XE_TrueFungibleTransfer:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool)
-        @doc "Phase 1.1 — UrStoa ≡ X_UR|Transfer. TFT::C_Transfer owner↔AQP|SC_NAME. Composes custody cap (validation once per tx). \
+    (defun C_Issue:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-name:string fvt-class:integer common-denominator:string)
+        @doc "Create a new FVT (Farm | Vault | Treasury), owned by <executor>. GAS|ISSUE-FVT + \
+            \ smart STOA from patron; returns fvt-id in output. \
             \ \
-            \ PROVISIONAL PATRON SLOT CLEARED, 2026-09-22. The inner transfer carried \
-            \ <owner-id> in the patron slot -- registered in _patronslots as provisional -- \
-            \ because no caller had a patron to give. 05_FVT's turn gave the stake flows a \
-            \ real one, so the payer is now the payer. HANDOFF 4e promises every provisional \
-            \ slot is written down AND re-pointed when its turn lands; this is the re-pointing."
+            \ Executor: ENFORCED DIRECTLY. FVT|C>ISSUE-FVT closes with \
+            \ (CAP_EnforceAccountOwnership owner-konto) on the parameter itself, after the \
+            \ class / name-freshness / common-denominator checks. A RENAME AND A REORDER: the \
+            \ account was always proven and always the actor, it simply sat third, behind the \
+            \ name, where the canon puts the executor second. \
+            \ \
+            \ The ownership gate is pinned by [6.2.2] <<TX-SCORE-13>>, which is worth reading \
+            \ as a model: it walks the two SHADOWING guards first (an out-of-range class, then \
+            \ a wrong denominator) to prove they are NOT what refuses, and only then reaches \
+            \ the keyset failure naming the victim. \
+            \ (patron/executor canon 2.2, 2026-09-22.)"
         (P|UEV_IMC)
-        (with-capability (AQP|XE>TRUE-FUNGIBLE-POOL-CUSTODY pool-id owner-id beneficiary-id dptf-id amount direction)
+        (with-capability (FVT|C>ISSUE-FVT fvt-name executor fvt-class common-denominator)
             (let
                 (
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                    ;;
-                    (vault:string AQP|SC_NAME)
+                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (fvt-id:string (ref-U|DALOS::UDC_Makeid fvt-name))
+                    (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
                 )
-                (if direction
-                    (ref-TFT::C_Transfer patron owner-id vault dptf-id amount true)
-                    (ref-TFT::C_Transfer patron vault owner-id dptf-id amount true)
+                (ref-IGNIS::XE_CollectStoa patron (URCi_IssueStoa))
+                (XI_IssueFvt fvt-id fvt-class executor common-denominator)
+                (URCi_Issue executor [fvt-id])
+            )
+        )
+    )
+    (defun C_RotateOwnership:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string fvt-id:string)
+        @doc "Transfer FVT owner-konto. Validation in FVT|C>ROTATE-OWNERSHIP-FVT; medium IGNIS on pre-rotate owner. \
+            \ \
+            \ Executor: PROVEN INDIRECTLY, and named -- FVT|C>ROTATE-OWNERSHIP-FVT resolves it \
+            \ IN PLACE. The capability binds (= executor owner-now) and separately runs \
+            \ CAP_EnforceAccountOwnership owner-now on that same derived account, so both halves \
+            \ of HANDOFF 4g are already present: the authority is proven and the actor is named \
+            \ against it. Executee: <executee> receives ownership and is only type-validated -- \
+            \ acted upon, needing no signature. \
+            \ (patron/executor canon 2.2, 2026-09-22.)"
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (ico:object{IgnisCollectorV4.OutputCumulator} (ref-RPSC::URCi_RotateOwnership fvt-id))
+            )
+            (with-capability (FVT|C>ROTATE-OWNERSHIP-FVT executor fvt-id executee)
+                (ref-RPS::XE_RotateOwnership fvt-id executee)
+            )
+            ico
+        )
+    )
+    )
+    (defun C_Control:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string new-can-upgrade:bool new-can-change-owner:bool)
+        @doc "Set can-upgrade and can-change-owner on FVT. Medium IGNIS on owner-konto."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+            )
+            (with-capability (FVT|C>CONTROL-FVT executor fvt-id new-can-upgrade new-can-change-owner)
+                (XI_Control fvt-id new-can-upgrade new-can-change-owner)
+            )
+            (ref-RPSC::URCi_Control fvt-id)
+        )
+    )
+    )
+    (defun C_SetCommonDenominator:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string common-denominator:string)
+        @doc "Farm-only: set common-denominator before any ScoreEntityLinks. GAS|SET-COMMON-DENOMINATOR on owner."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+            )
+            (with-capability (FVT|C>SET-COMMON-DENOMINATOR executor fvt-id common-denominator)
+                (XI_SetCommonDenominator fvt-id common-denominator)
+            )
+            (ref-RPSC::URCi_SetCommonDenominator fvt-id [fvt-id])
+        )
+    )
+    )
+    (defun C_SetMosaic:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string mosaic:bool)
+        @doc "Toggle mosaic membership policy when FVT has no ScoreEntityLink rows. GAS|SET-MOSAIC on owner."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+            )
+            (with-capability (FVT|C>SET-MOSAIC executor fvt-id mosaic)
+                (ref-RPS::XE_SetMosaic fvt-id mosaic)
+            )
+            (ref-RPSC::URCi_SetMosaic fvt-id [fvt-id])
+        )
+    )
+    )
+    (defun C_SetSplitMode:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string split-mode:string)
+        @doc "Set the farm reward-split mode (D1-G2): SPLIT|STAKED (participation, default) | SPLIT|TVL (pool-size). \
+            \ Farm owner; FREELY mutable (no cooldown) — a change re-weights only FUTURE injects (RPS is \
+            \ checkpoint-based, past rewards untouched). GAS|SET-SPLIT-MODE on owner."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+            )
+            (with-capability (FVT|C>SET-SPLIT-MODE executor fvt-id split-mode)
+                (ref-RPS::XE_SetSplitMode fvt-id split-mode)
+            )
+            (ref-RPSC::URCi_SetSplitMode fvt-id [fvt-id split-mode])
+        )
+    )
+    )
+    (defun C_AddScoreEntity:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
+        @doc "Register score (type 1) or triplet (type 3) on FVT; insert ScoreEntityLink; SCR fvt-links. GAS|ADD-SCORE-ENTITY."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (fvt-class:integer (ref-RPS::UR_FVT|FvtClass fvt-id))
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                (swpair:string (URC_ResolveScoreEntitySwpair score-entity-type score-entity-id fvt-class))
+                (ghost-weight:decimal (RPS.URC_ResolveScoreEntityGhostWeight score-entity-type score-entity-id fvt-class swpair))
+                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+            )
+            (UEV_FarmMembershipOk fvt-id score-entity-type score-entity-id)
+            (with-capability (FVT|C>ADD-SCORE-ENTITY executor fvt-id score-entity-type score-entity-id swpair ghost-weight)
+                (XI_AdmitMember fvt-id score-entity-type score-entity-id swpair ghost-weight)
+            )
+            (ref-RPSC::URCi_AddScoreEntity fvt-id [fvt-id score-entity-id])
+        )
+    )
+    )
+    (defun XI_AdmitMember:string
+        (fvt-id:string score-entity-type:integer score-entity-id:string
+         swpair:string ghost-weight:decimal)
+        @doc "Under SECURE: the ADMISSION WRITE -- SCR fvt-links for every rung, then the \
+            \ membership row. \
+            \ \
+            \ ONE COPY, THREE CALLERS (C_AddScoreEntity, the owner branch of \
+            \ C_RegisterScoreEntity, C_AdmitScoreEntity). Factored out the day the second and \
+            \ third appeared rather than after they drifted: `XE_CreateFvtLink` must be called \
+            \ once per RUNG for a triplet and once for a single, and that is precisely the kind \
+            \ of three-line rule that gets copied and then fixed in only one place."
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
+                (let
+                    (
+                        (bronze-id:string (ref-SCR::UR_SCR|TripletBronzeScoreId score-entity-id))
+                        (silver-id:string (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id))
+                        (golden-id:string (ref-SCR::UR_SCR|TripletGoldenScoreId score-entity-id))
+                    )
+                    (ref-SCR::XE_CreateFvtLink bronze-id fvt-id)
+                    (ref-SCR::XE_CreateFvtLink silver-id fvt-id)
+                    (ref-SCR::XE_CreateFvtLink golden-id fvt-id)
+                )
+                (ref-SCR::XE_CreateFvtLink score-entity-id fvt-id)
+            )
+            (ref-RPS::XE_AddScoreEntity fvt-id score-entity-type score-entity-id swpair ghost-weight)
+        )
+    )
+    (defun CC_RecomputeMemberCounts:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string fvt-id:string)
+        @doc "Recompute this FVT's enabled/disabled member counters from its membership. \
+            \ HEAVY -- it scans. GAS|RECOMPUTE-MEMBER-COUNTS. \
+            \ \
+            \ PERMISSIONLESS, deliberately, and modelled on AQP-DSA|C_RecomputeCapture. The \
+            \ counters gate admission and FAIL CLOSED when incoherent, so if only the FVT owner \
+            \ could repair them a drifted farm would be bricked for everyone until that one \
+            \ account acted. Nothing here is privileged: it derives both numbers from the \
+            \ membership and writes what it found, so the worst a stranger can do is make them \
+            \ CORRECT. \
+            \ \
+            \ IT IS ALSO THE BACKFILL. Every FVT predating FVT|T|MemberCounts reads 0/0 against \
+            \ a non-zero member-link-count; calling this once per FVT after the round is what \
+            \ initialises them."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+            (with-capability (FVT|C>RECOMPUTE-MEMBER-COUNTS patron fvt-id)
+                (ref-RPS::XE_RecomputeMemberCounts fvt-id)
+            )
+            (ref-RPSC::URCi_RecomputeMemberCounts fvt-id [fvt-id])
+        )
+    )
+    (defun URC_FarmTemplateBuildable:bool (fvt-id:string)
+        @doc "Can a matching score be BUILT for this farm? Latched, and the exemplar the \
+            \ template was taken from is still named. \
+            \ \
+            \ THIS USED TO ASK WHETHER A BOOST SNAPSHOT HAD BEEN TAKEN, and the snapshot is \
+            \ gone -- see `URC_FarmTemplateBoostShape`. The consequence is the point: both \
+            \ live farms answered FALSE under the old question and had to be re-latched \
+            \ before anyone could build for them. They answer TRUE now, with no migration \
+            \ and no owner action."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (and (ref-RPS::URC_FvtIzLatched fvt-id)
+                 (!= (ref-RPS::UR_FVT-TPL|ExemplarId fvt-id) BAR))
+        )
+    )
+    (defun URC_FarmTemplateBoostShape:object (fvt-id:string)
+        @doc "The boost wiring a new member must reproduce, read LIVE off the latched \
+            \ EXEMPLAR, slot by slot: `rung-boost-classes`, `rung-deb-boosts`, \
+            \ `rung-precisions`, `rung-mx-frozens`, `rung-mx-sleepings`, `hub-slot`. \
+            \ \
+            \ DERIVED, NOT SNAPSHOTTED, AND THE SPLIT WITH THE TEMPLATE IS DELIBERATE. \
+            \ `FVT|FarmTemplate` snapshots the ADMISSION rule and must keep doing so -- its \
+            \ own doc says why: the exemplar's boost-class link and deb-boost `can still \
+            \ move once`, so a template that re-read them would silently change what the \
+            \ farm admits. CONSTRUCTION is the opposite case. What this builds is checked \
+            \ against that snapshot at admission anyway, so reading live is SELF-CORRECTING: \
+            \ if the exemplar has drifted, the caller is refused at admission instead of \
+            \ being handed a score built from a stale capture that also fails. \
+            \ \
+            \ RUNG BY RUNG, WHICH IS WHERE THIS DIFFERS FROM THE TEMPLATE BESIDE IT. \
+            \ `URC_ScoreEntityTemplateFields` compares anchor-to-anchor and reads `boosted` \
+            \ as a boolean; neither is enough to REBUILD. Measured on OuroLpFarm's exemplar: \
+            \ the three rungs are identical in precision and multipliers and differ in \
+            \ exactly two things -- their boost CLASS (Bronze/Silver/GoldenSnakePower, three \
+            \ distinct anchor classes over the same Snake Bunnies NFT) and their boost LINK \
+            \ (bronze and golden point at silver; silver is BAR). Both are invisible to the \
+            \ template. \
+            \ \
+            \ `hub-slot` IS DERIVED, NOT STORED ON THE SCORE. It is the index whose \
+            \ boost-link is BAR -- the rung the others point at. A single score has none."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (let
+                (
+                    (exemplar:string (ref-RPS::UR_FVT-TPL|ExemplarId fvt-id))
+                    (set-type:integer
+                        (at "score-entity-type" (ref-RPS::URC_FarmTemplateFields fvt-id)))
+                )
+                (let
+                    (
+                        (ids:[string]
+                            (if (= set-type CT_SCORE_ENTITY_TRIPLET)
+                                (ref-SCR::URC_ScoreEntityMemberIds exemplar)
+                                [exemplar]))
+                    )
+                    (let
+                        (
+                            (links:[string]
+                                (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreBoostLink sid)) ids))
+                        )
+                        { "rung-boost-classes" :
+                            (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreBoostClassLink sid)) ids)
+                        , "rung-deb-boosts"    :
+                            (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreDebBoost sid)) ids)
+                        , "rung-precisions"    :
+                            (map (lambda (sid:string) (ref-SCR::UR_SCR|ScorePrecision sid)) ids)
+                        , "rung-mx-frozens"    :
+                            (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreMxFrozen sid)) ids)
+                        , "rung-mx-sleepings"  :
+                            (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreMxSleeping sid)) ids)
+                        , "hub-slot"           :
+                            (if (!= set-type CT_SCORE_ENTITY_TRIPLET)
+                                CT_FVT_NO_HUB
+                                (let ((hits:[integer]
+                                        (filter (lambda (i:integer) (= (at i links) BAR))
+                                            (enumerate 0 (- (length ids) 1)))))
+                                    (if (= (length hits) 0) CT_FVT_NO_HUB (at 0 hits))))
+                        , "fvt-id"             : fvt-id }
+                    )
                 )
             )
         )
     )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          P|SECURE-CALLER
-    (defun XE_TrueFungiblePoolTracker:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool)
-        @doc "Phase 1.2 — per-pool AQP|T|DPTFTracker row. UrStoa: N/A. P|SECURE-CALLER (no custody re-validation)."
-        (P|UEV_IMC)
-        (with-capability (P|SECURE-CALLER)
-            (XI_1|WriteDptfTrackerSlot pool-id owner-id beneficiary-id dptf-id amount direction)
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          P|SECURE-CALLER
-    (defun XE_ZeroDptfTrackerSlot:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string owner-id:string beneficiary-id:string dptf-id:string)
-        @doc "IMC: zero one AQP|T|DPTFTracker row (write-only). Called from AQP-VCT vacate."
-        (P|UEV_IMC)
-        (with-capability (P|SECURE-CALLER)
-            (XI_1|ZeroDptfTrackerSlot pool-id owner-id beneficiary-id dptf-id)
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          P|SECURE-CALLER
-    (defun XE_TrueFungibleBeneficiaryRollup:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string owner-id:string beneficiary-id:string dptf-id:string amount:decimal direction:bool)
-        @doc "Phase 1.3 — cross-pool AQP|T|BenDptfTotal. UrStoa ≡ N/A. P|SECURE-CALLER."
-        (P|UEV_IMC)
-        (with-capability (P|SECURE-CALLER)
-            (XI_1|BumpBenDptfTotalSlot pool-id owner-id beneficiary-id dptf-id amount direction)
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          AQP|XE>ORTO-FUNGIBLE-POOL-CUSTODY
-    (defun XE_OrtoFungibleTransfer:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string 
-            pool-id:string
-            owner-id:string
-            beneficiary-id:string
-            dpof-id:string
-            nonces:[integer]
-            nonce-amounts:[decimal]
-            direction:bool
-        )
-        @doc "Phase 1.1 — UrStoa ≡ X_UR|Transfer. DPOF::C_Transfer whole nonces. Composes custody cap (validation once per tx)."
-        (P|UEV_IMC)
-        (with-capability (AQP|XE>ORTO-FUNGIBLE-POOL-CUSTODY pool-id owner-id beneficiary-id dpof-id nonces nonce-amounts direction)
-            (let
-                (
-                    (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                    ;;
-                    (vault:string AQP|SC_NAME)
-                    (sender:string (if direction owner-id vault))
-                    (receiver:string (if direction vault owner-id))
+    (defun C_IssueScoreFromLatchedTemplate:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string base-name:string)
+        @doc "Build, in ONE transaction, the score entity this latched farm will admit.\
+            \ \
+            \ THE KNOWLEDGE BARRIER, REMOVED. A pool operator wanting to join a farm had to work out\
+            \ for themselves whether it wants a TRIPLET or a single score, at what precision and\
+            \ multipliers, carrying which boost classes, in which hub/satellite shape -- and the chain\
+            \ does not check most of that, so a wrong guess is ACCEPTED and merely underperforms. Owner,\
+            \ 2026-12-04: *\"This removes the knowledge barrier for the liqudity pool owner, what the\
+            \ fuck kind of score do i need to create to participate. The UI does the construction.\"*\
+            \ It is built here instead, from what the farm itself stored.\
+            \ \
+            \ IT LIVES IN AQP-FVT AND IT CANNOT LIVE IN AQP-SCORE. 02_SCORE deploys BEFORE 04_RPS, so\
+            \ that module can never read a farm template; this is the first module that sees both. The\
+            \ issuance primitives it composes are AQP-SCORE XE_ functions added for exactly this.\
+            \ \
+            \ ONE IGNIS EVENT, SUMMED FROM THE PARTS. Every primitive returns its own cumulator and\
+            \ collects nothing; `UDC_ConcatenateOutputCumulators` folds them into the single cumulator\
+            \ Talos collects -- the same shape `AQP-SCORE::XE_ApplyTrueFungibleStakeDelta` already uses.\
+            \ Owner: *\"a single ignis collect event that is the sum of all ignis cumulators of the\
+            \ transactions it is making.\"*\
+            \ \
+            \ THE RUNG SUFFIXES ARE Bronze/Silver/Golden AND THE BASE NAME IS SHARED, which is how a\
+            \ triplet already reads on chain: `UDC_Makeid` appends the SAME prev-block-hash to all three\
+            \ in one transaction, so only the name distinguishes them. Measured on the live exemplar --\
+            \ `T|AncientHoldingsBronze-zYrSXr1F0TUa|...Silver-zYrSXr1F0TUa|...Golden-zYrSXr1F0TUa`.\
+            \ \
+            \ THE BOOST WIRING IS READ LIVE OFF THE EXEMPLAR, not from a snapshot beside the template.\
+            \ `URC_FarmTemplateBoostShape` explains the split; the short version is that what this\
+            \ builds is checked against the template at admission anyway, so a drifted exemplar refuses\
+            \ there rather than here. NO RE-LATCH IS NEEDED -- both live farms build today."
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+            )
+            (P|UEV_IMC)
+            (with-capability (FVT|C>ISSUE-FROM-LATCHED-TEMPLATE executor fvt-id base-name)
+                (let*
+                    (
+                        (cap:object (URC_FarmTemplateBoostShape fvt-id))
+                        (triplet:bool
+                            (= (at "score-entity-type" (ref-RPS::URC_FarmTemplateFields fvt-id))
+                               CT_SCORE_ENTITY_TRIPLET))
+                        (den:string (UR_FVT|CommonDenominator fvt-id))
+                        (names:[string]
+                            (if triplet
+                                [ (+ base-name "Bronze")
+                                  (+ base-name "Silver")
+                                  (+ base-name "Golden") ]
+                                [ base-name ]))
+                        (ids:[string]
+                            (map (lambda (n:string) (ref-U|DALOS::UDC_Makeid n)) names))
+                        (slots:[integer] (enumerate 0 (- (length names) 1)))
+                        (issued:[object{IgnisCollectorV4.OutputCumulator}]
+                            (map (lambda (i:integer)
+                                (ref-SCR::XE_IssueLiquidityScore patron executor (at i names)
+                                    (at i (at "rung-precisions" cap)) den
+                                    (at i (at "rung-mx-frozens" cap))
+                                    (at i (at "rung-mx-sleepings" cap)))) slots))
+                        (classed:[object{IgnisCollectorV4.OutputCumulator}]
+                            (map (lambda (i:integer)
+                                (if (!= (at i (at "rung-boost-classes" cap)) BAR)
+                                    (ref-SCR::XE_CreateBoostClassLink (at i ids)
+                                        (at i (at "rung-boost-classes" cap)))
+                                    (ref-IGNIS::UDC_EmptyOutputCumulatorV2))) slots))
+                        (linked:[object{IgnisCollectorV4.OutputCumulator}]
+                            (map (lambda (i:integer)
+                                (if (and triplet (!= i (at "hub-slot" cap)))
+                                    (ref-SCR::XE_CreateBoostLink (at i ids)
+                                        (at (at "hub-slot" cap) ids))
+                                    (ref-IGNIS::UDC_EmptyOutputCumulatorV2))) slots))
+                        (debbed:[object{IgnisCollectorV4.OutputCumulator}]
+                            (map (lambda (i:integer)
+                                (if (at i (at "rung-deb-boosts" cap))
+                                    (ref-SCR::XE_EnableDebBoost executor (at i ids))
+                                    (ref-IGNIS::UDC_EmptyOutputCumulatorV2))) slots))
+                        (bundled:[object{IgnisCollectorV4.OutputCumulator}]
+                            (if triplet
+                                [ (ref-SCR::XE_IssueTriplet executor
+                                      (at 0 ids) (at 1 ids) (at 2 ids)) ]
+                                []))
+                    )
+                    (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                        (+ issued (+ classed (+ linked (+ debbed bundled))))
+                        (if triplet
+                            [ (ref-SCR::UC_ComputeTripletId (at 0 ids) (at 1 ids) (at 2 ids)) ]
+                            ids))
                 )
-                (ref-DPOF::C_Transfer patron sender receiver dpof-id nonces true)
             )
         )
     )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          P|SECURE-CALLER
-    (defun XE_OrtoFungiblePoolTracker:object{IgnisCollectorV4.OutputCumulator}
+    (defun CC_LatchFarmTemplate:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string)
+        @doc "Pin this farm's template from its ONE enabled member. HEAVY -- the gate scans the \
+            \ membership. GAS|LATCH-FARM-TEMPLATE."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+            (with-capability (FVT|C>LATCH-FARM-TEMPLATE executor fvt-id)
+                (let
+                    (
+                        (exemplar:string
+                            (at 0 (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id)))
+                    )
+                    (ref-RPS::XE_LatchFarmTemplate fvt-id
+                        (ref-RPS::UR_FVT-SEL|ScoreEntityType fvt-id exemplar) exemplar)
+                )
+            )
+            (ref-RPSC::URCi_LatchFarmTemplate fvt-id [fvt-id])
+        )
+    )
+    (defun C_ClearFarmTemplate:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string)
+        @doc "Return a farm to unlatched so a different exemplar can be pinned. Needs every \
+            \ member disabled. GAS|CLEAR-FARM-TEMPLATE."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+            (with-capability (FVT|C>CLEAR-FARM-TEMPLATE executor fvt-id)
+                (ref-RPS::XE_ClearFarmTemplate fvt-id)
+            )
+            (ref-RPSC::URCi_ClearFarmTemplate fvt-id [fvt-id])
+        )
+    )
+    (defun C_RegisterScoreEntity:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string)
+        @doc "Offer a score you OWN to a FARM. GAS|REGISTER-SCORE-ENTITY. \
+            \ \
+            \ ONE FRONT DOOR, TWO OUTCOMES, and which one you get is decided by WHO YOU ARE: \
+            \ \
+            \   registrant IS the farm owner   admitted in THIS transaction. Owner ruling: \
+            \                                  \"if someone registers a score and the ownership \
+            \                                  of the fvt is verified, it should automatically \
+            \                                  be admitted in same function.\" \
+            \   registrant is anyone else      a pending row; the farm owner decides later. \
+            \ \
+            \ THE BRANCH CHOOSES A CAPABILITY, IT DOES NOT CHOOSE WHETHER TO CHECK. Each of \
+            \ FVT|C>ADD-SCORE-ENTITY and FVT|C>REGISTER-SCORE-ENTITY authorises its own path \
+            \ completely and unconditionally. That matters: StoicSyntax warns that an \
+            \ authorisation nested inside an `if` becomes CONDITIONAL, and this repo has \
+            \ silently converted an unconditional gate into a conditional one that way before. \
+            \ Putting the `if` OUTSIDE the `with-capability` -- rather than an `if` around a \
+            \ `compose-capability` inside one cap -- means neither branch can weaken the other. \
+            \ \
+            \ `UR_FVT|OwnerKonto` is CHAIN STATE, not an argument, so the branch cannot be \
+            \ steered by the caller; and both branches enforce signature ownership of their own \
+            \ principal."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+            (let
+                (
+                    (fvt-class:integer (ref-RPS::UR_FVT|FvtClass fvt-id))
+                    (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                )
+                (let
+                    (
+                        (swpair:string
+                            (URC_ResolveScoreEntitySwpair score-entity-type score-entity-id fvt-class))
+                    )
+                    (let
+                        (
+                            (ghost-weight:decimal
+                                (ref-RPS::URC_ResolveScoreEntityGhostWeight
+                                    score-entity-type score-entity-id fvt-class swpair))
+                        )
+                        (UEV_FarmMembershipOk fvt-id score-entity-type score-entity-id)
+                        (if (= executor owner-konto)
+                            (with-capability (FVT|C>ADD-SCORE-ENTITY executor fvt-id
+                                    score-entity-type score-entity-id swpair ghost-weight)
+                                (XI_AdmitMember fvt-id score-entity-type score-entity-id
+                                    swpair ghost-weight))
+                            (with-capability (FVT|C>REGISTER-SCORE-ENTITY executor fvt-id
+                                    score-entity-type score-entity-id swpair ghost-weight)
+                                (ref-RPS::XE_RegisterPending fvt-id score-entity-id executor
+                                    score-entity-type swpair ghost-weight))
+                        )
+                    )
+                )
+            )
+            (ref-RPSC::URCi_RegisterScoreEntity fvt-id executor [fvt-id score-entity-id])
+        )
+    )
+    (defun C_AdmitScoreEntity:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+        @doc "The FARM OWNER accepts a standing registration. GAS|ADMIT-SCORE-ENTITY. \
+            \ \
+            \ `swpair` and `ghost-weight` come from the PENDING ROW rather than being re-resolved: \
+            \ they were computed when the operator registered, and the admission write must use \
+            \ the same pair the gate validated. Re-resolving here would make the two able to \
+            \ disagree -- the gate approving one weight and the row recording another."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+            (let
+                (
+                    (pending:object{AcquisitionSchemasV10.FVT|PendingMember}
+                        (ref-RPS::UR_FVT-PND|Pending fvt-id score-entity-id))
+                )
+                (let
+                    (
+                        (score-entity-type:integer (at "score-entity-type" pending))
+                        (swpair:string (at "swpair" pending))
+                        (ghost-weight:decimal (at "ghost-weight" pending))
+                    )
+                    (UEV_FarmMembershipOk fvt-id score-entity-type score-entity-id)
+                    (with-capability (FVT|C>ADMIT-SCORE-ENTITY executor fvt-id
+                            score-entity-type score-entity-id swpair ghost-weight)
+                        (XI_AdmitMember fvt-id score-entity-type score-entity-id
+                            swpair ghost-weight)
+                        (ref-RPS::XE_DropPending fvt-id score-entity-id)
+                    )
+                )
+            )
+            (ref-RPSC::URCi_AdmitScoreEntity fvt-id [fvt-id score-entity-id])
+        )
+    )
+    (defun C_RejectScoreEntity:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+        @doc "The FARM OWNER declines a standing registration. GAS|REJECT-SCORE-ENTITY. \
+            \ \
+            \ THE ROW WAS CLEARABLE FROM THE DAY IT EXISTED AND NOTHING CLEARED IT. PureV44 \
+            \ shipped `XE_DropPending` with exactly ONE caller -- inside admit -- so a \
+            \ registration the owner did not want sat in `FVT|T|PendingMember` forever. The \
+            \ owner noticed (2026-11-26) while asking whether the pending table was needed at \
+            \ all; it is, for reasons recorded on `FVT|C>REGISTER-SCORE-ENTITY`, but a table \
+            \ whose only exit is acceptance is a one-way door wearing a queue's clothes."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+            (with-capability (FVT|C>REJECT-SCORE-ENTITY executor fvt-id score-entity-id)
+                (ref-RPS::XE_DropPending fvt-id score-entity-id)
+            )
+            (ref-RPSC::URCi_RejectScoreEntity fvt-id [fvt-id score-entity-id])
+        )
+    )
+    (defun C_WithdrawScoreEntity:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-id:string)
+        @doc "The REGISTRANT withdraws their own standing registration. \
+            \ GAS|WITHDRAW-SCORE-ENTITY. \
+            \ \
+            \ THE OTHER HALF OF THE SAME GAP. Without it a pool operator who applied to the \
+            \ wrong farm, or changed their mind, could only wait for an owner who may never \
+            \ answer -- and the row keeps `URC_FvtPendingExists` true, so re-registering the \
+            \ same score on the same farm is refused by `FVT|C>REGISTER-SCORE-ENTITY`. The \
+            \ registrant could therefore be locked out of their own correction. \
+            \ \
+            \ EXECUTOR PROOF (StoicSyntax §2.2, the route named here because it is indirect): \
+            \ FVT|C>WITHDRAW-SCORE-ENTITY reads the STORED registrant off the pending row, \
+            \ enforces `(= executor registrant)`, and then runs \
+            \ CAP_EnforceAccountOwnership registrant -- so the executor is proven both equal \
+            \ to a value the caller cannot choose and owned by whoever signed."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+            (with-capability (FVT|C>WITHDRAW-SCORE-ENTITY executor fvt-id score-entity-id)
+                (ref-RPS::XE_DropPending fvt-id score-entity-id)
+            )
+            (ref-RPSC::URCi_WithdrawScoreEntity fvt-id [fvt-id score-entity-id])
+        )
+    )
+    (defun C_ToggleScoreEntityLink:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string enabled:bool)
+        @doc "Turn ScoreEntityLink.enabled on/off; farm adjusts S when toggling. GAS|TOGGLE-SCORE-ENTITY-LINK."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+            )
+            (if enabled (UEV_FarmMembershipOk fvt-id score-entity-type score-entity-id) true)
+            (with-capability (FVT|C>TOGGLE-SCORE-ENTITY-LINK executor fvt-id score-entity-type score-entity-id enabled)
+                (ref-RPS::XE_ToggleScoreEntityLink fvt-id score-entity-id enabled)
+            )
+            (ref-RPSC::URCi_ToggleScoreEntityLink fvt-id [fvt-id score-entity-id])
+        )
+    )
+    )
+    (defun C_IssueMultipletFamily:object{IgnisCollectorV4.OutputCumulator}
         (
-            pool-id:string
-            owner-id:string
-            beneficiary-id:string
-            dpof-id:string
-            nonces:[integer]
-            nonce-amounts:[decimal]
-            direction:bool
+            patron:string
+            executor:string
+            token-0-id:string
+            token-1-id:string
+            token-2-id:string
+            ats-0-1-id:string
+            ats-1-2-id:string
         )
-        @doc "Phase 1.2 — per-pool AQP|T|DPOFTracker rows. UrStoa: N/A. P|SECURE-CALLER (no custody re-validation)."
+        @doc "Issue one chain-wide MultipletFamily reward ladder F|t0|t1|t2."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (family-id:string (ref-RPS::UCk_MultipletFamily token-0-id token-1-id token-2-id))
+                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+            )
+            (with-capability (FVT|C>ISSUE-MULTIPLET-FAMILY executor token-0-id token-1-id token-2-id ats-0-1-id ats-1-2-id)
+                (ref-RPS::XE_IssueMultipletFamily token-0-id token-1-id token-2-id ats-0-1-id ats-1-2-id)
+            )
+            (URCi_IssueMultipletFamily patron [family-id])
+        )
+    )
+    )
+    (defun UEV_RewardLinkShape
+        (fvt-id:string reward-dptf-ids:[string] dominance-split:bool multiplet-family-id:string)
+        @doc "The token list must match the kind of lane being asked for. \
+            \ PLAIN / MULTIPLET_BASE: exactly ONE token -- the lane pays what was injected. \
+            \ DOMINANCE_SPLIT: exactly THREE and DISTINCT -- [lane below above]. The lane token is \
+            \ BURNED at collect and the other two MINTED, so a repeat among them would have one \
+            \ collect burn and mint the same token in the same breath. \
+            \ NO MULTIPLET FAMILY alongside it: a ladder lane pays up to three tokens by QUALITY, a \
+            \ dominance lane pays two by STAKE POSITION. Both answer 'which token', and there is no \
+            \ combined semantics -- so the combination is refused rather than resolved. \
+            \ FARMS AND VAULTS ONLY (owner ruling, 2026-12-01): a TREASURY (class 2) is never \
+            \ injected on a dominance lane, so it has no dominance point to split on. \
+            \ AND ALL THREE MUST BE **NEW** TOKENS (owner ruling, 2026-12-02): none of them may \
+            \ carry an LP or Special prefix, and none may already be a reward or reward-bearing \
+            \ token of an Autostake pair. A collect burns the lane token and mints the two \
+            \ splitees in amounts AQP decides -- scaled by the collector's elite multiplier, so \
+            \ unbounded above the nominal -- and no token whose supply already means something \
+            \ to another mechanism survives that. See CT_DOM_FORBIDDEN_PREFIXES."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (n:integer (length reward-dptf-ids))
+            )
+            (if (not dominance-split)
+                (enforce (= n 1)
+                    "A reward link takes exactly ONE token unless it is dominance-split")
+                (let
+                    (
+                        (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    )
+                    (enforce
+                        (fold (and) true
+                            [ (= n 3)
+                              (= 3 (length (distinct reward-dptf-ids)))
+                              (= multiplet-family-id BAR)
+                              (!= (ref-RPS::UR_FVT|FvtClass fvt-id) 2)
+                            ])
+                        "A dominance-split link needs THREE DISTINCT tokens [lane below above], no multiplet family, on a farm or vault")
+                    (ref-DPTF::UEV_id (at 1 reward-dptf-ids))
+                    (ref-DPTF::UEV_id (at 2 reward-dptf-ids))
+                    (map
+                        (lambda (t:string)
+                            (enforce
+                                (not (contains (take 2 t) CT_DOM_FORBIDDEN_PREFIXES))
+                                (format
+                                    "A dominance-split lane cannot use {} -- LP and Special (F|/R|/B|) tokens have supply that already means something"
+                                    [t])))
+                        reward-dptf-ids)
+                    (map
+                        (lambda (t:string)
+                            (enforce
+                                (not (or (ref-DPTF::URC_IzRT t) (ref-DPTF::URC_IzRBT t)))
+                                (format
+                                    "A dominance-split lane cannot use {} -- it is already a reward or reward-bearing token of an Autostake pair"
+                                    [t])))
+                        reward-dptf-ids)
+                )
+            )
+        )
+    )
+    (defun C_AddRewardLink:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-ids:[string] segmentation:bool multiplet-family-id:string dominance-split:bool)
+        @doc "Register one reward lane on FVT (single RPS|Global row). \
+            \ <reward-dptf-ids> IS A LIST BECAUSE A LANE MAY PAY IN MORE THAN ONE TOKEN. Normally \
+            \ exactly one. When <dominance-split> is true it is three -- [lane below above] -- and \
+            \ the lane BURNS the first at collect and MINTS the other two, divided at each user's \
+            \ Dominance Point. Shape enforced by UEV_RewardLinkShape. \
+            \ multiplet-family-id BAR for plain tokens; F|t0|t1|t2 when the lane token is family \
+            \ token-0. A lane cannot be both a ladder and a split. \
+            \ NO ROLE SETUP IS NEEDED for the split: AQP|SC_NAME holds AUTONOMIC mint and burn on \
+            \ every token (UR_AutonomicRoles, in DALOS), pinned by TX-DE2E-00 with controls. \
+            \ WHICH IS EXACTLY WHY THE THREE MUST BE NEW TOKENS. Autonomic roles mean AQP can \
+            \ mint and burn ANY token without a grant, so the only thing standing between a \
+            \ mis-armed lane and an LP token's share accounting is UEV_RewardLinkShape's prefix \
+            \ and Autostake refusals. There is no second gate further down the path."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+            (UEV_RewardLinkShape fvt-id reward-dptf-ids dominance-split multiplet-family-id)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                (lane:string (at 0 reward-dptf-ids))
+                (below:string (if dominance-split (at 1 reward-dptf-ids) BAR))
+                (above:string (if dominance-split (at 2 reward-dptf-ids) BAR))
+                (reward-kind:string
+                    (if dominance-split
+                        CT_REWARD_KIND_DOMINANCE_SPLIT
+                        (if (= multiplet-family-id BAR)
+                            CT_REWARD_KIND_PLAIN
+                            CT_REWARD_KIND_MULTIPLET_BASE
+                        )
+                    )
+                )
+                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+            )
+            (with-capability (FVT|C>ADD-REWARD-LINK executor fvt-id reward-dptf-ids segmentation reward-kind multiplet-family-id dominance-split)
+                (ref-RPS::XE_AddRewardLink fvt-id lane segmentation reward-kind multiplet-family-id below above)
+            )
+            (ref-RPSC::URCi_AddRewardLink fvt-id [fvt-id lane multiplet-family-id])
+        )
+    )
+    )
+    (defun C_ToggleRewardLink:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string enabled:bool)
+        @doc "Toggle reward-enabled; ±1 enabled-reward-count on flip. GAS|TOGGLE-REWARD-LINK on owner."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+            )
+            (with-capability (FVT|C>TOGGLE-REWARD-LINK executor fvt-id reward-dptf-id enabled)
+                (ref-RPS::XE_ToggleRewardLink fvt-id reward-dptf-id enabled)
+            )
+            (ref-RPSC::URCi_ToggleRewardLink fvt-id [fvt-id reward-dptf-id])
+        )
+    )
+    )
+    (defun C_SetMinInjectAmount:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string min-inject-amount:decimal)
+        @doc "Set the per-injection FLOOR on one reward lane. FVT owner only. \
+            \ Freely re-settable and affects FUTURE injections only — it is checked at the door by \
+            \ UEV_InjectContext and touches no accrued state, so raising or lowering it re-settles \
+            \ nothing and cannot disturb a running stream. \
+            \ Every lane starts at CT_DEFAULT_MIN_INJECT, so this refines a floor rather than \
+            \ creating one — a lane is never unprotected while its owner has not thought about it."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+            )
+            (with-capability (FVT|C>SET-MIN-INJECT-AMOUNT executor fvt-id reward-dptf-id min-inject-amount)
+                (ref-RPS::XE_SetMinInjectAmount fvt-id reward-dptf-id min-inject-amount)
+            )
+            (ref-RPSC::URCi_ToggleRewardLink fvt-id [fvt-id reward-dptf-id])
+        )
+    )
+    )
+    (defun C_SetQualitySplit:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer])
+        @doc "Round B: set a MULTIPLET_BASE reward's quality-split MODE + heterogeneous MATRIX. HOMOGENEOUS (default \
+            \ when unset) routes each quality lane to its one ladder token (bronze->t0, silver->t1, gold->t2). \
+            \ HETEROGENEOUS routes each lane across ALL 3 ladder tokens per its [to-t0 to-t1 to-t2] per-mille row \
+            \ (each row sums to 1000). FVT owner; O(1) reprice (no per-delegator recompute). GAS|SET-QUALITY-SPLIT."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (owner-konto:string (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+            )
+            (with-capability (FVT|C>SET-QUALITY-SPLIT executor fvt-id reward-dptf-id mode bronze-split silver-split gold-split)
+                (ref-RPS::XE_QualitySplit fvt-id reward-dptf-id mode bronze-split silver-split gold-split)
+            )
+            (ref-RPSC::URCi_SetQualitySplit fvt-id [fvt-id reward-dptf-id mode])
+        )
+    )
+    )
+    (defun CC_LatchStreamEligible:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string)
+        @doc "HEAVY (`CC_`). Permanently latches this FVT as eligible to open TIME-STREAMED injects, \
+            \ after proving every enabled member is drift-locked. FVT owner; irreversible. \
+            \ \
+            \ WHAT IT BUYS. CC_InjectStream refuses on an un-latched FVT. The reason is in \
+            \ FVT|C>LATCH-STREAM-ELIGIBLE: a stream divides by the stored total-deb mirror and pays \
+            \ against stored per-member deb for its whole duration, with no fix loop and no \
+            \ freshness enforce, and a mis-split is never corrected retroactively. Latching pays \
+            \ for that proof ONCE instead of at every drip. \
+            \ \
+            \ WHAT IT COSTS THE OWNER AFTERWARDS. From here on this FVT admits and re-enables only \
+            \ drift-locked members (UEV_StreamEligibleMemberOk), so a score carrying deb-boost or a \
+            \ boost class can never join it. That is the trade: a streaming aggregator gives up \
+            \ drift-capable membership permanently. \
+            \ \
+            \ Executor: PROVEN INDIRECTLY, and named. FVT|C>LATCH-STREAM-ELIGIBLE reaches \
+            \ (CAP_EnforceAccountOwnership (RPS.UR_FVT|OwnerKonto fvt-id)) -- ownership of a \
+            \ DERIVED account that names no actor, HANDOFF 4g -- and UEV_ExecutorIzFvtOwner binds \
+            \ the declared executor to that same owner. (patron/executor canon 2.2.)"
         (P|UEV_IMC)
-        (with-capability (P|SECURE-CALLER)
+        (with-capability (FVT|C>LATCH-STREAM-ELIGIBLE executor fvt-id)
+            (XI_LatchStreamEligible fvt-id)
+        )
+        (URCi_LatchStreamEligible fvt-id [fvt-id])
+    )
+    (defun CC_InjectStream:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer)
+        @doc "Inject a reward DPTF as a TIME-STREAM — the DELAYED inject path (any FVT class): `amount` vests \
+            \ LINEARLY over `duration` seconds (1h..365d) and whoever is staked during each slice earns that slice \
+            \ (late stakers included). duration = 0 is not accepted here — use C_Inject for an instant inject. \
+            \ Streams are independent + overlap (no merge), capped per the FVT owner konto's Elite tier; a full \
+            \ lane accepts only instant injects until a stream finishes. Delegates to XIv_FvtAddStream under \
+            \ FVT|C>INJECT-STREAM (validate + custody + SECURE). UI: URC_LiveClaimable / URC_StreamStatus show \
+            \ real-time accrual. See Audit/STREAMED-INJECT-DESIGN.md. \
+            \ \
+            \ Executor: PROVEN INDIRECTLY, and named. FVT|C>INJECT-STREAM validates the CONTEXT \
+            \ only. The executor's tokens are debited by XE_FvtAddStream, which bottoms out \
+            \ in (TFT::C_Transfer patron executor AQP|SC_NAME reward-dptf-id amount) -- the \
+            \ custody leg, whose capability opens on CAP_EnforceAccountOwnership. Renamed from \
+            \ <injector>, which was already the right account under a local word. \
+            \ (patron/executor canon 2.2, 2026-09-22.)"
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (with-capability (FVT|C>INJECT-STREAM patron fvt-id reward-dptf-id amount duration)
+            (ref-RPS::XE_FvtAddStream "AQP-FVT|CC_InjectStream" patron executor fvt-id reward-dptf-id amount duration)
+        )
+    )
+    )
+    (defun CC_Inject:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+        @doc "HEAVY (R3 `CC_`) enforced-FRESH inject for ANY FVT class (farm/vault/treasury) — see the INJECT \
+            \ FUNCTION MATRIX above C_Inject. Before injecting, SCAN the FVT's present users (`URH_FvtStalePresentUsers` \
+            \ — one select over the purpose-built presence table, populated for every class at stake) and FIX every \
+            \ stale member (settle-at-old-deb across all streams → refresh SCORE deb → resync via XI_FixUserFvtDeb), so \
+            \ the distribution reflects LIVE debs and is fair to every current staker. Atomic: fixing the whole scanned \
+            \ set leaves ZERO stale — NO second scan. Why farms need this too: a farm's Tier-1 denominator S is always \
+            \ fresh (ref-RPS::URC_FarmInjectDenominatorFresh), BUT its Tier-2 per-member L_i-advance divisor is the maintained \
+            \ SCR|ScoreTotalDebScore mirror, which goes deb-stale for singular / non-true-triplet members (e.g. a \
+            \ mosaic farm carrying a singular score) exactly like a vault — the fix un-stales it (true-triplet members \
+            \ no-op before 2026-10-08; true triplets are deb-based now). Same authorization as C_Inject (FVT|C>INJECT). For spike loads that exceed \
+            \ one tx, use the MTX|n|C_Inject defpact (MTX-AQP). UrStoa ≡ C_URV|Inject with a pre-fresh divisor. \
+            \ \
+            \ Executor: PROVEN INDIRECTLY, and named. FVT|C>INJECT validates the CONTEXT only. \
+            \ The executor's tokens are debited by XE_FvtInjectCore, which bottoms out in \
+            \ (TFT::C_Transfer patron executor AQP|SC_NAME reward-dptf-id amount). Renamed from \
+            \ <injector>. (patron/executor canon 2.2, 2026-09-22.)"
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (with-capability (FVT|C>INJECT patron fvt-id reward-dptf-id amount)
             (let
                 (
                     (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    ;;
-                    (l:integer (length nonces))
-                    (slot-ocs:[object{IgnisCollectorV4.OutputCumulator}]
-                        (map
-                            (lambda (idx:integer)
-                                ;; M5: write/remove the exact (owner, beneficiary) tracker row BOTH directions —
-                                ;; beneficiary-id is caller-supplied (self OR foreign), no self-key derivation.
-                                (XI_1|WriteDpofTrackerSlot
-                                    pool-id owner-id beneficiary-id dpof-id (at idx nonces) (at idx nonce-amounts) direction
-                                )
-                            )
-                            (enumerate 0 (- l 1))
-                        )
-                    )
                 )
-                (ref-IGNIS::UDC_ConcatenateOutputCumulators slot-ocs [])
+                (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                    [
+                        (let
+                            (
+                                (members:[string] (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                                (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
+                                (iz-owner:bool (= executor (ref-RPS::UR_FVT|OwnerKonto fvt-id)))
+                            )
+                            (map (lambda (d:string) (ref-RPS::XE_ReleaseStream fvt-id d)) reward-rows)
+                            (let
+                                (
+                                    (stale:[string] (ref-RPS::URH_FvtStalePresentUsers fvt-id))
+                                )
+                                (if iz-owner
+                                    (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id u members reward-rows)) stale)
+                                    (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDeb u fvt-id)) stale)
+                                )
+                                (emit-event (FVT|C>UNSTALED "CC_Inject" fvt-id reward-dptf-id (length stale) iz-owner))
+                            )
+                            (UC_EmptyOc)
+                        )
+                        (ref-RPS::XE_FvtInjectCore "AQP-FVT|CC_Inject" patron executor fvt-id reward-dptf-id amount)
+                    ]
+                    []
+                )
             )
         )
     )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          AQP|XE>COLLECTABLE-POOL-CUSTODY
-    (defun XE_CollectableTransfer:object{IgnisCollectorV4.OutputCumulator}
+    )
+    (defun CCp_FvtFixSlice:string
+        (patron:string fvt-id:string reward-dptf-id:string users:[string])
+        @doc "HYDRA FED SLICE — refresh exactly the LISTED stale members of an FVT, so a stale set \
+            \ can be cleared in PARALLEL instead of one page at a time. \
+            \ \
+            \ WHY THIS EXISTS ALONGSIDE `CCp_InjectFixChunk`: that one takes a chunk SIZE and does \
+            \ `take chunk` of the shared stale list, so two transactions sent at once take the SAME \
+            \ first N users -- duplicate work AND the 2e forced-fix penalty recorded TWICE, which \
+            \ overcharges the holder. It is safe only if you never fan it out, and nothing says so. \
+            \ \
+            \ THIS ONE TAKES THE ACCOUNTS: the caller reads `URH_FvtStalePresentUsers`, splits it into \
+            \ DISJOINT slices and sends them together. AND IT FILTERS TO CURRENTLY-STALE INSIDE THE \
+            \ TRANSACTION, which is what makes an OVERLAPPING or REPLAYED slice harmless rather than \
+            \ expensive -- a user another slice already refreshed reads fresh here and is skipped, so no \
+            \ second penalty is recorded. That filter is the whole difference between 'parallel' and \
+            \ 'parallel and safe'. \
+            \ \
+            \ THE STALENESS ITSELF IS NOT A FREEZE: a stale member only mis-states reward SHARES, never \
+            \ the base, and `CC_InjectFinalize` enforces that NO stale present user remains before any \
+            \ reward is injected. Holders are never trapped. \
+            \ \
+            \ Same capability and same price as `CCp_InjectFixChunk` -- identical work, identical \
+            \ authority, only the slice SHAPE differs. EXECUTORLESS BY DESIGN (canon 2.2): the accounts \
+            \ named are subjects of a refresh, not signatories. \
+            \ Full note: fvt-design-notes.md 27"
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (with-capability (FVT|C>INJECT-FIX patron fvt-id reward-dptf-id (length users))
+            (let
+                (
+                    (members:[string] (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                    (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
+                )
+                (let
+                    (
+                        (batch:[string]
+                            (filter
+                                (lambda (u:string)
+                                    (ref-RPS::URC_FvtUserHasStaleMemberIn fvt-id u members))
+                                users))
+                    )
+                    (do
+                        (map (lambda (d:string) (ref-RPS::XE_ReleaseStream fvt-id d)) reward-rows)
+                        (map
+                            (lambda (u:string)
+                                (ref-RPS::XE_FixUserFvtDebPenalizedIn
+                                    fvt-id reward-dptf-id u members reward-rows))
+                            batch)
+                        (emit-event (FVT|C>UNSTALED "CCp_FvtFixSlice" fvt-id reward-dptf-id (length batch) true))
+                        (format "Fix slice: refreshed {} of {} listed staker(s) ({} were already fresh). Complete when URH_FvtStalePresentUsers returns []."
+                            [(length batch) (length users) (- (length users) (length batch))])
+                    )
+                )
+            )
+        )
+        )
+    )
+    (defun CCp_InjectFixChunk:string
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+        @doc "PAGE the enforced-fresh inject's FIX phase — the scalable prelude to CC_InjectFinalize, the defun+gate \
+            \ twin of the fixed 2-step MTX|2|C_Inject defpact, for stale sets exceeding one tx. Fixes up to `chunk` \
+            \ CURRENTLY-stale present users (settle at old deb + refresh to live + resync mirror, recording the 2e \
+            \ forced-fix count — same penalized fix as the single-tx CC_Inject and the defpact). No cursor: the \
+            \ stale set SHRINKS as it is fixed (fixed users read fresh, so they drop out of URH_FvtStalePresentUsers) \
+            \ — repeat until none remain, then CC_InjectFinalize. P|UEV_IMC + FVT|C>INJECT-FIX (reward context + chunk \
+            \ bound). Between-tx staleness from external Elite-DEB moves is re-caught by the next scan; finalize \
+            \ enforces zero-stale at inject."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (with-capability (FVT|C>INJECT-FIX patron fvt-id reward-dptf-id chunk)
+            (let
+                (
+                    (stale:[string] (ref-RPS::URH_FvtStalePresentUsers fvt-id))
+                )
+                (let
+                    (
+                        (batch:[string] (take chunk stale))
+                        (members:[string] (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                        (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
+                    )
+                    (map (lambda (d:string) (ref-RPS::XE_ReleaseStream fvt-id d)) reward-rows)
+                    (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id u members reward-rows)) batch)
+                    (let
+                        (
+                            (remaining:integer (- (length stale) (length batch)))
+                        )
+                        (emit-event (FVT|C>UNSTALED "CCp_InjectFixChunk" fvt-id reward-dptf-id (length batch) true))
+                        (format "Inject-fix: fixed {} of {} stale staker(s) — {} remain{}." [(length batch) (length stale) remaining (if (= remaining 0) " (ready to CC_InjectFinalize)" ", keep paging")])
+                    )
+                )
+            )
+        )
+    )
+    )
+    (defun CC_InjectFinalize:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
+        @doc "FINALIZE a paginated enforced-fresh inject: enforce that NO stale present user remains (the prior \
+            \ CCp_InjectFixChunk pages made the divisor live), then inject on the fresh divisor via the shared \
+            \ XI_FvtInjectCore — identical outcome to the single-tx CC_Inject and the MTX|2|C_Inject defpact terminal \
+            \ step. The zero-stale gate is the enforced-fresh guarantee at the moment of inject (a heavy scan, so it \
+            \ lives in the body, not the defcap). P|UEV_IMC + FVT|C>INJECT (same auth as any inject). \
+            \ \
+            \ Executor: PROVEN INDIRECTLY, and named. Same route as CC_Inject -- the debit is \
+            \ XE_FvtInjectCore's (TFT::C_Transfer patron executor AQP|SC_NAME ...). Renamed \
+            \ from <injector>. (patron/executor canon 2.2, 2026-09-22.)"
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (with-capability (FVT|C>INJECT patron fvt-id reward-dptf-id amount)
+            (let
+                (
+                    (stale-remaining:integer (length (ref-RPS::URH_FvtStalePresentUsers fvt-id)))
+                )
+                (enforce (= 0 stale-remaining)
+                    "Stale stakers remain — page CCp_InjectFixChunk until none remain before finalizing (or use single-tx CC_Inject)")
+                (ref-RPS::XE_FvtInjectCore "AQP-FVT|CC_InjectFinalize" patron executor fvt-id reward-dptf-id amount)
+            )
+        )
+    )
+    )
+    (defun CCp_UnstaleAll:string
+        (patron:string fvt-id:string reward-dptf-id:string chunk:integer)
+        @doc "OWNER-run mass deb-unstale: force-refresh up to `chunk` CURRENTLY-stale present stakers of `fvt-id` to \
+            \ make the entity INJECTION-READY, WITHOUT injecting — the inject's FIX phase (CCp_InjectFixChunk) decoupled \
+            \ from the inject. Same penalized fix (XI_FixUserFvtDebPenalizedIn: settle at old deb → refresh to live → \
+            \ resync mirror, recording the 2e forced-fix count on this lane, which the user reimburses in IGNIS at his \
+            \ next collect), so pre-unstaling tags stale users EXACTLY as a real inject would. No cursor: fixed users \
+            \ read fresh and drop out of URH_FvtStalePresentUsers, so the stale set SHRINKS — repeat until none remain, \
+            \ then a cheap light C_Inject (or CC_Inject) runs on the fresh divisor. When NO present staker is stale it \
+            \ is a cheap no-op reporting `all up to date`. OWNER-GATED (contrast the permissionless inject-fix). \
+            \ P|UEV_IMC + FVT|C>UNSTALE-ALL (owner + reward context + chunk bound). Not IGNIS-billed (gas-station \
+            \ subsidised like the inject-fix pages; cost is recovered from the fixed users' 2e)."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (with-capability (FVT|C>UNSTALE-ALL patron fvt-id reward-dptf-id chunk)
+            (let
+                (
+                    (stale:[string] (ref-RPS::URH_FvtStalePresentUsers fvt-id))
+                )
+                (let
+                    (
+                        (batch:[string] (take chunk stale))
+                        (members:[string] (ref-RPS::URH_FvtEnabledScoreEntityIdsForFvt fvt-id))
+                        (reward-rows:[string] (ref-RPS::URH_FVT-RG|EnabledRewardRows fvt-id))
+                    )
+                    (map (lambda (d:string) (ref-RPS::XE_ReleaseStream fvt-id d)) reward-rows)
+                    (map (lambda (u:string) (ref-RPS::XE_FixUserFvtDebPenalizedIn fvt-id reward-dptf-id u members reward-rows)) batch)
+                    (let
+                        (
+                            (remaining:integer (- (length stale) (length batch)))
+                        )
+                        (emit-event (FVT|C>UNSTALED "CCp_UnstaleAll" fvt-id reward-dptf-id (length batch) true))
+                        (if (= (length stale) 0)
+                            (format "Unstale-all: FVT {} lane {} — all present stakers up to date (injection-ready)." [fvt-id reward-dptf-id])
+                            (format "Unstale-all: unstaled {} of {} stale staker(s) — {} remain{}." [(length batch) (length stale) remaining (if (= remaining 0) " (injection-ready)" ", keep paging")]))
+                    )
+                )
+            )
+        )
+    )
+    )
+    (defun CC_SweepRevokeAnchor
+        (patron:string executor:string anchor-id:string)
+        @doc "HEAVY (R3 CC_) single-tx RE-SCORE SWEEP that RETIRES an EMPLOYED anchor (H4 half-2). Freezes the \
+            \ affected pools, removes the anchor globally (swept-revoke — skips the #9 score-link lock), recomputes \
+            \ EVERY present holder on every affected FVT member (settle → aggregate/lane refold → deb refresh → \
+            \ mirror), then unfreezes. Owner-initiated: the anchor owner (= the anchored-asset owner) signs; CAP_Owner \
+            \ is enforced inside ANK|XE>SWEEP-REVOKE. Scans the boost-class reverse index (ANK::UR_BC|ScoreLinks) × \
+            \ each score's present users — bounded by score DEFINITIONS × stakers. For staker sets exceeding one tx, \
+            \ use the paginated MTX-AQP::MTX|2|C_SweepRevokeAnchor defpact (mirrors CC_Inject → MTX|2|C_Inject). Lives in \
+            \ AQP-FVT (earliest module that can call ANK/SCR/POOL/FVT + owns the recompute). P|UEV_IMC + \
+            \ FVT|C>SWEEP-REVOKE. `patron` is retained for symmetry / future IGNIS."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (with-capability (FVT|C>SWEEP-REVOKE patron executor anchor-id)
+            (let
+                (
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
+                    (score-ids:[string] (ref-ANK::UR_BC|ScoreLinks boost-class-id))
+                )
+                (map (lambda (sid:string) (ref-AQP::XE_SetSweepInProgress (ref-SCR::UR_SCR|ScoreAqpoolLink sid) true)) score-ids)
+                (ref-ANK::XE_SweepRevokeAnchor anchor-id)
+                (map
+                    (lambda (sid:string)
+                        (ref-RPS::XE_FvtSweepRecomputeChunk
+                            (ref-SCR::UR_SCR|ScoreFvtLink sid)
+                            (if (ref-SCR::UR_SCR|ScoreTriplet sid) (ref-SCR::UR_SCR|ScoreTripletId sid) sid)
+                            boost-class-id
+                            (ref-RPS::URH_FvtPresentUsers (ref-SCR::UR_SCR|ScoreFvtLink sid))))
+                    score-ids)
+                (map (lambda (sid:string) (ref-AQP::XE_SetSweepInProgress (ref-SCR::UR_SCR|ScoreAqpoolLink sid) false)) score-ids)
+                (emit-event (FVT|C>UNSTALED "CC_SweepRevokeAnchor" anchor-id boost-class-id (length score-ids) false))
+            )
+        )
+    )
+    )
+    (defun CC_SweepBegin:integer
+        (patron:string executor:string anchor-id:string)
+        @doc "OPEN a paginated defun+gate re-score sweep — the scalable twin of CC_SweepRevokeAnchor (single-tx) \
+            \ and MTX|2|C_SweepRevokeAnchor (fixed 2-step defpact). Mirrors steps 1-2 of the single-tx: FREEZE every \
+            \ affected pool then swept-revoke the anchor globally (skips the #9 score-link lock), then records the \
+            \ frozen recompute-set size in an offset-0 cursor. Recompute is deferred to repeated CCp_SweepRecomputeChunk \
+            \ calls under the held freeze; the finalizing chunk unfreezes. Use this + chunking when the holder set \
+            \ exceeds one tx; for small sets prefer the single-tx CC_SweepRevokeAnchor. Owner-initiated (the anchor \
+            \ owner signs; CAP_Owner enforced inside ANK|XE>SWEEP-REVOKE). P|UEV_IMC + FVT|C>SWEEP-REVOKE."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (with-capability (FVT|C>SWEEP-REVOKE patron executor anchor-id)
+            (enforce (not (UR_FVT|SweepActive anchor-id)) "A sweep is already in progress for this anchor")
+            (let
+                (
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
+                )
+                (let
+                    (
+                        (score-ids:[string] (ref-ANK::UR_BC|ScoreLinks boost-class-id))
+                    )
+                    (map (lambda (sid:string) (ref-AQP::XE_SetSweepInProgress (ref-SCR::UR_SCR|ScoreAqpoolLink sid) true)) score-ids)
+                    (ref-ANK::XE_SweepRevokeAnchor anchor-id)
+                    (let
+                        (
+                            (total:integer (ref-RPS::URC_FvtSweepTotalPresent score-ids))
+                        )
+                        (WU_FvtSweepProgress anchor-id total 0 true)
+                        total
+                    )
+                )
+            )
+        )
+    )
+    )
+    (defun URCi_ClearPoolSweep:object{IgnisCollectorV4.OutputCumulator} (output:[string])
+        @doc "Cost of lifting a pool's sweep freeze. Priced as sweep maintenance rather than a \
+            \ settings change: it is the last step of a job anybody may finish."
+        (let
+            (
+                (r:module{IgnisCollectorV4} IGNIS)
+            )
+            (r::UDC_ConstructOutputCumulator
+                (r::UC_IgnisPrice "AQP-FVT|CC_ClearPoolSweep" "backfill")
+                AQP|SC_NAME (r::URC_IsVirtualGasZero) output)
+        ))
+    (defun URCi_ReleaseSpecialCustodial:decimal
+        (pool-id:string beneficiary-id:string dpof-id:string nonce:integer)
+        @doc "Total IGNIS IFP of `CCp_ReleaseSpecialCustodial` — the two legs the release actually \
+            \ runs: the orto phase chain in the UNSTAKE direction over the single nonce, plus \
+            \ `VST::XE_Unsleep` dissolving the batch. \
+            \ \
+            \ IT LIVES HERE RATHER THAN IN AQP-INFO because VST is reached by MODREF from this \
+            \ module. A preview that dot-called `VST.URCi_Unsleep` would PIN VST's body into the \
+            \ reader (`_dotpin.py`), putting AQP-INFO into VST's redeploy cascade forever and \
+            \ quoting a stale price after any VST upgrade. Threading it through the module that \
+            \ already holds the modref costs nothing and keeps the price beside the client that \
+            \ charges it, so the two cannot drift. \
+            \ \
+            \ `AQP|SC_NAME` is the unsleeper and the tracker owner, not the beneficiary: the pool \
+            \ is what holds a custodial position, and the native asset is sent on to the staker."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-VST:module{VestingV5} VST)
+            )
+            (+ (ref-RPSC::URCi_OrtoFungibleStakeFlow
+                   pool-id AQP|SC_NAME beneficiary-id dpof-id [nonce] false)
+               (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                   (ref-VST::URCi_Unsleep AQP|SC_NAME dpof-id nonce)))
+        ))
+    (defun CCp_StakeSpecialCustodial:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string
+         nonces:[integer] nonce-amounts:[decimal])
+        @doc "Stake SLEEPING batches into a pool under POOL CUSTODY: the batches move from \
+            \ <executor>, but the tracker records `AQP|SC_NAME` as their owner. \
+            \ \
+            \ ONE COLUMN IS THE WHOLE DIFFERENCE from an ordinary orto stake, and it buys the \
+            \ property the owner asked for: \\\"the asset goes to aqp and aqp would stake it ... the \
+            \ writings to the ownership tables are slightly different such that it appears the \
+            \ staker is the aqp itself instead of the user.\\\" Because the tracker's owner column is \
+            \ what `CAP_StakeOwner` checks, naming the pool there makes an early user exit fail \
+            \ with no new guard at all -- the existing ownership check does it. \
+            \ \
+            \ THE STAKER IS NOT DISPOSSESSED, they are time-locked. `executee` is recorded as the \
+            \ beneficiary, so every score, reward and claim accrues to them exactly as on an \
+            \ ordinary stake; and `CCp_ReleaseSpecialCustodial` is PERMISSIONLESS, so once the \
+            \ lock matures anyone can trigger the exit and the native tokens can only go to them. \
+            \ The pool gains the right to hold the position to term, and nothing else. \
+            \ \
+            \ Runs the same phase chain as the ordinary flow (`XI_OrtoStakePhases`), so the score, \
+            \ RPS and presence bookkeeping cannot drift between the two paths."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (with-capability
+            (FVT|C>ORTO-FUNGIBLE-STAKE-FLOW pool-id executor AQP|SC_NAME executee dpof-id nonces nonce-amounts true)
+            (XI_OrtoStakePhases
+                patron pool-id AQP|SC_NAME executor executee dpof-id nonces nonce-amounts
+                true true executee
+                (ref-RPS::URHC_BuildStakeSettleBundle pool-id executee))
+        )
+        )
+    )
+    (defun CCp_ReleaseSpecialCustodial:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string pool-id:string executee:string dpof-id:string nonce:integer)
+        @doc "Release a MATURED custodial sleeping position: unwind the score and tracker, dissolve \
+            \ the batch, and send the native counterpart to the staker. Permissionless. \
+            \ \
+            \ THE EXIT THE OWNER SPECIFIED: \\\"Unstake in this case where the AQP is staker of the \
+            \ sleeping nonce is only allowed when the nonce sleeping period expired. And in this \
+            \ case the AQP unsleeps it, in which case it gets the native lp, and transfer the user \
+            \ the native lp.\\\" \
+            \ \
+            \ FOUR THINGS HAPPEN, IN THIS ORDER, and the order matters: \
+            \ \
+            \ 1] the SCORE unwind reverses the AWARDED-WEIGHT LEDGER, not a recomputation. A \
+            \    sleeping multiplier shrinks as the lock runs down, so by maturity it has decayed \
+            \    to the plain rate -- recomputing would give back less than was credited and leave \
+            \    the difference as weight for a position nobody holds. `SCR|T|SleepStake` recorded \
+            \    what was awarded; the unwind returns exactly that, and the base nets to zero. \
+            \ 2] the TRACKER row is drained, which is what makes the position gone. \
+            \ 3] `VST::XE_Unsleep` dissolves the batch -- burning the whole supply RETIRES the \
+            \    nonce to supply -1.0, so nothing dangling is left for the ledger row to describe. \
+            \ 4] the native tokens land on <executee>, never on the caller. \
+            \ \
+            \ Phase 1.1 is SKIPPED (`move-asset` false): the batch is owned by the pool and is \
+            \ bound for VST, not back to the owner column's account. \
+            \ \
+            \ MATURITY IS ENFORCED BY VST, in `VST|XE>UNSLEEP`, by the same test a user's own \
+            \ unsleep must pass. An early call unwinds and then aborts on that gate; the \
+            \ transaction is atomic so nothing is left half-done. \
+            \ EXECUTORLESS BY DESIGN (canon 2.2): no authority is exercised -- a matured lock is \
+            \ released on a fact, and the recipient is read from the tracker, not supplied."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (staked:decimal
+                    (ref-AQP::UR_AQP|DPOFTrackerBalance pool-id dpof-id AQP|SC_NAME executee nonce))
+            )
+            (with-capability
+                (FVT|C>RELEASE-SPECIAL-CUSTODIAL patron pool-id executee dpof-id nonce staked)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                        (ref-VST:module{VestingV5} VST)
+                    )
+                    (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                        [
+                            (XI_OrtoStakePhases
+                                patron pool-id AQP|SC_NAME AQP|SC_NAME executee dpof-id
+                                [nonce] [staked] false false executee
+                                (ref-RPS::URHC_BuildStakeSettleBundle pool-id executee))
+                            (ref-VST::XE_Unsleep patron AQP|SC_NAME dpof-id nonce executee)
+                        ]
+                        []
+                    )
+                )
+            )
+        )
+        )
+    )
+    (defun URCi_ReassignOrtoStakeBeneficiary:decimal
+        (pool-id:string owner:string current-beneficiary:string new-beneficiary:string
+         dpof-id:string nonce:integer)
+        @doc "Total IGNIS IFP of `CC_ReassignOrtoStakeBeneficiary`: the orto phase chain run \
+            \ TWICE over the single nonce -- once to vacate <current-beneficiary>'s weight, once \
+            \ to credit <new-beneficiary>. \
+            \ \
+            \ BOTH RUNS ARE PRICED AT FULL RATE. The asset does not move (`move-asset` false \
+            \ gates phase 1.1 only), but everything else does: two tracker writes, two settle \
+            \ bundles, two score-delta passes over every employed score, two checkpoint writes. \
+            \ `URCi_OrtoFungibleStakeFlow` prices the transfer leg direction-INDEPENDENTLY, so \
+            \ the quote carries a move that will not happen, twice -- deliberately not netted \
+            \ out, because an under-quote leaves the caller short at execution."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+            )
+            (+ (ref-RPSC::URCi_OrtoFungibleStakeFlow
+                   pool-id owner current-beneficiary dpof-id [nonce] false)
+               (ref-RPSC::URCi_OrtoFungibleStakeFlow
+                   pool-id owner new-beneficiary dpof-id [nonce] true))
+        ))
+    (defun CC_ReassignOrtoStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string owner:string pool-id:string dpof-id:string nonce:integer
+         current-beneficiary:string new-beneficiary:string)
+        @doc "Redirect a staked orto position's EARNINGS from <current-beneficiary> to \
+            \ <new-beneficiary>. <owner> stays the tracker owner throughout; the asset does not move; a \
+            \ sleeping leg still inside its maturity lock stays exactly as locked. \
+            \ \
+            \ TWO PHASE-CHAIN RUNS WITH THE ASSET PINNED, which is the whole implementation. \
+            \ `move-asset` false gates phase 1.1 and nothing else, so an UNSTAKE run vacating \
+            \ <current-beneficiary> and a STAKE run crediting <new-beneficiary> together migrate the \
+            \ tracker row, the score weight on every employed score, the FVT presence flags, the triplet \
+            \ lane weights and both parties' RPS checkpoints -- with `tracker-owner` fixed to <owner> in \
+            \ BOTH runs, never `AQP|SC_NAME`. \
+            \ \
+            \ THE OUTGOING BENEFICIARY IS SETTLED BEFORE THE WEIGHT LEAVES, because the unstake run \
+            \ carries its own settle bundle. Running the legs the other way round would hand those \
+            \ unclaimed rewards to the new beneficiary. \
+            \ \
+            \ THE NEW BENEFICIARY IS RE-RATED TO THE TERM REMAINING NOW -- a NAMED, DOCUMENTED \
+            \ CONSEQUENCE of reusing the stake/unstake machinery: the stake run re-stamps \
+            \ `SCR|T|SleepStake`, so a 25-year lock with ten years left re-rates to the fifteen-year \
+            \ rate. The position and its maturity date are never lost; only the WEIGHT rebases, and only \
+            \ ever toward 1.0, never past the original ceiling. \
+            \ \
+            \ Talos shell → AQP-FVT::CC_ReassignOrtoStakeBeneficiary. \
+            \ Full note: fvt-design-notes.md 25"
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (staked:decimal
+                    (ref-AQP::UR_AQP|DPOFTrackerBalance pool-id dpof-id owner current-beneficiary nonce))
+            )
+            (with-capability
+                (FVT|C>REASSIGN-ORTO-BENEFICIARY
+                    patron pool-id owner dpof-id nonce current-beneficiary new-beneficiary staked)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    )
+                    (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                        [
+                            (XI_OrtoStakePhases
+                                patron pool-id owner owner current-beneficiary dpof-id
+                                [nonce] [staked] false false current-beneficiary
+                                (ref-RPS::URHC_BuildStakeSettleBundle pool-id current-beneficiary))
+                            (XI_OrtoStakePhases
+                                patron pool-id owner owner new-beneficiary dpof-id
+                                [nonce] [staked] true false new-beneficiary
+                                (ref-RPS::URHC_BuildStakeSettleBundle pool-id new-beneficiary))
+                        ]
+                        []
+                    )
+                )
+            )
+        )
+        )
+    )
+    (defun URCi_ReassignCollectableStakeBeneficiary:decimal
+        (pool-id:string owner:string current-beneficiary:string new-beneficiary:string
+         collectable-id:string son:bool nonce:integer nonce-amount:integer)
+        @doc "Total IGNIS IFP of `CC_ReassignCollectableStakeBeneficiary` -- the collectable \
+            \ phase chain run twice, same shape as the orto pricer above."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+            )
+            (+ (ref-RPSC::URCi_CollectableStakeFlow
+                   pool-id owner current-beneficiary collectable-id son [nonce] [nonce-amount] false)
+               (ref-RPSC::URCi_CollectableStakeFlow
+                   pool-id owner new-beneficiary collectable-id son [nonce] [nonce-amount] true))
+        ))
+    (defun CC_ReassignCollectableStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string owner:string pool-id:string collectable-id:string son:bool nonce:integer
+         current-beneficiary:string new-beneficiary:string)
+        @doc "The NFT/SFT counterpart of `CC_ReassignOrtoStakeBeneficiary` -- same two-run, \
+            \ asset-pinned mechanism, over `XI_CollectableStakePhases` instead of the orto chain. \
+            \ Collectables carry no maturity lock, so this is purely a convenience: redirect \
+            \ earnings without an unstake/restake round trip. son=true DPSF, son=false DPNF. \
+            \ \
+            \ Talos shell → AQP-FVT::CC_ReassignCollectableStakeBeneficiary."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (staked:integer
+                    (round
+                        (if son
+                            (ref-AQP::UR_AQP|DPSFTrackerBalance pool-id collectable-id owner current-beneficiary nonce)
+                            (ref-AQP::UR_AQP|DPNFTrackerBalance pool-id collectable-id owner current-beneficiary nonce))))
+            )
+            (with-capability
+                (FVT|C>REASSIGN-COLLECTABLE-BENEFICIARY
+                    patron pool-id owner collectable-id son nonce current-beneficiary new-beneficiary staked)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    )
+                    (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                        [
+                            (XI_CollectableStakePhases
+                                patron pool-id owner owner current-beneficiary collectable-id son
+                                [nonce] [staked] false false current-beneficiary
+                                (ref-RPS::URHC_BuildStakeSettleBundle pool-id current-beneficiary))
+                            (XI_CollectableStakePhases
+                                patron pool-id owner owner new-beneficiary collectable-id son
+                                [nonce] [staked] true false new-beneficiary
+                                (ref-RPS::URHC_BuildStakeSettleBundle pool-id new-beneficiary))
+                        ]
+                        []
+                    )
+                )
+            )
+        )
+        )
+    )
+    (defun URCi_ReassignTrueFungibleStakeBeneficiary:decimal
+        (pool-id:string owner:string current-beneficiary:string new-beneficiary:string
+         dptf-id:string amount:decimal)
+        @doc "Total IGNIS IFP of `CC_ReassignTrueFungibleStakeBeneficiary`: the TF phase chain \
+            \ run TWICE over the same <amount> -- once to vacate <current-beneficiary>'s weight, \
+            \ once to credit <new-beneficiary>. \
+            \ \
+            \ BOTH RUNS ARE PRICED AT FULL RATE, same reasoning as \
+            \ `URCi_ReassignOrtoStakeBeneficiary`: the asset does not move, but the tracker write, \
+            \ the rollup bump, the anchor refresh, the settle bundle, the score-delta pass and the \
+            \ checkpoint all run twice, so the quote is not netted against the direction that \
+            \ never happens."
+        (let
+            (
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+            )
+            (+ (ref-RPSC::URCi_TrueFungibleStakeFlow
+                   pool-id owner current-beneficiary dptf-id amount false)
+               (ref-RPSC::URCi_TrueFungibleStakeFlow
+                   pool-id owner new-beneficiary dptf-id amount true))
+        ))
+    (defun CC_ReassignTrueFungibleStakeBeneficiary:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string owner:string pool-id:string dptf-id:string amount:decimal
+         current-beneficiary:string new-beneficiary:string)
+        @doc "Redirect PART OR ALL of a staked true-fungible position's EARNINGS from \
+            \ <current-beneficiary> to <new-beneficiary>. <owner> stays the tracker owner throughout; \
+            \ the asset does not move. Works on either leg of a pool's canonical asset -- native or its \
+            \ `F|` frozen counterpart -- since <dptf-id> is a free parameter. \
+            \ \
+            \ PARTIAL BY DESIGN, unlike the OF/collectable reassigns: a TF position carries no nonce, so \
+            \ <amount> may be any value up to the current (pool, dptf-id, owner, current-beneficiary) \
+            \ balance. \
+            \ \
+            \ NAMED `CC_`, NOT `CCp_` (StoicSyntax-Prefixes.md 2.2 'Recipe axes'): `p` means a Hydra \
+            \ parallel SLICE of a preflight-partitioned sweep, which this is not. `CC` IS earned, by \
+            \ `URHC_BuildStakeSettleBundle` below. \
+            \ \
+            \ TWO PHASE-CHAIN RUNS WITH THE ASSET PINNED: `move-asset` false gates phase 1.1 and nothing \
+            \ else, so an UNSTAKE-shaped vacate run and a STAKE-shaped credit run together migrate the \
+            \ tracker row, the cross-pool rollup, the ANK anchor promile, the score weight on every \
+            \ employed score and both parties' RPS checkpoints -- with <owner> fixed in BOTH runs. THE \
+            \ OUTGOING BENEFICIARY IS SETTLED BEFORE THE WEIGHT LEAVES, at the weight actually held. \
+            \ \
+            \ Talos shell → AQP-FVT::CC_ReassignTrueFungibleStakeBeneficiary. \
+            \ Full note: fvt-design-notes.md 24"
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (staked:decimal
+                    (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id dptf-id owner current-beneficiary))
+                (rollup:decimal
+                    (ref-AQP::UR_AQP|BenDptfTotalBalance current-beneficiary dptf-id))
+            )
+            (with-capability
+                (FVT|C>REASSIGN-TRUE-FUNGIBLE-BENEFICIARY
+                    patron pool-id owner dptf-id amount current-beneficiary new-beneficiary staked rollup)
+                (let
+                    (
+                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    )
+                    (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                        [
+                            (XI_TrueFungibleStakePhases
+                                patron pool-id owner current-beneficiary dptf-id amount
+                                false false current-beneficiary
+                                (ref-RPS::URHC_BuildStakeSettleBundle pool-id current-beneficiary))
+                            (XI_TrueFungibleStakePhases
+                                patron pool-id owner new-beneficiary dptf-id amount
+                                true false new-beneficiary
+                                (ref-RPS::URHC_BuildStakeSettleBundle pool-id new-beneficiary))
+                        ]
+                        []
+                    )
+                )
+            )
+        )
+        )
+    )
+    (defun CC_ClearPoolSweep:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string pool-id:string)
+        @doc "Lift a pool's `sweep-in-progress` freeze and return it to trading. \
+            \ \
+            \ LIVES IN AQP-FVT RATHER THAN AQP-POOL, and that placement is the point. The freeze \
+            \ is ONE boolean with TWO owners -- the re-rate/drain work in AQP-POOL and the anchor \
+            \ member recompute here -- and only this module can see both. Written in AQP-POOL (03) \
+            \ it could not read this sweep cursor (05) at all, so it would have lifted an anchor \
+            \ sweep's freeze mid-run and broken a completeness guarantee that module never knew \
+            \ existed. The first draft of this release did exactly that. \
+            \ \
+            \ PERMISSIONLESS AND EXECUTORLESS BY DESIGN (canon 2.2): nothing is being authorised, \
+            \ only noticed. `UEV_FVT|PoolReleasable` is what proves it."
+        (P|UEV_IMC)
+        (UEV_FVT|PoolReleasable pool-id)
+        (with-capability (FVT|C>CLEAR-POOL-SWEEP patron pool-id)
+            (let
+                (
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                )
+                (ref-AQP::XE_SetSweepInProgress pool-id false)
+            )
+        )
+        (URCi_ClearPoolSweep
+            [(format "Pool {} released: no re-rate, drain or anchor-sweep work remains." [pool-id])])
+    )
+    (defun CCp_SweepRecomputeChunk:string
+        (patron:string anchor-id:string chunk:integer)
+        @doc "PAGE a paginated re-score sweep: recompute the next `chunk` holders over the GLOBAL flattened present \
+            \ set [offset, min(offset+chunk, total)), advancing the cursor. When the window reaches `total` the set \
+            \ is exhausted, so this chunk also UNFREEZES every affected pool and closes the cursor (completeness is \
+            \ ENFORCED — pools cannot unfreeze until offset reaches total). Idempotent recompute funnels through the \
+            \ SAME XI_FvtSweepRecomputeChunk as the single-tx and defpact paths. `chunk` is the UI's simulated slice \
+            \ size (bounded by the loose SWEEP-CHUNK-MAX backstop). P|UEV_IMC + FVT|C>SWEEP-DRAIN (active-gated)."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (with-capability (FVT|C>SWEEP-DRAIN patron anchor-id chunk)
+            (let
+                (
+                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                    (cursor:object{AcquisitionSchemasV10.FVT|SweepProgress} (UR_FVT|SweepProgress anchor-id))
+                    (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
+                )
+                (let
+                    (
+                        (total:integer (at "total" cursor))
+                        (offset:integer (at "offset" cursor))
+                        (score-ids:[string] (ref-ANK::UR_BC|ScoreLinks boost-class-id))
+                    )
+                    (let
+                        (
+                            (win-hi:integer (if (< (+ offset chunk) total) (+ offset chunk) total))
+                        )
+                        (let
+                            (
+                                (n:integer (ref-RPS::XE_FvtSweepRecomputeWindow score-ids boost-class-id offset win-hi))
+                            )
+                            (emit-event (FVT|C>UNSTALED "CCp_SweepRecomputeChunk" anchor-id boost-class-id n false))
+                            (if (>= win-hi total)
+                                (do
+                                    (map (lambda (sid:string) (ref-AQP::XE_SetSweepInProgress (ref-SCR::UR_SCR|ScoreAqpoolLink sid) false)) score-ids)
+                                    (WU_FvtSweepProgress anchor-id total total false)
+                                    (format "Sweep chunk [{}→{}): recomputed {} holder(s) — set exhausted, anchor {} retired, {} pool(s) unfrozen." [offset win-hi n anchor-id (length score-ids)]))
+                                (do
+                                    (WU_FvtSweepProgress anchor-id total win-hi true)
+                                    (format "Sweep chunk [{}→{}): recomputed {} holder(s) of {} — {} remain, continue paging." [offset win-hi n total (- total win-hi)]))
+                            )
+                        )
+                    )
+                )
+            )
+        )
+    )
+    )
+    (defun CC_UnstaleMyScores:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-ids:[string])
+        @doc "User SELF-SERVICE deb-unstale: the caller refreshes THEIR OWN stale scores across `fvt-ids` — per \
+            \ FVT, XI_FixUserFvtDeb settles the caller's pending at the OLD deb, refreshes each score deb to the \
+            \ live Elite-DEB, and resyncs the FVT total-deb mirror. NON-penalized (self-service is the cheap path; \
+            \ only inject-forced fixes bill the 2e penalty). Each member already fresh (or a true triplet) no-ops, \
+            \ so passing a whole FVT only touches its stale members. Single-tx and bounded (a user's own FVT set is \
+            \ small — no pagination needed). The UI finds the list via URC_FvtUserHasStaleMember per FVT the user \
+            \ stakes. No fund movement (pending is banked, not paid). P|UEV_IMC + FVT|C>UNSTALE-MY-SCORES (owner)."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (with-capability (FVT|C>UNSTALE-MY-SCORES executor)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+                )
+                (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                    [
+                        (let
+                            (
+                                (stale-in:[string]
+                                    (filter (lambda (f:string) (ref-RPS::URC_FvtUserHasStaleMember f patron)) fvt-ids))
+                            )
+                            (map (lambda (fvt-id:string) (ref-RPS::XE_FixUserFvtDeb patron fvt-id)) fvt-ids)
+                            (emit-event (FVT|C>UNSTALED "CC_UnstaleMyScores" executor BAR (length stale-in) false))
+                            (UC_EmptyOc))
+                        (URCi_UnstaleMyScores patron [(format "{}" [(length fvt-ids)])])
+                    ]
+                    []
+                )
+            )
+        )
+    )
+    )
+    (defun URC_CollectPoolId:string (score-entity-type:integer score-entity-id:string)
+        @doc "The pool a score-entity's rewards are measured at. A TRIPLET resolves through its \
+            \ SILVER leg -- the three legs each own a pool, and silver is the one the collect path has \
+            \ always used. Lifted out of <CC_Collect>'s let so the evict path derives it identically."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+            )
+            (if (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
+                (ref-SCR::UR_SCR|ScoreAqpoolLink (ref-SCR::UR_SCR|TripletSilverScoreId score-entity-id))
+                (ref-SCR::UR_SCR|ScoreAqpoolLink score-entity-id)
+            )
+        )
+    )
+    (defun XI_CollectDrip:string
+        (fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+        @doc "PHASE 0 of a collect or an eviction: drip the lane, then pre-settle a farm member. \
+            \ Runs FIRST so the payout, the farm pre-settle and the PHASE-4 last-rps advance all see \
+            \ rewards vested up to `now`. No-op when the lane carries no live stream. \
+            \ \
+            \ SEPARATE FROM <XI_CollectPay> because the claimable ENFORCE sits between them: a streamed \
+            \ lane reads zero before this runs, so checking earlier would refuse exactly the streamed \
+            \ collects that are legitimate -- and an <XI_> must not enforce, so the check cannot live \
+            \ in here either. The caller drips, enforces, then pays."
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (ref-RPS::XE_ReleaseStream fvt-id reward-dptf-id)
+            (if (= (ref-RPS::UR_FVT|FvtClass fvt-id) 0)
+                (ref-RPS::XE_2|SettleMemberTier2 fvt-id score-entity-type score-entity-id reward-dptf-id)
+                true
+            )
+            ""
+        )
+    )
+    (defun XI_1|CollectPayCore:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string collector:string pool-id:string fvt-id:string score-entity-type:integer
+         score-entity-id:string reward-dptf-id:string move:bool)
+        @doc "PHASES 1-6 of a collect, plus the <URCi_Collect> billing leg -- the whole payment, \
+            \ shared verbatim by <CC_Collect> and by the eviction path. <collector> is the REWARD \
+            \ SUBJECT: its claimable is computed, its lanes are read, and every payout leg credits it. \
+            \ <patron> only pays IGNIS. \
+            \ \
+            \ <move> IS THE ONLY THING THE TWO CALLERS DISAGREE ABOUT, and it exists so there is ONE \
+            \ copy of this phase list rather than two. False omits PHASE 1 -- the token movement -- and \
+            \ nothing else: the bulked eviction path pays every leg in a single \
+            \ <TFT::C_MultiBulkTransfer> at the end instead of one transfer each. OMITTING PHASE 1 \
+            \ LEAVES THE VAULT ACCOUNTING INTACT, which is why this is a flag and not a fork: PHASE 5 \
+            \ re-reads <URC_CollectClaimableRewards> itself and decrements the global and member \
+            \ available-rewards from that read. PHASE 1 moves tokens; it books nothing. \
+            \ \
+            \ WHAT A CALLER MUST STILL DO WHEN <move> IS FALSE: read the payout with \
+            \ <RPS::URC_CollectClaimableRewards> BEFORE calling this, and pay it afterwards. The read \
+            \ has to happen per leg and IN ORDER -- see <AQP-EVCT::XI_EvictLegs> for why hoisting every \
+            \ read to the front silently strands a lane's dust. \
+            \ \
+            \ PHASE 7 IS NOT HERE. Only a self-collect charges the inject-forced-fix penalty; eviction \
+            \ zeroes it. Leaving it outside makes that a property of which function the caller calls, \
+            \ not of a boolean it passes. \
+            \ Full note: fvt-design-notes.md 28"
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-RPSC:module{AcquisitionRewardCostsV4} AQP-RPSC)
+                (deferred:decimal
+                    (ref-RPS::URC_CollectShortfall collector pool-id fvt-id score-entity-type
+                        score-entity-id reward-dptf-id))
+            )
+            (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                [
+                        (if move
+                            (ref-RPS::XE_TransferRewardDptfFromVault patron collector pool-id fvt-id score-entity-type score-entity-id reward-dptf-id)
+                            (UC_EmptyOc))
+                        (let
+                            (
+                                (payout:decimal
+                                    (ref-RPS::URC_CollectClaimableRewards collector pool-id fvt-id score-entity-type score-entity-id reward-dptf-id)
+                                )
+                                (ar:decimal (ref-RPS::UR_FVT-RG|AvailableRewards fvt-id reward-dptf-id))
+                                (new-ar:decimal (- ar payout))
+                                (ma:decimal (ref-RPS::UR_FVT-MV|AvailableRewards fvt-id score-entity-id reward-dptf-id))
+                                (new-ma:decimal
+                                    (let
+                                        (
+                                            (m:decimal (- ma payout))
+                                        )
+                                        (if (< m 0.0) 0.0 m)
+                                    )
+                                )
+                            )
+                            (ref-RPS::XE_RpsGlobal|AvailableRewards fvt-id reward-dptf-id new-ar)
+                            (ref-RPS::XE_MemberVault|AvailableRewards fvt-id score-entity-id reward-dptf-id new-ma)
+                            (ref-RPS::XE_BookCollectUnclaimed collector pool-id fvt-id score-entity-type score-entity-id reward-dptf-id payout)
+                        )
+                        (do
+                            (ref-RPS::XE_RpsUser|PendingRewards collector fvt-id score-entity-id reward-dptf-id
+                                deferred)
+                            (ref-RPS::XE_RpsUser|BelowSettle collector fvt-id score-entity-id reward-dptf-id
+                                0.0 (ref-RPS::UR_FVT-RG|Epoch fvt-id reward-dptf-id))
+                            (UC_EmptyOc)
+                        )
+                        (do
+                            (ref-RPS::XE_RpsUser|LastRps collector fvt-id score-entity-id reward-dptf-id
+                                (ref-RPS::URC_FvtTier1IndexRps fvt-id score-entity-id reward-dptf-id)
+                            )
+                            (UC_EmptyOc)
+                        )
+                        (ref-RPS::XE_FixUserMemberDeb collector fvt-id score-entity-type score-entity-id)
+                    (ref-RPSC::URCi_Collect fvt-id [fvt-id score-entity-id reward-dptf-id])
+                ]
+                []
+            )
+        )
+    )
+    (defun XI_CollectPay:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string collector:string pool-id:string fvt-id:string score-entity-type:integer
+         score-entity-id:string reward-dptf-id:string)
+        @doc "A collect that MOVES the tokens -- the shape <CC_Collect> and the unbulked eviction \
+            \ path both use. Signature deliberately unchanged when the core gained its <move> flag, \
+            \ so the self-collect path has exactly the call it always had."
+        (require-capability (SECURE))
+        (XI_1|CollectPayCore patron collector pool-id fvt-id score-entity-type score-entity-id
+            reward-dptf-id true)
+    )
+    (defun XI_CollectPayNoMove:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string collector:string pool-id:string fvt-id:string score-entity-type:integer
+         score-entity-id:string reward-dptf-id:string)
+        @doc "A collect that books everything and MOVES NOTHING -- the bulked eviction path, which \
+            \ pays every leg at the end in one <TFT::C_MultiBulkTransfer>. \
+            \ \
+            \ THE CALLER OWES THE PAYMENT. This settles the vault and the user's position exactly \
+            \ as a paying collect does, so a caller that forgets to transfer afterwards has \
+            \ CONSUMED a claimable and paid nobody. Only <AQP-EVCT::XI_EvictLegs> calls it, and \
+            \ the equivalence test is what proves it pays the same total as the per-leg path."
+        (require-capability (SECURE))
+        (XI_1|CollectPayCore patron collector pool-id fvt-id score-entity-type score-entity-id
+            reward-dptf-id false)
+    )
+    (defcap FVT|XE>EVICT-REWARD
+        (evictor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+        @doc "Reward EVICTION of one (beneficiary x score-entity x reward-lane) leg, authorised by the \
+            \ FVT OWNER rather than by the beneficiary. \
+            \ \
+            \ THE CONTRAST WITH FVT|C>COLLECT IS THE POINT. That capability validates the CONTEXT and \
+            \ proves NO account, because CC_Collect proves the CLAIMANT separately -- only the claimant \
+            \ may trigger its own claim. Eviction inverts the actor: the owner acts FOR a beneficiary \
+            \ who is not present to sign, so the authority moved to the owner konto and the beneficiary \
+            \ is an EXECUTEE -- acted upon, needing no signature. That is why it is safe for no \
+            \ ownership check to run on it. \
+            \ \
+            \ AUTHORISATION BEFORE VALIDATION (owner ruling 2026-09-14). A business rule placed first \
+            \ shadows the gate behind it, and a red-team test then proves nothing -- delete the gate and \
+            \ the test still passes. So the owner is proven before UEV_CollectContext runs. \
+            \ \
+            \ Composes the SAME two policies as FVT|C>COLLECT: P|SECURE-CALLER for the RPS phases and \
+            \ P|FVT|REMOTE-GOV for the AQP|SC_NAME custody legs the payout moves through."
+        (UEV_ExecutorIzFvtOwner evictor fvt-id)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+        )
+        (UEV_CollectContext evictor fvt-id score-entity-type score-entity-id reward-dptf-id)
+        (compose-capability (P|SECURE-CALLER))
+        (compose-capability (P|FVT|REMOTE-GOV))
+    )
+    (defun XE_EvictDrip:string
+        (evictor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+        @doc "Forward (AQP-EVCT): PHASE 0 of an eviction leg -- the same XI_CollectDrip a self-collect \
+            \ runs. Separate from XE_EvictPay because the caller must check the claimable BETWEEN them: \
+            \ a streamed lane reads zero before the drip, and an XE_ may not enforce."
+        (P|UEV_IMC)
+        (with-capability (FVT|XE>EVICT-REWARD evictor fvt-id score-entity-type score-entity-id reward-dptf-id)
+            (XI_CollectDrip fvt-id score-entity-type score-entity-id reward-dptf-id)
+        )
+    )
+    (defun XE_EvictPay:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string evictor:string beneficiary:string fvt-id:string score-entity-type:integer
+         score-entity-id:string reward-dptf-id:string)
+        @doc "Forward (AQP-EVCT): PHASES 1-6 of an eviction leg plus the billing leg -- XI_CollectPay \
+            \ verbatim, so the beneficiary receives exactly what a self-collect would pay them. \
+            \ \
+            \ AND IT ZEROES THE FORCED-FIX COUNT. Owner ruling, 2026-10-29: an evicted user never pays \
+            \ the inject-forced-fix penalty, because with an automaton evicting daily they might never \
+            \ self-collect -- the count would grow unpayable and a deterrent would become a trap. The \
+            \ zeroing is HERE rather than in the caller so it cannot be forgotten: no eviction path \
+            \ pays without clearing it. The penalty still bites the user who is unstaled by an inject \
+            \ and then collects for themselves, which is the behaviour the charge exists for. \
+            \ \
+            \ AFTER the payment, mirroring where PHASE 7 sits in CC_Collect."
+        (P|UEV_IMC)
+        (with-capability (FVT|XE>EVICT-REWARD evictor fvt-id score-entity-type score-entity-id reward-dptf-id)
+            (let
+                (
+                    (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                    (oc:object{IgnisCollectorV4.OutputCumulator}
+                        (XI_CollectPay patron beneficiary
+                            (URC_CollectPoolId score-entity-type score-entity-id)
+                            fvt-id score-entity-type score-entity-id reward-dptf-id)
+                    )
+                )
+                (ref-RPS::XE_FvtForcedFixCount|Zero fvt-id reward-dptf-id beneficiary)
+                oc
+            )
+        )
+    )
+    (defcap FVT|XE>EVICT-BULK-PAY (evictor:string fvt-id:string)
+        @doc "The PAYMENT half of a bulked eviction: one multi-bulk transfer out of AQP|SC_NAME \
+            \ covering every plain leg the caller has already booked. \
+            \ \
+            \ IT LIVES HERE AND NOT IN AQP-EVCT, and that is a deployment fact rather than a \
+            \ preference. AQP-EVCT holds NO remote-governor capability, deliberately -- its own \
+            \ note explains that every payout leg runs inside this module under \
+            \ `P|FVT|REMOTE-GOV`, so AQP-EVCT needs no entry on AQP-POOL's policy table and no \
+            \ governor rotation on AQP|SC_NAME. That rotation is *\"the single most expensive step \
+            \ a new AQP module can otherwise incur, since that rotation REPLACES the guard set and \
+            \ a botched one would strip collect and vacate of their vault authority too.\"* Moving \
+            \ the bulk transfer into AQP-EVCT would have bought a gas saving with exactly that. \
+            \ \
+            \ NOT LEG-SCOPED, because a bulk spans every lane at once -- which is why it is a \
+            \ sibling of FVT|XE>EVICT-REWARD rather than a reuse of it. It proves the same owner \
+            \ and composes the same two policies; what it drops is the per-leg collect context, \
+            \ which each leg already proved when it was booked."
+        (UEV_ExecutorIzFvtOwner evictor fvt-id)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership (ref-RPS::UR_FVT|OwnerKonto fvt-id))
+        )
+        (compose-capability (P|SECURE-CALLER))
+        (compose-capability (P|FVT|REMOTE-GOV))
+    )
+    (defun XE_EvictBulkPay:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string evictor:string fvt-id:string executee-array:[[string]] id-lst:[string]
+         transfer-amount-array:[[decimal]])
+        @doc "Forward (AQP-EVCT): ONE multi-bulk transfer paying every plain leg of an eviction, \
+            \ out of AQP|SC_NAME. One outer element per reward lane. \
+            \ \
+            \ THE CALLER HAS ALREADY BOOKED EVERY LEG through `XE_EvictPayNoMove`, which settles \
+            \ the vault and the user's position but moves nothing. So this call is not optional \
+            \ and not reorderable: skip it and the claimables are consumed with nobody paid. \
+            \ \
+            \ THE RECEIVER LISTS MUST ALREADY BE MERGED BY ACCOUNT -- `DPTF|C>X-BULK-TRANSFER` \
+            \ refuses a repeated receiver, and one beneficiary holding two score entities on one \
+            \ lane is two legs and one receiver. `AQP-EVCT::UC_EvictBulkArrays` is what merges \
+            \ them, and it sums rather than overwrites."
+        (P|UEV_IMC)
+        (with-capability (FVT|XE>EVICT-BULK-PAY evictor fvt-id)
+            (let
+                (
+                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                )
+                (ref-TFT::C_MultiBulkTransfer patron AQP|SC_NAME executee-array id-lst
+                    transfer-amount-array)
+            )
+        )
+    )
+    (defun URC_EvictLegIsLadder:bool
+        (fvt-id:string score-entity-type:integer reward-dptf-id:string)
+        @doc "Does this leg pay through the MULTIPLET ladder rather than a plain transfer? \
+            \ \
+            \ THE BULKED EVICTION PATH BRANCHES ON THIS, and the rule lives here because this is \
+            \ where the branch it mirrors lives: <RPS::XI_TransferRewardDptfFromVault> takes the \
+            \ Coil/Curl route on exactly `(MULTIPLET_BASE lane AND TRIPLET score entity)` and the \
+            \ plain `TFT::C_Transfer` on everything else. Two copies of that condition would be \
+            \ two things to keep in step, and the symptom of drift would be a leg paid twice or \
+            \ not at all. \
+            \ \
+            \ A LADDER LEG CANNOT BE BULKED and that is not a limitation of the bulk primitive. \
+            \ It does not transfer: it MINTS through ATS hops into the ladder's token-1 and \
+            \ token-2, with per-beneficiary split amounts. There is no receiver list that \
+            \ expresses it."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (and
+                (= (ref-RPS::UR_FVT-RG|RewardKind fvt-id reward-dptf-id) CT_REWARD_KIND_MULTIPLET_BASE)
+                (= score-entity-type CT_SCORE_ENTITY_TRIPLET)
+            )
+        )
+    )
+    (defun XE_EvictPayNoMove:decimal
+        (patron:string evictor:string beneficiary:string fvt-id:string score-entity-type:integer
+         score-entity-id:string reward-dptf-id:string)
+        @doc "Forward (AQP-EVCT): <XE_EvictPay> with the token movement withheld -- it books the \
+            \ whole leg and RETURNS THE AMOUNT the caller now owes the beneficiary. \
+            \ \
+            \ IT RETURNS A DECIMAL RATHER THAN A CUMULATOR, and that is the documented-return rule \
+            \ (StoicSyntax 19.4) rather than an oversight: the bulked path needs the figure, and a \
+            \ caller that ignored it would have consumed a claimable and paid nobody. A cumulator \
+            \ return would let that compile. There is no IGNIS leg to carry either -- the payment \
+            \ this leg would have billed is billed once, by the multi-bulk transfer at the end. \
+            \ \
+            \ THE READ IS TAKEN BEFORE THE BOOKING, IN THE SAME CALL, and that ordering is the \
+            \ whole correctness argument. <URC_CollectClaimableRewards> carries a LAST-CLAIMANT \
+            \ SWEEP: when the lane's unclaimed count reaches 1 the final claimant is paid the \
+            \ entire remaining available-rewards, dust included. PHASE 3 decrements that count. So \
+            \ the amount is only correct if it is read at this leg's turn, after every earlier leg \
+            \ has booked and before this one does -- which is exactly where it is read here. \
+            \ Hoisting the reads of a whole batch to the front would show every leg a count that \
+            \ never reaches 1, pay out the floored figures, and strand the lane's dust forever. \
+            \ \
+            \ ZEROES THE FORCED-FIX COUNT like <XE_EvictPay>, for the same owner ruling: an evicted \
+            \ user never pays the inject-forced-fix penalty."
+        (P|UEV_IMC)
+        (with-capability (FVT|XE>EVICT-REWARD evictor fvt-id score-entity-type score-entity-id reward-dptf-id)
+            (let
+                (
+                    (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                    (pool-id:string (URC_CollectPoolId score-entity-type score-entity-id))
+                )
+                (let
+                    (
+                        (owed:decimal
+                            (ref-RPS::URC_CollectClaimableRewards beneficiary pool-id fvt-id
+                                score-entity-type score-entity-id reward-dptf-id))
+                    )
+                    (XI_CollectPayNoMove patron beneficiary pool-id fvt-id score-entity-type
+                        score-entity-id reward-dptf-id)
+                    (ref-RPS::XE_FvtForcedFixCount|Zero fvt-id reward-dptf-id beneficiary)
+                    owed
+                )
+            )
+        )
+    )
+    (defun XI_CollectForcedFixPenalty:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string collector:string fvt-id:string reward-dptf-id:string)
+        @doc "PHASE 7 of a SELF-collect only: the inject-forced-fix penalty, then the count is \
+            \ zeroed. SEPARATE from <XI_CollectPay> because the EVICTION path does not charge it. \
+            \ \
+            \ Owner ruling, 2026-10-29: eviction zeroes the count without billing it. With an automaton \
+            \ evicting daily a user might never self-collect, so an accumulating penalty would grow \
+            \ unpayable and the deterrent would become a trap. It still bites the user who IS unstaled \
+            \ by an inject and then collects for themselves."
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
+            )
+            (let
+                (
+                    (ffc:integer (ref-RPS::UR_FVT-FFC|Count fvt-id reward-dptf-id collector))
+                )
+                (if (<= ffc 0)
+                    (UC_EmptyOc)
+                    (let
+                        (
+                            (ref-DALOS:module{OuronetDalosV3} DALOS)
+                            (penalty:decimal (* (dec ffc) CT_FORCED_FIX_RATE))
+                        )
+                        (ref-RPS::XE_FvtForcedFixCount|Zero fvt-id reward-dptf-id collector)
+                        (ref-IGNIS::UDC_ConstructOutputCumulator
+                            (/ penalty (ref-DALOS::URC_IgnisGasDiscount patron)) patron trigger []
+                        )
+                    )
+                )
+            )
+        )
+    )
+    (defun CC_Collect:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+        @doc "Collect reward DPTF — phases 0 → 5 — see canonical collect map above. UrStoa ≡ C_URV|Collect."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (let
+            (
+                (ref-DALOS-X:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS-X::CAP_EnforceAccountOwnership executor)
+        )
+        (with-capability (FVT|C>COLLECT patron fvt-id score-entity-type score-entity-id reward-dptf-id)
+            (let
+                (
+                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                    (pool-id:string (URC_CollectPoolId score-entity-type score-entity-id))
+                )
+                (XI_CollectDrip fvt-id score-entity-type score-entity-id reward-dptf-id)
+                (enforce
+                    (> (ref-RPS::URC_CollectClaimableRewards
+                            executor pool-id fvt-id score-entity-type score-entity-id reward-dptf-id)
+                        0.0)
+                    "Nothing to collect: no rewards have accrued on this reward token for this \
+                    \ score-entity"
+                )
+                (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                    [
+                        (XI_CollectPay patron executor pool-id fvt-id score-entity-type score-entity-id reward-dptf-id)
+                        (XI_CollectForcedFixPenalty patron executor fvt-id reward-dptf-id)
+                    ]
+                    []
+                )
+            )
+        )
+    )
+    )
+    (defun CC_TrueFungibleStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dptf-id:string amount:decimal direction:bool)
+        @doc "Core TF stake/unstake recipe. Phases 1 -> 2 -> 3 -> 4 -> 5, see the canonical map above. \
+            \ \
+            \ Executor: PROVEN INDIRECTLY, and named. Phase 1 hands <executor> to AQP-POOL's \
+            \ custody leg (AQP|XE>*-POOL-CUSTODY), which is where the asset actually moves and \
+            \ where the account is proven. <executor> WAS the actor all along; it now says so, \
+            \ and sits where the canon puts it. <executor> is passed to `XI_TrueFungibleStakePhases` \
+            \ as its `owner-id`, which hands it to `AQP::XE_TrueFungibleTransfer`, whose \
+            \ `AQP|XE>TRUE-FUNGIBLE-POOL-CUSTODY` reaches `CAP_StakeOwner` on it -- the route the \
+            \ extraction moved the name behind, exactly as for `CC_OrtoFungibleStakeFlow` beside it. \
+            \ Executee: the account whose stake POSITION is created or reduced. It is validated \
+            \ (UEV_StakeBeneficiaryAccount) and never consulted -- an owner may stake on a \
+            \ beneficiary's behalf, which is the whole reason the two are separate parameters. \
+            \ (patron/executor canon 2.2, 2026-09-22.) \
+            \ \
+            \ EXTRACTED into `XI_TrueFungibleStakePhases`, 2026-10-12, mirroring the OF/collectable \
+            \ extractions: `CC_ReassignTrueFungibleStakeBeneficiary` runs the same phase chain \
+            \ TWICE with the asset pinned instead of carrying its own copy."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (with-capability (FVT|C>TRUE-FUNGIBLE-STAKE-FLOW pool-id executor executee dptf-id amount direction)
+            (let
+                (
+                    (settle-beneficiary:string executee)
+                    (settle-bundle:object{AcquisitionSchemasV10.FVT|StakeSettleBundle}
+                        (ref-RPS::URHC_BuildStakeSettleBundle pool-id settle-beneficiary)
+                    )
+                )
+                (XI_TrueFungibleStakePhases
+                    patron pool-id executor executee dptf-id amount
+                    direction true settle-beneficiary settle-bundle)
+            )
+        )
+    )
+    )
+    (defun XI_TrueFungibleStakePhases:object{IgnisCollectorV4.OutputCumulator}
         (
             patron:string
             pool-id:string
             owner-id:string
             beneficiary-id:string
-            collectable-id:string
-            son:bool
-            nonces:[integer]
-            nonce-amounts:[integer]
+            dptf-id:string
+            amount:decimal
             direction:bool
+            move-asset:bool
+            settle-beneficiary:string
+            settle-bundle:object{AcquisitionSchemasV10.FVT|StakeSettleBundle}
         )
-        @doc "Phase 1.1 — UrStoa ≡ X_UR|Transfer. DPDC-T::C_Transfer. Composes custody cap (validation once per tx). \
+        @doc "The TF stake/unstake phase chain, extracted so the ordinary flow and \
+            \ `CC_ReassignTrueFungibleStakeBeneficiary` run the same code instead of two copies \
+            \ of it -- mirroring `XI_OrtoStakePhases` exactly. \
             \ \
-            \ PROVISIONAL PATRON SLOT CLEARED, 2026-09-22. The inner transfer carried \
-            \ <owner-id> in the patron slot -- registered in _patronslots as provisional -- \
-            \ because no caller had a patron to give. 05_FVT's turn gave the stake flows a \
-            \ real one, so the payer is now the payer. HANDOFF 4e promises every provisional \
-            \ slot is written down AND re-pointed when its turn lands; this is the re-pointing."
-        (P|UEV_IMC)
-        (with-capability
-            (AQP|XE>COLLECTABLE-POOL-CUSTODY
-                pool-id owner-id beneficiary-id collectable-id son nonces nonce-amounts direction
+            \ `move-asset` -- a reassignment never moves the underlying asset (the position stays \
+            \ in <owner-id>'s name throughout), so phase 1.1 is skipped and the caller runs this \
+            \ TWICE with <amount> pinned: once with `direction` false to vacate the OUTGOING \
+            \ beneficiary, once true to credit the INCOMING one. <owner-id> is the same account on \
+            \ BOTH runs, never a pool account -- TF has no custodial variant, so this parameter \
+            \ exists only to keep the shape identical to its OF sibling. \
+            \ \
+            \ EVERY OTHER PHASE IS UNCHANGED: the per-pool tracker, the cross-pool beneficiary \
+            \ rollup, the RPS prelude, the ANK anchor refresh, the SCORE unwind and the checkpoint \
+            \ all behave identically whether the call came from an ordinary stake/unstake or a \
+            \ reassignment. \
+            \ require SECURE, via the capability each caller already holds."
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
             )
+                (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                    [
+                        (if move-asset
+                            (ref-AQP::XE_TrueFungibleTransfer
+                                patron pool-id owner-id beneficiary-id dptf-id amount direction)
+                            (ref-IGNIS::UDC_ConstructOutputCumulator 0.0 AQP|SC_NAME false []))
+                        (ref-AQP::XE_TrueFungiblePoolTracker
+                            pool-id owner-id beneficiary-id dptf-id amount direction)
+                        (ref-AQP::XE_TrueFungibleBeneficiaryRollup
+                            pool-id owner-id beneficiary-id dptf-id amount direction)
+                        (ref-RPS::XE_RpsPreScore settle-beneficiary pool-id settle-bundle)
+                        (XI_RefreshTrueFungibleStakeAnchors settle-beneficiary dptf-id)
+                        (ref-SCR::XE_ApplyTrueFungibleStakeDelta
+                            pool-id settle-beneficiary dptf-id amount direction
+                            (ref-AQP::URC_PoolActiveScoreIds pool-id)
+                            (ref-AQP::URC_DptfStakeIsNativeLeg dptf-id)
+                        )
+                        (ref-RPS::XE_SyncFvtTotalDebMirrors (at "pre-member-debs" settle-bundle))
+                        (ref-RPS::XE_SyncTripletLaneWeights settle-beneficiary (at "settle-plans" settle-bundle))
+                        (ref-RPS::XE_SyncFvtPresence settle-beneficiary (at "distinct-fvts" settle-bundle) direction)
+                        (ref-RPS::XE_BookStakeUnclaimedCounts settle-beneficiary pool-id settle-bundle)
+                        (ref-RPS::XE_CheckpointStakeRps settle-beneficiary pool-id settle-bundle)
+                    ]
+                    []
+                )
+        )
+    )
+    (defun CC_OrtoFungibleStakeFlow:object{IgnisCollectorV4.OutputCumulator}
+        (patron:string executor:string executee:string pool-id:string dpof-id:string nonces:[integer] nonce-amounts:[decimal] direction:bool)
+        @doc "Core OrtoFungible stake/unstake recipe. Phases 1 → 2 → 3 → 4 → 5 — see canonical map above. \
+            \ OF: phase 1.3 and 3.x are N/A (comment-only in ICO list). \
+            \ \
+            \ EXECUTOR: proven INDIRECTLY, and the route has to be named here because the static \
+            \ trace can no longer see it. `executor` is passed to `XI_OrtoStakePhases` as its \
+            \ `transfer-sender`, which hands it to `AQP::XE_OrtoFungibleTransfer`, whose \
+            \ `AQP|XE>ORTO-FUNGIBLE-POOL-CUSTODY` reaches `CAP_StakeOwner` on it. The proof is \
+            \ unchanged from before the phase chain was extracted -- what changed is that the \
+            \ parameter is RENAMED at the helper boundary, so `_executorenforced.py` loses the \
+            \ name and reported this as unproven. Registered there with this route. (canon 2.2.)"
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (P|UEV_IMC)
+        (with-capability (FVT|C>ORTO-FUNGIBLE-STAKE-FLOW pool-id executor executor executee dpof-id nonces nonce-amounts direction)
             (let
                 (
-                    (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
-                    ;;
-                    (vault:string AQP|SC_NAME)
-                    (sender:string (if direction owner-id vault))
-                    (receiver:string (if direction vault owner-id))
+                    (settle-beneficiary:string executee)
+                    (settle-bundle:object{AcquisitionSchemasV10.FVT|StakeSettleBundle}
+                        (ref-RPS::URHC_BuildStakeSettleBundle pool-id settle-beneficiary)
+                    )
                 )
-                (ref-DPDC-T::C_Transfer patron sender receiver [collectable-id] [son] [nonces] [nonce-amounts] true)
+                (XI_OrtoStakePhases
+                    patron pool-id executor executor executee dpof-id nonces nonce-amounts
+                    direction true settle-beneficiary settle-bundle)
             )
         )
     )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          P|SECURE-CALLER
-    (defun XE_CollectablePoolTracker:object{IgnisCollectorV4.OutputCumulator}
+    )
+    (defun XI_OrtoStakePhases:object{IgnisCollectorV4.OutputCumulator}
         (
+            patron:string
             pool-id:string
-            owner-id:string
-            beneficiary-id:string
-            collectable-id:string
-            son:bool
+            tracker-owner:string
+            transfer-sender:string
+            executee:string
+            dpof-id:string
             nonces:[integer]
-            nonce-amounts:[integer]
+            nonce-amounts:[decimal]
             direction:bool
+            move-asset:bool
+            settle-beneficiary:string
+            settle-bundle:object{AcquisitionSchemasV10.FVT|StakeSettleBundle}
         )
-        @doc "Phase 1.2 — per-pool DPSF/DPNF tracker rows. UrStoa: N/A. P|SECURE-CALLER."
-        (P|UEV_IMC)
-        (with-capability (P|SECURE-CALLER)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    ;;
-                    (l:integer (length nonces))
-                    (slot-ocs:[object{IgnisCollectorV4.OutputCumulator}]
-                        (map
-                            (lambda (idx:integer)
-                                ;; M5: write/remove the exact (owner, beneficiary) tracker row BOTH directions —
-                                ;; beneficiary-id is caller-supplied (self OR foreign), no self-key derivation.
-                                (XI_1|WriteCollectableTrackerSlot
-                                    pool-id owner-id beneficiary-id collectable-id son (at idx nonces) (at idx nonce-amounts) direction
-                                )
-                            )
-                            (enumerate 0 (- l 1))
+        @doc "The ORTO stake/unstake phase chain, extracted so the ordinary flow and the CUSTODIAL \
+            \ recipes run the same code instead of three copies of it. \
+            \ \
+            \ TWO PARAMETERS ARE WHAT CUSTODY NEEDED, and they are deliberately separate. \
+            \ `tracker-owner` vs `transfer-sender` -- the ordinary flow passes the SAME account for \
+            \ both, because the staker is the holder; a custodial stake does not, and THAT SPLIT IS the \
+            \ custody mechanism, because the tracker key is what `CAP_StakeOwner` checks on an unstake. \
+            \ `move-asset` -- a custodial RELEASE must not hand the batch back to the account in the \
+            \ owner column, because that account is the pool, so phase 1.1 is skipped and the caller \
+            \ dissolves through `VST::XE_Unsleep`. \
+            \ \
+            \ EVERY OTHER PHASE IS UNCHANGED, which is the point: a custodial position is an ordinary \
+            \ position with a different name in one column. \
+            \ require SECURE, via the capability each caller already holds. \
+            \ Full note: fvt-design-notes.md 30"
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+                (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                    [
+                        (if move-asset
+                            (ref-AQP::XE_OrtoFungibleTransfer
+                                patron pool-id transfer-sender executee dpof-id nonces nonce-amounts direction)
+                            (ref-IGNIS::UDC_ConstructOutputCumulator 0.0 AQP|SC_NAME false []))
+                        (ref-AQP::XE_OrtoFungiblePoolTracker
+                            pool-id tracker-owner executee dpof-id nonces nonce-amounts direction)
+                        (ref-RPS::XE_RpsPreScore settle-beneficiary pool-id settle-bundle)
+                        (ref-SCR::XE_ApplyOrtoFungibleStakeDelta
+                            pool-id settle-beneficiary dpof-id nonces nonce-amounts direction
+                            (ref-AQP::URC_PoolActiveScoreIds pool-id)
                         )
-                    )
+                        (ref-RPS::XE_SyncFvtTotalDebMirrors (at "pre-member-debs" settle-bundle))
+                        (ref-RPS::XE_SyncTripletLaneWeights settle-beneficiary (at "settle-plans" settle-bundle))
+                        (ref-RPS::XE_SyncFvtPresence settle-beneficiary (at "distinct-fvts" settle-bundle) direction)
+                        (ref-RPS::XE_BookStakeUnclaimedCounts settle-beneficiary pool-id settle-bundle)
+                        (ref-RPS::XE_CheckpointStakeRps settle-beneficiary pool-id settle-bundle)
+                    ]
+                    []
                 )
-                (ref-IGNIS::UDC_ConcatenateOutputCumulators slot-ocs [])
-            )
         )
     )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          P|SECURE-CALLER
-    ;;<=========================================================================>
-    ;;  DSA AGENCY POOLS — a pool a NON-OWNER of the asset may create, paid for with a lock
-    ;;
-    (defun UEV_DelegationFloorOk
-        (pool-id:string owner-id:string collectable-id:string nonces:[integer] nonce-amounts:[integer])
-        @doc "THE OPERATOR'S COLLATERAL MAY NOT LEAVE while their agency is open. \
-            \ \
-            \ An agency pool exists because its operator does NOT own the asset -- they bought \
-            \ the right to create it by locking quintessence in instead. This is where that \
-            \ bargain is kept, and it is checked on the way OUT because that is the only moment \
-            \ it can be broken. \
-            \ \
-            \ TWO NO-OPS, EACH A DIFFERENT STATEMENT: \
-            \   lock 0.0         an ORDINARY pool, or an agency already CLOSED. The floor IS the \
-            \                    open/closed mark, which is why this module needs no notion of a \
-            \                    closed agency and never reads DSA -- which loads later and so \
-            \                    could not be read from here even if it did. \
-            \   not the operator a DELEGATOR is withdrawing. Their assets were never locked. That \
-            \                    is also why VACATE stays legal on an agency pool: it moves \
-            \                    delegators, never the operator's floor. \
-            \ \
-            \ THE ARITHMETIC IS THE STAKE PATH'S OWN. `URC_SignedBaseDeltaForDpsfStake` with \
-            \ direction=false returns exactly the base this withdrawal removes -- the same \
-            \ function that CREDITED it. Recomputing the value from the nonce ladder here would \
-            \ be a second implementation of the chain's scoring, free to drift from it, and a \
-            \ floor measured in different units from the credit is not a floor."
-        (let ((lock:decimal (UR_AQP|PoolDelegationFloor pool-id)))
-            (if (or (= lock 0.0) (!= owner-id (UR_AQP|PoolDelegationOperator pool-id)))
-                true
-                (let*
-                    (
-                        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                        (scores:[string] (URC_PoolActiveScoreIds pool-id))
-                        (current:decimal
-                            (fold (+) 0.0
-                                (map (lambda (sid:string)
-                                        (ref-SCR::UR_U-SCR|UserScoreBaseScore owner-id pool-id sid))
-                                     scores)))
-                        (delta:decimal
-                            (fold (+) 0.0
-                                (map (lambda (sid:string)
-                                        (ref-SCR::URC_SignedBaseDeltaForDpsfStake
-                                            sid collectable-id nonces nonce-amounts false))
-                                     scores)))
-                        (post:decimal (+ current delta))
-                    )
-                    (enforce (>= post lock)
-                        (format
-                            "Agency collateral is locked: this withdrawal leaves {} of the {} the operator must keep staked while the agency is open. Close the agency first."
-                            [post lock]))
-                )
-            )
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          P|SECURE-CALLER
-    (defun XE_IssueDelegationPool:string
-        (operator:string pool-id:string asset-id:string aqp-class:integer fvt-id:string lock:decimal)
-        @doc "Issue a pool for an operator who does NOT own the asset -- the ONE exception to \
-            \ AQP|C>ISSUE-POOL's CAP_AqpAssetOwner, and the reason agencies can be self-service. \
-            \ \
-            \ WHY THIS IS NOT A HOLE. It is `XE_` behind P|UEV_IMC, so no client can reach it -- \
-            \ only a module holding a registered IMC guard, which in practice is AQP-DSA. DSA \
-            \ calls it only inside the agency-open flow, and that flow ENDS on UEV_OpenGate: if \
-            \ the operator's stake does not clear the vault's gate the whole transaction reverts \
-            \ and this pool goes with it. An agency pool therefore cannot exist without an agency \
-            \ that paid for it -- structural, not a check that could be forgotten. \
-            \ \
-            \ WHAT IT DELIBERATELY DOES NOT ENFORCE is asset ownership. Class/asset consistency \
-            \ is the caller's to have validated, and DSA does so against the vault's own score \
-            \ MODEL -- the only definition of what an agency on that vault may stake. \
-            \ \
-            \ THE POOL-ID IS PASSED IN, not derived here, for the reason AQP-BOOT Step 14 \
-            \ records: `UDC_Makeid` is safe only in the block that mints the id, so the single \
-            \ transaction that creates everything derives it once and threads it."
-        (P|UEV_IMC)
-        (with-capability (P|SECURE-CALLER)
-            (WI_Pool pool-id
-                (UDC_AQP|DelegationSchema aqp-class asset-id pool-id fvt-id operator lock))
-            pool-id
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          P|SECURE-CALLER
-    (defun XE_SetDelegationFloor:string (pool-id:string lock:decimal)
-        @doc "Stamp the operator's lock -- used on OPEN and on REOPEN. P|UEV_IMC, so DSA only."
-        (P|UEV_IMC)
-        (with-capability (P|SECURE-CALLER)
-            (WU_Pool|DelegationFloor pool-id lock)
-            pool-id
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          P|SECURE-CALLER
-    (defun XE_ClearDelegationFloor:string (pool-id:string)
-        @doc "Release the lock -- the one thing that lets an operator withdraw their collateral, \
-            \ and therefore what CLOSING an agency means as far as this module is concerned. \
-            \ Zeroing the floor IS the closed mark; see UEV_DelegationFloorOk. P|UEV_IMC."
-        (P|UEV_IMC)
-        (with-capability (P|SECURE-CALLER)
-            (WU_Pool|DelegationFloor pool-id 0.0)
-            pool-id
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          P|SECURE-CALLER
-    (defun XE_CollectableBeneficiaryRollup:object{IgnisCollectorV4.OutputCumulator}
+    (defun CC_CollectableStakeFlow:object{IgnisCollectorV4.OutputCumulator}
         (
+            patron:string
+            executor:string
+            executee:string
             pool-id:string
-            owner-id:string
-            beneficiary-id:string
             collectable-id:string
             son:bool
             nonces:[integer]
             nonce-amounts:[integer]
             direction:bool
         )
-        @doc "Phase 1.3 — cross-pool BenDpsfNonceTotal / BenDpnfNonceTotal. UrStoa ≡ N/A. P|SECURE-CALLER."
-        (P|UEV_IMC)
-        (with-capability (P|SECURE-CALLER)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    ;;
-                    (l:integer (length nonces))
-                    (slot-ocs:[object{IgnisCollectorV4.OutputCumulator}]
-                        (map
-                            (lambda (idx:integer)
-                                ;; M5: bump/unbump the exact beneficiary rollup slot BOTH directions —
-                                ;; beneficiary-id is caller-supplied (self OR foreign), no self-key derivation.
-                                (XI_1|BumpBenCollectableNonceTotalSlot
-                                    beneficiary-id collectable-id son (at idx nonces) (at idx nonce-amounts) direction
-                                )
-                            )
-                            (enumerate 0 (- l 1))
-                        )
-                    )
-                )
-                (ref-IGNIS::UDC_ConcatenateOutputCumulators slot-ocs [])
-            )
-        )
-    )
-    ;; [XB]
-    ;;
-    ;; Depth: C_* → XI_* (depth 0) ; XE_* / XB_* → XI_1|* (depth 1). Map order = entry first.
-    ;;
-    ;; --- Block A · C_* pool lifecycle ---
-    ;;   C_Issue → XI_IssuePool
-    ;;   C_AddScore → XI_AddScoreToPool
-    ;;   C_RevokeScore → XI_RevokeScoreFromPool
-    ;;   C_DisablePoolStake / C_EnablePoolStake → XB_SetPoolStakeEnabled (also AQP-VCT vacate via IMC)
-    ;;
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          P|SECURE-CALLER
-    (defun XB_SetPoolStakeEnabled:string
-        (pool-id:string enabled:bool)
-        @doc "Write stake-enabled on AQP|T|Pool. P|UEV_IMC gates cross-module callers (e.g. AQP-VCT vacate). \
-            \ Same-module C_Disable/C_Enable compose owner caps then call here."
-        (P|UEV_IMC)
-        (with-capability (P|SECURE-CALLER)
-            ;; SECURE: granted by WU_Pool|StakeEnabled (underlying W_).
-            (WU_Pool|StakeEnabled pool-id enabled)
-        )
-        pool-id
-    )
-    ;;
-    ;; --- Block C · TF stake phase 2.2 (FVT::XI_RefreshTrueFungibleStakeAnchors backward) ---
-    ;;   XB_SetBenDptfAnkSyncCount
-    ;;
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          AQP|XE>SET-BENEFICIARY-DPTF-ANK-SYNC
-    (defun XB_SetBenDptfAnkSyncCount:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string dptf-id:string)
-        @doc "Backward (FVT::CC_TrueFungibleStakeFlow phase 2.2]): set last-ank-sync-count on BenDptfTotal \
-            \ (:= AQP-ANK::UR_AA|AnchorsActive dptf-id); preserve total-balance. P|UEV_IMC + AQP|XE>SET-BENEFICIARY-DPTF-ANK-SYNC. \
-            \ Same-module C_SyncTrueFungibleAnchors and cross-module FVT::XI_RefreshTrueFungibleStakeAnchors call here."
-        (P|UEV_IMC)
-        (with-capability (AQP|XE>SET-BENEFICIARY-DPTF-ANK-SYNC beneficiary-id dptf-id)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    ;;
-                    (row:object{AcquisitionSchemasV10.AQP|BenDptfTotal} (UR_AQP|BenDptfTotal beneficiary-id dptf-id))
-                    (live-count:integer (ref-ANK::UR_AA|AnchorsActive dptf-id))
-                )
-                ;; SECURE: granted by WU_BenDptfTotal|LastAnkSyncCount (underlying W_).
-                (WU_BenDptfTotal|LastAnkSyncCount beneficiary-id dptf-id row live-count)
-                (ref-IGNIS::UDC_LegCumulator "ank-sync-count-tf" AQP|SC_NAME)
-            )
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          AQP|XE>SET-BEN-COLLECTABLE-ANK-SYNC
-    (defun XB_SetBenCollectableAnkSyncCount:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string collectable-id:string son:bool)
-        @doc "Backward (FVT collectable stake phase 3 / C_SyncCollectableAnchors): stamp last-ank-sync-count \
-            \ on BenDpsfAnkMeta or BenDpnfAnkMeta. P|UEV_IMC + AQP|XE>SET-BEN-COLLECTABLE-ANK-SYNC."
-        (P|UEV_IMC)
-        (with-capability (AQP|XE>SET-BEN-COLLECTABLE-ANK-SYNC beneficiary-id collectable-id son)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    ;;
-                    (live-count:integer (ref-ANK::UR_AA|AnchorsActive collectable-id))
-                )
-                (if son
-                    (let
-                        (
-                            (row:object{AcquisitionSchemasV10.AQP|BenDpsfAnkMeta} (UR_AQP|BenDpsfAnkMeta beneficiary-id collectable-id))
-                        )
-                        ;; SECURE: granted by WU_BenDpsfAnkMeta|LastAnkSyncCount (underlying W_).
-                        (WU_BenDpsfAnkMeta|LastAnkSyncCount beneficiary-id collectable-id row live-count)
-                    )
-                    (let
-                        (
-                            (row:object{AcquisitionSchemasV10.AQP|BenDpnfAnkMeta} (UR_AQP|BenDpnfAnkMeta beneficiary-id collectable-id))
-                        )
-                        ;; SECURE: granted by WU_BenDpnfAnkMeta|LastAnkSyncCount (underlying W_).
-                        (WU_BenDpnfAnkMeta|LastAnkSyncCount beneficiary-id collectable-id row live-count)
-                    )
-                )
-                (ref-IGNIS::UDC_LegCumulator "ank-sync-count-collectable" AQP|SC_NAME)
-            )
-        )
-    )
-    ;;{5.7}  User [A/C]
-    ;;
-    ;; [C]   client
-    ;;
-    ;;Lifecycle (AQP|T|Pool / AQP|Schema)
-    (defun C_Issue:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string pool-name:string asset-id:string aqp-class:integer)
-        @doc "Create a new pool (canonical native asset-id + aqp-class). Patron pays STOA smart + IGNIS; \
-            \ returns pool-id in output list. Score slots start BAR."
-        (P|UEV_IMC)
-        (with-capability (AQP|C>ISSUE-POOL executor pool-name asset-id aqp-class)
-            (let
-                (
-                    (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    ;;
-                    (pool-id:string (ref-U|DALOS::UDC_Makeid pool-name))
-                    (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-                )
-                (ref-IGNIS::XE_CollectStoa patron (URCi_IssueStoa))
-                (XI_IssuePool pool-id aqp-class asset-id)
-                (URCi_Issue [pool-id])
-            )
-        )
-    )
-    ;;Score slots (score-primary … score-septenary); score-class must match pool aqp-class.
-    (defun C_AddScore:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string pool-id:string score-id:string)
-        @doc "Assign score-id to the first free pool slot; SCR XE_CreateAqpoolLink then XI pool slot write. \
-            \ URC_FirstFreeScoreSlotIndex runs once before the cap; slot-index is passed through. \
-            \ IGNIS only (GAS|ADD-SCORE 500.0 on AQP|SC_NAME); no STOA."
-        (P|UEV_IMC)
-        (let 
-            (
-                (slot-index:integer (URC_FirstFreeScoreSlotIndex pool-id))
-            )
-            (with-capability (AQP|C>ADD-SCORE executor pool-id score-id slot-index)
-                (let
-                    (
-                        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        ;;
-                        (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-                    )
-                    (ref-SCR::XE_CreateAqpoolLink score-id pool-id)
-                    (XI_AddScoreToPool pool-id score-id slot-index)
-                    ;;FREEZE A POOL THAT ALREADY HAS WEIGHT. Every existing staker's base for the
-                    ;;new score is 0 while their canonical target is not, so from this instant the
-                    ;;pool is mis-scored until the re-rate sweep runs. Leaving it tradeable would
-                    ;;let stakes and claims land against weights the chain already knows are
-                    ;;wrong, and an UNSTAKE would reverse a figure the chain has already decided
-                    ;;is wrong -- irrecoverably, because the position is then gone.
-                    ;;Checked AFTER the slot write, which is harmless: the score just added has
-                    ;;`nzs-count` 0 and so cannot be what makes the staker test true.
-                    ;;
-                    ;;FREEZE ONLY IF A SWEEP COULD ACTUALLY CLEAR IT, which is the second
-                    ;;conjunct and is not optional: a freeze no sweep can lift is a pool nobody
-                    ;;can ever unfreeze by doing the work.
-                    ;;
-                    ;;THE PREDICATE IS `URC_AQP|ScoreAutoFreezeOnAdd`, NOT `...BackfillSupported`,
-                    ;;and that distinction was bought with a broken run. This conjunct used to be
-                    ;;the engine's own support fence, which was fine only while the two questions
-                    ;;had the same answer. When class 3 was admitted to the engine (2026-11-08,
-                    ;;so an equity share-count change has a repair path) the fence turned true for
-                    ;;`CustodiansPool` and froze it -- precisely the failure the paragraph below
-                    ;;had already recorded. Read that paragraph as the reason this predicate is
-                    ;;separate rather than as a claim about what the engine supports.
-                    ;;Measured, not theorised: `CustodiansPool` is aqp-class 3, and
-                    ;;`CC_Step14_OpenCustodiansAgency` employs an agency's triplet in it and
-                    ;;stakes IN THE SAME TRANSACTION. Freezing on the staker test alone broke
-                    ;;that flow at the second agency, for a sweep that would have had nothing to
-                    ;;do. Both conjuncts are CHEAP -- point reads and the slot list, no select --
-                    ;;which is why this stays a `C_` and not a `CC_`.
-                    (if (and (URC_AQP|PoolHasWeightedStakers pool-id)
-                             (URC_AQP|ScoreAutoFreezeOnAdd pool-id score-id))
-                        (WU_Pool|SweepInProgress pool-id true)
-                        "No re-ratable drift: either the pool carries no weight yet, or this score shape has no sweep")
-                    (URCi_AddScore [pool-id score-id])
-                )
-            )
-        )
-    )
-    (defun C_RevokeScore:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string pool-id:string score-id:string)
-        @doc "Clear score-id from its pool slot (compact higher slots); SCR XE_RevokeAqpoolLink then XI pool slot write. \
-            \ URC_ScoreSlotIndexForScore runs once before the cap; slot-index is passed through. \
-            \ IGNIS only (GAS|REVOKE-SCORE 500.0 on AQP|SC_NAME); no STOA."
-        (P|UEV_IMC)
+        @doc "Core DPDC collectable stake/unstake recipe. Phases 1 → 2 → 3 → 4 → 5 — see canonical map above. \
+            \ son=true DPSF (phase 3.2); son=false DPNF (phase 3.3). Phase 1.3 N/A. \
+            \ \
+            \ EXECUTOR: proven INDIRECTLY, and the route has to be named here because the static \
+            \ trace can no longer see it, exactly as for `CC_OrtoFungibleStakeFlow` beside it. \
+            \ `executor` is passed to `XI_CollectableStakePhases` as its `transfer-sender`, which \
+            \ hands it to `AQP::XE_CollectableTransfer`, whose `AQP|XE>COLLECTABLE-POOL-CUSTODY` \
+            \ reaches `CAP_StakeOwner` on it. Registered with this route. (canon 2.2.)"
         (let
             (
-                (slot-index:integer (URC_ScoreSlotIndexForScore pool-id score-id))
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
             )
-            (with-capability (AQP|C>REVOKE-SCORE executor pool-id score-id slot-index)
-                (let
-                    (
-                        (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        ;;
-                        (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-                    )
-                    (ref-SCR::XE_RevokeAqpoolLink score-id pool-id)
-                    (XI_RevokeScoreFromPool pool-id slot-index)
-                    (URCi_RevokeScore [pool-id score-id])
-                )
-            )
-        )
-    )
-    (defun C_DisablePoolStake:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string pool-id:string)
-        @doc "Pool owner pauses new stakes (stake-enabled → false). IGNIS only (GAS|SET-POOL-STAKE); no STOA."
-        (P|UEV_IMC)
-        (with-capability (AQP|C>DISABLE-POOL-STAKE executor pool-id)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    ;;
-                    (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-                )
-                (XB_SetPoolStakeEnabled pool-id false)
-                (URCi_SetPoolStake [pool-id])
-            )
-        )
-    )
-    (defun C_EnablePoolStake:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string pool-id:string)
-        @doc "Pool owner re-enables new stakes (stake-enabled → true). IGNIS only (GAS|SET-POOL-STAKE); no STOA."
-        (P|UEV_IMC)
-        (with-capability (AQP|C>ENABLE-POOL-STAKE executor pool-id)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    ;;
-                    (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-                )
-                (XB_SetPoolStakeEnabled pool-id true)
-                (URCi_SetPoolStake [pool-id])
-            )
-        )
-    )
-    (defun CC_UpdateScoreMultipliers:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string score-id:string
-         mx-frozen:decimal mx-sleeping:decimal mx-hibernated:decimal)
-        @doc "Re-set a score's frozen, sleeping and hibernating multipliers. Score owner only. \
-            \ \
-            \ LIVES HERE RATHER THAN IN AQP-SCORE FOR ONE REASON: the safety condition is about \
-            \ POOL POSITIONS, and AQP-SCORE deploys first — it cannot read this module's tracker. \
-            \ AQP-POOL can see both, so the gate is enforced here and the write is delegated to \
-            \ `SCR::XE_SetScoreMultipliers`, which enforces what IT can prove: ownership, fee \
-            \ validity, and `mx-frozen >= 2*mx-sleeping - 1`. \
-            \ \
-            \ WHY `mx-sleeping` IS NOW A CEILING AND NOT A FACTOR. A sleeping lock earns \
-            \ `1 + (months/300) x (mx-sleeping - 1)`, reaching the ceiling only at the full \
-            \ 25-year term the chain itself refuses to exceed. Before this, one day of sleep and \
-            \ twenty-five years earned the identical multiplier, which is free money for whoever \
-            \ noticed. `mx-frozen` stays FLAT because a freeze is irreversible — there is no \
-            \ unfreeze in the tree — so it is already the maximum commitment and has nothing to \
-            \ scale against. \
-            \ \
-            \ REFUSED WHILE A FROZEN OR SLEEPING POSITION EXISTS, and this gate is TEMPORARY. The \
-            \ owner's standing decision is that a change re-rates every affected stake through a \
-            \ parallel sweep; that sweep is not in this round, so until it lands a change is \
-            \ allowed only where it provably cannot corrupt anything. Native stakes multiply by \
-            \ 1.0 and never read `mx`, so native holders — the only kind on chain today — neither \
-            \ block the change nor are touched by it. \
-            \ EXECUTOR: BOUND IN `AQP|C>UPDATE-SCORE-MULTIPLIERS`, which enforces \
-            \ `executor == UR_SCR|ScoreOwnerKonto(score-id)`, and PROVEN by the callee's \
-            \ `SCR|C>UPDATE-MULTIPLIERS` reaching `CAP_EnforceAccountOwnership` on that same \
-            \ owner. Named here because the canon requires the route to be stated, not inferred. \
-            \ (patron/executor canon 2.2.)"
-        (P|UEV_IMC)
-        (UEV_AQP|ScoreMxChangeSafe score-id)
+            (P|UEV_IMC)
         (with-capability
-            (AQP|C>UPDATE-SCORE-MULTIPLIERS patron executor score-id mx-frozen mx-sleeping mx-hibernated)
-            (let
-                (
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                )
-                (ref-SCR::XE_SetScoreMultipliers score-id mx-frozen mx-sleeping mx-hibernated)
+            (FVT|C>COLLECTABLE-STAKE-FLOW
+                pool-id executor executee collectable-id son nonces nonce-amounts direction
             )
-        )
-        ;;THE MESSAGE NAMES WHICH ONES SCALE AND WHICH DO NOT, because the three numbers do not
-        ;;mean the same kind of thing and a caller reading back "2.0 / 2.0 / 2.0" would reasonably
-        ;;assume they do. Frozen is flat because a freeze is irreversible and already the maximum
-        ;;commitment; sleeping is a CEILING reached only at the full 300-month term; hibernating is
-        ;;flat because it asks no commitment at all.
-        (URCi_UpdateScoreMultipliers
-            [(format "Score {} multipliers set: frozen {} (flat) / sleeping UP TO {} (ceiling at 300 months) / hibernating {} (flat)"
-                [score-id mx-frozen mx-sleeping mx-hibernated])])
-    )
-    (defun CCp_BackfillScoreSlice:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string pool-id:string score-id:string beneficiaries:[string])
-        @doc "HYDRA FED SLICE — re-rate exactly the listed holders of <score-id> to their canonical \
-            \ base. Run one per slice of `URHC_AQP|ScoreBackfillOutstanding`; slices are \
-            \ order-independent and may be sent in parallel. \
-            \ \
-            \ FED SLICE, NOT A CURSOR PAGER, and the distinction is the whole reason this is safe to \
-            \ fan out: the caller passes the explicit account list, so nothing is read from stored \
-            \ progress and two transactions cannot race over a shared cursor. A pager — which \
-            \ computes its own window — would have to be sent strictly sequentially. \
-            \ \
-            \ TARGET RECOMPUTED IMMEDIATELY BEFORE EACH WRITE, inside the map, never batched ahead \
-            \ of them. That one ordering choice is what makes the recipe idempotent, repeat-safe and \
-            \ order-independent at once: whatever earlier slices did is already visible, so an \
-            \ account that no longer needs work contributes a delta of exactly 0.0. Batching the \
-            \ deltas first would reintroduce every one of those hazards while looking tidier. \
-            \ \
-            \ THE DELTA GOES THROUGH THE STAKE PATH'S OWN WRITER (`SCR::XE_ApplyRawBaseDelta` → \
-            \ `XI_2|ApplySingularUserScoreDelta`), so the user row, the score's vault totals and \
-            \ `nzs-count` stay maintained by the single piece of code that already knows how. This \
-            \ module never writes a base itself. \
-            \ \
-            \ EXECUTORLESS BY DESIGN (canon 2.2, as for `C_SyncTrueFungibleAnchors`): no actor's \
-            \ authority is being exercised. The accounts named are SUBJECTS of a recomputation, not \
-            \ signatories, and an executor slot would imply a permission deliberately not required \
-            \ — see `AQP|C>BACKFILL-SCORE-SLICE` for why permissionless is the stronger position. \
-            \ \
-            \ WHAT IT DOES NOT REPAIR: an additive satellite's boosted/deb values. Those derive from \
-            \ the HUB's base, so when a hub is re-rated its satellites go deb-stale and the EXISTING \
-            \ staleness sweep fixes them — this recipe refuses satellites outright rather than write \
-            \ a base that `URC_SingularUserScoreDeltaFromSignedUserBase` pins to 0.0."
-        (P|UEV_IMC)
-        (with-capability (AQP|C>BACKFILL-SCORE-SLICE patron pool-id score-id beneficiaries)
             (let
                 (
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                    ;;Scanned ONCE per transaction and threaded through every holder: the trackers
-                    ;;cannot change inside this tx, so a per-holder rescan would be identical work.
-                    (leg-rows:object (URH_AQP|ScoreBackfillLegRows pool-id))
-                )
-                (map
-                    (lambda (b:string)
-                        (ref-SCR::XE_ApplyRawBaseDelta b pool-id score-id
-                            ;;target - current, both read HERE, after every earlier write in this map
-                            (-
-                                (URH_AQP|ScoreTargetBaseForBeneficiary
-                                    pool-id score-id b
-                                    (at "nat-rows" leg-rows)
-                                    (at "frz-rows" leg-rows)
-                                    (at "slp-rows" leg-rows))
-                                (ref-SCR::UR_U-SCR|UserScoreBaseScore b pool-id score-id)
-                            )
-                        )
+                    (settle-beneficiary:string executee)
+                    (settle-bundle:object{AcquisitionSchemasV10.FVT|StakeSettleBundle}
+                        (ref-RPS::URHC_BuildStakeSettleBundle pool-id settle-beneficiary)
                     )
-                    beneficiaries
                 )
+                (XI_CollectableStakePhases
+                    patron pool-id executor executor executee collectable-id son nonces
+                    nonce-amounts direction true settle-beneficiary settle-bundle)
             )
         )
-        (URCi_BackfillScoreSlice beneficiaries
-            [(format "Re-rated {} holder(s) of score {} in pool {}"
-                [(length beneficiaries) score-id pool-id])])
     )
-    (defun C_BeginScoreRevoke:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string pool-id:string score-id:string)
-        @doc "PHASE 1 of 3 — begin retiring <score-id> from <pool-id>: vacate its pool slot and \
-            \ freeze the pool. Pool owner. \
-            \ \
-            \ WHY REVOKE NEEDED THREE PHASES AT ALL. `C_RevokeScore` refuses a score whose totals \
-            \ are not zero, which is right -- cutting the link would strand that weight in the \
-            \ score's totals and `nzs-count` with nothing left able to reverse it. But it also made \
-            \ revoke unreachable on any pool somebody had staked into, because an admin cannot \
-            \ unstake on a holder's behalf and there was no other way to reach zero. So the \
-            \ requirement became a GOAL instead of a precondition: \
-            \ \
-            \   1] this vacates the SLOT, so the score stops being credited by new stakes \
-            \   2] `Cp_DrainScoreSlice` retires the holders in parallel slices \
-            \   3] `CC_FinalizeScoreRevoke` cuts the link once the work is provably done \
-            \ \
-            \ UNSLOTTED-BUT-STILL-LINKED IS THE PENDING-REVOKE MARKER, which is why none of this \
-            \ needs a new column or a migration transaction: the asymmetry between the pool's slots \
-            \ and the score's own link already expresses 'being retired', and the surviving link is \
-            \ what still tells the orphan scan which pool those rows belong to. \
-            \ \
-            \ `C_RevokeScore` REMAINS the one-shot path for a score nobody holds weight in. This is \
-            \ for the case that one refuses. EXECUTOR: pool owner, proven by `CAP_PoolOwner` plus \
-            \ `UEV_ExecutorIzPoolOwner` in `AQP|C>BEGIN-SCORE-REVOKE` (canon 2.2)."
-        (P|UEV_IMC)
+    )
+    (defun XI_CollectableStakePhases:object{IgnisCollectorV4.OutputCumulator}
+        (
+            patron:string
+            pool-id:string
+            tracker-owner:string
+            transfer-sender:string
+            executee:string
+            collectable-id:string
+            son:bool
+            nonces:[integer]
+            nonce-amounts:[integer]
+            direction:bool
+            move-asset:bool
+            settle-beneficiary:string
+            settle-bundle:object{AcquisitionSchemasV10.FVT|StakeSettleBundle}
+        )
+        @doc "Extracted from `CC_CollectableStakeFlow`, mirroring `XI_OrtoStakePhases` exactly: \
+            \ the ordinary flow passes `tracker-owner = transfer-sender = executor`; \
+            \ `CC_ReassignCollectableStakeBeneficiary` passes the real owner for both and runs \
+            \ this twice with `move-asset` false to migrate a position's earnings in place. \
+            \ require SECURE, via the capability each caller already holds."
+        (require-capability (SECURE))
         (let
             (
-                (slot-index:integer (URC_ScoreSlotIndexForScore pool-id score-id))
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
             )
-            (with-capability (AQP|C>BEGIN-SCORE-REVOKE patron executor pool-id score-id slot-index)
-                (do
-                    ;;1] the score stops being employed -- no new stake can credit it
-                    (XI_RevokeScoreFromPool pool-id slot-index)
-                    ;;2] freeze: a stake mid-drain would re-create the weight the drain retires
-                    (WU_Pool|SweepInProgress pool-id true)
-                    ;;The holder count is NOT reported here on purpose: reading it is a table scan,
-                    ;;and a `C_` whose tree reaches one must be renamed `CC_` by the prefix canon.
-                    ;;The caller reads `URHC_AQP|ScoreDrainOutstanding` itself to size its slices.
-                    (URCi_BeginScoreRevoke
-                        [(format "Score {} unslotted from pool {}: pool frozen. Drain its holders, finalize, then clear."
-                            [score-id pool-id])])
-                )
-            )
-        )
-    )
-    (defun Cp_DrainScoreSlice:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string pool-id:string score-id:string accounts:[string])
-        @doc "PHASE 2 of 3 — HYDRA FED SLICE: retire exactly the listed holders of a score that is \
-            \ mid-revoke, driving each stored base to 0.0. Run one per slice of \
-            \ `URHC_AQP|ScoreDrainOutstanding`; order-independent and sendable in parallel. \
-            \ \
-            \ IDEMPOTENT FOR THE SAME REASON THE RE-RATE SLICE IS, but more simply: the target here \
-            \ is 0.0 by definition, so a holder already drained yields a delta of exactly 0.0 and \
-            \ nothing moves. A replayed slice, an overlapping slice and a repeated account are all \
-            \ harmless, and no job state is needed -- `URHC_AQP|ScoreDrainOutstanding` reading [] IS \
-            \ the completion record, and it is what phase 3 re-checks. \
-            \ \
-            \ EXECUTORLESS BY DESIGN (canon 2.2, as for the re-rate slice and the anchor syncs): the \
-            \ accounts named are SUBJECTS of a retirement the pool owner already authorised in phase \
-            \ 1, not signatories. Inventing an executor would imply a permission that is \
-            \ deliberately not required."
-        (P|UEV_IMC)
-        (with-capability (AQP|C>DRAIN-SCORE-SLICE patron pool-id score-id accounts)
-            (let
-                (
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                )
-                (map
-                    (lambda (a:string) (ref-SCR::XE_DrainBase a pool-id score-id))
-                    accounts
-                )
-            )
-        )
-        (URCi_DrainScoreSlice accounts
-            [(format "Retired {} holder(s) of score {} in pool {}" [(length accounts) score-id pool-id])])
-    )
-    (defun CC_FinalizeScoreRevoke:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string pool-id:string score-id:string)
-        @doc "PHASE 3 of 3 — cut the aqpool-link now that no holder carries weight for the score. \
-            \ Pool owner. Refused while a single holder remains, re-reading the drain's own work \
-            \ list rather than trusting a flag: with the link gone even the orphan scan loses the \
-            \ pool those rows belonged to, so this is the last moment at which the remaining work \
-            \ is still discoverable. \
-            \ \
-            \ Does NOT release the pool freeze -- `CC_ClearPoolSweep` does, and only when EVERY \
-            \ score on the pool is clear. A pool mid-revoke on two scores must finish both. \
-            \ EXECUTOR: pool owner, proven in `AQP|C>FINALIZE-SCORE-REVOKE` (canon 2.2)."
-        (P|UEV_IMC)
-        (UEV_AQP|ScoreDrainComplete pool-id score-id)
-        (with-capability (AQP|C>FINALIZE-SCORE-REVOKE patron executor pool-id score-id)
-            (let
-                (
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                )
-                (ref-SCR::XE_RevokeAqpoolLink score-id pool-id)
-            )
-        )
-        (URCi_FinalizeScoreRevoke
-            [(format "Score {} fully retired from pool {}: link cut. Pool stays frozen until CC_ClearPoolSweep."
-                [score-id pool-id])])
-    )
-    (defun C_SyncTrueFungibleAnchors:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executee:string dptf-id:string)
-        @doc "Pool-agnostic ANK repair when new TF anchors issued after stake. Reads BenDptfTotal, \
-            \ refreshes promile, stamps last-ank-sync-count. SCORE boosted unchanged (lazy on next stake). \
-            \ \
-            \ EXECUTORLESS BY DESIGN, and <executee> is exactly that (canon 2.2, 2026-09-22). \
-            \ The capability validates that the beneficiary EXISTS and is a standard account \
-            \ (UEV_StakeBeneficiaryAccount) and nothing else; it is never ownership-checked. \
-            \ Acted upon, needing no signature, only type-validated: the executee test \
-            \ verbatim, and the same disposition DPDC-I reached for <creator-account> under \
-            \ audit #53L. \
-            \ \
-            \ There is NO executor to name, and inventing one would be worse than none (4f). \
-            \ This is permissionless maintenance: it recomputes anchor values from the \
-            \ beneficiary's ACTUAL balances, so every outcome is the truth, and the PATRON pays \
-            \ for it. A third party -- typically whoever issued the new anchors that made the \
-            \ values stale -- can and should be able to trigger the repair. Requiring the \
-            \ beneficiary's signature would remove that path and protect nothing: the only \
-            \ thing a caller can do here is make someone else's data correct at their own \
-            \ expense. \
-            \ (patron/executor canon 2.2, EXECUTORLESS + executee, 2026-09-22.)"
-        (P|UEV_IMC)
-        (with-capability (AQP|C>SYNC-TF-ANCHORS patron executee dptf-id)
-            (let
-                (
-                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    ;;
-                    (total:decimal (UR_AQP|BenDptfTotalBalance executee dptf-id))
-                    (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-                    (ico-ank:object{IgnisCollectorV4.OutputCumulator}
-                        (ref-ANK::XE_UpdateTrueFungibleUserAnchorValues executee dptf-id total)
+            (ref-IGNIS::UDC_ConcatenateOutputCumulators
+                [
+                    (if move-asset
+                        (ref-AQP::XE_CollectableTransfer
+                            patron pool-id transfer-sender executee collectable-id son nonces nonce-amounts direction)
+                        (ref-IGNIS::UDC_ConstructOutputCumulator 0.0 AQP|SC_NAME false []))
+                    (ref-AQP::XE_CollectablePoolTracker
+                        pool-id tracker-owner executee collectable-id son nonces nonce-amounts direction)
+                    (ref-AQP::XE_CollectableBeneficiaryRollup
+                        pool-id tracker-owner executee collectable-id son nonces nonce-amounts direction)
+                    (ref-RPS::XE_RpsPreScore settle-beneficiary pool-id settle-bundle)
+                    (XI_RefreshCollectableStakeAnchors
+                        settle-beneficiary collectable-id son nonces nonce-amounts direction)
+                    (ref-SCR::XE_ApplyCollectableStakeDelta
+                        pool-id settle-beneficiary collectable-id son nonces nonce-amounts direction
+                        (ref-AQP::URC_PoolActiveScoreIds pool-id)
                     )
-                    (ico-meta:object{IgnisCollectorV4.OutputCumulator}
-                        (XB_SetBenDptfAnkSyncCount executee dptf-id)
-                    )
-                    (ico-gas:object{IgnisCollectorV4.OutputCumulator}
-                        (URCi_SyncTrueFungibleAnchors [executee dptf-id])
-                    )
-                )
-                (ref-IGNIS::UDC_ConcatenateOutputCumulators [ico-ank ico-meta ico-gas] [])
+                    (ref-RPS::XE_SyncFvtTotalDebMirrors (at "pre-member-debs" settle-bundle))
+                    (ref-RPS::XE_SyncTripletLaneWeights settle-beneficiary (at "settle-plans" settle-bundle))
+                    (ref-RPS::XE_SyncFvtPresence settle-beneficiary (at "distinct-fvts" settle-bundle) direction)
+                    (ref-RPS::XE_BookStakeUnclaimedCounts settle-beneficiary pool-id settle-bundle)
+                    (ref-RPS::XE_CheckpointStakeRps settle-beneficiary pool-id settle-bundle)
+                ]
+                []
             )
         )
     )
-    (defun C_SyncCollectableAnchors:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executee:string collectable-id:string son:bool)
-        @doc "Pool-agnostic ANK repair for DPSF (son=true) or DPNF (son=false). Reads Ben* nonce rollup, \
-            \ absolute resync via AQP-ANK::XE_Resync*, stamps Ben*AnkMeta. Talos splits SF/NF shells. \
-            \ URD inventory is read before with-capability (select illegal in defcap). \
+    (defun URC_CollectClaimableRewards:decimal (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.URC_CollectClaimableRewards patron pool-id fvt-id score-entity-type score-entity-id reward-dptf-id)
+    )
+    (defun URC_FvtUserStillPresent:bool (fvt-id:string user-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.URC_FvtUserStillPresent fvt-id user-id)
+    )
+    (defun URC_InjectDenominator:decimal (fvt-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.URC_InjectDenominator fvt-id)
+    )
+    (defun URC_LiveClaimable:decimal (user-id:string fvt-id:string pool-id:string score-entity-type:integer score-entity-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.URC_LiveClaimable user-id fvt-id pool-id score-entity-type score-entity-id dptf-id)
+    )
+    (defun URC_MemberEffectiveCapture:decimal (fvt-id:string score-entity-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.URC_MemberEffectiveCapture fvt-id score-entity-id)
+    )
+    (defun URC_MemberLevel2Weight:decimal (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.URC_MemberLevel2Weight fvt-id score-entity-type score-entity-id swpair)
+    )
+    (defun URC_PoolEmployedScoresFvtStakeReady:bool (pool-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.URC_PoolEmployedScoresFvtStakeReady pool-id)
+    )
+    (defun URC_ScoreEntityUserWeight:decimal (user-id:string fvt-id:string pool-id:string score-entity-type:integer score-entity-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.URC_ScoreEntityUserWeight user-id fvt-id pool-id score-entity-type score-entity-id)
+    )
+    (defun URC_StakeScoreDeltaSum:decimal (pool-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.URC_StakeScoreDeltaSum pool-id)
+    )
+    (defun URC_StreamStatus:object (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (AQP-RPSC.URC_StreamStatus fvt-id dptf-id)
+    )
+    (defun URC_UserTier1AvailableRewards:decimal (user-id:string fvt-id:string score-entity-id:string dptf-id:string deb-user:decimal)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.URC_UserTier1AvailableRewards user-id fvt-id score-entity-id dptf-id deb-user)
+    )
+    (defun URCi_CollectFull:decimal (patron:string collector:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (AQP-RPSC.URCi_CollectFull patron collector fvt-id score-entity-type score-entity-id reward-dptf-id)
+    )
+    (defun URH_FVT|ActiveSweepCoversPool:bool (pool-id:string)
+        @doc "HEAVY. True when some ANCHOR sweep is still open over a boost class whose scores \
+            \ include one employed by pool-id -- i.e. this pool's freeze is being held by a member \
+            \ recompute that has not finished. \
             \ \
-            \ EXECUTORLESS BY DESIGN, and <executee> is the EXECUTEE (patron/executor \
-            \ canon 2.2, 2026-09-22). The capability validates that the beneficiary EXISTS and \
-            \ is a standard account (UEV_StakeBeneficiaryAccount) and nothing else -- it is \
-            \ never ownership-checked. Acted upon, needing no signature, only type-validated: \
-            \ the executee test verbatim, and the same disposition DPDC-I reached for \
-            \ <creator-account> under audit #53L. \
+            \ WHY THE POOL FREEZE NEEDS BOTH OWNERS TO AGREE BEFORE IT LIFTS. `sweep-in-progress` \
+            \ is ONE boolean on the pool row and TWO unrelated jobs set it: the re-rate/drain work \
+            \ in AQP-POOL, and the anchor member-recompute here -- whose completeness guarantee is \
+            \ precisely that pools cannot unfreeze until `offset` reaches `total`. A release that \
+            \ checked only the re-rate side would lift an anchor sweep's freeze mid-run: stakes \
+            \ would land against half-recomputed member weights, and the recompute set captured at \
+            \ BEGIN would stop being bounded. \
             \ \
-            \ There is NO executor to name, and inventing one would be worse than none (4f). \
-            \ This is permissionless maintenance: it recomputes anchor values from the \
-            \ beneficiary's ACTUAL balances, so every outcome is the truth, and the PATRON pays \
-            \ for it. A third party -- typically whoever issued the new anchors that made the \
-            \ values stale -- can and should be able to trigger the repair. Requiring the \
-            \ beneficiary's signature would remove that path and protect nothing: the only \
-            \ thing a caller can do here is make someone else's data correct at their own \
-            \ expense. \
-            \ (patron/executor canon 2.2, EXECUTORLESS + executee, 2026-09-22.)"
-        (P|UEV_IMC)
+            \ AQP-POOL CANNOT ASK THIS QUESTION -- it deploys at 03 and this cursor lives at 05. \
+            \ That is the entire reason this reader, and the release that uses it, live here."
         (let
             (
-                (supplies:[object]
-                    (if son
-                        (URH_AQP|BenDpsfActiveNonceSupplies executee collectable-id)
-                        (URH_AQP|BenDpnfActiveNonceSupplies executee collectable-id)
-                    )
-                )
+                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
-            (with-capability (AQP|C>SYNC-COLLECTABLE-ANCHORS patron executee collectable-id son)
-                (let
-                    (
-                        (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                        (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                        ;;
-                        (nonces:[integer] (map (at "nonce") supplies))
-                        (nonce-amounts:[integer] (map (at "amount") supplies))
-                        (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-                        (ico-ank:object{IgnisCollectorV4.OutputCumulator}
-                            (if son
-                                (ref-ANK::XE_ResyncSemiFungibleUserAnchorValues
-                                    executee collectable-id nonces nonce-amounts
-                                )
-                                (ref-ANK::XE_ResyncNonFungibleUserAnchorValues
-                                    executee collectable-id nonces
-                                )
-                            )
-                        )
-                        (ico-meta:object{IgnisCollectorV4.OutputCumulator}
-                            (XB_SetBenCollectableAnkSyncCount executee collectable-id son)
-                        )
-                        (ico-gas:object{IgnisCollectorV4.OutputCumulator}
-                            (URCi_SyncCollectableAnchors [executee collectable-id])
-                        )
-                    )
-                    (ref-IGNIS::UDC_ConcatenateOutputCumulators [ico-ank ico-meta ico-gas] [])
+            (> (length
+                   (filter
+                       (lambda (anchor-id:string)
+                           (and
+                               (UR_FVT|SweepActive anchor-id)
+                               (contains pool-id
+                                   (map (lambda (sid:string) (ref-SCR::UR_SCR|ScoreAqpoolLink sid))
+                                        (ref-ANK::UR_BC|ScoreLinks
+                                            (ref-ANK::UR_ANK|BoostClassId anchor-id))))))
+                       (keys FVT|T|SweepProgress)))
+               0)
+        )
+    )
+    (defun UEV_FVT|PoolReleasable (pool-id:string)
+        @doc "HEAVY. Refuses to lift a pool's sweep freeze unless BOTH owners of that freeze are \
+            \ finished: no outstanding re-rate or drain work in AQP-POOL, and no open anchor sweep \
+            \ covering the pool here. \
+            \ \
+            \ BOTH SCANS ARE BOUND BEFORE THE `enforce`, which is not a style choice -- Pact \
+            \ evaluates an `enforce` CONDITION in read-only mode and refuses a table scan there, \
+            \ with \"Operation disallowed in read-only or sys-only mode\"."
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+            )
+            (let
+                (
+                    (rerate-clear:bool (ref-AQP::URHC_AQP|PoolSweepClear pool-id))
+                    (anchor-busy:bool (URH_FVT|ActiveSweepCoversPool pool-id))
+                )
+                (enforce
+                    (and rerate-clear (not anchor-busy))
+                    "Pool is not releasable: re-rate/drain work or an open anchor sweep remains"
                 )
             )
         )
     )
-
+    (defun URH_FvtEnabledScoreEntityIdsForFvt:[string] (fvt-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.URH_FvtEnabledScoreEntityIdsForFvt fvt-id)
+    )
+    (defun URH_FvtPresentUsers:[string] (fvt-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.URH_FvtPresentUsers fvt-id)
+    )
+    (defun URH_FvtStalePresentUsers:[string] (fvt-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.URH_FvtStalePresentUsers fvt-id)
+    )
+    (defun UR_ExternalOracle:bool ()
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_ExternalOracle)
+    )
+    (defun UR_FVT-FFC|Count:integer (fvt-id:string dptf-id:string user-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-FFC|Count fvt-id dptf-id user-id)
+    )
+    (defun UR_FVT-MV|AvailableRewards:decimal (fvt-id:string score-entity-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-MV|AvailableRewards fvt-id score-entity-id dptf-id)
+    )
+    (defun UR_FVT-QS|BronzeSplit:[integer] (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-QS|BronzeSplit fvt-id dptf-id)
+    )
+    (defun UR_FVT-QS|GoldSplit:[integer] (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-QS|GoldSplit fvt-id dptf-id)
+    )
+    (defun UR_FVT-QS|Mode:string (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-QS|Mode fvt-id dptf-id)
+    )
+    (defun UR_FVT-RG|AvailableRewards:decimal (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-RG|AvailableRewards fvt-id dptf-id)
+    )
+    (defun UR_FVT-RG|CurrentRps:decimal (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-RG|CurrentRps fvt-id dptf-id)
+    )
+    (defun UR_FVT-RG|RewardEnabled:bool (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-RG|RewardEnabled fvt-id dptf-id)
+    )
+    (defun UR_FVT-RG|MinInjectAmount:decimal (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-RG|MinInjectAmount fvt-id dptf-id)
+    )
+    (defun UR_FVT-RG|RewardKind:string (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-RG|RewardKind fvt-id dptf-id)
+    )
+    (defun UR_FVT-RG|RoyaltyRewards:decimal (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-RG|RoyaltyRewards fvt-id dptf-id)
+    )
+    (defun UR_FVT-RG|StreamCount:integer (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-RG|StreamCount fvt-id dptf-id)
+    )
+    (defun UR_FVT-RG|StreamUnreleased:decimal (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-RG|StreamUnreleased fvt-id dptf-id)
+    )
+    (defun UR_FVT-RG|UnclaimedCount:integer (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-RG|UnclaimedCount fvt-id dptf-id)
+    )
+    (defun UR_FVT-RG|DormantClaimCount:integer (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split). The lane's OWED-BUT-NOT-\
+            \ EARNING legs -- the half of the S1 accrual restore that a stake-side count cannot see."
+        (RPS.UR_FVT-RG|DormantClaimCount fvt-id dptf-id)
+    )
+    (defun UR_FVT|EarningLegCount:integer (fvt-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split). `(user, member)` legs that \
+            \ receive a share of the next accrual."
+        (RPS.UR_FVT|EarningLegCount fvt-id)
+    )
+    (defun UR_FVT-SEL|EarningUserCount:integer (fvt-id:string score-entity-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split). Tier-1 earning users on \
+            \ one member."
+        (RPS.UR_FVT-SEL|EarningUserCount fvt-id score-entity-id)
+    )
+    (defun UR_FVT-MV|DormantClaimCount:integer (fvt-id:string score-entity-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split). Tier-1 dormant legs."
+        (RPS.UR_FVT-MV|DormantClaimCount fvt-id score-entity-id dptf-id)
+    )
+    (defun UR_FVT-RG|ZombieRewards:decimal (fvt-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-RG|ZombieRewards fvt-id dptf-id)
+    )
+    (defun UR_FVT-RM|LastFarmRpsG:decimal (fvt-id:string score-entity-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-RM|LastFarmRpsG fvt-id score-entity-id dptf-id)
+    )
+    (defun UR_FVT-RM|MemberDebRps:decimal (fvt-id:string score-entity-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-RM|MemberDebRps fvt-id score-entity-id dptf-id)
+    )
+    (defun UR_FVT-RU|LastRps:decimal (user-id:string fvt-id:string score-entity-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-RU|LastRps user-id fvt-id score-entity-id dptf-id)
+    )
+    (defun UR_FVT-RU|PendingRewards:decimal (user-id:string fvt-id:string score-entity-id:string dptf-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-RU|PendingRewards user-id fvt-id score-entity-id dptf-id)
+    )
+    (defun UR_FVT-SEL|CaptureUnits:decimal (fvt-id:string score-entity-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-SEL|CaptureUnits fvt-id score-entity-id)
+    )
+    (defun UR_FVT-SEL|CaptureWeight:decimal (fvt-id:string score-entity-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-SEL|CaptureWeight fvt-id score-entity-id)
+    )
+    (defun UR_FVT-SEL|Delegation:bool (fvt-id:string score-entity-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-SEL|Delegation fvt-id score-entity-id)
+    )
+    (defun UR_FVT-SEL|Enabled:bool (fvt-id:string score-entity-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-SEL|Enabled fvt-id score-entity-id)
+    )
+    (defun UR_FVT-SEL|GhostTvlWeight:decimal (fvt-id:string score-entity-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-SEL|GhostTvlWeight fvt-id score-entity-id)
+    )
+    (defun UR_FVT-SEL|OracleTs:time (fvt-id:string score-entity-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-SEL|OracleTs fvt-id score-entity-id)
+    )
+    (defun UR_FVT-SEL|ScoreEntityType:integer (fvt-id:string score-entity-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-SEL|ScoreEntityType fvt-id score-entity-id)
+    )
+    (defun UR_FVT-SEL|Swpair:string (fvt-id:string score-entity-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-SEL|Swpair fvt-id score-entity-id)
+    )
+    (defun UR_FVT-SEL|TotalLaneWeight:decimal (fvt-id:string score-entity-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-SEL|TotalLaneWeight fvt-id score-entity-id)
+    )
+    (defun UR_FVT-UP|IsPresent:bool (fvt-id:string ouronet-account:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT-UP|IsPresent fvt-id ouronet-account)
+    )
+    (defun UR_FVT|EnabledRewardCount:integer (fvt-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT|EnabledRewardCount fvt-id)
+    )
+    (defun UR_FVT|FvtClass:integer (fvt-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT|FvtClass fvt-id)
+    )
+    (defun UR_FVT|MembershipMode:string (fvt-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT|MembershipMode fvt-id)
+    )
+    (defun UR_FVT|Mosaic:bool (fvt-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT|Mosaic fvt-id)
+    )
+    (defun UR_FVT|OwnerKonto:string (fvt-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT|OwnerKonto fvt-id)
+    )
+    (defun UR_FVT|SplitMode:string (fvt-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT|SplitMode fvt-id)
+    )
+    (defun UR_FVT|TotalDebScore:decimal (fvt-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT|TotalDebScore fvt-id)
+    )
+    (defun UR_FVT|TotalGhostTvlWeight:decimal (fvt-id:string)
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_FVT|TotalGhostTvlWeight fvt-id)
+    )
+    (defun UR_OracleValidity:integer ()
+        @doc "Facade: delegates to the RPS reward engine (post-#75 split)."
+        (RPS.UR_OracleValidity)
+    )
 )
 
-
-
-;;
-
-;; --- tables for 03_AQP.pact (13 defined) ---
+;; --- tables for 05_FVT.pact (5 defined) ---
 ;; UPGRADE MODE: this module is assumed already deployed, so its
 ;; tables already exist and (create-table) would ABORT the whole
 ;; transaction. They are listed here, commented, for reference.
 ;; If any of these is NEW since the last deploy, uncomment JUST it.
 ;; (create-table P|T)
 ;; (create-table P|MT)
-;; (create-table AQP|T|Pool)
-;; (create-table AQP|T|DPTFTracker)
-;; (create-table AQP|T|DPOFTracker)
-;; (create-table AQP|T|DPSFTracker)
-;; (create-table AQP|T|DPNFTracker)
-;; (create-table AQP|T|BenDptfTotal)
-;; (create-table AQP|T|BenDpsfNonceTotal)
-;; (create-table AQP|T|BenDpnfNonceTotal)
-;; (create-table AQP|T|BenDpsfAnkMeta)
-;; (create-table AQP|T|BenDpnfAnkMeta)
-;; (create-table AQP|T|UserOccupancy)
+;; (create-table FVT|T)
+;; (create-table FVT|T|VacateFreeze)
+;; (create-table FVT|T|SweepProgress)
 

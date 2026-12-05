@@ -1,23 +1,59 @@
 ;; ---------------------------------------------------------------------------
-;; OURONET DEPLOY -- file 21 of 28
-;; This is STEP 21 of 29 in the full sequence (see Deploy/MANIFEST.md).
+;; OURONET DEPLOY -- file 21 of 23
+;; This is STEP 21 of 24 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-20 must have run first, including the init steps between deploys.
-;; 2 source file(s), 359,052 gas measured in the REPL gas model, 235,060 bytes
+;; 8 source file(s), 235,147 gas measured in the REPL gas model, 228,152 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
-;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact
-;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact
+;;   2_CITIZEN/7_Launchpad/1_Spark/01_Spark.pact
+;;   2_CITIZEN/7_Launchpad/2_Snakes/02_Snakes.pact
+;;   2_CITIZEN/7_Launchpad/3_Custodians/03_Custodians.pact
+;;   2_CITIZEN/7_Launchpad/4_StoicPay/04_STOICPAY.pact
+;;   2_CITIZEN/7_Launchpad/5_StoicIco/05_STOAICO.pact
+;;   2_CITIZEN/7_Launchpad/99_TS02-CPAD.pact
+;;   1_SOVEREIGN/STAGE_02/Z_Reads/01_INFO-TWO.pact
+;;   2_CITIZEN/4_BunniesMinter/02_KBunnies.pact
 ;;
-;; TOTAL: 0 interface(s), 2 module(s), 4 table(s)
+;; TOTAL: 4 interface(s), 8 module(s), 18 table(s)
 ;; What it DEPLOYS, in load order:
-;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact
-;;      module     AQP-VCT
+;;   -- 2_CITIZEN/7_Launchpad/1_Spark/01_Spark.pact
+;;      module     DEMIPAD-SPARK
 ;;      table      P|T
 ;;      table      P|MT
-;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact
-;;      module     MTX-AQP
+;;      table      SPARK|T|Properties
+;;   -- 2_CITIZEN/7_Launchpad/2_Snakes/02_Snakes.pact
+;;      interface  SaleSnakesV4
+;;      module     DEMIPAD-SNAKES
 ;;      table      P|T
 ;;      table      P|MT
+;;      table      SNAKES|T|Properties
+;;   -- 2_CITIZEN/7_Launchpad/3_Custodians/03_Custodians.pact
+;;      interface  SaleCustodiansV4
+;;      module     DEMIPAD-CUSTODIANS
+;;      table      P|T
+;;      table      P|MT
+;;      table      CUSTODIANS|T|Properties
+;;   -- 2_CITIZEN/7_Launchpad/4_StoicPay/04_STOICPAY.pact
+;;      interface  StoicPayV5
+;;      module     DEMIPAD-STOICPAY
+;;      table      P|T
+;;      table      P|MT
+;;      table      KPAY|T|Properties
+;;   -- 2_CITIZEN/7_Launchpad/5_StoicIco/05_STOAICO.pact
+;;      module     STOAICO
+;;      table      P|T
+;;      table      P|MT
+;;      table      STOAICO|T|User
+;;      table      STOAICO|T|General
+;;   -- 2_CITIZEN/7_Launchpad/99_TS02-CPAD.pact
+;;      module     TS02-CPAD
+;;      table      P|T
+;;      table      P|MT
+;;   -- 1_SOVEREIGN/STAGE_02/Z_Reads/01_INFO-TWO.pact
+;;      interface  InfoTwoV4
+;;      module     INFO-TWO
+;;   -- 2_CITIZEN/4_BunniesMinter/02_KBunnies.pact
+;;      module     KBN
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
 ;; and the `ouronet-ns` namespace, which the first line sets.
@@ -25,73 +61,15 @@
 
 (namespace "ouronet-ns")
 
-;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/06_VCT.pact ==============
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-;; AcquisitionVacateV12: already deployed and unchanged -- see LIVE_INTERFACES
+;; ===== 2_CITIZEN/7_Launchpad/1_Spark/01_Spark.pact =================
+;; SparksV4: already deployed and unchanged -- see LIVE_INTERFACES
 
-
-;; =============================================================================
-;; AQP-VCT — Acquisition Vacate (pool-owner forced unstake)
-;; =============================================================================
-;; Two UI variants — pick one per pool × asset stream:
-;;
-;;   FULL (one tx, Talos wired) — input is JUST the pool-id (+ asset-id for the XB_ per-stream forms)
-;;     CC_FullVacate(pool-id) — AGNOSTIC: VCT reads aqp-class, scans the pool inventory ON-CHAIN
-;;       (lanes derived from asset-id, no UI arrays) and vacates every asset type; auto-begin →
-;;       vacate all → auto-finalize (re-enable stake). Fits a pool that empties inside one tx.
-;;     XB_Vacate{TrueFungible,OrtoFungible,SemiFungible,NonFungible} — one asset stream of a pool,
-;;       same on-chain scan, standalone or as the family branch CC_FullVacate composes.
-;;
-;;   STATELESS BATCHED LEGS (multi-tx, Talos wired) — for pools too large to empty in one tx
-;;     Cp_BatchVacate{TrueFungible,OrtoFungible,Collectables}(… owner/beneficiary/nonce slice …) —
-;;       UI splits inventory into gas-safe, disjoint (owner,beneficiary[,nonce]) slices and fires N
-;;       parallel txs. There is NO finalize flag: the first batch auto-begins (freeze stake+unstake+
-;;       the pool's FVTs), each batch drains its slice, and the batch that empties the pool
-;;       (URC_PoolFullyVacated — all ≤7 scores nzs==0) auto-finalizes/unfreezes. Chainweb serial
-;;       execution means the batches integrate one-at-a-time → no write conflicts, first/last safe.
-;;     C_AbortVacate(pool-id) clears vacate-in-progress; stake stays disabled (ops re-enable).
-;;
-;; Vacate entity = OWNER (custody recipient). One owner may have multiple beneficiaries.
-;; Bulk transfer list: parallel owner-ids, beneficiary-ids, amounts (or nonces per owner row).
-;; Table unwind dedupes by unique beneficiary (shared beneficiaries across owners).
-;;
-;; TF vacate unit of work = one object{AcquisitionSchemasV10.VCT|VacateTfLeg} (owner × beneficiary × balance).
-;;   URHC_VacateTfOwnerRows → legs; all TF vacate XI_* take legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}].
-;;
-;; Phases for FULL TF VACATE (unwind before transfer):
-;;   2] Trackers — per leg: AQP|XE_ZeroDptfTrackerSlot (write-only)
-;;   3] SCORE   — per unique beneficiary × employed scores: SCR|XE_ApplyTrueFungibleStakeDelta
-;;   4] RPS     — XI_3|RpsVacatePreZero; FVT anchor refresh; book unclaimed; checkpoint
-;;   0] Transfer — TFT bulk custody return LAST
-;;
-;; Vacate orchestration lives in AQP-VCT. Back modules expose only core XE table writers and stake/RPS primitives.
-;;
-;; Session / full C_*: each owns a master @event VCT|C>* cap; body calls XI_* on leg lists.
-;; =============================================================================
-
-(module AQP-VCT GOV
-    @doc "Sovereign vacate module that unwinds an AQP pool by returning every staked \
-        \ position to owners. Works over slice-payload/plan and per-leg inventory/lane \
-        \ schemas to batch-drain TF/OF/SF/NF stakes in gas-bounded slices. Provides \
-        \ XB_Vacate per-fungibility leg writers, the CC_FullVacate paginated drain, and \
-        \ owner-gated C_AbortVacate / C_FinalizeVacate; finalize requires the pool empty and \
-        \ nukes the employed scores' totals via AQP-SCORE."
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
+(module DEMIPAD-SPARK GOV
     (implements OuronetPolicyV2)
-    (implements AcquisitionVacateV12)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    (defconst GOV|MD_VCT (keyset-ref-guard (GOV|Demiurgoi)))
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    (defcap GOV () (compose-capability (GOV|VCT_ADMIN)))
-    (defcap GOV|VCT_ADMIN () (enforce-guard GOV|MD_VCT))
-    ;;{G5}  functions
+    (implements SparksV4)
+    (defconst GOV|MD_SPARK                              (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV ()                                      (compose-capability (GOV|SPARK_ADMIN)))
+    (defcap GOV|SPARK_ADMIN ()                          (enforce-guard GOV|MD_SPARK))
     (defun GOV|Demiurgoi ()
         (let
             (
@@ -100,3734 +78,27 @@
             (ref-DALOS::GOV|Demiurgoi)
         )
     )
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    (defconst P|I (P|Info))
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    (deftable P|T:{OuronetPolicyV2.P|S})                          ;;Key = <Policy-Name>
-    (deftable P|MT:{OuronetPolicyV2.P|MS})                        ;;Key = module P|I singleton
-    ;;{P4}  capabilities
-    (defcap P|VCT|CALLER ()
-        true
-    )
-    (defcap P|VCT|REMOTE-GOV ()
-        @doc "Remote governor for AQP|SC_NAME vault-send (registered on AQP-POOL policy table)."
-        true
-    )
-    (defcap P|VCT|RECIPE ()
-        @doc "Vacate custody recipe: TFT/DPOF/DPDC-T transfer (P|VCT|CALLER), AQP|SC_NAME vault-send \
-            \ (P|VCT|REMOTE-GOV), cross-module AQP/FVT/SCR writes (SECURE). Composed by all VCT|C>*VACATE* caps."
-        (compose-capability (P|VCT|CALLER))
-        (compose-capability (P|VCT|REMOTE-GOV))
-        (compose-capability (SECURE))
-    )
-    ;;{P5}  functions
-    (defun P|Info ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::P|Info)
-        )
-    )
-    (defun P|UR:guard (policy-name:string)
-        (at "policy" (read P|T policy-name ["policy"]))
-    )
-    (defun P|UR_IMP:[guard] ()
-        ;;DEFAULT ADDED 2026-09-14 (owner ruling). This was a bare `read`, which RAISES
-        ;;`No value found in table <M>_P|MT for key: InterModulePolicies` when the row does not
-        ;;exist -- i.e. before ANY module has registered. P|UEV_IMC is built on this, so in that
-        ;;window the inter-module gate answered with a raw table error naming a row key instead of
-        ;;refusing cleanly. Surfaced by the X-01 repair, which removed the harness registration
-        ;;that had been creating the row as a side effect.
-        ;;
-        ;;The default is the module's OWN SECURE capability guard, which is exactly what
-        ;;P|A_AddIMP already seeds the row with. So reader and writer now agree on what an
-        ;;unregistered policy list contains, and the gate's answer is the same before and after
-        ;;the first registration: satisfiable only from inside this module.
-        (with-default-read P|MT P|I
-            {"m-policies" : [(create-capability-guard (SECURE))]}
-            {"m-policies" := mp}
-            mp
-        )
-    )
-    (defun P|UEV_IMC ()
-        (let
-            (
-                (ref-U|G:module{OuronetGuardsV2} U|G)
-            )
-            (ref-U|G::UEV_Any (P|UR_IMP))
-        )
-    )
-    (defun P|A_Add (policy-name:string policy-guard:guard)
-        (with-capability (GOV|VCT_ADMIN)
-            (write P|T policy-name {"policy" : policy-guard})
-        )
-    )
-    (defun P|A_AddIMP (policy-guard:guard)
-        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
-            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
-            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
-        (with-capability (GOV|VCT_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" :
-                            (if (contains policy-guard mp)
-                                mp
-                                (ref-U|LST::UC_AppL mp policy-guard)
-                            )
-                        }
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_RemoveIMP (policy-guard:guard)
-        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
-            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
-            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
-        (with-capability (GOV|VCT_ADMIN)
-            (let
-                (
-                    (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
-                (with-default-read P|MT P|I
-                    {"m-policies" : [dg]}
-                    {"m-policies" := mp}
-                    (write P|MT P|I
-                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
-                    )
-                )
-            )
-        )
-    )
-    (defun P|A_SetIMP (policy-guards:[guard])
-        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
-            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
-            \ the module can no longer reach its own P|UEV_IMC-gated functions."
-        (with-capability (GOV|VCT_ADMIN)
-            (let
-                (
-                    (dg:guard (create-capability-guard (SECURE)))
-                )
-                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
-                (write P|MT P|I
-                    {"m-policies" : (distinct policy-guards)}
-                )
-            )
-        )
-    )
-    (defun P|A_Define ()
-        @doc "Post-deploy: VCT SECURE on AQP-SCORE + AQP-POOL + AQP-FVT IMP; P|VCT|CALLER on TFT/DPOF/DPDC-T; VCT|RemoteAqpGov on AQP-POOL."
-        (let
-            (
-                (ref-P|SCR:module{OuronetPolicyV2} AQP-SCORE)
-                (ref-P|AQP:module{OuronetPolicyV2} AQP-POOL)
-                (ref-P|FVT:module{OuronetPolicyV2} AQP-FVT)
-                (ref-P|RPS:module{OuronetPolicyV2} RPS)
-                (ref-P|TFT:module{OuronetPolicyV2} TFT)
-                (ref-P|DPOF:module{OuronetPolicyV2} DPOF)
-                (ref-P|DPDC-T:module{OuronetPolicyV2} DPDC-T)
-                ;;
-                (dg:guard (create-capability-guard (SECURE)))
-                (mg:guard (create-capability-guard (P|VCT|CALLER)))
-                (rg:guard (create-capability-guard (P|VCT|REMOTE-GOV)))
-            )
-            (ref-P|SCR::P|A_AddIMP dg)
-            (ref-P|AQP::P|A_AddIMP dg)
-            (ref-P|FVT::P|A_AddIMP dg)
-            ;; #75 B': VCT's RPS-vacate pre-zero drives RPS::XE_BankScorePendingRewards — register on RPS IMP.
-            (ref-P|RPS::P|A_AddIMP dg)
-            (ref-P|AQP::P|A_Add "VCT|RemoteAqpGov" rg)
-            (ref-P|TFT::P|A_AddIMP mg)
-            (ref-P|DPOF::P|A_AddIMP mg)
-            (ref-P|DPDC-T::P|A_AddIMP mg)
-        )
-    )
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    (defconst BAR (CT_Bar))
-    (defconst AQP|SC_NAME (CT_AqpScName))
-    (defconst VACATE-KIND-TF 1)
-    (defconst VACATE-KIND-OF 2)
-    (defconst VACATE-KIND-DPSF 3)
-    (defconst VACATE-KIND-DPNF 4)
-    ;; REPL gas sweep (REPL/VCT-gas-sweep.repl) tunes these; keep above probe ladder max during profiling.
-    ;; VACATE-MAX-NONCES IS GONE, 2026-11-02. It capped a batch at 64 total nonces, which bound
-    ;; FAR BEFORE the beneficiary-aware gas model it sat beside: that model admits ~159 nonces in a
-    ;; concentrated batch (see URC_BatchOwnerArraysGasOk's own @doc), so the flat 64 silently made
-    ;; the upgrade unreachable and forced ~3x the transactions a pool actually needs.
-    ;; The batch size is the CALLER's to choose now, bounded by the one thing that is really
-    ;; scarce -- gas -- which URC_BatchOwnerArraysGasOk already enforces per batch.
-    (defconst VACATE-FULL-MAX-LEGS 128)
-    (defconst VACATE-FULL-MAX-NONCES 512)
-    (defconst VACATE-GAS-MAX-TF 24)                     ;; legacy flat caps — superseded by the beneficiary-aware model below,
-    (defconst VACATE-GAS-MAX-OF 33)                     ;; kept for UC_ComputeMinSliceCount / slice-plan references.
-    (defconst VACATE-GAS-MAX-DPSF 29)
-    (defconst VACATE-GAS-MAX-DPNF 30)
-    ;; Vacate-v2 Phase 2 — beneficiary-aware gas model (measured; applies to BOTH v1 vacate and v2 drain).
-    ;; est = unique-bens × PER-BEN + positions × PER-POS ≤ BUDGET. Cost is dominated by the per-beneficiary
-    ;; settle (~67-85k); the per-position marginal is small (~4k bare / ~10k trait-rich).
-    ;; ROLE (Phase 2 Step 3): this on-chain check is a GENEROUS BACKSTOP + the UI's seed — NOT the optimizer.
-    ;; The UI sizes real batches by simulating (/local dry-run) against the true, model-dependent gas and the
-    ;; node's gas meter is the real enforcement; an aborted oversized batch is atomic (rolls back — submitter's
-    ;; gas, no protocol harm). So the coefficients are the CHEAPEST realistic case (bare NFT, low settle), making
-    ;; the cap loose enough to never throttle a well-simulated batch: ~481 concentrated / ~25 spread. It only
-    ;; rejects egregiously-oversized / non-simulated batches early with a clean error. UC_ComputeMinSliceCount
-    ;; seeds the UI's optimization loop from the same model (concentrated slice size).
-    (defconst VACATE-GAS-BUDGET 2000000)
-    (defconst VACATE-GAS-PER-BEN 75000)
-    (defconst VACATE-GAS-PER-POS 4000)
-    ;;{3.2}  schemas
-    ;; Offline plan schemas (SlicePayload / VacateSlicePlan). No Job/Slice session tables.
-    ;;{3.3}  tables
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    (defcap SECURE () true)
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    (defcap VCT|C>TRUE-FUNGIBLE-VACATE
-        (
-            pool-id:string
-            dptf-id:string
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            amounts:[decimal]
-        )
-        @doc "Authorizes a true-fungible vacate batch on <pool-id>/<dptf-id>: validates pool class, asset match, \
-            \ per-tx gas bound on the parallel owner/beneficiary/amount arrays, and that every (owner,beneficiary) \
-            \ leg is actually staked for the given amount. Enforces pool-owner ownership, that the DPTF stake is \
-            \ not reserved, and composes the P|VCT|RECIPE recipe capability for the XB write."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                ;;
-                (class-ok:bool (ref-AQP::URC_StakeTrueFungiblePoolClassOk pool-id))
-                (asset-ok:bool (ref-AQP::URC_StakeTrueFungibleDptfMatchesPool pool-id dptf-id))
-                (gas-ok:bool (URC_TfOwnerArraysGasOk owner-ids beneficiary-ids amounts))
-                (legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}]
-                    (UC_TfLegsFromParallelArrays owner-ids beneficiary-ids amounts))
-                (owners-ok:bool (URC_VacateTfLegsOk pool-id dptf-id legs))
-            )
-            (enforce (fold (and) true [class-ok asset-ok gas-ok owners-ok]) "Invalid TF vacate cap input")
-            (CAP_VctVacatePoolOwner pool-id)
-            (UEV_TrueFungibleStakeNotReserved dptf-id)
-            (compose-capability (P|VCT|RECIPE))
-        )
-    )
-    (defcap VCT|C>ORTO-FUNGIBLE-VACATE-BATCH
-        (
-            pool-id:string
-            dpof-id:string
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-            nonce-amounts-array:[[decimal]]
-        )
-        @doc "Authorizes an orto-fungible vacate batch on <pool-id>/<dpof-id>: validates asset match, the per-tx \
-            \ gas bound on the owner/beneficiary/nonce arrays, and that every per-owner nonce row is actually \
-            \ staked for the given amounts. Enforces pool-owner ownership and composes the P|VCT|RECIPE recipe \
-            \ capability for the XB write. \
-            \ NO FLAT NONCE CEILING -- the batch is as large as the gas bound admits, which is the only thing \
-            \ actually scarce; the former 64-nonce cap bound before that bound did and is gone (2026-11-02)."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                ;;
-                (asset-ok:bool (ref-AQP::URC_StakeOrtoFungibleDpofMatchesPool pool-id dpof-id))
-                (gas-ok:bool (URC_BatchOwnerArraysGasOk owner-ids beneficiary-ids nonces-array VACATE-GAS-MAX-OF))
-                (legs-ok:bool
-                    (URC_VacateOrtoLegsOk pool-id dpof-id owner-ids beneficiary-ids nonces-array nonce-amounts-array))
-            )
-            (enforce (fold (and) true [asset-ok gas-ok legs-ok]) "Invalid OF vacate batch")
-            (CAP_VctVacatePoolOwner pool-id)
-            (compose-capability (P|VCT|RECIPE))
-        )
-    )
-    (defcap VCT|C>COLLECTABLE-VACATE-BATCH
-        (
-            pool-id:string
-            collectable-id:string
-            son:bool
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-            amounts-array:[[integer]]
-        )
-        @doc "Authorizes a collectable (SF/NF) vacate batch on <pool-id>/<collectable-id> (<son> = set vs \
-            \ non-set): validates pool class, asset match, the per-tx gas bound, and that every per-owner nonce \
-            \ row is actually staked for the given amounts. Enforces pool-owner ownership and composes the \
-            \ P|VCT|RECIPE recipe capability for the XB write. \
-            \ THE `gas-max` ARGUMENT IS VESTIGIAL -- URC_BatchOwnerArraysGasOk ignores it and applies the \
-            \ beneficiary-aware model instead; it is still passed only to keep that signature stable. And there \
-            \ is no flat nonce ceiling: the 64-nonce cap that bound before the gas bound did is gone (2026-11-02)."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                ;;
-                (class-ok:bool (ref-AQP::URC_StakeCollectablePoolClassOk pool-id son))
-                (asset-ok:bool (ref-AQP::URC_StakeCollectableMatchesPool pool-id collectable-id))
-                (gas-max:integer
-                    (if son VACATE-GAS-MAX-DPSF VACATE-GAS-MAX-DPNF)
-                )
-                (gas-ok:bool (URC_BatchOwnerArraysGasOk owner-ids beneficiary-ids nonces-array gas-max))
-                (legs-ok:bool
-                    (URC_VacateCollectableLegsOk pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array))
-            )
-            (enforce (fold (and) true [class-ok asset-ok gas-ok legs-ok]) "Invalid collectable vacate batch")
-            (CAP_VctVacatePoolOwner pool-id)
-            (compose-capability (P|VCT|RECIPE))
-        )
-    )
-    (defcap VCT|C>LEGS-TRUE-FUNGIBLE-VACATE
-        (
-            pool-id:string
-            dptf-id:string
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            amounts:[decimal]
-            finalize:bool
-        )
-        @doc "Master: stateless TF legs batch (+ optional finalize). Composes batch validation + SECURE."
-        @event
-        (compose-capability
-            (VCT|C>TRUE-FUNGIBLE-VACATE pool-id dptf-id owner-ids beneficiary-ids amounts)
-        )
-        (compose-capability (SECURE))
-    )
-    (defcap VCT|C>LEGS-ORTO-FUNGIBLE-VACATE
-        (
-            pool-id:string
-            dpof-id:string
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-            nonce-amounts-array:[[decimal]]
-            finalize:bool
-        )
-        @doc "Master: stateless OF legs batch (+ optional finalize)."
-        @event
-        (compose-capability
-            (VCT|C>ORTO-FUNGIBLE-VACATE-BATCH
-                pool-id dpof-id owner-ids beneficiary-ids nonces-array nonce-amounts-array
-            )
-        )
-        (compose-capability (SECURE))
-    )
-    (defcap VCT|C>LEGS-COLLECTABLE-VACATE
-        (
-            pool-id:string
-            collectable-id:string
-            son:bool
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-            amounts-array:[[integer]]
-            finalize:bool
-        )
-        @doc "Master: stateless DPSF/DPNF legs batch (+ optional finalize)."
-        @event
-        (compose-capability
-            (VCT|C>COLLECTABLE-VACATE-BATCH
-                pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array
-            )
-        )
-        (compose-capability (SECURE))
-    )
-    (defcap VCT|C>ABORT-VACATE-POOL
-        (executor:string pool-id:string)
-        @doc "Clear vacate-in-progress on pool; stake stays disabled. \
-            \ <executor> is BOUND to the derived pool owner beside the key check -- HANDOFF 4g."
-        @event
-        (CAP_VctVacatePoolOwner pool-id)
-        (UEV_ExecutorIzVacatePoolOwner executor pool-id)
-        (compose-capability (SECURE))
-    )
-    (defcap VCT|C>FINALIZE-VACATE (executor:string pool-id:string)
-        @doc "Vacate-v2 finalize (nuke) master cap. All validation here, not in the body: the tx sender must own \
-            \ the pool (CAP_VctVacatePoolOwner), a vacate must be in progress, AND the pool must be fully drained \
-            \ (URC_PoolFullyVacated — nns==0, so every position is out and every beneficiary was already settled \
-            \ during the drain). Composes SECURE for the pool re-enable + FVT unfreeze; the per-score nuke goes \
-            \ through SCORE's own IMC-gated XE_NukeScoreForVacate."
-        @event
-        (CAP_VctVacatePoolOwner pool-id)
-        (UEV_ExecutorIzVacatePoolOwner executor pool-id)
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-            )
-            (enforce (ref-AQP::UR_AQP|PoolVacateInProgress pool-id) "Finalize: no vacate in progress on this pool")
-            (enforce (URC_PoolFullyVacated pool-id) "Finalize: pool not fully drained (nns != 0)")
-        )
-        (compose-capability (SECURE))
-    )
-    (defcap VCT|C>VACATE (executor:string pool-id:string)
-        @doc "Master AGNOSTIC vacate cap (rehaul). Class-agnostic: the new vacate reads the pool's staker legs \
-            \ ON-CHAIN (no UI-supplied arrays to tamper/validate), so this gates the pool OWNER, ENFORCES the pool's \
-            \ aqp-class is a known class (0-4) — all validation lives here, not in the function body — and composes \
-            \ SECURE + P|VCT|RECIPE. Used by the single-tx dispatcher CC_FullVacate and the per-kind XB_Vacate* \
-            \ wrappers; the per-kind XI_Vacate*FromLegs / *PoolLegs functions run under it via require P|VCT|RECIPE."
-        @event
-        (CAP_VctVacatePoolOwner pool-id)
-        (UEV_ExecutorIzVacatePoolOwner executor pool-id)
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-            )
-            (enforce (contains (ref-AQP::UR_AQP|PoolAqpClass pool-id) [0 1 2 3 4])
-                "VCT|C>VACATE: unknown aqp-class")
-        )
-        (compose-capability (SECURE))
-        (compose-capability (P|VCT|RECIPE))
-    )
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    (defun CT_Bar ()
-        (let
-            (
-                (ref-U|CT:module{OuronetConstantsV2} U|CT)
-            )
-            (ref-U|CT::CT_BAR)
-        )
-    )
-    (defun CT_AqpScName:string ()
-        (let
-            (
-                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-            )
-            (ref-ANK::GOV|AQP|SC_NAME)
-        )
-    )
-    ;; [UDC] construct
-    (defun UDC_TfSlicePayload:object{AcquisitionSchemasV10.VCT|SlicePayload}
-        (
-            pool-id:string
-            asset-id:string
-            vacate-asset-kind:integer
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            amounts:[decimal]
-        )
-        @doc "Construct a TF vacate SlicePayload object: owner / beneficiary / amount parallel arrays with the \
-            \ nonce fields left empty."
-        {"pool-id"              : pool-id
-        ,"asset-id"             : asset-id
-        ,"vacate-asset-kind"    : vacate-asset-kind
-        ,"owner-ids"            : owner-ids
-        ,"beneficiary-ids"      : beneficiary-ids
-        ,"amounts"              : amounts
-        ,"nonces-array"         : []
-        ,"amounts-array"        : []}
-    )
-    (defun UDC_NonceSlicePayload:object{AcquisitionSchemasV10.VCT|SlicePayload}
-        (
-            pool-id:string
-            asset-id:string
-            vacate-asset-kind:integer
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-            amounts-array:[[integer]]
-        )
-        @doc "Construct a nonce (OF/SF/NF) vacate SlicePayload object: owner / beneficiary arrays plus the \
-            \ nonces / amounts matrices, with the TF amounts field left empty."
-        {"pool-id"              : pool-id
-        ,"asset-id"             : asset-id
-        ,"vacate-asset-kind"    : vacate-asset-kind
-        ,"owner-ids"            : owner-ids
-        ,"beneficiary-ids"      : beneficiary-ids
-        ,"amounts"              : []
-        ,"nonces-array"         : nonces-array
-        ,"amounts-array"        : amounts-array}
-    )
-    (defun UDC_VacateSlicePlan:object{AcquisitionSchemasV10.VCT|VacateSlicePlan}
-        (
-            vacate-job-id:string
-            pool-id:string
-            asset-id:string
-            vacate-asset-kind:integer
-            slice-count:integer
-            slices:[object{AcquisitionSchemasV10.VCT|SlicePayload}]
-        )
-        @doc "Construct the offline VacateSlicePlan the UI drives: job id, pool / asset, vacate kind, slice \
-            \ count, and the per-slice payloads (one gas-bounded batch tx each)."
-        {"vacate-job-id"        : vacate-job-id
-        ,"pool-id"              : pool-id
-        ,"asset-id"             : asset-id
-        ,"vacate-asset-kind"    : vacate-asset-kind
-        ,"slice-count"          : slice-count
-        ,"slices"               : slices}
-    )
-    ;;
-    (defun UDC_VacateTfLeg:object{AcquisitionSchemasV10.VCT|VacateTfLeg}
-        (owner-id:string beneficiary-id:string balance:decimal)
-        @doc "Construct a TF vacate leg object (owner, beneficiary, staked balance)."
-        {"owner-id" : owner-id, "beneficiary-id" : beneficiary-id, "balance" : balance}
-    )
-    (defun UDC_VacateNonceRow:object{AcquisitionSchemasV10.VCT|VacateNonceRow}
-        (owner-id:string beneficiary-id:string nonce:integer balance:decimal)
-        @doc "Construct a single-nonce vacate row object (owner, beneficiary, nonce, balance)."
-        {"owner-id" : owner-id, "beneficiary-id" : beneficiary-id, "nonce" : nonce, "balance" : balance}
-    )
-    (defun UDC_VacateNonceLeg:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}
-        (owner-id:string beneficiary-id:string nonces:[integer] amounts:[decimal])
-        @doc "Construct a per-owner nonce vacate leg object (owner, beneficiary, nonces, amounts)."
-        {"owner-id" : owner-id, "beneficiary-id" : beneficiary-id, "nonces" : nonces, "amounts" : amounts}
-    )
-    (defun UDC_VacateTfLane:object{AcquisitionSchemasV10.VCT|VacateTfLane}
-        (asset-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
-        @doc "Construct a TF vacate lane object (asset-id + its TF legs)."
-        {"asset-id" : asset-id, "legs" : legs}
-    )
-    (defun UDC_VacateNonceLane:object{AcquisitionSchemasV10.VCT|VacateNonceLane}
-        (asset-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        @doc "Construct a nonce vacate lane object (asset-id + its nonce legs)."
-        {"asset-id" : asset-id, "legs" : legs}
-    )
-    (defun UDC_VacateTfInventory:object{AcquisitionSchemasV10.VCT|VacateTfInventory}
-        (legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
-        @doc "Construct a TF vacate inventory object (legs + derived leg-count)."
-        {"legs" : legs, "leg-count" : (length legs)}
-    )
-    (defun UDC_VacateNonceLegInventory:object{AcquisitionSchemasV10.VCT|VacateNonceLegInventory}
-        (legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        @doc "Construct a nonce vacate inventory object (legs + derived leg-count)."
-        {"legs" : legs, "leg-count" : (length legs)}
-    )
-    ;;{5.2}  Compute [UC]
-    ;; [UC]  compute
-    (defun UC_EmptyOc:object{IgnisCollectorV4.OutputCumulator} ()
-        @doc "The empty OutputCumulator (no IGNIS, no STOA) — the identity result for vacate paths that bill nothing."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (ref-IGNIS::UDC_EmptyOutputCumulatorV2)
-        )
-    )
-    (defun UC_CeilDiv:integer (numerator:integer denominator:integer)
-        @doc "Ceiling integer division; returns <numerator> unchanged when <denominator> is <= 0 (guard)."
-        (if (<= denominator 0)
-            numerator
-            (let
-                (
-                    (q:integer (/ numerator denominator))
-                    (r:integer (mod numerator denominator))
-                )
-                (if (= r 0) q (+ q 1))
-            )
-        )
-    )
-    (defun UC_GasMaxForKind:integer (vacate-kind:integer)
-        @doc "Per-tx gas-max unit budget for a vacate kind (TF / OF / DPSF / DPNF)."
-        (if (= vacate-kind VACATE-KIND-TF)
-            VACATE-GAS-MAX-TF
-            (if (= vacate-kind VACATE-KIND-OF)
-                VACATE-GAS-MAX-OF
-                (if (= vacate-kind VACATE-KIND-DPSF) VACATE-GAS-MAX-DPSF VACATE-GAS-MAX-DPNF)
-            )
-        )
-    )
-    (defun UC_ComputeMinSliceCount:integer (unit-count:integer vacate-kind:integer)
-        @doc "UI SEED for the batch-optimization loop (Phase 2 Step 3): minimum slice txs assuming the best case \
-            \ (fully concentrated — one beneficiary, so the ~PER-BEN settle is paid once), i.e. slice size = \
-            \ (BUDGET - PER-BEN) / PER-POS ~= 481 positions. This is the aggressive starting point; the UI then \
-            \ SIMULATES each candidate (/local) against the true gas and ADDS slices if a chunk doesn't fit (a \
-            \ spread pool pays the settle per position, so it needs more slices). Kind-agnostic now — the gas \
-            \ model is beneficiary/position-based, not per-kind. TF unit-count = owner count; OF/SF/NF = total \
-            \ nonces. vacate-kind retained for call-site stability."
-        (let
-            (
-                (slice-size:integer (/ (- VACATE-GAS-BUDGET VACATE-GAS-PER-BEN) VACATE-GAS-PER-POS))
-                (raw:integer (UC_CeilDiv unit-count slice-size))
-            )
-            (if (> raw 1) raw 1)
-        )
-    )
-    (defun UC_BatchNonceTotal:integer (nonces-array:[[integer]])
-        @doc "Total nonce count across a nonces-array (sum of each row's length)."
-        (fold
-            (+)
-            0
-            (map (lambda (ns:[integer]) (length ns)) nonces-array)
-        )
-    )
-    (defun UC_OwnerRowNonceTotal:integer (owner-rows:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        @doc "Total nonce count across per-owner vacate nonce rows (sum of each row's nonce count)."
-        (fold
-            (+)
-            0
-            (map (lambda (row:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (length (at "nonces" row))) owner-rows)
-        )
-    )
-    (defun UC_SplitNonceOwnerRowToMax:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]
-        (owner-row:object{AcquisitionSchemasV10.VCT|VacateNonceLeg} max-nonces:integer)
-        @doc "Split one per-owner nonce row into <= max-nonces-sized chunks (preserving owner/beneficiary), so \
-            \ each resulting slice tx stays within the gas budget. Returns [owner-row] unchanged when it already fits."
-        (let
-            (
-                (ns:[integer] (at "nonces" owner-row))
-                (ams:[decimal] (at "amounts" owner-row))
-                (owner-id:string (at "owner-id" owner-row))
-                (beneficiary-id:string (at "beneficiary-id" owner-row))
-                (L:integer (length ns))
-                (chunk-count:integer (UC_CeilDiv L max-nonces))
-            )
-            (if (<= L max-nonces)
-                [owner-row]
-                (map
-                    (lambda (chunk-idx:integer)
-                        (let
-                            (
-                                (start:integer (* chunk-idx max-nonces))
-                                (cnt:integer
-                                    (if (< max-nonces (- L start)) max-nonces (- L start))
-                                )
-                            )
-                            {
-                                "owner-id": owner-id,
-                                "beneficiary-id": beneficiary-id,
-                                "nonces": (take cnt (drop start ns)),
-                                "amounts": (take cnt (drop start ams))
-                            }
-                        )
-                    )
-                    (enumerate 0 (- chunk-count 1))
-                )
-            )
-        )
-    )
-    (defun UC_ExpandNonceOwnerRowsForGasMax:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]
-        (owner-rows:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}] max-nonces:integer)
-        @doc "Expand per-owner nonce rows into gas-bounded rows by splitting any row whose nonce count exceeds \
-            \ <max-nonces> (via UC_SplitNonceOwnerRowToMax)."
-        (fold
-            (lambda
-                (acc:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]
-                    owner-row:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}
-                )
-                (+ acc (UC_SplitNonceOwnerRowToMax owner-row max-nonces))
-            )
-            []
-            owner-rows
-        )
-    )
-    (defun UC_VacateKindSon:bool (vacate-kind:integer)
-        @doc "Collectable tracker son implied by vacate-kind: DPSF=true, all other kinds false."
-        (= vacate-kind VACATE-KIND-DPSF)
-    )
-    (defun UC_ZeroIntAmountsRow:[integer] (nonces:[integer])
-        @doc "Zero-amount integer row matching the length of <nonces> (OF vacate carries no per-nonce amount)."
-        (map (lambda (_:integer) 0) nonces)
-    )
-    (defun UC_ZeroIntAmountsMatrix:[[integer]] (nonces-array:[[integer]])
-        @doc "Per-row zero-amount integer matrix matching <nonces-array> shape."
-        (map UC_ZeroIntAmountsRow nonces-array)
-    )
-    (defun UC_DecimalAmountsRowToInt:[integer] (amounts:[decimal])
-        @doc "Floor each decimal amount in a row to integer (collectable nonce amounts are whole units)."
-        (map (lambda (a:decimal) (floor a)) amounts)
-    )
-    (defun UC_DecimalAmountsMatrixToInt:[[integer]] (rows:[[decimal]])
-        @doc "Floor a decimal amounts matrix to integers, row by row."
-        (map UC_DecimalAmountsRowToInt rows)
-    )
-    (defun UC_TfSlicePayloadFromOwnerRows:object{AcquisitionSchemasV10.VCT|SlicePayload}
-        (pool-id:string asset-id:string owner-rows:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
-        @doc "Build a TF vacate SlicePayload from per-owner TF legs (projects the owner / beneficiary / balance \
-            \ parallel arrays and stamps VACATE-KIND-TF)."
-        (UDC_TfSlicePayload
-            pool-id
-            asset-id
-            VACATE-KIND-TF
-            (map (lambda (row:object{AcquisitionSchemasV10.VCT|VacateTfLeg}) (at "owner-id" row)) owner-rows)
-            (map (lambda (row:object{AcquisitionSchemasV10.VCT|VacateTfLeg}) (at "beneficiary-id" row)) owner-rows)
-            (map (lambda (row:object{AcquisitionSchemasV10.VCT|VacateTfLeg}) (at "balance" row)) owner-rows)
-        )
-    )
-    (defun UC_NonceSlicePayloadFromOwnerRows:object{AcquisitionSchemasV10.VCT|SlicePayload}
-        (pool-id:string asset-id:string vacate-kind:integer owner-rows:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        @doc "Build a nonce (OF/SF/NF) vacate SlicePayload from per-owner nonce rows: OF carries zeroed amounts, \
-            \ SF/NF floor the decimal amounts to integers."
-        (let
-            (
-                (nonces-array:[[integer]]
-                    (map (lambda (row:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" row)) owner-rows)
-                )
-                (amounts-array:[[integer]]
-                    (if (= vacate-kind VACATE-KIND-OF)
-                        (UC_ZeroIntAmountsMatrix nonces-array)
-                        (UC_DecimalAmountsMatrixToInt
-                            (map (lambda (row:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "amounts" row)) owner-rows)
-                        )
-                    )
-                )
-            )
-            (UDC_NonceSlicePayload
-                pool-id
-                asset-id
-                vacate-kind
-                (map (lambda (row:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "owner-id" row)) owner-rows)
-                (map (lambda (row:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" row)) owner-rows)
-                nonces-array
-                amounts-array
-            )
-        )
-    )
-    (defun UC_BuildTfVacateSlicePlanFromOwnerRows:object{AcquisitionSchemasV10.VCT|VacateSlicePlan}
-        (
-            pool-id:string
-            asset-id:string
-            slice-count:integer
-            owner-rows:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}]
-        )
-        @doc "Pure compute: partition TF owner-rows into slice payloads (no table reads)."
-        (let
-            (
-                (L:integer (length owner-rows))
-                (N:integer slice-count)
-                (owners-per-slice:integer (UC_CeilDiv L N))
-            )
-            (UDC_VacateSlicePlan
-                ""
-                pool-id
-                asset-id
-                VACATE-KIND-TF
-                slice-count
-                (map
-                    (lambda (slice-idx:integer)
-                        (let
-                            (
-                                (start:integer (* slice-idx owners-per-slice))
-                                (count:integer
-                                    (if (< owners-per-slice (- L start)) owners-per-slice (- L start))
-                                )
-                                (slice-owner-rows:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}]
-                                    (if (= count 0) [] (take count (drop start owner-rows)))
-                                )
-                            )
-                            (UC_TfSlicePayloadFromOwnerRows pool-id asset-id slice-owner-rows)
-                        )
-                    )
-                    (enumerate 0 (- N 1))
-                )
-            )
-        )
-    )
-    (defun UC_BuildNonceVacateSlicePlanFromOwnerRows:object{AcquisitionSchemasV10.VCT|VacateSlicePlan}
-        (
-            pool-id:string
-            asset-id:string
-            vacate-kind:integer
-            slice-count:integer
-            owner-rows:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]
-        )
-        @doc "Pure compute: partition nonce owner-rows into slice payloads (no table reads)."
-        (let
-            (
-                (L:integer (length owner-rows))
-                (N:integer slice-count)
-                (owners-per-slice:integer (UC_CeilDiv L N))
-            )
-            (UDC_VacateSlicePlan
-                ""
-                pool-id
-                asset-id
-                vacate-kind
-                slice-count
-                (map
-                    (lambda (slice-idx:integer)
-                        (let
-                            (
-                                (start:integer (* slice-idx owners-per-slice))
-                                (count:integer
-                                    (if (< owners-per-slice (- L start)) owners-per-slice (- L start))
-                                )
-                                (slice-owner-rows:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]
-                                    (if (= count 0) [] (take count (drop start owner-rows)))
-                                )
-                            )
-                            (UC_NonceSlicePayloadFromOwnerRows pool-id asset-id vacate-kind slice-owner-rows)
-                        )
-                    )
-                    (enumerate 0 (- N 1))
-                )
-            )
-        )
-    )
-    (defun UC_MergeVacateNonceRowIntoLegs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]
-        (acc:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}] owner-id:string beneficiary-id:string nonce:integer amount:decimal)
-        @doc "Fold step: append one active nonce row into grouped vacate legs (owner × beneficiary)."
-        (if (= (length acc) 0)
-            [
-                (UDC_VacateNonceLeg owner-id beneficiary-id [nonce] [amount])
-            ]
-            (let
-                (
-                    (last-idx:integer (- (length acc) 1))
-                    (last:object{AcquisitionSchemasV10.VCT|VacateNonceLeg} (at last-idx acc))
-                    (last-owner:string (at "owner-id" last))
-                    (last-ben:string (at "beneficiary-id" last))
-                )
-                (if (and (= owner-id last-owner) (= beneficiary-id last-ben))
-                    (+ (take last-idx acc)
-                        [
-                            (UDC_VacateNonceLeg
-                                owner-id
-                                beneficiary-id
-                                (+ (at "nonces" last) [nonce])
-                                (+ (at "amounts" last) [amount])
-                            )
-                        ]
-                    )
-                    (+ acc
-                        [
-                            (UDC_VacateNonceLeg owner-id beneficiary-id [nonce] [amount])
-                        ]
-                    )
-                )
-            )
-        )
-    )
-    (defun UC_MergeVacateCollectableRowIntoLegs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]
-        (acc:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}] owner-id:string beneficiary-id:string nonce:integer amount:decimal)
-        @doc "Fold step for collectable vacate legs — same grouping as UC_MergeVacateNonceRowIntoLegs."
-        (if (= (length acc) 0)
-            [
-                (UDC_VacateNonceLeg owner-id beneficiary-id [nonce] [amount])
-            ]
-            (let
-                (
-                    (last-idx:integer (- (length acc) 1))
-                    (last:object{AcquisitionSchemasV10.VCT|VacateNonceLeg} (at last-idx acc))
-                    (last-owner:string (at "owner-id" last))
-                    (last-ben:string (at "beneficiary-id" last))
-                )
-                (if (and (= owner-id last-owner) (= beneficiary-id last-ben))
-                    (+ (take last-idx acc)
-                        [
-                            (UDC_VacateNonceLeg
-                                owner-id
-                                beneficiary-id
-                                (+ (at "nonces" last) [nonce])
-                                (+ (at "amounts" last) [amount])
-                            )
-                        ]
-                    )
-                    (+ acc
-                        [
-                            (UDC_VacateNonceLeg owner-id beneficiary-id [nonce] [amount])
-                        ]
-                    )
-                )
-            )
-        )
-    )
-    (defun UC_VacateDecimalAmountsToIntegers:[integer] (amounts:[decimal])
-        @doc "Collectable vacate: tracker decimal balances → integer amounts for DPDC-T bulk. \
-            \ Delegates to UC_DecimalAmountsRowToInt: same operation, one implementation."
-        ;;MADE TOTAL 2026-09-13. This used to index its own argument through
-        ;;`(enumerate 0 (- (length amounts) 1))`, which is the descending-pair trap: on an EMPTY list
-        ;;that is `(enumerate 0 -1)`, and Pact evaluates that to `[0, -1]` -- NOT the empty list -- so
-        ;;the map then ran `(at 0 [])` and died on a native "Array index out of bounds" fault.
-        ;;Its twin `UC_DecimalAmountsRowToInt` (above) does the identical job with a plain `map` and
-        ;;is total; the two were verified to return identical results on every non-empty input.
-        ;;
-        ;;NOT A LIVE BUG, which is why this is a delegation rather than a behaviour change: every
-        ;;leg reaching here is built by `UC_MergeVacateNonceRowIntoLegs`, which always constructs
-        ;;with at least one element (`[nonce]` / `[amount]`) and only ever APPENDS -- so an empty
-        ;;amounts row is unreachable today. It was a footgun armed for whoever next changes the leg
-        ;;builder, and collapsing the duplicate removes it. Pinned by REPL/modules/AQP.repl <<AQP-F3>>.
-        (UC_DecimalAmountsRowToInt amounts)
-    )
-    (defun UC_VacateOfLegsToVacateArrays:object (legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        @doc "Build parallel OF vacate batch arrays from VacateOfInventory legs (object{AcquisitionSchemasV10.VCT|VacateNonceLeg}). Module: AQP-VCT."
-        {
-            "owner-ids"             : (map (lambda (leg:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "owner-id" leg)) legs)
-            ,"beneficiary-ids"      : (map (lambda (leg:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" leg)) legs)
-            ,"nonces-array"         : (map (lambda (leg:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" leg)) legs)
-            ,"nonce-amounts-array"  : (map (lambda (leg:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "amounts" leg)) legs)
-        }
-    )
-    (defun UC_VacateCollectableLegsToVacateArrays:object (legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        @doc "Build parallel collectable vacate batch arrays from VacateCollectableInventory legs. \
-            \ Integer amounts via UC_VacateDecimalAmountsToIntegers. Module: AQP-VCT."
-        {
-            "owner-ids"         : (map (lambda (leg:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "owner-id" leg)) legs)
-            ,"beneficiary-ids"  : (map (lambda (leg:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" leg)) legs)
-            ,"nonces-array"     : (map (lambda (leg:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" leg)) legs)
-            ,"amounts-array"    : (map
-                (lambda (leg:object{AcquisitionSchemasV10.VCT|VacateNonceLeg})
-                    (UC_VacateDecimalAmountsToIntegers (at "amounts" leg))
-                )
-                legs
-            )
-        }
-    )
-    (defun UC_VacateUniqueBeneficiaries:[string] (beneficiary-ids:[string])
-        @doc "Order-preserving distinct beneficiary-ids (the merge target set for per-beneficiary rollup)."
-        (fold (lambda (acc:[string] b:string) (if (contains b acc) acc (+ acc [b]))) [] beneficiary-ids)
-    )
-    (defun UC_VacateOrtoDestinations:[string] (owner-ids:[string] beneficiary-ids:[string])
-        @doc "Where each vacated DPOF row's nonces must actually be SENT. \
-            \ \
-            \ For almost every row this is the owner column, and for a CUSTODIAL SLEEPING position \
-            \ it cannot be: that column holds `AQP|SC_NAME`, because naming the pool as owner IS \
-            \ the custody mechanism (`XI_OrtoStakePhases`). Vacate bulk-transfers OUT OF the pool \
-            \ smart account, so sending to the owner column would make the pool both sender and \
-            \ recipient -- the batch would never leave, while the tracker row and the score were \
-            \ unwound around it. The position would be gone and the asset still inside, with no \
-            \ row left to find it by. \
-            \ \
-            \ The beneficiary is the right destination and not merely an available one: a \
-            \ custodial row can only be created by `CCp_StakeSpecialCustodial`, which moves the \
-            \ batch FROM the staker and records that same staker as beneficiary. So the \
-            \ substitution returns the asset to the account it came from. \
-            \ \
-            \ IT RETURNS THE STILL-SLEEPING BATCH, not the native counterpart. A vacate is a \
-            \ wind-down that may run long before maturity, when unsleeping is impossible; the \
-            \ holder keeps both the asset and the remaining lock. Maturity-gated dissolution is \
-            \ `CCp_ReleaseSpecialCustodial`'s job, not this one."
-        (zip (lambda (o:string b:string) (if (= o AQP|SC_NAME) b o)) owner-ids beneficiary-ids)
-    )
-    ;; ─────────────────────────────────────────────────────────────────────────────────────────
-    ;; A BULK-TRANSFER RECEIVER LIST MUST BE UNIQUE, AND A VACATE LEG LIST IS NOT.
-    ;;
-    ;; Added 2026-11-06, after a live pool could not be vacated AT ALL -- not by the split path,
-    ;; not by CC_FullVacate: "Unique Items Required, duplicate list item found: <account>".
-    ;;
-    ;; THE SHAPE MISMATCH. A vacate leg is keyed on the PAIR (owner, beneficiary) -- that is what
-    ;; UC_MergeVacateCollectableRowIntoLegs builds and what the unwind needs, because the score
-    ;; and rollup phases are per beneficiary. The TRANSFER needs something else entirely: one row
-    ;; per DESTINATION ACCOUNT, because it is handing custody back. One owner who staked to two
-    ;; beneficiaries is two legs and ONE destination, so the owner column carried that account
-    ;; twice and `UEV_IzUnique` -- correctly -- refused the batch.
-    ;;
-    ;; SO THE LEGS ARE NOT CHANGED; the transfer is given the projection it actually wants. The
-    ;; unwind keeps the per-(owner,beneficiary) arrays verbatim. Nothing about the uniqueness gate
-    ;; is relaxed: it guards every token surface in the system against a double credit, and the
-    ;; duplicate was wrong HERE, at the call site, not there.
-    ;;
-    ;; WHOLE-NONCE STAKING IS WHY THE MERGE IS A PLAIN CONCATENATION. Every stake entrypoint takes
-    ;; `nonces:[integer]` with no amounts (TS02-C3 AQP-POOL|CC_Stake{SemiFungible,NonFungible}
-    ;; Collectable / CC_StakeOrtoFungible), so a nonce belongs to exactly one (owner,beneficiary)
-    ;; leg and a merged row can never repeat one. If partial-nonce staking is ever added, THIS
-    ;; COMMENT IS THE THING THAT STOPS BEING TRUE and the merge must start summing per nonce.
-    ;;
-    ;; COST, MEASURED -- NOT ESTIMATED. O(rows x destinations) string comparisons.
-    ;; `Kursan/AQP-scale-vacate.repl`, round 2, 15 TF legs: 837,374 gas before, 837,624 after.
-    ;; +250 GAS, +0.03%. That fixture is the WORST CASE and was chosen for it: 50 distinct owners,
-    ;; each its own beneficiary, so the dedupe does every comparison and merges nothing.
-    ;;
-    ;; It is quadratic, so scale it rather than trusting the headline: ~1.1 gas per comparison, so
-    ;; a 300-leg all-distinct batch pays ~100,000 gas, about 5% of the 2M ceiling. Acceptable, and
-    ;; the UI prices batches by simulating them, so its plan absorbs this without retuning.
-    ;;
-    ;; DELIBERATELY NOT OPTIMISED by assuming the rows arrive owner-adjacent. They do on the
-    ;; chain-scan path; the stateless batch path takes its arrays from the UI, which is free to
-    ;; interleave them. Correctness that depends on a caller's ordering is the same class of
-    ;; implicit assumption that produced this defect.
-    ;; ─────────────────────────────────────────────────────────────────────────────────────────
-    (defun UC_VacateBulkDestinations:[string] (destinations:[string])
-        @doc "Order-preserving distinct destination accounts -- the receiver list a bulk transfer \
-            \ will accept. Separate from UC_VacateUniqueBeneficiaries, which dedupes the UNWIND's \
-            \ target set: same operation, different column, and naming one for the other is how a \
-            \ future reader comes to believe the transfer is addressed by beneficiary."
-        (fold (lambda (acc:[string] d:string) (if (contains d acc) acc (+ acc [d]))) [] destinations)
-    )
-    (defun UC_VacateMergeIntRowsByDestination:object
-        (destinations:[string] nonces-array:[[integer]] amounts-array:[[integer]])
-        @doc "Collapse parallel per-LEG rows into parallel per-DESTINATION rows for a collectable \
-            \ bulk transfer: {destinations, nonces-array, amounts-array}, each destination once, \
-            \ carrying every nonce and amount addressed to it."
-        ;;EMPTY-INPUT GUARD. `(enumerate 0 (- (length xs) 1))` on an EMPTY list is `(enumerate 0 -1)`,
-        ;;which Pact evaluates to the DESCENDING PAIR `[0, -1]` -- not the empty list -- so the body
-        ;;would index `(at 0 [])` and die on a native "Array index out of bounds". Same guard, same
-        ;;reason, as UC_VacateMergeIntNonceRowsForBeneficiary below.
-        (if (= (length destinations) 0)
-            {"destinations": [], "nonces-array": [], "amounts-array": []}
-            (let
-                (
-                    (uniq:[string] (UC_VacateBulkDestinations destinations))
-                    (idxs:[integer] (enumerate 0 (- (length destinations) 1)))
-                )
-                {
-                    "destinations": uniq
-                   ,"nonces-array"
-                        : (map
-                            (lambda (d:string)
-                                (fold (lambda (acc:[integer] i:integer)
-                                        (if (= d (at i destinations)) (+ acc (at i nonces-array)) acc))
-                                      [] idxs))
-                            uniq)
-                   ,"amounts-array"
-                        : (map
-                            (lambda (d:string)
-                                (fold (lambda (acc:[integer] i:integer)
-                                        (if (= d (at i destinations)) (+ acc (at i amounts-array)) acc))
-                                      [] idxs))
-                            uniq)
-                }
-            )
-        )
-    )
-    (defun UC_VacateMergeNonceRowsByDestination:object
-        (destinations:[string] nonces-array:[[integer]])
-        @doc "The OF form of UC_VacateMergeIntRowsByDestination: {destinations, nonces-array}. \
-            \ DPOF::C_BulkTransfer takes no amounts column -- an OF position is whole nonces -- so \
-            \ there is nothing to merge alongside them."
-        (if (= (length destinations) 0)
-            {"destinations": [], "nonces-array": []}
-            (let
-                (
-                    (uniq:[string] (UC_VacateBulkDestinations destinations))
-                    (idxs:[integer] (enumerate 0 (- (length destinations) 1)))
-                )
-                {
-                    "destinations": uniq
-                   ,"nonces-array"
-                        : (map
-                            (lambda (d:string)
-                                (fold (lambda (acc:[integer] i:integer)
-                                        (if (= d (at i destinations)) (+ acc (at i nonces-array)) acc))
-                                      [] idxs))
-                            uniq)
-                }
-            )
-        )
-    )
-    (defun UC_VacateMergeDecimalNonceRowsForBeneficiary:object
-        (beneficiary-id:string beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[decimal]])
-        @doc "Concatenate the nonces/amounts (decimal) of every row whose beneficiary equals <beneficiary-id> \
-            \ into a single {nonces, amounts} object — per-beneficiary merge for the OF/SF/NF vacate rollup."
-        ;;EMPTY-INPUT GUARD (2026-09-13). `(enumerate 0 (- (length xs) 1))` on an EMPTY list is
-        ;;`(enumerate 0 -1)`, which Pact evaluates to the DESCENDING PAIR `[0, -1]` -- NOT the empty
-        ;;list -- so the body then indexes `(at 0 [])` and dies on a native "Array index out of
-        ;;bounds". The index is genuinely needed here (it zips parallel arrays), so the repair is a
-        ;;guard rather than a `map` over one list.
-        (if (= (length beneficiary-ids) 0)
-            {"nonces": [], "amounts": []}
-            (fold
-                (lambda (acc:object idx:integer)
-                    (if (= beneficiary-id (at idx beneficiary-ids))
-                        {"nonces": (+ (at "nonces" acc) (at idx nonces-array)), "amounts": (+ (at "amounts" acc) (at idx amounts-array))}
-                        acc))
-                {"nonces": [], "amounts": []}
-                (enumerate 0 (- (length beneficiary-ids) 1))
-            )
-        )
-    )
-    (defun UC_VacateMergeIntNonceRowsForBeneficiary:object
-        (beneficiary-id:string beneficiary-ids:[string] nonces-array:[[integer]] amounts-array:[[integer]])
-        @doc "Concatenate the nonces/amounts (integer) of every row whose beneficiary equals <beneficiary-id> \
-            \ into a single {nonces, amounts} object — per-beneficiary merge for the collectable vacate rollup."
-        ;;EMPTY-INPUT GUARD (2026-09-13). `(enumerate 0 (- (length xs) 1))` on an EMPTY list is
-        ;;`(enumerate 0 -1)`, which Pact evaluates to the DESCENDING PAIR `[0, -1]` -- NOT the empty
-        ;;list -- so the body then indexes `(at 0 [])` and dies on a native "Array index out of
-        ;;bounds". The index is genuinely needed here (it zips parallel arrays), so the repair is a
-        ;;guard rather than a `map` over one list.
-        (if (= (length beneficiary-ids) 0)
-            {"nonces": [], "amounts": []}
-            (fold
-                (lambda (acc:object idx:integer)
-                    (if (= beneficiary-id (at idx beneficiary-ids))
-                        {"nonces": (+ (at "nonces" acc) (at idx nonces-array)), "amounts": (+ (at "amounts" acc) (at idx amounts-array))}
-                        acc))
-                {"nonces": [], "amounts": []}
-                (enumerate 0 (- (length beneficiary-ids) 1))
-            )
-        )
-    )
-    (defun UC_VacateUniqueBeneficiariesFromLegs:[string]
-        (legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
-        @doc "Preserve first-seen order; dedupe beneficiaries for score/RPS phases."
-        (fold
-            (lambda (acc:[string] leg:object{AcquisitionSchemasV10.VCT|VacateTfLeg})
-                (let
-                    (
-                        (b:string (at "beneficiary-id" leg))
-                    )
-                    (if (contains b acc) acc (+ acc [b]))
-                )
-            )
-            []
-            legs
-        )
-    )
-    (defun UC_VacateSumAmountForBeneficiaryFromLegs:decimal
-        (beneficiary-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
-        @doc "Sum leg balances for one beneficiary (rollup/score amount for deduped unwind)."
-        (fold
-            (+)
-            0.0
-            (map
-                (lambda (leg:object{AcquisitionSchemasV10.VCT|VacateTfLeg})
-                    (if (= beneficiary-id (at "beneficiary-id" leg))
-                        (at "balance" leg)
-                        0.0
-                    )
-                )
-                legs
-            )
-        )
-    )
-    (defun UC_TfLegsFromParallelArrays:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}]
-        (owner-ids:[string] beneficiary-ids:[string] amounts:[decimal])
-        @doc "Build leg objects from parallel Legs batch arrays. Empty in, empty out."
-        ;;SHADOWED-GUARD FIX (2026-09-13). `VCT|C>TRUE-FUNGIBLE-VACATE-BATCH` binds
-        ;;`gas-ok := (URC_TfOwnerArraysGasOk …)`, which DOES test `(> l 0)` -- and then binds `legs`
-        ;;to THIS function in the same `let`. Pact evaluates let bindings eagerly, so on an empty
-        ;;batch this faulted BEFORE the enforce could read `gas-ok`, and the caller saw a native
-        ;;"Array index out of bounds" instead of "Invalid TF vacate cap input". Verified live: the
-        ;;guard computed `false` correctly while this function faulted first.
-        ;;Making it total restores the guard's voice -- `legs` becomes `[]`, `gas-ok` stays false,
-        ;;and the enforce fires with its own message. Pinned by REPL/modules/AQP.repl <<AQP-F6>>.
-        (if (= (length owner-ids) 0)
-            []
-            (map
-                (lambda (idx:integer)
-                    (UDC_VacateTfLeg
-                        (at idx owner-ids)
-                        (at idx beneficiary-ids)
-                        (at idx amounts)
-                    )
-                )
-                (enumerate 0 (- (length owner-ids) 1))
-            )
-        )
-    )
-    (defun UC_VacateTfLegsToTftBulkArrays:object
-        (legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
-        @doc "One DPTF row: parallel receiver/amount inner lists for TFT::C_MultiBulkTransfer, \
-            \ ONE ROW PER OWNER -- an owner who staked to several beneficiaries receives the SUM \
-            \ of his legs, in a single entry."
-        ;; MERGED BY OWNER SINCE 2026-11-06. This used to emit one entry per LEG, and a leg is
-        ;; keyed on (owner, beneficiary) -- so an owner with two beneficiaries appeared twice in
-        ;; `receiver-array`, which is the receiver list `DPTF|C>X-BULK-TRANSFER` runs
-        ;; `UEV_IzUnique` over. Same defect as the collectable and OF lanes, reached by a third
-        ;; route; see UC_VacateMergeIntRowsByDestination for the full account.
-        ;;
-        ;; SUMMED, NOT CONCATENATED, because a TF leg carries a scalar `balance` where a nonce leg
-        ;; carries a list. The unwind is untouched and still walks the per-leg list: it has to,
-        ;; because the score and rollup phases are per BENEFICIARY and that column does not
-        ;; survive this projection.
-        (let
-            (
-                (owners:[string]
-                    (UC_VacateBulkDestinations
-                        (map (lambda (leg:object{AcquisitionSchemasV10.VCT|VacateTfLeg}) (at "owner-id" leg)) legs)))
-            )
-            {
-                "receiver-array" : [owners]
-                ,"transfer-amount-array"
-                    : [
-                        (map
-                            (lambda (o:string)
-                                (fold (+) 0.0
-                                    (map
-                                        (lambda (leg:object{AcquisitionSchemasV10.VCT|VacateTfLeg})
-                                            (if (= o (at "owner-id" leg)) (at "balance" leg) 0.0)
-                                        )
-                                        legs
-                                    )
-                                )
-                            )
-                            owners
-                        )
-                    ]
-            }
-        )
-    )
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;; [URCi]   vacate / drain / full-vacate flow ifp readers — relocated from AQP-INFO (byte-identical
-    ;;   ifp sums). Fed the SAME dirty-read legs/lanes the exec receives. Tier gates + the two score-delta
-    ;;   sums are reached cross-module on AQP-FVT (AQP-FVT.URC_Tier* / AQP-FVT.URC_StakeScoreDeltaSum*),
-    ;;   the single source they share with the stake readers. INFO repoints here; execs are unchanged.
-    (defun URCi_FinalizeVacate:object{IgnisCollectorV4.OutputCumulator} ()
-        @doc "Single source for C_FinalizeVacate + its INFO preview: deter(usage) + the op's \
-            \ components. USAGE tier — finalizing a vacate is activity on an already-authorised \
-            \ campaign, not a new setup."
-        (let
-            (
-                (r:module{IgnisCollectorV4} IGNIS)
-            )
-            (r::UDC_ConstructOutputCumulator
-                (r::UC_IgnisPrice "AQP-POOL|C_FinalizeVacate" "usage")
-                AQP|SC_NAME (r::URC_IsVirtualGasZero) [])
-        ))
-    (defun URCi_BatchVacateTrueFungible:decimal
-        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
-        @doc "Variant-A shared cost estimator for CCp_BatchVacateTrueFungible. Mirrors \
-            \ XI_VacateTrueFungibleFromLegs byte-for-byte: per-leg tracker-zero (medium) + per-unique- \
-            \ beneficiary unwind (rollup biggest + free RPS-prezero + anchor-refresh [ANK per-live + XB \
-            \ biggest] + score-delta + book + checkpoint) + the one bulk DPTF multi-transfer."
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (unique-benefs:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
-                (n-live:integer (length (AQP-ANK.UR_ANK|AnchorsForAsset dptf-id)))
-                (bulk-arr:object (UC_VacateTfLegsToTftBulkArrays legs))
-                (score-delta:decimal (RPS.URC_StakeScoreDeltaSum pool-id))
-            )
-            (fold (+) 0.0
-                [ (* (AQP-RPSC.URC_TierMedium) (dec (length legs)))                                 ;; per-leg tracker-zero
-                  (fold (+) 0.0
-                      (map
-                          (lambda (benef:string)
-                              (fold (+) 0.0
-                                  [ (AQP-RPSC.URC_TierBiggest)                                      ;; rollup
-                                    (AQP-RPSC.URC_TierFixed (AQP-ANK.URC_TrueFungibleStakeAnchorRefreshIgnis n-live)) ;; anchor refresh
-                                    (AQP-RPSC.URC_TierBiggest)                                      ;; XB sync-count flat
-                                    (AQP-RPSC.URC_TierFixed score-delta)                            ;; apply stake delta
-                                    (AQP-RPSC.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis
-                                        (at "distinct-fvts" (RPS.URHC_BuildStakeSettleBundle pool-id benef)))) ;; book
-                                    (AQP-RPSC.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis))  ;; checkpoint
-                                  ]))
-                          unique-benefs))
-                  (AQP-RPSC.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPTF multi-transfer
-                      (TFT.URCi_MultiBulkTransferCumulator [dptf-id] AQP-POOL.AQP|SC_NAME
-                          (at "receiver-array" bulk-arr) (at "transfer-amount-array" bulk-arr))))
-                ])
-        )
-    )
-    (defun URCi_BatchVacateOrtoFungible:decimal
-        (pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        @doc "Variant-A shared cost estimator for CCp_BatchVacateOrtoFungible. Mirrors \
-            \ XI_VacateOrtoFungibleBatch: the one bulk DPOF whole-nonce transfer (URCi_MoveCumulator over \
-            \ all nonces) + per-owner-row tracker (medium × total-nonce-count) + per-unique-beneficiary \
-            \ score unwind = free RPS-prezero + ApplyOFDelta (class-matched {0,2}) + book + checkpoint. \
-            \ NO rollup, NO anchor (OF phase-3 N/A)."
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (nonces-array:[[integer]] (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs))
-                (unique-benefs:[string]
-                    (UC_VacateUniqueBeneficiaries
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
-                (all-nonces:[integer] (fold (+) [] nonces-array))
-                (score-delta:decimal (AQP-RPSC.URC_StakeScoreDeltaSumForClasses pool-id [0 2]))
-            )
-            (fold (+) 0.0
-                [ (AQP-RPSC.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPOF transfer
-                      (DPOF.URCi_MoveCumulator dpof-id all-nonces false)))
-                  (* (AQP-RPSC.URC_TierMedium) (dec (length all-nonces)))                            ;; per-row tracker (medium × Σ|nonces|)
-                  (fold (+) 0.0
-                      (map
-                          (lambda (benef:string)
-                              (fold (+) 0.0
-                                  [ (AQP-RPSC.URC_TierFixed score-delta)                             ;; apply OF stake delta {0,2}
-                                    (AQP-RPSC.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis
-                                        (at "distinct-fvts" (RPS.URHC_BuildStakeSettleBundle pool-id benef)))) ;; book
-                                    (AQP-RPSC.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis))   ;; checkpoint
-                                  ]))
-                          unique-benefs))
-                ])
-        )
-    )
-    (defun URCi_BatchVacateCollectables:decimal
-        (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        @doc "Variant-A shared cost estimator for CCp_BatchVacateCollectables (son=DPSF/DPNF). Mirrors \
-            \ XI_VacateCollectableBatch: the one bulk DPDC-T transfer + per-owner-row (tracker medium× \
-            \ |nonces| + rollup medium×|nonces|) + per-unique-beneficiary score unwind = free RPS-prezero \
-            \ + FLAT anchor refresh (medium+biggest) + ApplyCollectableDelta (SF [3] / NF [4]) + book + \
-            \ checkpoint. Collectable units are whole (amounts floored, matching exec)."
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (nonces-array:[[integer]] (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs))
-                (amounts-array:[[integer]]
-                    (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg})
-                            (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs))
-                (unique-benefs:[string]
-                    (UC_VacateUniqueBeneficiaries
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
-                (score-delta:decimal (AQP-RPSC.URC_StakeScoreDeltaSumForClasses pool-id (if son [3] [4])))
-                (anchor-flat:decimal (+ (AQP-RPSC.URC_TierMedium) (AQP-RPSC.URC_TierBiggest)))
-            )
-            (fold (+) 0.0
-                [ (AQP-RPSC.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPDC-T transfer
-                      (DPDC-T.URCi_BulkTransferCumulator collectable-id son AQP-POOL.AQP|SC_NAME
-                          (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                          nonces-array amounts-array)))
-                  (* (* 2.0 (AQP-RPSC.URC_TierMedium)) (dec (length (fold (+) [] nonces-array))))    ;; per-row tracker + rollup (each medium×|nonces|)
-                  (fold (+) 0.0
-                      (map
-                          (lambda (benef:string)
-                              (fold (+) 0.0
-                                  [ (AQP-RPSC.URC_TierFixed anchor-flat)                             ;; flat anchor refresh
-                                    (AQP-RPSC.URC_TierFixed score-delta)                             ;; apply collectable delta [son?3:4]
-                                    (AQP-RPSC.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis
-                                        (at "distinct-fvts" (RPS.URHC_BuildStakeSettleBundle pool-id benef)))) ;; book
-                                    (AQP-RPSC.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis))   ;; checkpoint
-                                  ]))
-                          unique-benefs))
-                ])
-        )
-    )
-    (defun URCi_BatchDrainTrueFungible:decimal
-        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
-        @doc "Variant-A shared cost estimator for CCp_BatchDrainTrueFungible. Mirrors \
-            \ XI_DrainTrueFungibleFromLegs (score-FREE): Phase A per-leg = tracker-zero (medium) + rollup \
-            \ (biggest). Phase B settle-triple (book + checkpoint + anchor-refresh [ANK per-live + XB \
-            \ biggest]) fires ONLY for beneficiaries whose UserUnn hits 0 this round — simulate the drain \
-            \ read-only as pre-unn minus this batch's leg-count for that beneficiary == 0. Then the one \
-            \ bulk DPTF multi-transfer. NO score-delta (drain leaves the score live for finalize)."
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (unique-benefs:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
-                (n-live:integer (length (AQP-ANK.UR_ANK|AnchorsForAsset dptf-id)))
-                (bulk-arr:object (UC_VacateTfLegsToTftBulkArrays legs))
-                (anchor-ifp:decimal (+ (AQP-RPSC.URC_TierFixed (AQP-ANK.URC_TrueFungibleStakeAnchorRefreshIgnis n-live)) (AQP-RPSC.URC_TierBiggest)))
-                (checkpoint:decimal (AQP-RPSC.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis)))
-            )
-            (fold (+) 0.0
-                [ (* (dec (length legs)) (+ (AQP-RPSC.URC_TierMedium) (AQP-RPSC.URC_TierBiggest)))    ;; Phase A per-leg tracker-zero + rollup
-                  (fold (+) 0.0
-                      (map
-                          (lambda (benef:string)
-                              (if (= (- (AQP-POOL.UR_AQP|UserUnn pool-id benef)
-                                        (length (filter (lambda (l:object{AcquisitionSchemasV10.VCT|VacateTfLeg}) (= (at "beneficiary-id" l) benef)) legs)))
-                                     0)
-                                  (+ (AQP-RPSC.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis
-                                        (at "distinct-fvts" (RPS.URHC_BuildStakeSettleBundle pool-id benef))))
-                                     (+ checkpoint anchor-ifp))
-                                  0.0))
-                          unique-benefs))
-                  (AQP-RPSC.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPTF multi-transfer
-                      (TFT.URCi_MultiBulkTransferCumulator [dptf-id] AQP-POOL.AQP|SC_NAME
-                          (at "receiver-array" bulk-arr) (at "transfer-amount-array" bulk-arr))))
-                ])
-        )
-    )
-    (defun URCi_BatchDrainOrtoFungible:decimal
-        (pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        @doc "Variant-A shared cost estimator for CCp_BatchDrainOrtoFungible. Mirrors \
-            \ XI_DrainOrtoFungibleBatch (score-free): bulk DPOF transfer + per-owner-row tracker (medium × \
-            \ total-nonces) + settle-on-last-drain (book + checkpoint, NO anchor for OF) only for \
-            \ beneficiaries whose UserUnn hits 0 — OF decrements unn PER WHOLE NONCE, so simulate pre-unn \
-            \ minus this benef's total nonce-count == 0. NO rollup, NO anchor, NO score-delta."
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (unique-benefs:[string]
-                    (UC_VacateUniqueBeneficiaries
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
-                (all-nonces:[integer] (fold (+) [] (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs)))
-                (checkpoint:decimal (AQP-RPSC.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis)))
-            )
-            (fold (+) 0.0
-                [ (AQP-RPSC.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPOF transfer
-                      (DPOF.URCi_MoveCumulator dpof-id all-nonces false)))
-                  (* (AQP-RPSC.URC_TierMedium) (dec (length all-nonces)))                            ;; per-row tracker (medium × total-nonces)
-                  (fold (+) 0.0
-                      (map
-                          (lambda (benef:string)
-                              (if (= (- (AQP-POOL.UR_AQP|UserUnn pool-id benef)
-                                        (fold (+) 0 (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (length (at "nonces" l)))
-                                                         (filter (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (= (at "beneficiary-id" l) benef)) legs))))
-                                     0)
-                                  (+ (AQP-RPSC.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis
-                                        (at "distinct-fvts" (RPS.URHC_BuildStakeSettleBundle pool-id benef))))
-                                     checkpoint)
-                                  0.0))
-                          unique-benefs))
-                ])
-        )
-    )
-    (defun URCi_BatchDrainCollectable:decimal
-        (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        @doc "Variant-A shared cost estimator for CCp_BatchDrainCollectable. Mirrors \
-            \ XI_DrainCollectableBatch (score-free): bulk DPDC-T transfer + per-owner-row Phase A = tracker \
-            \ (medium×|nonces|) + rollup (medium×|nonces|) + FLAT anchor-refresh (medium+biggest, per LEG \
-            \ here — delta-based) + settle-on-last-drain (book + checkpoint, anchor already done in Phase A) \
-            \ only for beneficiaries whose UserUnn hits 0 (per-whole-nonce decrement). NO score-delta."
-        (let
-            (
-                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
-                (nonces-array:[[integer]] (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs))
-                (amounts-array:[[integer]]
-                    (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg})
-                            (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs))
-                (unique-benefs:[string]
-                    (UC_VacateUniqueBeneficiaries
-                        (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)))
-                (checkpoint:decimal (AQP-RPSC.URC_TierFixed (RPS.URC_CheckpointStakeRpsIgnis)))
-            )
-            (fold (+) 0.0
-                [ (AQP-RPSC.URC_TierFixed (ref-I|OURONET::OI|UC_IfpFromOutputCumulator               ;; bulk DPDC-T transfer
-                      (DPDC-T.URCi_BulkTransferCumulator collectable-id son AQP-POOL.AQP|SC_NAME
-                          (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                          nonces-array amounts-array)))
-                  (* (* 2.0 (AQP-RPSC.URC_TierMedium)) (dec (length (fold (+) [] nonces-array))))    ;; per-leg tracker + rollup
-                  (* (+ (AQP-RPSC.URC_TierMedium) (AQP-RPSC.URC_TierBiggest)) (dec (length legs)))    ;; per-leg flat anchor refresh
-                  (fold (+) 0.0
-                      (map
-                          (lambda (benef:string)
-                              (if (= (- (AQP-POOL.UR_AQP|UserUnn pool-id benef)
-                                        (fold (+) 0 (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (length (at "nonces" l)))
-                                                         (filter (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (= (at "beneficiary-id" l) benef)) legs))))
-                                     0)
-                                  (+ (AQP-RPSC.URC_TierFixed (RPS.URC_BookStakeUnclaimedIgnis
-                                        (at "distinct-fvts" (RPS.URHC_BuildStakeSettleBundle pool-id benef))))
-                                     checkpoint)
-                                  0.0))
-                          unique-benefs))
-                ])
-        )
-    )
-    (defun URCi_VacateTrueFungible:decimal (pool-id:string)
-        @doc "Cost of XB_VacateTrueFungible, which is the whole of a pool's TF side. \
-            \ \
-            \ MIRRORS THE EXEC EXACTLY: the exec scans `URH_VacateTrueFungiblePoolLegs` and feeds \
-            \ the lanes to `XI_VacateTrueFungiblePoolLegs`, so the cost is the per-batch reader \
-            \ summed over the SAME lanes, read the SAME way. Reading the plan rather than being \
-            \ handed it is what makes this previewable from a pool id alone -- `URCi_FullVacate` \
-            \ takes its lanes as arguments because its caller has already scanned. \
-            \ \
-            \ WRITTEN 2026-10-04 BECAUSE NOTHING COULD PRICE THESE. The four per-leg vacates were \
-            \ named `AQP-POOL|XB_Vacate*` on Talos, which matches neither the registry's \
-            \ entrypoint filter nor the price sheet's, so four BILLED client operations had no \
-            \ preview and nobody noticed. Renaming them to `CC_Vacate*` is what made the gap \
-            \ visible; this closes it."
-        (fold (+) 0.0
-            (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateTfLane})
-                     (URCi_BatchVacateTrueFungible pool-id (at "asset-id" l) (at "legs" l)))
-                 (URH_VacateTrueFungiblePoolLegs pool-id)))
-    )
-    (defun URCi_VacateOrtoFungible:decimal (pool-id:string dpof-id:string)
-        @doc "Cost of XB_VacateOrtoFungible -- ONE OrtoFungible satellite of a pool. Mirrors the \
-            \ exec: same `URHC_VacateNonceOwnerRowsRaw pool-id dpof-id VACATE-KIND-OF` scan, fed \
-            \ to the same per-batch reader the exec's consume path is priced by."
-        (URCi_BatchVacateOrtoFungible pool-id dpof-id
-            (URHC_VacateNonceOwnerRowsRaw pool-id dpof-id VACATE-KIND-OF))
-    )
-    (defun URCi_VacateSemiFungible:decimal (pool-id:string dpsf-id:string)
-        @doc "Cost of XB_VacateSemiFungible -- ONE DPSF collection of a pool. Mirrors the exec, \
-            \ including `son=true`, which is what selects the DPSF side of the shared reader."
-        (URCi_BatchVacateCollectables pool-id dpsf-id true
-            (URHC_VacateNonceOwnerRowsRaw pool-id dpsf-id VACATE-KIND-DPSF))
-    )
-    (defun URCi_VacateNonFungible:decimal (pool-id:string dpnf-id:string)
-        @doc "Cost of XB_VacateNonFungible -- ONE DPNF collection of a pool. Mirrors the exec, \
-            \ including `son=false`; the DPSF and DPNF paths differ only in that flag and in the \
-            \ scan kind, and getting either wrong prices the other asset."
-        (URCi_BatchVacateCollectables pool-id dpnf-id false
-            (URHC_VacateNonceOwnerRowsRaw pool-id dpnf-id VACATE-KIND-DPNF))
-    )
-    (defun URCi_FullVacate:decimal
-        (pool-id:string
-         tf-lanes:[object{AcquisitionSchemasV10.VCT|VacateTfLane}]
-         of-lanes:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}]
-         coll-lanes:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}]
-         coll-son:bool)
-        @doc "Variant-A shared cost estimator for CC_FullVacate, fed the same dirty-read lane plan the \
-            \ exec's PHASE-1 scan produces. CC_FullVacate = Σ over lanes of the per-asset vacate recipe. \
-            \ The auto MaybeFinalizeVacate write's cumulator is discarded by the exec, so it is NOT part \
-            \ of this total. Reuses the three per-batch vacate readers."
-        (fold (+) 0.0
-            [ (fold (+) 0.0
-                  (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateTfLane})
-                          (URCi_BatchVacateTrueFungible pool-id (at "asset-id" l) (at "legs" l))) tf-lanes))
-              (fold (+) 0.0
-                  (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLane})
-                          (URCi_BatchVacateOrtoFungible pool-id (at "asset-id" l) (at "legs" l))) of-lanes))
-              (fold (+) 0.0
-                  (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLane})
-                          (URCi_BatchVacateCollectables pool-id (at "asset-id" l) coll-son (at "legs" l))) coll-lanes))
-            ])
-    )
-    ;; [UR]  read
-    (defun URC_TfOwnerArraysGasOk:bool
-        (owner-ids:[string] beneficiary-ids:[string] amounts:[decimal])
-        @doc "TF chunk gas check (vacate-v2 Phase 2, beneficiary-aware): shape valid AND the estimated cost \
-            \ unique-beneficiaries × VACATE-GAS-PER-BEN + legs × VACATE-GAS-PER-POS is within VACATE-GAS-BUDGET. \
-            \ The settle is per-beneficiary and dominates, so concentrated batches (few beneficiaries, many legs) \
-            \ fit ~159 vs the old flat 24; spread (1 leg per beneficiary) stays ~19. Applies to both v1 vacate \
-            \ and v2 drain (shared cap)."
-        (let
-            (
-                (l:integer (length owner-ids))
-                (bens:integer (length (distinct beneficiary-ids)))
-            )
-            (fold
-                (and)
-                true
-                [
-                    (> l 0)
-                    (= l (length beneficiary-ids))
-                    (= l (length amounts))
-                    (<= (+ (* bens VACATE-GAS-PER-BEN) (* l VACATE-GAS-PER-POS)) VACATE-GAS-BUDGET)
-                ]
-            )
-        )
-    )
-    (defun URC_BatchOwnerArraysGasOk:bool
-        (owner-ids:[string] beneficiary-ids:[string] nonces-array:[[integer]] gas-max:integer)
-        @doc "OF/DPSF/DPNF chunk gas (vacate-v2 Phase 2, beneficiary-aware): shape valid AND unique-beneficiaries \
-            \ × VACATE-GAS-PER-BEN + total-nonces × VACATE-GAS-PER-POS within VACATE-GAS-BUDGET. The legacy \
-            \ gas-max param is retained for call-site stability but no longer used (the settle-per-beneficiary + \
-            \ marginal-per-nonce model replaces the flat per-kind cap). Concentrated batches fit ~159 nonces vs \
-            \ the old flat ~30; spread stays ~19. Applies to both v1 vacate and v2 drain."
-        (let
-            (
-                (l:integer (length owner-ids))
-                (nonce-total:integer (UC_BatchNonceTotal nonces-array))
-                (bens:integer (length (distinct beneficiary-ids)))
-            )
-            (fold
-                (and)
-                true
-                [
-                    (> l 0)
-                    (> nonce-total 0)
-                    (= l (length beneficiary-ids))
-                    (= l (length nonces-array))
-                    (<= (+ (* bens VACATE-GAS-PER-BEN) (* nonce-total VACATE-GAS-PER-POS)) VACATE-GAS-BUDGET)
-                ]
-            )
-        )
-    )
-    (defun URC_VacateKindAssetOk:bool
-        (pool-id:string asset-id:string vacate-kind:integer)
-        @doc "Pool/asset admits the given vacate-kind: dispatches per kind — TF (pool class + dptf match), \
-            \ OF (dpof match), DPSF/DPNF (collectable pool class + asset match); unknown kind returns false."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-            )
-            (if (= vacate-kind VACATE-KIND-TF)
-                (fold
-                    (and)
-                    true
-                    [
-                        (ref-AQP::URC_StakeTrueFungiblePoolClassOk pool-id)
-                        (ref-AQP::URC_StakeTrueFungibleDptfMatchesPool pool-id asset-id)
-                    ]
-                )
-                (if (= vacate-kind VACATE-KIND-OF)
-                    (ref-AQP::URC_StakeOrtoFungibleDpofMatchesPool pool-id asset-id)
-                    (if (= vacate-kind VACATE-KIND-DPSF)
-                        (fold
-                            (and)
-                            true
-                            [
-                                (ref-AQP::URC_StakeCollectablePoolClassOk pool-id true)
-                                (ref-AQP::URC_StakeCollectableMatchesPool pool-id asset-id)
-                            ]
-                        )
-                        (if (= vacate-kind VACATE-KIND-DPNF)
-                            (fold
-                                (and)
-                                true
-                                [
-                                    (ref-AQP::URC_StakeCollectablePoolClassOk pool-id false)
-                                    (ref-AQP::URC_StakeCollectableMatchesPool pool-id asset-id)
-                                ]
-                            )
-                            false
-                        )
-                    )
-                )
-            )
-        )
-    )
-    (defun URC_NonceAmountsAreZeroSentinel:bool (amounts-array:[[integer]])
-        @doc "True when every amount across the matrix is 0 — the OF sentinel (OF vacate carries no per-nonce amount)."
-        (fold
-            (and)
-            true
-            (map
-                (lambda (row:[integer])
-                    (fold (and) true (map (lambda (x:integer) (= x 0)) row))
-                )
-                amounts-array
-            )
-        )
-    )
-    ;; ═══════════════════════════════════════════════════════════════════════════
-    ;; VACATE — PHASE 1: SCAN. One URH_ per asset family builds the pool's legs, grouped by asset-lane
-    ;; ({asset-id, legs}). ALL on-chain scanning lives here; the XI_*PoolLegs consumers do the writes with
-    ;; ZERO reads. This clean scan/consume split is what the parallel batch functions reuse (UI dirty-reads
-    ;; these same scanners off-chain to build slices, then feeds one XI_*FromLegs consumer per tx).
-    ;; ═══════════════════════════════════════════════════════════════════════════
-    ;; PHASE-1 lane-id DERIVATION (URC_): each returns the pool's vacate-lane ids DERIVED from the single pool
-    ;; asset-id (a table field) — no table scans. Variant tokens (F| frozen / Z| sleeping / H| hibernating) are
-    ;; added ONLY when they exist (their DPTF link is non-BAR); a variant that exists but was never staked into
-    ;; this pool is still safe — its lane's legs read empty and the consumer no-ops it.
-    (defun URC_VacatePoolTfIds:[string] (pool-id:string)
-        @doc "The pool's DPTF vacate-lane ids: the native asset-id (always) + its F| frozen counterpart WHEN it \
-            \ exists (DPTF::UR_Frozen → BAR if never frozen → dropped). Same existence-filter idea as the OF variant."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (asset-id:string (ref-AQP::UR_AQP|PoolAssetId pool-id))
-            )
-            (+
-                [asset-id]
-                (filter
-                    (lambda (fid:string) (!= fid BAR))
-                    [(ref-DPTF::UR_Frozen asset-id)]
-                )
-            )
-        )
-    )
-    (defun URC_VacatePoolOfIds:[string] (pool-id:string)
-        @doc "The pool's DPOF vacate-lane ids, matching the 3 OF-bearing aqp-classes exactly \
-            \ (URC_StakeOrtoFungibleDpofMatchesPool): class 2 → the native ortofungible (the asset-id; special \
-            \ Z|/H| are NOT accepted); class 0 → ONLY the sleeping (Z|) LP satellite; class 1 → the sleeping (Z|) \
-            \ AND hibernation (H|) DPTF satellites. Satellites read via DPTF::UR_Sleeping / UR_Hibernation on the \
-            \ DPTF asset-id (class 0/1 asset-id is a DPTF); BAR (not linked) dropped."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
-                (c:integer (ref-AQP::UR_AQP|PoolAqpClass pool-id))
-                (asset-id:string (ref-AQP::UR_AQP|PoolAssetId pool-id))
-            )
-            (if (= c 2)
-                [asset-id]
-                (filter
-                    (lambda (sat-id:string) (!= sat-id BAR))
-                    (if (= c 0)
-                        [(ref-DPTF::UR_Sleeping asset-id)]
-                        [(ref-DPTF::UR_Sleeping asset-id) (ref-DPTF::UR_Hibernation asset-id)]
-                    )
-                )
-            )
-        )
-    )
-    (defun URC_VacatePoolCollectableIds:[string] (pool-id:string)
-        @doc "The pool's collectable vacate-lane id: the single collection = the pool asset-id."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-            )
-            [(ref-AQP::UR_AQP|PoolAssetId pool-id)]
-        )
-    )
-    (defun URC_ResolveOfDecimalAmountsFromTracker
-        (
-            pool-id:string
-            dpof-id:string
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-        )
-        @doc "Derive whole-nonce decimal amounts from pool tracker for FVT vacate owner-row unwind. \
-            \ Empty in, empty out."
-        ;;EMPTY-INPUT GUARD (2026-09-13). Same descending-pair trap as its three siblings above:
-        ;;`(enumerate 0 -1)` is `[0, -1]`, not the empty list, so an empty owner batch faulted on
-        ;;`(at 0 [])` instead of returning no rows. The index zips three parallel arrays here, so a
-        ;;guard is the repair rather than mapping over one of them.
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-            )
-            (if (= (length owner-ids) 0)
-                []
-                (map
-                    (lambda (idx:integer)
-                        (map
-                            (lambda (n:integer)
-                                (ref-AQP::UR_AQP|DPOFTrackerBalance
-                                    pool-id dpof-id (at idx owner-ids) (at idx beneficiary-ids) n
-                                )
-                            )
-                            (at idx nonces-array)
-                        )
-                    )
-                    (enumerate 0 (- (length owner-ids) 1))
-                )
-            )
-        )
-    )
-    (defun UR_VacateInProgress:bool (pool-id:string)
-        (at "vacate-in-progress" (UR_VacateSessionFields pool-id))
-    )
-    (defun UR_VacateSessionFields:object
-        (pool-id:string)
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-            )
-            (ref-AQP::UR_AQP|PoolVacateSession pool-id)
-        )
-    )
-    (defun URC_VacateOrtoLegBeneficiaryOk:bool
-        (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonces:[integer])
-        @doc "Vacate: each DPOF nonce tracker row beneficiary-id must equal the supplied beneficiary-id. \
-            \ TAUTOLOGY -- the ortofungible twin of URC_VacateCollectableLegBeneficiaryOk; see its note."
-        ;;TAUTOLOGY, for exactly the reason given on `URC_VacateCollectableLegBeneficiaryOk` below:
-        ;;<beneficiary-id> is a COMPONENT OF THE LOOKUP KEY passed to
-        ;;`UR_AQP|DPOFTrackerBeneficiaryId`, so the value compared against it is always itself -- the
-        ;;stored column on a live row, the echoed key on an absent one (`with-default-read` whose
-        ;;default object is built from the key). `(= row-ben beneficiary-id)` cannot be false.
-        ;;
-        ;;The binding it describes is enforced one conjunct over, by
-        ;;`URC_VacateOrtoNoncesSufficient` / `URC_VacateOrtoRollupSufficient`: a wrong beneficiary
-        ;;addresses a different, absent tracker row whose balance is zero, so the amount check rejects
-        ;;it. Pinned in REPL/modules/AQP.repl <<AQP-F15>>.
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (l:integer (length nonces))
-            )
-            (fold
-                (and)
-                true
-                (map
-                    (lambda (idx:integer)
-                        (let
-                            (
-                                (n:integer (at idx nonces))
-                                (row-ben:string
-                                    (ref-AQP::UR_AQP|DPOFTrackerBeneficiaryId pool-id dpof-id owner-id beneficiary-id n)
-                                )
-                            )
-                            (= row-ben beneficiary-id)
-                        )
-                    )
-                    (enumerate 0 (- l 1))
-                )
-            )
-        )
-    )
-    (defun URC_VacateOrtoNoncesSufficient:bool
-        (pool-id:string dpof-id:string owner-id:string beneficiary-id:string nonces:[integer] nonce-amounts:[decimal])
-        @doc "Vacate: each DPOF nonce amount must equal full tracker row (no partial vacate)."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (l:integer (length nonces))
-            )
-            (fold
-                (and)
-                true
-                (map
-                    (lambda (idx:integer)
-                        (let
-                            (
-                                (n:integer (at idx nonces))
-                                (q:decimal (at idx nonce-amounts))
-                                (bal:decimal
-                                    (ref-AQP::UR_AQP|DPOFTrackerBalance pool-id dpof-id owner-id beneficiary-id n)
-                                )
-                            )
-                            (= bal q)
-                        )
-                    )
-                    (enumerate 0 (- l 1))
-                )
-            )
-        )
-    )
-    (defun URC_VacateTfLegBalancesOk:bool
-        (pool-id:string dptf-id:string owner-id:string beneficiary-id:string amount:decimal)
-        @doc "Vacate: amount must equal full DPTFTracker row (no partial vacate); rollup must cover amount."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (staked-bal:decimal (ref-AQP::UR_AQP|DPTFTrackerBalance pool-id dptf-id owner-id beneficiary-id))
-                (rollup-bal:decimal (ref-AQP::UR_AQP|BenDptfTotalBalance beneficiary-id dptf-id))
-            )
-            (fold (and) true [(> amount 0.0) (= amount staked-bal) (>= rollup-bal amount)])
-        )
-    )
-    (defun URC_VacateCollectableLegBeneficiaryOk:bool
-        (pool-id:string collectable-id:string son:bool owner-id:string beneficiary-id:string nonces:[integer])
-        @doc "Vacate: each nonce tracker row beneficiary-id must equal the supplied beneficiary-id. \
-            \ TAUTOLOGY -- see the note below; the real binding is enforced by the balance checks."
-        ;;TAUTOLOGY, NOT A LIVE CHECK (established by execution 2026-09-13). <beneficiary-id> is a
-        ;;COMPONENT OF THE LOOKUP KEY: `UR_AQP|DPSFTrackerBeneficiaryId pool collectable owner
-        ;;BENEFICIARY nonce`. So the value compared against it can only ever be itself --
-        ;;  * row present -> the stored column IS the key component it was looked up by;
-        ;;  * row ABSENT  -> the reader is a `with-default-read` whose default object is built FROM
-        ;;                   the key, so it echoes <beneficiary-id> straight back.
-        ;;Either way `(= row-ben beneficiary-id)` holds, and this function cannot return false.
-        ;;Confirmed live: passing a beneficiary the row was never written under still returns true.
-        ;;
-        ;;THE BINDING IT DESCRIBES IS STILL ENFORCED, just not here. A leg naming the wrong
-        ;;beneficiary addresses a DIFFERENT (and absent) tracker row, whose balance defaults to zero
-        ;;-- so `URC_VacateCollectableNoncesSufficient` and `URC_VacateCollectableRollupSufficient`
-        ;;reject it on amount. Those two are the real protection and are pinned alongside this one in
-        ;;REPL/modules/AQP.repl <<AQP-F15>>.
-        ;;
-        ;;Left in place rather than deleted: it is a harmless conjunct in a `fold (and)` and it
-        ;;documents the intended invariant. It is recorded here so no future reader mistakes it for
-        ;;the thing standing between a caller and someone else's rollup.
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (l:integer (length nonces))
-            )
-            (fold
-                (and)
-                true
-                (map
-                    (lambda (idx:integer)
-                        (let
-                            (
-                                (n:integer (at idx nonces))
-                                (row-ben:string
-                                    (if son
-                                        (ref-AQP::UR_AQP|DPSFTrackerBeneficiaryId pool-id collectable-id owner-id beneficiary-id n)
-                                        (ref-AQP::UR_AQP|DPNFTrackerBeneficiaryId pool-id collectable-id owner-id beneficiary-id n)
-                                    )
-                                )
-                            )
-                            (= row-ben beneficiary-id)
-                        )
-                    )
-                    (enumerate 0 (- l 1))
-                )
-            )
-        )
-    )
-    (defun URC_VacateCollectableNoncesSufficient:bool
-        (pool-id:string collectable-id:string son:bool owner-id:string beneficiary-id:string nonces:[integer] nonce-amounts:[integer])
-        @doc "Vacate: each nonce amount must equal full DPSF/DPNF tracker row (no partial vacate)."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (l:integer (length nonces))
-            )
-            (fold
-                (and)
-                true
-                (map
-                    (lambda (idx:integer)
-                        (let
-                            (
-                                (n:integer (at idx nonces))
-                                (q:integer (at idx nonce-amounts))
-                                (bal:decimal
-                                    (if son
-                                        (ref-AQP::UR_AQP|DPSFTrackerBalance pool-id collectable-id owner-id beneficiary-id n)
-                                        (ref-AQP::UR_AQP|DPNFTrackerBalance pool-id collectable-id owner-id beneficiary-id n)
-                                    )
-                                )
-                            )
-                            (= bal (dec q))
-                        )
-                    )
-                    (enumerate 0 (- l 1))
-                )
-            )
-        )
-    )
-    (defun URC_VacateCollectableRollupSufficient:bool
-        (pool-id:string collectable-id:string son:bool owner-id:string beneficiary-id:string nonces:[integer] nonce-amounts:[integer])
-        @doc "Vacate: each nonce has cross-pool Ben* nonce rollup amount ≥ vacate amount."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (l:integer (length nonces))
-            )
-            (fold
-                (and)
-                true
-                (map
-                    (lambda (idx:integer)
-                        (let
-                            (
-                                (n:integer (at idx nonces))
-                                (q:integer (at idx nonce-amounts))
-                                (rollup-amt:integer
-                                    (if son
-                                        (ref-AQP::UR_AQP|BenDpsfNonceAmount beneficiary-id collectable-id n)
-                                        (ref-AQP::UR_AQP|BenDpnfNonceAmount beneficiary-id collectable-id n)
-                                    )
-                                )
-                            )
-                            (>= rollup-amt q)
-                        )
-                    )
-                    (enumerate 0 (- l 1))
-                )
-            )
-        )
-    )
-    (defun URC_VacateTfLegsOk:bool
-        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
-        @doc "Full TF vacate: positive leg count ≤ VACATE-FULL-MAX-LEGS; each leg balance matches tracker + rollup."
-        (let
-            (
-                (l:integer (length legs))
-            )
-            (fold
-                (and)
-                true
-                [
-                    (> l 0)
-                    (<= l VACATE-FULL-MAX-LEGS)
-                    (fold
-                        (lambda (ok:bool leg:object{AcquisitionSchemasV10.VCT|VacateTfLeg})
-                            (and
-                                ok
-                                (URC_VacateTfLegBalancesOk
-                                    pool-id
-                                    dptf-id
-                                    (at "owner-id" leg)
-                                    (at "beneficiary-id" leg)
-                                    (at "balance" leg)
-                                )
-                            )
-                        )
-                        true
-                        legs
-                    )
-                ]
-            )
-        )
-    )
-    (defun URC_VacateOrtoLegsOk:bool
-        (pool-id:string dpof-id:string owner-ids:[string] beneficiary-ids:[string]
-         nonces-array:[[integer]] nonce-amounts-array:[[decimal]])
-        @doc "OF Legs vacate: bind every leg to real tracker rows — supplied beneficiary matches the tracker \
-            \ row for (owner,beneficiary,nonce), and each amount equals the full staked balance (no partial, \
-            \ no redirect to a non-staker). Point reads, gas-bounded by VACATE-GAS-MAX-OF."
-        (let
-            (
-                (l:integer (length owner-ids))
-            )
-            (if (> l 0)
-                (fold (and) true
-                    (map
-                        (lambda (idx:integer)
-                            (and
-                                (URC_VacateOrtoLegBeneficiaryOk
-                                    pool-id dpof-id (at idx owner-ids) (at idx beneficiary-ids) (at idx nonces-array))
-                                (URC_VacateOrtoNoncesSufficient
-                                    pool-id dpof-id (at idx owner-ids) (at idx beneficiary-ids) (at idx nonces-array) (at idx nonce-amounts-array))
-                            )
-                        )
-                        (enumerate 0 (- l 1))
-                    )
-                )
-                true
-            )
-        )
-    )
-    (defun URC_VacateCollectableLegsOk:bool
-        (pool-id:string collectable-id:string son:bool owner-ids:[string] beneficiary-ids:[string]
-         nonces-array:[[integer]] amounts-array:[[integer]])
-        @doc "DPSF/DPNF Legs vacate: bind every leg to real tracker rows — supplied beneficiary matches, each \
-            \ amount equals the full staked balance, and the cross-pool rollup covers the amount. Point reads, gas-bounded."
-        (let
-            (
-                (l:integer (length owner-ids))
-            )
-            (if (> l 0)
-                (fold (and) true
-                    (map
-                        (lambda (idx:integer)
-                            (fold (and) true
-                                [
-                                    (URC_VacateCollectableLegBeneficiaryOk
-                                        pool-id collectable-id son (at idx owner-ids) (at idx beneficiary-ids) (at idx nonces-array))
-                                    (URC_VacateCollectableNoncesSufficient
-                                        pool-id collectable-id son (at idx owner-ids) (at idx beneficiary-ids) (at idx nonces-array) (at idx amounts-array))
-                                    (URC_VacateCollectableRollupSufficient
-                                        pool-id collectable-id son (at idx owner-ids) (at idx beneficiary-ids) (at idx nonces-array) (at idx amounts-array))
-                                ]
-                            )
-                        )
-                        (enumerate 0 (- l 1))
-                    )
-                )
-                true
-            )
-        )
-    )
-    (defun URC_PoolFullyVacated:bool (pool-id:string)
-        @doc "#FP1 pool-empty oracle. AMOUNT pools (class 0/1, nns = -1): every employed score has nzs-count = 0 — \
-            \ amount stakes always score, so nzs is exact. NONCE pools (class 2/3/4): pool nns = 0 — the occupancy \
-            \ counter of staked nonce positions, which counts GHOST nonces (0-score assets) that nzs would miss, \
-            \ so a vacate can't finalize while ghost stake remains. Bounded point reads, no scan. Gates finalize."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                ;;
-                (nns:integer (ref-AQP::UR_AQP|PoolNns pool-id))
-            )
-            (if (!= nns -1)
-                ;; nonce-based pool: occupancy oracle (ghost-safe)
-                (= nns 0)
-                ;; amount-based pool: nzs across the ≤7 employed scores
-                (let
-                    (
-                        (slots:[string]
-                            [
-                                (ref-AQP::UR_AQP|PoolScorePrimary pool-id)
-                                (ref-AQP::UR_AQP|PoolScoreSecondary pool-id)
-                                (ref-AQP::UR_AQP|PoolScoreTertiary pool-id)
-                                (ref-AQP::UR_AQP|PoolScoreQuaternary pool-id)
-                                (ref-AQP::UR_AQP|PoolScoreQuinary pool-id)
-                                (ref-AQP::UR_AQP|PoolScoreSenary pool-id)
-                                (ref-AQP::UR_AQP|PoolScoreSeptenary pool-id)
-                            ]
-                        )
-                    )
-                    (fold (and) true
-                        (map
-                            (lambda (score-id:string)
-                                (if (= score-id BAR)
-                                    true
-                                    (= (ref-SCR::UR_SCR|ScoreNzsCount score-id) 0)
-                                )
-                            )
-                            slots
-                        )
-                    )
-                )
-            )
-        )
-    )
-    ;; [URH] heavy-read
-    (defun URHC_VacateTfOwnerRows:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}]
-        (pool-id:string dptf-id:string)
-        @doc "TF vacate owner rows from URH_VacateTfInventory."
-        (at "legs" (URH_VacateTfInventory pool-id dptf-id))
-    )
-    (defun URHC_VacateNonceOwnerRowsRaw:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]
-        (pool-id:string asset-id:string vacate-kind:integer)
-        @doc "Grouped nonce vacate owner rows from VCT inventory URD (unexpanded). \
-            \ \
-            \ THE AGENCY OPERATOR'S OWN LEGS ARE EXCLUDED, and this is the single place that \
-            \ does it -- every vacate path (full, batch, per-kind, legs) draws its rows from \
-            \ here, so filtering at the source is what makes the exclusion unforgettable rather \
-            \ than a rule each caller must remember. \
-            \ \
-            \ WHY VACATE MUST NOT TOUCH THEM. A DSA agency pool exists because its operator does \
-            \ NOT own the asset; they bought the right to create it by locking collateral in, \
-            \ and AQP-POOL::UEV_DelegationFloorOk keeps that lock on the unstake path. Vacate \
-            \ does NOT travel that path -- it drives XE_ApplyCollectableStakeDelta directly -- \
-            \ so without this filter a vacate would quietly return the very collateral the floor \
-            \ exists to hold, and the lock would be bypassable in one call by the person it \
-            \ binds. \
-            \ \
-            \ DELEGATORS ARE STILL FULLY VACATED. That is the point: vacate remains a real \
-            \ wind-down of everyone else's position, and the agency simply survives it with no \
-            \ delegators. The operator leaves through C_CloseAgency, which releases the floor \
-            \ deliberately and records that it happened. \
-            \ \
-            \ A NO-OP ON EVERY ORDINARY POOL: delegation-operator is BAR there, and no owner-id \
-            \ is ever BAR, so the filter removes nothing."
-        (let*
-            (
-                (son:bool (UC_VacateKindSon vacate-kind))
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (operator:string (ref-AQP::UR_AQP|PoolDelegationOperator pool-id))
-                (rows:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]
-                    (if (= vacate-kind VACATE-KIND-OF)
-                        (at "legs" (URH_VacateOfInventory pool-id asset-id))
-                        (at "legs" (URH_VacateCollectableInventory pool-id asset-id son))))
-            )
-            (filter (lambda (r:object{AcquisitionSchemasV10.VCT|VacateNonceLeg})
-                        (!= (at "owner-id" r) operator))
-                    rows)
-        )
-    )
-    (defun URHC_VacateNonceOwnerRows:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}]
-        (pool-id:string asset-id:string vacate-kind:integer)
-        @doc "Nonce vacate owner rows gas-expanded for slice/full vacate chunk limits."
-        (UC_ExpandNonceOwnerRowsForGasMax
-            (URHC_VacateNonceOwnerRowsRaw pool-id asset-id vacate-kind)
-            (UC_GasMaxForKind vacate-kind)
-        )
-    )
-    ;; PHASE-1 SCAN (URH_): identical shape — one `let` binding the NAMED id-list (from the URC_ above), then
-    ;; `map` the per-kind lane-builder over it. No inline id construction, no scan.
-    (defun URH_VacateTrueFungiblePoolLegs:[object{AcquisitionSchemasV10.VCT|VacateTfLane}] (pool-id:string)
-        @doc "PHASE-1 — the pool's DPTF lanes as {asset-id, legs}: ids from URC_VacatePoolTfIds, legs from \
-            \ URHC_VacateTfOwnerRows. An empty lane → the consumer no-ops it."
-        (let
-            (
-                (dptf-ids:[string] (URC_VacatePoolTfIds pool-id))
-            )
-            (map
-                (lambda (dptf-id:string)
-                    (UDC_VacateTfLane
-                        dptf-id
-                        (URHC_VacateTfOwnerRows pool-id dptf-id)
-                    )
-                )
-                dptf-ids
-            )
-        )
-    )
-    (defun URH_VacateOrtoFungiblePoolLegs:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}] (pool-id:string)
-        @doc "PHASE-1 — the pool's DPOF lanes as {asset-id, legs}: ids from URC_VacatePoolOfIds, legs from \
-            \ URHC_VacateNonceOwnerRowsRaw (kind OF)."
-        (let
-            (
-                (dpof-ids:[string] (URC_VacatePoolOfIds pool-id))
-            )
-            (map
-                (lambda (dpof-id:string)
-                    (UDC_VacateNonceLane
-                        dpof-id
-                        (URHC_VacateNonceOwnerRowsRaw pool-id dpof-id VACATE-KIND-OF)
-                    )
-                )
-                dpof-ids
-            )
-        )
-    )
-    (defun URH_VacateCollectablesPoolLegs:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}] (pool-id:string son:bool)
-        @doc "PHASE-1 — the pool's DPSF (son=true) / DPNF (son=false) collection lane as [{asset-id, legs}]: id \
-            \ from URC_VacatePoolCollectableIds, legs from URHC_VacateNonceOwnerRowsRaw (kind DPSF/DPNF)."
-        (let
-            (
-                (collectable-ids:[string] (URC_VacatePoolCollectableIds pool-id))
-                (vacate-kind:integer (if son VACATE-KIND-DPSF VACATE-KIND-DPNF))
-            )
-            (map
-                (lambda (collectable-id:string)
-                    (UDC_VacateNonceLane
-                        collectable-id
-                        (URHC_VacateNonceOwnerRowsRaw pool-id collectable-id vacate-kind)
-                    )
-                )
-                collectable-ids
-            )
-        )
-    )
-    (defun URHC_BuildVacateSlicePlan:object
-        (pool-id:string asset-id:string vacate-kind:integer slice-count:integer)
-        @doc "Slice plan from live pool inventory (URDC read + UC partition)."
-        (if (= vacate-kind VACATE-KIND-TF)
-            (UC_BuildTfVacateSlicePlanFromOwnerRows
-                pool-id
-                asset-id
-                slice-count
-                (URHC_VacateTfOwnerRows pool-id asset-id)
-            )
-            (UC_BuildNonceVacateSlicePlanFromOwnerRows
-                pool-id
-                asset-id
-                vacate-kind
-                slice-count
-                (URHC_VacateNonceOwnerRows pool-id asset-id vacate-kind)
-            )
-        )
-    )
-    (defun URHC_VacateOwnerCountForKind:integer
-        (pool-id:string asset-id:string vacate-kind:integer)
-        @doc "Owner-row count from live vacate inventory — UI preflight before Full/Legs."
-        (let
-            (
-                ;;
-                (son:bool (UC_VacateKindSon vacate-kind))
-            )
-            (if (= vacate-kind VACATE-KIND-TF)
-                (at "leg-count" (URH_VacateTfInventory pool-id asset-id))
-                (if (= vacate-kind VACATE-KIND-OF)
-                    (at "leg-count" (URH_VacateOfInventory pool-id asset-id))
-                    (at "leg-count" (URH_VacateCollectableInventory pool-id asset-id son))
-                )
-            )
-        )
-    )
-    (defun URHC_VacateNonceTotalForKind:integer
-        (pool-id:string asset-id:string vacate-kind:integer)
-        @doc "Sum of nonces across all owner rows — gas unit for OF/DPSF/DPNF slice planning."
-        (UC_OwnerRowNonceTotal (URHC_VacateNonceOwnerRowsRaw pool-id asset-id vacate-kind))
-    )
-    (defun URHC_VacateUnitCountForKind:integer
-        (pool-id:string asset-id:string vacate-kind:integer)
-        @doc "TF → owner count; OF/DPSF/DPNF → total nonce count (for UC_ComputeMinSliceCount)."
-        (if (= vacate-kind VACATE-KIND-TF)
-            (URHC_VacateOwnerCountForKind pool-id asset-id vacate-kind)
-            (URHC_VacateNonceTotalForKind pool-id asset-id vacate-kind)
-        )
-    )
-    (defun URH_VacateTfInventory:object (pool-id:string dptf-id:string)
-        @doc "Live TF vacate inventory for <pool-id>/<dptf-id>: reads the active DPTF tracker rows and builds \
-            \ per-owner TF legs. Being a live tracker read, a vacated leg zeroes its slot, so a re-read after a \
-            \ partial vacate naturally returns the outstanding remains (the UI's 'construct remains' is implicit)."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-            )
-            (UDC_VacateTfInventory
-                (map
-                    (lambda (row:object)
-                        (UDC_VacateTfLeg (at "owner-id" row) (at "beneficiary-id" row) (at "balance" row))
-                    )
-                    (ref-AQP::URH_AQP|ActiveDptfTrackerRows pool-id dptf-id)
-                )
-            )
-        )
-    )
-    (defun URH_VacateOfNonceRows:[object{AcquisitionSchemasV10.VCT|VacateNonceRow}] (pool-id:string dpof-id:string)
-        @doc "Live per-nonce OF vacate rows for <pool-id>/<dpof-id> from the active DPOF tracker."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-            )
-            (map
-                (lambda (row:object)
-                    (UDC_VacateNonceRow (at "owner-id" row) (at "beneficiary-id" row) (at "nonce" row) (at "balance" row))
-                )
-                (ref-AQP::URH_AQP|ActiveDpofTrackerRows pool-id dpof-id)
-            )
-        )
-    )
-    (defun URH_VacateOfInventory:object (pool-id:string dpof-id:string)
-        @doc "Live OF vacate inventory: folds the per-nonce rows into per-owner nonce legs (legs + leg-count)."
-        (UDC_VacateNonceLegInventory
-            (fold
-                (lambda (acc:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}] row:object{AcquisitionSchemasV10.VCT|VacateNonceRow})
-                    (UC_MergeVacateNonceRowIntoLegs acc (at "owner-id" row) (at "beneficiary-id" row) (at "nonce" row) (at "balance" row))
-                )
-                []
-                (URH_VacateOfNonceRows pool-id dpof-id)
-            )
-        )
-    )
-    (defun URH_VacateCollectableNonceRows:[object{AcquisitionSchemasV10.VCT|VacateNonceRow}]
-        (pool-id:string collectable-id:string son:bool)
-        @doc "Live per-nonce collectable vacate rows for <pool-id>/<collectable-id> (<son> selects the DPSF vs \
-            \ DPNF active tracker)."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-            )
-            (map
-                (lambda (row:object)
-                    (UDC_VacateNonceRow (at "owner-id" row) (at "beneficiary-id" row) (at "nonce" row) (at "balance" row))
-                )
-                (if son
-                    (ref-AQP::URH_AQP|ActiveDpsfTrackerRows pool-id collectable-id)
-                    (ref-AQP::URH_AQP|ActiveDpnfTrackerRows pool-id collectable-id)
-                )
-            )
-        )
-    )
-    (defun URH_VacateCollectableInventory:object
-        (pool-id:string collectable-id:string son:bool)
-        @doc "Live collectable vacate inventory: folds the per-nonce rows into per-owner nonce legs (legs + leg-count)."
-        (UDC_VacateNonceLegInventory
-            (fold
-                (lambda (acc:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}] row:object{AcquisitionSchemasV10.VCT|VacateNonceRow})
-                    (UC_MergeVacateCollectableRowIntoLegs acc (at "owner-id" row) (at "beneficiary-id" row) (at "nonce" row) (at "balance" row))
-                )
-                []
-                (URH_VacateCollectableNonceRows pool-id collectable-id son)
-            )
-        )
-    )
-    ;;{5.4}  Validate [UEV/CAP]
-    ;; MEASURED (REPL/Kursan/AQP-scale-vacate.repl, TF drain, 50 distinct-beneficiary legs — the SPREAD case):
-    ;; gas(n) = 24,620 + 54,290*n → ~36 legs fit 2M. Per-distinct-ben leg = 54,290 < the model's 79,000
-    ;; (PER-BEN 75k + PER-POS 4k), so the 2-D model OVER-estimates → a safe, conservative backstop (it rejects
-    ;; at ~25 spread vs the true ~36; PER-BEN 75k also covers the ~85k trait-rich settle a bare TF leg doesn't hit).
-    ;; [CAP] pool-owner enforce predicate. MUST be a defun (not a defcap): every VCT|C>* vacate/abort
-    ;; cap calls it BARE — `(CAP_VctVacatePoolOwner pool-id)` — as an inline enforce. A defcap bare-called
-    ;; that way does NOT run its body, which silently no-opped the owner gate on the WHOLE vacate surface
-    ;; (CC_FullVacate / XB_Vacate* / Cp_BatchVacate* / C_AbortVacate) — any non-owner could vacate or abort.
-    ;; A defun runs the enforce, exactly like AQP-POOL::CAP_PoolOwner. Only the pool owner may vacate/abort.
-    (defun UEV_ExecutorIzVacatePoolOwner (executor:string pool-id:string)
-        @doc "BINDS <executor> to the pool's canonical owner konto -- the SAME value \
-            \ CAP_VctVacatePoolOwner resolves and key-checks, read through the same \
-            \ ref-AQP::URC_AqpOwnerKonto so the two can never disagree. \
-            \ \
-            \ It does NOT replace that gate. CAP_VctVacatePoolOwner proves the signer holds the \
-            \ owner's key; this proves the account the caller NAMED is that owner. Both are \
-            \ needed and they are different questions: an AQP pool's owner is derived from the \
-            \ canonical ASSET, which for a sovereign asset is a SMART account whose key a human \
-            \ holds -- so the key check passes for an account the caller never names. That is \
-            \ HANDOFF 4g, and it is the same reasoning AQP-POOL's own UEV_ExecutorIzPoolOwner \
-            \ carries; this is its local twin, declared here because 03_AQP does not expose it \
-            \ on AcquisitionPoolsV1. \
-            \ (patron/executor canon 2.2, indirect route named, 2026-09-22.)"
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-            )
-            (enforce (= executor (ref-AQP::URC_AqpOwnerKonto pool-id))
-                (format "Executor {} is not the owner of pool {} (owner is {})"
-                    [executor pool-id (ref-AQP::URC_AqpOwnerKonto pool-id)]))
-        )
-    )
-    (defun CAP_VctVacatePoolOwner (pool-id:string)
-        @doc "Vacate operations require tx sender ownership of the pool's canonical owner konto."
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-            )
-            (ref-DALOS::CAP_EnforceAccountOwnership (ref-AQP::URC_AqpOwnerKonto pool-id))
-        )
-    )
-    ;; [UEV] enforce
-    (defun UEV_TrueFungibleStakeNotReserved (dptf-id:string)
-        @doc "Enforce <dptf-id> is not a reserved (R|) token — reserved DPTFs cannot be vacated."
-        (enforce (not (= (take 2 dptf-id) "R|")) "Reserved DPTF (R|) cannot be vacated")
-    )
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;; [XI]
-    ;; Depth: C_* → XI_* (depth 0) → XI_1|* (depth 1) → XI_2|* (depth 2) → XI_3|* (depth 3).
-    ;; Begin/finalize: XI_EnsureVacateBegun / XI_MaybeFinalizeVacate / XI_ClearVacateInProgress.
-    ;; AQP pool writes: ref-AQP::XB_* / XE_SetVacateJobState directly (SECURE from master cap).
-    ;; Table persistence: W_ layer only. XI_* call W_ directly with ;; SECURE: comments; no raw insert/update/write on VCT|T|*.
-    ;; SECURE composed by master VCT|C>* cap or P|VCT|RECIPE (atomic vacate batch). No UEV_* in XI bodies.
-    ;;
-    ;;Protection: Class 1 — Innate protection offered by XE_SetFvtVacateFrozen
-    (defun XI_SetPoolFvtsVacateFrozen:string (pool-id:string frozen:bool)
-        @doc "Freeze (frozen=true at begin) / unfreeze (false at finalize) collect + inject on every FVT the \
-            \ vacating pool's employed scores link to: walk URC_PoolActiveScoreIds → UR_SCR|ScoreFvtLink (BAR \
-            \ dropped) → distinct FVTs → FVT::XE_SetFvtVacateFrozen. Bounded (≤7 scores). The FVTs are the pool's \
-            \ own, so this never freezes another pool. Stake/unstake are frozen pool-side (PoolVacateInProgress)."
-        ;; SECURE: granted by master vacate caps.
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                (fvt-ids:[string]
-                    (distinct
-                        (filter
-                            (lambda (fid:string) (!= fid BAR))
-                            (map
-                                (lambda (score-id:string) (ref-SCR::UR_SCR|ScoreFvtLink score-id))
-                                (ref-AQP::URC_PoolActiveScoreIds pool-id)
-                            )
-                        )
-                    )
-                )
-            )
-            (do
-                (map
-                    (lambda (fvt-id:string) (ref-FVT::XE_SetFvtVacateFrozen fvt-id frozen))
-                    fvt-ids
-                )
-                "pool-fvts-freeze-set"
-            )
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by XE_SetVacateJobState,
-    ;;Protection:          XB_SetPoolStakeEnabled
-    (defun XI_EnsureVacateBegun:string (pool-id:string)
-        @doc "If vacate not in progress: set vacate-in-progress, disable pool stake (stake+unstake are then blocked \
-            \ pool-side), AND freeze collect + inject on the pool's employed-score FVTs (XI_SetPoolFvtsVacateFrozen)."
-        ;; SECURE: granted by master vacate caps.
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-            )
-            (if (UR_VacateInProgress pool-id)
-                "already-begun"
-                (do
-                    (ref-AQP::XE_SetVacateJobState pool-id true)
-                    (if (ref-AQP::UR_AQP|PoolStakeEnabled pool-id)
-                        (ref-AQP::XB_SetPoolStakeEnabled pool-id false)
-                        true
-                    )
-                    (XI_SetPoolFvtsVacateFrozen pool-id true)
-                    "begun"
-                )
-            )
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by XE_SetVacateJobState
-    (defun XI_ClearVacateInProgress:string (pool-id:string)
-        @doc "Abort/clear: clear vacate-in-progress AND unfreeze the pool's FVTs (collect+inject). Stake stays \
-            \ disabled (ops re-enable via C_EnablePoolStake) — matches C_AbortVacate semantics."
-        ;; SECURE: granted by VCT|C>ABORT-VACATE-POOL / finalize path.
-        (let
-            (
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-            )
-            (ref-AQP::XE_SetVacateJobState pool-id false)
-            (XI_SetPoolFvtsVacateFrozen pool-id false)
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by XE_SetVacateJobState
-    (defun XI_MaybeFinalizeVacate:string
-        (
-            pool-id:string
-            asset-id:string
-            vacate-kind:integer
-            finalize:bool
-        )
-        @doc "If finalize=true AND the pool is verified empty (URC_PoolFullyVacated — every employed score \
-            \ nzs=0, so both LP streams are empty): clear vacate-in-progress and unfreeze the pool's FVTs. \
-            \ STAKE IS NOT RE-ENABLED — see below. If finalize is requested but inventory remains, the session \
-            \ continues (finalize is honoured only when truly empty — audit H3 / fix #6). Write path; the \
-            \ emptiness check is a bounded ≤7 point-read URC (no scan, no enforce). asset-id/vacate-kind kept \
-            \ for call-site stability. \
-            \ \
-            \ A SUCCESSFUL VACATE LEAVES THE POOL SHUT, AND THE MODULE USED TO DISAGREE WITH ITSELF ABOUT \
-            \ THIS. XI_ClearVacateInProgress — the ABORT exit — has always ended 'Stake stays disabled (ops \
-            \ re-enable via C_EnablePoolStake)'. This exit re-enabled it automatically, so a vacate that \
-            \ FAILED stayed locked while one that SUCCEEDED sprang open: the opposite ordering of caution. \
-            \ \
-            \ Owner ruling, 2026-10-30: 'The pool owner has to manually re allow stacking after a vacate \
-            \ event.' The point of vacating is to reach an empty, quiet pool and then do score work without \
-            \ anyone staking into it mid-way; an automatic reopen is a race against the operator's own next \
-            \ step. Clearing the flag still reports the campaign finished — observers see vacate-in-flight, \
-            \ then vacate-done-awaiting-reopen — which is the whole reason the flag is worth its writes."
-        ;; SECURE: granted by master vacate caps.
-        (if (and finalize (URC_PoolFullyVacated pool-id))
-            (let
-                (
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                )
-                (ref-AQP::XE_SetVacateJobState pool-id false)
-                (XI_SetPoolFvtsVacateFrozen pool-id false)
-                "finalized"
-            )
-            (if finalize "finalize-deferred-inventory-remains" "continued")
-        )
-    )
-    ;; Legs orchestration: XI_EnsureVacateBegun / XI_MaybeFinalizeVacate / XI_ClearVacateInProgress.
-    ;;Protection: Class 1 — Innate protection offered by XE_BankScorePendingRewards
-    (defun XI_3|RpsVacatePreZero:object{IgnisCollectorV4.OutputCumulator}
-        (beneficiary-id:string pool-id:string settle-bundle:object)
-        @doc "TF vacate RPS prelude: bank pending at OLD deb per score plan. Skips ghost-TVL sync and row ensure."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                ;;
-                (settle-plans:[object] (at "settle-plans" settle-bundle))
-                (trigger:bool (ref-IGNIS::URC_IsVirtualGasZero))
-            )
-            (map
-                (lambda (plan:object)
-                    (RPS.XE_BankScorePendingRewards beneficiary-id pool-id plan)
-                )
-                settle-plans
-            )
-            (ref-IGNIS::UDC_ConstructOutputCumulator
-                0.0
-                AQP|SC_NAME
-                trigger
-                [pool-id beneficiary-id "vacate-rps-pre-zero"]
-            )
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by XE_BookStakeUnclaimedCounts,
-    ;;Protection:          XE_CheckpointStakeRps
-    (defun XI_2|SettleBeneficiaryRewardsOnly:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string beneficiary-id:string)
-        @doc "Vacate-v2 §4 settle-on-last-drain: preserve ONE beneficiary's pending rewards into unclaimed \
-            \ WITHOUT touching their score. The asset-agnostic reward triple — Bank (XI_3|RpsVacatePreZero, \
-            \ settle pending at live deb) -> Book (XE_BookStakeUnclaimedCounts, unclaimed-count hygiene) -> \
-            \ Checkpoint (XE_CheckpointStakeRps, advance RPS) — identical to the v1 beneficiary unwind's reward \
-            \ steps but WITHOUT XE_ApplyStakeDelta and WITHOUT the rollup/anchor legs (those are asset-specific \
-            \ and handled per-position in the drain). MUST run BEFORE the fast-vacate generation bump: Bank reads \
-            \ the beneficiary's LIVE per-user deb, so a stale/zeroed score would bank 0. Same depth-2 no-self-cap \
-            \ convention as XI_2|Vacate*BeneficiaryUnwind — the XE_ forward calls each enforce their own IMC."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                ;;
-                (settle-bundle:object (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id))
-            )
-            (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                [
-                    (XI_3|RpsVacatePreZero beneficiary-id pool-id settle-bundle)
-                    (RPS.XE_BookStakeUnclaimedCounts beneficiary-id pool-id settle-bundle)
-                    (RPS.XE_CheckpointStakeRps beneficiary-id pool-id settle-bundle)
-                ]
-                []
-            )
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by XE_TrueFungibleBeneficiaryRollup,
-    ;;Protection:          XE_RefreshTrueFungibleStakeAnchors,
-    ;;Protection:          XE_ApplyTrueFungibleStakeDelta, XE_BookStakeUnclaimedCounts,
-    ;;Protection:          XE_CheckpointStakeRps
-    (defun XI_2|VacateTrueFungibleBeneficiaryUnwind:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string beneficiary-id:string dptf-id:string amount:decimal)
-        @doc "TF vacate per beneficiary: rollup → RPS bank → ANK → SCORE unstake → RPS book+checkpoint."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                ;;
-                (settle-bundle:object
-                    (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id)
-                )
-            )
-            (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                [
-                    (ref-AQP::XE_TrueFungibleBeneficiaryRollup
-                        pool-id "" beneficiary-id dptf-id amount false
-                    )
-                    (XI_3|RpsVacatePreZero beneficiary-id pool-id settle-bundle)
-                    (ref-FVT::XE_RefreshTrueFungibleStakeAnchors beneficiary-id dptf-id)
-                    (ref-SCR::XE_ApplyTrueFungibleStakeDelta
-                        pool-id beneficiary-id dptf-id amount false
-                        (ref-AQP::URC_PoolActiveScoreIds pool-id)
-                        (ref-AQP::URC_DptfStakeIsNativeLeg dptf-id)
-                    )
-                    (RPS.XE_BookStakeUnclaimedCounts beneficiary-id pool-id settle-bundle)
-                    (RPS.XE_CheckpointStakeRps beneficiary-id pool-id settle-bundle)
-                ]
-                []
-            )
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by XE_ZeroDptfTrackerSlot
-    (defun XI_1|VacateTrueFungibleUnwindFromLegs:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
-        @doc "TF vacate phases 2–4: write-only tracker zero per leg; beneficiary unwind deduped by unique beneficiary."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                ;;
-                (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
-                (tracker-ocs:[object{IgnisCollectorV4.OutputCumulator}]
-                    (map
-                        (lambda (leg:object{AcquisitionSchemasV10.VCT|VacateTfLeg})
-                            (ref-AQP::XE_ZeroDptfTrackerSlot
-                                pool-id
-                                (at "owner-id" leg)
-                                (at "beneficiary-id" leg)
-                                dptf-id
-                            )
-                        )
-                        legs
-                    )
-                )
-                (score-ocs:[object{IgnisCollectorV4.OutputCumulator}]
-                    (map
-                        (lambda (beneficiary-id:string)
-                            (XI_2|VacateTrueFungibleBeneficiaryUnwind
-                                pool-id
-                                beneficiary-id
-                                dptf-id
-                                (UC_VacateSumAmountForBeneficiaryFromLegs beneficiary-id legs)
-                            )
-                        )
-                        unique-beneficiaries
-                    )
-                )
-            )
-            (ref-IGNIS::UDC_ConcatenateOutputCumulators (+ tracker-ocs score-ocs) [])
-        )
-    )
-    ;;Protection: Class 3 — Custom: P|VCT|RECIPE
-    (defun XI_VacateTrueFungibleFromLegs:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
-        @doc "TF vacate CONSUMER (per DPTF asset) — no scan. Phases 2–4 unwind from the pre-built leg list, then \
-            \ phase 0 bulk TFT transfer last. Empty legs → no-op (the batch core is not empty-safe: a zero-leg \
-            \ TF vacate would hit a 0.0 debit and abort)."
-        (require-capability (P|VCT|RECIPE))
-        (if (= (length legs) 0)
-            (UC_EmptyOc)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                    ;;
-                    (unwind-oc:object{IgnisCollectorV4.OutputCumulator}
-                        (XI_1|VacateTrueFungibleUnwindFromLegs pool-id dptf-id legs)
-                    )
-                    (bulk-arr:object (UC_VacateTfLegsToTftBulkArrays legs))
-                    (bulk-oc:object{IgnisCollectorV4.OutputCumulator}
-                        (ref-TFT::C_MultiBulkTransfer
-                            AQP|SC_NAME
-                            AQP|SC_NAME
-                            (at "receiver-array" bulk-arr)
-                            [dptf-id]
-                            (at "transfer-amount-array" bulk-arr)
-                        )
-                    )
-                )
-                (ref-IGNIS::UDC_ConcatenateOutputCumulators [unwind-oc bulk-oc] [])
-            )
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by XE_ZeroDptfTrackerSlot,
-    ;;Protection:          XE_TrueFungibleBeneficiaryRollup,
-    ;;Protection:          XE_RefreshTrueFungibleStakeAnchors
-    (defun XI_1|DrainTrueFungibleFromLegs:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
-        @doc "Vacate-v2 TF DRAIN phases 2-4 (no score delta). Per leg: zero the tracker row (nns--/unn--) AND \
-            \ decrement the cross-pool rollup by the leg amount (amount-linear; owner-id unused in the bump). \
-            \ THEN — unn is now decremented — for each unique beneficiary whose unn hit 0 (their LAST position \
-            \ drained) refresh anchors + settle their rewards ONCE. Beneficiaries still holding positions are \
-            \ left untouched (settled on their own last drain). The per-user score is NEVER decremented here: it \
-            \ stays live so this-round settles bank the correct deb, then the finalize generation bump zeroes it \
-            \ lazily and the nuke bulk-zeroes the aggregate. Nested lets force the tracker side effects to land \
-            \ before the unn==0 gate is read."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
-            )
-            ;; Phase A — per-leg tracker-zero (nns--/unn--) + cross-pool rollup decrement (side effects first)
-            (let
-                (
-                    (tracker-ocs:[object{IgnisCollectorV4.OutputCumulator}]
-                        (map
-                            (lambda (leg:object{AcquisitionSchemasV10.VCT|VacateTfLeg})
-                                (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                                    [
-                                        (ref-AQP::XE_ZeroDptfTrackerSlot
-                                            pool-id (at "owner-id" leg) (at "beneficiary-id" leg) dptf-id)
-                                        (ref-AQP::XE_TrueFungibleBeneficiaryRollup
-                                            pool-id (at "owner-id" leg) (at "beneficiary-id" leg)
-                                            dptf-id (at "balance" leg) false)
-                                    ]
-                                    []
-                                )
-                            )
-                            legs
-                        )
-                    )
-                )
-                ;; Phase B — unn now reflects the drain: settle ONLY beneficiaries fully drained this round
-                (let
-                    (
-                        (settle-ocs:[object{IgnisCollectorV4.OutputCumulator}]
-                            (map
-                                (lambda (beneficiary-id:string)
-                                    (if (= (ref-AQP::UR_AQP|UserUnn pool-id beneficiary-id) 0)
-                                        ;; Bank must read PRE-anchor-refresh deb (v1 order: Bank(2) before ANK(3)),
-                                        ;; so settle FIRST, then refresh anchors from the decremented rollup.
-                                        (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                                            [
-                                                (XI_2|SettleBeneficiaryRewardsOnly pool-id beneficiary-id)
-                                                (ref-FVT::XE_RefreshTrueFungibleStakeAnchors beneficiary-id dptf-id)
-                                            ]
-                                            []
-                                        )
-                                        (UC_EmptyOc)
-                                    )
-                                )
-                                unique-beneficiaries
-                            )
-                        )
-                    )
-                    (ref-IGNIS::UDC_ConcatenateOutputCumulators (+ tracker-ocs settle-ocs) [])
-                )
-            )
-        )
-    )
-    ;;Protection: Class 3 — Custom: P|VCT|RECIPE
-    (defun XI_DrainTrueFungibleFromLegs:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string dptf-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateTfLeg}])
-        @doc "Vacate-v2 TF DRAIN CONSUMER (per DPTF asset) — no scan. Phases 2-4 drain-unwind from the pre-built \
-            \ leg list, then phase 0 bulk TFT transfer back to owners last. Empty legs -> no-op. NO finalize: the \
-            \ drain leaves the pool frozen; C_FinalizeVacate (nuke) re-enables it once nns==0. require P|VCT|RECIPE."
-        (require-capability (P|VCT|RECIPE))
-        (if (= (length legs) 0)
-            (UC_EmptyOc)
-            (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (ref-TFT:module{TrueFungibleTransferV4} TFT)
-                    ;;
-                    (unwind-oc:object{IgnisCollectorV4.OutputCumulator}
-                        (XI_1|DrainTrueFungibleFromLegs pool-id dptf-id legs)
-                    )
-                    (bulk-arr:object (UC_VacateTfLegsToTftBulkArrays legs))
-                    (bulk-oc:object{IgnisCollectorV4.OutputCumulator}
-                        (ref-TFT::C_MultiBulkTransfer
-                            AQP|SC_NAME
-                            AQP|SC_NAME
-                            (at "receiver-array" bulk-arr)
-                            [dptf-id]
-                            (at "transfer-amount-array" bulk-arr)
-                        )
-                    )
-                )
-                (ref-IGNIS::UDC_ConcatenateOutputCumulators [unwind-oc bulk-oc] [])
-            )
-        )
-    )
-    ;;Protection: Class 3 — Custom: P|VCT|RECIPE
-    (defun XI_VacateOrtoFungibleFromLegs:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string pool-id:string dpof-id:string legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        @doc "OF vacate CONSUMER (per DPOF asset) — no scan. Unpack the pre-built nonce legs (owner/beneficiary/ \
-            \ nonces + the real per-nonce decimal amounts the PHASE-1 URD scan already read off the tracker) into \
-            \ the batch arrays and run bulk custody-return + unwind (XI_VacateOrtoFungibleBatch). Empty legs → \
-            \ no-op (the batch core is not empty-safe: empty owner-ids → enumerate 0 -1 → out-of-bounds). \
-            \ require P|VCT|RECIPE."
-        (require-capability (P|VCT|RECIPE))
-        (if (= (length legs) 0)
-            (UC_EmptyOc)
-            (XI_VacateOrtoFungibleBatch patron pool-id dpof-id
-                (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
-                (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs)
-                (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "amounts" l)) legs)
-            )
-        )
-    )
-    ;;Protection: Class 3 — Custom: P|VCT|RECIPE
-    (defun XI_VacateCollectablesFromLegs:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string collectable-id:string son:bool legs:[object{AcquisitionSchemasV10.VCT|VacateNonceLeg}])
-        @doc "DPSF/DPNF vacate CONSUMER (per collection, son=DPSF/DPNF) — no scan. Unpack the pre-built nonce legs \
-            \ into the batch arrays (collectable units are whole → floor the decimal amounts) and run bulk \
-            \ custody-return + unwind (XI_VacateCollectableBatch). Empty legs → no-op. require P|VCT|RECIPE."
-        (require-capability (P|VCT|RECIPE))
-        (if (= (length legs) 0)
-            (UC_EmptyOc)
-            (XI_VacateCollectableBatch pool-id collectable-id son
-                (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "owner-id" l)) legs)
-                (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "beneficiary-id" l)) legs)
-                (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (at "nonces" l)) legs)
-                (map (lambda (l:object{AcquisitionSchemasV10.VCT|VacateNonceLeg}) (map (lambda (q:decimal) (floor q)) (at "amounts" l))) legs)
-            )
-        )
-    )
-    ;; ── PHASE-2 POOL consumers: walk the PHASE-1 lanes → per-asset FromLegs consumer. No reads, no scans. ──
-    ;;Protection: Class 3 — Custom: P|VCT|RECIPE
-    (defun XI_VacateTrueFungiblePoolLegs:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string lanes:[object{AcquisitionSchemasV10.VCT|VacateTfLane}])
-        @doc "TF-lane POOL consumer — no scan. Run XI_VacateTrueFungibleFromLegs on every pre-scanned DPTF lane \
-            \ (native / F| frozen) and concatenate. Empty lane list → empty Oc. require P|VCT|RECIPE."
-        (require-capability (P|VCT|RECIPE))
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (if (= (length lanes) 0)
-                (UC_EmptyOc)
-                (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                    (map
-                        (lambda (lane:object{AcquisitionSchemasV10.VCT|VacateTfLane})
-                            (XI_VacateTrueFungibleFromLegs pool-id (at "asset-id" lane) (at "legs" lane)))
-                        lanes)
-                    [])
-            )
-        )
-    )
-    ;;Protection: Class 3 — Custom: P|VCT|RECIPE
-    (defun XI_VacateOrtoFungiblePoolLegs:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string pool-id:string lanes:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}])
-        @doc "OF-lane POOL consumer — no scan. Run XI_VacateOrtoFungibleFromLegs on every pre-scanned DPOF lane \
-            \ (Z|/H| satellite or class-2 standalone) and concatenate. Empty → empty Oc. require P|VCT|RECIPE."
-        (require-capability (P|VCT|RECIPE))
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (if (= (length lanes) 0)
-                (UC_EmptyOc)
-                (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                    (map
-                        (lambda (lane:object{AcquisitionSchemasV10.VCT|VacateNonceLane})
-                            (XI_VacateOrtoFungibleFromLegs patron pool-id (at "asset-id" lane) (at "legs" lane)))
-                        lanes)
-                    [])
-            )
-        )
-    )
-    ;;Protection: Class 3 — Custom: P|VCT|RECIPE
-    (defun XI_VacateCollectablesPoolLegs:object{IgnisCollectorV4.OutputCumulator}
-        (pool-id:string son:bool lanes:[object{AcquisitionSchemasV10.VCT|VacateNonceLane}])
-        @doc "Collectable-lane POOL consumer — no scan. Run XI_VacateCollectablesFromLegs (son) on every \
-            \ pre-scanned DPSF/DPNF lane and concatenate. Empty → empty Oc. require P|VCT|RECIPE."
-        (require-capability (P|VCT|RECIPE))
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-            )
-            (if (= (length lanes) 0)
-                (UC_EmptyOc)
-                (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                    (map
-                        (lambda (lane:object{AcquisitionSchemasV10.VCT|VacateNonceLane})
-                            (XI_VacateCollectablesFromLegs pool-id (at "asset-id" lane) son (at "legs" lane)))
-                        lanes)
-                    [])
-            )
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by XE_ApplyOrtoFungibleStakeDelta,
-    ;;Protection:          XE_BookStakeUnclaimedCounts, XE_CheckpointStakeRps
-    (defun XI_2|VacateOrtoFungibleScoreUnwind:object{IgnisCollectorV4.OutputCumulator}
-        (
-            pool-id:string
-            beneficiary-id:string
-            dpof-id:string
-            nonces:[integer]
-            nonce-amounts:[decimal]
-        )
-        @doc "Level-2 per-beneficiary OF score unwind: settle at the pre-zero RPS, apply the negative OF stake \
-            \ delta across the pool's active scores, book unclaimed counts, and re-checkpoint RPS. Returns the \
-            \ concatenated IGNIS cumulator."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                ;;
-                (settle-bundle:object
-                    (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id)
-                )
-            )
-            (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                [
-                    (XI_3|RpsVacatePreZero beneficiary-id pool-id settle-bundle)
-                    (ref-SCR::XE_ApplyOrtoFungibleStakeDelta
-                        pool-id beneficiary-id dpof-id nonces nonce-amounts false
-                        (ref-AQP::URC_PoolActiveScoreIds pool-id)
-                    )
-                    (RPS.XE_BookStakeUnclaimedCounts beneficiary-id pool-id settle-bundle)
-                    (RPS.XE_CheckpointStakeRps beneficiary-id pool-id settle-bundle)
-                ]
-                []
-            )
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by XE_RefreshCollectableStakeAnchors,
-    ;;Protection:          XE_ApplyCollectableStakeDelta, XE_BookStakeUnclaimedCounts,
-    ;;Protection:          XE_CheckpointStakeRps
-    (defun XI_2|VacateCollectableScoreUnwind:object{IgnisCollectorV4.OutputCumulator}
-        (
-            pool-id:string
-            beneficiary-id:string
-            collectable-id:string
-            son:bool
-            nonces:[integer]
-            nonce-amounts:[integer]
-        )
-        @doc "Level-2 per-beneficiary collectable (SF/NF) score unwind: settle at the pre-zero RPS, refresh the \
-            \ stake anchors, apply the negative collectable stake delta across active scores, book unclaimed \
-            \ counts, and re-checkpoint RPS. Returns the concatenated IGNIS cumulator."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                ;;
-                (settle-bundle:object
-                    (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id)
-                )
-            )
-            (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                [
-                    (XI_3|RpsVacatePreZero beneficiary-id pool-id settle-bundle)
-                    (ref-FVT::XE_RefreshCollectableStakeAnchors beneficiary-id collectable-id son nonces nonce-amounts false)
-                    (ref-SCR::XE_ApplyCollectableStakeDelta
-                        pool-id beneficiary-id collectable-id son nonces nonce-amounts false
-                        (ref-AQP::URC_PoolActiveScoreIds pool-id)
-                    )
-                    (RPS.XE_BookStakeUnclaimedCounts beneficiary-id pool-id settle-bundle)
-                    (RPS.XE_CheckpointStakeRps beneficiary-id pool-id settle-bundle)
-                ]
-                []
-            )
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by XE_OrtoFungiblePoolTracker
-    (defun XI_1|VacateOrtoFungibleUnwindBatch:object{IgnisCollectorV4.OutputCumulator}
-        (
-            pool-id:string
-            dpof-id:string
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-            nonce-amounts-array:[[decimal]]
-        )
-        @doc "Level-1 OF unwind batch: drain each owner row's DPOF pool tracker + beneficiary rollup, then run \
-            \ the level-2 score unwind once per unique beneficiary. Concatenates every leg's IGNIS cumulator."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                ;;
-                (L:integer (length owner-ids))
-                (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
-                (tracker-ocs:[object{IgnisCollectorV4.OutputCumulator}]
-                    (map
-                        (lambda (idx:integer)
-                            (ref-AQP::XE_OrtoFungiblePoolTracker
-                                pool-id
-                                (at idx owner-ids)
-                                (at idx beneficiary-ids)
-                                dpof-id
-                                (at idx nonces-array)
-                                (at idx nonce-amounts-array)
-                                false
-                            )
-                        )
-                        (enumerate 0 (- L 1))
-                    )
-                )
-                (score-ocs:[object{IgnisCollectorV4.OutputCumulator}]
-                    (map
-                        (lambda (beneficiary-id:string)
-                            (let
-                                (
-                                    (merged:object
-                                        (UC_VacateMergeDecimalNonceRowsForBeneficiary
-                                            beneficiary-id beneficiary-ids nonces-array nonce-amounts-array
-                                        )
-                                    )
-                                )
-                                (XI_2|VacateOrtoFungibleScoreUnwind
-                                    pool-id
-                                    beneficiary-id
-                                    dpof-id
-                                    (at "nonces" merged)
-                                    (at "amounts" merged)
-                                )
-                            )
-                        )
-                        unique-beneficiaries
-                    )
-                )
-            )
-            (ref-IGNIS::UDC_ConcatenateOutputCumulators (+ tracker-ocs score-ocs) [])
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by XE_CollectablePoolTracker,
-    ;;Protection:          XE_CollectableBeneficiaryRollup
-    (defun XI_1|VacateCollectableUnwindBatch:object{IgnisCollectorV4.OutputCumulator}
-        (
-            pool-id:string
-            collectable-id:string
-            son:bool
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-            amounts-array:[[integer]]
-        )
-        @doc "Level-1 collectable (SF/NF) unwind batch: drain each owner row's collectable pool tracker + \
-            \ beneficiary rollup, then run the level-2 score unwind once per unique beneficiary. Concatenates \
-            \ every leg's IGNIS cumulator."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                ;;
-                (L:integer (length owner-ids))
-                (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
-                (tracker-ocs:[object{IgnisCollectorV4.OutputCumulator}]
-                    (map
-                        (lambda (idx:integer)
-                            (let
-                                (
-                                    (ns:[integer] (at idx nonces-array))
-                                    (ams:[integer] (at idx amounts-array))
-                                )
-                                (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                                    [
-                                        (ref-AQP::XE_CollectablePoolTracker
-                                            pool-id
-                                            (at idx owner-ids)
-                                            (at idx beneficiary-ids)
-                                            collectable-id
-                                            son
-                                            ns
-                                            ams
-                                            false
-                                        )
-                                        (ref-AQP::XE_CollectableBeneficiaryRollup
-                                            pool-id
-                                            (at idx owner-ids)
-                                            (at idx beneficiary-ids)
-                                            collectable-id
-                                            son
-                                            ns
-                                            ams
-                                            false
-                                        )
-                                    ]
-                                    []
-                                )
-                            )
-                        )
-                        (enumerate 0 (- L 1))
-                    )
-                )
-                (score-ocs:[object{IgnisCollectorV4.OutputCumulator}]
-                    (map
-                        (lambda (beneficiary-id:string)
-                            (let
-                                (
-                                    (merged:object
-                                        (UC_VacateMergeIntNonceRowsForBeneficiary
-                                            beneficiary-id beneficiary-ids nonces-array amounts-array
-                                        )
-                                    )
-                                )
-                                (XI_2|VacateCollectableScoreUnwind
-                                    pool-id
-                                    beneficiary-id
-                                    collectable-id
-                                    son
-                                    (at "nonces" merged)
-                                    (at "amounts" merged)
-                                )
-                            )
-                        )
-                        unique-beneficiaries
-                    )
-                )
-            )
-            (ref-IGNIS::UDC_ConcatenateOutputCumulators (+ tracker-ocs score-ocs) [])
-        )
-    )
-    ;;Protection: Class 3 — Custom: P|VCT|RECIPE
-    (defun XI_VacateOrtoFungibleBatch:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string 
-            pool-id:string
-            dpof-id:string
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-            nonce-amounts-array:[[decimal]]
-        )
-        @doc "Top-level OF vacate batch write (require P|VCT|RECIPE): bulk-transfers each owner's DPOF nonces \
-            \ back out of the pool SC, then runs the level-1 unwind batch (tracker/rollup drain + per-beneficiary \
-            \ score unwind). Concatenates the transfer + unwind IGNIS cumulators."
-        (require-capability (P|VCT|RECIPE))
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                ;;
-                ;; SAME DEFECT, OF LANE. UC_VacateOrtoDestinations is a per-element substitution,
-                ;; not a dedupe -- it answers WHERE each row goes, and two rows can answer the
-                ;; same account. DPOF|S>BULK-MOVE enforces UEV_IzUnique on exactly that list.
-                (bulk:object (UC_VacateMergeNonceRowsByDestination
-                                 (UC_VacateOrtoDestinations owner-ids beneficiary-ids) nonces-array))
-                (bulk-oc:object{IgnisCollectorV4.OutputCumulator}
-                    (ref-DPOF::C_BulkTransfer patron AQP|SC_NAME
-                        (at "destinations" bulk)
-                        dpof-id (at "nonces-array" bulk) true)
-                )
-                (unwind-oc:object{IgnisCollectorV4.OutputCumulator}
-                    (XI_1|VacateOrtoFungibleUnwindBatch
-                        pool-id dpof-id owner-ids beneficiary-ids nonces-array nonce-amounts-array
-                    )
-                )
-            )
-            (ref-IGNIS::UDC_ConcatenateOutputCumulators [bulk-oc unwind-oc] [])
-        )
-    )
-    ;;Protection: Class 3 — Custom: P|VCT|RECIPE
-    (defun XI_VacateCollectableBatch:object{IgnisCollectorV4.OutputCumulator}
-        (
-            pool-id:string
-            collectable-id:string
-            son:bool
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-            amounts-array:[[integer]]
-        )
-        @doc "Top-level collectable (SF/NF) vacate batch write (require P|VCT|RECIPE): bulk-transfers each \
-            \ owner's nonces/amounts back out of the pool SC, then runs the level-1 unwind batch. Concatenates \
-            \ the transfer + unwind IGNIS cumulators."
-        (require-capability (P|VCT|RECIPE))
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
-                ;;
-                ;; THE TRANSFER IS ADDRESSED BY DESTINATION, THE UNWIND BY LEG. Two legs for one
-                ;; owner (he staked to two beneficiaries) are ONE receiver, and a receiver list
-                ;; with a repeat is refused by DPDC-T|S>BULK-TRANSFER's UEV_IzUnique. See
-                ;; UC_VacateMergeIntRowsByDestination for why the legs themselves stay as they are.
-                (bulk:object (UC_VacateMergeIntRowsByDestination owner-ids nonces-array amounts-array))
-                (bulk-oc:object{IgnisCollectorV4.OutputCumulator}
-                    (ref-DPDC-T::C_BulkTransfer
-                        AQP|SC_NAME AQP|SC_NAME (at "destinations" bulk) collectable-id son
-                        (at "nonces-array" bulk) (at "amounts-array" bulk) true
-                    )
-                )
-                (unwind-oc:object{IgnisCollectorV4.OutputCumulator}
-                    (XI_1|VacateCollectableUnwindBatch
-                        pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array
-                    )
-                )
-            )
-            (ref-IGNIS::UDC_ConcatenateOutputCumulators [bulk-oc unwind-oc] [])
-        )
-    )
-    ;; ══ Vacate-v2 FAST-DRAIN batch internals (OF + collectable) — score-free mirrors of the vacate batches ══
-    ;;Protection: Class 1 — Innate protection offered by XE_OrtoFungiblePoolTracker
-    (defun XI_1|DrainOrtoFungibleUnwindBatch:object{IgnisCollectorV4.OutputCumulator}
-        (
-            pool-id:string
-            dpof-id:string
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-            nonce-amounts-array:[[decimal]]
-        )
-        @doc "Vacate-v2 OF DRAIN unwind (no score delta). Phase A per leg: XE_OrtoFungiblePoolTracker(dir=false) \
-            \ clears the tracker rows (nns--/unn-- per whole nonce). Phase B — unn now reflects the drain: settle \
-            \ ONCE each beneficiary whose unn hit 0 (XI_2|SettleBeneficiaryRewardsOnly). OF has NO rollup and NO \
-            \ anchor refresh. NO ApplyStakeDelta — the per-user score stays live for the finalize generation bump. \
-            \ Nested lets force the tracker side effects before the unn==0 gate is read."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (L:integer (length owner-ids))
-                (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
-            )
-            (let
-                (
-                    (tracker-ocs:[object{IgnisCollectorV4.OutputCumulator}]
-                        (map
-                            (lambda (idx:integer)
-                                (ref-AQP::XE_OrtoFungiblePoolTracker
-                                    pool-id (at idx owner-ids) (at idx beneficiary-ids)
-                                    dpof-id (at idx nonces-array) (at idx nonce-amounts-array) false)
-                            )
-                            (enumerate 0 (- L 1))
-                        )
-                    )
-                )
-                (let
-                    (
-                        (settle-ocs:[object{IgnisCollectorV4.OutputCumulator}]
-                            (map
-                                (lambda (beneficiary-id:string)
-                                    (if (= (ref-AQP::UR_AQP|UserUnn pool-id beneficiary-id) 0)
-                                        (XI_2|SettleBeneficiaryRewardsOnly pool-id beneficiary-id)
-                                        (UC_EmptyOc)
-                                    )
-                                )
-                                unique-beneficiaries
-                            )
-                        )
-                    )
-                    (ref-IGNIS::UDC_ConcatenateOutputCumulators (+ tracker-ocs settle-ocs) [])
-                )
-            )
-        )
-    )
-    ;;Protection: Class 3 — Custom: P|VCT|RECIPE
-    (defun XI_DrainOrtoFungibleBatch:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string 
-            pool-id:string
-            dpof-id:string
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-            nonce-amounts-array:[[decimal]]
-        )
-        @doc "Vacate-v2 OF DRAIN batch (require P|VCT|RECIPE): bulk-transfer each owner's DPOF nonces back out of \
-            \ the pool SC, then the drain unwind (tracker-clear + settle-once). NO score delta, NO finalize."
-        (require-capability (P|VCT|RECIPE))
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
-                ;;
-                ;; SAME DEFECT, OF LANE. UC_VacateOrtoDestinations is a per-element substitution,
-                ;; not a dedupe -- it answers WHERE each row goes, and two rows can answer the
-                ;; same account. DPOF|S>BULK-MOVE enforces UEV_IzUnique on exactly that list.
-                (bulk:object (UC_VacateMergeNonceRowsByDestination
-                                 (UC_VacateOrtoDestinations owner-ids beneficiary-ids) nonces-array))
-                (bulk-oc:object{IgnisCollectorV4.OutputCumulator}
-                    (ref-DPOF::C_BulkTransfer patron AQP|SC_NAME
-                        (at "destinations" bulk)
-                        dpof-id (at "nonces-array" bulk) true)
-                )
-                (unwind-oc:object{IgnisCollectorV4.OutputCumulator}
-                    (XI_1|DrainOrtoFungibleUnwindBatch
-                        pool-id dpof-id owner-ids beneficiary-ids nonces-array nonce-amounts-array)
-                )
-            )
-            (ref-IGNIS::UDC_ConcatenateOutputCumulators [bulk-oc unwind-oc] [])
-        )
-    )
-    ;;Protection: Class 1 — Innate protection offered by XE_CollectablePoolTracker,
-    ;;Protection:          XE_CollectableBeneficiaryRollup,
-    ;;Protection:          XE_RefreshCollectableStakeAnchors
-    (defun XI_1|DrainCollectableUnwindBatch:object{IgnisCollectorV4.OutputCumulator}
-        (
-            pool-id:string
-            collectable-id:string
-            son:bool
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-            amounts-array:[[integer]]
-        )
-        @doc "Vacate-v2 collectable (SF/NF) DRAIN unwind (no score delta). Phase A per leg: clear the tracker \
-            \ (XE_CollectablePoolTracker dir=false -> nns--/unn--) + decrement the beneficiary rollup + refresh \
-            \ anchors (per-nonce, delta-based, so per leg). Phase B — unn now reflects the drain: settle ONCE each \
-            \ beneficiary whose unn hit 0. NO ApplyStakeDelta. The anchor refresh does NOT write the per-user deb \
-            \ (verified), so running it in phase A before the last-drain Bank is safe. Nested lets order the \
-            \ tracker side effects before the unn==0 gate."
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                (L:integer (length owner-ids))
-                (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
-            )
-            (let
-                (
-                    (tracker-ocs:[object{IgnisCollectorV4.OutputCumulator}]
-                        (map
-                            (lambda (idx:integer)
-                                (let
-                                    (
-                                        (ns:[integer] (at idx nonces-array))
-                                        (ams:[integer] (at idx amounts-array))
-                                    )
-                                    (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                                        [
-                                            (ref-AQP::XE_CollectablePoolTracker
-                                                pool-id (at idx owner-ids) (at idx beneficiary-ids)
-                                                collectable-id son ns ams false)
-                                            (ref-AQP::XE_CollectableBeneficiaryRollup
-                                                pool-id (at idx owner-ids) (at idx beneficiary-ids)
-                                                collectable-id son ns ams false)
-                                            (ref-FVT::XE_RefreshCollectableStakeAnchors
-                                                (at idx beneficiary-ids) collectable-id son ns ams false)
-                                        ]
-                                        []
-                                    )
-                                )
-                            )
-                            (enumerate 0 (- L 1))
-                        )
-                    )
-                )
-                (let
-                    (
-                        (settle-ocs:[object{IgnisCollectorV4.OutputCumulator}]
-                            (map
-                                (lambda (beneficiary-id:string)
-                                    (if (= (ref-AQP::UR_AQP|UserUnn pool-id beneficiary-id) 0)
-                                        (XI_2|SettleBeneficiaryRewardsOnly pool-id beneficiary-id)
-                                        (UC_EmptyOc)
-                                    )
-                                )
-                                unique-beneficiaries
-                            )
-                        )
-                    )
-                    (ref-IGNIS::UDC_ConcatenateOutputCumulators (+ tracker-ocs settle-ocs) [])
-                )
-            )
-        )
-    )
-    ;;Protection: Class 3 — Custom: P|VCT|RECIPE
-    (defun XI_DrainCollectableBatch:object{IgnisCollectorV4.OutputCumulator}
-        (
-            pool-id:string
-            collectable-id:string
-            son:bool
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-            amounts-array:[[integer]]
-        )
-        @doc "Vacate-v2 collectable DRAIN batch (require P|VCT|RECIPE): bulk-transfer each owner's nonces/amounts \
-            \ back out of the pool SC, then the drain unwind (tracker-clear + rollup + anchor refresh + settle- \
-            \ once). NO score delta, NO finalize."
-        (require-capability (P|VCT|RECIPE))
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
-                ;;
-                ;; THE TRANSFER IS ADDRESSED BY DESTINATION, THE UNWIND BY LEG. Two legs for one
-                ;; owner (he staked to two beneficiaries) are ONE receiver, and a receiver list
-                ;; with a repeat is refused by DPDC-T|S>BULK-TRANSFER's UEV_IzUnique. See
-                ;; UC_VacateMergeIntRowsByDestination for why the legs themselves stay as they are.
-                (bulk:object (UC_VacateMergeIntRowsByDestination owner-ids nonces-array amounts-array))
-                (bulk-oc:object{IgnisCollectorV4.OutputCumulator}
-                    (ref-DPDC-T::C_BulkTransfer
-                        AQP|SC_NAME AQP|SC_NAME (at "destinations" bulk) collectable-id son
-                        (at "nonces-array" bulk) (at "amounts-array" bulk) true
-                    )
-                )
-                (unwind-oc:object{IgnisCollectorV4.OutputCumulator}
-                    (XI_1|DrainCollectableUnwindBatch
-                        pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array)
-                )
-            )
-            (ref-IGNIS::UDC_ConcatenateOutputCumulators [bulk-oc unwind-oc] [])
-        )
-    )
-    ;; [XB]
-    ;;
-    ;; =============================================================================
-    ;; FULL VACATE — one tx: UI-supplied full Legs payload + auto-begin + finalize
-    ;; =============================================================================
-    ;; ═══════════════════════════════════════════════════════════════════════════
-    ;; VACATE REHAUL (phase 4) — agnostic pool-id-only vacate. Legs read ON-CHAIN.
-    ;;   CC_FullVacate(pool-id)  — one-tx, dispatches by aqp-class to per-kind XI_Vacate*Pool.
-    ;;   XB_Vacate{TF,OF,SF,NF}  — external per-kind wrappers over the same XI cores.
-    ;;   (multistep defpact + OF/SF/NF dispatch land in later steps of this phase.)
-    ;; ═══════════════════════════════════════════════════════════════════════════
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          VCT|C>VACATE
-    (defun XB_VacateTrueFungible:object{IgnisCollectorV4.OutputCumulator}
-        (executor:string pool-id:string)
-        @doc "Vacate rehaul — external per-kind TF vacate for a whole pool (both internal + external, hence XB). \
-            \ 2-phase: SCAN every live DPTF lane (URH_VacateTrueFungiblePoolLegs: native + F| frozen) → CONSUME \
-            \ (XI_VacateTrueFungiblePoolLegs). The pool's DPOF satellites (Z|/H|) are vacated by XB_VacateOrtoFungible; \
-            \ use CC_FullVacate to empty a whole pool of any class in one call."
-        (P|UEV_IMC)
-        (with-capability (VCT|C>VACATE executor pool-id)
-            (XI_VacateTrueFungiblePoolLegs pool-id (URH_VacateTrueFungiblePoolLegs pool-id))
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          VCT|C>VACATE
-    (defun XB_VacateOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string pool-id:string dpof-id:string)
-        @doc "Vacate rehaul — external per-kind OF vacate for ONE OF asset of a pool (both internal + external). \
-            \ 2-phase: SCAN that asset's legs (URHC_VacateNonceOwnerRowsRaw) → CONSUME (XI_VacateOrtoFungibleFromLegs). \
-            \ A class-1 pool has TF + ≥1 OF satellite; call per satellite, or use CC_FullVacate for the whole pool."
-        (P|UEV_IMC)
-        (with-capability (VCT|C>VACATE executor pool-id)
-            (XI_VacateOrtoFungibleFromLegs patron pool-id dpof-id
-                (URHC_VacateNonceOwnerRowsRaw pool-id dpof-id VACATE-KIND-OF))
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          VCT|C>VACATE
-    (defun XB_VacateSemiFungible:object{IgnisCollectorV4.OutputCumulator}
-        (executor:string pool-id:string dpsf-id:string)
-        @doc "Vacate rehaul — external per-kind DPSF (semi-fungible collection) vacate for ONE collectable of a \
-            \ pool. 2-phase: SCAN (URHC_VacateNonceOwnerRowsRaw, DPSF) → CONSUME (XI_VacateCollectablesFromLegs, \
-            \ son=true). Use CC_FullVacate to empty the whole pool in one call."
-        (P|UEV_IMC)
-        (with-capability (VCT|C>VACATE executor pool-id)
-            (XI_VacateCollectablesFromLegs pool-id dpsf-id true
-                (URHC_VacateNonceOwnerRowsRaw pool-id dpsf-id VACATE-KIND-DPSF))
-        )
-    )
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          VCT|C>VACATE
-    (defun XB_VacateNonFungible:object{IgnisCollectorV4.OutputCumulator}
-        (executor:string pool-id:string dpnf-id:string)
-        @doc "Vacate rehaul — external per-kind DPNF (non-fungible collection) vacate for ONE collectable of a \
-            \ pool. 2-phase: SCAN (URHC_VacateNonceOwnerRowsRaw, DPNF) → CONSUME (XI_VacateCollectablesFromLegs, \
-            \ son=false). Use CC_FullVacate to empty the whole pool in one call."
-        (P|UEV_IMC)
-        (with-capability (VCT|C>VACATE executor pool-id)
-            (XI_VacateCollectablesFromLegs pool-id dpnf-id false
-                (URHC_VacateNonceOwnerRowsRaw pool-id dpnf-id VACATE-KIND-DPNF))
-        )
-    )
-    ;;{5.7}  User [A/C]
-    ;; [C]   client
-    (defun CC_FullVacate:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string pool-id:string)
-        @doc "HEAVY (R3 CC_) AGNOSTIC single-tx full vacate: input is JUST the pool-id. Clean 2-PHASE per aqp-class: \
-            \ PHASE 1 URH_Vacate*PoolLegs SCANs the pool's legs (grouped by asset-lane); PHASE 2 XI_Vacate*PoolLegs \
-            \ CONSUMEs them. TF-FAMILY (class 0 LP farm / class 1 DPTF family) is MULTI-LANE — up to native TF + F| \
-            \ frozen TF + Z|/H| DPOF satellites (class 0 stakes a Z| sleeping-LP DPOF too, NOT TF-only) — so it runs \
-            \ BOTH the TF pair AND the OF pair. class 2 → OF; class 3 → DPSF; class 4 → DPNF. Empty lanes no-op. \
-            \ Owner-gated (VCT|C>VACATE). \
-            \ \
-            \ ENDS WITH STAKE DISABLED, AND SETS NO VACATE FLAG. Added 2026-10-30; it previously did neither, \
-            \ so the one path that empties a pool outright was also the only one that left it OPEN. Owner: \
-            \ 'you vacate, pool end up empty and blocked from stacking'. \
-            \ \
-            \ NO FLAG, DELIBERATELY. The multi-tx campaign sets vacate-in-progress so an observer between \
-            \ batches can see work in flight; here there is no between. Setting and clearing it inside one \
-            \ transaction is invisible to every observer and costs two writes, so this states the fact that \
-            \ IS observable — the pool is empty and shut — and nothing else. \
-            \ \
-            \ NOR DOES IT FREEZE THE FVTs, for the same reason: the campaign freezes collect+inject because a \
-            \ drain spanning blocks would race them, and a single transaction cannot be raced."
-        (P|UEV_IMC)
-        (let
-            (
-                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (c:integer (ref-AQP::UR_AQP|PoolAqpClass pool-id))
-                (son:bool (= c 3))
-            )
-            ;; aqp-class validity is enforced inside VCT|C>VACATE (all validation lives in the cap).
-            (with-capability (VCT|C>VACATE executor pool-id)
-                ;;SHUT THE POOL FIRST, not last. The legs below settle rewards and refresh anchors for every
-                ;;beneficiary, and those read pool state; closing the door before any of it runs means the
-                ;;post-condition does not depend on which branch the class takes. Guarded, because
-                ;;XB_SetPoolStakeEnabled on an already-disabled pool is a wasted write on the common case of
-                ;;vacating a pool that was stopped first.
-                (if (ref-AQP::UR_AQP|PoolStakeEnabled pool-id)
-                    (ref-AQP::XB_SetPoolStakeEnabled pool-id false)
-                    true
-                )
-                (if (or (= c 0) (= c 1))
-                    ;; TF-family: scan+consume the DPTF lanes AND the DPOF satellite lanes
-                    (ref-IGNIS::UDC_ConcatenateOutputCumulators
-                        [
-                            (XI_VacateTrueFungiblePoolLegs pool-id (URH_VacateTrueFungiblePoolLegs pool-id))
-                            (XI_VacateOrtoFungiblePoolLegs patron pool-id (URH_VacateOrtoFungiblePoolLegs pool-id))
-                        ]
-                        [])
-                    (if (= c 2)
-                        (XI_VacateOrtoFungiblePoolLegs patron pool-id (URH_VacateOrtoFungiblePoolLegs pool-id))
-                        (XI_VacateCollectablesPoolLegs pool-id son (URH_VacateCollectablesPoolLegs pool-id son))
-                    )
-                )
-            )
-        )
-    )
-    ;; ═══════════════════════════════════════════════════════════════════════════
-    ;; PHASE 2 — Cp_BatchVacate<Kind>: one tx of a UI-sliced multi-tx campaign. The UI dirty-reads the
-    ;; URH_Vacate*PoolLegs scanners, splits into disjoint gas-bounded slices (across legs; within a leg by nonces
-    ;; for nonce kinds), and fires one Cp_BatchVacate<Kind> per slice. Each: validate the slice vs the LIVE tracker
-    ;; + owner-gate (VCT|C>LEGS-*-VACATE), EnsureVacateBegun (first tx freezes stake/unstake pool-side + collect/
-    ;; inject on the pool's FVTs), consume the slice, then MaybeFinalizeVacate with finalize=true (auto — honoured
-    ;; only when URC_PoolFullyVacated, i.e. the genuinely-last batch, which then unfreezes). Serial block execution
-    ;; makes this conflict-free; split beneficiaries drain incrementally.
-    ;; ═══════════════════════════════════════════════════════════════════════════
-    (defun CCp_BatchVacateOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string 
-            pool-id:string
-            dpof-id:string
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-        )
-        @doc "OF batch vacate (one UI slice). Amounts are resolved from the live tracker (whole-nonce), so the UI \
-            \ passes only owner/beneficiary/nonce arrays. Validates the slice + owner (VCT|C>LEGS-ORTO-FUNGIBLE-VACATE, \
-            \ auto-finalize), EnsureVacateBegun (freeze if first), XI_VacateOrtoFungibleBatch, then MaybeFinalizeVacate \
-            \ true (unfreezes + finalizes only when the whole pool is empty)."
-        (P|UEV_IMC)
-        (let
-            (
-                (of-amounts:[[decimal]]
-                    (URC_ResolveOfDecimalAmountsFromTracker pool-id dpof-id owner-ids beneficiary-ids nonces-array)
-                )
-            )
-            (with-capability
-                (VCT|C>LEGS-ORTO-FUNGIBLE-VACATE
-                    pool-id dpof-id owner-ids beneficiary-ids nonces-array of-amounts true
-                )
-                (XI_EnsureVacateBegun pool-id)
-                (let
-                    (
-                        (oc:object{IgnisCollectorV4.OutputCumulator}
-                            (XI_VacateOrtoFungibleBatch
-                                patron pool-id dpof-id owner-ids beneficiary-ids nonces-array of-amounts
-                            )
-                        )
-                    )
-                    (XI_MaybeFinalizeVacate pool-id dpof-id VACATE-KIND-OF true)
-                    oc
-                )
-            )
-        )
-    )
-    (defun CCp_BatchVacateTrueFungible:object{IgnisCollectorV4.OutputCumulator}
-        (
-            pool-id:string
-            dptf-id:string
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            amounts:[decimal]
-        )
-        @doc "TF batch vacate (one UI slice). Validate the slice + owner (VCT|C>LEGS-TRUE-FUNGIBLE-VACATE, \
-            \ auto-finalize), EnsureVacateBegun (freeze if first), consume (UC_TfLegsFromParallelArrays → \
-            \ XI_VacateTrueFungibleFromLegs), MaybeFinalizeVacate true (unfreezes + finalizes only when the pool \
-            \ is fully empty)."
-        (P|UEV_IMC)
-        (with-capability
-            (VCT|C>LEGS-TRUE-FUNGIBLE-VACATE pool-id dptf-id owner-ids beneficiary-ids amounts true)
-            (XI_EnsureVacateBegun pool-id)
-            (let
-                (
-                    (oc:object{IgnisCollectorV4.OutputCumulator}
-                        (XI_VacateTrueFungibleFromLegs pool-id dptf-id
-                            (UC_TfLegsFromParallelArrays owner-ids beneficiary-ids amounts))
-                    )
-                )
-                (XI_MaybeFinalizeVacate pool-id dptf-id VACATE-KIND-TF true)
-                oc
-            )
-        )
-    )
-    (defun CCp_BatchDrainTrueFungible:object{IgnisCollectorV4.OutputCumulator}
-        (
-            pool-id:string
-            dptf-id:string
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            amounts:[decimal]
-        )
-        @doc "Vacate-v2 FAST-DRAIN: one TF batch that returns assets to owners and preserves each fully-drained \
-            \ beneficiary's rewards, but does NOT touch scores and does NOT finalize. Same validation + owner gate \
-            \ as CCp_BatchVacateTrueFungible (VCT|C>LEGS-TRUE-FUNGIBLE-VACATE, finalize=false), EnsureVacateBegun \
-            \ (freeze if first), then XI_DrainTrueFungibleFromLegs (per-leg transfer+tracker-zero+rollup; \
-            \ settle-once for beneficiaries whose last position drained). The pool stays FROZEN until \
-            \ C_FinalizeVacate nukes the scores (generation bump + aggregate zero) once nns==0. Commit-forward: v1 \
-            \ CCp_BatchVacateTrueFungible remains the abortable/score-delta path."
-        (P|UEV_IMC)
-        (with-capability
-            (VCT|C>LEGS-TRUE-FUNGIBLE-VACATE pool-id dptf-id owner-ids beneficiary-ids amounts false)
-            (XI_EnsureVacateBegun pool-id)
-            (XI_DrainTrueFungibleFromLegs pool-id dptf-id
-                (UC_TfLegsFromParallelArrays owner-ids beneficiary-ids amounts))
-        )
-    )
-    (defun CCp_BatchDrainOrtoFungible:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string 
-            pool-id:string
-            dpof-id:string
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-        )
-        @doc "Vacate-v2 FAST-DRAIN OF batch: return each owner's DPOF nonces + preserve each fully-drained \
-            \ beneficiary's rewards, but does NOT touch scores and does NOT finalize. Amounts resolved from the \
-            \ live tracker (whole-nonce). Same validation + owner gate as CCp_BatchVacateOrtoFungible \
-            \ (VCT|C>LEGS-ORTO-FUNGIBLE-VACATE, finalize=false), EnsureVacateBegun (freeze if first), then \
-            \ XI_DrainOrtoFungibleBatch. Pool stays FROZEN until C_FinalizeVacate nukes scores once nns==0. \
-            \ Commit-forward; v1 CCp_BatchVacateOrtoFungible remains the abortable/score-delta path."
-        (P|UEV_IMC)
-        (let
-            (
-                (of-amounts:[[decimal]]
-                    (URC_ResolveOfDecimalAmountsFromTracker pool-id dpof-id owner-ids beneficiary-ids nonces-array)
-                )
-            )
-            (with-capability
-                (VCT|C>LEGS-ORTO-FUNGIBLE-VACATE
-                    pool-id dpof-id owner-ids beneficiary-ids nonces-array of-amounts false
-                )
-                (XI_EnsureVacateBegun pool-id)
-                (XI_DrainOrtoFungibleBatch patron pool-id dpof-id owner-ids beneficiary-ids nonces-array of-amounts)
-            )
-        )
-    )
-    (defun CCp_BatchDrainCollectable:object{IgnisCollectorV4.OutputCumulator}
-        (
-            pool-id:string
-            collectable-id:string
-            son:bool
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-            amounts-array:[[integer]]
-        )
-        @doc "Vacate-v2 FAST-DRAIN collectable (SF son=true / NF son=false) batch: return each owner's nonces + \
-            \ preserve each fully-drained beneficiary's rewards, but does NOT touch scores and does NOT finalize. \
-            \ Same validation + owner gate as CCp_BatchVacateCollectables (VCT|C>LEGS-COLLECTABLE-VACATE, \
-            \ finalize=false), EnsureVacateBegun (freeze if first), then XI_DrainCollectableBatch. Pool stays \
-            \ FROZEN until C_FinalizeVacate nukes scores once nns==0. Commit-forward; v1 CCp_BatchVacateCollectables \
-            \ remains the abortable/score-delta path."
-        (P|UEV_IMC)
-        (with-capability
-            (VCT|C>LEGS-COLLECTABLE-VACATE
-                pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array false
-            )
-            (XI_EnsureVacateBegun pool-id)
-            (XI_DrainCollectableBatch
-                pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array)
-        )
-    )
-    (defun CCp_BatchVacateCollectables:object{IgnisCollectorV4.OutputCumulator}
-        (
-            pool-id:string
-            collectable-id:string
-            son:bool
-            owner-ids:[string]
-            beneficiary-ids:[string]
-            nonces-array:[[integer]]
-            amounts-array:[[integer]]
-        )
-        @doc "DPSF (son=true) / DPNF (son=false) batch vacate (one UI slice). Validate the slice + owner \
-            \ (VCT|C>LEGS-COLLECTABLE-VACATE, auto-finalize), EnsureVacateBegun (freeze if first), \
-            \ XI_VacateCollectableBatch, MaybeFinalizeVacate true (unfreezes + finalizes only when the pool is \
-            \ fully empty)."
-        (P|UEV_IMC)
-        (with-capability
-            (VCT|C>LEGS-COLLECTABLE-VACATE
-                pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array true
-            )
-            (XI_EnsureVacateBegun pool-id)
-            (let
-                (
-                    (oc:object{IgnisCollectorV4.OutputCumulator}
-                        (XI_VacateCollectableBatch
-                            pool-id collectable-id son owner-ids beneficiary-ids nonces-array amounts-array
-                        )
-                    )
-                )
-                (XI_MaybeFinalizeVacate pool-id collectable-id
-                    (if son VACATE-KIND-DPSF VACATE-KIND-DPNF) true)
-                oc
-            )
-        )
-    )
-    (defun C_AbortVacate:object{IgnisCollectorV4.OutputCumulator} (patron:string executor:string pool-id:string)
-        @doc "Clear vacate-in-progress; stake stays disabled (ops: C_EnablePoolStake). \
-            \ \
-            \ Executor: PROVEN INDIRECTLY, and named. VCT|C>ABORT-VACATE-POOL runs \
-            \ CAP_VctVacatePoolOwner, which enforces ownership of the DERIVED \
-            \ (URC_AqpOwnerKonto pool-id) and names no actor -- HANDOFF 4g -- and \
-            \ UEV_ExecutorIzVacatePoolOwner binds the declared executor to that same owner. \
-            \ (patron/executor canon 2.2, 2026-09-22.)"
-        (P|UEV_IMC)
-        (with-capability (VCT|C>ABORT-VACATE-POOL executor pool-id)
-            (XI_ClearVacateInProgress pool-id)
-            (UC_EmptyOc)
-        )
-    )
-    (defun C_FinalizeVacate:object{IgnisCollectorV4.OutputCumulator}
-        (patron:string executor:string pool-id:string)
-        @doc "Vacate-v2 FINALIZE (the nuke) — commit-forward terminal step of a v2 campaign. After the pool has \
-            \ been fully drained (nns==0) via Cp_BatchDrain*, bulk-zero every employed score's aggregates + bump \
-            \ their vacate-generation (lazily invalidating all per-user rows — the drained beneficiaries were \
-            \ already settled during the drain), then clear vacate-in-progress and unfreeze the pool's FVTs. \
-            \ Pool-owner + nns==0 gated (in the cap). v1 Cp_BatchVacate* auto-finalizes instead. \
-            \ \
-            \ STAKE IS NOT RE-ENABLED — see XI_MaybeFinalizeVacate for the ruling. Every exit from a vacate \
-            \ campaign now leaves the pool shut and the owner reopens it deliberately with C_EnablePoolStake."
-        (P|UEV_IMC)
-        (with-capability (VCT|C>FINALIZE-VACATE executor pool-id)
-            (let
-                (
-                    (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                )
-                ;; 1] nuke each employed score: bulk-zero aggregates + bump vacate-generation (≤7 point writes)
-                (map
-                    (lambda (score-id:string) (ref-SCR::XE_NukeScoreForVacate score-id))
-                    (ref-AQP::URC_PoolActiveScoreIds pool-id)
-                )
-                ;; 2] finalize the pool: clear vacate-in-progress and unfreeze the pool's FVTs. STAKE STAYS
-                ;;    DISABLED — the owner reopens with C_EnablePoolStake once the score work is done.
-                (ref-AQP::XE_SetVacateJobState pool-id false)
-                (XI_SetPoolFvtsVacateFrozen pool-id false)
-                (URCi_FinalizeVacate)
-            )
-        )
-    )
-
-)
-
-;; --- tables for 06_VCT.pact (2 defined) ---
-;; UPGRADE MODE: this module is assumed already deployed, so its
-;; tables already exist and (create-table) would ABORT the whole
-;; transaction. They are listed here, commented, for reference.
-;; If any of these is NEW since the last deploy, uncomment JUST it.
-;; (create-table P|T)
-;; (create-table P|MT)
-
-;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact ==========
-;; Deploy: load THIS file — interface + module ship together (model: 1_SOVEREIGN/STAGE_01/2_Core/20_MTX-SWP.pact).
-;; Holds ALL AQP multi-transaction (defpact) functions. M3 #12 (deb-staleness): the spike-fallback inject.
-;;
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
-;; AqpMtxV2: already deployed and unchanged -- see LIVE_INTERFACES
-
-;;
-(module MTX-AQP GOV
-    @doc "Holds all AQP multi-transaction (defpact) flows. Provides C_2|Inject — a 2-step \
-        \ enforced-fresh vault/treasury reward inject that is the spike fallback for \
-        \ AQP-FVT::CC_Inject when the deb-stale staker set exceeds one tx — and \
-        \ C_2|SweepRevokeAnchor — a 2-step paginated re-score sweep that retires an employed \
-        \ anchor. Each step atomically fixes/recomputes a bounded window of holders via \
-        \ AQP-FVT XE_ building blocks under its own policy caller guard."
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
-    (implements OuronetPolicyV2)
-    (implements AqpMtxV2)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;
-    (defconst GOV|MD_MTX-AQP                            (keyset-ref-guard (GOV|Demiurgoi)))
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    (defcap GOV ()                                      (compose-capability (GOV|MTX-AQP_ADMIN)))
-    (defcap GOV|MTX-AQP_ADMIN ()
-        (let
-            (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
-                (master:string "Ѻ.éXødVțrřĄθ7ΛдUŒjeßćιiXTПЗÚĞqŸœÈэαLżØôćmч₱ęãΛě$êůáØCЗшõyĂźςÜãθΘзШË¥şEÈnxΞЗÚÏÛjDVЪжγÏŽнăъçùαìrпцДЖöŃȘâÿřh£1vĎO£κнβдłпČлÿáZiĐą8ÊHÂßĎЩmEBцÄĎвЙßÌ5Ï7ĘŘùrÑckeñëδšПχÌàî")
-                (g1:guard GOV|MD_MTX-AQP)
-                (g2:guard (ref-DALOS::UR_AccountGuard master))
-            )
-            (enforce-one
-                "MTX-AQP Ownership not verified"
-                [
-                    (enforce-guard g1)
-                    (enforce-guard g2)
-                ]
-            )
-        )
-    )
-    ;;{G5}  functions
-    (defun GOV|Demiurgoi ()
+    (defun GOV|DEMIPAD|SC_NAME ()
         (let
             (
-                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
             )
-            (ref-DALOS::GOV|Demiurgoi)
+            (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME)
         )
     )
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
     (defconst P|I                                       (P|Info))
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;
     (deftable P|T:{OuronetPolicyV2.P|S})
     (deftable P|MT:{OuronetPolicyV2.P|MS})
-    ;;{P4}  capabilities
-    (defcap P|MTX-AQP|CALLER ()
+    (defcap P|SPARK|CALLER ()
         true
     )
-    (defcap P|MTX-AQP|REMOTE-GOV ()
+    (defcap P|PAD-SPARK|REMOTE-GOV ()
         true
     )
     (defcap P|SECURE-CALLER ()
-        (compose-capability (P|MTX-AQP|CALLER))
+        (compose-capability (P|SPARK|CALLER))
         (compose-capability (SECURE))
     )
-    (defcap P|DT ()
-        (compose-capability (P|MTX-AQP|REMOTE-GOV))
-        (compose-capability (P|MTX-AQP|CALLER))
-    )
-    ;;{P5}  functions
     (defun P|Info ()
         (let
             (
@@ -3840,17 +111,6 @@
         (at "policy" (read P|T policy-name ["policy"]))
     )
     (defun P|UR_IMP:[guard] ()
-        ;;DEFAULT ADDED 2026-09-14 (owner ruling). This was a bare `read`, which RAISES
-        ;;`No value found in table <M>_P|MT for key: InterModulePolicies` when the row does not
-        ;;exist -- i.e. before ANY module has registered. P|UEV_IMC is built on this, so in that
-        ;;window the inter-module gate answered with a raw table error naming a row key instead of
-        ;;refusing cleanly. Surfaced by the X-01 repair, which removed the harness registration
-        ;;that had been creating the row as a side effect.
-        ;;
-        ;;The default is the module's OWN SECURE capability guard, which is exactly what
-        ;;P|A_AddIMP already seeds the row with. So reader and writer now agree on what an
-        ;;unregistered policy list contains, and the gate's answer is the same before and after
-        ;;the first registration: satisfiable only from inside this module.
         (with-default-read P|MT P|I
             {"m-policies" : [(create-capability-guard (SECURE))]}
             {"m-policies" := mp}
@@ -3866,7 +126,7 @@
         )
     )
     (defun P|A_Add (policy-name:string policy-guard:guard)
-        (with-capability (GOV|MTX-AQP_ADMIN)
+        (with-capability (GOV|SPARK_ADMIN)
             (write P|T policy-name
                 {"policy" : policy-guard}
             )
@@ -3876,11 +136,10 @@
         @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
             \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
             \ a second time. See OuronetPolicyV2 for why that is load-bearing."
-        (with-capability (GOV|MTX-AQP_ADMIN)
+        (with-capability (GOV|SPARK_ADMIN)
             (let
                 (
                     (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
                     (dg:guard (create-capability-guard (SECURE)))
                 )
                 (with-default-read P|MT P|I
@@ -3902,11 +161,10 @@
         @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
             \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
             \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
-        (with-capability (GOV|MTX-AQP_ADMIN)
+        (with-capability (GOV|SPARK_ADMIN)
             (let
                 (
                     (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
                     (dg:guard (create-capability-guard (SECURE)))
                 )
                 (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
@@ -3924,7 +182,7 @@
         @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
             \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
             \ the module can no longer reach its own P|UEV_IMC-gated functions."
-        (with-capability (GOV|MTX-AQP_ADMIN)
+        (with-capability (GOV|SPARK_ADMIN)
             (let
                 (
                     (dg:guard (create-capability-guard (SECURE)))
@@ -3939,80 +197,3078 @@
     (defun P|A_Define ()
         (let
             (
-                (ref-P|FVT:module{OuronetPolicyV2} AQP-FVT)
-                (ref-P|RPS:module{OuronetPolicyV2} RPS)
-                (ref-P|IGNIS:module{OuronetPolicyV2} IGNIS)
-                (mg:guard (create-capability-guard (P|MTX-AQP|CALLER)))
+                (ref-P|DPTF:module{OuronetPolicyV2} DPTF)
+                (ref-P|TFT:module{OuronetPolicyV2} TFT)
+                (ref-P|VST:module{OuronetPolicyV2} VST)
+                (ref-P|DPAD:module{OuronetPolicyV2} DEMIPAD)
+                (mg:guard (create-capability-guard (P|SPARK|CALLER)))
             )
-            ;; MTX-AQP calls AQP-FVT's XE_ building blocks (P|UEV_IMC) — register as an allowed IMC caller.
-            ;; (The re-score sweep's ANK/POOL calls live in AQP-FVT::CC_SweepRevokeAnchor, which is already in
-            ;;  ANK's + POOL's IMP — so MTX-AQP itself does not call ANK/POOL directly.)
-            (ref-P|FVT::P|A_AddIMP mg)
-            ;; #75 B': the deb-fix + re-score defpacts now drive RPS::XE_FvtFixUserChunk /
-            ;; XE_FvtSweepRecomputeChunk (moved to the RPS reward engine) — register on RPS IMP too.
-            (ref-P|RPS::P|A_AddIMP mg)
-            ;;IGNIS RESTRUCTURE 2026-09-20: the collectors became protected X_ functions
-            ;;behind `P|UEV_IMC`, so every module that bills must be a registered IMP peer
-            ;;of IGNIS or the fee call dies with "None of the guards passed".
-            (ref-P|IGNIS::P|A_AddIMP mg)
+            (ref-P|DPAD::P|A_Add
+                "SPARK|RemoteGov"
+                (create-capability-guard (P|PAD-SPARK|REMOTE-GOV))
+            )
+            (ref-P|DPTF::P|A_AddIMP mg)
+            (ref-P|TFT::P|A_AddIMP mg)
+            (ref-P|VST::P|A_AddIMP mg)
+            (ref-P|DPAD::P|A_AddIMP mg)
         )
     )
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
+    (defconst DEMIPAD|SC_NAME                           (GOV|DEMIPAD|SC_NAME))
+    (defconst SPARK|INFO                                (CT_Info))
     (defconst BAR                                       (CT_Bar))
-    (defconst EOC                                       (CT_EmptyCumulator))
-    ;; Per-step fix capacity (deb-staleness sweep). CALIBRATION-GATED: size N against the measured gas of one
-    ;; (settle+refresh+mirror-resync) fix + the O(present-users) scan that shares the step, staying under ~2M.
-    ;; Placeholder pending real-state measurement (design §2.7 / Pre-build calibration). Start conservative.
-    (defconst N_FIX:integer 400)
-    ;; Per-step recompute capacity (re-score SWEEP). CALIBRATION-GATED — size N_SWEEP against the measured gas of one
-    ;; holder recompute (settle → aggregate/lane refold → deb + mirror) plus the O(present) window scan it shares,
-    ;; staying under ~2M. The sweep unit is HEAVIER than the inject fix (deeper refold), so N_SWEEP < N_FIX.
-    ;; Placeholder pending real-state measurement (design §2.7 / Pre-build calibration).
-    (defconst N_SWEEP:integer 300)
-    ;;{3.2}  schemas
-    ;;{3.3}  tables
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;
+    (defschema SPARK|PropertiesSchema
+        spark-id:string
+    )
+    (deftable SPARK|T|Properties:{SPARK|PropertiesSchema})
     (defcap SECURE ()
         true
     )
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    (defcap MTX-AQP|C>INJECT (patron:string fvt-id:string reward-dptf-id:string amount:decimal)
-        @doc "Protects the MTX|n|C_Inject multistep flow. Composes P|SECURE-CALLER so P|MTX-AQP|CALLER is ACTIVE \
-            \ while the steps call AQP-FVT's XE_ building blocks (FVT's P|UEV_IMC checks MTX-AQP's registered caller \
-            \ guard — see P|A_Define). Acquired fresh per step (steps are separate txs; the pact-id gates continuation)."
-        @event
-        (compose-capability (P|SECURE-CALLER))
-    )
-    (defcap MTX-AQP|C>SWEEP-REVOKE (patron:string executor:string anchor-id:string)
-        @doc "Protects the MTX|n|C_SweepRevokeAnchor multistep flow. Composes P|SECURE-CALLER so P|MTX-AQP|CALLER is \
-            \ ACTIVE while the steps call AQP-FVT's XE_ bracket (freeze/revoke/unfreeze) + recompute-chunk building \
-            \ blocks (FVT's P|UEV_IMC checks MTX-AQP's registered caller guard — see P|A_Define). Acquired fresh per \
-            \ step (steps are separate txs; the pact-id gates continuation). The anchor owner (= anchored-asset \
-            \ owner) is enforced downstream inside ANK|XE>SWEEP-REVOKE; the EXECUTOR is pinned to that same \
-            \ authority here, via ANK's shared disjunction helper rather than a second copy of the rule."
+    (defcap SPARK|C>BUY (sparks-amount:integer)
         @event
         (let
             (
-                (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (spark-id:string (UR_SparkID))
+                (remaining-supply:decimal (ref-DPTF::UR_AccountSupply spark-id DEMIPAD|SC_NAME))
+                (amount:decimal (dec sparks-amount))
             )
-            (ref-ANK::UEV_ExecutorIzAnchorAuthority executor anchor-id)
+            (enforce (<= amount remaining-supply) "Remaining Amount surpassed!")
+            (compose-capability (P|PAD-SPARK|REMOTE-GOV))
+            (compose-capability (P|SECURE-CALLER))
         )
-        (compose-capability (P|SECURE-CALLER))
     )
-    ;;{C4}  Ownership [gold]
+    (defcap SPARK|C>REEDEM-ALL (account-to-redeem:string)
+        @event
+        (let
+            (
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (spark-id:string (UR_SparkID))
+                (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
+            )
+            (compose-capability (SPARK|C>X_REEDEM account-to-redeem supply))
+        )
+    )
+    (defcap SPARK|C>REEDEM-FEW (account-to-redeem:string redemption-quantity:decimal)
+        @event
+        (compose-capability (SPARK|C>X_REEDEM account-to-redeem redemption-quantity))
+    )
+    (defcap SPARK|C>X_REEDEM (account-to-redeem:string redemption-quantity:decimal)
+        (compose-capability (GOV|SPARK_ADMIN))
+        (let
+            (
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (spark-id:string (UR_SparkID))
+                (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
+            )
+            (ref-DPTF::CAP_Owner spark-id)
+            (enforce 
+                (and
+                    (> redemption-quantity 0.0)
+                    (<= redemption-quantity supply)
+                )
+                "Invalid Redemmption Amount"
+            )
+            (compose-capability (P|SECURE-CALLER))
+            (compose-capability (P|PAD-SPARK|REMOTE-GOV))
+        )
+    )
+    (defun CT_Info ()                                   (at 0 ["spark-data-key"]))
+    (defun CT_Bar ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_BAR)
+        )
+    )
+    (defun UR_SparkID:string ()
+        (at "spark-id" (read SPARK|T|Properties SPARK|INFO ["spark-id"]))
+    )
+    (defun UR_BoostPromille:decimal ()
+        (let
+            (
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+            )
+            (at "boost" (ref-DEMIPAD::UR_Price (UR_SparkID)))
+        )
+    )
+    (defun UR_IzOpenForBusiness:bool ()
+        (let
+            (
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+            )
+            (ref-DEMIPAD::UR_OpenForBusiness (UR_SparkID))
+        )
+    )
+    (defun UR_FrozenSparkID:string ()
+        (let
+            (
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+            )
+            (ref-DPTF::UR_Frozen (UR_SparkID))
+        )
+    )
+    (defun UR_Sparks (account:string)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (spark-id:string (UR_SparkID))
+                (f-spark-id:string (UR_FrozenSparkID))
+            )
+            {"spark-id"         : spark-id
+            ,"f-spark-id"       : f-spark-id
+            ,"spark-supply"     : (ref-DPTF::UR_AccountSupply spark-id account)
+            ,"f-spark-supply"   : (ref-DPTF::UR_AccountSupply f-spark-id account)
+            ,"iz-sale"          : (UR_IzOpenForBusiness)
+            ,"boost-promile"    : (UR_BoostPromille)
+            ,"left-for-sale"    : (ref-DPTF::UR_AccountSupply spark-id DEMIPAD|SC_NAME)
+            ,"sparks-supply"    : (ref-DPTF::UR_Supply spark-id)
+            ,"f-sparks-supply"  : (ref-DPTF::UR_Supply f-spark-id)
+            ,"stoa-spark-cost"   : (URC_SparkCost)
+            ,"redemption-value" : (URC_SparkRedemptionCost)
+            ,"native-max"       : (URC_GetMaxBuy account true)
+            ,"wstoa-max"         : (URC_GetMaxBuy account false)
+            ,"account-ignis"    : (ref-DPTF::UR_AccountSupply (ref-DALOS::UR_IgnisID) account)
+            ,"ignis-collection" : (ref-DALOS::UR_VirtualToggle)}
+        )
+    )
+    (defun URC_GetMaxBuy:integer (account:string native:bool)
+        @doc "Returns the maximum amount of Tokens that can still be bought \
+            \ Considering the amount left, and the User Funds"
+        (let
+            (
+                (ref-coin:module{stoa-ns.fungible-v1} coin)
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
+                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
+                (k-account:string (ref-DALOS::UR_AccountStoa account))
+                (wstoa:string (ref-DALOS::UR_WrappedStoaID))
+                (spark-id:string (UR_SparkID))
+                (spark-price:decimal (at "pid" (ref-DEMIPAD::UR_Price spark-id)))
+                (still-for-sale:decimal (ref-DPTF::UR_AccountSupply spark-id DEMIPAD|SC_NAME))
+                (client-stoa-supply:decimal
+                    (if native
+                        (ref-coin::get-balance k-account)
+                        (ref-DPTF::UR_AccountSupply wstoa account)
+                    )
+                )
+                (client-stoa-value-in-dollarz:decimal (floor (* client-stoa-supply stoa-pid) 2))
+                (can-buy-with-client-supply:decimal (floor (/ client-stoa-value-in-dollarz spark-price)))
+            )
+            (floor
+                (if (<= can-buy-with-client-supply still-for-sale)
+                    can-buy-with-client-supply
+                    still-for-sale
+                )
+            )
+        )
+    )
+    (defun URC_SparkCost:decimal ()
+        @doc "Returns the amount of STOA that is needed to pay for one Token"
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
+                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
+                (spark-id:string (UR_SparkID))
+                (spark-price:decimal (at "pid" (ref-DEMIPAD::UR_Price spark-id)))
+            )
+            (floor (/ spark-price stoa-pid) stoa-prec)
+        )
+    )
+    (defun URC_SparkRedemptionCost:decimal ()
+        @doc "Returns the amount of STOA|WSTOA a single Token can be redeemed for."
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
+                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
+                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
+                (boost:decimal (UR_BoostPromille))
+            )
+            (floor (/ (+ 1.0 (/ boost 1000.0)) stoa-pid) stoa-prec)
+        )
+    )
+    (defun URC_CustomSparkRedemptionCost:decimal (custom-stoa-pid:decimal)
+        @doc "Returns the amount of STOA|WSTOA a single Token can be redeemed for."
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
+                (boost:decimal (UR_BoostPromille))
+            )
+            (floor (/ (+ 1.0 (/ boost 1000.0)) custom-stoa-pid) stoa-prec)
+        )
+    )
+    (defun URC_AccountRedemptionAmount:decimal (account:string)
+        @doc "Returns Account Redemption Amount"
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (spark-id:string (UR_SparkID))
+                (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account))
+                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
+                (rc:decimal (URC_SparkRedemptionCost))
+            )
+            (floor (* supply rc) stoa-prec)
+        )
+    )
+    (defun URC_SparkAmountCosts:object{DemiourgosLaunchpadV3.Costs} (amount:integer)
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
+                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
+                (spark-id:string (UR_SparkID))
+                (spark-price:decimal (at "pid" (ref-DEMIPAD::UR_Price spark-id)))
+            )
+            (ref-DEMIPAD::UDC_Costs
+                (* (dec amount) spark-price)
+                (floor (* (/ spark-price stoa-pid) (dec amount)) stoa-prec)
+            )
+        )
+    )
+    (defun URCi_BuySparks:decimal (buyer:string sparks-amount:integer iz-native:bool)
+        @doc "Pure-citizen IGNIS cost preview for C_BuySparks = Sigma of the two SOVEREIGN Talos ops' \
+            \ IGNIS (each self-collects): DEMIPAD deposit + DPTF Sparks-out transfer. The deposit is \
+            \ amount-independent; the transfer cost depends only on the DPTF fee class of Sparks."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (spark-id:string (UR_SparkID))
+                (pid:decimal (at "pid" (URC_SparkAmountCosts sparks-amount)))
+                (type:integer (if iz-native 0 1))
+            )
+            (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                   (ref-DEMIPAD::URCi_Deposit buyer spark-id pid type false))
+               (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                   (ref-TFT::URCi_Transfer spark-id DEMIPAD|SC_NAME buyer (dec sparks-amount))))
+        )
+    )
+    (defun INFO_BuySparks:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string sparks-amount:integer iz-native:bool)
+        @doc "Cost preview for the SPARK|C_BuySparks pure-citizen buy (sole gas-funded path = the \
+            \ TS02-CPAD Talos wrapper). IGNIS = URCi_BuySparks (Sigma of the two Talos ops). Launchpad \
+            \ ops carry NO protocol STOA fee; the ACQUISITION cost (dollar pid + STOA wstoa) is declared \
+            \ in the description as the good being bought, not a fee-to-execute (protocol stoa = none)."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (spark-id:string (UR_SparkID))
+                (costs:object{DemiourgosLaunchpadV3.Costs} (URC_SparkAmountCosts sparks-amount))
+                (pid:decimal (at "pid" costs))
+                (wstoa:decimal (at "wstoa" costs))
+                (pay:string (if iz-native "Native STOA" "OWS (Wrapped STOA)"))
+                (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [ (format "Operation: Buy {} {} Sparks for {} (pure-citizen, Sigma-billed)." [sparks-amount spark-id sb])
+                  (format "Acquisition cost: {} $ paid as {} {} (not a protocol fee)." [pid wstoa pay])
+                  "Executes via TS02-CPAD.SPARK|C_BuySparks (the sole gas-funded path)." ]
+                [ (format "Acquired {} {} Sparks." [sparks-amount spark-id]) ]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (URCi_BuySparks buyer sparks-amount iz-native))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                []
+            )
+        )
+    )
+    (defun URCi_RedeemSparks:decimal (redemption-payer:string account-to-redeem:string redemption-quantity:decimal)
+        @doc "Pure-citizen IGNIS cost preview for C_Redem*Sparks = Sigma of the six SOVEREIGN Talos ops' \
+            \ IGNIS (each self-collects): wSTOA transfer + freeze + wipe + unfreeze + remint + VST re-freeze. \
+            \ Per-op costs are fee-class based; fed the same redemption-quantity the exec receives."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (ref-VST:module{VestingV5} VST)
+                (spark-id:string (UR_SparkID))
+                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
+                (redemption-value:decimal (floor (* (URC_SparkRedemptionCost) redemption-quantity) 12))
+            )
+            (fold (+) 0.0
+                [ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                      (ref-TFT::URCi_Transfer wstoa-id redemption-payer account-to-redeem redemption-value))
+                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DPTF::URCi_ToggleFreezeAccount spark-id))
+                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DPTF::URCi_WipeSlim spark-id))
+                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DPTF::URCi_ToggleFreezeAccount spark-id))
+                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DPTF::URCi_Mint spark-id DEMIPAD|SC_NAME false))
+                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                      (ref-VST::URCi_Freeze DEMIPAD|SC_NAME account-to-redeem spark-id redemption-quantity)) ])
+        )
+    )
+    (defun INFO_RedeemSparks:object{OuronetInfoV4.ClientInfo} (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal)
+        @doc "Cost preview for the SPARK|C_RedemAll/FewSparks pure-citizen redeem (sole gas-funded path = \
+            \ the TS02-CPAD Talos wrapper). IGNIS = URCi_RedeemSparks (Sigma of the six Talos ops). No \
+            \ protocol STOA fee; the redeem RETURNS wSTOA to the account (a refund, not a cost)."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (spark-id:string (UR_SparkID))
+                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
+                (redemption-value:decimal (floor (* (URC_SparkRedemptionCost) redemption-quantity) 12))
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount account-to-redeem))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [ (format "Operation: Redeem {} {} from {} (pure-citizen, Sigma-billed)." [redemption-quantity spark-id sa])
+                  (format "Returns {} {} to the account (a refund, not a cost)." [redemption-value wstoa-id]) ]
+                [ (format "Redeemed {} {} for {} {}." [redemption-quantity spark-id redemption-value wstoa-id]) ]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (URCi_RedeemSparks redemption-payer account-to-redeem redemption-quantity))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                []
+            )
+        )
+    )
+    (defun URC_Acquire:[string]
+        (buyer:string amount:integer iz-native:bool slippage:decimal)
+        @doc "Variant 1 (with slippage) — coin.TRANSFER caps the UI signs, padded by (1 + slippage/100)."
+        (let
+            (
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (asset-id:string (UR_SparkID))
+                (type:integer (if iz-native 0 1))
+                (pid:decimal (at "pid" (URC_SparkAmountCosts amount)))
+            )
+            (ref-DEMIPAD::URC_Acquire buyer asset-id pid type slippage)
+        )
+    )
+    (defun CAP_Acquire
+        (buyer:string amount:integer iz-native:bool)
+        @doc "Variant 2 (slippage off) — installs the coin.TRANSFER caps in-code at the live price."
+        (let
+            (
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (asset-id:string (UR_SparkID))
+                (type:integer (if iz-native 0 1))
+                (pid:decimal (at "pid" (URC_SparkAmountCosts amount)))
+            )
+            (ref-DEMIPAD::CAP_Acquire buyer asset-id pid type)
+        )
+    )
+    (defun XI_RedeemSparks 
+        (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal)
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
+                (spark-id:string (UR_SparkID))
+                (spark-redemption-cost:decimal (URC_SparkRedemptionCost))
+                (redemption-value:decimal (floor (* spark-redemption-cost redemption-quantity) stoa-prec))
+                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
+                (sa-atr:string (ref-I|OURONET::OI|UC_ShortAccount account-to-redeem))
+            )
+            (ref-TS01-C1::DPTF|C_Transfer patron redemption-payer account-to-redeem wstoa-id redemption-value true)
+            (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (DPTF.UR_Konto spark-id) account-to-redeem spark-id true)
+            (ref-TS01-C1::DPTF|C_WipeSlim patron (DPTF.UR_Konto spark-id) account-to-redeem spark-id redemption-quantity)
+            (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (DPTF.UR_Konto spark-id) account-to-redeem spark-id false)
+            (ref-TS01-C1::DPTF|C_Mint patron DEMIPAD|SC_NAME spark-id redemption-quantity false)
+            (ref-TS01-C2::VST|C_Freeze patron DEMIPAD|SC_NAME account-to-redeem spark-id redemption-quantity)
+            (format "Succesfully Redeemed {} {} for {} {} on Account {}"
+                [redemption-quantity spark-id redemption-value wstoa-id sa-atr]
+            )
+        )
+    )
+    (defun XI_CustomRedeemSparks 
+        (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal custom-stoa-pid:decimal)
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
+                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
+                (spark-id:string (UR_SparkID))
+                (spark-redemption-cost:decimal (URC_CustomSparkRedemptionCost custom-stoa-pid))
+                (redemption-value:decimal (floor (* spark-redemption-cost redemption-quantity) stoa-prec))
+                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
+                (sa-atr:string (ref-I|OURONET::OI|UC_ShortAccount account-to-redeem))
+            )
+            (ref-TS01-C1::DPTF|C_Transfer patron redemption-payer account-to-redeem wstoa-id redemption-value true)
+            (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (DPTF.UR_Konto spark-id) account-to-redeem spark-id true)
+            (ref-TS01-C1::DPTF|C_WipeSlim patron (DPTF.UR_Konto spark-id) account-to-redeem spark-id redemption-quantity)
+            (ref-TS01-C1::DPTF|C_ToggleFreezeAccount patron (DPTF.UR_Konto spark-id) account-to-redeem spark-id false)
+            (ref-TS01-C1::DPTF|C_Mint patron DEMIPAD|SC_NAME spark-id redemption-quantity false)
+            (ref-TS01-C2::VST|C_Freeze patron DEMIPAD|SC_NAME account-to-redeem spark-id redemption-quantity)
+            (format "Succesfully Redeemed {} {} for {} {} on Account {}"
+                [redemption-quantity spark-id redemption-value wstoa-id sa-atr]
+            )
+        )
+    )
+    (defun C_BuySparks (patron:string buyer:string sparks-amount:integer iz-native:bool max-cost:decimal)
+        @doc "PURE CITIZEN buy. Composes two SOVEREIGN Talos ops — DEMIPAD|C_Deposit (buyer STOA -> \
+            \ Launchpad) then DPTF|C_Transfer (Sparks Launchpad -> buyer) — each self-collecting IGNIS \
+            \ on <patron>. A citizen cannot fold cumulators (no permission for the bare uncollected \
+            \ core funcs), so IGNIS is billed Sigma-wise (once per op). <max-cost> is the buyer's dollar \
+            \ slippage ceiling (sentinel < 0 = slippage off). Preview: URCi_BuySparks / INFO_BuySparks."
+        (with-capability (SPARK|C>BUY sparks-amount)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (spark-id:string (UR_SparkID))
+                    (costs:object{DemiourgosLaunchpadV3.Costs} (URC_SparkAmountCosts sparks-amount))
+                    (pid:decimal (at "pid" costs))
+                    (type:integer (if iz-native 0 1))
+                    (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
+                )
+                (ref-TS02-DPAD::DEMIPAD|C_Deposit patron buyer spark-id pid type false max-cost)
+                (ref-TS01-C1::DPTF|C_Transfer patron DEMIPAD|SC_NAME buyer spark-id (dec sparks-amount) true)
+                (format "User {} succesfuly acquired {} {} Tokens" [sb sparks-amount spark-id])
+            )
+        )
+    )
+    (defun C_RedemAllSparks (patron:string redemption-payer:string account-to-redeem:string)
+        (with-capability (SPARK|C>REEDEM-ALL account-to-redeem)
+            (let
+                (
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (spark-id:string (UR_SparkID))
+                    (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
+                )
+                (XI_RedeemSparks patron redemption-payer account-to-redeem supply)
+            )
+        )
+    )
+    (defun C_CustomRedemAllSparks (patron:string redemption-payer:string account-to-redeem:string custom-stoa-pid:decimal)
+        (with-capability (SPARK|C>REEDEM-ALL account-to-redeem)
+            (let
+                (
+                    (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                    (spark-id:string (UR_SparkID))
+                    (supply:decimal (ref-DPTF::UR_AccountSupply spark-id account-to-redeem))
+                )
+                (XI_CustomRedeemSparks patron redemption-payer account-to-redeem supply custom-stoa-pid)
+            )
+        )
+    )
+    (defun C_RedemFewSparks (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal)
+        (with-capability (SPARK|C>REEDEM-FEW account-to-redeem redemption-quantity)
+            (XI_RedeemSparks patron redemption-payer account-to-redeem redemption-quantity)
+        )
+    )
+    (defun C_CustomRedemFewSparks (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal custom-stoa-pid:decimal)
+        (with-capability (SPARK|C>REEDEM-FEW account-to-redeem redemption-quantity)
+            (XI_CustomRedeemSparks patron redemption-payer account-to-redeem redemption-quantity custom-stoa-pid)
+        )
+    )
+)
 
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
+;; --- tables for 01_Spark.pact (3 defined) ---
+;; UPGRADE MODE: this module is assumed already deployed, so its
+;; tables already exist and (create-table) would ABORT the whole
+;; transaction. They are listed here, commented, for reference.
+;; If any of these is NEW since the last deploy, uncomment JUST it.
+;; (create-table P|T)
+;; (create-table P|MT)
+;; (create-table SPARK|T|Properties)
+
+;; ===== 2_CITIZEN/7_Launchpad/2_Snakes/02_Snakes.pact ===============
+(interface SaleSnakesV4
+    (defun UR_AssetID ())
+    (defun UR_DollarSharePrice:decimal ())
+    (defun UR_NonceSaleAvailability:integer (nonce:integer))
+    (defun URC_NonceValueInShares:integer (nonce:integer))
+    (defun URC_ShareCosts:object{DemiourgosLaunchpadV3.Costs} ())
+    (defun URC_NonceCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer))
+    (defun URC_NonceAmountCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer amount:integer))
+    (defun URC_Acquire:[string] (buyer:string nonce:integer amount:integer iz-native:bool slippage:decimal))
+    (defun URCi_Acquire:decimal (buyer:string nonce:integer amount:integer iz-native:bool))
+    (defun INFO_Acquire:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string nonce:integer amount:integer iz-native:bool))
+    (defun UEV_AcquisitionNonce (nonce:integer))
+    (defun CAP_Acquire (buyer:string nonce:integer amount:integer iz-native:bool))
+    (defun A_UpdateSharePrice (patron:string executor:string price:decimal))
+    (defun C_Acquire (patron:string buyer:string nonce:integer amount:integer iz-native:bool max-cost:decimal))
+)
+(module DEMIPAD-SNAKES GOV
+    @doc "Module defining the Sale Mechanics for Demiourgos Share Holder Collection"
+    (implements OuronetPolicyV2)
+    (implements SaleSnakesV4)
+    (defconst GOV|MD_SNAKES                             (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV ()                                      (compose-capability (GOV|SNAKES_ADMIN)))
+    (defcap GOV|SNAKES_ADMIN ()                         (enforce-guard GOV|MD_SNAKES))
+    (defun GOV|Demiurgoi ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|Demiurgoi)
+        )
+    )
+    (defun GOV|DEMIPAD|SC_NAME ()
+        (let
+            (
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+            )
+            (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME)
+        )
+    )
+    (defconst P|I                                       (P|Info))
+    (deftable P|T:{OuronetPolicyV2.P|S})
+    (deftable P|MT:{OuronetPolicyV2.P|MS})
+    (defcap P|SNAKES|CALLER ()
+        true
+    )
+    (defcap P|SNAKES|REMOTE-GOV ()
+        true
+    )
+    (defcap P|SECURE-CALLER ()
+        (compose-capability (P|SNAKES|CALLER))
+        (compose-capability (SECURE))
+    )
+    (defun P|Info ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::P|Info)
+        )
+    )
+    (defun P|UR:guard (policy-name:string)
+        (at "policy" (read P|T policy-name ["policy"]))
+    )
+    (defun P|UR_IMP:[guard] ()
+        (with-default-read P|MT P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := mp}
+            mp
+        )
+    )
+    (defun P|UEV_IMC ()
+        (let
+            (
+                (ref-U|G:module{OuronetGuardsV2} U|G)
+            )
+            (ref-U|G::UEV_Any (P|UR_IMP))
+        )
+    )
+    (defun P|A_Add (policy-name:string policy-guard:guard)
+        (with-capability (GOV|SNAKES_ADMIN)
+            (write P|T policy-name
+                {"policy" : policy-guard}
+            )
+        )
+    )
+    (defun P|A_AddIMP (policy-guard:guard)
+        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
+            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
+            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
+        (with-capability (GOV|SNAKES_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" :
+                            (if (contains policy-guard mp)
+                                mp
+                                (ref-U|LST::UC_AppL mp policy-guard)
+                            )
+                        }
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_RemoveIMP (policy-guard:guard)
+        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
+            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
+            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
+        (with-capability (GOV|SNAKES_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_SetIMP (policy-guards:[guard])
+        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
+            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
+            \ the module can no longer reach its own P|UEV_IMC-gated functions."
+        (with-capability (GOV|SNAKES_ADMIN)
+            (let
+                (
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
+                (write P|MT P|I
+                    {"m-policies" : (distinct policy-guards)}
+                )
+            )
+        )
+    )
+    (defun P|A_Define ()
+        (let
+            (
+                (ref-P|DPDC-T:module{OuronetPolicyV2} DPDC-T)
+                (ref-P|DPAD:module{OuronetPolicyV2} DEMIPAD)
+                (mg:guard (create-capability-guard (P|SNAKES|CALLER)))
+            )
+            (ref-P|DPAD::P|A_Add
+                "SNAKES|RemoteGov"
+                (create-capability-guard (P|SNAKES|REMOTE-GOV))
+            )
+            (ref-P|DPDC-T::P|A_AddIMP mg)
+            (ref-P|DPAD::P|A_AddIMP mg)
+        )
+    )
+    (defconst DEMIPAD|SC_NAME                           (GOV|DEMIPAD|SC_NAME))
+    (defconst SNAKES|INFO                               (CT_Info))
+    (defconst BAR                                       (CT_Bar))
+    (defschema SNAKES|PropertiesSchema
+        asset-id:string
+    )
+    (deftable SNAKES|T|Properties:{SNAKES|PropertiesSchema})
+    (defcap SECURE ()
+        true
+    )
+    (defcap SNAKES|C>INITIALISE ()
+        @event
+        (compose-capability (GOV|SNAKES_ADMIN))
+    )
+    (defcap SNAKES|ACQUIRE (nonce:integer amount:integer)
+        @event
+        (let
+            (
+                (available-supply-to-acquire:integer (UR_NonceSaleAvailability nonce))
+            )
+            (UEV_AcquisitionNonce nonce)
+            (enforce (<= amount available-supply-to-acquire) "Insufficient Assets for Acquisiton!")
+            (compose-capability (P|SNAKES|CALLER))
+            (compose-capability (P|SNAKES|REMOTE-GOV))
+        )
+    )
+    (defun CT_Info ()                                   (at 0 ["Shareholders"]))
+    (defun CT_Bar ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_BAR)
+        )
+    )
+    (defun UR_AssetID ()
+        (at "asset-id" (read SNAKES|T|Properties SNAKES|INFO ["asset-id"]))
+    )
+    (defun UR_DollarSharePrice:decimal ()
+        (let
+            (
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+            )
+            (at "price-per-share-in-dollars" (ref-DEMIPAD::UR_Price (UR_AssetID)))
+        )
+    )
+    (defun UR_NonceSaleAvailability:integer (nonce:integer)
+        (let
+            (
+                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
+                (asset:string (UR_AssetID))
+            )
+            (ref-DPDC::UR_AccountNonceSupply lpad asset true nonce)
+        )
+    )
+    (defun URC_NonceValueInShares:integer (nonce:integer)
+        (if (= nonce 1)
+            1
+            (let
+                (
+                    (ref-EQUITY:module{EquityV6} EQUITY)
+                    (asset:string (UR_AssetID))
+                    (tier:integer (- nonce 1))
+                )
+                (ref-EQUITY::URC_SingleSharePerMillions asset tier)
+            )
+        )
+    )
+    (defun URC_ShareCosts:object{DemiourgosLaunchpadV3.Costs} ()
+        (let
+            (
+                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (share-pid:decimal (UR_DollarSharePrice))
+                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
+                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
+                (wstoa-prec:integer (ref-DPTF::UR_Decimals wstoa-id))
+            )
+            (ref-DEMIPAD::UDC_Costs
+                share-pid
+                (floor (/ share-pid stoa-pid) wstoa-prec)
+            )
+        )
+    )
+    (defun URC_NonceCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (share-costs:object{DemiourgosLaunchpadV3.Costs} (URC_ShareCosts))
+                (nonce-value-in-shares:integer (URC_NonceValueInShares nonce))
+                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
+                (wstoa-prec:integer (ref-DPTF::UR_Decimals wstoa-id))
+            )
+            (ref-DEMIPAD::UDC_Costs
+                (floor (* (at "pid" share-costs) (dec nonce-value-in-shares)) 2)
+                (floor (* (at "wstoa" share-costs) (dec nonce-value-in-shares)) wstoa-prec)
+            )
+        )
+    )
+    (defun URC_NonceAmountCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer amount:integer)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (nonce-costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceCosts nonce))
+                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
+                (wstoa-prec:integer (ref-DPTF::UR_Decimals wstoa-id))
+            )
+            (ref-DEMIPAD::UDC_Costs
+                (floor (* (at "pid" nonce-costs) (dec amount)) 2)
+                (floor (* (at "wstoa" nonce-costs) (dec amount)) wstoa-prec)
+            )
+        )
+    )
+    (defun URCi_Acquire:decimal (buyer:string nonce:integer amount:integer iz-native:bool)
+        @doc "Pure-citizen IGNIS cost preview for C_Acquire = Sigma of the two SOVEREIGN Talos ops' \
+            \ IGNIS (each self-collects): DEMIPAD deposit + DPDC-T SFT nonce transfer. Amount-independent \
+            \ deposit; the transfer cost depends only on the collectable fee class."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
+                (asset:string (UR_AssetID))
+                (pid:decimal (at "pid" (URC_NonceAmountCosts nonce amount)))
+                (type:integer (if iz-native 0 1))
+            )
+            (+ (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                      (ref-DEMIPAD::URCi_Deposit buyer asset pid type false))
+                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                      (ref-DPDC-T::URCi_MultiTransferCumulator [asset] [true] DEMIPAD|SC_NAME buyer [[nonce]] [[amount]])))
+               (if (ref-IGNIS::URC_IsVirtualGasZero)
+                   0.0
+                   (ref-DPDC-T::URC_SummedIgnisRoyalty DEMIPAD|SC_NAME asset true [nonce] [amount])))
+        )
+    )
+    (defun INFO_Acquire:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string nonce:integer amount:integer iz-native:bool)
+        @doc "Cost preview for the SNAKES|C_Acquire pure-citizen buy (sole gas-funded path = the \
+            \ TS02-CPAD Talos wrapper). IGNIS = URCi_Acquire (Sigma of the two Talos ops). Launchpad ops \
+            \ carry NO protocol STOA fee; the ACQUISITION cost (dollar pid + STOA wstoa) is declared in \
+            \ the description as the good bought, not a fee-to-execute (protocol stoa = none)."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (asset:string (UR_AssetID))
+                (costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceAmountCosts nonce amount))
+                (pid:decimal (at "pid" costs))
+                (wstoa:decimal (at "wstoa" costs))
+                (pay:string (if iz-native "Native STOA" "OWS (Wrapped STOA)"))
+                (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [ (format "Operation: Acquire {} of {} nonce {} for {} (pure-citizen, Sigma-billed)." [amount asset nonce sb])
+                  (format "Acquisition cost: {} $ paid as {} {} (not a protocol fee)." [pid wstoa pay])
+                  "Executes via TS02-CPAD.SNAKES|C_Acquire (the sole gas-funded path)." ]
+                [ (format "Acquired {} of {} nonce {}." [amount asset nonce]) ]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (URCi_Acquire buyer nonce amount iz-native))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                []
+            )
+        )
+    )
+    (defun URC_Acquire:[string]
+        (buyer:string nonce:integer amount:integer iz-native:bool slippage:decimal)
+        @doc "Variant 1 (with slippage) — coin.TRANSFER caps the UI signs, padded by (1 + slippage/100)."
+        (let
+            (
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (asset-id:string (UR_AssetID))
+                (type:integer (if iz-native 0 1))
+                (pid:decimal (at "pid" (URC_NonceAmountCosts nonce amount)))
+            )
+            (ref-DEMIPAD::URC_Acquire buyer asset-id pid type slippage)
+        )
+    )
+    (defun UEV_AcquisitionNonce (nonce:integer)
+        @doc "The nonces this pad actually sells: 1 = Pure Shares, 2-8 = Tier 1-7 PackageShares. \
+            \ ADDED 2026-09-14, mirroring the Custodians twin's UEV_AcquisitionNonce, which had it \
+            \ from the start. Without it a nonexistent nonce was refused by the SUPPLY cap instead \
+            \ -- UR_NonceSaleAvailability returns 0 for an unknown nonce, so any amount exceeds it \
+            \ -- and reported \"Insufficient Assets for Acquisiton!\". That is actively misleading, \
+            \ not merely terse: the implied remedy is to wait for restocking, which can NEVER work \
+            \ for a nonce the pad does not sell, and the text was identical to a genuine over-buy, \
+            \ so the two were indistinguishable to a client."
+        (let
+            (
+                (acquisition-nonces:[integer] (enumerate 1 8))
+                (iz-acquisition-nonce:bool (contains nonce acquisition-nonces))
+            )
+            (enforce iz-acquisition-nonce "Invalid Snakes Acquisition Nonce")
+        )
+    )
+    (defun CAP_Acquire
+        (buyer:string nonce:integer amount:integer iz-native:bool)
+        @doc "Variant 2 (slippage off) — installs the coin.TRANSFER caps in-code at the live price."
+        (let
+            (
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (asset-id:string (UR_AssetID))
+                (type:integer (if iz-native 0 1))
+                (pid:decimal (at "pid" (URC_NonceAmountCosts nonce amount)))
+            )
+            (ref-DEMIPAD::CAP_Acquire buyer asset-id pid type)
+        )
+    )
+    (defun A_UpdateSharePrice (patron:string executor:string price:decimal)
+        @doc "Updates the Share Price. \
+            \ FIXED 2026-09-14 -- this was DEAD ON ARRIVAL. DEMIPAD::A_DefinePrice opens with \
+            \ P|UEV_IMC, a UEV_Any over the caller-policy guards DEMIPAD has registered, and the \
+            \ one that admits this module is (create-capability-guard (P|SNAKES|CALLER)). A \
+            \ capability guard only passes while its capability is IN SCOPE, and this defun \
+            \ acquired nothing at all -- so every invocation died on P|UEV_IMC with \
+            \ \"None of the guards passed\", admin signature and all. Its sibling C_Acquire earns \
+            \ the same gate because its defcap composes P|SNAKES|CALLER; this now does the same \
+            \ through P|SECURE-CALLER. NOTE this grants no authority: P|SECURE-CALLER only \
+            \ proves the call originates inside this module. The ACTUAL authorization is \
+            \ DEMIPAD|C>DEFINE-PRICE -> DEMIPAD|C>SECURE-ADMIN -> GOV|DEMIPAD_ADMIN, which was \
+            \ previously UNREACHABLE and is now the gate that decides. Pinned by \
+            \ modules/LAUNCHPAD.repl."
+        (with-capability (P|SECURE-CALLER)
+            (let
+                (
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                    (asset:string (UR_AssetID))
+                )
+                (ref-DEMIPAD::A_DefinePrice patron executor asset
+                    {"price-per-share-in-dollars" : price}
+                )
+            )
+        )
+    )
+    (defun C_Acquire (patron:string buyer:string nonce:integer amount:integer iz-native:bool max-cost:decimal)
+        @doc "Nonce 1 are Pure Shares, Nonces 2-8 are Tier 1-7 PackageShares \
+            \ When <iz-native> is set to true, Native STOA is used for buy, which must be wrapped to WSTOA \
+            \ <max-cost> is the buyer's slippage ceiling in dollars (sentinel < 0 = slippage off)."
+        (with-capability (SNAKES|ACQUIRE nonce amount)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
+                    (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+                    (asset:string (UR_AssetID))
+                    (costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceAmountCosts nonce amount))
+                    (pid:decimal (at "pid" costs))
+                    (type:integer (if iz-native 0 1))
+                    (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
+                )
+                (ref-TS02-DPAD::DEMIPAD|C_Deposit patron buyer asset pid type false max-cost)
+                (ref-TS02-C1::DPDC|C_MultiTransfer patron DEMIPAD|SC_NAME buyer [asset] [true] [[nonce]] [[amount]] true)
+                (format "User {} succesfuly acquired {} Nonce {} {} SFTs" [sb amount nonce asset])
+            )
+        )
+    )
+)
+
+;; --- tables for 02_Snakes.pact (3 defined) ---
+;; UPGRADE MODE: this module is assumed already deployed, so its
+;; tables already exist and (create-table) would ABORT the whole
+;; transaction. They are listed here, commented, for reference.
+;; If any of these is NEW since the last deploy, uncomment JUST it.
+;; (create-table P|T)
+;; (create-table P|MT)
+;; (create-table SNAKES|T|Properties)
+
+;; ===== 2_CITIZEN/7_Launchpad/3_Custodians/03_Custodians.pact =======
+(interface SaleCustodiansV4
+    (defun UC_NonceQuintessence:integer (nonce:integer))
+    (defun UR_AssetID ())
+    (defun UR_QuitessencePrice:decimal ())
+    (defun UR_NonceSaleAvailability:integer (nonce:integer))
+    (defun URC_QuintessenceCosts:object{DemiourgosLaunchpadV3.Costs} ())
+    (defun URC_NonceCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer))
+    (defun URC_NonceAmountCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer amount:integer))
+    (defun URC_Acquire:[string] (buyer:string nonce:integer amount:integer iz-native:bool slippage:decimal))
+    (defun URCi_Acquire:decimal (buyer:string nonce:integer amount:integer iz-native:bool))
+    (defun INFO_Acquire:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string nonce:integer amount:integer iz-native:bool))
+    (defun CAP_Acquire (buyer:string nonce:integer amount:integer iz-native:bool))
+    (defun UEV_AcquisitionNonce (nonce:integer))
+    (defun A_UpdateQuintessencePrice (patron:string executor:string price:decimal))
+    (defun C_Acquire (patron:string buyer:string nonce:integer amount:integer iz-native:bool max-cost:decimal))
+)
+(module DEMIPAD-CUSTODIANS GOV
+    @doc "Module defining the Sale Mechanics for Ouronet Custodians Collection"
+    (implements OuronetPolicyV2)
+    (implements SaleCustodiansV4)
+    (defconst GOV|MD_CUSTODIANS                         (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV ()                                      (compose-capability (GOV|CUSTODIANS_ADMIN)))
+    (defcap GOV|CUSTODIANS_ADMIN ()                     (enforce-guard GOV|MD_CUSTODIANS))
+    (defun GOV|Demiurgoi ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|Demiurgoi)
+        )
+    )
+    (defun GOV|DEMIPAD|SC_NAME ()
+        (let
+            (
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+            )
+            (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME)
+        )
+    )
+    (defconst P|I                                       (P|Info))
+    (deftable P|T:{OuronetPolicyV2.P|S})
+    (deftable P|MT:{OuronetPolicyV2.P|MS})
+    (defcap P|CUSTODIANS|CALLER ()
+        true
+    )
+    (defcap P|CUSTODIANS|REMOTE-GOV ()
+        true
+    )
+    (defcap P|SECURE-CALLER ()
+        (compose-capability (P|CUSTODIANS|CALLER))
+        (compose-capability (SECURE))
+    )
+    (defun P|Info ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::P|Info)
+        )
+    )
+    (defun P|UR:guard (policy-name:string)
+        (at "policy" (read P|T policy-name ["policy"]))
+    )
+    (defun P|UR_IMP:[guard] ()
+        (with-default-read P|MT P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := mp}
+            mp
+        )
+    )
+    (defun P|UEV_IMC ()
+        (let
+            (
+                (ref-U|G:module{OuronetGuardsV2} U|G)
+            )
+            (ref-U|G::UEV_Any (P|UR_IMP))
+        )
+    )
+    (defun P|A_Add (policy-name:string policy-guard:guard)
+        (with-capability (GOV|CUSTODIANS_ADMIN)
+            (write P|T policy-name
+                {"policy" : policy-guard}
+            )
+        )
+    )
+    (defun P|A_AddIMP (policy-guard:guard)
+        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
+            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
+            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
+        (with-capability (GOV|CUSTODIANS_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" :
+                            (if (contains policy-guard mp)
+                                mp
+                                (ref-U|LST::UC_AppL mp policy-guard)
+                            )
+                        }
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_RemoveIMP (policy-guard:guard)
+        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
+            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
+            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
+        (with-capability (GOV|CUSTODIANS_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_SetIMP (policy-guards:[guard])
+        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
+            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
+            \ the module can no longer reach its own P|UEV_IMC-gated functions."
+        (with-capability (GOV|CUSTODIANS_ADMIN)
+            (let
+                (
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
+                (write P|MT P|I
+                    {"m-policies" : (distinct policy-guards)}
+                )
+            )
+        )
+    )
+    (defun P|A_Define ()
+        (let
+            (
+                (ref-P|DPDC-T:module{OuronetPolicyV2} DPDC-T)
+                (ref-P|DPAD:module{OuronetPolicyV2} DEMIPAD)
+                (mg:guard (create-capability-guard (P|CUSTODIANS|CALLER)))
+            )
+            (ref-P|DPAD::P|A_Add
+                "CUSTODIANS|RemoteGov"
+                (create-capability-guard (P|CUSTODIANS|REMOTE-GOV))
+            )
+            (ref-P|DPDC-T::P|A_AddIMP mg)
+            (ref-P|DPAD::P|A_AddIMP mg)
+        )
+    )
+    (defconst DEMIPAD|SC_NAME                           (GOV|DEMIPAD|SC_NAME))
+    (defconst CUSTODIANS|INFO                           (CT_Info))
+    (defconst BAR                                       (CT_Bar))
+    (defschema CUSTODIANS|PropertiesSchema
+        asset-id:string
+    )
+    (deftable CUSTODIANS|T|Properties:{CUSTODIANS|PropertiesSchema})
+    (defcap SECURE ()
+        true
+    )
+    (defcap CUSTODIANS|C>INITIALISE ()
+        @event
+        (compose-capability (GOV|CUSTODIANS_ADMIN))
+    )
+    (defcap CUSTODIANS|ACQUIRE (nonce:integer amount:integer)
+        @event
+        (UEV_AcquisitionNonce nonce)
+        (let
+            (
+                (available-supply-to-acquire:integer (UR_NonceSaleAvailability nonce))
+            )
+            (enforce (<= amount available-supply-to-acquire) "Insufficient Assets for Acquisiton!")
+            (compose-capability (P|CUSTODIANS|CALLER))
+            (compose-capability (P|CUSTODIANS|REMOTE-GOV))
+        )
+    )
+    (defun CT_Info ()                                   (at 0 ["Custodians"]))
+    (defun CT_Bar ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_BAR)
+        )
+    )
+    (defun UC_NonceQuintessence:integer (nonce:integer)
+        @doc "Pure nonce->quintessence mapping for the three Custodian fragment nonces: \
+            \ -1 (Bronze) = 1, -2 (Silver) = 10, -3 (Golden) = 100. No enforce: nonce validity \
+            \ is enforced by the CUSTODIANS|ACQUIRE cap on the mutation path (UEV_AcquisitionNonce)."
+        (if (= nonce -1)
+            1
+            (if (= nonce -2)
+                10
+                100
+            )
+        )
+    )
+    (defun UR_AssetID ()
+        (at "asset-id" (read CUSTODIANS|T|Properties CUSTODIANS|INFO ["asset-id"]))
+    )
+    (defun UR_QuitessencePrice:decimal ()
+        (let
+            (
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+            )
+            (at "quintessence-price" (ref-DEMIPAD::UR_Price (UR_AssetID)))
+        )
+    )
+    (defun UR_NonceSaleAvailability:integer (nonce:integer)
+        (let
+            (
+                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
+                (asset:string (UR_AssetID))
+            )
+            (ref-DPDC::UR_AccountNonceSupply lpad asset true nonce)
+        )
+    )
+    (defun URC_QuintessenceCosts:object{DemiourgosLaunchpadV3.Costs} ()
+        (let
+            (
+                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (q-pid:decimal (UR_QuitessencePrice))
+                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
+                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
+                (wstoa-prec:integer (ref-DPTF::UR_Decimals wstoa-id))
+            )
+            (ref-DEMIPAD::UDC_Costs
+                q-pid
+                (floor (/ q-pid stoa-pid) wstoa-prec)
+            )
+        )
+    )
+    (defun URC_NonceCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (q-costs:object{DemiourgosLaunchpadV3.Costs} (URC_QuintessenceCosts))
+                (nonce-value-in-quintessence:integer (UC_NonceQuintessence nonce))
+                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
+                (wstoa-prec:integer (ref-DPTF::UR_Decimals wstoa-id))
+            )
+            (ref-DEMIPAD::UDC_Costs
+                (floor (* (at "pid" q-costs) (dec nonce-value-in-quintessence)) 2)
+                (floor (* (at "wstoa" q-costs) (dec nonce-value-in-quintessence)) wstoa-prec)
+            )
+        )
+    )
+    (defun URC_NonceAmountCosts:object{DemiourgosLaunchpadV3.Costs} (nonce:integer amount:integer)
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (nonce-costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceCosts nonce))
+                (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
+                (wstoa-prec:integer (ref-DPTF::UR_Decimals wstoa-id))
+            )
+            (ref-DEMIPAD::UDC_Costs
+                (floor (* (at "pid" nonce-costs) (dec amount)) 2)
+                (floor (* (at "wstoa" nonce-costs) (dec amount)) wstoa-prec)
+            )
+        )
+    )
+    (defun URCi_Acquire:decimal (buyer:string nonce:integer amount:integer iz-native:bool)
+        @doc "Pure-citizen IGNIS cost preview for C_Acquire = Sigma of the two SOVEREIGN Talos ops' \
+            \ IGNIS (each self-collects): DEMIPAD deposit + DPDC-T SFT nonce transfer."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
+                (asset:string (UR_AssetID))
+                (pid:decimal (at "pid" (URC_NonceAmountCosts nonce amount)))
+                (type:integer (if iz-native 0 1))
+            )
+            (+ (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                      (ref-DEMIPAD::URCi_Deposit buyer asset pid type false))
+                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                      (ref-DPDC-T::URCi_MultiTransferCumulator [asset] [true] DEMIPAD|SC_NAME buyer [[nonce]] [[amount]])))
+               (if (ref-IGNIS::URC_IsVirtualGasZero)
+                   0.0
+                   (ref-DPDC-T::URC_SummedIgnisRoyalty DEMIPAD|SC_NAME asset true [nonce] [amount])))
+        )
+    )
+    (defun INFO_Acquire:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string nonce:integer amount:integer iz-native:bool)
+        @doc "Cost preview for the CUSTODIANS|C_Acquire pure-citizen buy (sole gas-funded path = the \
+            \ TS02-CPAD Talos wrapper). IGNIS = URCi_Acquire (Sigma of the two Talos ops). Launchpad ops \
+            \ carry NO protocol STOA fee; the ACQUISITION cost (dollar pid + STOA wstoa) is declared as \
+            \ the good bought (protocol stoa = none)."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (asset:string (UR_AssetID))
+                (costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceAmountCosts nonce amount))
+                (pid:decimal (at "pid" costs))
+                (wstoa:decimal (at "wstoa" costs))
+                (pay:string (if iz-native "Native STOA" "OWS (Wrapped STOA)"))
+                (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [ (format "Operation: Acquire {} of {} nonce {} for {} (pure-citizen, Sigma-billed)." [amount asset nonce sb])
+                  (format "Acquisition cost: {} $ paid as {} {} (not a protocol fee)." [pid wstoa pay])
+                  "Executes via TS02-CPAD.CUSTODIANS|C_Acquire (the sole gas-funded path)." ]
+                [ (format "Acquired {} of {} nonce {}." [amount asset nonce]) ]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (URCi_Acquire buyer nonce amount iz-native))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                []
+            )
+        )
+    )
+    (defun URC_Acquire:[string]
+        (buyer:string nonce:integer amount:integer iz-native:bool slippage:decimal)
+        @doc "Variant 1 (with slippage) — coin.TRANSFER caps the UI signs, padded by (1 + slippage/100)."
+        (let
+            (
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (asset-id:string (UR_AssetID))
+                (type:integer (if iz-native 0 1))
+                (pid:decimal (at "pid" (URC_NonceAmountCosts nonce amount)))
+            )
+            (ref-DEMIPAD::URC_Acquire buyer asset-id pid type slippage)
+        )
+    )
+    (defun CAP_Acquire
+        (buyer:string nonce:integer amount:integer iz-native:bool)
+        (let
+            (
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (asset-id:string (UR_AssetID))
+                (type:integer (if iz-native 0 1))
+                (pid:decimal (at "pid" (URC_NonceAmountCosts nonce amount)))
+            )
+            (ref-DEMIPAD::CAP_Acquire buyer asset-id pid type)
+        )
+    )
+    (defun UEV_AcquisitionNonce (nonce:integer)
+        (let
+            (
+                (acquisition-nonces:[integer] [-3 -2 -1])
+                (iz-acquisition-nonce:bool (contains nonce acquisition-nonces))
+            )
+            (enforce iz-acquisition-nonce "Invalid Custodian Acquisition Nonce")
+        )
+    )
+    (defun XI_I|AssetId (asset-id:string)
+        (require-capability (GOV|CUSTODIANS_ADMIN))
+        (insert CUSTODIANS|T|Properties CUSTODIANS|INFO
+            {"asset-id"     : asset-id}
+        )
+    )
+    (defun A_UpdateQuintessencePrice (patron:string executor:string price:decimal)
+        @doc "Updates the Quintessence Price. \
+            \ FIXED 2026-09-14 -- this was DEAD ON ARRIVAL. DEMIPAD::A_DefinePrice opens with \
+            \ P|UEV_IMC, a UEV_Any over the caller-policy guards DEMIPAD has registered, and the \
+            \ one that admits this module is (create-capability-guard (P|CUSTODIANS|CALLER)). A \
+            \ capability guard only passes while its capability is IN SCOPE, and this defun \
+            \ acquired nothing at all -- so every invocation died on P|UEV_IMC with \
+            \ \"None of the guards passed\", admin signature and all. Its sibling C_Acquire earns \
+            \ the same gate because its defcap composes P|CUSTODIANS|CALLER; this now does the same \
+            \ through P|SECURE-CALLER. NOTE this grants no authority: P|SECURE-CALLER only \
+            \ proves the call originates inside this module. The ACTUAL authorization is \
+            \ DEMIPAD|C>DEFINE-PRICE -> DEMIPAD|C>SECURE-ADMIN -> GOV|DEMIPAD_ADMIN, which was \
+            \ previously UNREACHABLE and is now the gate that decides. Pinned by \
+            \ modules/LAUNCHPAD.repl."
+        (with-capability (P|SECURE-CALLER)
+            (let
+                (
+                    (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                    (asset:string (UR_AssetID))
+                )
+                (ref-DEMIPAD::A_DefinePrice patron executor asset
+                    {"quintessence-price" : price}
+                )
+            )
+        )
+    )
+    (defun C_Acquire (patron:string buyer:string nonce:integer amount:integer iz-native:bool max-cost:decimal)
+        @doc "Only Nonce -3 -2 -1 can be used, and these are Bronze/Silver/Golden Fragment Nonces. \
+            \ <max-cost> is the buyer's slippage ceiling in dollars (sentinel < 0 = slippage off)."
+        (with-capability (CUSTODIANS|ACQUIRE nonce amount)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
+                    (ref-TS02-C1:module{TalosStageTwo_ClientOneV6} TS02-C1)
+                    (asset:string (UR_AssetID))
+                    (costs:object{DemiourgosLaunchpadV3.Costs} (URC_NonceAmountCosts nonce amount))
+                    (pid:decimal (at "pid" costs))
+                    (type:integer (if iz-native 0 1))
+                    (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
+                )
+                (ref-TS02-DPAD::DEMIPAD|C_Deposit patron buyer asset pid type false max-cost)
+                (ref-TS02-C1::DPDC|C_MultiTransfer patron DEMIPAD|SC_NAME buyer [asset] [true] [[nonce]] [[amount]] true)
+                (format "User {} succesfuly acquired {} Nonce {} {} SFTs" [sb amount nonce asset])
+            )
+        )
+    )
+)
+
+;; --- tables for 03_Custodians.pact (3 defined) ---
+;; UPGRADE MODE: this module is assumed already deployed, so its
+;; tables already exist and (create-table) would ABORT the whole
+;; transaction. They are listed here, commented, for reference.
+;; If any of these is NEW since the last deploy, uncomment JUST it.
+;; (create-table P|T)
+;; (create-table P|MT)
+;; (create-table CUSTODIANS|T|Properties)
+
+;; ===== 2_CITIZEN/7_Launchpad/4_StoicPay/04_STOICPAY.pact ===========
+(interface StoicPayV5
+    (defun UR_KpayID:string ())
+    (defun UR_KpayLeft:decimal ())
+    (defun UR_KpayPID:decimal (offset:decimal))
+    (defun UR_GetPeriod:integer ())
+    (defun URv_PeriodAllocation:decimal (period:integer))
+    (defun UR_PAD_LEDGER_ACCOUNT:string ())
+    (defun URC_KpayAmountCosts:object{DemiourgosLaunchpadV3.Costs} (amount:integer offset:decimal))
+    (defun URC_Acquire:[string] (buyer:string amount:integer iz-native:bool slippage:decimal))
+    (defun URC_GetMaxBuy:integer (account:string native:bool))
+    (defun URCi_BuyStoicPay:decimal (buyer:string kpay-amount:integer iz-native:bool))
+    (defun INFO_BuyStoicPay:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string kpay-amount:integer iz-native:bool))
+    (defun CAP_Acquire (buyer:string amount:integer iz-native:bool))
+    (defun C_BuyStoicPay (patron:string buyer:string kpay-amount:integer iz-native:bool max-cost:decimal))
+)
+(module DEMIPAD-STOICPAY GOV
+    @doc "StoicPay sale mechanics (DEMIPAD). UI read aggregate lives in DPL-UR as URC_0030_StoicPay."
+    (implements OuronetPolicyV2)
+    (implements StoicPayV5)
+    (defconst GOV|MD_KPAY                               (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV ()                                      (compose-capability (GOV|KPAY_ADMIN)))
+    (defcap GOV|KPAY_ADMIN ()                           (enforce-guard GOV|MD_KPAY))
+    (defun GOV|Demiurgoi ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|Demiurgoi)
+        )
+    )
+    (defun GOV|DEMIPAD|SC_NAME ()
+        (let
+            (
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+            )
+            (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME)
+        )
+    )
+    (defun GOV|COMPANY ()                               (at 0 ["Ѻ.ъΦĞρλξäFφVПÉЫÍЬÙGěЭыц¥ĄïsKзŤ8£ΞδĚãlÍŃÝþáΩĘΞȘĎĄЛδůÖîĎĄΠДÈrЪqyςkѺδKłĄρțØänÀŚxчtÍςÃΩ₳9ť7ÇяŠΛδÓdťЗΞŻÛπΩ∇цжuлiØłÛáYπOкæáYoùχmŒуŞËЛΞьPĘáÛÝaBÑБžя₳țςhrĚë₱dÑLÞЛεñeîÓУłëΦ"]))
+    (defun GOV|VENTURE1 ()                              (at 0 ["Ѻ.CЭΞŸNGúůρhãmИΘÛ¢₳šШдìAÚwŚGýηЗПAÊУÔȘřŽÍζЗηmΔφDmcдΛъ₳tĂýăŮsПÞ$öœGθeBŽvąαÃfçл¢ĎĆď$şbsЦэΘNÄëÍĂνуãöž¥àZjÆůšÁœôñχŽâЩåτâн4μфAOçĎΓuЗŮnøЙãĚè6Дżîþż$цÑûρψŻïZÉλûæřΨeèÎígςeL"]))
+    (defun GOV|VENTURE2 ()                              (at 0 ["Ѻ.ĄÀтмωωàŹČлďÜhÍηЛνÙνûĘõțЫåÒÛHážNÍЧψξïžŹЬΛξП¥ЮςĄEйNĄЧ9óпиÃЗ2äÔвœ₿£ČóΩÞдréě7νшDÅЬXтBørŸĂBςąЙęìvÆлμЛáΩγĘЗôåУțτжéδÚνpÍżȘĘï4ąŹȘkφNθþÀωΞÀWžIи5ь€ÊOôΣëñэÔÿνÜw1юÔzźцξńѺfś"]))
+    (defun GOV|VENTURE3 ()                              (at 0 ["Ѻ.ìѺďΘčμЮÚşŁì92lźřWмPòíFùЛgßCÊȚδğďŘTπΠrπмЮ6ŁYŘэHóęÀSăλьПO€ЮrØòш2ΓεîțůOÂŁŻДÍ¥ôWxí4ïçдå₿ЙÒεЗzÝăÚÆπБцìcÕyьΘæěЖù₱фщđÝKÚßzUÉÍЬŒΠYvVŻUЫýčWŘвůćCČΦú2ãбşèуÓçË€ïmôrýмúüÄЬáó"]))
+    (defun GOV|VENTURE4 ()                              (at 0 ["Ѻ.BPΩÉ5eønDMRзΣÛł4áÃÄПNΩFзÌõãBЙĞńŒμЗŽτЯÈЙÓDд5țσÆďΔÂиĂqtVŒ3ЦтòȚиåâ8юđhýZNтě∇ŹÀĂkÖѺζEğOüбĆ6мθÈSoш∇ŠmHŒДiÖĎďнÈèTuĎSжğĎЫěIťčç$ÇíżùàĐZξÁτÞFxPÎÎπÿWÖàыДŤγEψàýÔу€эjĆ2ĎżÃς"]))
+    (defconst P|I                                       (P|Info))
+    (deftable P|T:{OuronetPolicyV2.P|S})
+    (deftable P|MT:{OuronetPolicyV2.P|MS})
+    (defcap P|KPAY|CALLER ()
+        true
+    )
+    (defcap P|PAD-KPAY|REMOTE-GOV ()
+        true
+    )
+    (defcap P|SECURE-CALLER ()
+        (compose-capability (P|KPAY|CALLER))
+        (compose-capability (SECURE))
+    )
+    (defun P|Info ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::P|Info)
+        )
+    )
+    (defun P|UR:guard (policy-name:string)
+        (at "policy" (read P|T policy-name ["policy"]))
+    )
+    (defun P|UR_IMP:[guard] ()
+        (with-default-read P|MT P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := mp}
+            mp
+        )
+    )
+    (defun P|UEV_IMC ()
+        (let
+            (
+                (ref-U|G:module{OuronetGuardsV2} U|G)
+            )
+            (ref-U|G::UEV_Any (P|UR_IMP))
+        )
+    )
+    (defun P|A_Add (policy-name:string policy-guard:guard)
+        (with-capability (GOV|KPAY_ADMIN)
+            (write P|T policy-name
+                {"policy" : policy-guard}
+            )
+        )
+    )
+    (defun P|A_AddIMP (policy-guard:guard)
+        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
+            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
+            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
+        (with-capability (GOV|KPAY_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" :
+                            (if (contains policy-guard mp)
+                                mp
+                                (ref-U|LST::UC_AppL mp policy-guard)
+                            )
+                        }
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_RemoveIMP (policy-guard:guard)
+        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
+            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
+            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
+        (with-capability (GOV|KPAY_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_SetIMP (policy-guards:[guard])
+        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
+            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
+            \ the module can no longer reach its own P|UEV_IMC-gated functions."
+        (with-capability (GOV|KPAY_ADMIN)
+            (let
+                (
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
+                (write P|MT P|I
+                    {"m-policies" : (distinct policy-guards)}
+                )
+            )
+        )
+    )
+    (defun P|A_Define ()
+        (let
+            (
+                (ref-P|TFT:module{OuronetPolicyV2} TFT)
+                (ref-P|DPAD:module{OuronetPolicyV2} DEMIPAD)
+                (mg:guard (create-capability-guard (P|KPAY|CALLER)))
+            )
+            (ref-P|DPAD::P|A_Add
+                "KPAY|RemoteGov"
+                (create-capability-guard (P|PAD-KPAY|REMOTE-GOV))
+            )
+            (ref-P|TFT::P|A_AddIMP mg)
+            (ref-P|DPAD::P|A_AddIMP mg)
+        )
+    )
+    (defconst DEMIPAD|SC_NAME                           (GOV|DEMIPAD|SC_NAME))
+    (defconst KPAY|INFO                                 (CT_Info))
+    (defconst BAR                                       (CT_Bar))
+    (defschema KPAY|PropertiesSchema
+        asset-id:string
+    )
+    (deftable KPAY|T|Properties:{KPAY|PropertiesSchema})
+    (defcap SECURE ()
+        true
+    )
+    (defcap KPAY|C>BUY (kpay-amount:integer)
+        @event
+        (let
+            (
+                (KpayID:string (UR_KpayID))
+                (remaining-supply:decimal (UR_KpayLeft))
+                (amount:decimal (dec kpay-amount))
+                (future-ten-minute-price:decimal (UR_KpayPID 600.0))
+                (kpay-price:decimal
+                    (if (= future-ten-minute-price -1.0)
+                        (UR_KpayPID 0.0)
+                        (UR_KpayPID 600.0)
+                    )
+                )
+            )
+            (enforce (<= amount remaining-supply) "Remaining Amount surpassed!")
+            (enforce (> kpay-price 0.0) "Kpay Sale has Concluded!")
+            (compose-capability (P|PAD-KPAY|REMOTE-GOV))
+            (compose-capability (P|KPAY|CALLER))
+        )
+    )
+    (defun CT_Info ()                                   (at 0 ["StoicPayV3"]))
+    (defun CT_Bar ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_BAR)
+        )
+    )
+    (defun UR_KpayID:string ()
+        (at "asset-id" (read KPAY|T|Properties KPAY|INFO ["asset-id"]))
+    )
+    (defun UR_GetPeriod:integer ()
+        (let
+            (
+                (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (KpayID:string (UR_KpayID))
+                (starting-tm:time (at "starting-time" (ref-DPAD::UR_Price KpayID)))
+                (present-tm:time (at "block-time" (chain-data)))
+                (three-years:decimal 94608000.0)
+                (period-length:decimal (/ three-years 25.0))  
+                (elapsed:decimal (diff-time present-tm starting-tm))  
+            )
+            (if (< elapsed 0.0)
+                -1 
+                (if (>= elapsed three-years)
+                    0 
+                    (if (= elapsed 0.0)
+                        1
+                        (let
+                            (
+                                (p:integer (ceiling (/ elapsed period-length)))
+                            )
+                            (if (> p 25)
+                                25
+                                p
+                            )
+                        )
+                    )
+                )
+            )
+        )
+    )
+    (defun URv_PeriodAllocation:decimal (period:integer)
+        (enforce (and (>= period -1) (<= period 25)) "Invalid Period")
+        (if (or (= period -1) (= period 0))
+            0.0
+            (let
+                (
+                    (a1:decimal 4.4)
+                    (ak:decimal (- 4.5 (* 0.1 (dec period))))
+                    (sk:decimal (* (/ (dec period) 2.0)(+ a1 ak)))
+                )
+                (+ 20000000 (* sk 1000000.0))
+            )
+        )
+    )
+    (defun UR_KpayLeft:decimal ()
+        @doc "Computes how much KPAY can still be bought this Period"
+        (let
+            (
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (KpayID:string (UR_KpayID))
+                (resident-amount:decimal (ref-DPTF::UR_AccountSupply KpayID DEMIPAD|SC_NAME))
+                (left-for-sale:decimal (* 0.4 resident-amount))
+                (sold:decimal (- 100000000.0 left-for-sale))
+                (period:integer (UR_GetPeriod))
+                (period-allocation:decimal (URv_PeriodAllocation period))
+            )
+            (if (or (= period -1)(= period 0))
+                0.0
+                (- period-allocation sold)
+            )
+        )
+    )
+    (defun UR_KpayPID:decimal (offset:decimal)
+        @doc "Offset is used to compute the time with a future offset in seconds"
+        (let
+            (
+                (ref-DPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (KpayID:string (UR_KpayID))
+                (starting-tm:time (at "starting-time" (ref-DPAD::UR_Price KpayID)))
+                (present-tm:time (add-time (at "block-time" (chain-data)) offset))
+                (elapsed-tm:decimal (diff-time present-tm starting-tm))
+                (three-years:decimal 94608000.0)
+            )
+            (if (<= elapsed-tm 0.0)
+                0.01
+                (if (> elapsed-tm three-years)
+                    1.0
+                    (floor (+ 0.01 (* 0.99 (/ elapsed-tm three-years))) 24)
+                )
+            )
+        )
+    )
+    (defun UR_PAD_LEDGER_ACCOUNT:string ()
+        @doc "Launchpad ledger account (DPTF holder) for StoicPay inventory."
+        DEMIPAD|SC_NAME
+    )
+    (defun URC_KpayAmountCosts:object{DemiourgosLaunchpadV3.Costs} (amount:integer offset:decimal)
+        @doc "Computes Prices;"
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
+                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
+                (KpayID:string (UR_KpayID))
+                (Kpay-price:decimal (UR_KpayPID offset))
+            )
+            (ref-DEMIPAD::UDC_Costs
+                (* (dec amount) Kpay-price)
+                (floor (* (/ Kpay-price stoa-pid) (dec amount)) stoa-prec)
+            )
+        )
+    )
+    (defun URC_Acquire:[string]
+        (buyer:string amount:integer iz-native:bool slippage:decimal)
+        @doc "Variant 1 (with slippage) — returns the coin.TRANSFER caps the UI signs, padded by \
+            \ (1 + slippage/100). An offset of 15 minutes (900.0 s) computes the values."
+        (let
+            (
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (KpayID:string (UR_KpayID))
+                (type:integer (if iz-native 0 1))
+                (pid:decimal (at "pid" (URC_KpayAmountCosts amount 900.0)))
+            )
+            (ref-DEMIPAD::URC_Acquire buyer KpayID pid type slippage)
+        )
+    )
+    (defun URC_GetMaxBuy:integer (account:string native:bool)
+        @doc "Returns the maximum amount of Tokens that can still be bought \
+            \ Considering the amount left, and the User Funds \
+            \ A price of 10 minutes in the future is used to compute price.\
+            \ If there are less than 10 minutes left, the present price is used."
+        (let
+            (
+                (ref-coin:module{stoa-ns.fungible-v1} coin)
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (ref-U|CT|DIA:module{DiaStoaPidV2} U|CT)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (stoa-prec:integer (ref-U|CT::CT_STOA_PRECISION))
+                (stoa-pid:decimal (ref-U|CT|DIA::UR_STOA-PID|Price))
+                (k-account:string (ref-DALOS::UR_AccountStoa account))
+                (wstoa:string (ref-DALOS::UR_WrappedStoaID))
+                (KpayID:string (UR_KpayID))
+                (future-ten-minute-price:decimal (UR_KpayPID 600.0))
+                (present-price:decimal (UR_KpayPID 0.0))
+                (kpay-price:decimal
+                    (if (= present-price future-ten-minute-price)
+                        present-price
+                        future-ten-minute-price
+                    )
+                )
+                (still-for-sale:integer (floor (UR_KpayLeft)))
+                (client-stoa-supply:decimal
+                    (if native
+                        (ref-coin::get-balance k-account)
+                        (ref-DPTF::UR_AccountSupply wstoa account)
+                    )
+                )
+                (client-stoa-value-in-dollarz:decimal (floor (* client-stoa-supply stoa-pid) 2))
+                (can-buy-with-client-supply:integer 
+                    (if (= kpay-price -1.0)
+                        0
+                        (floor (/ client-stoa-value-in-dollarz kpay-price))
+                    )
+                )
+                (period:integer (UR_GetPeriod))
+            )
+            (if (or (= period -1) (= period 0))
+                0
+                (if (<= can-buy-with-client-supply still-for-sale)
+                    can-buy-with-client-supply
+                    still-for-sale
+                )
+            )
+        )
+    )
+    (defun URCi_BuyStoicPay:decimal (buyer:string kpay-amount:integer iz-native:bool)
+        @doc "Pure-citizen IGNIS cost preview for C_BuyStoicPay = Sigma of the three SOVEREIGN Talos \
+            \ ops' IGNIS (each self-collects): DEMIPAD deposit + DPTF StoicPay-out transfer + DPTF \
+            \ multi-bulk venture-split transfer."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (KpayID:string (UR_KpayID))
+                (pid:decimal (at "pid" (URC_KpayAmountCosts kpay-amount 0.0)))
+                (type:integer (if iz-native 0 1))
+                (ten-p:decimal (* 0.25 (dec kpay-amount)))
+                (twenty-p:decimal (* 0.5 (dec kpay-amount)))
+            )
+            (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                   (ref-DEMIPAD::URCi_Deposit buyer KpayID pid type false))
+               (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                      (ref-TFT::URCi_Transfer KpayID DEMIPAD|SC_NAME buyer (dec kpay-amount)))
+                  (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                      (ref-TFT::URCi_MultiBulkTransferCumulator [KpayID] DEMIPAD|SC_NAME
+                          [[(GOV|COMPANY) (GOV|VENTURE1) (GOV|VENTURE2) (GOV|VENTURE3) (GOV|VENTURE4)]]
+                          [[twenty-p ten-p ten-p ten-p ten-p]]))))
+        )
+    )
+    (defun INFO_BuyStoicPay:object{OuronetInfoV4.ClientInfo} (patron:string buyer:string kpay-amount:integer iz-native:bool)
+        @doc "Cost preview for the KPAY|C_BuyStoicPay pure-citizen buy (sole gas-funded path = the \
+            \ TS02-CPAD Talos wrapper). IGNIS = URCi_BuyStoicPay (Sigma of the three Talos ops). \
+            \ Launchpad ops carry NO protocol STOA fee; the ACQUISITION cost (dollar pid + STOA wstoa) \
+            \ is declared as the good bought (protocol stoa = none)."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (KpayID:string (UR_KpayID))
+                (costs:object{DemiourgosLaunchpadV3.Costs} (URC_KpayAmountCosts kpay-amount 0.0))
+                (pid:decimal (at "pid" costs))
+                (wstoa:decimal (at "wstoa" costs))
+                (pay:string (if iz-native "Native STOA" "OWS (Wrapped STOA)"))
+                (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [ (format "Operation: Buy {} {} StoicPay for {} (pure-citizen, Sigma-billed)." [kpay-amount KpayID sb])
+                  (format "Acquisition cost: {} $ paid as {} {} (not a protocol fee)." [pid wstoa pay])
+                  "Executes via TS02-CPAD.KPAY|C_BuyStoicPay (the sole gas-funded path)." ]
+                [ (format "Acquired {} {} StoicPay." [kpay-amount KpayID]) ]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (URCi_BuyStoicPay buyer kpay-amount iz-native))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                []
+            )
+        )
+    )
+    (defun CAP_Acquire
+        (buyer:string amount:integer iz-native:bool)
+        @doc "Variant 2 (slippage off) — installs the coin.TRANSFER caps in-code at the live price; the \
+            \ UI does NOT sign them and warns the buyer the mined price may differ."
+        (let
+            (
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (KpayID:string (UR_KpayID))
+                (type:integer (if iz-native 0 1))
+                (pid:decimal (at "pid" (URC_KpayAmountCosts amount 900.0)))
+            )
+            (ref-DEMIPAD::CAP_Acquire buyer KpayID pid type)
+        )
+    )
+    (defun C_BuyStoicPay (patron:string buyer:string kpay-amount:integer iz-native:bool max-cost:decimal)
+        @doc "<max-cost> is the buyer's slippage ceiling in dollars (Variant 1); pass a sentinel below \
+            \ zero for the slippage-off path (Variant 2)."
+        (with-capability (KPAY|C>BUY kpay-amount)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TS02-DPAD:module{TalosStageTwo_DemiPadV4} TS02-DPAD)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (KpayID:string (UR_KpayID))
+                    (costs:object{DemiourgosLaunchpadV3.Costs} (URC_KpayAmountCosts kpay-amount 0.0))
+                    (pid:decimal (at "pid" costs))
+                    (type:integer (if iz-native 0 1))
+                    (ten-p:decimal (* 0.25 (dec kpay-amount)))
+                    (twenty-p:decimal (* 0.5 (dec kpay-amount)))
+                    (sb:string (ref-I|OURONET::OI|UC_ShortAccount buyer))
+                    (present-kpay-price:decimal (UR_KpayPID 0.0))
+                    (paid:decimal (at "wstoa" costs))
+                )
+                (ref-TS02-DPAD::DEMIPAD|C_Deposit patron buyer KpayID pid type false max-cost)
+                (ref-TS01-C1::DPTF|C_Transfer patron DEMIPAD|SC_NAME buyer KpayID (dec kpay-amount) true)
+                (ref-TS01-C1::DPTF|C_MultiBulkTransfer patron DEMIPAD|SC_NAME [[(GOV|COMPANY) (GOV|VENTURE1) (GOV|VENTURE2) (GOV|VENTURE3) (GOV|VENTURE4)]] [KpayID] [[twenty-p ten-p ten-p ten-p ten-p]])
+                (if iz-native
+                    (format "Account {} succesfully acquired {} STOICPAY at {} $ per Unit with {} Native STOA"
+                        [sb kpay-amount present-kpay-price paid]
+                    )
+                    (format "Account {} succesfully acquired {} STOICPAY at {} $ per Unit with {} OWS"
+                        [sb kpay-amount present-kpay-price paid]
+                    )
+                )
+            )
+        )
+    )
+)
+
+;; --- tables for 04_STOICPAY.pact (3 defined) ---
+;; UPGRADE MODE: this module is assumed already deployed, so its
+;; tables already exist and (create-table) would ABORT the whole
+;; transaction. They are listed here, commented, for reference.
+;; If any of these is NEW since the last deploy, uncomment JUST it.
+;; (create-table P|T)
+;; (create-table P|MT)
+;; (create-table KPAY|T|Properties)
+
+;; ===== 2_CITIZEN/7_Launchpad/5_StoicIco/05_STOAICO.pact ============
+(module STOAICO GOV
+    (implements OuronetPolicyV2)
+    (defconst GOV|MD_STOAICO                            (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV ()                                      (compose-capability (GOV|STOAICO_ADMIN)))
+    (defcap GOV|STOAICO_ADMIN ()                        (enforce-guard GOV|MD_STOAICO))
+    (defun GOV|Demiurgoi ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|Demiurgoi)
+        )
+    )
+    (defun GOV|LaunchpadKey ()                          (+ (CT_Namespace) ".dh_sc_mb-keyset"))
+    (defun GOV|DEMIPAD|SC_NAME ()                       (at 0 ["Σ.Îäć$ЬчýφVεÎÿůпΨÖůηüηŞйnюŽXΣşpЩß5ςĂκ£RäbE₳èËłŹŘYшÆgлoюýRαѺÑÏρζt∇ŹÏýжIŒațэVÞÛщŹЭδźvëȘĂтPЖÃÇЭiërđÈÝДÖšжzČđзUĚĂsкιnãñOÔIKпŞΛI₳zÄû$ρśθ6ΨЬпYпĞHöÝйÏюşí2ćщÞΔΔŻTж€₿ŞhTțŽ"]))
+    (defun GOV|DEMIPAD|PBL ()                           (at 0 ["9F.gGCkuc2wMAnFAjuFphikftLdl6qFqBD4yfeMEe9u65yMqf4r340Jd6dphh1d7E1cE20btMwl4HJ2cBEMvp209GA1eD4syB96hu4nmpFbB7dKnJEMz4p8fGLcmhvrBCfDmM0axnGin8qedl5vDtwbgL3l1aK5BsmjkEEJartqCH8qG8ialtjxwCcIMf50t2lkeww6Dct5LlmmLG25FmfpcgnwMMnkJl4Gfn9gwoA6vm0jKebjhodeJLjxnh9L11ss8f26866dqv1tEphxFFqutGetH4Itj3rHkrcrGsnlqpf4gfJp94b0gBwIBe4vCj6ha8jm6kd3f8B6pEaJtkJ3fbs6rCcGibltz1BAMn0vvKME5ddFyGBnzssk1s2s0vFzwxs6vjC61Ma2l1xDxqdg1thAk2u01hDiGndLhzK73HAfgtk7bxscn0qKhymG6JAqnEFt282pyHAq5nIthK9bA8nH76x7FEpLz4eK9tLIBsyjb8M5DxaeEei6pEnLxFCAg7ulacgtjjpjMiAaqhpmM1jEHqjt4G85q4L33zrME7whgIkIpIgwnF2qKd4"]))
+    (defconst P|I                                       (P|Info))
+    (deftable P|T:{OuronetPolicyV2.P|S})
+    (deftable P|MT:{OuronetPolicyV2.P|MS})
+    (defcap P|STOAICO|CALLER ()
+        true
+    )
+    (defcap P|PAD-STOAICO|REMOTE-GOV ()
+        true
+    )
+    (defcap P|SECURE-CALLER ()
+        (compose-capability (P|STOAICO|CALLER))
+        (compose-capability (SECURE))
+    )
+    (defun P|Info ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::P|Info)
+        )
+    )
+    (defun P|UR:guard (policy-name:string)
+        (at "policy" (read P|T policy-name ["policy"]))
+    )
+    (defun P|UR_IMP:[guard] ()
+        (with-default-read P|MT P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := mp}
+            mp
+        )
+    )
+    (defun P|UEV_IMC ()
+        (let
+            (
+                (ref-U|G:module{OuronetGuardsV2} U|G)
+            )
+            (ref-U|G::UEV_Any (P|UR_IMP))
+        )
+    )
+    (defun P|A_Add (policy-name:string policy-guard:guard)
+        (with-capability (GOV|STOAICO_ADMIN)
+            (write P|T policy-name
+                {"policy" : policy-guard}
+            )
+        )
+    )
+    (defun P|A_AddIMP (policy-guard:guard)
+        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
+            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
+            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
+        (with-capability (GOV|STOAICO_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" :
+                            (if (contains policy-guard mp)
+                                mp
+                                (ref-U|LST::UC_AppL mp policy-guard)
+                            )
+                        }
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_RemoveIMP (policy-guard:guard)
+        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
+            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
+            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
+        (with-capability (GOV|STOAICO_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_SetIMP (policy-guards:[guard])
+        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
+            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
+            \ the module can no longer reach its own P|UEV_IMC-gated functions."
+        (with-capability (GOV|STOAICO_ADMIN)
+            (let
+                (
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
+                (write P|MT P|I
+                    {"m-policies" : (distinct policy-guards)}
+                )
+            )
+        )
+    )
+    (defun P|A_Define ()
+        (let
+            (
+                (ref-P|DPAD:module{OuronetPolicyV2} DEMIPAD)
+                (mg:guard (create-capability-guard (P|STOAICO|CALLER)))
+            )
+            (ref-P|DPAD::P|A_Add
+                "STOAICO|RemoteGov"
+                (create-capability-guard (P|PAD-STOAICO|REMOTE-GOV))
+            )
+            (ref-P|DPAD::P|A_AddIMP mg)
+        )
+    )
+    (defconst DEMIPAD|SC_NAME                           (GOV|DEMIPAD|SC_NAME))
+    (defconst BAR                                       (CT_Bar))
+    (defconst STOAICO|INFO                              (CT_Info))
+    (defconst STOA_PREC                                 12)
+    (defschema UserContributionSchema
+        dollarz:decimal             
+        urstoa-earned:integer       
+        last-rps:decimal            
+        pending-rewards:decimal     
+        last-collected-round:integer 
+        owner-id:string             
+    )
+    (defschema GeneralContributionSchema
+        dollarz:decimal             
+        urstoa-left:integer         
+        users:integer               
+        wstoa-supply:decimal        
+        nzs-count:integer           
+        current-rps:decimal         
+        unclaimed-count:integer     
+        distribution-round:integer  
+        zombie-rewards:decimal      
+        wstoa:string
+        wurstoa:string
+        vusd:string
+    )
+    (deftable STOAICO|T|User:{UserContributionSchema})          
+    (deftable STOAICO|T|General:{GeneralContributionSchema})    
+    (defcap SECURE ()
+        true
+    )
+    (defcap INIT-ICO-DISTRIBUTION ()
+        @event
+        (compose-capability (SECURE))
+        (compose-capability (GOV))
+    )
+    (defcap STOAICO|INJECT (account:string)
+        @event
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership account)
+            (compose-capability (STOAICO|ADMIN))
+        )
+    )
+    (defcap STOAICO|ADD-CONTRIBUTION (account:string v-usd-amount:decimal)
+        @event
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (v-usd-id:string (UR_Global10))
+            )
+            (ref-DALOS::UEV_EnforceAccountExists account)
+            (ref-DPTF::UEV_Amount v-usd-id v-usd-amount)
+            (compose-capability (STOAICO|ADMIN))
+        )
+    )
+    (defcap STOAICO|REMOVE-CONTRIBUTION (account:string v-usd-amount:decimal)
+        @event
+        (compose-capability (STOAICO|ADMIN))
+        (let
+            (
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (v-usd-id:string (UR_Global10))
+                (user-score:decimal (UR_User1 account))
+            )
+            (ref-DPTF::UEV_Amount v-usd-id v-usd-amount)
+            (enforce 
+                (<= v-usd-amount user-score) 
+                (format "Removing {} from Account {} exceeds its existing balance" [v-usd-amount account])
+            )
+        )
+    )
+    (defcap STOAICO|REDEEM-CONTRIBUTION (account:string)
+        @event
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (iz-account:bool (UR_IzAccount account))
+            )
+            (ref-DALOS::CAP_EnforceAccountOwnership account)
+            (enforce iz-account (format "Account {} cannot be redeemed" [account]))
+            (enforce
+                (< (UR_User5 account) (UR_Global11))
+                (format "Account {} has already collected this distribution round" [account]))
+            (compose-capability (SECURE))
+            (compose-capability (P|PAD-STOAICO|REMOTE-GOV))
+        )
+    )
+    (defcap STOAICO|ADMIN ()
+        (compose-capability (GOV))
+        (compose-capability (SECURE))
+        (compose-capability (P|PAD-STOAICO|REMOTE-GOV))
+    )
+    (defcap STOAICO|FLUSH ()
+        @doc "#1C admin flush authorization — push-collect uncollected stragglers on their behalf (delivered \
+            \ to them). Composes STOAICO|ADMIN, so XI_CollectFor runs in the same SECURE + REMOTE-GOV context \
+            \ as a self-collect, plus admin. Evented."
+        @event
+        (compose-capability (STOAICO|ADMIN))
+    )
+    (defun CT_Namespace ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_NS_USE)
+        )
+    )
+    (defun CT_Bar ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_BAR)
+        )
+    )
+    (defun CT_Info ()                                   (at 0 ["StoaIcoInformation"]))
+    (defun UDC_UserData:object{UserContributionSchema}
+        (a:decimal b:integer c:decimal d:decimal f:integer e:string)
+        {"dollarz"              : a
+        ,"urstoa-earned"        : b
+        ,"last-rps"             : c
+        ,"pending-rewards"      : d
+        ,"last-collected-round" : f
+        ,"owner-id"             : e}
+    )
+    (defun UR_User0:object{UserContributionSchema} (account:string)
+        (let
+            (
+                (current-rps:decimal (UR_Global6))
+            )
+            (with-default-read STOAICO|T|User account
+                (UDC_UserData 0.0 0 current-rps 0.0 0 account)
+                {"dollarz":= d, "urstoa-earned" := ue, "last-rps" := lrps, "pending-rewards" := pr, "last-collected-round" := lcr, "owner-id" := id}
+                (UDC_UserData d ue lrps pr lcr id)
+            )
+        )   
+    )
+    (defun UR_User1:decimal (account:string)
+        (with-default-read STOAICO|T|User account
+            {"dollarz" : 0.0}
+            {"dollarz" := d}
+            d
+        )
+    )
+    (defun UR_User2:integer (account:string)
+        (with-default-read STOAICO|T|User account
+            {"urstoa-earned" : 0}
+            {"urstoa-earned" := ue}
+            ue
+        )
+    )
+    (defun UR_User3:decimal (account:string)
+        (let
+            (
+                (current-rps:decimal (UR_Global6))
+            )
+            (with-default-read STOAICO|T|User account
+                {"last-rps" : current-rps}
+                {"last-rps" := l-rps}
+                l-rps
+            )
+        )
+    )
+    (defun UR_User4:decimal (account:string)
+        (with-default-read STOAICO|T|User account
+            {"pending-rewards" : 0.0}
+            {"pending-rewards" := pr}
+            pr
+        )
+    )
+    (defun UR_User5:integer (account:string)
+        @doc "#1C: the distribution-round this account last collected (0 default)."
+        (with-default-read STOAICO|T|User account
+            {"last-collected-round" : 0}
+            {"last-collected-round" := lcr}
+            lcr
+        )
+    )
+    (defun UR_Global0:object{GeneralContributionSchema} ()
+        (read STOAICO|T|General STOAICO|INFO)
+    )
+    (defun UR_Global1:decimal ()
+        (at "dollarz" (read STOAICO|T|General STOAICO|INFO ["dollarz"]))
+    )
+    (defun UR_Global2:integer ()
+        (at "urstoa-left" (read STOAICO|T|General STOAICO|INFO ["urstoa-left"]))
+    )
+    (defun UR_Global3:integer ()
+        (at "users" (read STOAICO|T|General STOAICO|INFO ["users"]))
+    )
+    (defun UR_Global4:decimal ()
+        (at "wstoa-supply" (read STOAICO|T|General STOAICO|INFO ["wstoa-supply"]))
+    )
+    (defun UR_Global5:integer ()
+        (at "nzs-count" (read STOAICO|T|General STOAICO|INFO ["nzs-count"]))
+    )
+    (defun UR_Global6:decimal ()
+        (at "current-rps" (read STOAICO|T|General STOAICO|INFO ["current-rps"]))
+    )
+    (defun UR_Global7:integer ()
+        (at "unclaimed-count" (read STOAICO|T|General STOAICO|INFO ["unclaimed-count"]))
+    )
+    (defun UR_Global8:string ()
+        (at "wstoa" (read STOAICO|T|General STOAICO|INFO ["wstoa"]))
+    )
+    (defun UR_Global9:string ()
+        (at "wurstoa" (read STOAICO|T|General STOAICO|INFO ["wurstoa"]))
+    )
+    (defun UR_Global10:string ()
+        (at "vusd" (read STOAICO|T|General STOAICO|INFO ["vusd"]))
+    )
+    (defun UR_Global11:integer ()
+        @doc "#1C: the vault distribution-round (monotonic, ++ on every A_Inject)."
+        (at "distribution-round" (read STOAICO|T|General STOAICO|INFO ["distribution-round"]))
+    )
+    (defun UR_Global12:decimal ()
+        @doc "#5M: escrowed zombie-rewards — wSTOA injected while the vault had no stakers, awaiting the next non-zero-score inject."
+        (at "zombie-rewards" (read STOAICO|T|General STOAICO|INFO ["zombie-rewards"]))
+    )
+    (defun UR_IzAccount:bool (account:string)
+        @doc "Checks if an account exists"
+        (let
+            (
+                (trial (try false (read STOAICO|T|User account)))
+            )
+            (if (= (typeof trial) "bool") false true)
+        )
+    )
+    (defun URC_IzDustSweepClaimant:bool (account:string)
+        @doc "Is ACCOUNT the one remaining unclaimed claimant, and therefore the one the dust \
+            \ sweep should pay the whole vault to? Three conditions, all O(1): exactly one \
+            \ unclaimed position remains; this account is a real staker; and this account has \
+            \ not already collected in the current distribution-round. \
+            \ ADDED 2026-09-14. URC_ClaimableRewards used to test only the FIRST of the three, \
+            \ so it answered a question about the VAULT and used it as an answer about the \
+            \ ACCOUNT -- see the comment there."
+        (fold (and) true
+            [
+                (= (UR_Global7) 1)
+                (> (UR_User1 account) 0.0)
+                (< (UR_User5 account) (UR_Global11))
+            ]
+        )
+    )
+    (defun URC_ClaimableRewards (account:string)
+        @doc "Computes Claimable Reward of Account. When exactly one unclaimed position remains, \
+            \ that claimant is paid the WHOLE remaining vault -- a dust sweep, so rounding \
+            \ residue is never stranded."
+        (if (URC_IzDustSweepClaimant account)
+            (UR_Global4)
+            (URC_AvailableRewards account)
+        )
+    )
+    (defun URC_AvailableRewards (account:string)
+        (let
+            (
+                (current-pending-rewards:decimal (UR_User4 account))
+                (current-score:decimal (UR_User1 account))
+                (last-rps:decimal (UR_User3 account))
+                (current-rps:decimal (UR_Global6))
+                (diff-rps:decimal (- current-rps last-rps))
+                (gained-pending-rewards:decimal (floor (* current-score diff-rps) STOA_PREC))
+            )
+            (+ current-pending-rewards gained-pending-rewards)
+        )
+    )
+    (defun URH_UncollectedAccounts:[string] ()
+        @doc "#1C Hydra preflight — the ONE heavy read: every account that still holds an UNCOLLECTED \
+            \ position this distribution-round, i.e. an actual staker (dollarz > 0) whose \
+            \ last-collected-round is behind the vault distribution-round. The UI slices this list into \
+            \ capacity-bounded Ap_FlushUncollectedSlice legs; AA_FlushUncollected consumes it whole."
+        (let
+            (
+                (cur-round:integer (UR_Global11))
+            )
+            (map
+                (lambda (row:object{UserContributionSchema}) (at "owner-id" row))
+                (select STOAICO|T|User
+                    (and?
+                        (where "last-collected-round" (> cur-round))
+                        (where "dollarz" (< 0.0))
+                    )
+                )
+            )
+        )
+    )
+    (defun URCi_Collect:decimal (account:string)
+        @doc "Pure-citizen IGNIS cost preview for C_Collect = Sigma of the sovereign Talos ops XI_CollectFor \
+            \ fires: DPTF remint of urSTOA + the reward payout — a MultiTransfer (wSTOA+urSTOA) when urSTOA \
+            \ is non-zero, else a single wSTOA Transfer. Data-dependent, dirty-read-fed from the live vault."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (wSTOA-supply:decimal (URC_ClaimableRewards account))
+                (urSTOA-supply:decimal (dec (UR_User2 account)))
+                (wSTOA-id:string (UR_Global8))
+                (urSTOA-id:string (UR_Global9))
+            )
+            (if (!= urSTOA-supply 0.0)
+                (+ (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DPTF::URCi_Mint urSTOA-id DEMIPAD|SC_NAME false))
+                   (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                       (ref-TFT::URCi_MultiTransferCumulator [wSTOA-id urSTOA-id] DEMIPAD|SC_NAME account [wSTOA-supply urSTOA-supply])))
+                (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                    (ref-TFT::URCi_Transfer wSTOA-id DEMIPAD|SC_NAME account wSTOA-supply)))
+        )
+    )
+    (defun INFO_Collect:object{OuronetInfoV4.ClientInfo} (patron:string account:string)
+        @doc "Cost preview for the STOAICO|C_Collect pure-citizen reward collect (sole gas-funded path = \
+            \ the TS02-CPAD Talos wrapper). IGNIS = URCi_Collect. No protocol STOA fee; the collect DELIVERS \
+            \ wSTOA + urSTOA rewards to the account (a payout, not a cost)."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (wSTOA-supply:decimal (URC_ClaimableRewards account))
+                (urSTOA-supply:decimal (dec (UR_User2 account)))
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [ (format "Operation: Collect distribution rewards for {} (pure-citizen, Sigma-billed)." [sa])
+                  (format "Delivers {} wSTOA + {} urSTOA to the account (a payout, not a cost)." [wSTOA-supply urSTOA-supply]) ]
+                [ (format "Collected {} wSTOA + {} urSTOA." [wSTOA-supply urSTOA-supply]) ]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (URCi_Collect account))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts)
+                []
+            )
+        )
+    )
+    (defun XI_CollectFor:string (patron:string account:string)
+        @doc "#1C shared settle+deliver core: pays <account> its OWN wSTOA (its RPS delta, or the whole \
+            \ remaining wstoa-supply when it is the round's last unclaimed staker — the dust sweep) plus its \
+            \ urSTOA, then stamps it collected for the current distribution-round and decrements \
+            \ unclaimed-count. Used by C_Collect (self-collect, gated by STOAICO|REDEEM-CONTRIBUTION) and by \
+            \ the admin flush (push-collect on behalf of a straggler, gated by STOAICO|FLUSH). SECURE."
+        (require-capability (SECURE))
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                (wSTOA-supply:decimal (URC_ClaimableRewards account))
+                (urSTOA-supply:decimal (dec (UR_User2 account)))
+                (wSTOA-id:string (UR_Global8))
+                (urSTOA-id:string (UR_Global9))
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
+            )
+            (if (!= urSTOA-supply 0.0)
+                (do
+                    (ref-TS01-C1::DPTF|C_Mint patron DEMIPAD|SC_NAME urSTOA-id urSTOA-supply false)
+                    (if (!= wSTOA-supply 0.0)
+                        (ref-TS01-C1::DPTF|C_MultiTransfer patron DEMIPAD|SC_NAME account [wSTOA-id urSTOA-id] [wSTOA-supply urSTOA-supply] true)
+                        (ref-TS01-C1::DPTF|C_Transfer patron DEMIPAD|SC_NAME account urSTOA-id urSTOA-supply true)
+                    )
+                )
+                (if (!= wSTOA-supply 0.0)
+                    (ref-TS01-C1::DPTF|C_Transfer patron DEMIPAD|SC_NAME account wSTOA-id wSTOA-supply true)
+                    "STOAICO: nothing owed this round -- settle-only, no delivery"
+                )
+            )
+            (XI_ResetPendingRewards account)
+            (XI_UpdateUnclaimedCount false)
+            (XI_UpdateUserRPS account (UR_Global6))
+            (XI_UpdateVaultSupply wSTOA-supply false)
+            (XI_ResetUrstoaEarned account)
+            (XI_MarkCollected account)
+            (if (!= urSTOA-supply 0.0)
+                (format
+                    "Account {} succesfully claimed {} {} and {} {}"
+                    [sa wSTOA-supply wSTOA-id urSTOA-supply urSTOA-id]
+                )
+                (format
+                    "Account {} succesfully claimed {} {} and no {}"
+                    [sa wSTOA-supply wSTOA-id urSTOA-id]
+                )
+            )
+        )
+    )
+    (defun XI_ResetPendingRewards (account:string)
+        (require-capability (SECURE))
+        (update STOAICO|T|User account
+            {"pending-rewards" : 0.0}
+        )
+    )
+    (defun XI_UpdateUnclaimedCount (direction:bool)
+        (require-capability (SECURE))
+        (let
+            (
+                (uc:integer (UR_Global7))
+                (new-uc:integer
+                    (if direction
+                        (+ uc 1)
+                        (- uc 1)
+                    )
+                )
+            )
+            (update STOAICO|T|General STOAICO|INFO
+                {"unclaimed-count" : new-uc}
+            )
+        )
+    )
+    (defun XI_InitialiseDistributionVault (dptf-ids:[string])
+        (require-capability (SECURE))
+        (insert STOAICO|T|General STOAICO|INFO
+            {"dollarz"          : 0.0
+            ,"urstoa-left"      : 250000
+            ,"users"            : 0
+            ,"wstoa-supply"     : 0.0
+            ,"nzs-count"        : 0
+            ,"current-rps"      : 0.0
+            ,"unclaimed-count"  : 0
+            ,"distribution-round" : 0
+            ,"zombie-rewards"   : 0.0
+            ,"wstoa"            : (at 0 dptf-ids)
+            ,"wurstoa"          : (at 1 dptf-ids)
+            ,"vusd"             : (at 2 dptf-ids)
+            }
+        )
+    )
+    (defun XI_UpdateUserScore (account:string amount:decimal direction:bool)
+        (require-capability (SECURE))
+        (let
+            (
+                (user-score:decimal (UR_User1 account))
+                (new-user-score:decimal
+                    (if direction
+                        (+ user-score amount)
+                        (- user-score amount)
+                    )
+                )
+            )
+            (update STOAICO|T|User account
+                {"dollarz" : new-user-score}
+            )
+        )
+    )
+    (defun XI_UpdateUserRPS (account:string new-rps:decimal)
+        (require-capability (SECURE))
+        (update STOAICO|T|User account
+            {"last-rps" : new-rps}
+        )
+    )
+    (defun XI_MarkCollected (account:string)
+        @doc "#1C: stamp the account as having collected the CURRENT distribution-round."
+        (require-capability (SECURE))
+        (update STOAICO|T|User account
+            {"last-collected-round" : (UR_Global11)}
+        )
+    )
+    (defun XI_UpdatePendingRewards (account:string)
+        (require-capability (SECURE))
+        (update STOAICO|T|User account
+            {"pending-rewards" : (URC_AvailableRewards account)}
+        )
+    )
+    (defun XI_UpdateVaultScore (amount:decimal direction:bool)
+        (require-capability (SECURE))
+        (let
+            (
+                (vault-score:decimal (UR_Global1))
+                (new-vault-score:decimal
+                    (if direction
+                        (+ vault-score amount)
+                        (- vault-score amount)
+                    )
+                )
+            )
+            (update STOAICO|T|General STOAICO|INFO
+                {"dollarz" : new-vault-score}
+            )
+        )
+    )
+    (defun XI_UpdateVaultSupply (amount:decimal direction:bool)
+        (require-capability (SECURE))
+        (let
+            (
+                (vault-supply:decimal (UR_Global4))
+                (new-vault-supply:decimal
+                    (if direction
+                        (+ vault-supply amount)
+                        (- vault-supply amount)
+                    )
+                )
+            )
+            (update STOAICO|T|General STOAICO|INFO
+                {"wstoa-supply" : new-vault-supply}
+            )
+        )
+    )
+    (defun XI_UpdateNZS (direction:bool)
+        (require-capability (SECURE))
+        (let
+            (
+                (nzs:integer (UR_Global5))
+                (new-nzs:integer
+                    (if direction
+                        (+ nzs 1)
+                        (- nzs 1)
+                    )
+                )
+            )
+            (update STOAICO|T|General STOAICO|INFO
+                {"nzs-count" : new-nzs}
+            )
+        )
+    )
+    (defun XI_UpdateVaultRPS (new-rps:decimal)
+        (require-capability (SECURE))
+        (update STOAICO|T|General STOAICO|INFO
+            {"current-rps" : new-rps}
+        )
+    )
+    (defun XI_ResetUnclaimedCount ()
+        (require-capability (SECURE))
+        (update STOAICO|T|General STOAICO|INFO
+            {"unclaimed-count" : (UR_Global5)}
+        )
+    )
+    (defun XI_IncrementDistributionRound ()
+        @doc "#1C: advance the vault to the next distribution-round (called by A_Inject)."
+        (require-capability (SECURE))
+        (update STOAICO|T|General STOAICO|INFO
+            {"distribution-round" : (+ 1 (UR_Global11))}
+        )
+    )
+    (defun XI_SetZombieRewards (amount:decimal)
+        @doc "#5M: set the escrowed zombie-rewards (escrow adds to it; a flush zeroes it)."
+        (require-capability (SECURE))
+        (update STOAICO|T|General STOAICO|INFO
+            {"zombie-rewards" : amount}
+        )
+    )
+    (defun XI_ResetUrstoaEarned (account:string)
+        (require-capability (SECURE))
+        (update STOAICO|T|User account
+            {"urstoa-earned"    : 0}
+        )
+    )
+    (defun XI_UpdateUrstoaEarned (account:string v-usd-amount:decimal direction:bool)
+        (require-capability (SECURE))
+        (let
+            (
+                (user-score:decimal (UR_User1 account))
+                (new-user-score:decimal
+                    (if direction
+                        (+ user-score v-usd-amount)
+                        (- user-score v-usd-amount)
+                    )
+                )
+                (vault-score:decimal (UR_Global1))
+                (new-vault-score:decimal
+                    (if direction
+                        (+ vault-score v-usd-amount)
+                        (- vault-score v-usd-amount)
+                    )
+                )
+                (urstoa-left:integer (UR_Global2))
+                (present-urstoa-earned:integer (UR_User2 account))
+                (new-urstoa-earned:integer (floor (/ new-user-score 5.0)))
+                (diff-urstoa:integer (- new-urstoa-earned present-urstoa-earned))
+            )
+            (if (= diff-urstoa 0)
+                true
+                (let
+                    (
+                        (final-urstoa-earned:integer
+                            (if (< urstoa-left diff-urstoa)
+                                (+ present-urstoa-earned urstoa-left)
+                                new-urstoa-earned
+                            )
+                        )
+                        (final-urstoa-left:integer
+                            (if (< urstoa-left diff-urstoa)
+                                0
+                                (- urstoa-left diff-urstoa)
+                            )
+                        )
+                    )
+                    (update STOAICO|T|User account
+                        {"urstoa-earned"    : final-urstoa-earned}
+                    )
+                    (update STOAICO|T|General STOAICO|INFO
+                        {"urstoa-left"      : final-urstoa-left}
+                    )
+                )
+            )
+        )
+    )
+    (defun A_InitialiseDistributionVault (account:string)
+        @doc "Initialises the Distribuition Vault by creating and filling all necesary prerequisites"
+        (with-capability (INIT-ICO-DISTRIBUTION)
+            (let
+                (
+                    (ref-DALOS:module{OuronetDalosV3} DALOS)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (dptf-ids:list 
+                        (ref-TS01-C1::DPTF|C_Issue account account
+                            ["WrappedUrStoa" "VirtualIcoDollars"]
+                            ["WURSTOA" "VUSDC"]
+                            [3 2]
+                            [true true]
+                            [true true]
+                            [true true]
+                            [false false]
+                            [false false]
+                            [false false]
+                        )
+                    )
+                    (wstoa-id:string (ref-DALOS::UR_WrappedStoaID))
+                    (wurstoa-id:string (at 0 dptf-ids))
+                    (vusd-id:string (at 1 dptf-ids))
+                )
+                (ref-TS01-C1::DPTF|C_ToggleMintRole account (DPTF.UR_Konto vusd-id) DEMIPAD|SC_NAME vusd-id true)
+                (ref-TS01-C1::DPTF|C_ToggleBurnRole account (DPTF.UR_Konto vusd-id) DEMIPAD|SC_NAME vusd-id true)
+                (ref-TS01-C1::DPTF|C_ToggleMintRole account (DPTF.UR_Konto wstoa-id) account wstoa-id true)
+                (ref-TS01-C1::DPTF|C_ToggleMintRole account (DPTF.UR_Konto wurstoa-id) DEMIPAD|SC_NAME wurstoa-id true)
+                (ref-TS01-C1::DPTF|C_Mint account account wstoa-id 10000000.0 true)
+                (XI_InitialiseDistributionVault [wstoa-id wurstoa-id vusd-id])
+                [wurstoa-id vusd-id]
+            )
+        )
+    )
+    (defun A_Inject (patron:string account:string wstoa-amount:decimal)
+        @doc "Injects the ICO wSTOA amount into the Distribution-Vault (D-Vault); \
+            \ the 10 mil from the ICO sale, from <account> \
+            \ Can only be done by the ADMIN"
+        (with-capability (STOAICO|INJECT account)
+            (let
+                (
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (wSTOA-ID:string (UR_Global8))
+                    (vault-score:decimal (UR_Global1))
+                    (zombie:decimal (UR_Global12))
+                )
+                (if (> vault-score 0.0)
+                    (let
+                        (
+                            (eff:decimal (+ wstoa-amount zombie))
+                        )
+                        (enforce
+                            (= (UR_Global7) 0)
+                            "STOAICO: previous distribution-round not fully collected — flush the stragglers (or wait for collections) before injecting again")
+                        (ref-TS01-C1::DPTF|C_Transfer patron account DEMIPAD|SC_NAME wSTOA-ID wstoa-amount true)
+                        (XI_UpdateVaultSupply wstoa-amount true)
+                        (XI_UpdateVaultRPS (+ (UR_Global6) (floor (/ eff vault-score) STOA_PREC)))
+                        (if (> zombie 0.0) (XI_SetZombieRewards 0.0) true)
+                        (XI_ResetUnclaimedCount)
+                        (XI_IncrementDistributionRound)
+                    )
+                    (do
+                        (ref-TS01-C1::DPTF|C_Transfer patron account DEMIPAD|SC_NAME wSTOA-ID wstoa-amount true)
+                        (XI_UpdateVaultSupply wstoa-amount true)
+                        (XI_SetZombieRewards (+ zombie wstoa-amount))
+                    )
+                )
+            )
+        )
+    )
+    (defun A_Stake (patron:string account:string v-usd-amount:decimal)
+        @doc "Adds a contribution in virtual $ to the Distribution Vault \
+            \ Contributing with v-dollars allows for a piece of the 10 mil wSTOA \
+            \ placed for distribution in this Vault.\
+            \ Also earns urSTOA (up to 300k) \
+            \ Can only be done by the Admin"
+        (with-capability (STOAICO|ADD-CONTRIBUTION account v-usd-amount)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (v-usd-id:string (UR_Global10))
+                    (user-score:decimal (UR_User1 account))
+                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
+                )
+                (ref-TS01-C1::DPTF|C_Mint patron DEMIPAD|SC_NAME v-usd-id v-usd-amount false)
+                (if (not (UR_IzAccount account))
+                    (do
+                        (insert STOAICO|T|User account
+                            (UDC_UserData 0.0 0 (UR_Global6) 0.0 (UR_Global11) account)
+                        )
+                        (update STOAICO|T|General STOAICO|INFO
+                            {"users" : (+ 1 (UR_Global3))}
+                        )
+                    )                
+                    true
+                )
+                (XI_UpdatePendingRewards account)
+                (if (= user-score 0.0)
+                    (XI_UpdateNZS true)
+                    true
+                )
+                (XI_UpdateUserRPS account (UR_Global6))
+                (if (= (UR_Global11) 0)
+                    (XI_UpdateUrstoaEarned account v-usd-amount true)
+                    true)
+                (XI_UpdateVaultScore v-usd-amount true)
+                (XI_UpdateUserScore account v-usd-amount true)
+                (format "Succesfully contributed {} $ for Ouronet Account {}"
+                    [v-usd-amount sa]
+                )
+            )
+        )
+    )
+    (defun A_Unstake (patron:string account:string v-usd-amount:decimal)
+        @doc "Removes a contribution of virtual $ from the Distribution Vault for an <account> \
+            \ Can only be done by the ADMIN"
+        (with-capability (STOAICO|REMOVE-CONTRIBUTION account v-usd-amount)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
+                    (v-usd-id:string (UR_Global10))
+                    (user-score:decimal (UR_User1 account))
+                    (remaining:decimal (- user-score v-usd-amount))
+                    (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
+                )
+                (ref-TS01-C1::DPTF|C_Burn patron DEMIPAD|SC_NAME v-usd-id v-usd-amount)
+                (XI_UpdatePendingRewards account)
+                (if (= remaining 0.0)
+                    (XI_UpdateNZS false)
+                    true
+                )
+                (XI_UpdateUserRPS account (UR_Global6))
+                (if (= (UR_Global11) 0)
+                    (XI_UpdateUrstoaEarned account v-usd-amount false)
+                    true)
+                (XI_UpdateVaultScore v-usd-amount false)
+                (XI_UpdateUserScore account v-usd-amount false)
+                (format "Succesfully uncontributed {} $ for Ouronet Account {}"
+                    [v-usd-amount sa]
+                )
+            )
+        )
+    )
+    (defun Ap_FlushUncollectedSlice:string (patron:string accounts:[string])
+        @doc "#1C Hydra parallel slice: the admin push-collects ONE slice of uncollected accounts, delivering \
+            \ each its OWN wSTOA + urSTOA (identical to a self-collect — not to the admin, not burned). \
+            \ Order-independent and retryable — an account already collected this round is skipped, so re-runs \
+            \ are idempotent. Drives unclaimed-count toward 0 so the next A_Inject can open the following round."
+        (with-capability (STOAICO|FLUSH)
+            (let
+                (
+                    (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                    (cur-round:integer (UR_Global11))
+                )
+                (map
+                    (lambda (account:string)
+                        (if (< (UR_User5 account) cur-round)
+                            (XI_CollectFor patron account)
+                            (format "Account {} already collected — skipped" [(ref-I|OURONET::OI|UC_ShortAccount account)])
+                        )
+                    )
+                    accounts
+                )
+                (format "Flush slice processed {} account(s)" [(length accounts)])
+            )
+        )
+    )
+    (defun AA_FlushUncollected:string (patron:string)
+        @doc "#1C solo/heavy admin flush: push-collect ALL uncollected stragglers in one transaction (reaches \
+            \ the URH_UncollectedAccounts heavy scan — hence AA_). For large contributor sets prefer the \
+            \ parallel URH_UncollectedAccounts preflight + Ap_FlushUncollectedSlice legs. Delivers each \
+            \ straggler its own rewards and clears unclaimed-count so the next inject can proceed."
+        (with-capability (STOAICO|FLUSH)
+            (let
+                (
+                    (accounts:[string] (URH_UncollectedAccounts))
+                )
+                (map (lambda (account:string) (XI_CollectFor patron account)) accounts)
+                (format "Flushed {} uncollected account(s)" [(length accounts)])
+            )
+        )
+    )
+    (defun C_Collect (patron:string account:string)
+        @doc "Self-collect from the distribution Vault — once per distribution-round, by the <account> owner. \
+            \ A new A_Inject opens the next round and re-enables collection (the RPS delta since last collect)."
+        (with-capability (STOAICO|REDEEM-CONTRIBUTION account)
+            (XI_CollectFor patron account)
+        )
+    )
+)
+
+;; --- tables for 05_STOAICO.pact (4 defined) ---
+;; UPGRADE MODE: this module is assumed already deployed, so its
+;; tables already exist and (create-table) would ABORT the whole
+;; transaction. They are listed here, commented, for reference.
+;; If any of these is NEW since the last deploy, uncomment JUST it.
+;; (create-table P|T)
+;; (create-table P|MT)
+;; (create-table STOAICO|T|User)
+;; (create-table STOAICO|T|General)
+
+;; ===== 2_CITIZEN/7_Launchpad/99_TS02-CPAD.pact =====================
+;; CitizenLaunchpadTalosV1: already deployed and unchanged -- see LIVE_INTERFACES
+
+(module TS02-CPAD GOV
+    @doc "TALOS Stage 2 CITIZEN Launchpad User Functions (Spark/Snakes/Custodians/StoicPay/StoicIco)"
+    (implements OuronetPolicyV2)
+    (implements CitizenLaunchpadTalosV1)
+    (defconst GOV|MD_TS02-CPAD                          (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV ()                                      (compose-capability (GOV|TS02-CPAD_ADMIN)))
+    (defcap GOV|TS02-CPAD_ADMIN ()                      (enforce-guard GOV|MD_TS02-CPAD))
+    (defun GOV|Demiurgoi ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|Demiurgoi)
+        )
+    )
+    (defconst P|I                                       (P|Info))
+    (deftable P|T:{OuronetPolicyV2.P|S})
+    (deftable P|MT:{OuronetPolicyV2.P|MS})
+    (defcap P|TS ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (gap:bool (ref-DALOS::UR_GAP))
+            )
+            (enforce (not gap) "While Global Administrative Pause is online, no client Functions can be executed")
+            (compose-capability (P|TALOS-SUMMONER))
+        )
+    )
+    (defcap P|TALOS-SUMMONER ()
+        @doc "Talos Summoner Capability"
+        true
+    )
+    (defun P|Info ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::P|Info)
+        )
+    )
+    (defun P|UR:guard (policy-name:string)
+        (at "policy" (read P|T policy-name ["policy"]))
+    )
+    (defun P|UR_IMP:[guard] ()
+        (with-default-read P|MT P|I
+            {"m-policies" : [(create-capability-guard (SECURE))]}
+            {"m-policies" := mp}
+            mp
+        )
+    )
+    (defun P|UEV_IMC ()
+        (let
+            (
+                (ref-U|G:module{OuronetGuardsV2} U|G)
+            )
+            (ref-U|G::UEV_Any (P|UR_IMP))
+        )
+    )
+    (defun P|A_Add (policy-name:string policy-guard:guard)
+        (with-capability (GOV|TS02-CPAD_ADMIN)
+            (write P|T policy-name
+                {"policy" : policy-guard}
+            )
+        )
+    )
+    (defun P|A_AddIMP (policy-guard:guard)
+        @doc "Registers <policy-guard> as a trusted inter-module caller of this module. \
+            \ IDEMPOTENT: a guard already in the chain is left alone rather than appended \
+            \ a second time. See OuronetPolicyV2 for why that is load-bearing."
+        (with-capability (GOV|TS02-CPAD_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" :
+                            (if (contains policy-guard mp)
+                                mp
+                                (ref-U|LST::UC_AppL mp policy-guard)
+                            )
+                        }
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_RemoveIMP (policy-guard:guard)
+        @doc "Revokes <policy-guard> from this module's guard chain. Removes EVERY occurrence, so \
+            \ it doubles as the cleanup for duplicates left behind by the pre-idempotence append. \
+            \ Refuses to drop this module's own SECURE seed -- see OuronetPolicyV2."
+        (with-capability (GOV|TS02-CPAD_ADMIN)
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
+                (with-default-read P|MT P|I
+                    {"m-policies" : [dg]}
+                    {"m-policies" := mp}
+                    (write P|MT P|I
+                        {"m-policies" : (ref-U|LST::UC_RemoveItem mp policy-guard)}
+                    )
+                )
+            )
+        )
+    )
+    (defun P|A_SetIMP (policy-guards:[guard])
+        @doc "Replaces this module's whole guard chain in one write -- the recovery hatch. \
+            \ Deduplicates, and enforces that the module's own SECURE seed survives: without it \
+            \ the module can no longer reach its own P|UEV_IMC-gated functions."
+        (with-capability (GOV|TS02-CPAD_ADMIN)
+            (let
+                (
+                    (dg:guard (create-capability-guard (SECURE)))
+                )
+                (enforce (contains dg policy-guards) "The module's own SECURE seed must be present")
+                (write P|MT P|I
+                    {"m-policies" : (distinct policy-guards)}
+                )
+            )
+        )
+    )
+    (defun P|A_Define ()
+        @doc "Registers THIS citizen Talos' summoner guard as a trusted IMP peer of the per-sale \
+            \ citizen modules it wraps (Spark/Snakes/Custodians/StoicPay/StoicIco), so their P|UEV_IMC \
+            \ recognizes calls from this Talos."
+        (let
+            (
+                (ref-P|TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                (ref-P|SPARK:module{OuronetPolicyV2} DEMIPAD-SPARK)
+                (ref-P|SNAKES:module{OuronetPolicyV2} DEMIPAD-SNAKES)
+                (ref-P|CUSTODIANS:module{OuronetPolicyV2} DEMIPAD-CUSTODIANS)
+                (ref-P|KPAY:module{OuronetPolicyV2} DEMIPAD-STOICPAY)
+                (ref-P|STOAICO:module{OuronetPolicyV2} STOAICO)
+                (mg:guard (create-capability-guard (P|TALOS-SUMMONER)))
+            )
+            (ref-P|SPARK::P|A_AddIMP mg)
+            (ref-P|SNAKES::P|A_AddIMP mg)
+            (ref-P|CUSTODIANS::P|A_AddIMP mg)
+            (ref-P|KPAY::P|A_AddIMP mg)
+            (ref-P|STOAICO::P|A_AddIMP mg)
+            (ref-P|TS01-A::P|A_AddIMP mg)
+        )
+    )
+    (defcap SECURE ()
+        true
+    )
+    (defun UC_ShortAccount:string (account:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UC_ShortAccount account)
+        )
+    )
+    (defun SPARK|C_BuySparks (patron:string buyer:string sparks-amount:integer iz-native:bool max-cost:decimal)
+        @doc "<max-cost> = buyer's dollar slippage ceiling (Variant 1). Pass a sentinel < 0 for slippage \
+            \ off (Variant 2, live price via install-capability, UI-warned)."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
+                )
+                (ref-SPARK::C_BuySparks patron buyer sparks-amount iz-native max-cost)
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+            )
+        )
+    )
+    (defun SPARK|C_RedemAllSparks (patron:string redemption-payer:string account-to-redeem:string)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
+                )
+                (ref-SPARK::C_RedemAllSparks patron redemption-payer account-to-redeem)
+            )
+        )
+    )
+    (defun SPARK|C_RedemFewSparks (patron:string redemption-payer:string account-to-redeem:string redemption-quantity:decimal)
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-SPARK:module{SparksV4} DEMIPAD-SPARK)
+                )
+                (ref-SPARK::C_RedemFewSparks patron redemption-payer account-to-redeem redemption-quantity)
+            )
+        )
+    )
+    (defun SNAKES|C_Acquire (patron:string buyer:string nonce:integer amount:integer iz-native:bool max-cost:decimal)
+        @doc "<max-cost> = buyer's dollar slippage ceiling (Variant 1). Sentinel < 0 = slippage off (Variant 2)."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-SNAKES:module{SaleSnakesV4} DEMIPAD-SNAKES)
+                )
+                (ref-SNAKES::C_Acquire patron buyer nonce amount iz-native max-cost)
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+            )
+        )
+    )
+    (defun CUSTODIANS|C_Acquire (patron:string buyer:string nonce:integer amount:integer iz-native:bool max-cost:decimal)
+        @doc "<max-cost> = buyer's dollar slippage ceiling (Variant 1). Sentinel < 0 = slippage off (Variant 2)."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-CUSTODIANS:module{SaleCustodiansV4} DEMIPAD-CUSTODIANS)
+                )
+                (ref-CUSTODIANS::C_Acquire patron buyer nonce amount iz-native max-cost)
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+            )
+        )
+    )
+    (defun KPAY|C_BuyStoicPay (patron:string buyer:string kpay-amount:integer iz-native:bool max-cost:decimal)
+        @doc "<max-cost> = buyer's dollar slippage ceiling (Variant 1). Sentinel < 0 = slippage off (Variant 2)."
+        (with-capability (P|TS)
+            (let
+                (
+                    (ref-TS01-A:module{TalosStageOne_AdminV2} TS01-A)
+                    (ref-KPAY:module{StoicPayV5} DEMIPAD-STOICPAY)
+                    (acquisition-text:string (ref-KPAY::C_BuyStoicPay patron buyer kpay-amount iz-native max-cost))
+                )
+                (ref-TS01-A::XB_DynamicFuelSTOA)
+                acquisition-text
+            )
+        )
+    )
+    (defun STOAICO|C_Collect (patron:string account:string)
+        @doc "Gas-funded entry for the StoicIco reward self-collect. No STOA inflow (it is a payout), so \
+            \ no XB_DynamicFuelSTOA refuel. Cost preview: STOAICO.URCi_Collect / STOAICO.INFO_Collect."
+        (with-capability (P|TS)
+            (STOAICO.C_Collect patron account)
+        )
+    )
+)
+
+;; --- tables for 99_TS02-CPAD.pact (2 defined) ---
+;; UPGRADE MODE: this module is assumed already deployed, so its
+;; tables already exist and (create-table) would ABORT the whole
+;; transaction. They are listed here, commented, for reference.
+;; If any of these is NEW since the last deploy, uncomment JUST it.
+;; (create-table P|T)
+;; (create-table P|MT)
+
+;; ===== 1_SOVEREIGN/STAGE_02/Z_Reads/01_INFO-TWO.pact ===============
+(interface InfoTwoV4
+    @doc "Exposes the Stage-2 INFO (ClientInfo preview) surface — DPDC collectables, \
+        \ DEMIPAD launchpad, EQUITY, AQP. Each function wraps a core URCi cost reader."
+    (defun INFO_DPSF|Make:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer] set-class:integer how-many-sets:integer))
+    (defun INFO_DPNF|Make:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer] set-class:integer))
+    (defun INFO_DEMIPAD|Deposit:object{OuronetInfoV4.ClientInfo} (patron:string donor:string asset-id:string amount-in-dollars:decimal type:integer direct-injection:bool max-cost:decimal))
+    (defun INFO_DEMIPAD|Withdraw:object{OuronetInfoV4.ClientInfo} (patron:string asset-id:string type:integer destination:string))
+    (defun INFO_DEMIPAD|FuelTrueFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string amount:decimal))
+    (defun INFO_DEMIPAD|RetrieveTrueFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string amount:decimal))
+    (defun INFO_DEMIPAD|FuelOrtoFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer]))
+    (defun INFO_DEMIPAD|RetrieveOrtoFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer]))
+    (defun INFO_DEMIPAD|FuelSemiFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer] amounts:[integer]))
+    (defun INFO_DEMIPAD|RetrieveSemiFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer] amounts:[integer]))
+    (defun INFO_DEMIPAD|FuelNonFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer] amounts:[integer]))
+    (defun INFO_DEMIPAD|RetrieveNonFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer] amounts:[integer]))
+    (defun INFO_EQUITY|IssueCompany:object{OuronetInfoV4.ClientInfo} (patron:string creator-account:string collection-name:string))
+    (defun INFO_EQUITY|MorphEquity:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string input-nonce:integer input-amount:integer output-nonce:integer))
+)
+(module INFO-TWO GOV
+    @doc "INFO-TWO (InfoTwoV2) is the read-only Stage-2 UI info module exposing INFO_ \
+        \ preview functions returning ClientInfo objects (description, result, IGNIS/STOA \
+        \ cost) for Stage-2 client ops: DPDC collectables (roles, management, nonce/set \
+        \ updates, wipes, burns, transfers, sets), the DEMIPAD sovereign launchpad, EQUITY, \
+        \ and AQP. Each preview wraps the corresponding core module's URCi_ cost reader via \
+        \ shared helpers; it holds no tables and does no writes."
+    (defconst GOV|MD_INFO|DPTF                          (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV ()                                      (compose-capability (GOV|INFO|DPTF_ADMIN)))
+    (defcap GOV|INFO|DPTF_ADMIN ()                      (enforce-guard GOV|MD_INFO|DPTF))
+    (defun GOV|Demiurgoi ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|Demiurgoi)
+        )
+    )
+    (defun GOV|SWP|SC_NAME ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|SWP|SC_NAME)
+        )
+    )
+    (defconst BAR                                       (CT_Bar))
+    (defconst EOC                                       (CT_EmptyCumulator))
+    (defconst SWP|SC_NAME                               (GOV|SWP|SC_NAME))
     (defun CT_Bar ()
         (let
             (
@@ -4029,278 +3285,1278 @@
             (ref-IGNIS::UDC_EmptyOutputCumulatorV2)
         )
     )
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    (defun URC_SweepTotalPresent:integer (score-ids:[string])
-        @doc "Total present holders across every FVT member employing the swept boost-class — the paginated \
-            \ recompute-set size. Read-only; sweep-in-progress keeps it fixed across defpact steps."
+    (defun INFO_DPDC-R|Toggle:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string son:bool label:string ico:object{IgnisCollectorV4.OutputCumulator} toggle:bool)
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
             )
-            (fold (+) 0
-                (map
-                    (lambda (sid:string) (length (RPS.URH_FvtPresentUsers (ref-SCR::UR_SCR|ScoreFvtLink sid))))
-                    score-ids))
-        )
-    )
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;Protection: Class 1 — Innate protection offered by XE_FvtSweepRecomputeChunk
-    (defun XI_SweepRecomputeWindow:integer
-        (score-ids:[string] boost-class-id:string win-lo:integer win-hi:integer)
-        @doc "Recompute holders whose GLOBAL flattened index — present users concatenated across score-ids in order \
-            \ — falls in [win-lo, win-hi). Per score, slice its present users to the window overlap and forward one \
-            \ AQP-FVT::XE_FvtSweepRecomputeChunk. The sweep freeze makes URH_FvtPresentUsers order deterministic \
-            \ across steps, so (drop offset) advances the window without re-processing (contrast the inject's \
-            \ shrinking (take N) set). Returns the number of holders recomputed. Runs under MTX-AQP|C>SWEEP-REVOKE."
-        (at "processed"
-            (fold
-                (lambda (acc:object sid:string)
-                    (let
-                        (
-                            (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                            (seen-before:integer (at "seen" acc))
-                            (fvt:string (ref-SCR::UR_SCR|ScoreFvtLink sid))
-                            (member:string
-                                (if (ref-SCR::UR_SCR|ScoreTriplet sid) (ref-SCR::UR_SCR|ScoreTripletId sid) sid))
-                        )
-                        (let
-                            (
-                                (users:[string] (RPS.URH_FvtPresentUsers fvt))
-                            )
-                            (let
-                                (
-                                    (seen-after:integer (+ seen-before (length users)))
-                                    (lo:integer (if (> win-lo seen-before) win-lo seen-before))
-                                )
-                                (let
-                                    (
-                                        (hi:integer (if (< win-hi seen-after) win-hi seen-after))
-                                    )
-                                    (if (> hi lo)
-                                        (let
-                                            (
-                                                (slice:[string] (take (- hi lo) (drop (- lo seen-before) users)))
-                                            )
-                                            (RPS.XE_FvtSweepRecomputeChunk fvt member boost-class-id slice)
-                                            {
-                                            "seen"
-                                            :
-                                            seen-after,
-                                            "processed"
-                                            :
-                                            (+ (at "processed" acc) (length slice))
-                                            }
-                                        )
-                                        {"seen": seen-after, "processed": (at "processed" acc)})
-                                )
-                            )
-                        )
-                    ))
-                {"seen": 0, "processed": 0}
-                score-ids))
-    )
-    ;;{5.7}  User [A/C]
-    (defun C_2|Inject (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
-        @doc "2-step enforced-fresh inject (spike fallback for AQP-FVT::CC_Inject; handles up to 2×N_FIX stale \
-            \ stakers). Acquires MTX-AQP|C>INJECT, then runs the MTX|2|C_Inject defpact. Advance with \
-            \ (continue-pact 1). Vault/treasury only (the defpact's inject is class≠0). \
-            \ \
-            \ Executor: PROVEN INDIRECTLY, and named. MTX-AQP|C>INJECT validates the CONTEXT and \
-            \ proves no account. The executor's tokens are debited inside the defpact's step 0, \
-            \ which calls AQP-FVT::XB_FvtInject and bottoms out in \
-            \ (TFT::C_Transfer patron executor AQP|SC_NAME reward-dptf-id amount). FORWARDED \
-            \ cannot see it: the hop is a DEFPACT STEP, and the tool matches direct modref \
-            \ calls in the entrypoint's own body. Renamed from <injector>, which was already the \
-            \ right account under a local word -- the same rename 05_FVT's three injects took. \
-            \ (patron/executor canon 2.2, 2026-09-22.)"
-        (P|UEV_IMC)
-        (with-capability (MTX-AQP|C>INJECT patron fvt-id reward-dptf-id amount)
-            (MTX|2|C_Inject patron executor fvt-id reward-dptf-id amount)
-        )
-    )
-    (defun C_2|SweepRevokeAnchor (patron:string executor:string anchor-id:string)
-        @doc "2-step paginated re-score SWEEP that retires an employed anchor (Phase 3 closeout; spike fallback for \
-            \ AQP-FVT::CC_SweepRevokeAnchor when the recompute set exceeds one tx). Acquires MTX-AQP|C>SWEEP-REVOKE, \
-            \ then runs the MTX|2|C_SweepRevokeAnchor defpact. Step 0 brackets (freeze + swept-revoke) + recomputes \
-            \ the first window; advance with (continue-pact 1). Owner enforced downstream in ANK|XE>SWEEP-REVOKE."
-        (P|UEV_IMC)
-        (with-capability (MTX-AQP|C>SWEEP-REVOKE patron executor anchor-id)
-            (MTX|2|C_SweepRevokeAnchor patron executor anchor-id)
-        )
-    )
-    (defpact MTX|2|C_Inject (patron:string executor:string fvt-id:string reward-dptf-id:string amount:decimal)
-        @doc "Enforced-fresh vault/treasury inject as a 2-step defpact: each step's opening stale scan IS the \
-            \ pre-inject freshness proof — atomically fixing a whole scanned set of size <= N_FIX leaves zero \
-            \ stale, so no re-scan is needed. Step 0 injects terminally when the stale set fits, else fixes \
-            \ N_FIX and continues to step 1. Handles up to 2xN_FIX stale stakers; larger spikes need a higher-n variant."
-        ;; Enforced-fresh vault/treasury inject over 2 steps (owner design §2.8). Each step's opening scan IS the
-        ;; pre-inject freshness proof: fixing an entire scanned set of size ≤ N_FIX atomically leaves ZERO stale, so
-        ;; no separate re-scan is needed. Handles up to 2×N_FIX; larger spikes → a higher-n variant (add when needed).
-        ;;
-        ;;Step 0 — scan; if the whole stale set fits (≤ N_FIX) fix it all + inject (terminal), else fix N_FIX + continue.
-        (step
-            (let
-                (
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                )
-                (require-capability (MTX-AQP|C>INJECT patron fvt-id reward-dptf-id amount))
-              (let
-                (
-                    (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                    (stale:[string] (RPS.URH_FvtStalePresentUsers fvt-id))
-                    ;; WHO CAUSED THE FIX DECIDES WHO PAYS (owner ruling, 2026-10-23) — the same
-                    ;; rule AQP-FVT's own CC_Inject applies, enforced here too because THIS is the
-                    ;; other permissionless way to reach the fix loop. Leaving it unconditional
-                    ;; would leave the rule with a doorway: a stranger who wants to force-bill an
-                    ;; FVT's stale members just injects through the spike-load defpact instead.
-                    ;; `XE_FvtFixUserChunk` is the BULK PENALIZED fixer; the non-owner branch maps
-                    ;; the already-deployed non-penalized single-user fixer over the same list.
-                    (iz-owner:bool (= executor (RPS.UR_FVT|OwnerKonto fvt-id)))
-                )
-                (if (<= (length stale) N_FIX)
-                    (let
-                        (
-                            (n:integer (length stale))
-                        )
-                        (if iz-owner
-                            (RPS.XE_FvtFixUserChunk fvt-id reward-dptf-id stale)
-                            (map (lambda (u:string) (RPS.XE_FixUserFvtDeb u fvt-id)) stale)
-                        )
-                        (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::XB_FvtInject patron executor fvt-id reward-dptf-id amount))
-                        (yield {"injected" : true})
-                        (format "MTX Inject 1|2: fixed {} stale staker(s) and INJECTED {} {} (terminal)." [n amount reward-dptf-id])
-                    )
-                    (let
-                        (
-                            (remaining:integer (- (length stale) N_FIX))
-                        )
-                        (if iz-owner
-                            (RPS.XE_FvtFixUserChunk fvt-id reward-dptf-id (take N_FIX stale))
-                            (map (lambda (u:string) (RPS.XE_FixUserFvtDeb u fvt-id)) (take N_FIX stale))
-                        )
-                        (yield {"injected" : false})
-                        (format "MTX Inject 1|2: fixed {} of {} stale — {} remain, continue to step 2." [N_FIX (length stale) remaining])
-                    )
-                )
-              )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(if toggle (format "Operation: Adds {} Role for {} {} to {}" [label (if son "SFT" "NFT") id sa]) (format "Operation: Removes {} Role for {} {} to {}" [label (if son "SFT" "NFT") id sa]))]
+                [(if toggle (format "{} Role added for {} to {}" [label id sa]) (format "{} Role removed for {} to {}" [label id sa]))]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator ico))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [toggle])
+        ))
+    (defun INFO_DPNF|ToggleBurnRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
             )
+            (INFO_DPDC-R|Toggle patron id account false "Burn" (r::URCi_ToggleBurnRole id false) toggle)
         )
-        ;;Step 1 — if step 0 already injected, no-op; else fix the (now ≤ N_FIX) remainder and inject.
-        (step
-            (resume
-                {"injected" := injected}
-                (if injected
-                    "MTX Inject 2|2: already injected in step 1 — no-op."
-                    (with-capability (MTX-AQP|C>INJECT patron fvt-id reward-dptf-id amount)
-                        (let
-                            (
-                                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
-                                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                                (stale:[string] (RPS.URH_FvtStalePresentUsers fvt-id))
-                                ;; Same owner/non-owner split as step 0 — see its note. A defpact
-                                ;; that penalized only on its SECOND step would be the same
-                                ;; loophole wearing a continuation.
-                                (iz-owner:bool (= executor (RPS.UR_FVT|OwnerKonto fvt-id)))
+    )
+    (defun INFO_DPSF|ToggleBurnRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Toggle patron id account true "Burn" (r::URCi_ToggleBurnRole id true) toggle)
+        )
+    )
+    (defun INFO_DPNF|ToggleExemptionRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Toggle patron id account false "Fee-Exemption" (r::URCi_ToggleExemptionRole id false) toggle)
+        )
+    )
+    (defun INFO_DPSF|ToggleExemptionRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Toggle patron id account true "Fee-Exemption" (r::URCi_ToggleExemptionRole id true) toggle)
+        )
+    )
+    (defun INFO_DPNF|ToggleFreezeAccount:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Toggle patron id account false "Freeze" (r::URCi_ToggleFreezeAccount id false) toggle)
+        )
+    )
+    (defun INFO_DPSF|ToggleFreezeAccount:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Toggle patron id account true "Freeze" (r::URCi_ToggleFreezeAccount id true) toggle)
+        )
+    )
+    (defun INFO_DPNF|ToggleModifyCreatorRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Toggle patron id account false "Modify-Creator" (r::URCi_ToggleModifyCreatorRole id false) toggle)
+        )
+    )
+    (defun INFO_DPSF|ToggleModifyCreatorRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Toggle patron id account true "Modify-Creator" (r::URCi_ToggleModifyCreatorRole id true) toggle)
+        )
+    )
+    (defun INFO_DPNF|ToggleModifyRoyaltiesRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Toggle patron id account false "Modify-Royalties" (r::URCi_ToggleModifyRoyaltiesRole id false) toggle)
+        )
+    )
+    (defun INFO_DPSF|ToggleModifyRoyaltiesRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Toggle patron id account true "Modify-Royalties" (r::URCi_ToggleModifyRoyaltiesRole id true) toggle)
+        )
+    )
+    (defun INFO_DPNF|ToggleTransferRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Toggle patron id account false "Transfer" (r::URCi_ToggleTransferRole id false) toggle)
+        )
+    )
+    (defun INFO_DPSF|ToggleTransferRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Toggle patron id account true "Transfer" (r::URCi_ToggleTransferRole id true) toggle)
+        )
+    )
+    (defun INFO_DPNF|ToggleUpdateRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Toggle patron id account false "Update" (r::URCi_ToggleUpdateRole id false) toggle)
+        )
+    )
+    (defun INFO_DPSF|ToggleUpdateRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Toggle patron id account true "Update" (r::URCi_ToggleUpdateRole id true) toggle)
+        )
+    )
+    (defun INFO_DPSF|ToggleAddQuantityRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Toggle patron id account true "Add-Quantity" (r::URCi_ToggleAddQuantityRole id) toggle)
+        )
+    )
+    (defun INFO_DPDC-R|Move:object{OuronetInfoV4.ClientInfo} (patron:string id:string new-account:string son:bool label:string ico:object{IgnisCollectorV4.OutputCumulator})
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount new-account))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Moves the {} Role of {} {} to {}" [label (if son "SFT" "NFT") id sa])]
+                [(format "{} Role of {} succesfully moved to {}" [label id sa])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator ico))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
+        ))
+    (defun INFO_DPNF|MoveCreateRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string new-account:string)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Move patron id new-account false "Create" (r::URCi_MoveCreateRole id false))
+        )
+    )
+    (defun INFO_DPSF|MoveCreateRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string new-account:string)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Move patron id new-account true "Create" (r::URCi_MoveCreateRole id true))
+        )
+    )
+    (defun INFO_DPNF|MoveRecreateRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string new-account:string)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Move patron id new-account false "Recreate" (r::URCi_MoveRecreateRole id false))
+        )
+    )
+    (defun INFO_DPSF|MoveRecreateRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string new-account:string)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Move patron id new-account true "Recreate" (r::URCi_MoveRecreateRole id true))
+        )
+    )
+    (defun INFO_DPNF|MoveSetUriRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string new-account:string)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Move patron id new-account false "Set-URI" (r::URCi_MoveSetUriRole id false))
+        )
+    )
+    (defun INFO_DPSF|MoveSetUriRole:object{OuronetInfoV4.ClientInfo} (patron:string id:string new-account:string)
+        (let
+            (
+                (r:module{DpdcRolesV3} DPDC-R)
+            )
+            (INFO_DPDC-R|Move patron id new-account true "Set-URI" (r::URCi_MoveSetUriRole id true))
+        )
+    )
+    (defun INFO_DPDC-MNG|Simple:object{OuronetInfoV4.ClientInfo} (patron:string desc:string result:string ico:object{IgnisCollectorV4.OutputCumulator})
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo [desc] [result]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator ico))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
+        ))
+    (defun INFO_DPNF|Control:object{OuronetInfoV4.ClientInfo} (patron:string id:string cu:bool cco:bool ccc:bool casr:bool ctncr:bool cf:bool cw:bool cp:bool)
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Controls Boolean Properties of NFT {}" [id]) (format "Succesfully controlled Properties of NFT {}" [id]) (r::URCi_Control id false))
+        )
+    )
+    (defun INFO_DPSF|Control:object{OuronetInfoV4.ClientInfo} (patron:string id:string cu:bool cco:bool ccc:bool casr:bool ctncr:bool cf:bool cw:bool cp:bool)
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Controls Boolean Properties of SFT {}" [id]) (format "Succesfully controlled Properties of SFT {}" [id]) (r::URCi_Control id true))
+        )
+    )
+    (defun INFO_DPNF|TogglePause:object{OuronetInfoV4.ClientInfo} (patron:string id:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+            )
+            (INFO_DPDC-MNG|Simple patron (if toggle (format "Operation: Pauses NFT {}" [id]) (format "Operation: Unpauses NFT {}" [id])) (format "NFT {} pause toggled" [id]) (r::URCi_TogglePause id false))
+        )
+    )
+    (defun INFO_DPSF|TogglePause:object{OuronetInfoV4.ClientInfo} (patron:string id:string toggle:bool)
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+            )
+            (INFO_DPDC-MNG|Simple patron (if toggle (format "Operation: Pauses SFT {}" [id]) (format "Operation: Unpauses SFT {}" [id])) (format "SFT {} pause toggled" [id]) (r::URCi_TogglePause id true))
+        )
+    )
+    (defun INFO_DPNF|Respawn:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer)
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Respawns NFT {} Nonce {}" [id nonce]) (format "Succesfully respawned NFT {} Nonce {}" [id nonce]) (r::URCi_RespawnNFT id))
+        )
+    )
+    (defun INFO_DPSF|AddQuantity:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer amount:integer)
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Adds {} quantity to SFT {} Nonce {}" [amount id nonce]) (format "Succesfully added {} quantity to SFT {} Nonce {}" [amount id nonce]) (r::URCi_AddQuantity id))
+        )
+    )
+    (defun INFO_DPDC-N|Field:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string son:bool label:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (r:module{DpdcNonceV3} DPDC-N)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Updates the {} of {} {}" [label (if son "SFT" "NFT") id])]
+                [(format "{} of {} {} succesfully updated" [label (if son "SFT" "NFT") id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (r::URCi_UpdateNonceField account)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
+        ))
+    (defun INFO_DPDC-N|Bulk:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string son:bool label:string count:integer)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (r:module{DpdcNonceV3} DPDC-N)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Updates {} {} of {} {}" [count label (if son "SFT" "NFT") id])]
+                [(format "{} {} of {} {} succesfully updated" [count label (if son "SFT" "NFT") id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (r::URCi_UpdateNonces account count)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
+        ))
+    (defun INFO_DPNF|UpdateNonceName:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool name:string) (INFO_DPDC-N|Field patron id account false (format "Name (Nonce {})" [nonce])))
+    (defun INFO_DPNF|UpdateNonceDescription:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool description:string) (INFO_DPDC-N|Field patron id account false (format "Description (Nonce {})" [nonce])))
+    (defun INFO_DPNF|UpdateNonceRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account false (format "Royalty (Nonce {})" [nonce])))
+    (defun INFO_DPNF|UpdateNonceIgnisRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account false (format "Ignis-Royalty (Nonce {})" [nonce])))
+    (defun INFO_DPNF|UpdateNonceURI:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool ay:object{DpdcUdcV2.URI|Type} u1:object{DpdcUdcV2.URI|Data} u2:object{DpdcUdcV2.URI|Data} u3:object{DpdcUdcV2.URI|Data}) (INFO_DPDC-N|Field patron id account false (format "URI (Nonce {})" [nonce])))
+    (defun INFO_DPNF|UpdateNonceMetaData:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool meta-data:object) (INFO_DPDC-N|Field patron id account false (format "Meta-Data (Nonce {})" [nonce])))
+    (defun INFO_DPNF|UpdateNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool score:decimal) (INFO_DPDC-N|Field patron id account false (format "Score (Nonce {})" [nonce])))
+    (defun INFO_DPNF|RemoveNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool) (INFO_DPDC-N|Field patron id account false (format "Score-Removal (Nonce {})" [nonce])))
+    (defun INFO_DPNF|UpdateSetNonceName:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool name:string) (INFO_DPDC-N|Field patron id account false (format "Name (Set-Class {})" [set-class])))
+    (defun INFO_DPNF|UpdateSetNonceDescription:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool description:string) (INFO_DPDC-N|Field patron id account false (format "Description (Set-Class {})" [set-class])))
+    (defun INFO_DPNF|UpdateSetNonceRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account false (format "Royalty (Set-Class {})" [set-class])))
+    (defun INFO_DPNF|UpdateSetNonceIgnisRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account false (format "Ignis-Royalty (Set-Class {})" [set-class])))
+    (defun INFO_DPNF|UpdateSetNonceURI:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool ay:object{DpdcUdcV2.URI|Type} u1:object{DpdcUdcV2.URI|Data} u2:object{DpdcUdcV2.URI|Data} u3:object{DpdcUdcV2.URI|Data}) (INFO_DPDC-N|Field patron id account false (format "URI (Set-Class {})" [set-class])))
+    (defun INFO_DPNF|UpdateSetNonceMetaData:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool meta-data:object) (INFO_DPDC-N|Field patron id account false (format "Meta-Data (Set-Class {})" [set-class])))
+    (defun INFO_DPNF|UpdateSetNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool score:decimal) (INFO_DPDC-N|Field patron id account false (format "Score (Set-Class {})" [set-class])))
+    (defun INFO_DPNF|RemoveSetNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool) (INFO_DPDC-N|Field patron id account false (format "Score-Removal (Set-Class {})" [set-class])))
+    (defun INFO_DPNF|UpdateNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool new-nonce-data:object{DpdcUdcV2.DPDC|NonceData}) (INFO_DPDC-N|Bulk patron id account false "Nonce" 1))
+    (defun INFO_DPNF|UpdateNonces:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonces:[integer] nos:bool new-nonces-data:[object{DpdcUdcV2.DPDC|NonceData}]) (INFO_DPDC-N|Bulk patron id account false "Nonces" (length nonces)))
+    (defun INFO_DPNF|UpdateSetNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool new-nonce-data:object{DpdcUdcV2.DPDC|NonceData}) (INFO_DPDC-N|Bulk patron id account false "Set-Nonce" 1))
+    (defun INFO_DPNF|UpdateSetNonces:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-classes:[integer] nos:bool new-nonces-data:[object{DpdcUdcV2.DPDC|NonceData}]) (INFO_DPDC-N|Bulk patron id account false "Set-Nonces" (length set-classes)))
+    (defun INFO_DPSF|UpdateNonceName:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool name:string) (INFO_DPDC-N|Field patron id account true (format "Name (Nonce {})" [nonce])))
+    (defun INFO_DPSF|UpdateNonceDescription:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool description:string) (INFO_DPDC-N|Field patron id account true (format "Description (Nonce {})" [nonce])))
+    (defun INFO_DPSF|UpdateNonceRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account true (format "Royalty (Nonce {})" [nonce])))
+    (defun INFO_DPSF|UpdateNonceIgnisRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account true (format "Ignis-Royalty (Nonce {})" [nonce])))
+    (defun INFO_DPSF|UpdateNonceURI:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool ay:object{DpdcUdcV2.URI|Type} u1:object{DpdcUdcV2.URI|Data} u2:object{DpdcUdcV2.URI|Data} u3:object{DpdcUdcV2.URI|Data}) (INFO_DPDC-N|Field patron id account true (format "URI (Nonce {})" [nonce])))
+    (defun INFO_DPSF|UpdateNonceMetaData:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool meta-data:object) (INFO_DPDC-N|Field patron id account true (format "Meta-Data (Nonce {})" [nonce])))
+    (defun INFO_DPSF|UpdateNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool score:decimal) (INFO_DPDC-N|Field patron id account true (format "Score (Nonce {})" [nonce])))
+    (defun INFO_DPSF|RemoveNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool) (INFO_DPDC-N|Field patron id account true (format "Score-Removal (Nonce {})" [nonce])))
+    (defun INFO_DPSF|UpdateSetNonceName:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool name:string) (INFO_DPDC-N|Field patron id account true (format "Name (Set-Class {})" [set-class])))
+    (defun INFO_DPSF|UpdateSetNonceDescription:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool description:string) (INFO_DPDC-N|Field patron id account true (format "Description (Set-Class {})" [set-class])))
+    (defun INFO_DPSF|UpdateSetNonceRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account true (format "Royalty (Set-Class {})" [set-class])))
+    (defun INFO_DPSF|UpdateSetNonceIgnisRoyalty:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool royalty-value:decimal) (INFO_DPDC-N|Field patron id account true (format "Ignis-Royalty (Set-Class {})" [set-class])))
+    (defun INFO_DPSF|UpdateSetNonceURI:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool ay:object{DpdcUdcV2.URI|Type} u1:object{DpdcUdcV2.URI|Data} u2:object{DpdcUdcV2.URI|Data} u3:object{DpdcUdcV2.URI|Data}) (INFO_DPDC-N|Field patron id account true (format "URI (Set-Class {})" [set-class])))
+    (defun INFO_DPSF|UpdateSetNonceMetaData:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool meta-data:object) (INFO_DPDC-N|Field patron id account true (format "Meta-Data (Set-Class {})" [set-class])))
+    (defun INFO_DPSF|UpdateSetNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool score:decimal) (INFO_DPDC-N|Field patron id account true (format "Score (Set-Class {})" [set-class])))
+    (defun INFO_DPSF|RemoveSetNonceScore:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool) (INFO_DPDC-N|Field patron id account true (format "Score-Removal (Set-Class {})" [set-class])))
+    (defun INFO_DPSF|UpdateNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer nos:bool new-nonce-data:object{DpdcUdcV2.DPDC|NonceData}) (INFO_DPDC-N|Bulk patron id account true "Nonce" 1))
+    (defun INFO_DPSF|UpdateNonces:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonces:[integer] nos:bool new-nonces-data:[object{DpdcUdcV2.DPDC|NonceData}]) (INFO_DPDC-N|Bulk patron id account true "Nonces" (length nonces)))
+    (defun INFO_DPSF|UpdateSetNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-class:integer nos:bool new-nonce-data:object{DpdcUdcV2.DPDC|NonceData}) (INFO_DPDC-N|Bulk patron id account true "Set-Nonce" 1))
+    (defun INFO_DPSF|UpdateSetNonces:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string set-classes:[integer] nos:bool new-nonces-data:[object{DpdcUdcV2.DPDC|NonceData}]) (INFO_DPDC-N|Bulk patron id account true "Set-Nonces" (length set-classes)))
+    (defun INFO_DPDC-MNG|WipeMulti:object{OuronetInfoV4.ClientInfo} (patron:string id:string son:bool obj:object{DpdcManagementV3.RemovableNonces} label:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (r:module{DpdcManagementV3} DPDC-MNG)
+                (n:integer (length (at "r-nonces" obj)))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: {} wipe of {} {} Nonces of {}" [label (if son "SFT" "NFT") n id])]
+                [(format "{} wipe of {} {} Nonces of {} succesful" [label (if son "SFT" "NFT") n id])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (r::URCi_WipeCumulator id son obj)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
+        ))
+    (defun INFO_DPNF|WipeNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer)
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Wipes NFT {} Nonce {}" [id nonce]) (format "NFT {} Nonce {} wiped" [id nonce]) (r::URCi_WipeNonce id false))
+        )
+    )
+    (defun INFO_DPSF|WipeNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer)
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Wipes SFT {} Nonce {}" [id nonce]) (format "SFT {} Nonce {} wiped" [id nonce]) (r::URCi_WipeNonce id true))
+        )
+    )
+    (defun INFO_DPSF|WipeNoncePartialy:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer amount:integer)
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Partially wipes {} of SFT {} Nonce {}" [amount id nonce]) (format "Partially wiped {} of SFT {} Nonce {}" [amount id nonce]) (r::URCi_WipeSlim id))
+        )
+    )
+    (defun INFO_DPNF|WipeHeavy:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string)
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+            )
+            (INFO_DPDC-MNG|WipeMulti patron id false (r::URHC_WipePure account id false) "Heavy")
+        )
+    )
+    (defun INFO_DPSF|WipeHeavy:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string)
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+            )
+            (INFO_DPDC-MNG|WipeMulti patron id true (r::URHC_WipePure account id true) "Heavy")
+        )
+    )
+    (defun INFO_DPNF|WipePure:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV3.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id false removable-nonces-obj "Pure"))
+    (defun INFO_DPSF|WipePure:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV3.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id true removable-nonces-obj "Pure"))
+    (defun INFO_DPNF|WipeClean:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer])
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+                (d:module{DpdcV3} DPDC)
+            )
+            (INFO_DPDC-MNG|WipeMulti patron id false (r::UDC_RemovableNonces nonces (d::UR_AccountNoncesSupplies account id false nonces)) "Clean")
+        )
+    )
+    (defun INFO_DPSF|WipeClean:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer])
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+                (d:module{DpdcV3} DPDC)
+            )
+            (INFO_DPDC-MNG|WipeMulti patron id true (r::UDC_RemovableNonces nonces (d::UR_AccountNoncesSupplies account id true nonces)) "Clean")
+        )
+    )
+    (defun INFO_DPNF|WipeDirty:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer])
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+            )
+            (INFO_DPDC-MNG|WipeMulti patron id false (r::URC_FilterAccountViableNonces account id false nonces) "Dirty")
+        )
+    )
+    (defun INFO_DPSF|WipeDirty:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer])
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+            )
+            (INFO_DPDC-MNG|WipeMulti patron id true (r::URC_FilterAccountViableNonces account id true nonces) "Dirty")
+        )
+    )
+    (defun INFO_DPNF|WipeSlice:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV3.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id false removable-nonces-obj "Hydra-Slice"))
+    (defun INFO_DPSF|WipeSlice:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string removable-nonces-obj:object{DpdcManagementV3.RemovableNonces}) (INFO_DPDC-MNG|WipeMulti patron id true removable-nonces-obj "Hydra-Slice"))
+    (defun INFO_DPDC-MNG|WipeFull:object{OuronetInfoV4.ClientInfo} (patron:string id:string son:bool plan:object{DpdcManagementV3.DPDC-MNG|WipeSlicePlan})
+        @doc "Hydra wipe FULL preview: grand-total IGNIS across the whole <URHC_BuildWipeSlicePlan> \
+            \ plan = the sum of every slice's own ifp (mirrors the per-slice executor byte-for-byte)."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (r:module{DpdcManagementV3} DPDC-MNG)
+                (slice-count:integer (at "slice-count" plan))
+                (total-ifp:decimal
+                    (fold (+) 0.0
+                        (map
+                            (lambda
+                                (slice:object{DpdcManagementV3.RemovableNonces})
+                                (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (r::URCi_WipeCumulator id son slice))
                             )
-                            (if iz-owner
-                                (RPS.XE_FvtFixUserChunk fvt-id reward-dptf-id stale)
-                                (map (lambda (u:string) (RPS.XE_FixUserFvtDeb u fvt-id)) stale)
-                            )
-                            (ref-IGNIS::XE_CollectIgnis patron (ref-FVT::XB_FvtInject patron executor fvt-id reward-dptf-id amount))
-                            (format "MTX Inject 2|2: fixed {} remaining stale staker(s) and INJECTED {} {}." [(length stale) amount reward-dptf-id])
+                            (at "slices" plan)
                         )
                     )
                 )
             )
-        )
-    )
-    (defpact MTX|2|C_SweepRevokeAnchor (patron:string executor:string anchor-id:string)
-        @doc "Paginated re-score sweep + anchor revoke as a 2-step defpact (Phase 3 closeout): step 0 brackets \
-            \ the sweep (freezes every affected pool + swept-revokes the anchor) then recomputes the first window \
-            \ of present holders; sweep-in-progress holds across steps (separate txs) so the flattened holder \
-            \ window pages deterministically. Terminal in step 0 when the whole holder set fits (<= N_SWEEP); \
-            \ handles up to 2xN_SWEEP holders, larger spikes need a higher-n variant."
-        ;; Paginated re-score SWEEP over 2 steps (Phase 3 closeout). Step 0 brackets the sweep (freeze every affected
-        ;; pool + swept-revoke the anchor) then recomputes the first window of present holders; if the whole set fits
-        ;; (≤ N_SWEEP) it unfreezes + terminates, else it yields the cursor. sweep-in-progress holds ACROSS steps
-        ;; (separate txs), keeping the recompute set FIXED (stake + collect blocked) so the flattened [offset, …)
-        ;; window pages deterministically. Handles up to 2×N_SWEEP holders; larger spikes → a higher-n variant.
-        ;;
-        ;;Step 0 — bracket (freeze + swept-revoke) + recompute window [0, N_SWEEP); terminal if the whole set fits.
-        (step
-            (let
-                (
-                    (ref-ANK:module{AcquisitionAnchorsV4} AQP-ANK)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                )
-                (require-capability (MTX-AQP|C>SWEEP-REVOKE patron executor anchor-id))
-                (let
-                    (
-                        (boost-class-id:string (ref-ANK::UR_ANK|BoostClassId anchor-id))
-                    )
-                    (let
-                        (
-                            (score-ids:[string] (ref-ANK::UR_BC|ScoreLinks boost-class-id))
-                        )
-                        (ref-FVT::XE_SweepBegin anchor-id)
-                        (let
-                            (
-                                (total:integer (URC_SweepTotalPresent score-ids))
-                            )
-                            (if (<= total N_SWEEP)
-                                (let
-                                    (
-                                        (n:integer (XI_SweepRecomputeWindow score-ids boost-class-id 0 total))
-                                    )
-                                    (ref-FVT::XE_SweepEnd anchor-id)
-                                    (yield {"done": true, "boost-class-id": boost-class-id, "score-ids": score-ids, "offset": 0})
-                                    (format "MTX Sweep 1|2: swept-revoked anchor {} and recomputed {} holder(s) across {} score(s) (terminal)." [anchor-id n (length score-ids)])
-                                )
-                                (let
-                                    (
-                                        (n:integer (XI_SweepRecomputeWindow score-ids boost-class-id 0 N_SWEEP))
-                                    )
-                                    (yield {"done": false, "boost-class-id": boost-class-id, "score-ids": score-ids, "offset": N_SWEEP})
-                                    (format "MTX Sweep 1|2: swept-revoked anchor {}; recomputed {} of {} holder(s) — {} remain, continue to step 2." [anchor-id n total (- total N_SWEEP)])
-                                ))
-                        )
-                    )
-                )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Hydra wipe campaign of {} {} over {} slice tx(s)" [(if son "SFT" "NFT") id slice-count])]
+                [(format "Hydra wipe campaign of {} {} over {} slice tx(s) succesful" [(if son "SFT" "NFT") id slice-count])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron total-ifp)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [slice-count])
+        ))
+    (defun INFO_DPNF|WipeFull:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string plan:object{DpdcManagementV3.DPDC-MNG|WipeSlicePlan}) (INFO_DPDC-MNG|WipeFull patron id false plan))
+    (defun INFO_DPSF|WipeFull:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string plan:object{DpdcManagementV3.DPDC-MNG|WipeSlicePlan}) (INFO_DPDC-MNG|WipeFull patron id true plan))
+    (defun INFO_DPNF|Burn:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer)
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+                (d:module{DpdcV3} DPDC)
             )
+            (d::UEV_id id false)
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Burns NFT {} Nonce {}" [id nonce]) (format "NFT {} Nonce {} burned" [id nonce]) (r::URCi_BurnNFT id))
         )
-        ;;Step 1 — if step 0 already finished, no-op; else recompute the remainder [offset, total) then unfreeze.
-        (step
-            (resume
-                {"done" := done, "boost-class-id" := boost-class-id, "score-ids" := score-ids, "offset" := offset}
-                (if done
-                    "MTX Sweep 2|2: already completed in step 1 — no-op."
-                    (with-capability (MTX-AQP|C>SWEEP-REVOKE patron executor anchor-id)
-                        (let
-                            (
-                                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                                (total:integer (URC_SweepTotalPresent score-ids))
-                            )
-                            (let
-                                (
-                                    (n:integer (XI_SweepRecomputeWindow score-ids boost-class-id offset total))
-                                )
-                                (ref-FVT::XE_SweepEnd anchor-id)
-                                (format "MTX Sweep 2|2: recomputed {} remaining holder(s) — anchor {} retired." [n anchor-id])
-                            )
-                        )))))
     )
-
+    (defun INFO_DPSF|Burn:object{OuronetInfoV4.ClientInfo} (patron:string id:string account:string nonce:integer amount:integer)
+        (let
+            (
+                (r:module{DpdcManagementV3} DPDC-MNG)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Burns {} of SFT {} Nonce {}" [amount id nonce]) (format "Burned {} of SFT {} Nonce {}" [amount id nonce]) (r::URCi_BurnSFT id))
+        )
+    )
+    (defun INFO_DPNF|TransferNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string sender:string receiver:string nonce:integer amount:integer method:bool)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (t:module{DpdcTransferV3} DPDC-T)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Transfers {} of NFT {} Nonce {} to {}" [amount id nonce (ref-I|OURONET::OI|UC_ShortAccount receiver)]) (format "Transferred {} of NFT {} Nonce {}" [amount id nonce]) (t::URCi_MultiTransferCumulator [id] [false] sender receiver [[nonce]] [[amount]]))
+        )
+    )
+    (defun INFO_DPSF|TransferNonce:object{OuronetInfoV4.ClientInfo} (patron:string id:string sender:string receiver:string nonce:integer amount:integer method:bool)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (t:module{DpdcTransferV3} DPDC-T)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Transfers {} of SFT {} Nonce {} to {}" [amount id nonce (ref-I|OURONET::OI|UC_ShortAccount receiver)]) (format "Transferred {} of SFT {} Nonce {}" [amount id nonce]) (t::URCi_MultiTransferCumulator [id] [true] sender receiver [[nonce]] [[amount]]))
+        )
+    )
+    (defun INFO_DPNF|TransferNonces:object{OuronetInfoV4.ClientInfo} (patron:string id:string sender:string receiver:string nonces:[integer] amounts:[integer] method:bool)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (t:module{DpdcTransferV3} DPDC-T)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Transfers {} Nonces of NFT {} to {}" [(length nonces) id (ref-I|OURONET::OI|UC_ShortAccount receiver)]) (format "Transferred {} Nonces of NFT {}" [(length nonces) id]) (t::URCi_MultiTransferCumulator [id] [false] sender receiver [nonces] [amounts]))
+        )
+    )
+    (defun INFO_DPSF|TransferNonces:object{OuronetInfoV4.ClientInfo} (patron:string id:string sender:string receiver:string nonces:[integer] amounts:[integer] method:bool)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (t:module{DpdcTransferV3} DPDC-T)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Transfers {} Nonces of SFT {} to {}" [(length nonces) id (ref-I|OURONET::OI|UC_ShortAccount receiver)]) (format "Transferred {} Nonces of SFT {}" [(length nonces) id]) (t::URCi_MultiTransferCumulator [id] [true] sender receiver [nonces] [amounts]))
+        )
+    )
+    (defun INFO_DPDC|MultiTransfer:object{OuronetInfoV4.ClientInfo} (patron:string ids:[string] sons:[bool] sender:string receiver:string nonces-array:[[integer]] amounts-array:[[integer]] method:bool)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (t:module{DpdcTransferV3} DPDC-T)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Multi-transfers {} Collectable(s) to {}" [(length ids) (ref-I|OURONET::OI|UC_ShortAccount receiver)]) (format "Multi-transferred {} Collectable(s) to {}" [(length ids) (ref-I|OURONET::OI|UC_ShortAccount receiver)]) (t::URCi_MultiTransferCumulator ids sons sender receiver nonces-array amounts-array))
+        )
+    )
+    (defun INFO_DPDC|BulkTransfer:object{OuronetInfoV4.ClientInfo} (patron:string id:string son:bool nonces-array:[[integer]] amounts-array:[[integer]] sender:string receiver-lst:[string] method:bool)
+        (let
+            (
+                (t:module{DpdcTransferV3} DPDC-T)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Bulk-transfers Collectable {} to {} receivers" [id (length receiver-lst)]) (format "Bulk-transferred Collectable {} to {} receivers" [id (length receiver-lst)]) (t::URCi_BulkTransferCumulator id son sender receiver-lst nonces-array amounts-array))
+        )
+    )
+    (defun INFO_DPNF|BulkTransfer:object{OuronetInfoV4.ClientInfo} (patron:string id:string nonces-array:[[integer]] amounts-array:[[integer]] sender:string receiver-lst:[string] method:bool)
+        (let
+            (
+                (t:module{DpdcTransferV3} DPDC-T)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Bulk-transfers NFT {} to {} receivers" [id (length receiver-lst)]) (format "Bulk-transferred NFT {} to {} receivers" [id (length receiver-lst)]) (t::URCi_BulkTransferCumulator id false sender receiver-lst nonces-array amounts-array))
+        )
+    )
+    (defun INFO_DPSF|BulkTransfer:object{OuronetInfoV4.ClientInfo} (patron:string id:string nonces-array:[[integer]] amounts-array:[[integer]] sender:string receiver-lst:[string] method:bool)
+        (let
+            (
+                (t:module{DpdcTransferV3} DPDC-T)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Bulk-transfers SFT {} to {} receivers" [id (length receiver-lst)]) (format "Bulk-transferred SFT {} to {} receivers" [id (length receiver-lst)]) (t::URCi_BulkTransferCumulator id true sender receiver-lst nonces-array amounts-array))
+        )
+    )
+    (defun INFO_DPNF|Repurpose:object{OuronetInfoV4.ClientInfo} (patron:string id:string repurpose-from:string repurpose-to:string nonces:[integer] amounts:[integer])
+        (let
+            (
+                (t:module{DpdcTransferV3} DPDC-T)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Repurposes {} Nonces of NFT {}" [(length nonces) id]) (format "Repurposed {} Nonces of NFT {}" [(length nonces) id]) (t::URCi_RepurposeCollectable id false amounts))
+        )
+    )
+    (defun INFO_DPSF|Repurpose:object{OuronetInfoV4.ClientInfo} (patron:string id:string repurpose-from:string repurpose-to:string nonces:[integer] amounts:[integer])
+        (let
+            (
+                (t:module{DpdcTransferV3} DPDC-T)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Repurposes {} Nonces of SFT {}" [(length nonces) id]) (format "Repurposed {} Nonces of SFT {}" [(length nonces) id]) (t::URCi_RepurposeCollectable id true amounts))
+        )
+    )
+    (defun INFO_DPNF|RepurposeFragments:object{OuronetInfoV4.ClientInfo} (patron:string id:string repurpose-from:string repurpose-to:string nonces:[integer] amounts:[integer])
+        (let
+            (
+                (fr:module{DpdcFragmentsV4} DPDC-F)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Repurposes {} Fragment-Nonces of NFT {}" [(length nonces) id]) (format "Repurposed {} Fragment-Nonces of NFT {}" [(length nonces) id]) (fr::URCi_RepurposeCollectableFragments id false amounts))
+        )
+    )
+    (defun INFO_DPSF|RepurposeFragments:object{OuronetInfoV4.ClientInfo} (patron:string id:string repurpose-from:string repurpose-to:string nonces:[integer] amounts:[integer])
+        (let
+            (
+                (fr:module{DpdcFragmentsV4} DPDC-F)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Repurposes {} Fragment-Nonces of SFT {}" [(length nonces) id]) (format "Repurposed {} Fragment-Nonces of SFT {}" [(length nonces) id]) (fr::URCi_RepurposeCollectableFragments id true amounts))
+        )
+    )
+    (defun INFO_DPNF|Make:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer] set-class:integer)
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Makes an NFT {} Set (class {}) from {} Nonces" [id set-class (length nonces)]) (format "NFT {} Set (class {}) made" [id set-class]) (s::URCi_MakeNonFungibleSet account id nonces))
+        )
+    )
+    (defun INFO_DPSF|Make:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonces:[integer] set-class:integer how-many-sets:integer)
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Makes {} SFT {} Sets (class {}) from {} Nonces" [how-many-sets id set-class (length nonces)]) (format "{} SFT {} Sets (class {}) made" [how-many-sets id set-class]) (s::URCi_MakeSemiFungibleSet account id nonces how-many-sets))
+        )
+    )
+    (defun INFO_DPNF|Break:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonce:integer)
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Breaks NFT {} Set-Nonce {}" [id nonce]) (format "NFT {} Set-Nonce {} broken" [id nonce]) (s::URCi_BreakNonFungibleSet account id nonce))
+        )
+    )
+    (defun INFO_DPSF|Break:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonce:integer how-many-sets:integer)
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Breaks {} SFT {} Set-Nonce {}" [how-many-sets id nonce]) (format "{} SFT {} Set-Nonce {} broken" [how-many-sets id nonce]) (s::URCi_BreakSemiFungibleSet account id nonce how-many-sets))
+        )
+    )
+    (defun INFO_DPNF|DefinePrimordialSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-name:string score-multiplier:decimal set-definition:[object{DpdcUdcV2.DPDC|AllowedNonceForSetPosition}] ind:object{DpdcUdcV2.DPDC|NonceData})
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Defines Primordial Set '{}' for NFT {}" [set-name id]) (format "Primordial Set '{}' defined for NFT {}" [set-name id]) (s::URCi_DefinePrimordialSet id false))
+        )
+    )
+    (defun INFO_DPSF|DefinePrimordialSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-name:string score-multiplier:decimal set-definition:[object{DpdcUdcV2.DPDC|AllowedNonceForSetPosition}] ind:object{DpdcUdcV2.DPDC|NonceData})
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Defines Primordial Set '{}' for SFT {}" [set-name id]) (format "Primordial Set '{}' defined for SFT {}" [set-name id]) (s::URCi_DefinePrimordialSet id true))
+        )
+    )
+    (defun INFO_DPNF|DefineCompositeSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-name:string score-multiplier:decimal set-definition:[object{DpdcUdcV2.DPDC|AllowedClassForSetPosition}] ind:object{DpdcUdcV2.DPDC|NonceData})
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Defines Composite Set '{}' for NFT {}" [set-name id]) (format "Composite Set '{}' defined for NFT {}" [set-name id]) (s::URCi_DefineCompositeSet id false))
+        )
+    )
+    (defun INFO_DPSF|DefineCompositeSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-name:string score-multiplier:decimal set-definition:[object{DpdcUdcV2.DPDC|AllowedClassForSetPosition}] ind:object{DpdcUdcV2.DPDC|NonceData})
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Defines Composite Set '{}' for SFT {}" [set-name id]) (format "Composite Set '{}' defined for SFT {}" [set-name id]) (s::URCi_DefineCompositeSet id true))
+        )
+    )
+    (defun INFO_DPNF|DefineHybridSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-name:string score-multiplier:decimal primordial-sd:[object{DpdcUdcV2.DPDC|AllowedNonceForSetPosition}] composite-sd:[object{DpdcUdcV2.DPDC|AllowedClassForSetPosition}] ind:object{DpdcUdcV2.DPDC|NonceData})
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Defines Hybrid Set '{}' for NFT {}" [set-name id]) (format "Hybrid Set '{}' defined for NFT {}" [set-name id]) (s::URCi_DefineHybridSet id false))
+        )
+    )
+    (defun INFO_DPSF|DefineHybridSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-name:string score-multiplier:decimal primordial-sd:[object{DpdcUdcV2.DPDC|AllowedNonceForSetPosition}] composite-sd:[object{DpdcUdcV2.DPDC|AllowedClassForSetPosition}] ind:object{DpdcUdcV2.DPDC|NonceData})
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Defines Hybrid Set '{}' for SFT {}" [set-name id]) (format "Hybrid Set '{}' defined for SFT {}" [set-name id]) (s::URCi_DefineHybridSet id true))
+        )
+    )
+    (defun INFO_DPNF|RenameSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-class:integer new-name:string)
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Renames NFT {} Set-Class {} to '{}'" [id set-class new-name]) (format "NFT {} Set-Class {} renamed to '{}'" [id set-class new-name]) (s::URCi_RenameSet id false))
+        )
+    )
+    (defun INFO_DPSF|RenameSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-class:integer new-name:string)
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Renames SFT {} Set-Class {} to '{}'" [id set-class new-name]) (format "SFT {} Set-Class {} renamed to '{}'" [id set-class new-name]) (s::URCi_RenameSet id true))
+        )
+    )
+    (defun INFO_DPNF|ToggleSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-class:integer toggle:bool)
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Toggles NFT {} Set-Class {}" [id set-class]) (format "NFT {} Set-Class {} toggled" [id set-class]) (s::URCi_ToggleSet id false))
+        )
+    )
+    (defun INFO_DPSF|ToggleSet:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-class:integer toggle:bool)
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Toggles SFT {} Set-Class {}" [id set-class]) (format "SFT {} Set-Class {} toggled" [id set-class]) (s::URCi_ToggleSet id true))
+        )
+    )
+    (defun INFO_DPNF|EnableNonceFragmentation:object{OuronetInfoV4.ClientInfo} (patron:string id:string nonce:integer fragmentation-ind:object{DpdcUdcV2.DPDC|NonceData})
+        (let
+            (
+                (fr:module{DpdcFragmentsV4} DPDC-F)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Enables Fragmentation of NFT {} Nonce {}" [id nonce]) (format "Fragmentation enabled for NFT {} Nonce {}" [id nonce]) (fr::URCi_EnableNonceFragmentation id false))
+        )
+    )
+    (defun INFO_DPSF|EnableNonceFragmentation:object{OuronetInfoV4.ClientInfo} (patron:string id:string nonce:integer fragmentation-ind:object{DpdcUdcV2.DPDC|NonceData})
+        (let
+            (
+                (fr:module{DpdcFragmentsV4} DPDC-F)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Enables Fragmentation of SFT {} Nonce {}" [id nonce]) (format "Fragmentation enabled for SFT {} Nonce {}" [id nonce]) (fr::URCi_EnableNonceFragmentation id true))
+        )
+    )
+    (defun INFO_DPNF|EnableSetClassFragmentation:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-class:integer fragmentation-ind:object{DpdcUdcV2.DPDC|NonceData})
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Enables Fragmentation of NFT {} Set-Class {}" [id set-class]) (format "Fragmentation enabled for NFT {} Set-Class {}" [id set-class]) (s::URCi_EnableSetClassFragmentation id false))
+        )
+    )
+    (defun INFO_DPSF|EnableSetClassFragmentation:object{OuronetInfoV4.ClientInfo} (patron:string id:string set-class:integer fragmentation-ind:object{DpdcUdcV2.DPDC|NonceData})
+        (let
+            (
+                (s:module{DpdcSetsV3} DPDC-S)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Enables Fragmentation of SFT {} Set-Class {}" [id set-class]) (format "Fragmentation enabled for SFT {} Set-Class {}" [id set-class]) (s::URCi_EnableSetClassFragmentation id true))
+        )
+    )
+    (defun INFO_DPNF|MakeFragments:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonce:integer amount:integer)
+        (let
+            (
+                (fr:module{DpdcFragmentsV4} DPDC-F)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Makes {} Fragments of NFT {} Nonce {}" [amount id nonce]) (format "{} Fragments made of NFT {} Nonce {}" [amount id nonce]) (fr::URCi_MakeFragments id false))
+        )
+    )
+    (defun INFO_DPSF|MakeFragments:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonce:integer amount:integer)
+        (let
+            (
+                (fr:module{DpdcFragmentsV4} DPDC-F)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Makes {} Fragments of SFT {} Nonce {}" [amount id nonce]) (format "{} Fragments made of SFT {} Nonce {}" [amount id nonce]) (fr::URCi_MakeFragments id true))
+        )
+    )
+    (defun INFO_DPNF|MergeFragments:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonce:integer amount:integer)
+        (let
+            (
+                (fr:module{DpdcFragmentsV4} DPDC-F)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Merges {} Fragments of NFT {} Nonce {}" [amount id nonce]) (format "{} Fragments merged of NFT {} Nonce {}" [amount id nonce]) (fr::URCi_MergeFragments id false))
+        )
+    )
+    (defun INFO_DPSF|MergeFragments:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string nonce:integer amount:integer)
+        (let
+            (
+                (fr:module{DpdcFragmentsV4} DPDC-F)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Merges {} Fragments of SFT {} Nonce {}" [amount id nonce]) (format "{} Fragments merged of SFT {} Nonce {}" [amount id nonce]) (fr::URCi_MergeFragments id true))
+        )
+    )
+    (defun INFO_DPNF|Create:object{OuronetInfoV4.ClientInfo} (patron:string id:string input-nonce-data:[object{DpdcUdcV2.DPDC|NonceData}])
+        (let
+            (
+                (c:module{DpdcCreateV3} DPDC-C)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Creates {} new Nonces for NFT {}" [(length input-nonce-data) id]) (format "{} new Nonces created for NFT {}" [(length input-nonce-data) id]) (c::URCi_CreateNewNonces id false (make-list (length input-nonce-data) 1)))
+        )
+    )
+    (defun INFO_DPSF|Create:object{OuronetInfoV4.ClientInfo} (patron:string id:string amount:[integer] input-nonce-data:[object{DpdcUdcV2.DPDC|NonceData}])
+        (let
+            (
+                (c:module{DpdcCreateV3} DPDC-C)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Creates {} new Nonces for SFT {}" [(length input-nonce-data) id]) (format "{} new Nonces created for SFT {}" [(length input-nonce-data) id]) (c::URCi_CreateNewNonces id true amount))
+        )
+    )
+    (defun INFO_DPDC-I|Issue:object{OuronetInfoV4.ClientInfo} (patron:string owner-account:string collection-name:string son:bool)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (i:module{DpdcIssueV4} DPDC-I)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Issues a new {} Collection '{}' for {}" [(if son "SemiFungible" "NonFungible") collection-name (ref-I|OURONET::OI|UC_ShortAccount owner-account)])]
+                [(format "{} Collection '{}' succesfully issued" [(if son "SemiFungible" "NonFungible") collection-name])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (i::URCi_IssueDigitalCollection son owner-account)))
+                (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (i::URCi_IssueCollectionStoa son)) [])
+        ))
+    (defun INFO_DPNF|Issue:object{OuronetInfoV4.ClientInfo} (patron:string owner-account:string creator-account:string collection-name:string collection-ticker:string can-upgrade:bool can-change-owner:bool can-change-creator:bool can-add-special-role:bool can-transfer-nft-create-role:bool can-freeze:bool can-wipe:bool can-pause:bool) (INFO_DPDC-I|Issue patron owner-account collection-name false))
+    (defun INFO_DPSF|Issue:object{OuronetInfoV4.ClientInfo} (patron:string owner-account:string creator-account:string collection-name:string collection-ticker:string can-upgrade:bool can-change-owner:bool can-change-creator:bool can-add-special-role:bool can-transfer-nft-create-role:bool can-freeze:bool can-wipe:bool can-pause:bool) (INFO_DPDC-I|Issue patron owner-account collection-name true))
+    (defun INFO_DPNF|UpdatePendingBranding:object{OuronetInfoV4.ClientInfo} (patron:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}])
+        (let
+            (
+                (d:module{DpdcV3} DPDC)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Updates pending Branding of NFT {}" [entity-id]) (format "Pending Branding of NFT {} updated" [entity-id]) (d::URCi_UpdatePendingBranding entity-id false))
+        )
+    )
+    (defun INFO_DPSF|UpdatePendingBranding:object{OuronetInfoV4.ClientInfo} (patron:string entity-id:string logo:string description:string website:string social:[object{BrandingV3.SocialSchema}])
+        (let
+            (
+                (d:module{DpdcV3} DPDC)
+            )
+            (INFO_DPDC-MNG|Simple patron (format "Operation: Updates pending Branding of SFT {}" [entity-id]) (format "Pending Branding of SFT {} updated" [entity-id]) (d::URCi_UpdatePendingBranding entity-id true))
+        )
+    )
+    (defun INFO_DPDC|UpgradeBranding:object{OuronetInfoV4.ClientInfo} (patron:string entity-id:string months:integer son:bool)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (d:module{DpdcV3} DPDC)
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Upgrades Branding of {} {} for {} months" [(if son "SFT" "NFT") entity-id months])]
+                [(format "Branding of {} {} upgraded for {} months" [(if son "SFT" "NFT") entity-id months])]
+                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
+                (ref-I|OURONET::OI|UDC_DynamicStoaCost patron (d::URCi_UpgradeBranding months)) [])
+        ))
+    (defun INFO_DPNF|UpgradeBranding:object{OuronetInfoV4.ClientInfo} (patron:string entity-id:string months:integer) (INFO_DPDC|UpgradeBranding patron entity-id months false))
+    (defun INFO_DPSF|UpgradeBranding:object{OuronetInfoV4.ClientInfo} (patron:string entity-id:string months:integer) (INFO_DPDC|UpgradeBranding patron entity-id months true))
+    (defun INFO_DPSF|IssueCompany:object{OuronetInfoV4.ClientInfo} (patron:string creator-account:string collection-name:string collection-ticker:string royalty:decimal ignis-royalty:decimal ipfs-links:[string]) (INFO_EQUITY|IssueCompany patron creator-account collection-name))
+    (defun INFO_DPSF|MorphEquity:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string input-nonce:integer input-amount:integer output-nonce:integer) (INFO_EQUITY|MorphEquity patron account id input-nonce input-amount output-nonce))
+    (defun INFO_EQUITY|ShareMove:object{OuronetInfoV4.ClientInfo}
+        (patron:string account:string id:string millions:integer issuing:bool)
+        @doc "Shared preview for the two share doors. <issuing> picks the direction: an issuance \
+            \ mints on <dpdc> then releases the holder's leg; a retirement collects that leg \
+            \ then burns both. Same two legs either way, so the cost is the same shape."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-MNG:module{DpdcManagementV3} DPDC-MNG)
+                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC-T:module{DpdcTransferV3} DPDC-T)
+                (ref-EQUITY:module{EquityV6} EQUITY)
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
+                (dpdc:string (ref-DPDC::GOV|DPDC|SC_NAME))
+                (leg:integer (at 1 (ref-EQUITY::UC_ShareSplit millions (ref-EQUITY::URC_PackageConstant id))))
+                (supply-leg:object{IgnisCollectorV4.OutputCumulator}
+                    (if issuing (ref-MNG::URCi_AddQuantity id) (ref-MNG::URCi_BurnSFT id)))
+                (move-leg:object{IgnisCollectorV4.OutputCumulator}
+                    (ref-DPDC-T::URCi_MultiTransferCumulator
+                        [id] [true] (if issuing dpdc account) (if issuing account dpdc) [[1]] [[leg]]))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(if issuing
+                    (format "Operation: Issues {} million new shares of Company {} to {}" [millions id sa])
+                    (format "Operation: Retires {} million shares of Company {}, {} of them from {}" [millions id leg sa]))]
+                [(if issuing
+                    (format "Succesfully issued {} million shares of Company {}; {} released to {}" [millions id leg sa])
+                    (format "Succesfully retired {} million shares of Company {}" [millions id]))]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron
+                    (ref-I|OURONET::OI|UC_IfpFromOutputCumulator
+                        (ref-IGNIS::UDC_ConcatenateOutputCumulators [supply-leg move-leg] [])))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
+        ))
+    (defun INFO_DPSF|IssueShares:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string millions:integer)
+        (INFO_EQUITY|ShareMove patron account id millions true))
+    (defun INFO_DPSF|RetireShares:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string millions:integer)
+        (INFO_EQUITY|ShareMove patron account id millions false))
+    (defun INFO_DPSF|PauseCompany:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string toggle:bool)
+        (let
+            (
+                (ref-MNG:module{DpdcManagementV3} DPDC-MNG)
+            )
+            (INFO_DPDC-MNG|Simple patron
+                (if toggle
+                    (format "Operation: HALTS all movement of Company {} shares -- transfers, and with them Make, Break and Convert" [id])
+                    (format "Operation: Resumes trading in Company {} shares" [id]))
+                (if toggle
+                    (format "Company {} shares are now halted" [id])
+                    (format "Company {} shares are trading again" [id]))
+                (ref-MNG::URCi_TogglePause id true))
+        ))
+    (defun INFO_DPSF|SetCompanyBranding:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string)
+        (let
+            (
+                (d:module{DpdcV3} DPDC)
+            )
+            (INFO_DPDC-MNG|Simple patron
+                (format "Operation: Updates the public identity of Company {}" [id])
+                (format "Branding of Company {} updated" [id])
+                (d::URCi_UpdatePendingBranding id true))
+        ))
+    (defun INFO_DPSF|UpgradeCompanyBranding:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string months:integer)
+        (INFO_DPDC|UpgradeBranding patron id months true))
+    (defun INFO_DPSF|RotateCompanyCreator:object{OuronetInfoV4.ClientInfo}
+        (patron:string account:string id:string new-creator:string)
+        @doc "NO IGNIS AND NO STOA. Rotation performs writes and calls no billing client, so its \
+            \ Talos wrapper collects nothing -- the preview says so rather than inventing a \
+            \ figure. What it DOES say is the thing a client must know: the transaction needs \
+            \ BOTH signatures."
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (so:string (ref-I|OURONET::OI|UC_ShortAccount account))
+                (sn:string (ref-I|OURONET::OI|UC_ShortAccount new-creator))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Hands Company {} from {} to {}. BOTH accounts must sign this transaction" [id so sn])]
+                [(format "Company {} handed over to {}" [id sn])]
+                (ref-I|OURONET::OI|UDC_NoIgnisCosts)
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
+        ))
+    (defun INFO_DEMIPAD|Deposit:object{OuronetInfoV4.ClientInfo} (patron:string donor:string asset-id:string amount-in-dollars:decimal type:integer direct-injection:bool max-cost:decimal)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (sd:string (ref-I|OURONET::OI|UC_ShortAccount donor))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Deposits {} $ worth against {} into the Launchpad from {}" [amount-in-dollars asset-id sd])]
+                [(format "Succesfully deposited {} $ worth against {} into Demipad from {}" [amount-in-dollars asset-id sd])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DEMIPAD::URCi_Deposit donor asset-id amount-in-dollars type direct-injection)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
+        ))
+    (defun INFO_DEMIPAD|Withdraw:object{OuronetInfoV4.ClientInfo} (patron:string asset-id:string type:integer destination:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
+                (amount:decimal (ref-DEMIPAD::URv_Funds asset-id type))
+                (working-id:string (if (= type 1) (ref-DALOS::UR_WrappedStoaID) (if (= type 2) (ref-DALOS::UR_SilverStoaID) (ref-DALOS::UR_OuroborosID))))
+                (sd:string (ref-I|OURONET::OI|UC_ShortAccount destination))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Withdraws {} {} accumulated in the Launchpad to {}" [amount working-id sd])]
+                [(format "Succesfully withdrawn {} {} from Demipad to {}" [amount working-id sd])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-TFT::URCi_Transfer working-id lpad destination amount)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
+        ))
+    (defun INFO_DEMIPAD|FuelTrueFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string amount:decimal)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Fuels {} {} (TrueFungible) to the Launchpad from {}" [amount asset-id sa])]
+                [(format "Succesfully fueled {} {} to the Launchpad from {}" [amount asset-id sa])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-TFT::URCi_Transfer asset-id client lpad amount)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
+        ))
+    (defun INFO_DEMIPAD|RetrieveTrueFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string amount:decimal)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (ref-TFT:module{TrueFungibleTransferV4} TFT)
+                (lpad:string (ref-DEMIPAD::GOV|DEMIPAD|SC_NAME))
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Retrieves {} {} (TrueFungible) from the Launchpad to {}" [amount asset-id sa])]
+                [(format "Succesfully retrieved {} {} from the Launchpad to {}" [amount asset-id sa])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-TFT::URCi_Transfer asset-id lpad client amount)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
+        ))
+    (defun INFO_DEMIPAD|FuelOrtoFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer])
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Fuels {} Nonces {} (OrtoFungible) to the Launchpad from {}" [asset-id nonces sa])]
+                [(format "Succesfully fueled {} Nonces {} to the Launchpad from {}" [asset-id nonces sa])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DPOF::URCi_MoveCumulator asset-id nonces false)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [nonces])
+        ))
+    (defun INFO_DEMIPAD|RetrieveOrtoFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer])
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DPOF:module{DemiourgosPactOrtoFungibleV3} DPOF)
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Retrieves {} Nonces {} (OrtoFungible) from the Launchpad to {}" [asset-id nonces sa])]
+                [(format "Succesfully retrieved {} Nonces {} from the Launchpad to {}" [asset-id nonces sa])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DPOF::URCi_MoveCumulator asset-id nonces false)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [nonces])
+        ))
+    (defun INFO_DEMIPAD|FuelSemiFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer] amounts:[integer])
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Fuels {} Nonces {} Amounts {} (SemiFungible) to the Launchpad from {}" [asset-id nonces amounts sa])]
+                [(format "Succesfully fueled {} Nonces {} to the Launchpad from {}" [asset-id nonces sa])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DEMIPAD::URCi_TransmitSemiFungibles client asset-id nonces amounts true)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [amounts])
+        ))
+    (defun INFO_DEMIPAD|RetrieveSemiFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer] amounts:[integer])
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Retrieves {} Nonces {} Amounts {} (SemiFungible) from the Launchpad to {}" [asset-id nonces amounts sa])]
+                [(format "Succesfully retrieved {} Nonces {} from the Launchpad to {}" [asset-id nonces sa])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DEMIPAD::URCi_TransmitSemiFungibles client asset-id nonces amounts false)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [amounts])
+        ))
+    (defun INFO_DEMIPAD|FuelNonFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer] amounts:[integer])
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Fuels {} Nonces {} (NonFungible) to the Launchpad from {}" [asset-id nonces sa])]
+                [(format "Succesfully fueled {} Nonces {} to the Launchpad from {}" [asset-id nonces sa])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DEMIPAD::URCi_TransmitNonFungibles client asset-id nonces amounts true)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [nonces])
+        ))
+    (defun INFO_DEMIPAD|RetrieveNonFungible:object{OuronetInfoV4.ClientInfo} (patron:string client:string asset-id:string nonces:[integer] amounts:[integer])
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-DEMIPAD:module{DemiourgosLaunchpadV3} DEMIPAD)
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount client))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Retrieves {} Nonces {} (NonFungible) from the Launchpad to {}" [asset-id nonces sa])]
+                [(format "Succesfully retrieved {} Nonces {} from the Launchpad to {}" [asset-id nonces sa])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-DEMIPAD::URCi_TransmitNonFungibles client asset-id nonces amounts false)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [nonces])
+        ))
+    (defun INFO_EQUITY|IssueCompany:object{OuronetInfoV4.ClientInfo} (patron:string creator-account:string collection-name:string)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
+                (ref-DPDC-I:module{DpdcIssueV4} DPDC-I)
+                (ref-EQUITY:module{EquityV6} EQUITY)
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount creator-account))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Issues the 8-element Shareholder (Equity) SFT Collection '{}' on Account {}" [collection-name sa])]
+                [(format "Shareholder Collection '{}' issued succesfully on Account {}" [collection-name sa])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-EQUITY::URCi_IssueShareholderCollection)))
+                (ref-I|OURONET::OI|UDC_DynamicStoaCost patron
+                    (+ (ref-DPDC-I::URCi_IssueCollectionStoa true)
+                       (ref-IGNIS::UC_StoaPrice "issue-shareholder"))) [])
+        ))
+    (defun INFO_EQUITY|MorphEquity:object{OuronetInfoV4.ClientInfo} (patron:string account:string id:string input-nonce:integer input-amount:integer output-nonce:integer)
+        (let
+            (
+                (ref-I|OURONET:module{OuronetInfoV4} IGNIS)
+                (ref-EQUITY:module{EquityV6} EQUITY)
+                (sa:string (ref-I|OURONET::OI|UC_ShortAccount account))
+            )
+            (ref-I|OURONET::OI|UDC_ClientInfo
+                [(format "Operation: Morphs {} shares of {} Nonce {} into Nonce {} on Account {}" [input-amount id input-nonce output-nonce sa])]
+                [(format "Succesfully morphed {} {} Nonce {} shares into Nonce {} on {}" [input-amount id input-nonce output-nonce sa])]
+                (ref-I|OURONET::OI|UDC_DynamicIgnisCost patron (ref-I|OURONET::OI|UC_IfpFromOutputCumulator (ref-EQUITY::URCi_MorphPackageShares account id input-nonce input-amount output-nonce)))
+                (ref-I|OURONET::OI|UDC_NoStoaCosts) [])
+        ))
 )
 
-;; --- tables for 07_MTX-AQP.pact (2 defined) ---
-;; UPGRADE MODE: this module is assumed already deployed, so its
-;; tables already exist and (create-table) would ABORT the whole
-;; transaction. They are listed here, commented, for reference.
-;; If any of these is NEW since the last deploy, uncomment JUST it.
-;; (create-table P|T)
-;; (create-table P|MT)
+;; ===== 2_CITIZEN/4_BunniesMinter/02_KBunnies.pact ==================
+(module KBN GOV
+    (defconst GOV|MD_KBN                                (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV ()                                      (compose-capability (GOV|DPL_NFT_ADMIN)))
+    (defcap GOV|DPL_NFT_ADMIN ()                        (enforce-guard GOV|MD_KBN))
+    (defun GOV|Demiurgoi ()
+        (let
+            (
+                (ref-DALOS:module{OuronetDalosV3} DALOS)
+            )
+            (ref-DALOS::GOV|Demiurgoi)
+        )
+    )
+    (defconst B                                         (CT_Bar))
+    (defconst R                                         100.0)  
+    (defconst IR-L                                      1600.0) 
+    (defconst IR-C                                      20.0)   
+    (defconst T true)
+    (defconst F false)
+    (defconst D-L "Golden Bunnies, the most precious Bunnies in the whole of Existance, makes the dreams come true for their Owners")
+    (defconst D-C "Born on MultiversX, fled to Ouronet, ready for Unity, primed for Cryptoplasm, the Bunny Collection is here to make your dreams come true.")
+    (defconst TYPE
+        (let
+            (
+                (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
+            )
+            (ref-DPDC-UDC::UDC_URI|Type T F F F F F F)
+        )
+    )
+    (defconst ZD
+        (let
+            (
+                (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
+            )
+            (ref-DPDC-UDC::UDC_ZeroURI|Data)
+        )
+    )
+    (defschema BunnyMetaData
+        Rarity:string
+        Background:string
+        Clothes:string
+        Ear:string
+        Eyes:string
+        Hats:string
+        Mouth:string
+    )
+    (defcap SECURE ()
+        true
+    )
+    (defun CT_Namespace ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_NS_USE)
+        )
+    )
+    (defun CT_Bar ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_BAR)
+        )
+    )
+    (defun UDC_MetaData:object{BunnyMetaData} (a:[string])
+        {"Rarity"       : (at 0 a)
+        ,"Background"   : (at 1 a)
+        ,"Clothes"      : (at 2 a)
+        ,"Ear"          : (at 3 a)
+        ,"Eyes"         : (at 4 a)
+        ,"Hats"         : (at 5 a)
+        ,"Mouth"        : (at 6 a)
+        }
+    )
+    (defun UC_IpfsLink:string (starting-position:integer idx:integer small-or-big:bool)
+        (let
+            (
+                (ipfs:string "https://ipfs.io/ipfs/QmYjHPWPxCeHGu9vgYUbzjmWo34A2z3CNuYmU6MEzgUSzP/")
+                (type:string (if small-or-big "512x512" "FULL"))
+                (folder:string "/06_DemiBunnies/")
+                (number:integer (+ starting-position idx))
+                (num-str:string (format "{}" [number]))
+                (padded-num:string
+                    (if (< number 1000)
+                        (if (< number 100)
+                            (if (< number 10)
+                                (+ "000" num-str)
+                                (+ "00" num-str)
+                            )
+                            (+ "0" num-str)
+                        )
+                        num-str
+                    )
+                )
+                (jpg:string ".jpg")
+            )
+            (concat [ipfs type folder padded-num jpg])
+        )
+    )
+    (defun A_Step01 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 1 70 mdm)
+    )
+    (defun A_Step02 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 71 70 mdm)
+    )
+    (defun A_Step03 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 141 70 mdm)
+    )
+    (defun A_Step04 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 211 70 mdm)
+    )
+    (defun A_Step05 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 281 70 mdm)
+    )
+    (defun A_Step06 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 351 70 mdm)
+    )
+    (defun A_Step07 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 421 70 mdm)
+    )
+    (defun A_Step08 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 491 70 mdm)
+    )
+    (defun A_Step09 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 561 70 mdm)
+    )
+    (defun A_Step10 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 631 70 mdm)
+    )
+    (defun A_Step11 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 701 70 mdm)
+    )
+    (defun A_Step12 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 771 70 mdm)
+    )
+    (defun A_Step13 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 841 70 mdm)
+    )
+    (defun A_Step14 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 911 70 mdm)
+    )
+    (defun A_Step15 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 981 70 mdm)
+    )
+    (defun A_Step16 (patron:string kbn-id:string mdm:[[string]])
+        (C_Spawn patron kbn-id 1051 70 mdm)
+    )
+    (defun A_BunnyRGBSet (patron:string kbn-id:string)
+        (let
+            (
+                (ref-DPDC:module{DpdcV3} DPDC)
+                (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
+                (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+                (native-royalty:decimal (* 0.9 R))
+                (ignis-royalty:decimal (fold (*) 1.0 [0.9 3.0 IR-C]))
+                (md:object{DpdcUdcV2.NonceMetaData} (ref-DPDC-UDC::UDC_NoMetaData))
+                (set-image-small:string
+                    "https://arweave.net/O8Qy9Lv4BqtYcZSfjsv6IbTU-arQN8fb0S10F9q2Tn0")
+                (set-image-big:string
+                    "https://arweave.net/C0PgEGQdK_PGtvnit2jZuVttup2GJtVmZ6MScvYL8Ac")
+            )
+            (ref-TS02-C2::DPNF|C_DefinePrimordialSet
+                patron (ref-DPDC::UR_OwnerKonto kbn-id false) kbn-id
+                "Bunny RGB Set"
+                1.0
+                [
+                    (ref-DPDC-UDC::UDC_DPDC|AllowedNonceForSetPosition [26 56 81 110 132 138 148 197 231 242 293 315 318 404 416 490 529 656 676 680 688 693 711 725 799 808 812 823 867 887 926 927 950 965 970 998 1031 1034 1094 1108])
+                    (ref-DPDC-UDC::UDC_DPDC|AllowedNonceForSetPosition [29 84 113 120 152 169 193 245 262 296 338 346 357 359 366 380 389 410 426 459 499 513 542 586 607 642 647 653 704 721 724 766 810 813 855 861 912 931 933 1008])
+                    (ref-DPDC-UDC::UDC_DPDC|AllowedNonceForSetPosition [9 55 74 111 140 151 157 246 276 300 327 341 376 425 431 435 464 517 530 596 603 630 648 662 671 684 699 731 768 803 830 884 897 907 918 935 996 1014 1032 1096])
+                ]
+                (ref-DPDC-UDC::UDC_NonceData
+                    native-royalty
+                    ignis-royalty
+                    "Bunny RGB Set"
+                    "Red, Green and Blue eyed Bunnies in a Set. 9.0% (90% of Native Bunny Royalty) Royalty and 90% Ignis-Royalty relative to individual Elements"
+                    md
+                    (ref-DPDC-UDC::UDC_URI|Type true false false false false false false)
+                    (ref-DPDC-UDC::UDC_URI|Data set-image-small B B B B B B)
+                    (ref-DPDC-UDC::UDC_URI|Data set-image-big B B B B B B)
+                    (ref-DPDC-UDC::UDC_ZeroURI|Data)
+                )
+            )
+        )
+    )
+    (defun C_Spawn (patron:string kbn-id:string starting-position:integer number-of-positions:integer mdm:[[string]])
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (ref-DPDC-UDC:module{DpdcUdcV2} DPDC-UDC)
+                (ref-TS02-C2:module{TalosStageTwo_ClientTwoV3} TS02-C2)
+                (l:integer (length mdm))
+                (legendary:[integer] [25 175 274 388 407 873 880 954 1033 1095])
+                (iz-legendary ())
+            )
+            (enforce (= l number-of-positions) "Invalid Number of Positions")
+            (ref-TS02-C2::DPNF|C_Create
+                patron (DPDC.UR_Verum5 kbn-id false) kbn-id
+                (fold
+                    (lambda
+                        (acc:[object{DpdcUdcV2.DPDC|NonceData}] idx:integer)
+                        (let
+                            (
+                                (element-number:integer (+ starting-position idx))
+                                (iz-legendary:bool (contains element-number legendary))
+                                (rarity:string (if iz-legendary "Legendary" "Common"))
+                                (ignis-royalty:decimal (if iz-legendary IR-L IR-C))
+                                (element-name:string (format "{} Bunny #{}" [rarity element-number]))
+                                (description:string (if iz-legendary D-L D-C))
+                            )
+                            (ref-U|LST::UC_AppL acc
+                                (ref-DPDC-UDC::UDC_NonceData
+                                    R
+                                    ignis-royalty
+                                    element-name
+                                    description
+                                    (ref-DPDC-UDC::UDC_MetaData (UDC_MetaData (at idx mdm)))
+                                    TYPE
+                                    (ref-DPDC-UDC::UDC_URI|Data (UC_IpfsLink starting-position idx true) B B B B B B)
+                                    (ref-DPDC-UDC::UDC_URI|Data (UC_IpfsLink starting-position idx false) B B B B B B)
+                                    ZD
+                                )
+                            )
+                        )
+                    )
+                    []
+                    (enumerate 0 (- (length mdm) 1))
+                )
+            )
+        )
+    )
+)
 

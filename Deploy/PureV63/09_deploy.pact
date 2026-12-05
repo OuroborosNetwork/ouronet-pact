@@ -1,13 +1,15 @@
 ;; ---------------------------------------------------------------------------
-;; OURONET DEPLOY -- file 28 of 28
-;; This is STEP 29 of 29 in the full sequence (see Deploy/MANIFEST.md).
-;; Steps 1-28 must have run first, including the init steps between deploys.
-;; 1 source file(s), 111,848 gas measured in the REPL gas model, 220,699 bytes
+;; OURONET DEPLOY -- file 9 of 9
+;; This is STEP 9 of 9 in the full sequence (see Deploy/MANIFEST.md).
+;; Steps 1-8 must have run first, including the init steps between deploys.
+;; 3 source file(s), 111,848 gas measured in the REPL gas model, 204,950 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   2_CITIZEN/Stage_Z/03_DSP+.pact
+;;   2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact
+;;   2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact
 ;;
-;; TOTAL: 0 interface(s), 1 module(s), 11 table(s)
+;; TOTAL: 1 interface(s), 3 module(s), 11 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 2_CITIZEN/Stage_Z/03_DSP+.pact
 ;;      module     DSP
@@ -22,6 +24,11 @@
 ;;      table      VestaForge|Ledger
 ;;      table      VestaEmission
 ;;      table      VestaEmission|Cursor
+;;   -- 2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact
+;;      interface  OUiFourteenV3
+;;      module     O-UI-FOURTEEN
+;;   -- 2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact
+;;      module     O-UI-FIFTEEN
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
 ;; and the `ouronet-ns` namespace, which the first line sets.
@@ -30,83 +37,13 @@
 (namespace "ouronet-ns")
 
 ;; ===== 2_CITIZEN/Stage_Z/03_DSP+.pact ==============================
-;; net: v3   ·   dev: v4   ;; bumped 2026-11-27 -- OuroMinterStageTwo chained cronoton (see
-;; OuronetInformational/memories/2026-11-27-ouro-minter-stage-two-cronoton.md). The cronoton now
-;; drives Stage Two distribution directly against TS02-C3.AQP-FVT / TS01-C2.ATS, so DSP's own
-;; admin-gated inject wrappers (AA_OuroMinterStageTwo, AA_OuroMinterStageTwo_InjectLeg,
-;; AA_OuroMinterStageTwo_InjectLegFinalize) are retired from the public surface -- deploy v4 then
-;; set net: v4.
-;;
-;; REVISED same day, same v4 (not yet deployed, so edited in place rather than bumped again):
-;; owner ruling -- the DSP side must do ONLY mint + compute the split; EVERY distribution leg
-;; (treasury transfer, Auryndex fuel, the subsidiary coil, all five FVT injects) moves to the
-;; cronoton. A_OuroMinterStageTwo_Flat -> A_OuroMinterStageTwo_Mint; it no longer transfers,
-;; fuels or coils anything -- it mints the daily emission onto the dispenser and returns the
-;; split, full stop. The whole daily emission sits on the dispenser, undistributed, the instant
-;; this function returns; the cronoton takes it from there.
-;;
-;; BUMPED V5 -> V6, 2026-11-29: CustodiansDrain cronoton. `AA_CustodiansDrainStep` drains the
-;; Stage-One CUSTODIANS stockpile (GOV|CST1|SC_NAME -- the standard account, NOT the Stage-Two
-;; AQP-FVT delegation vault of a similar name) 1000 OURO/day into a named FVT vault, so the
-;; move is visible on explorer instead of a bare pact-code executor. Same two-step shape as
-;; OuroMinterStageTwo's injects (cronoton unstalls first, this settles with CC_Inject); unlike
-;; that flow, there is no ledger table here -- CST1's own OURO balance IS the remaining state,
-;; so there is nothing to record and nothing that can drift from it.
-;;
-;; BUMPED V6 -> V7, 2026-11-29: IgnisDistributor cronoton. All IGNIS protocol fees pile up,
-;; uncollected, on GOV|DALOS|SC_NAME (the SMART Ouronet account that doubles as the gasless
-;; patron). `A_IgnisDistributorStepZero`/`AA_IgnisDistributorLeg` daily-distribute it: 70% to
-;; the CustodiansVault FVT, 30% split six ways following UC_StageTwoEmissionSplit's own ratios
-;; (minus custodians and the Demiourgos Treasury transfer, Treasury's share folded evenly into
-;; the other five) -- ledgered exactly like OuroMinterStageTwo, because the DALOS pile keeps
-;; growing from ongoing fees while legs settle, so each leg's amount must be FIXED at step zero
-;; rather than re-derived from a moving balance. Below a settable floor (seeded 10,000) nothing
-;; moves; above a settable ceiling (seeded 100,000) only the ceiling moves, both held in a
-;; table -- not constants -- so the owner can nudge them without a redeploy. The Autostake leg
-;; compresses its IGNIS share to OURO first (TS01-C2.ORBR|C_Compress, NOT C_Sublimate --
-;; Sublimate is OURO->IGNIS, the opposite direction) and fuels Auryndex directly with the OURO
-;; output, the same call shape A_OuroMinterStageOne already uses for its own 30% Auryndex leg.
-;;
-;; BUMPED V8 -> V9, 2026-12-02: VestaMinter cronoton. Mints Primal VESTA onto DSP1 (the
-;; STANDARD dispenser -- PureV52/13 already granted it the Primal mint role; the smart/
-;; standard split that forced IgnisDistributor's DSP1 relay does not apply here, because
-;; Primal is a plain DPTF issuance, not a core DALOS-ledger token) and injects it into five
-;; Standard Score Aggregators -- UnityVault 6%, VestaMakerVault 13%, StoicismVault 20%,
-;; OuroLpFarm 27%, SilverStoaLpFarm 34% of a 100-VESTA/day total -- ledgered exactly like
-;; OuroEmission/IgnisDistribution. UnityVault's 6% is gated at its OWN, LATER genesis block
-;; (1,000,000, vs 800,000 for the other four): before it, that leg is not merely skipped, it
-;; is NEVER WRITTEN to the day's ledger row at all, so the daily mint is 94 VESTA until then
-;; and the row's own `legs` list is 4 long, not 5 with one forever unexecuted.
-;;
-;; BUMPED V10 -> V11, 2026-12-02: the FORGE LEDGER, and the AQP-DOM V2 cascade. The forge
-;; now counts what it consumes and what it mints, per end form -- which is the only place in
-;; the system that can. The four doors each burn ONE token and mint ANOTHER, so no DPTF
-;; supply figure anywhere distinguishes `VESTA that exists because Raw was spent plainly`
-;; from `VESTA that exists because Raw was frozen at 2.25x`, and the Sleeping and Frozen
-;; uplifts are exactly where native VESTA supply outruns the Primal that paid for it. Paired
-;; with AQP-DOM's own DOM|T|Mint ledger (the elite expansion on the way IN), the two
-;; together give the expansion coefficient the owner asked for: Primal funded -> Primal
-;; consumed -> native VESTA minted, each leg measured rather than inferred.
 ;; DispenserV11: already deployed and unchanged -- see LIVE_INTERFACES
 
 (module DSP GOV
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
     (implements OuronetPolicyV2)
     (implements DispenserV11)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;
     (defconst GOV|MD_DSP                                (keyset-ref-guard (GOV|Demiurgoi)))
     (defconst GOV|SC_DSP                                (keyset-ref-guard DSP|SC_KEY))
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    ;;
     (defcap GOV ()                                      (compose-capability (GOV|DSP_ADMIN)))
     (defcap GOV|DSP_ADMIN ()
         (enforce-one
@@ -117,7 +54,6 @@
             ]
         )
     )
-    ;;{G5}  functions
     (defun GOV|Demiurgoi ()
         (let
             (
@@ -126,53 +62,17 @@
             (ref-DALOS::GOV|Demiurgoi)
         )
     )
-    ;;
-    ;;  [Keys]
     (defun GOV|DSPKey ()                                (+ (CT_Namespace) ".dh_sc_dispenser-keyset"))
     (defun GOV|CSTKey ()                                (+ (CT_Namespace) ".dh_sc_custodians-keyset"))
-    ;;
-    ;;  [SC-Names]
     (defun GOV|DSP1|SC_NAME ()                          (at 0 ["Ѻ.hÜ5ĞÊÜεŞΓõè1Ă₳äàÄìãÓЦφLÕзЯŮμĞ₿мK6àŘуVćχδдзηφыβэÎχUHRêγBğΛ∇VŒižďЬШ£îOÜøE4ÖFSõЩЩAłκè1ččΨΦŻЖэч6Iчη₱ØćнúŒψУćÀyпãЗцÚäδÏÍtςřïçγț6γÎęôigFzÝûηы₿ÏЬüБэΞčмŃт₳ŘчjζsŠȚHъĘïЦ0"]))
     (defun GOV|CST1|SC_NAME ()                          (at 0 ["Ѻ.Щę7ãŽÓλ4ěПîЭđЮЫAďбQOχnиИДχѺNŽł6ПžιéИąĞuπЙůÞ1ęrПΔżæÍžăζàïαŮŘDzΘ€ЦBGÝŁЭЭςșúÜđŻõËŻκΩÎzŁÇÉΠмłÔÝÖθσ7₱в£μŻzéΘÚĂИüyćťξюWc2И7кςαTnÿЩE3MVTÀεPβafÖôoъBσÂбýжõÞ7ßzŁŞε0âłXâÃЛ"]))
     (defun GOV|DSP2|SC_NAME ()                          (+ "Σ" (drop 1 (GOV|DSP1|SC_NAME))))
-    ;; STAGE TWO DISPENSING BUCKET -- OuroStageTwoDispensingBucket.
-    ;; LIVE. Confirmed against mainnet 2026-11-27: the account exists, is a smart account, and
-    ;; its properties read [sc=true, payable-as-sc=false, payable-by-sc=false, payable-by-method
-    ;; =true] -- the false/false/true this line used to ask for. Guarded by a plain keys-all
-    ;; keyset (60bb2846...), NOT a keyset-ref like DSP1, so a real key can sign for it; that is
-    ;; the key every OuroMinterStageTwo leg needs as a signer. OURO balance 0, as expected
-    ;; before the first fire.
-    ;; This block previously read "PLACEHOLDER ... issue the account with
-    ;; Deploy/2_Init/00_MANUAL_issue-s2-bucket.pact" -- that file does not exist in this repo,
-    ;; and the account had already been issued, so the instruction described work that was both
-    ;; impossible to follow and already done.
     (defun GOV|CST2|SC_NAME ()                          (+ "Σ" (drop 1 (GOV|CST1|SC_NAME))))
-    ;;
-    ;;  [PBLs]
-    ;; LIVE -- the Stage Two bucket's public key, pasted at issuance and confirmed 2026-11-27.
     (defun GOV|DSP|PBL ()                               (at 0 ["9G.o0n0iHmGhkch5aEqr0wcpEKpuqgGt5uvFapDLb94GwCbJvBga5H4xrFAx41CbMMH0M7AHmqFnrafceFmaHBfjsH51ggCxJmu5DMpK4jGg0rpogpD26r4yiykAIkaqDz61sHGewpxl1tly780ahKxbEB7uD8FlvA1nGppsttz3AhIhbxlhJ3BpI3Hehf5tCM6bfqF9o6ryb3bErqJwEDJmMGFC9HEeDiLKAtMgqaajzK2b0yg2sE0lJMp2K8I6sjfwnyhyL5vnycpMpeCgagdlnbMMMaA9trHLx4FxLym6KqCFAxCFwFHohfbcolG3u5wGo06M1fMBKpC64Mgm4584tH93Hpmop4tLpD7157GLo7mejJk8ryrA229K07D2hbhtanzCgdtjziBs9yqvHLq78EFEsD1fpEeD0pMhJeLEMEsqu8zf816cLErk4aDC22GnsC9774C59iaLFKkzKzh11xnAEalcpGcLf7aecGBHu5IABIGq8sEFa9Ahi5inermzrys3HcLpz2degMmAEy8hKsI83zvaCta8Ksimgn3qmv4r4jocMsIAwDeEfzE"]))
     (defun GOV|CST|PBL ()                               (at 0 ["9H.abeq3vvcwJp9gl2Kdt5xb7djJwdB35bCgkIaF3r0k38kBF6La1M6ci0ma2e5exMehsmwe1x3d6EpsIjxv95hAvc3uJweirnitcAAryxn9HaHJ1f0ya36BDfsrfaIBL4moIF3B8glb5pDBhta7pyxigEdt13ccEIKtCdyC6krMhB5iyqfEyB70zf5tjqn2xpDDzg9nA7auzzjxxtwLH80Lmdp4wAEcnqprGishhMLLefMnzDv9dFyM0n31fAcziHogCIM4kktFgydhHah7hmJurs3xCrGrs5qAEtjid0zioLHM58l8wogL2j0L9LIH21wI4lD1BlKq4445nos849CEzcm3DC9t67IH1r63pkgc9xFEGr8K6H3CCfg9aqDcApxaDuEomaKjEj6ft71gtEwbEJJmrAzfDolHrFfubcertjF2rE2wMywhv7HqIoHMCKEznMFCy2C6eyGyh1mIMeKJDDhwqIDIA5a2wvtt0HedKxmgDldafrrGdn5yDGHMexLFCrGv9aG50G82zIlE5z7cksfplf5taeiz8vlydDKmLaCcMgA7ne77hsbGHuu"]))
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
     (defconst P|I                                       (P|Info))
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;
     (deftable P|T:{OuronetPolicyV2.P|S})
     (deftable P|MT:{OuronetPolicyV2.P|MS})
-    ;;
-    ;; --- The daily OURO emission ledger. See {3.1} for the mechanism. -------------------
-    ;; APPEND-ONLY AND NEVER UPDATED: one row per day, written once, keyed by the day number
-    ;; as a string. That is why it costs nothing -- the usual driver of Pact table growth is a
-    ;; hot row rewritten thousands of times, and this is the opposite. ~199 bytes per row,
-    ;; 365 rows a year, about 8 MB after a century.
-    ;;
-    ;; EVERY ROW IS INDEPENDENTLY RE-DERIVABLE, which is the reason <supply-before> and
-    ;; <ceiling> are stored rather than just the amount:
-    ;;     amount == (floor (/ (- ceiling supply-before) OURO|EMISSION-SPEED) ip)
-    ;; A record nobody can recompute is a claim, not a record.
     (defcap P|DSP|CALLER ()
         true
     )
@@ -180,7 +80,6 @@
         @doc "Dispenser Remote Governor Capability"
         true
     )
-    ;;{P5}  functions
     (defun P|Info ()
         (let
             (
@@ -193,17 +92,6 @@
         (at "policy" (read P|T policy-name ["policy"]))
     )
     (defun P|UR_IMP:[guard] ()
-        ;;DEFAULT ADDED 2026-09-14 (owner ruling). This was a bare `read`, which RAISES
-        ;;`No value found in table <M>_P|MT for key: InterModulePolicies` when the row does not
-        ;;exist -- i.e. before ANY module has registered. P|UEV_IMC is built on this, so in that
-        ;;window the inter-module gate answered with a raw table error naming a row key instead of
-        ;;refusing cleanly. Surfaced by the X-01 repair, which removed the harness registration
-        ;;that had been creating the row as a side effect.
-        ;;
-        ;;The default is the module's OWN SECURE capability guard, which is exactly what
-        ;;P|A_AddIMP already seeds the row with. So reader and writer now agree on what an
-        ;;unregistered policy list contains, and the gate's answer is the same before and after
-        ;;the first registration: satisfiable only from inside this module.
         (with-default-read P|MT P|I
             {"m-policies" : [(create-capability-guard (SECURE))]}
             {"m-policies" := mp}
@@ -233,7 +121,6 @@
             (let
                 (
                     (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
                     (dg:guard (create-capability-guard (SECURE)))
                 )
                 (with-default-read P|MT P|I
@@ -259,7 +146,6 @@
             (let
                 (
                     (ref-U|LST:module{StringProcessorV2} U|LST)
-                    ;;
                     (dg:guard (create-capability-guard (SECURE)))
                 )
                 (enforce (!= policy-guard dg) "The module's own SECURE seed cannot be revoked")
@@ -302,59 +188,17 @@
             (ref-P|DALOS::P|A_AddIMP mg)
         )
     )
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;
-    ;; STOA Accounts
     (defconst DSP|SC_STOA-NAME                          "k:78567097b68c98bf0c86a1938e60111a3bfc0ccadb858cc7f3630bc9da9dad99")
     (defconst CST|SC_STOA-NAME                          "k:309a1052856018a954d9692560934a3b8bb6fd0f283ab6eee5fc192b61c119a7")
-    ;;
-    ;;  Dispenser
     (defconst DSP|SC_KEY                                (GOV|DSPKey))
     (defconst DSP1|SC_NAME                              (GOV|DSP1|SC_NAME))
     (defconst DSP2|SC_NAME                              (GOV|DSP2|SC_NAME))
     (defconst DSP|PBL                                   (GOV|DSP|PBL))
-    ;;
-    ;;  Custodians
     (defconst CST|SC_KEY                                (GOV|CSTKey))
     (defconst CST1|SC_NAME                              (GOV|CST1|SC_NAME))
     (defconst CST2|SC_NAME                              (GOV|CST2|SC_NAME))
     (defconst CST|PBL                                   (GOV|CST|PBL))
     (defconst GASLESS-PATRON                            (URC_Gassless))
-    ;;
-    ;; --- StoicismRewardFlow: the two values that CANNOT be derived on chain ---
-    ;; Everything else the flow needs is read, not stored: the dispenser is DSP1|SC_NAME, its
-    ;; stoa address comes from UR_AccountStoa, the wrapped id from UR_WrappedStoaID, and the
-    ;; vault owner from UR_FVT|OwnerKonto. This one has no reader behind it: the drain source
-    ;; is an ordinary Kadena account with no Ouronet record.
-    ;;
-    ;; THE VAULT ID IS NOT HERE, DELIBERATELY. It is a MakeId output -- never derivable, only
-    ;; measured -- so as a literal it would be correct for one issuance and stale for every one
-    ;; after, and it would make AA_StoicismFullRewardFlow UNTESTABLE, because a mainnet id does
-    ;; not exist in any fixture. It is a PARAMETER instead; the caller supplies it.
-    ;; --- The Stage Two emission curve, as CONSTANTS rather than literals in a function body ---
-    ;; These two numbers ARE the monetary policy: daily = (MAX - current) / SPEED. They were
-    ;; inline in URC_DailyOURO's `let`, where nothing could read them and no test could name
-    ;; them. Surfaced here so the curve is inspectable without reading the function that applies
-    ;; it -- UC_StageTwoEmission is the one place that applies it.
-    ;; --- DAILY OURO EMISSION, block-driven from block 800,000 ---------------------------
-    ;;   ceiling(b) = BASE                             b <  GENESIS
-    ;;              = BASE + PER-BLOCK * (b - GENESIS) b >= GENESIS      (continuous at GENESIS)
-    ;;   daily      = floor((ceiling - supply) / SPEED, ip)
-    ;;   day N      = blocks [GENESIS + (N-1)*2880 , GENESIS + N*2880 - 1]
-    ;;
-    ;; Ceiling growth is 288/day, so emission settles at 288/day on a 2,880,000 gap -- but with
-    ;; a 19-YEAR half-life: 743.8 today, ~604 at 10y, ~300 at 100y. Not a floor you reach soon.
-    ;; OURO supply also moves via IGNIS burns/mints; the rising ceiling is what stops those
-    ;; dragging emission down.
-    ;;
-    ;; A recorded day is a silent no-op. A missed day is caught up at the current block with
-    ;; on-time:false, and catch-up stops at the current day -- recover a stalled cronoton, never
-    ;; run ahead. Below GENESIS nothing mints at all. Drift between wall-clock firing and block
-    ;; brackets only ever DELAYS a day; the schedule is here, the cronoton is a dumb 6-hourly
-    ;; trigger and its miss path must stay cheap.
     (defcap DSP|GOV ()
         @doc "Governor Capability for the Dispenser Smart DALOS Account"
         true
@@ -362,8 +206,6 @@
     (defcap SECURE ()
         true
     )
-    ;;{C2}  Simple
-    ;;{C3}  Composed
     (defun CT_Namespace ()
         (let
             (
@@ -372,8 +214,6 @@
             (ref-U|CT::CT_NS_USE)
         )
     )
-    ;;{5.2}  Compute [UC]
-    ;;
     (defun URC_Gassless ()
         (let
             (
@@ -382,13 +222,6 @@
             (ref-DALOS::GOV|DALOS|SC_NAME)
         )
     )
-
-    ;;<=========================================================================>
-    ;;
-    ;;  [OuroMinter SubModule]
-    ;;<=========================================================================>
-    ;;SCHEMAS-TABLES-CONSTANTS
-    ;;{1}
     (defschema EmissionLeg|Schema
         @doc "ONE distribution obligation of one day's emission, in its FINAL form. \
             \ \
@@ -400,142 +233,41 @@
             \ `target` is read ACCORDING TO `kind`: inject -> an FVT id, transfer -> an \
             \ Ouronet account, fuel -> an autostake pool id. One schema for all three because \
             \ the healing scan has to iterate them as a single list."
-        kind:string                 ;;"inject" | "transfer" | "fuel"
-        rt-id:string                ;;the token ACTUALLY delivered (OURO, or AURYN post-coil)
-        amount:decimal              ;;FINAL amount, denominated in rt-id
-        target:string               ;;fvt-id / account / ats-id, by kind
-        executed:bool)              ;;settled, written in the SAME tx as the move
+        kind:string                 
+        rt-id:string                
+        amount:decimal              
+        target:string               
+        executed:bool)              
     (defschema OuroEmission|Schema
         @doc "One day's OURO Stage Two emission, as executed."
-        day:integer                 ;;the day number -- also the row key
-        block-height:integer        ;;the block the mint actually executed at
-        ceiling:decimal             ;;the ceiling in force at that block
-        supply-before:decimal       ;;OURO supply read immediately before minting
-        amount:decimal              ;;what was minted, in OURO, before any coil
-        on-time:bool                ;;minted inside its own bracket, or caught up late
-        legs:[object{EmissionLeg|Schema}])  ;;the qualitative split -- see EMISSION-LEG-* consts
+        day:integer                 
+        block-height:integer        
+        ceiling:decimal             
+        supply-before:decimal       
+        amount:decimal              
+        on-time:bool                
+        legs:[object{EmissionLeg|Schema}])  
     (defschema OuroEmission|CursorSchema
         @doc "Two gapless high-water marks: the highest day MINTED, and the highest day \
             \ fully DISTRIBUTED. They are not the same number, and the gap between them is \
             \ the outstanding debt -- see the DISTRIBUTION LEDGER note below."
         last-minted-day:integer
         last-settled-day:integer)
-    ;;{2}
     (deftable OuroEmission:{OuroEmission|Schema})
-    ;;
-    ;; THE CURSOR, and why it is a separate one-row table rather than a scan. Days are minted
-    ;; in STRICT ASCENDING ORDER with no gaps -- the catch-up always takes the LOWEST unminted
-    ;; day -- so "what is due" is exactly "last minted + 1". Deriving that from
-    ;; `(keys OuroEmission)` would be a full-table scan whose cost grows every day, and would
-    ;; make the no-op path (three firings in four) the most expensive read in the module by
-    ;; year three. A point read on one row is O(1) forever.
     (deftable OuroEmission|Cursor:{OuroEmission|CursorSchema})
-    ;;{P4}  capabilities
-    ;;{3}
     (defconst DSP-S2|SC_NAME                            (GOV|DSP-S2|SC_NAME))
-    ;;
-    ;; ===================== THE STAGE TWO EMISSION ACCOUNT =====================
-    ;; ONE LINE SWITCHES THE WHOLE EMISSION. A_OuroMinterStageTwo_Mint reads
-    ;; S2-BUCKET|SC_NAME and nothing else, so the account moves in a single edit --
-    ;; on the DSP side. It no longer switches the WHOLE emission by itself (see next).
-    ;;
-    ;; RETIRED 2026-11-27 (DispenserV4), REVISED same day: the one-shot
-    ;; AA_OuroMinterStageTwo and the four AA_OuroMinterStageTwo_InjectLeg(Finalize)
-    ;; wrappers are gone, and so is A_OuroMinterStageTwo_Flat's internal treasury
-    ;; transfer / Auryndex fuel / subsidiary coil -- the OuroMinterStageTwo chained
-    ;; cronoton now calls TS01-C1.DPTF, TS01-C2.ATS and TS02-C3.AQP-FVT DIRECTLY for
-    ;; every bucket, so its hand-written pactCode carries this SAME literal glyph
-    ;; string (GOV|DSP-S2|SC_NAME) as its own `dispenser` binding, not just for the
-    ;; injects. If the bucket ever moves again, the cronoton's JSON must be
-    ;; re-authored too -- now in SEVEN places (mint caller aside), not four.
-    ;;
-    ;; FLIPPED 2026-09-23 to DSP-S2|SC_NAME, the dedicated Stage Two bucket. It was
-    ;; DSP1|SC_NAME -- the shared standard dispenser -- until the bucket was issued.
-    ;;
-    ;; WHY THE SWITCH IS WORTH MAKING. DSP1 is a STANDARD account, and the
-    ;; transferability matrix makes Normal -> Normal unconditional -- so anyone
-    ;; holding OURO can send it to the dispenser today, and nothing refuses. That
-    ;; does not corrupt the emission, because every leg is FED its amount rather
-    ;; than deriving it.
-    ;; the split from the balance -- and on a dedicated, unpollutable bucket that
-    ;; reader becomes exactly correct, which is what lets the cronoton's legs be
-    ;; built from a dirty read with no stored state and no enforce.
-    ;; ==========================================================================
     (defconst S2-BUCKET|SC_NAME                         DSP-S2|SC_NAME)
     (defconst OURO|EMISSION-GENESIS-BLOCK:integer 800000)
     (defconst OURO|EMISSION-BLOCKS-PER-DAY:integer 2880)
     (defconst OURO|EMISSION-CEILING-PER-BLOCK:decimal 0.1)
     (defconst OURO|MAX-SUPPLY:decimal 10000000.0)
     (defconst OURO|EMISSION-SPEED:decimal 10000.0)
-    ;;Kept under its old name as well: URC_DailyKOSON and the Stage One path still read it.
     (defconst OURO|STAGE-TWO-SPEED:decimal 10000.0)
-    ;;
-    ;; ======================= THE DISTRIBUTION LEDGER ==========================
-    ;; THE MINT AND THE DISTRIBUTION ARE SEPARATE FACTS, AND THE ROW RECORDS BOTH.
-    ;; Written 2026-11-28 after the owner asked what happens when the chained
-    ;; cronoton mints in step zero and then DIES at an inject. The answer, before
-    ;; this ledger existed, was: the OURO stayed on the dispenser, the cursor said
-    ;; the day was minted, `due` became day+1, and the chain NEVER CAME BACK. The
-    ;; loss was silent and permanent, and nothing in the module could even report
-    ;; that it had happened.
-    ;;
-    ;; ALL SEVEN LEGS ARE SEPARATE TRANSACTIONS. An earlier design fused the treasury
-    ;; transfer and the Auryndex fuel into the mint tx so they could not be left
-    ;; outstanding; owner ruling 2026-11-28 made every leg its own cronoton step, so
-    ;; all seven are ledgered and all seven can be healed. The mint now performs only
-    ;; the mint and the two coils.
-    ;;
-    ;; THE SEVEN LEGS, NUMBERED 1..7 IN SETTLEMENT ORDER. These numbers are the
-    ;; cronoton's contract with the module: each step names the leg it settles, and
-    ;; the explorer prints that number, so leg N must be the Nth thing that happens.
-    ;;
-    ;; RENUMBERED 2026-11-28 (owner ruling), and the reason is observability, not
-    ;; taste. They used to be 0..6 in ROW order, with the treasury transfer at 1 while
-    ;; being settled sixth -- so a healthy run printed `leg 0, 2, 3, 4, 5, 1, 6` and
-    ;; nobody could read the sequence. Row order is now settlement order and the two
-    ;; can no longer disagree: five injects, then the transfer, then the FUEL LAST
-    ;; (see the fuel ruling below).
-    ;;
-    ;; 1-BASED, so a leg number is never confused with a list index. Pact lists are
-    ;; 0-indexed, and UCv_EmissionLegIndex is the ONE place that converts -- it also
-    ;; bounds-checks, which `(at leg ...)` never did: an out-of-range leg used to die
-    ;; on a raw index error instead of saying what was wrong.
-    ;; ===================== THE FIVE LIVE VAULT IDS, ONCE =====================
-    ;; EVERY FLOW IN THIS MODULE THAT TARGETS A DEMIOURGOS VAULT USES THESE. They are LITERALS
-    ;; because a vault id embeds the 12-character prefix of the prev-block-hash of the block the
-    ;; vault was CREATED in -- `U|DALOS::UDC_Makeid` -- and that is not re-derivable afterwards.
-    ;; The four non-Custodians vaults share `-x_P-KU2bWWt9` and Custodians carries
-    ;; `-ps_bB-76OYCJ`, so they were not even created in the same block: no single call could
-    ;; reproduce both, whatever block it ran in.
-    ;;
-    ;; THIS BLOCK EXISTS BECAUSE THE ALTERNATIVE ALREADY FAILED ON MAINNET, 2026-12-04.
-    ;; `UDC_EmissionLegs` built its five inject targets by CALLING `UDC_Makeid` on the vault
-    ;; NAMES at mint time -- an id GENERATOR used as a resolver. It produced five ids carrying
-    ;; the CURRENT block's hash, matching no deployed vault, and the first real
-    ;; `AA_OuroMinterStageTwoFullFlow` fire died on
-    ;;
-    ;;     "Reward link row must exist"   (AQP-FVT::UEV_InjectContext)
-    ;;
-    ;; rolling the whole atomic flow back. Day 1 of the OURO emission could not settle. Proven
-    ;; against chain 0 the same day: every (real id, token) pair returns TRUE from
-    ;; `RPS::URC_FvtRpsGlobalRowExists`, and `(UDC_Makeid "CustodiansVault")` -- which answered
-    ;; `CustodiansVault-Sye0BqEX5n_N` that block -- returns FALSE.
-    ;;
-    ;; THE BUG WAS ALREADY WRITTEN DOWN AND NOT ACTED ON. The IGNIS-DIST constants below carried
-    ;; "(A latent concern in UDC_EmissionLegs' own use of it, flagged separately.)" -- someone
-    ;; saw it, recorded it beside the correct code, and left the incorrect code in place.
-    ;;
-    ;; ONE DEFINITION, THREE CONSUMERS -- which is why these replaced the old per-flow constants
-    ;; rather than being added beside them. `IGNIS-DIST|*` and `DH|FVT-OURO-LP-FARM` held
-    ;; these same strings under two names already, and `DH|FVT-OURO-LP-FARM` was a verbatim
-    ;; duplicate of `DH|FVT-OURO-LP-FARM`. A second copy of a literal is a thing that can
-    ;; disagree with the first, and the emission bug is what disagreeing costs.
     (defconst DH|FVT-CUSTODIANS-VAULT:string      "CustodiansVault-ps_bB-76OYCJ")
     (defconst DH|FVT-SNAKES-TREASURY:string       "SnakesTreasury-x_P-KU2bWWt9")
     (defconst DH|FVT-COMPANYSHARES-TREASURY:string "CompanySharesTreasury-x_P-KU2bWWt9")
     (defconst DH|FVT-OURO-LP-FARM:string          "OuroLpFarm-x_P-KU2bWWt9")
     (defconst DH|FVT-SUBSIDIARY-TREASURY:string   "SubsidiaryTreasury-x_P-KU2bWWt9")
-    ;;
     (defconst EMISSION-LEG|CUSTODIANS:integer 1)
     (defconst EMISSION-LEG|SNAKES:integer 2)
     (defconst EMISSION-LEG|COMPANYSHARES:integer 3)
@@ -544,39 +276,11 @@
     (defconst EMISSION-LEG|TREASURY:integer 6)
     (defconst EMISSION-LEG|AUTOSTAKE:integer 7)
     (defconst EMISSION-LEG|COUNT:integer 7)
-    ;;
-    ;; ===================== COIL AT MINT, FUEL LAST =====================
-    ;; OWNER RULING 2026-11-28. Two decisions that look like ordering trivia and are not.
-    ;;
-    ;; COIL AT MINT: two legs are paid in AURYN -- Snakes (no, it has both lanes, this is a
-    ;; policy choice) and Subsidiary (which has NO OURO lane at all, so it could never be
-    ;; anything else). Both are coiled in the MINT transaction, so the AURYN amount is fixed
-    ;; at one defined moment. Coiling at settlement time instead would mean a leg paid late
-    ;; converts at a drifted index and silently under-delivers.
-    ;;
-    ;; FUEL LAST: coiling BEFORE the fuel converts at the lower pre-fuel index, so the AURYN
-    ;; legs receive MORE AURYN, and the fuel then raises the index for everyone holding it --
-    ;; including the two vaults just paid. THAT IS THE INTENDED OUTCOME: the fuel is a
-    ;; distribution to EVERY AURYN holder and a vault paid in AURYN is one of them. An earlier
-    ;; draft argued the reverse, that this is a windfall to be avoided by fuelling first; that
-    ;; assumed the right answer is "the vault receives exactly its OURO-value", which is an
-    ;; assumption and not a derivation. Overruled, deliberately.
-    ;; ==========================================================================
-    ;;
-    ;;{3.2}  schemas
-    ;;{3.3}  tables
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;<==========>
-    ;;CAPABILITIES
     (defcap DSP|S2-GOV ()
         @doc "Governor Capability for the Stage Two Dispensing Bucket Smart DALOS Account. \
             \ Composed only from this module -- a governor guard is an ownership proof."
         true
     )
-    ;;
     (defcap DSP|OURO-EMISSION
         (day:integer block-height:integer supply-ceiling:decimal
          supply-before:decimal amount:decimal on-time:bool)
@@ -612,8 +316,6 @@
         (compose-capability (GOV|DSP_ADMIN))
         (compose-capability (DSP|S2-GOV))
     )
-    ;;<=======>
-    ;;FUNCTIONS
     (defun GOV|DSP-S2|SC_NAME ()                        (at 0 ["Σ.i₿čУÕнЩťÛБoÛțmbюØДбgΣÞvhÉDτĞШU€ΛρÉycÇŒιЫWвфÓìÙõЙȚcąÅγXμSЛdăœρΣЫœąЛз4ěìvŹ₱OßeЛåγЬÿ5цůăÑœдżÛöÃŁτTĆĚŤйO9лцìŒUμvŤxBãĘΠÒÁõЪЖÌțȚeв¢jþψHtΣŹõÒqúΠğďßżpш2t3Şëχμι3DciüÏγλM"]))
     (defun GOV|DSP-S2|PBL ()                            (at 0 ["9G.Gj8lvMrcDLeieLBirwoqbGtgMlfxrC2840e62L93EfEyDuu8EsqxbMor9ofbK3B8Myv5Kgu3x4HhnukLFdHz8t4B604CEGayHseybKkvixzgvmk3LMpx5gM1yjxliprnnKfk7eyrzn5lrcHBwLvtcd7iM9sj2L85f6va68gns6hd3F5qzeABiKFiJ6vtpDxhGAeLwAov11BgMlbE9uHLv5eife0cathf0zhM25lmlbt6HpGL1wLgCIw035n9Bv7cocz5yF0Ent5os2v8fkJf7hsil7Lnon7FBvq6C9xu0fF641xDBMMC227AgdhLhDHB35t6dibw5tgmHdEiqhweiIlGj3eqMG3vrDBkin2oxDBLrcLjaiGdpLoLB7g5gHt0D2CJDIjzxn93hbF31sbux5B6Iin2K6CJgeo4cyu4a96xEpbE3yGG9mva7r48q4xtu652gm7EunHx58D2pI49b4KiEatxm0cdq1f5xpmqJt1IayBoiBAgwJcIrJC02yCzF1LxguMxcuwuo7i3gd3iHEuslC0gyGvxKCdm5L6pF9F04vhd05AJb3glLzk"]))
     (defun UC_OuroCeiling:decimal (block-height:integer)
@@ -734,13 +436,6 @@
             (
                 (ref-DALOS:module{OuronetDalosV3} DALOS)
             )
-            ;;1..7 -- the SAME order the cronoton settles them in. `emission` keeps its own
-            ;;canonical shape, so the indices into it are deliberately NOT 1..7.
-            ;;THE FIVE TARGETS ARE THE LIVE VAULT IDS, NOT RE-DERIVED ONES. These called
-            ;;`UDC_Makeid` on the vault NAMES until 2026-12-04 -- an id GENERATOR used as a
-            ;;resolver -- which minted ids from the CURRENT block's hash and matched no
-            ;;deployed vault, so day 1 of the emission died on "Reward link row must exist".
-            ;;See the DH|FVT-* block for the proof and the ids.
             [ (UDC_EmissionLeg "inject"   ouro  (at 1 emission) DH|FVT-CUSTODIANS-VAULT)
               (UDC_EmissionLeg "inject"   auryn snakes-auryn   DH|FVT-SNAKES-TREASURY)
               (UDC_EmissionLeg "inject"   ouro  (at 4 emission) DH|FVT-COMPANYSHARES-TREASURY)
@@ -865,7 +560,6 @@
                     (enumerate from-day to-day)))
         )
     )
-    ;;Protection: Class 3 — Custom: DSP|STAGE-TWO-MINT
     (defun XI_RecordOuroEmission
         (day:integer block-height:integer supply-ceiling:decimal
          supply-before:decimal amount:decimal on-time:bool
@@ -881,17 +575,11 @@
             , "supply-before" : supply-before
             , "amount"        : amount
             , "on-time"       : on-time
-            ;;THE QUALITATIVE SPLIT, already coiled. Nothing is distributed yet -- every leg
-            ;;carries executed:false and is settled by its own later transaction.
             , "legs"          : legs })
         (write OuroEmission|Cursor "cursor"
             { "last-minted-day"  : day
-            ;;PRESERVED, never reset: the settled mark is the distribution's business and
-            ;;a mint must not disturb it. Writing 0 here would forget an outstanding debt.
             , "last-settled-day" : (URC_OuroEmissionLastSettled) })
     )
-
-    ;;Protection: Class 3 — Custom: DSP|STAGE-TWO-SETTLE
     (defun XI_MarkOuroEmissionLeg (day:integer leg:integer)
         @doc "Record that one leg of one day's emission has been PAID, and advance the \
             \ settled high-water mark if that completed the day. \
@@ -905,8 +593,6 @@
             \ Settling day 9 while day 7 is still owed must not make day 7 unreachable, \
             \ and URC_OuroEmissionFirstUnsettled depends on there being no holes."
         (require-capability (DSP|STAGE-TWO-SETTLE day leg))
-        ;;Rewrite the list with THIS leg flipped. `update` replaces a list field wholesale,
-        ;;so this maps over seven in-memory objects -- it is not a table scan.
         (update OuroEmission (int-to-str 10 day)
             { "legs" :
                 (map
@@ -917,13 +603,9 @@
                             )
                             (if (= i leg) (+ { "executed" : true } l) l)
                         ))
-                    ;;1..COUNT, not 0..COUNT-1: `i` is a leg NUMBER here, the same thing
-                    ;;`leg` is, and UR_OuroEmissionLeg converts. `enumerate` ascends, so
-                    ;;the rebuilt list keeps its order.
                     (enumerate 1 EMISSION-LEG|COUNT)) })
         (write OuroEmission|Cursor "cursor"
             { "last-minted-day"  : (URC_OuroEmissionLastMinted)
-            ;;Reads the row written one form above, so `settled` already counts this leg.
             , "last-settled-day" :
                 (if (and (URC_OuroEmissionSettled day)
                          (= day (+ 1 (URC_OuroEmissionLastSettled))))
@@ -944,14 +626,6 @@
             (at 0 (UC_StageTwoEmission (ref-DPTF::UR_Supply ouro) (ref-DPTF::UR_Decimals ouro)))
         )
     )
-    ;;
-    ;;URHC_StageTwoPlan REMOVED 2026-11-28 (DispenserV4). It was the pre-flight that sized the
-    ;;one-shot before chained cronotons existed -- five heavy URH scans to answer "single-tx or
-    ;;chained today?". Measured before deleting: NOTHING called it. Not a REPL, not the UI, not
-    ;;either cronoton; only its own definition and doc mentions. An uncalled heavy reader is a
-    ;;standing invitation to call it, so it goes rather than waits. The gas constants it fed
-    ;;URC_StageTwoResidual REMOVED 2026-11-28: the OuroEmission row now records the amount,
-    ;;which is a better recovery source than a balance valid only pre-distribution.
     (defun A_OuroMinterStageOne:[decimal] ()
         @doc "Mints the Stage One Daily OURO Emission"
         (with-capability (DSP|STAGE-ONE-MINTER)
@@ -966,43 +640,33 @@
                     (ouro:string (ref-DALOS::UR_OuroborosID))
                     (op:integer (ref-DPTF::UR_Decimals ouro))
                     (daily:decimal (URC_DailyOURO))
-                    ;;
                     (split:[decimal] (ref-U|DALOS::UC_TenTwentyThirtyFourtySplit daily op))
                     (s1-10p:decimal (at 0 split))
                     (s1-20p:decimal (at 1 split))
                     (s1-30p:decimal (at 2 split))
                     (s1-40p:decimal (at 3 split))
-                    ;;
                     (treasury:string (ref-DALOS::GOV|DHV1|SC_NAME))
                     (validators:string CST1|SC_NAME)
                     (dispenser:string DSP1|SC_NAME)
-                    ;;
                     (auryn:string (ref-DALOS::UR_AurynID))
                     (elite-auryn:string (ref-DALOS::UR_EliteAurynID))
                     (auryndex:string (at 0 (ref-DPTF::UR_RewardBearingToken auryn)))
                     (elite-auryndex:string (at 0 (ref-DPTF::UR_RewardBearingToken elite-auryn)))
                 )
-                ;;Mints whole daily on Dispencer
                 (ref-TS01-C1::DPTF|C_Mint GASLESS-PATRON dispenser ouro daily false)
-                ;;Moves 10% To Treasury and 20% to Validators
                 (ref-TS01-C1::DPTF|C_BulkTransfer GASLESS-PATRON dispenser [treasury validators] ouro [s1-10p s1-20p])
-                ;;Uses 30% to Fuel the Auryndex
                 (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser auryndex ouro s1-30p)
-                ;;Uses 40% to Coil to Auryn and then use Auryn to Fuel Elite-Auryndex
                 (let
                     (
                         (c-rbt-amount:decimal (ref-ATS::URC_RBT auryndex ouro s1-40p))
                     )
                     (ref-TS01-C2::ATS|C_Coil GASLESS-PATRON dispenser auryndex ouro s1-40p)
                     (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser elite-auryndex auryn c-rbt-amount)
-                    ;; Interface contract is A_OuroMinterStageOne:[decimal] — return the split amounts
-                    ;; [daily 10% 20% 30% 40%] (module defuns cannot print, so no in-body log strings).
                     [daily s1-10p s1-20p s1-30p s1-40p]
                 )
             )
         )
     )
-    ;;
     (defun A_OuroMinterStageTwo_Mint:[decimal] ()
         @doc "THE ENTIRE transparent core of the Stage Two daily emission -- the ONLY function \
             \ that mints OURO for Stage Two, and the ONLY thing DSP still does for it. Reads \
@@ -1049,19 +713,12 @@
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ouro:string (ref-DALOS::UR_OuroborosID))
                     (dispenser:string S2-BUCKET|SC_NAME)
-                    ;;Cheap first: the miss path is 3 firings in 4, so it must not read supply.
                     (bh:integer (at "block-height" (chain-data)))
                 )
                 (let
                     (
                         (today:integer (UC_EmissionDay bh))
                     )
-                    ;;BEFORE GENESIS: out before touching a table. Two reasons. An unguarded
-                    ;;mint here would fire on EVERY trigger (4 a day, no day to record, no row
-                    ;;to stop it); and reading the cursor first would make the ledger a
-                    ;;DEPENDENCY of every pre-genesis firing -- a missing table is not a
-                    ;;catchable error, so the whole tx would abort. Nothing is read until the
-                    ;;scheme is live.
                     (if (< today 1)
                         []
                         (let
@@ -1069,7 +726,6 @@
                                 (due:integer (+ 1 (URC_OuroEmissionLastMinted)))
                             )
                             (if (> due today)
-                                ;;Silent, not a refusal: a refusal paints the cronoton red for working.
                                 []
                                 (let
                                     (
@@ -1088,18 +744,8 @@
                                                     (+ [daily]
                                                        (ref-U|DALOS::UC_StageTwoEmissionSplit daily ip)))
                                             )
-                                            ;;1]The whole daily emission, minted onto the dispenser.
                                             (ref-TS01-C1::DPTF|C_Mint
                                                 GASLESS-PATRON dispenser ouro daily false)
-                                            ;;2]COIL the two AURYN-destined shares, HERE, so the
-                                            ;;AURYN amount is fixed at one defined moment. A leg
-                                            ;;settled days later then delivers exactly what was
-                                            ;;owed instead of whatever the index has drifted to.
-                                            ;;The fuel is NOT performed here -- it is the last
-                                            ;;leg, so these coils convert at the PRE-fuel index
-                                            ;;and the two vaults ride the fuel like any other
-                                            ;;AURYN holder. Both deliberate: see the COIL AT
-                                            ;;MINT / FUEL LAST note in the constants block.
                                             (let
                                                 (
                                                     (auryn:string (ref-DALOS::UR_AurynID))
@@ -1122,9 +768,6 @@
                                                             dispenser auryndex ouro snakes-ouro)
                                                         (ref-TS01-C2::ATS|C_Coil GASLESS-PATRON
                                                             dispenser auryndex ouro subs-ouro)
-                                                        ;;3]Row + the SEVEN legs, in their final
-                                                        ;;tokens and final amounts. Reached only
-                                                        ;;when today >= 1, so the day always applies.
                                                         (XI_RecordOuroEmission
                                                             due bh supply-ceiling supply-before daily
                                                             (= due today)
@@ -1245,8 +888,7 @@
                     (
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
-                        ;;
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
                         (dispenser:string S2-BUCKET|SC_NAME)
                         (l:object{EmissionLeg|Schema} (UR_OuroEmissionLeg day leg))
                     )
@@ -1257,7 +899,6 @@
                             (amount:decimal (at "amount" l))
                             (target:string (at "target" l))
                         )
-                        ;;1]MOVE IT, by kind.
                         (cond
                             ((= kind "inject")
                                 (ref-TS02-C3::AQP-FVT|CC_Inject
@@ -1269,8 +910,6 @@
                                 (ref-TS01-C2::ATS|C_Fuel
                                     GASLESS-PATRON dispenser target rt amount))
                             (format "Unknown emission leg kind {}" [kind]))
-                        ;;2]MARK IT. Same transaction as the move -- they commit or revert
-                        ;;together, so the ledger cannot drift from the money.
                         (XI_MarkOuroEmissionLeg day leg)
                         (format
                             "OuroMinterStageTwo day {} leg {} ({}) settled -- {} {} to {}{}"
@@ -1284,7 +923,6 @@
             )
         )
     )
-
     (defun AA_OuroMinterStageTwoFullFlow:string ()
         @doc "The whole Stage Two emission in ONE transaction: mint (with its coils), then \
             \ every leg, in the cronoton's settlement order -- injects, then the transfer, \
@@ -1305,8 +943,6 @@
                 (m:[decimal] (A_OuroMinterStageTwo_Mint))
             )
             (if (= 0 (length m))
-                ;;THE SAME TWO CASES STEP 0 REPORTS, worded identically -- the single-tx and
-                ;;chained variants must never describe one state in two ways.
                 (if (< (UC_EmissionDay (at "block-height" (chain-data))) 1)
                     (format
                         "OuroMinterStageTwo no-op -- the daily emission has not started:\
@@ -1325,8 +961,6 @@
                     (
                         (day:integer (URC_OuroEmissionLastMinted))
                     )
-                    ;;SETTLEMENT ORDER, not row order: the four OURO injects, the AURYN
-                    ;;inject, the treasury transfer, and the fuel LAST.
                     (map
                         (lambda (leg:integer) (AA_OuroMinterStageTwoLeg day leg))
                         [ EMISSION-LEG|CUSTODIANS
@@ -1344,33 +978,8 @@
             )
         )
     )
-
-    ;;<=========================================================================>
-    ;;
-    ;;  [StoicismMinter SubModule]
-    ;;<=========================================================================>
-    ;;{3}
     (defconst STOICISM|DRAIN-SOURCE:string
         "k:1b440c72007c81f3b2659067d61f95035c53a60dc2ae7a5ea8979d6b6d9fa009")
-
-    ;;
-    ;; --- Stage Two emission sizing (URHC_StageTwoPlan's SEED, not the optimizer) ---
-    ;; MEASURED, then EXTRAPOLATED BY ONE LEG -- and the difference matters, so it is stated.
-    ;; REPL/Stage_02/[6.2.9] <<TX-BOOT-S2GAS>> puts the whole one-shot at 911,546 - 966,256 gas on
-    ;; a fixture with a handful of stakers, and REPL/Kursan/AQP-scale-inject puts ONE
-    ;; enforced-fresh inject leg at gas(n) = 199,096 + 5,189*n over its stale set. That
-    ;; measurement was taken against the FOUR-inject shape. The 7-way split added a fifth
-    ;; (SnakesTreasury), so the fifth leg's ~199k is CARRIED OVER from the per-leg figure rather
-    ;; than observed in a whole-tx run. Re-measure <<TX-BOOT-S2GAS>> against the five-inject
-    ;; fixture and replace this paragraph with the observed band.
-    ;;
-    ;; LIVE SIZING, read from mainnet 2026-11-27: the five vaults hold 4 / 11 / 11 / 27 / 28 =
-    ;; 81 present users and ZERO stale right now. Worst case -- every present user stale in one
-    ;; run -- is 1,150,000 + 6,500 x 81 = 1,676,500, which clears the node's 2,000,000 but sits
-    ;; ~1,676,500 gas worst case (every present user stale): clears 2,000,000, but ~49 more
-    ;; users of growth puts it through. Chained is the durable path for an unattended job.
-    ;;<==========>
-    ;;CAPABILITIES
     (defcap DSP|STOICISM-FLOW ()
         @doc "Gates the StoicismRewardFlow legs. Composes GOV|DSP_ADMIN and nothing wider, \
             \ and adds no authority -- every leg underneath still proves itself. Free for \
@@ -1390,13 +999,6 @@
         )
         (compose-capability (P|DRG))
     )
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;<=======>
-    ;;FUNCTIONS
     (defun A_StoicismMinter (stoicism-amounts:[decimal] stoicism-targets:[string])
         (with-capability (DSP|STOICISM-MINTER stoicism-amounts stoicism-targets)
             (let
@@ -1412,16 +1014,13 @@
                 (if iz-empty
                     "No stoicism to mint or distribute"
                     [
-                      ;;Mints Stoicism
                       (ref-TS01-C1::DPTF|C_Mint GASLESS-PATRON dispenser stoicism-id total-stoicism-amount false)
-                      ;;Moves Stoicism to Targets
                       (ref-TS01-C1::DPTF|C_BulkTransfer GASLESS-PATRON dispenser stoicism-targets stoicism-id stoicism-amounts)
                     ]
                 )
             )
         )
     )
-    ;;
     (defun A_StoicismRewardFlowStepOne:decimal ()
         @doc "Step one of StoicismRewardFlow: drain the source account's whole native \
             \ Stoa balance to the dispenser, wrap it to WStoa. Returns the amount. \
@@ -1433,7 +1032,6 @@
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
                     (ref-coin:module{stoa-ns.stoic-fungible-v1} coin)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                    ;;
                     (dispenser:string DSP1|SC_NAME)
                 )
                 (let
@@ -1441,22 +1039,13 @@
                         (receiver:string (ref-DALOS::UR_AccountStoa dispenser))
                         (amount:decimal (ref-coin::UR_Balance STOICISM|DRAIN-SOURCE))
                     )
-                    ;;NOTHING TO DRAIN IS A NO-OP, NOT A REFUSAL. The source is filled
-                    ;;once a day and this flow can run more often, so an empty balance is
-                    ;;a NORMAL state, not an error -- and `C_Transmit` refuses a zero
-                    ;;amount outright, which killed the whole run and paid nobody. A
-                    ;;refusal also paints a working cronoton red, the same reason
-                    ;;AA_OuroMinterStageTwoLeg no-ops on an already-settled leg.
                     (if (<= amount 0.0)
                         0.0
                         (let
                             (
-                                ;;Bound because Pact 5 refuses `(let () ...)`; the value is
-                                ;;the transmit's own and is not used again.
                                 (drained (ref-coin::C_Transmit
                                     STOICISM|DRAIN-SOURCE receiver amount))
                             )
-                            ;;1]Drained. 2]Wrap exactly that amount to WStoa on the dispenser.
                             (ref-TS01-C2::LQD|C_WrapStoa GASLESS-PATRON dispenser amount)
                             amount
                         )
@@ -1475,24 +1064,15 @@
             (let
                 (
                     (ref-DALOS:module{OuronetDalosV3} DALOS)
-                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
-                    ;;
+                    (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                    (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
                     (dispenser:string DSP1|SC_NAME)
-                    ;;1+2]Drain and wrap -- the SAME function the chained step one runs.
                     (amount:decimal (A_StoicismRewardFlowStepOne))
                 )
-                ;;3]Inject the wrapped amount -- ONLY if there was one. An inject of 0.0
-                ;;refuses, so on an empty-source run this step is skipped rather than
-                ;;failing the flow.
                 (if (<= amount 0.0)
                     0.0
                     (ref-TS02-C3::AQP-FVT|CC_InjectFinalize GASLESS-PATRON dispenser
                         fvt-id (ref-DALOS::UR_WrappedStoaID) amount))
-                ;;4]Evict ANYWAY -- the FVT OWNER is the executor here, not the dispenser.
-                ;;Eviction pays out rewards ALREADY accrued and does not depend on this
-                ;;run having injected anything, so skipping it on an empty-source run
-                ;;would withhold money that is owed for reasons unrelated to the drain.
                 (ref-TS02-C3::AQP-EVCT|CC_FullEvictRewards GASLESS-PATRON
                     (ref-FVT::UR_FVT|OwnerKonto fvt-id) fvt-id)
                 (if (<= amount 0.0)
@@ -1501,26 +1081,11 @@
             )
         )
     )
-
-    ;;<=========================================================================>
-    ;;
-    ;;  [KosonMinter SubModule]
-    ;;<=========================================================================>
-    ;;<==========>
-    ;;CAPABILITIES
     (defcap DSP|STAGE-ONE-MINTER ()
         @event
         (compose-capability (GOV|DSP_ADMIN))
         (compose-capability (P|DRG))
     )
-    ;; STAGE TWO -- composes DSP|S2-GOV and nothing wider, so the emission's authority stops at
-    ;; its own bucket. RETIRED 2026-11-27 (DispenserV4): DSP|STAGE-TWO-MINTER (the one-shot),
-    ;; DSP|STAGE-TWO-INJECT and DSP|STAGE-TWO-INJECT-FINALIZE (the admin-gated inject-leg wrappers)
-    ;; are gone -- the OuroMinterStageTwo chained cronoton now calls TS02-C3.AQP-FVT's
-    ;; CC_Inject/CC_InjectFinalize DIRECTLY, under the gas station's gasless-ownership proof, not
-    ;; under GOV|DSP_ADMIN. See OuronetInformational/memories/2026-11-27-ouro-minter-stage-two-cronoton.md.
-    ;;<=======>
-    ;;FUNCTIONS
     (defun UC_KosonicAutostakeSplit:[decimal] (input:decimal ip:integer)
         (let
             (
@@ -1535,30 +1100,23 @@
             [ps cc pp tt sv aa]
         )
     )
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
     (defun URC_DailyKOSON (iz-game-live:bool)
         (let
             (
                 (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                 (ref-AOZ:module{AgeOfZalmoxis} AOZ)
-                ;;
                 (PrimordialKosonID:string       (ref-AOZ::UR_PrimalTrueFungible 1))
                 (op0:integer                    (ref-DPTF::UR_Decimals PrimordialKosonID))
-                ;;
                 (EsothericKosonID:string        (ref-AOZ::UR_PrimalTrueFungible 2))
                 (current-EK-supply:decimal      (ref-DPTF::UR_Supply EsothericKosonID))
                 (op1:integer                    (ref-DPTF::UR_Decimals EsothericKosonID))
-                ;;
                 (AncientKosonID:string          (ref-AOZ::UR_PrimalTrueFungible 3))
                 (current-AK-supply:decimal      (ref-DPTF::UR_Supply AncientKosonID))
                 (op2:integer                    (ref-DPTF::UR_Decimals AncientKosonID))
-                ;;
                 (esoteric-mts:decimal 16180339.887498948482045868343656)
                 (esoteric-speed:decimal 7000.0)
                 (ancient-mts:decimal 31415926.535897932384626433832795)
                 (ancient-speed:decimal 8000.0)
-                ;;
                 (esoteric:decimal (floor (/ (- esoteric-mts current-EK-supply) esoteric-speed) op1))
                 (ancient:decimal (floor (/ (- ancient-mts current-AK-supply) ancient-speed) op2))
                 (primordial:decimal
@@ -1574,11 +1132,6 @@
             )
         )
     )
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-    ;;
     (defun A_KosonMinterStageOne ()
         @doc "Executes the daily Koson Emission, in a single Tx"
         (with-capability (DSP|STAGE-ONE-MINTER)
@@ -1589,49 +1142,22 @@
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
-                    ;;
                     (PrimordialKosonID:string      (ref-AOZ::UR_PrimalTrueFungible 1))
                     (EsothericKosonID:string       (ref-AOZ::UR_PrimalTrueFungible 2))
                     (op0:integer (ref-DPTF::UR_Decimals PrimordialKosonID))
                     (op1:integer (ref-DPTF::UR_Decimals EsothericKosonID))
-                    ;;
                     (daily:[decimal] (URC_DailyKOSON false))
                     (ps:[decimal] (ref-U|DALOS::UC_TenTwentyThirtyFourtySplit (at 0 daily) op0))
                     (ps10:decimal (at 0 ps))
                     (ps20:decimal (at 1 ps))
                     (ps40:decimal (at 3 ps))
-                    ;;
                     (standard-treasury:string (ref-DALOS::GOV|DHV1|SC_NAME))
                     (smart-treasury:string (ref-DALOS::GOV|DHV2|SC_NAME))
                     (validators:string CST1|SC_NAME)
                     (dispenser:string DSP1|SC_NAME)
                 )
-                ;;Mints Primordial Koson and Esoteric Koson Amounts
                 (ref-TS01-C1::DPTF|C_Mint GASLESS-PATRON dispenser PrimordialKosonID (at 0 daily) false)
                 (ref-TS01-C1::DPTF|C_Mint GASLESS-PATRON dispenser EsothericKosonID (at 1 daily) false)
-                ;;Moves Primordial Kosons: 10% To Standard-Treasury, 20% to Smart-Treasury, 40% to Custodians(Validators)
-                ;;Leaving 30% of the Primordial Kosons to <dispenser>
-                ;;
-                ;;BUG FIX 2026-09-21: THESE TWO LINES WERE MISSING. The comment above has always
-                ;;promised the 10/20/40 split and this single-transaction variant never performed
-                ;;it -- while its three-part sibling A_KosonMinterStageOne_1of3, thirty lines
-                ;;below, does exactly this with identical bindings. `ps10`, `ps20`, `ps40`,
-                ;;`standard-treasury`, `smart-treasury` and `validators` were all computed here
-                ;;and never read; those six dead bindings were the only visible trace, surfaced by
-                ;;`_deadbind.py --twins`.
-                ;;
-                ;;IT WAS NOT LATENT. This entrypoint is live and was exercised on every gate run
-                ;;by Stage_01/[6.8]_Dispenser.repl -- which called it, printed a gas figure and
-                ;;asserted NOTHING, so it could only ever distinguish "did not throw" from
-                ;;"threw". Measured before the fix: the three recipients received 0.0 against an
-                ;;expected 46.09 / 92.17 / 184.35.
-                ;;
-                ;;And the loss compounds rather than merely stalling, because the `let` directly
-                ;;below reads `daily-primordial-left` -- the dispenser's REMAINING balance, which
-                ;;this comment documents as the 30% -- and splits it six ways into the autostake
-                ;;pools. With the transfers missing that balance is 100%, so the pools drew 3.33x
-                ;;their intended share every day this path ran, and the treasuries and validators
-                ;;drew nothing. Pinned by <<DSP-G1>>.
                 (ref-TS01-C1::DPTF|C_BulkTransfer GASLESS-PATRON dispenser [standard-treasury validators] PrimordialKosonID [ps10 ps40])
                 (ref-TS01-C1::DPTF|C_Transfer GASLESS-PATRON dispenser smart-treasury PrimordialKosonID ps20 true)
                 (let
@@ -1643,21 +1169,17 @@
                         (TarabostesTenacityID:string    (ref-AOZ::UR_AutostakePair 4))
                         (StrategonVigorID:string        (ref-AOZ::UR_AutostakePair 5))
                         (AsAuthorityID:string           (ref-AOZ::UR_AutostakePair 6))
-                        ;;
                         (daily-primordial-left:decimal (ref-DPTF::UR_AccountSupply PrimordialKosonID dispenser))
                         (primordial-split-for-ats:[decimal] (UC_KosonicAutostakeSplit daily-primordial-left op0))
-                        ;;
                         (daily-esoteric:decimal (ref-DPTF::UR_AccountSupply EsothericKosonID dispenser))
                         (esoteric-split-for-ats:[decimal] (UC_KosonicAutostakeSplit daily-esoteric op1))
                     )
-                ;;Splits the 30% of Primordial Kosons from Dispenser into 6 parts to Fuel Autostake Pools
                     (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser PlebeicStrengthID     PrimordialKosonID (at 0 primordial-split-for-ats))
                     (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser ComatiCommandID       PrimordialKosonID (at 1 primordial-split-for-ats))
                     (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser PileatiPowerID        PrimordialKosonID (at 2 primordial-split-for-ats))
                     (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser TarabostesTenacityID  PrimordialKosonID (at 3 primordial-split-for-ats))
                     (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser StrategonVigorID      PrimordialKosonID (at 4 primordial-split-for-ats))
                     (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser AsAuthorityID         PrimordialKosonID (at 5 primordial-split-for-ats))
-                ;;Splits the Esoteric Kosons using the same split, and fuels the Autostake Pools
                     (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser PlebeicStrengthID     EsothericKosonID (at 0 esoteric-split-for-ats))
                     (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser ComatiCommandID       EsothericKosonID (at 1 esoteric-split-for-ats))
                     (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser PileatiPowerID        EsothericKosonID (at 2 esoteric-split-for-ats))
@@ -1678,29 +1200,23 @@
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
-                    ;;
                     (PrimordialKosonID:string      (ref-AOZ::UR_PrimalTrueFungible 1))
                     (EsothericKosonID:string       (ref-AOZ::UR_PrimalTrueFungible 2))
                     (op0:integer (ref-DPTF::UR_Decimals PrimordialKosonID))
-                    ;;
                     (daily:[decimal] (URC_DailyKOSON false))
                     (ps:[decimal] (ref-U|DALOS::UC_TenTwentyThirtyFourtySplit (at 0 daily) op0))
                     (ps10:decimal (at 0 ps))
                     (ps20:decimal (at 1 ps))
                     (ps40:decimal (at 3 ps))
-                    ;;
                     (standard-treasury:string (ref-DALOS::GOV|DHV1|SC_NAME))
                     (smart-treasury:string (ref-DALOS::GOV|DHV2|SC_NAME))
                     (validators:string CST1|SC_NAME)
                     (dispenser:string DSP1|SC_NAME)
                 )
-                ;;Mints Primordial Koson and Esoteric Koson Amounts
                 (ref-TS01-C1::DPTF|C_Mint GASLESS-PATRON dispenser PrimordialKosonID (at 0 daily) false)
                 (ref-TS01-C1::DPTF|C_Mint GASLESS-PATRON dispenser EsothericKosonID (at 1 daily) false)
-                ;;Moves Primordial Kosons: 10% To Standard-Treasury, 20% to Smart-Treasury, 40% to Custodians(Validators)
                 (ref-TS01-C1::DPTF|C_BulkTransfer GASLESS-PATRON dispenser [standard-treasury validators] PrimordialKosonID [ps10 ps40])
                 (ref-TS01-C1::DPTF|C_Transfer GASLESS-PATRON dispenser smart-treasury PrimordialKosonID ps20 true)
-                
             )
         )
     )
@@ -1712,7 +1228,6 @@
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
-                    ;;
                     (PrimordialKosonID:string       (ref-AOZ::UR_PrimalTrueFungible 1))
                     (PlebeicStrengthID:string       (ref-AOZ::UR_AutostakePair 1))
                     (ComatiCommandID:string         (ref-AOZ::UR_AutostakePair 2))
@@ -1720,14 +1235,11 @@
                     (TarabostesTenacityID:string    (ref-AOZ::UR_AutostakePair 4))
                     (StrategonVigorID:string        (ref-AOZ::UR_AutostakePair 5))
                     (AsAuthorityID:string           (ref-AOZ::UR_AutostakePair 6))
-                    ;;
                     (op0:integer (ref-DPTF::UR_Decimals PrimordialKosonID))
                     (dispenser:string DSP1|SC_NAME)
-                    ;;
                     (daily-primordial-left:decimal (ref-DPTF::UR_AccountSupply PrimordialKosonID dispenser))
                     (primordial-split-for-ats:[decimal] (UC_KosonicAutostakeSplit daily-primordial-left op0))
                 )
-                ;;Fuel the 6 ATS Pools, using Primordial Kosons
                 (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser PlebeicStrengthID     PrimordialKosonID (at 0 primordial-split-for-ats))
                 (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser ComatiCommandID       PrimordialKosonID (at 1 primordial-split-for-ats))
                 (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser PileatiPowerID        PrimordialKosonID (at 2 primordial-split-for-ats))
@@ -1745,7 +1257,6 @@
                     (ref-DPTF:module{DemiourgosPactTrueFungibleV4} DPTF)
                     (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
                     (ref-AOZ:module{AgeOfZalmoxis} AOZ)
-                    ;;
                     (EsothericKosonID:string        (ref-AOZ::UR_PrimalTrueFungible 2))
                     (PlebeicStrengthID:string       (ref-AOZ::UR_AutostakePair 1))
                     (ComatiCommandID:string         (ref-AOZ::UR_AutostakePair 2))
@@ -1753,14 +1264,11 @@
                     (TarabostesTenacityID:string    (ref-AOZ::UR_AutostakePair 4))
                     (StrategonVigorID:string        (ref-AOZ::UR_AutostakePair 5))
                     (AsAuthorityID:string           (ref-AOZ::UR_AutostakePair 6))
-                    ;;
                     (op1:integer (ref-DPTF::UR_Decimals EsothericKosonID))
                     (dispenser:string DSP1|SC_NAME)
-                    ;;
                     (daily-esoteric:decimal (ref-DPTF::UR_AccountSupply EsothericKosonID dispenser))
                     (esoteric-split-for-ats:[decimal] (UC_KosonicAutostakeSplit daily-esoteric op1))
                 )
-                ;;Fuel the 6 ATS Pools, using Esoteric Kosons
                 (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser PlebeicStrengthID     EsothericKosonID (at 0 esoteric-split-for-ats))
                 (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser ComatiCommandID       EsothericKosonID (at 1 esoteric-split-for-ats))
                 (ref-TS01-C2::ATS|C_Fuel GASLESS-PATRON dispenser PileatiPowerID        EsothericKosonID (at 2 esoteric-split-for-ats))
@@ -1770,31 +1278,11 @@
             )
         )
     )
-
-    ;;<=========================================================================>
-    ;;
-    ;;  [CustodiansDrain SubModule]
-    ;;<=========================================================================>
-    ;;{3}
-    ;; Drains the Stage-One CUSTODIANS stockpile (GOV|CST1|SC_NAME -- confirmed byte-for-byte
-    ;; against the owner's account, and NOT the Stage-Two AQP-FVT delegation vault of a similar
-    ;; name) at a fixed 1000 OURO/day into a named FVT vault, instead of moving the ~130k
-    ;; balance in one shot. A PURPOSE-BUILT DSP function rather than the built-in khronoton
-    ;; inject planner, specifically so the drain is visible on explorer by name.
-    ;;
-    ;; NO TABLE, UNLIKE OuroMinterStageTwo's ledger. There is nothing to record: CST1's own
-    ;; OURO balance IS the remaining amount, read fresh every firing, so it cannot drift from
-    ;; what actually moved. The genesis block is its OWN constant rather than a reuse of
-    ;; OURO|EMISSION-GENESIS-BLOCK -- the two schedules share a start block today, by owner
-    ;; choice, but nothing ties their fates together, and reusing the emission's constant would
-    ;; make that look structural when it is not.
     (defconst CUSTODIANS-DRAIN|GENESIS-BLOCK:integer 800000
         "First block CustodiansDrain is allowed to fire. Matches the OURO emission's own \
         \ genesis today by owner choice, not by shared dependency -- see the note above.")
     (defconst CUSTODIANS-DRAIN|DAILY-AMOUNT:decimal 1000.0
         "OURO moved per firing while CST1 still holds at least this much.")
-    ;;<==========>
-    ;;CAPABILITIES
     (defcap DSP|CUSTODIANS-DRAIN (amount:decimal remaining:decimal)
         @doc "Gates one CustodiansDrain firing. Composes GOV|DSP_ADMIN and nothing wider -- \
             \ the money moves under CST1's OWN account guard inside CC_Inject, same as every \
@@ -1802,8 +1290,6 @@
         @event
         (compose-capability (GOV|DSP_ADMIN))
     )
-    ;;<=======>
-    ;;FUNCTIONS
     (defun AA_CustodiansDrainStep:string (fvt-id:string)
         @doc "Drain up to CUSTODIANS-DRAIN|DAILY-AMOUNT OURO from CST1 into fvt-id, once per \
             \ firing. THREE NO-OP SHAPES, in order: before genesis; CST1 already at 0; and -- \
@@ -1856,7 +1342,7 @@
                                     (with-capability (DSP|CUSTODIANS-DRAIN amount (- balance amount))
                                         (let
                                             (
-                                                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+                                                (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
                                             )
                                             (ref-TS02-C3::AQP-FVT|CC_Inject
                                                 GASLESS-PATRON CST1|SC_NAME fvt-id ouro amount)
@@ -1874,34 +1360,6 @@
             )
         )
     )
-
-    ;;<=========================================================================>
-    ;;
-    ;;  [IgnisDistributor SubModule]
-    ;;<=========================================================================>
-    ;;{3}
-    ;; All IGNIS protocol fees pile up, uncollected, on GOV|DALOS|SC_NAME -- the SMART
-    ;; Ouronet account that doubles as DSP.GASLESS-PATRON. Daily, this submodule distributes
-    ;; it: 70% flat to the CustodiansVault FVT, 30% split six ways following
-    ;; UC_StageTwoEmissionSplit's OWN ratios (see UC_IgnisDistributionSplit's own doc for the
-    ;; exact derivation -- it reproduces the owner's percentages exactly from that split's
-    ;; real 20/10/5/5/20/20/20 shares). LEDGERED, same reason as the OURO emission: the DALOS
-    ;; pile keeps growing from ongoing fee collection while legs settle, so each leg's amount
-    ;; must be FIXED at record time rather than re-derived from a moving balance.
-    ;;
-    ;; NO MINT. Unlike A_OuroMinterStageTwo_Mint, nothing is created here -- the Ignis already
-    ;; exists. A_IgnisDistributorRecord only snapshots the balance and writes the split.
-    ;;
-    ;; THE FLOOR AND CEILING LIVE IN A TABLE, NOT CONSTANTS, by owner ruling -- so either may
-    ;; be nudged later without a redeploy. Seeded 10,000 / 100,000 by a manual deploy step.
-    ;;
-    ;; TARGET FVT IDS ARE HARDCODED LITERALS, deliberately NOT re-derived via
-    ;; U|DALOS::UDC_Makeid the way UDC_EmissionLegs derives the OURO emission's targets.
-    ;; UDC_Makeid keys off `(at "prev-block-hash" (chain-data))`, which is NOT stable across
-    ;; time -- calling it fresh on every firing cannot reproduce the id a vault was actually
-    ;; created under, days or months earlier. (A latent concern in UDC_EmissionLegs' own use
-    ;; of it, flagged separately.) The five ids below are the live, already-confirmed vaults;
-    ;; writing them as literals here cannot drift the way a fresh re-derivation could.
     (defconst IGNIS-DIST|GENESIS-BLOCK:integer 800000
         "First block IgnisDistributor is allowed to fire. Its OWN constant -- shares a start \
         \ block with the OURO emission's genesis today by owner choice, not by shared \
@@ -1913,7 +1371,6 @@
     (defconst IGNIS-DIST-LEG|SUBSIDIARY:integer 5)
     (defconst IGNIS-DIST-LEG|AUTOSTAKE:integer 6)
     (defconst IGNIS-DIST-LEG|COUNT:integer 6)
-    ;;{2}
     (defschema IgnisDistributionLeg|Schema
         @doc "One distribution obligation. `kind` dispatches AA_IgnisDistributorLeg: \
             \ \"inject\" (CC_Inject into an FVT, four of the five non-custodian legs plus \
@@ -1944,12 +1401,9 @@
             \ either may be nudged later without a redeploy."
         min-threshold:decimal
         max-daily:decimal)
-    ;;{2}
     (deftable IgnisDistribution:{IgnisDistribution|Schema})
     (deftable IgnisDistribution|Cursor:{IgnisDistribution|CursorSchema})
     (deftable IgnisDistribution|Config:{IgnisDistribution|ConfigSchema})
-    ;;<==========>
-    ;;CAPABILITIES
     (defcap DSP|IGNIS-DISTRIBUTOR-CONFIG ()
         @doc "Either DALOS module admin or DSP admin may nudge the floor/ceiling. Composing a \
             \ FOREIGN module's capability directly is not how Pact's model works, so this \
@@ -1984,8 +1438,6 @@
         @event
         (compose-capability (GOV|DSP_ADMIN))
     )
-    ;;<=======>
-    ;;FUNCTIONS
     (defun UC_IgnisDistributionDay:integer (block-height:integer)
         @doc "Which day-bracket <block-height> falls in, 0 before genesis. Its OWN pure \
             \ compute, deliberately not UC_EmissionDay -- that function hardcodes \
@@ -2137,7 +1589,6 @@
             (if (> next (URC_IgnisDistributionLastRecorded)) 0 next)
         )
     )
-    ;;Protection: Class 3 — Custom: DSP|IGNIS-DISTRIBUTOR-RECORD
     (defun XI_RecordIgnisDistribution
         (day:integer block-height:integer balance-before:decimal
          amount:decimal legs:[object{IgnisDistributionLeg|Schema}])
@@ -2153,10 +1604,8 @@
             , "legs" : legs })
         (write IgnisDistribution|Cursor "cursor"
             { "last-recorded-day" : day
-            ;;PRESERVED, never reset: the settled mark is the settlement's own business.
             , "last-settled-day" : (URC_IgnisDistributionLastSettled) })
     )
-    ;;Protection: Class 3 — Custom: DSP|IGNIS-DISTRIBUTOR-SETTLE
     (defun XI_MarkIgnisDistributionLeg (day:integer leg:integer)
         @doc "Record that one leg of one day's distribution has been PAID, and advance the \
             \ settled high-water mark if that completed the day. Same co-location safety \
@@ -2176,7 +1625,6 @@
                     (enumerate 1 IGNIS-DIST-LEG|COUNT)) })
         (write IgnisDistribution|Cursor "cursor"
             { "last-recorded-day" : (URC_IgnisDistributionLastRecorded)
-            ;;Reads the row written one form above, so `settled` already counts this leg.
             , "last-settled-day" :
                 (if (and (URC_IgnisDistributionSettled day)
                          (= day (+ 1 (URC_IgnisDistributionLastSettled))))
@@ -2366,9 +1814,8 @@
                         (ref-DALOS:module{OuronetDalosV3} DALOS)
                         (ref-TS01-C1:module{TalosStageOne_ClientOneV4} TS01-C1)
                         (ref-TS01-C2:module{TalosStageOne_ClientTwoV6} TS01-C2)
-                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
                         (ref-ORBR:module{OuroborosV4} OUROBOROS)
-                        ;;
                         (dalos-sc:string (ref-DALOS::GOV|DALOS|SC_NAME))
                         (l:object{IgnisDistributionLeg|Schema} (UR_IgnisDistributionLeg day leg))
                     )
@@ -2379,7 +1826,6 @@
                             (amount:decimal (at "amount" l))
                             (target:string (at "target" l))
                         )
-                        ;;1]MOVE IT, by kind.
                         (cond
                             ((= kind "inject")
                                 (ref-TS02-C3::AQP-FVT|CC_Inject
@@ -2389,21 +1835,14 @@
                                     (
                                         (ouro-amount:decimal (at 0 (ref-ORBR::URCv_Compress amount)))
                                     )
-                                    ;;1a]Relay DALOS (smart) -> DSP1 (standard) -- Compress
-                                    ;;refuses a smart executor outright.
                                     (ref-TS01-C1::DPTF|C_Transfer
                                         GASLESS-PATRON dalos-sc DSP1|SC_NAME rt amount true)
-                                    ;;1b]Compress on DSP1 -- burns its IGNIS, mints+returns
-                                    ;;the same OURO ouro-amount already previewed.
                                     (ref-TS01-C2::ORBR|C_Compress DSP1|SC_NAME amount)
-                                    ;;1c]Fuel Auryndex with DSP1's new OURO.
                                     (ref-TS01-C2::ATS|C_Fuel
                                         GASLESS-PATRON DSP1|SC_NAME target
                                         (ref-DALOS::UR_OuroborosID) ouro-amount)
                                 ))
                             (format "Unknown Ignis distribution leg kind {}" [kind]))
-                        ;;2]MARK IT. Same transaction as the move -- they commit or revert
-                        ;;together, so the ledger cannot drift from the money.
                         (XI_MarkIgnisDistributionLeg day leg)
                         (format
                             "IgnisDistributor day {} leg {} ({}) settled -- {} {} to {}{}"
@@ -2434,8 +1873,6 @@
                 (r:[decimal] (A_IgnisDistributorRecord))
             )
             (if (= 0 (length r))
-                ;;THE SAME THREE CASES STEP ZERO REPORTS, worded identically -- the single-tx
-                ;;and chained variants must never describe one state in two ways.
                 (if (< (UC_IgnisDistributionDay (at "block-height" (chain-data))) 1)
                     (format
                         "IgnisDistributor no-op -- not yet started: block {} of {}, {}\
@@ -2468,7 +1905,6 @@
                     (
                         (day:integer (URC_IgnisDistributionLastRecorded))
                     )
-                    ;;SETTLEMENT ORDER: the five FVT injects, then the FUEL LAST.
                     (map
                         (lambda (leg:integer) (AA_IgnisDistributorLeg day leg))
                         [ IGNIS-DIST-LEG|CUSTODIANS
@@ -2485,42 +1921,6 @@
             )
         )
     )
-
-    ;;<=========================================================================>
-    ;;  [VestaForge SubModule]
-    ;;<=========================================================================>
-    ;;{3}
-    ;; THE FORGE. The Primal VESTA reward lane pays out in TWO tokens -- RAW below a user's
-    ;; Dominance Point and CONDENSED above it (04_RPS.pact, XI_1|DominanceSplitPay). Neither
-    ;; is an end state: both are INPUTS, burned here to mint one of four end forms of VESTA.
-    ;;
-    ;;   RAW        --1:1----------------------> VESTA            C_MintVesta
-    ;;   RAW        --x VM(years)--> asleep ---> S|VESTA (DPOF)   C_MintSleepingVesta
-    ;;   RAW        --x FM(tier)---> frozen ---> F|VESTA          C_MintFrozenVesta
-    ;;   CONDENSED  --1:1----------> blessed --> B|VESTA          C_MintBlessedVesta
-    ;;
-    ;; THE TWO INPUTS ARE DIFFERENT DOORS, NOT DIFFERENT RATES (owner, 2026-12-01). Condensed
-    ;; reaches Blessed and nothing else; Raw never reaches Blessed. So each function names its
-    ;; own input from the config row and NO function takes a token id -- there is no call
-    ;; shape in which the two could be confused for one another.
-    ;;
-    ;; THE UPLIFT IS A PRICE, NOT A BONUS. Sleeping and Frozen tokens trade the native token
-    ;; for their existence: VST escrows the WHOLE minted amount on VST|SC_NAME and hands back
-    ;; a claim. Forging 100 RAW into 119.7 Sleeping VESTA does not put 119.7 spendable VESTA
-    ;; into circulation -- it locks 119.7 away and issues a dated claim on it.
-    ;;
-    ;; NO LOCK STATE LIVES HERE, and that is why this is four functions and not a module.
-    ;; HANDOFF-vesta-dominance-lane.md Sec9.2 assumed a DSP-side table of maturities with an
-    ;; early-exit refusal, and sized the work around it. VST already has all of it: C_Sleep
-    ;; writes the duration into a DPOF nonce's IMMUTABLE meta-data-chain and C_Unsleep refuses
-    ;; an unmatured nonce, while C_Freeze and C_Bless are one-way by construction -- there is
-    ;; no C_Unfreeze and no C_Unbless. A second copy of the maturity rule here would have been
-    ;; free to drift from the copy that is actually enforced.
-    ;;
-    ;; THE LADDERS LIVE IN AQP-DOM, NOT HERE. UCv_SleepingMultiplier, UC_MaxSleepYears and
-    ;; UCv_FrozenMultiplier are pure functions of (years) and (tier) in 03b_DOM.pact, pinned
-    ;; year by year and corner by corner by [6.2.19]_AQP-DOMINANCE.repl's TX-DOM-05. This
-    ;; submodule reads an Elite tier and calls them; it owns no ladder of its own.
     (defconst VESTA-FORGE|CONFIG-KEY:string "vesta"
         "Single-row key for VestaForge|Config.")
     (defconst VESTA-FORGE|CONDUIT:string DSP2|SC_NAME
@@ -2573,7 +1973,6 @@
         \ U|VST::UEV_MilestoneWithTime, and 788400000 / 31536000 is exactly 25 -- the same 25 \
         \ that caps CT_SLEEP_LADDER in AQP-DOM. The two ceilings agree BY ARITHMETIC rather \
         \ than by coincidence, so year 25 is reachable and year 26 is refused twice over.")
-    ;;{2}
     (defschema VestaForge|ConfigSchema
         @doc "The four VESTA token ids the forge works with. A TABLE and not four defconsts, \
             \ for a reason that is not configurability: a DPTF id embeds the first 12 \
@@ -2589,7 +1988,6 @@
         raw-id:string
         condensed-id:string
         native-id:string)
-    ;;{2}
     (defschema VestaForge|LedgerSchema
         @doc "Single row, key VESTA-FORGE|CONFIG-KEY. What the forge has consumed and what it \
             \ has minted, per end form. \
@@ -2609,11 +2007,8 @@
         sleeping-minted:decimal
         frozen-minted:decimal
         blessed-minted:decimal)
-    ;;{2}
     (deftable VestaForge|Config:{VestaForge|ConfigSchema})
     (deftable VestaForge|Ledger:{VestaForge|LedgerSchema})
-    ;;<==========>
-    ;;CAPABILITIES
     (defcap DSP|VESTA-FORGE-CONFIG ()
         @doc "Either DALOS module admin or DSP admin may set the four VESTA ids -- the same \
             \ either/or over the same four governance guards as DSP|IGNIS-DISTRIBUTOR-CONFIG, \
@@ -2638,21 +2033,6 @@
             \ holding this capability has nothing to take even if it misbehaved."
         true
     )
-    ;;
-    ;;FOUR DOORS, FOUR CAPABILITIES, AND THAT IS A CORRECTION. Owner ruling, 2026-12-02:
-    ;;
-    ;;  "each of the 4 forge functions must have its own evented capability, it should expose
-    ;;   how much input and how much output is coming out of this execution. all validation
-    ;;   functions must sit in the capability. it is not stoic syntax to run UEV functions in
-    ;;   the C_ functions."
-    ;;
-    ;;These replace a single shared `DSP|C>FORGE-VESTA` that took an <output-form> STRING to say
-    ;;which door it was. One event for four operations means an indexer has to parse a string to
-    ;;tell a sleep from a freeze, and a capability that serves four callers can hold only the
-    ;;validations ALL FOUR share -- which is why the tier floor and the year cap had drifted out
-    ;;into the function bodies in the first place. Four capabilities carry four validation sets.
-    ;;
-    ;;EVERY REFUSAL LIVES HERE NOW. The bodies below call no UEV_ and enforce nothing.
     (defcap DSP|C>MINT-VESTA
         (executor:string input-id:string input-amount:decimal
          output-id:string output-amount:decimal)
@@ -2701,8 +2081,6 @@
         (compose-capability (DSP|VESTA-FORGE-GOV))
         (UEV_VestaForgeConfigured)
     )
-    ;;<=======>
-    ;;FUNCTIONS
     (defun UC_VestaForgeOutput:decimal (amount:decimal multiplier:decimal precision:integer)
         @doc "The forged output amount: <amount> times <multiplier>, FLOORED to the output \
             \ token's precision. \
@@ -2713,7 +2091,6 @@
             \ loss bounded by the token's own smallest unit."
         (floor (* amount multiplier) precision)
     )
-    ;;
     (defun UDC_VestaForgeLedger:object{VestaForge|LedgerSchema}
         (
             raw-burned:decimal
@@ -2731,7 +2108,6 @@
         ,"frozen-minted"    : frozen-minted
         ,"blessed-minted"   : blessed-minted}
     )
-    ;;
     (defun UR_VestaForgeConfig:object{VestaForge|ConfigSchema} ()
         @doc "The whole forge config row. Module-only by the interface object-return rule."
         (read VestaForge|Config VESTA-FORGE|CONFIG-KEY)
@@ -2752,7 +2128,6 @@
         @doc "Native VESTA -- the only token this forge ever mints."
         (at "native-id" (read VestaForge|Config VESTA-FORGE|CONFIG-KEY))
     )
-    ;;
     (defun UR_VestaForgeLedger:object{VestaForge|LedgerSchema} ()
         @doc "The whole forge ledger row, zeroed before the first forge. Module-only by the \
             \ interface object-return rule. \
@@ -2803,7 +2178,6 @@
         @doc "Cumulative native VESTA minted and blessed. 1:1 and one-way."
         (at "blessed-minted" (UR_VestaForgeLedger))
     )
-
     (defun URC_VestaMaxSleepYears:integer (account:string)
         @doc "The most whole years <account> may CHOOSE to sleep for, from its Elite tier. \
             \ ZERO MEANS NO SLEEPING DOOR AT ALL -- all of tier 1, and tier 2 up to ST3 -- \
@@ -2855,20 +2229,6 @@
                 (ref-DPTF::UR_Decimals (UR_VestaNativeId)))
         )
     )
-    ;;
-    ;;
-    ;;THE SAFE DERIVATIONS -- why they exist, because the need is not obvious.
-    ;;
-    ;;The owner's ruling puts every validation in the capability, and the capability must also
-    ;;ANNOUNCE the output amount. Those two pull against each other: the output has to be derived
-    ;;BEFORE the capability is acquired (it is an argument to it), so the derivation runs while
-    ;;nothing has been validated yet. If the derivation can throw, it becomes a validation in the
-    ;;function body -- exactly what the ruling forbids -- and it throws with the WRONG message,
-    ;;since the generic "1..25" refusal would beat the capability's tier-aware one.
-    ;;
-    ;;So every reader a door calls before `with-capability` is total: it returns zero or an empty
-    ;;id rather than refusing, and the capability does all the refusing. Nothing is skipped; the
-    ;;refusals simply all happen in one place, which is the point of the ruling.
     (defun URC_VestaForgeIds:[string] ()
         @doc "[primal raw condensed native], or four empty strings when the forge is unarmed. \
             \ TOTAL: a default read, so it cannot fault on an unconfigured forge the way the \
@@ -3009,7 +2369,6 @@
                     [cap-years years]))
         )
     )
-    ;;
     (defun WI_VestaForgeLedger:string
         (raw-burned:decimal condensed-burned:decimal plain-minted:decimal
          sleeping-minted:decimal frozen-minted:decimal blessed-minted:decimal)
@@ -3036,7 +2395,6 @@
                     (+ (at "blessed-minted" row) blessed-minted)))
         )
     )
-    ;;
     (defun A_SetVestaTokens:string
         (primal-id:string raw-id:string condensed-id:string native-id:string)
         @doc "Records the four VESTA token ids. WRITE and not INSERT, so a typo is \
@@ -3063,13 +2421,6 @@
                 (map (lambda (i:string) (ref-DPTF::UEV_id i)) ids)
                 (enforce (= 4 (length (distinct ids)))
                     "The four VESTA token ids must be distinct")
-                ;;ALL FOUR MUST CARRY THE SAME PRECISION, and this is not tidiness. The whole
-                ;;chain Primal -> Raw/Condensed -> VESTA moves one unit of value through four
-                ;;tokens, and UC_VestaForgeOutput floors to the OUTPUT token's decimals. Give
-                ;;Raw more decimals than VESTA and every forge call silently truncates the
-                ;;forger's input -- conservatively, so nothing ever breaks, nothing fails an
-                ;;assertion, and value quietly evaporates on every call forever. The cheap
-                ;;place to refuse that is the one transaction that chooses the four.
                 (enforce
                     (= 1 (length (distinct
                             (map (lambda (i:string) (ref-DPTF::UR_Decimals i)) ids))))
@@ -3085,25 +2436,6 @@
             )
         )
     )
-    ;;
-    ;;THE FOUR DOORS. Owner ruling, 2026-12-02, and the shape below is the ruling:
-    ;;
-    ;;  "all the Talos function transfer mint transfer must be in the C_ function ... This whole
-    ;;   flow of talos functions must be visible in the C_ function one after another step by
-    ;;   step ... We do all computations in the C_ function, then we pass them to the capability
-    ;;   to expose them, we run in the capability all the validation and composing of other
-    ;;   capabilities needed. then in the body of the C_ function we simply take all the steps
-    ;;   one by one, and numerotate them."
-    ;;
-    ;;WHAT THIS REPLACES, and why the old shape was worse. Three of the five legs lived inside a
-    ;;shared `XI_VestaForgeBurnAndMint`, so a reader of `C_MintSleepingVesta` saw TWO calls -- a
-    ;;helper and a sleep -- and had to open another function to learn that a transfer, a burn and
-    ;;a mint happened in between. The helper saved nine lines across four doors and cost every
-    ;;reader the flow. It is gone; each door now reads top to bottom as what it does.
-    ;;
-    ;;NOTHING MOVED BETWEEN ACCOUNTS THAT DID NOT MOVE BEFORE. The legs are the same calls in the
-    ;;same order with the same arguments -- `REPL/modules/VESTA-FORGE.repl` asserts the same
-    ;;balances, the same supplies and the same conduit-is-flat invariant it always did.
     (defun C_MintVesta:string (patron:string executor:string amount:decimal)
         @doc "RAW VESTA -> VESTA, one for one. The plain door: no uplift, no lock, no tier \
             \ requirement, open to every holder of Raw at any Elite tier. \
@@ -3124,18 +2456,10 @@
                 (out:decimal (UC_VestaForgeOutput amount 1.0 (URC_VestaNativePrecision)))
             )
             (with-capability (DSP|C>MINT-VESTA executor raw amount native out)
-                ;;1]The forger hands the Raw VESTA to the Dispenser.
-                ;;  MOVED BEFORE IT IS BURNED, and it has to be: DPTF|C>BURN enforces
-                ;;  UEV_AccountBurnState on the account being DEBITED, so burning straight out
-                ;;  of <executor> would need every Raw holder to carry a burn role on Raw.
                 (ref-TS01-C1::DPTF|C_Transfer patron executor VESTA-FORGE|CONDUIT raw amount true)
-                ;;2]The Dispenser burns it -- a forge input is consumed, never held.
                 (ref-TS01-C1::DPTF|C_Burn patron VESTA-FORGE|CONDUIT raw amount)
-                ;;3]The Dispenser mints the native VESTA the forger paid for.
                 (ref-TS01-C1::DPTF|C_Mint patron VESTA-FORGE|CONDUIT native out false)
-                ;;4]And hands it on. The conduit ends the call flat.
                 (ref-TS01-C1::DPTF|C_Transfer patron VESTA-FORGE|CONDUIT executor native out true)
-                ;;5]And the ledger records what this door consumed and what it created.
                 (WI_VestaForgeLedger amount 0.0 out 0.0 0.0 0.0)
                 (format "Forged {} RAW VESTA into {} VESTA" [amount out])
             )
@@ -3168,18 +2492,11 @@
                 (out:decimal (URC_VestaSleepingOutputSafe amount years))
             )
             (with-capability (DSP|C>MINT-SLEEPING-VESTA executor raw amount native out years)
-                ;;1]The forger hands the Raw VESTA to the Dispenser.
                 (ref-TS01-C1::DPTF|C_Transfer patron executor VESTA-FORGE|CONDUIT raw amount true)
-                ;;2]The Dispenser burns it.
                 (ref-TS01-C1::DPTF|C_Burn patron VESTA-FORGE|CONDUIT raw amount)
-                ;;3]The Dispenser mints the uplifted native VESTA.
                 (ref-TS01-C1::DPTF|C_Mint patron VESTA-FORGE|CONDUIT native out false)
-                ;;4]And puts ALL of it to sleep for <years>, with the forger as beneficiary.
-                ;;  VST escrows the VESTA and hands back the DPOF claim; there is no separate
-                ;;  step 5 handing a token on, because C_Sleep credits <executor> directly.
                 (ref-TS01-C2::VST|C_Sleep patron VESTA-FORGE|CONDUIT executor native out
                     (* years VESTA-FORGE|SECONDS-PER-YEAR))
-                ;;5]And the ledger records what this door consumed and what it created.
                 (WI_VestaForgeLedger amount 0.0 0.0 out 0.0 0.0)
                 (format "Forged {} RAW VESTA into {} VESTA, asleep for {} year(s)"
                     [amount out years])
@@ -3207,15 +2524,10 @@
                 (out:decimal (URC_VestaFrozenOutputSafe executor amount))
             )
             (with-capability (DSP|C>MINT-FROZEN-VESTA executor raw amount native out)
-                ;;1]The forger hands the Raw VESTA to the Dispenser.
                 (ref-TS01-C1::DPTF|C_Transfer patron executor VESTA-FORGE|CONDUIT raw amount true)
-                ;;2]The Dispenser burns it.
                 (ref-TS01-C1::DPTF|C_Burn patron VESTA-FORGE|CONDUIT raw amount)
-                ;;3]The Dispenser mints the uplifted native VESTA.
                 (ref-TS01-C1::DPTF|C_Mint patron VESTA-FORGE|CONDUIT native out false)
-                ;;4]And freezes all of it to the forger. One-way.
                 (ref-TS01-C2::VST|C_Freeze patron VESTA-FORGE|CONDUIT executor native out)
-                ;;5]And the ledger records what this door consumed and what it created.
                 (WI_VestaForgeLedger amount 0.0 0.0 0.0 out 0.0)
                 (format "Forged {} RAW VESTA into {} FROZEN VESTA" [amount out])
             )
@@ -3240,49 +2552,16 @@
                 (out:decimal (UC_VestaForgeOutput amount 1.0 (URC_VestaNativePrecision)))
             )
             (with-capability (DSP|C>MINT-BLESSED-VESTA executor condensed amount native out)
-                ;;1]The forger hands the Condensed VESTA to the Dispenser.
                 (ref-TS01-C1::DPTF|C_Transfer patron executor VESTA-FORGE|CONDUIT
                     condensed amount true)
-                ;;2]The Dispenser burns it.
                 (ref-TS01-C1::DPTF|C_Burn patron VESTA-FORGE|CONDUIT condensed amount)
-                ;;3]The Dispenser mints the native VESTA it bought.
                 (ref-TS01-C1::DPTF|C_Mint patron VESTA-FORGE|CONDUIT native out false)
-                ;;4]And blesses all of it to the forger. One-way.
                 (ref-TS01-C2::VST|C_Bless patron VESTA-FORGE|CONDUIT executor native out)
-                ;;5]And the ledger records what this door consumed and what it created.
                 (WI_VestaForgeLedger 0.0 amount 0.0 0.0 0.0 out)
                 (format "Forged {} CONDENSED VESTA into {} BLESSED VESTA" [amount out])
             )
         )
     )
-
-    ;;<=========================================================================>
-    ;;
-    ;;  [VestaMinter SubModule]
-    ;;<=========================================================================>
-    ;;{3}
-    ;; Mints Primal VESTA onto DSP1 (the standard dispenser; PureV52/13 already granted it \
-    ;; the Primal mint role) and injects it into five Standard Score Aggregators. 100
-    ;; PVESTA/day once UnityVault is active (from block 1,000,000); 94/day before that, since
-    ;; UnityVault's 6% leg is not merely skipped before its own genesis, it is NEVER WRITTEN
-    ;; to the day's row at all -- `(length legs)` is 4 before block 1,000,000 and 5 from it
-    ;; onward, which is the one way this ledger's row shape differs from the other two.
-    ;;
-    ;; LEDGERED, same shape as OuroEmission/IgnisDistribution: each leg's amount is FIXED at
-    ;; record time, never re-derived, so a leg settled hours or days late still pays exactly
-    ;; what that day's row said. SIMPLER than both of those in one respect -- every share is
-    ;; a FLAT PERCENT OF A FIXED CONCEPTUAL 100, not a ratio rescaled from a moving total, so
-    ;; no dust-absorption leg is needed: 13+20+27+34=94 and +6=100 EXACTLY, every one of the
-    ;; five already a whole PVESTA unit (24 decimals of headroom either way).
-    ;;
-    ;; ONE KIND, "inject", straight out of DSP1 -- a STANDARD account, so (unlike
-    ;; IgnisDistributor's Autostake leg, which needed a relay off a SMART one) nothing stands
-    ;; between the mint and the five injects.
-    ;;
-    ;; TARGET IDS ARE HARDCODED LITERALS, confirmed live in Deploy/PureV52/README.md
-    ;; (transaction 14's table) and Deploy/PureV52/18_MANUAL_add-vestamaker-primal-lane.pact
-    ;; (VestaMakerVault's own probe) -- same reasoning as IGNIS-DIST|*: none of these five is
-    ;; re-derivable after the block it was created in, and all five already exist.
     (defconst VESTA-MINT|GENESIS-BLOCK:integer 800000
         "First block VestaMinter is allowed to fire at all. Its OWN constant, independent of \
         \ OURO|EMISSION-GENESIS-BLOCK / IGNIS-DIST|GENESIS-BLOCK / CUSTODIANS-DRAIN|GENESIS- \
@@ -3300,7 +2579,6 @@
     (defconst VESTA-MINT-LEG|OUROLPFARM:integer 3)
     (defconst VESTA-MINT-LEG|SILVERSTOALPFARM:integer 4)
     (defconst VESTA-MINT-LEG|UNITY:integer 5)
-    ;;{2}
     (defschema VestaEmissionLeg|Schema
         @doc "One distribution obligation, same shape as EmissionLeg|Schema and \
             \ IgnisDistributionLeg|Schema. `kind` is always \"inject\" today -- carried as a \
@@ -3323,11 +2601,8 @@
         @doc "Two gapless high-water marks, same shape as OuroEmission|CursorSchema."
         last-recorded-day:integer
         last-settled-day:integer)
-    ;;{2}
     (deftable VestaEmission:{VestaEmission|Schema})
     (deftable VestaEmission|Cursor:{VestaEmission|CursorSchema})
-    ;;<==========>
-    ;;CAPABILITIES
     (defcap DSP|VESTA-MINTER-RECORD ()
         @doc "Gates minting + writing one day's VESTA emission row. Composes GOV|DSP_ADMIN \
             \ only -- the mint itself is authorized by DSP1's own account guard inside \
@@ -3343,8 +2618,6 @@
         @event
         (compose-capability (GOV|DSP_ADMIN))
     )
-    ;;<=======>
-    ;;FUNCTIONS
     (defun UC_VestaEmissionDay:integer (block-height:integer)
         @doc "Which day-bracket <block-height> falls in, 0 before genesis. Its OWN pure \
             \ compute, deliberately not UC_EmissionDay/UC_IgnisDistributionDay -- same \
@@ -3454,7 +2727,6 @@
             (if (> next (URC_VestaEmissionLastRecorded)) 0 next)
         )
     )
-    ;;Protection: Class 3 — Custom: DSP|VESTA-MINTER-RECORD
     (defun XI_RecordVestaEmission
         (day:integer block-height:integer amount:decimal legs:[object{VestaEmissionLeg|Schema}])
         @doc "Write one day's VESTA emission record and advance the recorded cursor. INSERT, \
@@ -3467,10 +2739,8 @@
             , "legs" : legs })
         (write VestaEmission|Cursor "cursor"
             { "last-recorded-day" : day
-            ;;PRESERVED, never reset: the settled mark is the settlement's own business.
             , "last-settled-day" : (URC_VestaEmissionLastSettled) })
     )
-    ;;Protection: Class 3 — Custom: DSP|VESTA-MINTER-SETTLE
     (defun XI_MarkVestaEmissionLeg (day:integer leg:integer)
         @doc "Record that one leg of one day's emission has been PAID, and advance the \
             \ settled high-water mark if that completed the day. Same co-location safety \
@@ -3495,7 +2765,6 @@
         )
         (write VestaEmission|Cursor "cursor"
             { "last-recorded-day" : (URC_VestaEmissionLastRecorded)
-            ;;Reads the row written one form above, so `settled` already counts this leg.
             , "last-settled-day" :
                 (if (and (URC_VestaEmissionSettled day)
                          (= day (+ 1 (URC_VestaEmissionLastSettled))))
@@ -3614,7 +2883,7 @@
             (with-capability (DSP|VESTA-MINTER-SETTLE day leg)
                 (let
                     (
-                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV17} TS02-C3)
+                        (ref-TS02-C3:module{TalosStageTwo_ClientThreeV18} TS02-C3)
                         (l:object{VestaEmissionLeg|Schema} (UR_VestaEmissionLeg day leg))
                     )
                     (let
@@ -3654,7 +2923,6 @@
                 (r:[decimal] (A_VestaMinterRecord))
             )
             (if (= 0 (length r))
-                ;;THE SAME TWO CASES STEP ZERO REPORTS, worded identically.
                 (if (< (at "block-height" (chain-data)) VESTA-MINT|GENESIS-BLOCK)
                     (format
                         "VestaMinter no-op -- not yet started: block {} of {}, {} block(s)\
@@ -3682,7 +2950,6 @@
             )
         )
     )
-
 )
 
 ;; --- tables for 03_DSP+.pact (11 defined) ---
@@ -3701,4 +2968,605 @@
 ;; (create-table VestaForge|Ledger)
 ;; (create-table VestaEmission)
 ;; (create-table VestaEmission|Cursor)
+
+;; ===== 2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact ==
+(namespace "ouronet-ns")
+(interface OUiFourteenV3
+    @doc "Read surface for the EarningPools SCORE views, client side."
+    (defun URC_14|ScoreKind:string (score-class:integer))
+    (defun URC_14|PoolLabel:string (pool-id:string))
+    (defun URC_14|ScoreDefinition:object (score-id:string))
+    (defun URC_14|TripletRungs:[string] (triplet-id:string))
+    (defun URH_14|AllScoreEntities:[object] ())
+    (defun URC_14|MyScoreInPool:object (account:string pool-id:string score-id:string))
+    (defun URC_14|ScoreEntityFull:object (account:string pool-id:string score-id:string))
+    (defun URH_14|MyPoolIds:[string] (account:string))
+    (defun URH_14|MyScoreEntities:[object] (account:string))
+    (defun URH_14|PoolsForAsset:[string] (asset-id:string))
+    (defun URC_14|LpFarmJoinProgress:object (account:string fvt-id:string lp-id:string))
+)
+(module O-UI-FOURTEEN GOV
+    (implements OUiFourteenV3)
+    (defconst GOV|MD_O-UI-FOURTEEN          (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV ()                          (compose-capability (GOV|O_UI_FOURTEEN_ADMIN)))
+    (defcap GOV|O_UI_FOURTEEN_ADMIN ()      (enforce-guard GOV|MD_O-UI-FOURTEEN))
+    (defun GOV|Demiurgoi ()
+        (let ((ref-DALOS:module{OuronetDalosV3} DALOS)) (ref-DALOS::GOV|Demiurgoi))
+    )
+    (defconst CT_14_SCORE_KINDS:[string] ["lp" "dptf" "dpof" "dpsf" "dpnf"])
+    (defun URC_14|ScoreKind:string (score-class:integer)
+        @doc "The score's asset kind, named. 0 LP, 1 DPTF, 2 DPOF, 3 DPSF, 4 DPNF -- the order \
+            \ `C_IssueLpScore` .. `C_IssueNonFungibleScore` assign. An out-of-range class answers \
+            \ \"unknown\" rather than aborting: this is a display label, and a reader that kills \
+            \ the whole page over one odd row is worse than one that says so."
+        (if (and (>= score-class 0) (< score-class (length CT_14_SCORE_KINDS)))
+            (at score-class CT_14_SCORE_KINDS)
+            "unknown")
+    )
+    (defun URC_14|PoolLabel:string (pool-id:string)
+        @doc "A pool's human label. THE CHAIN STORES NONE -- `AQP|Schema` has no name field, and \
+            \ the id's stem is what the operator typed at issuance, so it is the only human \
+            \ string there is. Same rule the anchors slice uses for an anchor's label."
+        (let ((ref-U|LST:module{StringProcessorV2} U|LST))
+            (at 0 (ref-U|LST::UC_SplitString "-" pool-id))
+        )
+    )
+    (defun URC_14|ScoreDefinition:object (score-id:string)
+        @doc "A score's DEFINITION -- what it is, independent of any account. Shared by the \
+            \ catalogue and by every per-user row, so the two can never disagree about what a \
+            \ score is while disagreeing only about whose numbers are shown."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (let
+                (
+                    (triplet-id:string (ref-SCR::UR_SCR|ScoreTripletId score-id))
+                    (aqpool:string (ref-SCR::UR_SCR|ScoreAqpoolLink score-id))
+                )
+                {"score-id"        : score-id
+                ,"label"           : (URC_14|PoolLabel score-id)
+                ,"owner"           : (ref-SCR::UR_SCR|ScoreOwnerKonto score-id)
+                ,"score-class"     : (ref-SCR::UR_SCR|ScoreClass score-id)
+                ,"kind"            : (URC_14|ScoreKind (ref-SCR::UR_SCR|ScoreClass score-id))
+                ,"precision"       : (ref-SCR::UR_SCR|ScorePrecision score-id)
+                ,"fvt-link"        : (ref-SCR::UR_SCR|ScoreFvtLink score-id)
+                ,"boost-class-link": (ref-SCR::UR_SCR|ScoreBoostClassLink score-id)
+                ,"boost-link"      : (ref-SCR::UR_SCR|ScoreBoostLink score-id)
+                ,"lp-denominator"  : (ref-SCR::UR_SCR|ScoreLpDenominator score-id)
+                ,"deb-boost"       : (ref-SCR::UR_SCR|ScoreDebBoost score-id)
+                ,"in-triplet"      : (ref-SCR::UR_SCR|ScoreTriplet score-id)
+                ,"triplet-id"      : triplet-id
+                ,"true-triplet"    : (if (ref-SCR::URC_TripletExists triplet-id)
+                                         (ref-SCR::UR_SCR|TripletTrueTriplet triplet-id)
+                                         false)
+                ,"aqpool-link"     : aqpool
+                ,"asset-id"        : (if (= aqpool (ref-U|CT::CT_BAR))
+                                         (ref-U|CT::CT_BAR)
+                                         (ref-AQP::UR_AQP|PoolAssetId aqpool))
+                ,"fvt-class"       : (if (= (ref-SCR::UR_SCR|ScoreFvtLink score-id)
+                                            (ref-U|CT::CT_BAR))
+                                         -1
+                                         (ref-RPS::UR_FVT|FvtClass
+                                             (ref-SCR::UR_SCR|ScoreFvtLink score-id)))
+                ,"total-base"      : (ref-SCR::UR_SCR|ScoreTotalBaseScore score-id)
+                ,"total-deb"       : (ref-SCR::UR_SCR|ScoreTotalDebScore score-id)
+                ,"holders"         : (ref-SCR::UR_SCR|ScoreNzsCount score-id)}
+            )
+        )
+    )
+    (defun URC_14|TripletRungs:[string] (triplet-id:string)
+        @doc "A triplet's three score ids in SLOT order. The slots are ids only, NOT boost roles \
+            \ -- the schema says so in as many words -- so bronze/silver/golden here name \
+            \ positions and imply no ranking. Answers an empty list for a non-triplet rather \
+            \ than aborting, so a caller can ask unconditionally."
+        (let ((ref-SCR:module{AcquisitionScoresV15} AQP-SCORE))
+            (if (ref-SCR::URC_TripletExists triplet-id)
+                [(ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id)
+                 (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id)
+                 (ref-SCR::UR_SCR|TripletGoldenScoreId triplet-id)]
+                [])
+        )
+    )
+    (defun URH_14|AllScoreEntities:[object] ()
+        @doc "B view -- every score entity on chain, with its definition and its triplet \
+            \ membership. \
+            \ \
+            \ TRIPLETS ARE DERIVED, NOT ENUMERATED. `SCR|T|Triplet` has no enumerator, but every \
+            \ score carries `triplet-id`, so walking the scores finds every triplet that has a \
+            \ member -- which is every triplet that can matter to anyone. A triplet with no \
+            \ member scores would be invisible here and is also inert."
+        (let ((ref-SCR:module{AcquisitionScoresV15} AQP-SCORE))
+            (map (lambda (s:string)
+                     (let ((def:object (URC_14|ScoreDefinition s)))
+                         (+ def {"rungs": (URC_14|TripletRungs (at "triplet-id" def))})))
+                 (ref-SCR::URH_SCR|AllScoreIds))
+        )
+    )
+    (defun URC_14|MyScoreInPool:object (account:string pool-id:string score-id:string)
+        @doc "One account's standing in ONE score of ONE pool, with the definition alongside. \
+            \ \
+            \ The three figures are BASE, BOOST and the deb-multiplied TOTAL -- see the module \
+            \ header: `boosted-score` is the BOOST, not a running total. `deb-multiplier` is \
+            \ derived rather than read because the chain stores no such field; it is what the \
+            \ tier did to (base + boost), and 1.0 when there is nothing to divide."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+            )
+            (let
+                (
+                    (base:decimal (ref-SCR::UR_U-SCR|UserScoreBaseScore account pool-id score-id))
+                    (boost:decimal (ref-SCR::UR_U-SCR|UserScoreBoostedScore account pool-id score-id))
+                    (deb:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore account pool-id score-id))
+                )
+                (+ (URC_14|ScoreDefinition score-id)
+                   {"pool-id"        : pool-id
+                   ,"pool-label"     : (URC_14|PoolLabel pool-id)
+                   ,"base"           : base
+                   ,"boost"          : boost
+                   ,"final"          : deb
+                   ,"deb-multiplier" : (if (> (+ base boost) 0.0)
+                                           (/ deb (+ base boost))
+                                           1.0)
+                   ,"rungs"          : (URC_14|TripletRungs
+                                           (ref-SCR::UR_SCR|ScoreTripletId score-id))
+                   ,"needs-sync"     : (ref-SCR::URC_U-SCR|UserScoreDebStale account pool-id score-id)})
+            )
+        )
+    )
+    (defun URC_14|ScoreEntityFull:object (account:string pool-id:string score-id:string)
+        @doc "ONE score entity, in full -- the screen behind a row click. \
+            \ \
+            \ It is `URC_14|MyScoreInPool` plus the fields that only a detail view needs, and \
+            \ it is a SEPARATE function for a cost reason rather than a tidiness one: these \
+            \ extra reads are per-entity, and folding them into the shared definition would \
+            \ multiply them across every row of the catalogue and of the A view. \
+            \ \
+            \ WHAT IT CANNOT ANSWER, and the client must not pretend otherwise: \
+            \ \
+            \ - `my-stamped-generation`. `AcquisitionScoresV2` declares \
+            \   `UR_SCR|ScoreVacateGeneration` for the SCORE but no stamped-generation reader \
+            \   for the USER row, so the pair cannot be shown side by side. This is not a loss: \
+            \   `URC_U-SCR|UserScoreDebStale` already answers the only decidable question -- is \
+            \   my row invalidated -- and the raw counters were informational either way. \
+            \ \
+            \ - the BOOST SOURCES and the account's aggregate promille. Those live in AQP-ANK \
+            \   and are the anchors slice's subject; `O-UI-THIRTEEN` answers them. A client \
+            \   wanting both asks for both in ONE request, which costs one round trip, rather \
+            \   than this module reaching across a boundary it has no reason to own."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (+ (URC_14|MyScoreInPool account pool-id score-id)
+               {
+                "can-upgrade"       : (ref-SCR::UR_SCR|ScoreCanUpgrade score-id)
+               ,"can-change-owner"  : (ref-SCR::UR_SCR|ScoreCanChangeOwner score-id)
+               ,"i-am-owner"        : (= account (ref-SCR::UR_SCR|ScoreOwnerKonto score-id))
+               ,"boost-link"        : (ref-SCR::UR_SCR|ScoreBoostLink score-id)
+               ,"total-boosted"     : (ref-SCR::UR_SCR|ScoreTotalBoostedScore score-id)
+               ,"vacate-generation" : (ref-SCR::UR_SCR|ScoreVacateGeneration score-id)
+               ,"my-share-promille" : (let
+                                          (
+                                              (mine:decimal (ref-SCR::UR_U-SCR|UserScoreDebScore
+                                                                account pool-id score-id))
+                                              (whole:decimal (ref-SCR::UR_SCR|ScoreTotalDebScore
+                                                                score-id))
+                                          )
+                                          (if (> whole 0.0)
+                                              (* 1000.0 (/ mine whole))
+                                              -1.0))
+               ,"account"           : account
+               ,"bar"               : (ref-U|CT::CT_BAR)}
+            )
+        )
+    )
+    (defun URH_14|PoolForAsset:string (asset-id:string)
+        @doc "Which AQP pool, if any, carries <asset-id> as its canonical asset -- the REVERSE \
+            \ of `UR_AQP|PoolAssetId`, which AQP-POOL has no index for: a pool row stores its \
+            \ own asset-id keyed BY pool-id, so there is no table that goes the other way. \
+            \ \
+            \ Added 2026-10-11 for the LP console (`RemoveLiquidityTab`), which already resolves \
+            \ the SWPAIR behind an LP token (`SWP::UR_GetLpSwpair`) and needs this to resolve the \
+            \ AQP pool-id too, for `CC_StakeTrueFungible`/`CC_StakeOrtoFungible`'s own `pool-id` \
+            \ parameter. Passing a swpair there instead -- the bug this closes -- aborts with \
+            \ \"No value found in table ... AQP|T|Pool for key: W|...\", because that table is \
+            \ keyed on the AQP pool-id and a swpair string is never one. \
+            \ \
+            \ BAR means no AQP pool wraps this asset -- a real answer, not a missing one: most \
+            \ swapped assets have no AQP pool at all. Scans every pool once; there is no cheaper \
+            \ answer without an index this module does not own. \
+            \ \
+            \ !! IT RETURNS THE FIRST MATCH AND SAYS NOTHING ABOUT THE REST. Two pools may \
+            \ carry one asset -- that is how a holder chooses between farms -- and this picks \
+            \ whichever `URH_AQP|AllPoolIds` lists first. USE `URH_14|PoolsForAsset` unless \
+            \ you already know which pool you mean; filling a stake form from this one sent a \
+            \ real staker's LP to the wrong farm on 2026-11-22."
+        (let*
+            (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (hit:[string]
+                    (filter (lambda (p:string) (= (ref-AQP::UR_AQP|PoolAssetId p) asset-id))
+                            (ref-AQP::URH_AQP|AllPoolIds)))
+            )
+            (if (= (length hit) 0) (ref-U|CT::CT_BAR) (at 0 hit))
+        )
+    )
+    (defun URH_14|PoolsForAsset:[string] (asset-id:string)
+        @doc "EVERY AQP pool carrying <asset-id> as its canonical asset. The plural of \
+            \ `URH_14|PoolForAsset`, and the one a caller with no pool context should use. \
+            \ \
+            \ WHY THE SINGULAR WAS NOT ENOUGH. It ends on `(at 0 hit)` -- the FIRST match, with \
+            \ the rest discarded and nothing said about it. That was right while one asset \
+            \ meant one pool, and wrong from the day a second pool was issued over the same \
+            \ LP: `AQP-POOL` has no uniqueness check on the asset, deliberately, because two \
+            \ pools over one token is how a holder CHOOSES which farm to stake into. \
+            \ \
+            \ WHAT IT COST BEFORE THIS EXISTED, 2026-11-22. `SStoaLpPool` and `DHOuroLp` both \
+            \ carry `W|SSTOA-OURO-WSTOA|LP`. OuronetUI's stake form filled its `pool-id` from \
+            \ the singular, so a staker standing on the SStoaLpPool page staked 1,000,000 \
+            \ frozen LP into `DHOuroLp` instead. NOTHING FAILED: the transaction succeeded, \
+            \ the pre-filled id was displayed as a SYSTEM value, and the pool's own positions \
+            \ tab correctly showed nothing -- because there genuinely was nothing in THAT \
+            \ pool. Every surface told the truth about the wrong pool. \
+            \ \
+            \ AN EMPTY LIST IS A REAL ANSWER, not a missing one -- most swapped assets have no \
+            \ AQP pool at all. Note the difference from the singular, which answers BAR: a \
+            \ caller must not test this for equality with BAR. \
+            \ \
+            \ Scans every pool once, same cost as the singular. There is no cheaper answer \
+            \ without an asset index, which `AQP-POOL` does not own."
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+            )
+            (filter (lambda (p:string) (= (ref-AQP::UR_AQP|PoolAssetId p) asset-id))
+                    (ref-AQP::URH_AQP|AllPoolIds))
+        )
+    )
+    (defun URC_14|LpFarmJoinProgress:object
+        (account:string fvt-id:string lp-id:string)
+        @doc "HOW FAR THIS ACCOUNT HAS GOT towards joining <fvt-id> with <lp-id> -- the resume\
+            \ probe for the four-step registration, answered from CHAIN STATE and nothing else.\
+            \ \
+            \ NO CURSOR IS STORED ANYWHERE, and that is the design. Owner, 2026-12-04: the system has\
+            \ to *`detect if the user has started this and resume from any step`*. A progress counter\
+            \ in the browser is lost with the tab, wrong on a second device, and silently stale if a\
+            \ step was taken by hand -- so completion is DERIVED, by asking the four questions the\
+            \ steps answer. Re-asking always yields truth.\
+            \ \
+            \ THE FOUR STEPS, AND WHAT MAKES EACH ONE DONE:\
+            \   1 a score entity you own whose shape EQUALS the farm template\
+            \   2 an AQP pool over this LP  (ownership follows the ASSET -- see below)\
+            \   3 that pool employs that score\
+            \   4 that score is registered to the farm (pending) or already admitted\
+            \ \
+            \ STEP 2 IS DELIBERATELY NOT `a pool that employs the score` -- that is step 3. A freshly\
+            \ issued pool employs nothing, so folding the two would read an interrupt between them as\
+            \ `step 2 not done` and issue a SECOND POOL over the same LP. The chain permits that\
+            \ (AQP-POOL has no uniqueness check on the asset, on purpose), so nothing downstream would\
+            \ object.\
+            \ \
+            \ POOL OWNERSHIP IS NOT STORED. `URC_AqpOwnerKonto` resolves it FROM THE ASSET, so `a pool\
+            \ I own` reduces to `a pool over an LP I own` -- and the caller already knows it owns the\
+            \ LP, because that is why it is here. The probe therefore does not re-ask.\
+            \ \
+            \ PAIRS, NOT TWO INDEPENDENT SEARCHES. `URH_14|PoolsForAsset`s own @doc records what the\
+            \ independent form cost: two pools over one LP is a legitimate shape, the stake form picked\
+            \ the first, and 1,000,000 frozen LP went into the wrong pool with NOTHING FAILING. So the\
+            \ winner here is the (score, pool) PAIR that is furthest along TOGETHER, and `rivals`\
+            \ reports how many other scores also fit -- an ambiguity the caller must show rather than\
+            \ resolve for the user."
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (ref-SWP:module{SwapperV5} SWP)
+            )
+            (let*
+                (
+                    (bar:string (ref-U|CT::CT_BAR))
+                    (latched:bool (ref-RPS::URC_FvtIzLatched fvt-id))
+                    (buildable:bool (ref-FVT::URC_FarmTemplateBuildable fvt-id))
+                    (tpl:object (if latched (ref-RPS::URC_FarmTemplateFields fvt-id) {}))
+                    (owned:[object]
+                        (filter (lambda (r:object) (= (at "owner" r) account))
+                            (URH_14|AllScoreEntities)))
+                    (ents:[object]
+                        (distinct
+                            (map (lambda (r:object)
+                                (if (at "in-triplet" r)
+                                    { "t": 3, "i": (at "triplet-id" r) }
+                                    { "t": 1, "i": (at "score-id" r) }))
+                                owned)))
+                    (fits:[string]
+                        (if (not latched) []
+                            (map (lambda (r:object) (at "i" r))
+                                (filter (lambda (r:object)
+                                    (= tpl (ref-RPS::URC_ScoreEntityTemplateFields
+                                                (at "t" r) (at "i" r))))
+                                    ents))))
+                    (mine-lp:bool
+                        (= (ref-SWP::UR_OwnerKonto (ref-SWP::UR_GetLpSwpair lp-id)) account))
+                    (pools:[string] (if mine-lp (URH_14|PoolsForAsset lp-id) []))
+                    (joined:[object]
+                        (fold (+) []
+                            (map (lambda (pid:string)
+                                (map (lambda (sid:string) { "s": sid, "p": pid })
+                                    (filter (lambda (sid:string)
+                                        (contains sid (ref-AQP::URC_PoolActiveScoreIds pid)))
+                                        fits)))
+                                pools)))
+                    (registered:[object]
+                        (filter (lambda (r:object)
+                            (or (ref-RPS::URC_FvtPendingExists fvt-id (at "s" r))
+                                (ref-RPS::URC_FvtScoreEntityLinkRowExists fvt-id (at "s" r))))
+                            joined))
+                    (won:object
+                        (if (> (length registered) 0) (at 0 registered)
+                        (if (> (length joined) 0) (at 0 joined)
+                            { "s": (if (> (length fits) 0) (at 0 fits) bar)
+                            , "p": (if (> (length pools) 0) (at 0 pools) bar) })))
+                    (sid:string (at "s" won))
+                    (pid:string (at "p" won))
+                    (lp-scoped:bool (> (length joined) 0))
+                    (admitted:bool
+                        (and lp-scoped (ref-RPS::URC_FvtScoreEntityLinkRowExists fvt-id sid)))
+                    (pending:bool
+                        (and lp-scoped (ref-RPS::URC_FvtPendingExists fvt-id sid)))
+                )
+                { "latched"   : latched
+                , "buildable" : buildable
+                , "step"      : (if (or admitted pending) 4
+                                (if (> (length joined) 0) 3
+                                (if (> (length pools) 0) 2
+                                (if (> (length fits) 0) 1 0))))
+                , "score-id"  : sid
+                , "pool-id"   : pid
+                , "pending"   : pending
+                , "admitted"  : admitted
+                , "rival-scores" : (length fits)
+                , "rival-pools"  : (length pools)
+                , "owns-lp"      : mine-lp
+                }
+            )
+        )
+    )
+    (defun URH_14|MyPoolIds:[string] (account:string)
+        @doc "Every pool this account is a BENEFICIARY in, across all four asset kinds, deduped. \
+            \ Four scans, one per tracker table -- there is no single staking table and a pool \
+            \ can hold legs of more than one kind, so a stake in any of them puts the account in \
+            \ that pool exactly once."
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+            )
+            (distinct
+                (map (lambda (r:object) (at "pool-id" r))
+                     (+ (+ (ref-AQP::URH_AQP|DptfStakesByBeneficiary account)
+                           (ref-AQP::URH_AQP|DpofStakesByBeneficiary account))
+                        (+ (ref-AQP::URH_AQP|DpsfStakesByBeneficiary account)
+                           (ref-AQP::URH_AQP|DpnfStakesByBeneficiary account)))))
+        )
+    )
+    (defun URH_14|MyScoreEntities:[object] (account:string)
+        @doc "A view -- every score this account holds a position in, one row per \
+            \ (pool, score) pair. \
+            \ \
+            \ ONE ROW PER PAIR, NOT PER SCORE, because the chain keys the standing that way: the \
+            \ same score in two pools is two independent positions with two independent numbers, \
+            \ and summing them here would hide which pool to act on. \
+            \ \
+            \ VERY HEAVY -- four cross-pool scans, then a point read per (pool x score slot). \
+            \ `/local` only, and it needs a generous gas limit; the anchors slice's \
+            \ `URH_13|MyAnchorableAssets` measured above 150,000 and this reaches further."
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+            )
+            (filter (lambda (r:object) (> (at "final" r) 0.0))
+                (fold (+) []
+                    (map (lambda (p:string)
+                             (map (lambda (s:string) (URC_14|MyScoreInPool account p s))
+                                  (ref-AQP::URC_PoolActiveScoreIds p)))
+                         (URH_14|MyPoolIds account))))
+        )
+    )
+)
+
+;; ===== 2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact ===
+(namespace "ouronet-ns")
+;; OUiFifteenV2: already deployed and unchanged -- see LIVE_INTERFACES
+
+(module O-UI-FIFTEEN GOV
+    (implements OUiFifteenV2)
+    (defconst GOV|MD_O-UI-FIFTEEN           (keyset-ref-guard (GOV|Demiurgoi)))
+    (defcap GOV ()                          (compose-capability (GOV|O_UI_FIFTEEN_ADMIN)))
+    (defcap GOV|O_UI_FIFTEEN_ADMIN ()       (enforce-guard GOV|MD_O-UI-FIFTEEN))
+    (defun GOV|Demiurgoi ()
+        (let ((ref-DALOS:module{OuronetDalosV3} DALOS)) (ref-DALOS::GOV|Demiurgoi))
+    )
+    (defun URC_15|OracleConfig:object ()
+        @doc "The two PROTOCOL-WIDE oracle settings, which are not per-vault: whether external \
+            \ oracle checking is on at all, and the freshness horizon in seconds. Cheap -- no \
+            \ scan -- so unlike everything else here this one is safe inside a `try`."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            {"enabled-globally" : (ref-RPS::UR_ExternalOracle)
+            ,"window-seconds"   : (ref-RPS::UR_OracleValidity)}
+        )
+    )
+    (defun URC_15|EffectiveCapture:decimal (fvt-id:string score-entity-id:string)
+        @doc "The capture weight that actually counts at inject: the stored weight, or 0.0 when \
+            \ the global oracle is ON and the member's last write is older than the validity \
+            \ window. MIRRORS `RPS::URC_MemberEffectiveCapture`, which is module-only and so \
+            \ unreachable by modref -- see this file's header for why mirroring beat bumping \
+            \ `AcquisitionRewardPerShareV9`, and note that the test asserts EQUALITY with the \
+            \ original rather than plausibility."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+            )
+            (ref-RPS::URC_MemberEffectiveCapture fvt-id score-entity-id)
+        )
+    )
+    (defun URC_15|AgencyPool:string (score-entity-id:string)
+        @doc "The acquisition pool behind an agency, or empty when its rungs are not employed. \
+            \ \
+            \ A TRIPLET HAS NO POOL LINK -- `UR_SCR|ScoreAqpoolLink` is keyed by SCORE id and a \
+            \ triplet groups three of them. Measured against chain: the link resolves for \
+            \ `AncientHoldingsBronze-...` and answers nothing for the triplet containing it. The \
+            \ three rungs are admitted to one pool as a unit, so the first answers for all. \
+            \ \
+            \ RESOLVED HERE RATHER THAN FROM THE CALLER'S STAKES, which was the first cut: that \
+            \ only reveals the pool to someone already holding a position in it, and the user who \
+            \ needs the id is the one deciding whether to take one."
+        (let
+            (
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+            )
+            (let ((parts:[string] (ref-U|LST::UC_SplitString "|" score-entity-id)))
+                (if (< (length parts) 2)
+                    ""
+                    (try "" (ref-SCR::UR_SCR|ScoreAqpoolLink (at 1 parts)))
+                )
+            )
+        )
+    )
+    (defun URC_15|Agency:object (fvt-id:string agency:object)
+        @doc "One agency row, enriched. Takes the raw row from `URH_DSA|AgenciesOfVault` rather \
+            \ than re-reading it, so the per-vault and per-operator panels share one shape and \
+            \ one definition of what an agency looks like on screen. \
+            \ \
+            \ `oracle-ts` is returned RAW. The age in seconds is the UI's to compute, because \
+            \ only the caller knows what 'now' is for the frame it is rendering -- a reader that \
+            \ baked in `block-time` would hand back a number that is already stale."
+        (let
+            (
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-DSA:module{DsaV9} AQP-DSA)
+                (see:string (at "score-entity-id" agency))
+            )
+            {"score-entity-id"          : see
+            ,"operator-konto"           : (at "operator-konto" agency)
+            ,"fee-per-mille"            : (at "fee-per-mille" agency)
+            ,"nodes"                    : (at "nodes" agency)
+            ,"uptime"                   : (at "uptime" agency)
+            ,"capture-units-ideal"      : (ref-DSA::URC_CaptureUnits fvt-id see)
+            ,"capture-weight-effective" : (URC_15|EffectiveCapture fvt-id see)
+            ,"quintessence"             : (ref-DSA::URC_AgencyQuintessence see)
+            ,"oracle-ts"                : (ref-RPS::UR_FVT-SEL|OracleTs fvt-id see)
+            ,"pool-id"                  : (URC_15|AgencyPool see)}
+        )
+    )
+    (defun URH_15|Vaults:[object] ()
+        @doc "Every delegation vault, one row per screen row. `open-gate` is DERIVED, not read: \
+            \ it is `unit-score / 2` and is stored nowhere. `agency-count` costs one select per \
+            \ vault, which is what makes the vault list a `URH_` rather than a point read."
+        (let
+            (
+                (ref-DSA:module{DsaV9} AQP-DSA)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+            )
+            (map
+                (lambda (v:string)
+                    (let ((u:integer (ref-DSA::UR_DSA-TMP|UnitScore v)))
+                        {"fvt-id"       : v
+                        ,"unit-score"   : u
+                        ,"open-gate"    : (/ u 2)
+                        ,"active"       : (ref-DSA::UR_DSA-TMP|Active v)
+                        ,"oracle-on"    : (ref-FVT::UR_FVT|OracleOn v)
+                        ,"agency-count" : (length (ref-DSA::URH_DSA|AgenciesOfVault v))}
+                    )
+                )
+                (ref-DSA::URH_DSA|AllVaultIds)
+            )
+        )
+    )
+    (defun URH_15|AgenciesOfVault:[object] (fvt-id:string)
+        @doc "Every agency inside one delegated aggregator, enriched for display."
+        (let
+            (
+                (ref-DSA:module{DsaV9} AQP-DSA)
+            )
+            (map (lambda (a:object) (URC_15|Agency fvt-id a))
+                 (ref-DSA::URH_DSA|AgenciesOfVault fvt-id))
+        )
+    )
+    (defun URH_15|MineToRun:[object] (operator:string)
+        @doc "Every agency <operator> runs, across ALL vaults -- the operator's own view. \
+            \ Carries `fvt-id` and the vault's `active` flag, which the per-vault panel does not \
+            \ need and this one cannot work without: the caller has no vault context here."
+        (let
+            (
+                (ref-DSA:module{DsaV9} AQP-DSA)
+            )
+            (map
+                (lambda (a:object)
+                    (let ((f:string (at "fvt-id" a)))
+                        (+ {"fvt-id"       : f
+                           ,"vault-active" : (ref-DSA::UR_DSA-TMP|Active f)}
+                           (URC_15|Agency f (+ a {"operator-konto": operator})))
+                    )
+                )
+                (ref-DSA::URH_DSA|AgenciesOfOperator operator)
+            )
+        )
+    )
+    (defun URH_15|MyDelegatedPools:[object] (account:string)
+        @doc "The account's SF stakes with each pool's active score slots attached -- the raw \
+            \ material for 'my delegation in this agency'. \
+            \ \
+            \ RECONSTRUCTED FROM THE OTHER SIDE, because there is nothing to look up: an agency \
+            \ stores no pool-id and a triplet has no pool link. This is the identical walk \
+            \ O-UI-FOURTEEN uses for 'my scores' and for the identical reason. The caller \
+            \ intersects `score-ids` with the agency triplets it already holds; doing that join \
+            \ here would mean scanning every vault again to learn which triplets exist."
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+            )
+            (map
+                (lambda (r:object)
+                    {"pool-id"   : (at "pool-id" r)
+                    ,"dpsf-id"   : (at "dpsf-id" r)
+                    ,"balance"   : (at "balance" r)
+                    ,"score-ids" : (ref-AQP::URC_PoolActiveScoreIds (at "pool-id" r))}
+                )
+                (ref-AQP::URH_AQP|DpsfStakesByBeneficiary account)
+            )
+        )
+    )
+    (defun URH_15|Delegation:object (account:string)
+        @doc "The whole delegated view in one call -- what `aqpSource.delegation()` binds to. \
+            \ \
+            \ NOT `try`-WRAPPED, and it cannot be: it reaches three scans, and a `try` body runs \
+            \ in read-only mode where `keys` and `select` are disallowed (RULES rule 5). Every \
+            \ part below is also exposed on its own, so a caller that wants one panel is not \
+            \ obliged to pay for the page."
+        (let
+            (
+                (vaults:[object] (URH_15|Vaults))
+            )
+            {"vaults"             : vaults
+            ,"agencies-by-vault"  : (map (lambda (v:object)
+                                            {"fvt-id"   : (at "fvt-id" v)
+                                            ,"agencies" : (URH_15|AgenciesOfVault (at "fvt-id" v))})
+                                         vaults)
+            ,"my-delegated-pools" : (URH_15|MyDelegatedPools account)
+            ,"oracle"             : (URC_15|OracleConfig)}
+        )
+    )
+)
 

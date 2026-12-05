@@ -62,7 +62,7 @@
 
 (namespace "ouronet-ns")
 
-(interface OUiFourteenV2
+(interface OUiFourteenV3
     @doc "Read surface for the EarningPools SCORE views, client side."
 
     ;;THE WHOLE SURFACE IS DECLARED HERE, DELIBERATELY, AND THIS IS THE ONE CHANCE TO DO IT.
@@ -72,10 +72,13 @@
     ;;would force a V2 bump for a function only the UI calls, by name, at /local. Its own
     ;;source carries the note.
     ;;
-    ;;`OUiFourteenV2` has NOT been deployed, so every function the client actually calls is
-    ;;declared now while that is still possible. A bare `object` return is fine in an interface
-    ;;(13 declares two); the rule that keeps a function module-only is `object{Schema}` for a
-    ;;schema defined in the MODULE, and this module defines no schemas at all.
+    ;;`OUiFourteenV2` IS now live -- it shipped with PureV34 -- so this is V3, and the rule
+    ;;above is why: `URC_14|LpFarmJoinProgress` could not be added to V2 in place. A bare
+    ;;`object` return is fine in an interface (13 declares two); the rule that keeps a function
+    ;;module-only is `object{Schema}` for a schema defined in the MODULE, and this module
+    ;;defines no schemas at all. CORRECTED 2026-12-04: the previous wording read "has NOT
+    ;;been deployed", which was true when V2 was written and stopped being true the
+    ;;day it shipped. A comment that states a deploy fact is a comment that expires.
     (defun URC_14|ScoreKind:string (score-class:integer))
     (defun URC_14|PoolLabel:string (pool-id:string))
     (defun URC_14|ScoreDefinition:object (score-id:string))
@@ -89,12 +92,16 @@
     ;;two -- see its doc. This returns them all; the singular stays for consumers that have a
     ;;pool context already and only want the common case.
     (defun URH_14|PoolsForAsset:[string] (asset-id:string))
+    ;;ADDED IN V3, and it is what forced the bump. The LP-to-farm join is a CHAINED set of
+    ;;four transactions sent from the UI, so the runner needs one read that says which of them
+    ;;have already landed -- derived from chain state, never tracked.
+    (defun URC_14|LpFarmJoinProgress:object (account:string fvt-id:string lp-id:string))
 )
 
 (module O-UI-FOURTEEN GOV
 
     ;;{0}  IMPLEMENTERS
-    (implements OUiFourteenV2)
+    (implements OUiFourteenV3)
 
     ;;{1}  GOVERNANCE
     (defconst GOV|MD_O-UI-FOURTEEN          (keyset-ref-guard (GOV|Demiurgoi)))
@@ -139,9 +146,9 @@
             \ score is while disagreeing only about whose numbers are shown."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-RPS:module{AcquisitionRewardPerShareV15} RPS)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
             )
             (let
@@ -233,7 +240,7 @@
             \ -- the schema says so in as many words -- so bronze/silver/golden here name \
             \ positions and imply no ranking. Answers an empty list for a non-triplet rather \
             \ than aborting, so a caller can ask unconditionally."
-        (let ((ref-SCR:module{AcquisitionScoresV14} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV15} AQP-SCORE))
             (if (ref-SCR::URC_TripletExists triplet-id)
                 [(ref-SCR::UR_SCR|TripletBronzeScoreId triplet-id)
                  (ref-SCR::UR_SCR|TripletSilverScoreId triplet-id)
@@ -250,7 +257,7 @@
             \ score carries `triplet-id`, so walking the scores finds every triplet that has a \
             \ member -- which is every triplet that can matter to anyone. A triplet with no \
             \ member scores would be invisible here and is also inert."
-        (let ((ref-SCR:module{AcquisitionScoresV14} AQP-SCORE))
+        (let ((ref-SCR:module{AcquisitionScoresV15} AQP-SCORE))
             (map (lambda (s:string)
                      (let ((def:object (URC_14|ScoreDefinition s)))
                          (+ def {"rungs": (URC_14|TripletRungs (at "triplet-id" def))})))
@@ -267,7 +274,7 @@
             \ tier did to (base + boost), and 1.0 when there is nothing to divide."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
             )
             (let
                 (
@@ -320,7 +327,7 @@
             \   than this module reaching across a boundary it has no reason to own."
         (let
             (
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
             )
             (+ (URC_14|MyScoreInPool account pool-id score-id)
@@ -430,6 +437,168 @@
             )
             (filter (lambda (p:string) (= (ref-AQP::UR_AQP|PoolAssetId p) asset-id))
                     (ref-AQP::URH_AQP|AllPoolIds))
+        )
+    )
+
+    (defun URC_14|LpFarmJoinProgress:object
+        (account:string fvt-id:string lp-id:string)
+        @doc "HOW FAR THIS ACCOUNT HAS GOT towards joining <fvt-id> with <lp-id> -- the resume\
+            \ probe for the four-step registration, answered from CHAIN STATE and nothing else.\
+            \ \
+            \ NO CURSOR IS STORED ANYWHERE, and that is the design. Owner, 2026-12-04: the system has\
+            \ to *`detect if the user has started this and resume from any step`*. A progress counter\
+            \ in the browser is lost with the tab, wrong on a second device, and silently stale if a\
+            \ step was taken by hand -- so completion is DERIVED, by asking the four questions the\
+            \ steps answer. Re-asking always yields truth.\
+            \ \
+            \ THE FOUR STEPS, AND WHAT MAKES EACH ONE DONE:\
+            \   1 a score entity you own whose shape EQUALS the farm template\
+            \   2 an AQP pool over this LP  (ownership follows the ASSET -- see below)\
+            \   3 that pool employs that score\
+            \   4 that score is registered to the farm (pending) or already admitted\
+            \ \
+            \ STEP 2 IS DELIBERATELY NOT `a pool that employs the score` -- that is step 3. A freshly\
+            \ issued pool employs nothing, so folding the two would read an interrupt between them as\
+            \ `step 2 not done` and issue a SECOND POOL over the same LP. The chain permits that\
+            \ (AQP-POOL has no uniqueness check on the asset, on purpose), so nothing downstream would\
+            \ object.\
+            \ \
+            \ POOL OWNERSHIP IS NOT STORED. `URC_AqpOwnerKonto` resolves it FROM THE ASSET, so `a pool\
+            \ I own` reduces to `a pool over an LP I own` -- and the caller already knows it owns the\
+            \ LP, because that is why it is here. The probe therefore does not re-ask.\
+            \ \
+            \ PAIRS, NOT TWO INDEPENDENT SEARCHES. `URH_14|PoolsForAsset`s own @doc records what the\
+            \ independent form cost: two pools over one LP is a legitimate shape, the stake form picked\
+            \ the first, and 1,000,000 frozen LP went into the wrong pool with NOTHING FAILING. So the\
+            \ winner here is the (score, pool) PAIR that is furthest along TOGETHER, and `rivals`\
+            \ reports how many other scores also fit -- an ambiguity the caller must show rather than\
+            \ resolve for the user."
+        (let
+            (
+                (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
+                (ref-RPS:module{AcquisitionRewardPerShareV16} RPS)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (ref-SWP:module{SwapperV5} SWP)
+            )
+            (let*
+                (
+                    (bar:string (ref-U|CT::CT_BAR))
+                    (latched:bool (ref-RPS::URC_FvtIzLatched fvt-id))
+                    ;;CAN A SCORE EVEN BE BUILT? Latched, and the template still names the
+                    ;;exemplar the boost wiring is derived from. A farm can be latched and
+                    ;;unbuildable, which is a THIRD state the caller has to show -- not
+                    ;;"step 1 pending" and not "all done".
+                    (buildable:bool (ref-FVT::URC_FarmTemplateBuildable fvt-id))
+                    (tpl:object (if latched (ref-RPS::URC_FarmTemplateFields fvt-id) {}))
+                    ;;STEP 1 CANDIDATES — scores this account OWNS whose shape equals the
+                    ;;template, by the farm's OWN comparison rather than a second opinion.
+                    ;;
+                    ;;OWNED, NOT HELD, and the first version got this exactly backwards. It
+                    ;;used `URH_14|MyScoreEntities`, whose own @doc says *"every score this
+                    ;;account HOLDS A POSITION IN"* -- and a score issued one transaction ago
+                    ;;has no position in anything, so step 1 could never be detected as done.
+                    ;;Measured in the fixture: Emma OWNED a freshly built score and that reader
+                    ;;answered zero rows. The resume would have rebuilt her score for ever.
+                    ;;
+                    ;;A TRIPLET IS ONE CANDIDATE, NOT THREE. Its rungs are three rows sharing a
+                    ;;`triplet-id`, and the ENTITY the farm admits is the triplet -- so rows in
+                    ;;a triplet collapse to that id at type 3, and a loose score stands alone
+                    ;;at type 1. `distinct` because the three rungs would otherwise each offer
+                    ;;the same triplet.
+                    (owned:[object]
+                        (filter (lambda (r:object) (= (at "owner" r) account))
+                            (URH_14|AllScoreEntities)))
+                    (ents:[object]
+                        (distinct
+                            (map (lambda (r:object)
+                                (if (at "in-triplet" r)
+                                    { "t": 3, "i": (at "triplet-id" r) }
+                                    { "t": 1, "i": (at "score-id" r) }))
+                                owned)))
+                    (fits:[string]
+                        (if (not latched) []
+                            (map (lambda (r:object) (at "i" r))
+                                (filter (lambda (r:object)
+                                    (= tpl (ref-RPS::URC_ScoreEntityTemplateFields
+                                                (at "t" r) (at "i" r))))
+                                    ents))))
+                    ;;STEP 2 CANDIDATES — pools over this LP, BUT ONLY IF THEY ARE THIS
+                    ;;ACCOUNT'S. Ownership of a class-0 pool resolves to the LP's swap-pair
+                    ;;owner (`URC_AqpOwnerKontoFromClassAndAsset`), so the question is whether
+                    ;;<account> owns the pair -- it is never stored on the pool row.
+                    ;;
+                    ;;THE FIRST VERSION SKIPPED THIS and asked only whether a pool EXISTS over
+                    ;;the LP. Equivalent for the caller the flow is built for, who owns the LP
+                    ;;by definition -- and wrong for everyone else: <<2P-R1c>> had a stranger
+                    ;;reading STEP 2 on three pools none of which were theirs, which would have
+                    ;;sent them to resume at step 3 against somebody else's pool.
+                    (mine-lp:bool
+                        (= (ref-SWP::UR_OwnerKonto (ref-SWP::UR_GetLpSwpair lp-id)) account))
+                    (pools:[string] (if mine-lp (URH_14|PoolsForAsset lp-id) []))
+                    ;;STEP 3 — the PAIRS that are actually joined, searched together.
+                    (joined:[object]
+                        (fold (+) []
+                            (map (lambda (pid:string)
+                                (map (lambda (sid:string) { "s": sid, "p": pid })
+                                    (filter (lambda (sid:string)
+                                        (contains sid (ref-AQP::URC_PoolActiveScoreIds pid)))
+                                        fits)))
+                                pools)))
+                    ;;STEP 4 — of those, the one the farm already knows about.
+                    (registered:[object]
+                        (filter (lambda (r:object)
+                            (or (ref-RPS::URC_FvtPendingExists fvt-id (at "s" r))
+                                (ref-RPS::URC_FvtScoreEntityLinkRowExists fvt-id (at "s" r))))
+                            joined))
+                    ;;THE WINNER: furthest along TOGETHER. A registered pair beats a merely
+                    ;;joined one; a joined pair beats a loose score; a loose score beats
+                    ;;nothing. Never "the first score" and "the first pool" resolved apart.
+                    (won:object
+                        (if (> (length registered) 0) (at 0 registered)
+                        (if (> (length joined) 0) (at 0 joined)
+                            { "s": (if (> (length fits) 0) (at 0 fits) bar)
+                            , "p": (if (> (length pools) 0) (at 0 pools) bar) })))
+                    (sid:string (at "s" won))
+                    (pid:string (at "p" won))
+                    ;;REGISTRATION ONLY COUNTS WHEN IT IS *THIS LP'S*. Both flags are gated on
+                    ;;the winner having come from `joined` -- a pair whose pool carries this LP.
+                    ;;
+                    ;;WITHOUT THAT GATE A SPARE SCORE ANSWERS FOR A LP IT HAS NOTHING TO DO
+                    ;;WITH. Step 1 is deliberately not LP-scoped (a fitting score you already
+                    ;;own IS usable here, and a freshly built one has no pool and therefore no
+                    ;;LP association at all), so `won` can fall back to a loose score -- and if
+                    ;;that loose score happens to be admitted via ANOTHER pool, the unscoped
+                    ;;form reports STEP 4 for an LP on which nothing has been done. Measured:
+                    ;;ANHD owns `SStoaLpPower`, admitted to this farm through its own pool, and
+                    ;;<<LFJ-3>> read `admitted: true` against a brand-new OURO/VST pair.
+                    (lp-scoped:bool (> (length joined) 0))
+                    (admitted:bool
+                        (and lp-scoped (ref-RPS::URC_FvtScoreEntityLinkRowExists fvt-id sid)))
+                    (pending:bool
+                        (and lp-scoped (ref-RPS::URC_FvtPendingExists fvt-id sid)))
+                )
+                { "latched"   : latched
+                , "buildable" : buildable
+                ;;THE STEP ALREADY COMPLETED, 0..4. The caller resumes at `step + 1`.
+                , "step"      : (if (or admitted pending) 4
+                                (if (> (length joined) 0) 3
+                                (if (> (length pools) 0) 2
+                                (if (> (length fits) 0) 1 0))))
+                , "score-id"  : sid
+                , "pool-id"   : pid
+                , "pending"   : pending
+                , "admitted"  : admitted
+                ;;AMBIGUITY, SURFACED NOT RESOLVED. More than one fitting score, or more than
+                ;;one pool over this LP, means the probe PICKED one -- and the user should be
+                ;;told rather than have a choice made quietly on their behalf.
+                , "rival-scores" : (length fits)
+                , "rival-pools"  : (length pools)
+                ;;WHETHER THE LP IS EVEN THEIRS. A false here explains a step of 0 or 1 that
+                ;;would otherwise look like "nothing done yet" on a farm full of pools.
+                , "owns-lp"      : mine-lp
+                }
+            )
         )
     )
 

@@ -78,6 +78,24 @@ ADMIN_BAND = re.compile(r"^(?:[A-Za-z0-9|_-]*\|)?(?:AA|A|AAp|Ap|UM)_")
 # "we'll do it next round" is not a reason; put it in the round instead.
 # ---------------------------------------------------------------------------------------------
 EXCEPTIONS = {
+    ("1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact", "A_RepairLanePot"):
+        "IT CANNOT BE MOVED -- reason 2. The write it performs, WU_RpsGlobal|AvailableRewards, "
+        "is behind `require-capability (SECURE)`, a capability only this module can grant. A "
+        "top-level block in the round can `acquire-module-admin` but cannot acquire SECURE, so "
+        "it physically cannot set the field. The alternative -- exposing an XE_ and calling it "
+        "from a sibling -- would put a permanent cross-module door on the reward books to avoid "
+        "a one-shot, which is worse surface for the same outcome. "
+        "WHAT IT REPAIRS: a lane whose `available-rewards` has diverged from the tokens the "
+        "shared AQP|SC_NAME custody account actually holds. Written 2026-12-05 for "
+        "`OuroLpFarm|OURO`, which stood at -156.499164994671775788496640 after overpaying "
+        "191.686907837766101012401524 out of sibling lanes. It MOVES NO TOKENS -- the transfer "
+        "is a plain DPTF op the owner makes unaided -- and exists because an inject cannot "
+        "repair a book (it raises the pot AND the claims by the same amount, leaving the gap "
+        "exactly where it was). "
+        "IT IS NOT A DEAD-SURFACE EXEMPTION. `UC_CapToPot` now refuses to fund anything from a "
+        "negative pot, so any future divergence STOPS at the lane instead of draining siblings "
+        "-- and the only way back from that state is this door. Retiring it would mean a lane "
+        "could enter a condition the contract can detect and cannot leave.",
     ("1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact", "A_MigrateLiquidFunds"):
         "NOT A ONE-SHOT. A permanent operational entrypoint that moves the LiquidStaking float to "
         "a new STOA account -- an op the operator may need again at any time, gated on GAP being "

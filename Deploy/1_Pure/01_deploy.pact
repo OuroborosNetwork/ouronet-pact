@@ -1,8 +1,8 @@
 ;; ---------------------------------------------------------------------------
-;; OURONET DEPLOY -- file 1 of 28
-;; This is STEP 1 of 29 in the full sequence (see Deploy/MANIFEST.md).
+;; OURONET DEPLOY -- file 1 of 23
+;; This is STEP 1 of 24 in the full sequence (see Deploy/MANIFEST.md).
 ;; NOTHING precedes it.
-;; 14 source file(s), 164,020 gas measured in the REPL gas model, 316,927 bytes
+;; 19 source file(s), 288,979 gas measured in the REPL gas model, 340,178 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact
@@ -19,8 +19,13 @@
 ;;   1_SOVEREIGN/STAGE_01/1_Utilities/06_U_INT.pact
 ;;   1_SOVEREIGN/STAGE_01/1_Utilities/07_U_DEC.pact
 ;;   1_SOVEREIGN/STAGE_01/1_Utilities/08_U_DALOS.pact
+;;   1_SOVEREIGN/STAGE_01/1_Utilities/09_U_ATS.pact
+;;   1_SOVEREIGN/STAGE_01/1_Utilities/10_U_DPTF.pact
+;;   1_SOVEREIGN/STAGE_01/1_Utilities/11_U_VST.pact
+;;   1_SOVEREIGN/STAGE_01/1_Utilities/12_U_SWP.pact
+;;   1_SOVEREIGN/STAGE_01/1_Utilities/13_U_BFS.pact
 ;;
-;; TOTAL: 13 interface(s), 9 module(s), 11 table(s)
+;; TOTAL: 18 interface(s), 14 module(s), 11 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact
 ;;      interface  StoaPolicyV1
@@ -69,6 +74,21 @@
 ;;      module     U|DEC
 ;;   -- 1_SOVEREIGN/STAGE_01/1_Utilities/08_U_DALOS.pact
 ;;      module     U|DALOS
+;;   -- 1_SOVEREIGN/STAGE_01/1_Utilities/09_U_ATS.pact
+;;      interface  UtilityAtsV3
+;;      module     U|ATS
+;;   -- 1_SOVEREIGN/STAGE_01/1_Utilities/10_U_DPTF.pact
+;;      interface  UtilityDptfV2
+;;      module     U|DPTF
+;;   -- 1_SOVEREIGN/STAGE_01/1_Utilities/11_U_VST.pact
+;;      interface  UtilityVstV3
+;;      module     U|VST
+;;   -- 1_SOVEREIGN/STAGE_01/1_Utilities/12_U_SWP.pact
+;;      interface  UtilitySwpV3
+;;      module     U|SWP
+;;   -- 1_SOVEREIGN/STAGE_01/1_Utilities/13_U_BFS.pact
+;;      interface  BreadthFirstSearchV2
+;;      module     U|BFS
 ;;
 ;; Paste this whole file as ONE transaction. It needs the Ouronet admin signature
 ;; and the `ouronet-ns` namespace, which the first line sets.
@@ -77,14 +97,7 @@
 (namespace "ouronet-ns")
 
 ;; ===== 0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact ==============
-;;<=========================================================================>
-;;|| FILE  0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact
-;;||
-;;|| The INTER-MODULE POLICY contract, declared on the STOA side so a module
-;;|| that lives on every chain can implement it.
-;;<=========================================================================>
 (namespace "stoa-ns")
-
 (interface StoaPolicyV1
     @doc "The policy / inter-module-communication contract, mirrored into `stoa-ns` from \
         \ `ouronet-ns.OuronetPolicyV2`. Same two schemas, same eight functions, same \
@@ -116,38 +129,12 @@
         \ the canonical policy contract inside `ouronet-ns`; nothing about it changes. This \
         \ mirror exists for modules that must exist OUTSIDE chain 0, and today that is UNITY \
         \ alone."
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;
-    ;;TWO TABLES, AND THEY ARE NOT TWO SHAPES OF THE SAME THING -- the reasoning is
-    ;;`OuronetPolicyV2`'s and is not repeated here, because a copy of an argument is a copy
-    ;;that drifts. Read it there. In short: `P|S` backs a KEYED table answering "give me THE
-    ;;guard called X", and `P|MS` backs a SINGLE row holding a LIST, answering "is ANY of my
-    ;;registered peers in scope right now?" -- the hot path behind every `P|UEV_IMC`.
-    ;;
-    ;;THE FIELD NAMES ARE `policy` AND `m-policies`, matching the original exactly. They are
-    ;;the on-chain row shapes of tables UNITY already carries, so a rename here would be a
-    ;;silent schema change to live data rather than a cosmetic choice.
     (defschema P|S
         policy:guard
     )
     (defschema P|MS
         m-policies:[guard]
     )
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
     (defun P|UR:guard (policy-name:string)
         @doc "Reads a Policy from the local module Policy Table"
     )
@@ -175,41 +162,10 @@
     (defun P|UEV_IMC ()
         @doc "Defines the Intermodule Guards"
     )
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
 
 ;; ===== 0_Stoa/unity/0_Interfaces/05_StoaAccountReaderV1.pact =======
-;;<=========================================================================>
-;;|| FILE  0_Stoa/unity/0_Interfaces/05_StoaAccountReaderV1.pact
-;;||
-;;|| The THREE Ouronet account readers the Vesta Vault needs, declared on the
-;;|| STOA side so their TYPE resolves on a chain that has no DALOS.
-;;<=========================================================================>
 (namespace "stoa-ns")
-
 (interface StoaAccountReaderV1
     @doc "The Ouronet account questions the Unity Vesta Vault has to ask, declared as a \
         \ `stoa-ns` type. Implemented by `ouronet-ns.DALOS` and by nothing else. \
@@ -256,10 +212,6 @@
         \ THE SIGNATURES ARE DALOS'S, COPIED NOT DESIGNED. They match \
         \ `OuronetDalosV3` exactly, including `UEV_EnforceAccountExists` having no declared \
         \ return type -- a tidier signature here would simply fail to be implemented."
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
     (defun UR_AccountGuard:guard (account:string)
         @doc "The Ouronet account's governor guard -- what proves ownership of a claim."
     )
@@ -270,7 +222,6 @@
             \ stored copy would keep paying the old one. This is the reason the vault needs a \
             \ live DALOS at collect time rather than a value written down once."
     )
-    ;;{5.4}  Validate [UEV/CAP]
     (defun UEV_EnforceAccountExists (dalos-account:string)
         @doc "Aborts unless the Ouronet account is real and activated. \
             \ \
@@ -280,25 +231,10 @@
             \ stay exact either way -- but that share is stranded, and no surface in the \
             \ module can release it."
     )
-
 )
 
 ;; ===== 0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact ==============
-;;<=========================================================================>
-;;|| FILE  0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact
-;;||
-;;|| The contract between `coin` and UNITY: how a Stoa block height becomes a
-;;|| Unity emission, and how that emission is minted.
-;;||
-;;|| WHY IT EXISTS AT ALL. Every cross-module call in this system goes through
-;;|| a MODULE REFERENCE -- `(ref-coin:module{stoa-ns.fungible-v1} coin)` and
-;;|| its fifteen siblings -- so that a caller couples to an interface rather
-;;|| than to a module body. Before this file, `XE_Mint` and `URC_Emissions`
-;;|| belonged to no interface, which meant `coin` could not reach them AT ALL
-;;|| by the house pattern. The emission existed and nothing could mint it.
-;;<=========================================================================>
 (namespace "stoa-ns")
-
 (interface UnityMakerV1
     @doc "The MAKER half of UNITY -- emission and mint, and nothing else. \
         \ \
@@ -321,31 +257,15 @@
         \ and the AQP pools, not `coin` -- so it is a separate interface, `UnityVestaVaultV1`. \
         \ Splitting them means `coin` binds the mint without binding a vault it has no business \
         \ knowing about, and a vault-side revision does not force a `coin` redeploy."
-
-    ;;<=========================================================================>
-    ;;{1}  SCHEMAS
-    ;;<=========================================================================>
-    ;;DEFINED HERE, NOT IN THE MODULE, AND THAT IS FORCED. `URC_Emissions` returns
-    ;;`object{UnityEmissionSchema}`. The repo's interface object-return rule says a function
-    ;;returning a schema the IMPLEMENTING MODULE owns must stay out of the interface, because
-    ;;the interface loads before the module's schemas exist. The rule's other horn is this one:
-    ;;move the schema INTO the interface and the function may be declared. UNITY then writes
-    ;;`object{stoa-ns.UnityMakerV1.UnityEmissionSchema}`, exactly as it already writes
-    ;;`object{stoa-ns.fungible-v1.account-details}` for `details`.
     (defschema UnityEmissionSchema
         @doc "Everything a coinbase needs for one Unity block, and nothing it has to re-derive."
-        unity-block-height:integer      ;;stoa height - 1,000,000
-        block-emission:decimal          ;;EVERYTHING minted at this height
-        stake-emission:decimal          ;;the 90% part -- lands in the Vesta Vault, CHAIN 0 ONLY
-        chains:integer                  ;;chain count AT THE TIME OF COMPUTATION
-        chain-emission:decimal          ;;what ONE chain credits its producer
-        foundation-emission:decimal     ;;an Era's 500,000,000 premine, UNSPLIT, to the foundation
+        unity-block-height:integer      
+        block-emission:decimal          
+        stake-emission:decimal          
+        chains:integer                  
+        chain-emission:decimal          
+        foundation-emission:decimal     
     )
-
-    ;;<=========================================================================>
-    ;;{2}  FUNCTIONS
-    ;;<=========================================================================>
-    ;;  [URC]
     (defun URC_Emissions:object{UnityEmissionSchema} (stoa-height:integer)
         @doc "The emission record for the Stoa block <stoa-height>. \
             \ \
@@ -357,8 +277,6 @@
             \ PURE. It reads the chain count and the curve constants, writes nothing, and may \
             \ be called by anyone to preview any height, past or future."
     )
-
-    ;;  [XE]
     (defun XE_Mint:string (account:string guard:guard amount:decimal)
         @doc "Create <amount> Unity and credit it to <account>. The ONLY function in the module \
             \ that increases supply. \
@@ -376,19 +294,7 @@
 )
 
 ;; ===== 0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact =========
-;;<=========================================================================>
-;;|| FILE  0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact
-;;||
-;;|| The contract between OURONET and the Unity Vesta Vault: how a Score is
-;;|| bound to the vault, how staking weight is pushed into it, and how the
-;;|| accrued Unity comes back out.
-;;||
-;;|| THE DIRECTION OF THE DEPENDENCY IS THE POINT. UNITY must not know AQP --
-;;|| it deploys BETWEEN Stage 1 and Stage 2 precisely so that it cannot. AQP
-;;|| and the Stage 2 Talos know UNITY, through this interface and nothing else.
-;;<=========================================================================>
 (namespace "stoa-ns")
-
 (interface UnityVestaVaultV1
     @doc "The VAULT half of UNITY -- a reward-per-share pot fed by the 90% stake emission and \
         \ by every transfer fee, paid out in proportion to a Score's staking weights. \
@@ -420,19 +326,6 @@
         \ \
         \ The `XI_` internals and the `WW_` writers are absent for the ordinary reason: they \
         \ are this module's private hands on its own tables."
-
-    ;;<=========================================================================>
-    ;;{1}  CAPABILITIES
-    ;;<=========================================================================>
-    ;;DECLARED SO THAT CONFORMANCE IS MACHINE-CHECKED. A client composing a signature names
-    ;;these caps directly -- `(stoa-ns.UNITY.UVV|COLLECT "my-account")` -- so their SHAPE is
-    ;;part of the public contract even though a capability cannot be acquired through a modref.
-    ;;Declaring them here means a parameter list that drifts breaks the load rather than
-    ;;breaking a wallet.
-    ;;
-    ;;`UVV|NATIVE-AUTOMATIC` IS NOT HERE, ON PURPOSE. It owns the vault's Unity pot and its
-    ;;only protection is that nothing outside the module can acquire it. Exporting it would be
-    ;;exporting the key to the rewards.
     (defcap UVV|INJECT:bool (amount:decimal)
         @doc "Gate for putting Unity into the vault."
         @event
@@ -450,11 +343,6 @@
             \ pusher is a module and not a signer."
         @event
     )
-
-    ;;<=========================================================================>
-    ;;{2}  FUNCTIONS
-    ;;<=========================================================================>
-    ;;  [UR] -- the vault
     (defun UR_UVV|ScoreId:string ()
         @doc "The Score this vault currently pays out against, or \"\" when none is linked."
     )
@@ -487,8 +375,6 @@
         @doc "The rps <ouronet-account> accrues UP TO: the live vault rps while its epoch is \
             \ current, the closed rps of its epoch once a Score ejection has moved on."
     )
-
-    ;;  [UR] -- the participant
     (defun UR_UVV|UserScore:decimal (ouronet-account:string)
         @doc "The participant's staking weight, as last pushed by `XB_UVV|Sync`."
     )
@@ -512,8 +398,6 @@
             \ exact figure while only the floored figure moves, and the grain between them is \
             \ swept to `zombie-rewards`, where the next injection redistributes it to everyone."
     )
-
-    ;;  [UR] -- the fee tally
     (defun UR_UnityFeeInjected:decimal ()
         @doc "Total transfer fee that has reached the vault, ever. The VOLUME PROXY. \
             \ \
@@ -528,8 +412,6 @@
             \ VOLUNTARY INJECTIONS ARE EXCLUDED. A donation is not volume, and counting it \
             \ would let anyone inflate the figure by injecting to themselves."
     )
-
-    ;;  [URH] -- the heavy audit
     (defun URH_UVV|ScoreAudit:object ()
         @doc "A read-only reconciliation of the vault against its own invariants: weight drift \
             \ between the participants and the vault total, and books-drift between \
@@ -538,8 +420,6 @@
             \ HEAVY, AND NEVER ON A WRITE PATH. It iterates every participant. It exists to be \
             \ asserted against in tests and read by an operator, not to be called by code."
     )
-
-    ;;  [XB]
     (defun XB_UVV|Sync:string (ouronet-account:string new-score:decimal)
         @doc "Set <ouronet-account>'s staking weight to <new-score> -- an ABSOLUTE value, not a \
             \ delta. Settles what the old weight earned first, then switches. \
@@ -553,8 +433,6 @@
             \ keyed by OURONET account. It DOES require the account to be an activated Ouronet \
             \ account, which only DALOS can attest."
     )
-
-    ;;  [XE]
     (defun XE_UVV|LinkScore:string (score-id:string)
         @doc "Bind the vault to <score-id>. Refused unless no Score is currently linked -- \
             \ eject first, then link, so that a swap reads as the two acts it is. \
@@ -566,8 +444,6 @@
             \ check them lives in Stage 2, where both this vault and the Score module are \
             \ visible."
     )
-
-    ;;  [A]
     (defun A_UVV|EjectScore:string ()
         @doc "Unlink the current Score and retire every participant's claim to it. \
             \ \
@@ -582,8 +458,6 @@
             \ ADDING one is an Ouronet-admin act on the Talos side, because only Stage 2 can \
             \ check the conditions that make a Score safe to link."
     )
-
-    ;;  [C]
     (defun C_UVV|Inject:string (unity-account:string amount:decimal)
         @doc "Move <amount> of Unity from <unity-account> into the vault, to be shared out \
             \ across the current participants in proportion to their weights. \
@@ -606,14 +480,7 @@
 )
 
 ;; ===== 0_Stoa/unity/0_Interfaces/03_UnityWrapV1.pact ===============
-;;<=========================================================================>
-;;|| FILE  0_Stoa/unity/0_Interfaces/03_UnityWrapV1.pact
-;;||
-;;|| The contract for the WRAPPED-UNITY PEG: how native Unity is released back
-;;|| to a redeemer, and how a wrapped transfer's burned fee reaches the vault.
-;;<=========================================================================>
 (namespace "stoa-ns")
-
 (interface UnityWrapV1
     @doc "The peg between native Unity and its Ouronet DPTF wrapper. \
         \ \
@@ -639,7 +506,6 @@
         \ TWO CONSUMERS, ONE INTERFACE. `LIQUID` for the unwrap, `TFT` for the fee. They are \
         \ split across modules but not across concerns -- both are the peg -- so they share an \
         \ interface rather than getting one each."
-
     (defun XE_WrapDeposit:string (depositor:string amount:decimal)
         @doc "Take <amount> of native Unity from <depositor> into the backing, UNTAXED. \
             \ \
@@ -657,7 +523,6 @@
             \ AUTHORISED BY THE DEPOSITOR, not the caller: the depositor's own guard is \
             \ enforced, so a wrapper cannot deposit somebody else's Unity."
     )
-
     (defun XE_UnwrapWithdraw:string (receiver:string receiver-guard:guard amount:decimal)
         @doc "Release <amount> of native Unity from the backing to <receiver>. \
             \ \
@@ -673,7 +538,6 @@
             \ <receiver-guard> IS FOR CREATION, NOT AUTHORISATION, the same shape as `XE_Mint`: \
             \ a holder who wrapped from an account since swept to zero must still redeem."
     )
-
     (defun XE_SettleWrappedFee:string (amount:decimal)
         @doc "Move <amount> of native Unity from the backing into the fee destination. \
             \ \
@@ -692,7 +556,6 @@
 
 ;; ===== 0_Stoa/unity/01_UNITY.pact ==================================
 (namespace "stoa-ns")
-
 (module UNITY GOVERNANCE
     @doc "UNITY -- the staking money of StoaChain, and the Vesta Vault it funds. \
         \ \
@@ -719,49 +582,14 @@
         \ design: a single paused block would break `unity-height = stoa-height - 1,000,000` for \
         \ ever and nothing could repair it. So every branch reachable from the mint RETURNS; \
         \ none enforces. An abort there stops the chain."
-
-    ;;THE INTER-MODULE CONTRACT. `coin` must be able to call UNITY's mint from `coinbase`, and
-    ;;`coinbase` HAS NO SIGNER -- so the gate cannot be a signature. The policy guard chain is
-    ;;satisfied by a CAPABILITY GUARD being in scope on the call stack, which is exactly what
-    ;;`(with-capability (UNITY|MINT) (UNITY::XE_Mint ...))` provides. IMC is direction-agnostic;
-    ;;nothing in it cares which module is "forward".
-    ;;
-    ;;IT IS `stoa-ns.StoaPolicyV1`, NOT `ouronet-ns.OuronetPolicyV2`, AND THAT IS LOAD-TIME
-    ;;NECESSITY RATHER THAN PREFERENCE. This module is deployed on all ten StoaChain chains;
-    ;;`OuronetPolicyV2` is declared inside `01_DALOS.pact` and so exists on chain 0 alone
-    ;;(mainnet, 2026-11-22: `describe-module` succeeds on chain 0, absent on 1, 2 and 5). An
-    ;;`implements` of a missing interface is fatal at LOAD, so naming the Ouronet original made
-    ;;UNITY undeployable off chain 0. `StoaPolicyV1` is a faithful mirror -- same two schemas,
-    ;;same eight functions, same field names -- in a namespace that is on every chain.
-    ;;
-    ;;COMMENTING THE `implements` OUT WAS TRIED AND IS WORSE THAN USELESS. UNITY loads without
-    ;;it, and so do its consumers -- then a consumer's `module{...OuronetPolicyV2}` bind of this
-    ;;module dies at CALL time with `Runtime typecheck failure, argument is modref`. Conformance
-    ;;is checked on the VALUE, not on whether the function names line up. The only thing the
-    ;;four sovereign consumers call on that modref is `P|A_AddIMP`, so every `P|A_DefineUnity`
-    ;;would abort AFTER a green round.
     (implements stoa-ns.StoaPolicyV1)
     (implements stoa-ns.fungible-v1)
     (implements stoa-ns.fungible-xchain-v1)
     (implements stoa-ns.stoic-fungible-v1)
     (implements stoa-ns.stoic-bulk-fungible-v2)
-    ;;UNITY'S OWN TWO. The four above are the carried fungible surface; these are what makes
-    ;;this module UNITY rather than another fungible. They are SEPARATE because their consumers
-    ;;are separate -- `coin` binds the Maker and must not be made to know about a vault, while
-    ;;Ouronet's Stage 2 binds the Vault and has no business minting.
     (implements stoa-ns.UnityMakerV1)
     (implements stoa-ns.UnityVestaVaultV1)
     (implements stoa-ns.UnityWrapV1)
-
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;<=========================================================================>
-    ;;
-    ;;THE SAME KEYSETS AS `coin`, deliberately. Two modules sit on the
-    ;;coinbase path; ONE key governs them. That removes the only genuine advantage the
-    ;;in-module variant had -- a single governance surface -- at no cost.
     (defconst STOA|MasterOne                        "stoa-ns.stoa_master_one")
     (defconst STOA|MasterTwo                        "stoa-ns.stoa_master_two")
     (defconst STOA|MasterThree                      "stoa-ns.stoa_master_three")
@@ -769,18 +597,11 @@
     (defconst STOA|MasterFive                       "stoa-ns.stoa_master_five")
     (defconst STOA|MasterSix                        "stoa-ns.stoa_master_six")
     (defconst STOA|MasterSeven                      "stoa-ns.stoa_master_seven")
-
-    ;;{G4}  capabilities
-    ;;<=========================================================================>
     (defcap GOVERNANCE ()
         (compose-capability (GOV|STOA_MASTERS))
     )
     (defcap GOV|STOA_MASTERS ()
         @event
-        ;;SECURE IS COMPOSED SO THE `W_` WRITERS BELOW THIS PATH ARE REACHABLE. Every writer
-        ;;is SECURE-gated without exception (StoicSyntax Sec7.18), so a capability that leads
-        ;;to a write must carry SECURE or the write is unreachable rather than merely
-        ;;unauthorised.
         (compose-capability (SECURE))
         (enforce-one
             "Stoa Masters Permission not satisfied"
@@ -795,16 +616,6 @@
             ]
         )
     )
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;<=========================================================================>
-    ;;
-    ;;WHY UNITY CARRIES THIS AT ALL. `coin.coinbase` calls into UNITY to mint, and a coinbase has
-    ;;no signer, so the gate has to be satisfiable from the CALL STACK rather than from a
-    ;;signature. A `create-capability-guard` is exactly that: `coin` registers a guard built from
-    ;;its own capability, and `(with-capability (coin.UNITY|MINT) (UNITY::...))` satisfies it.
-    ;;
     (defun P|Info ()                                    (at 0 ["InterModulePolicies"]))
     (defconst P|I                                       (P|Info))
     (deftable P|T:{stoa-ns.StoaPolicyV1.P|S})
@@ -823,30 +634,6 @@
             mp
         )
     )
-    ;;<=========================================================================>
-    ;;THE CRITICAL MIRROR -- a SECOND inter-module chain, for the one guard that must never
-    ;;change.
-    ;;
-    ;;WHY TWO CHAINS AND NOT ONE. Three functions here are reachable from other modules, and
-    ;;they do not deserve the same treatment:
-    ;;
-    ;;  XE_Mint              `coin.coinbase` calls it. A wrong or missing guard means NO BLOCK
-    ;;                       PRODUCTION, and a spurious one means uncontrolled minting. It must
-    ;;                       be fixed before the chain runs and never movable afterwards.
-    ;;  XB_UVV|Sync          whichever module pushes Score weights -- which may legitimately be
-    ;;                       replaced as the scoring side evolves.
-    ;;  XE_UVV|LinkScore     the Stage 2 Talos orchestrator, likewise.
-    ;;
-    ;;ONE SEALED CHAIN FORCED THE WORST CASE ON ALL THREE. Sealing to protect the mint also
-    ;;froze the other two for ever -- and because `A_SealImp` is irreversible in both directions,
-    ;;sealing before the Talos guard was registered would have left the vault unlinkable to any
-    ;;Score, permanently, by anyone. That is a deploy-ordering trap with no recovery.
-    ;;
-    ;;SO THE LATCH IS SCOPED TO WHAT NEEDS IT. This chain holds the mint's guard and seals
-    ;;one-way; the ordinary `P|` chain below keeps its standard, mutable behaviour for
-    ;;everything else. The interface surface is untouched -- `OuronetPolicyV2` sees exactly the
-    ;;`P|` functions it declares, and this mirror is additional.
-    ;;<=========================================================================>
     (defun P|UEV_IMC-Critical ()
         @doc "The gate on UNITY's CRITICAL surface -- today, the mint and nothing else. \
             \ \
@@ -967,104 +754,23 @@
             "UNITY defines no outbound inter-module policies"
         )
     )
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;<=========================================================================>
-    ;;THE CRITICAL CHAIN'S OWN TABLE. Deliberately a PLAIN table of this module's own, not a
-    ;;second use of `P|MT`: the interface owns `P|T`/`P|MT` and their semantics, and overloading
-    ;;them would make a standard reader of `StoaPolicyV1` report a chain that is not the one
-    ;;actually gating the mint.
     (deftable UNITY|CriticalIMP:{stoa-ns.StoaPolicyV1.P|MS})
-    ;;<=========================================================================>
-    ;;{GEN-EMISSION-BEGIN}
-    ;;<=========================================================================>
-    ;;{U}  UNITY EMISSION -- the seven-fold camel, in closed form
-    ;;
-    ;;  GENERATED by REPL/tools/_unityemission.py. DO NOT EDIT BY HAND: every
-    ;;  constant below is a 40-decimal seed or an apex residual, this code mints
-    ;;  for ever and has no kill switch, and a single transposed digit in an apex
-    ;;  changes one block in every 637 for the life of the chain.
-    ;;
-    ;;  A block's reward is  100 + AREA_RATIO * height(block).  `height` is a camel
-    ;;  fractal: 15 wedges (A..O) composed seven-at-a-time into 15 camel grades
-    ;;  (PU..W). Locating a block is a DESCENT of at most 9 levels through a fixed
-    ;;  table -- constant time, no recursion, no iteration over data. That shape is
-    ;;  the only reason this curve can live in Pact.
-    ;;
-    ;;  NODE INDEX SPACE: wedges A..O are 0..14, camels PU..W are 15..29, so
-    ;;  "is this a wedge?" is the single test (< node 15).
-    ;;<=========================================================================>
-
-    ;;ERA -- 7^7 * 637 blocks. One White camel; the curve repeats identically after it.
     (defconst UNITY|ERA:integer                  524596891)
-    ;;PURPLE -- blocks in the smallest interval, and the unit the descent locates. A
-    ;;block's position splits into (which interval, where inside it) by dividing by this.
     (defconst UNITY|PURPLE:integer               637)
     (defconst UNITY|PREMINE:decimal              500000000.0)
     (defconst UNITY|ERA-EMISSION:decimal         99999500000000.0)
-    ;;THE ROUNDING RESIDUE OF A WHOLE ERA, so the total is EXACT rather than nearly
-    ;;right.
-    ;;
-    ;;Every block floors to 12 decimals, and A SUM OF FLOORS IS NOT THE FLOOR OF A SUM:
-    ;;524,596,891 blocks each shed up to 1e-12, so the curve lands 0.000262297788 short
-    ;;of 99,999,500,000,000. The figure is measured exhaustively -- every block of a
-    ;;full Era summed -- by `_unityera.py --verify`, which re-derives it in minutes.
-    ;;
-    ;;Two properties make it usable rather than merely known: it is exactly
-    ;;representable at 12 decimals, so paying it introduces no new rounding; and the
-    ;;curve repeats identically every Era, so one constant closes every Era for ever.
     (defconst UNITY|ERA-DUST:decimal             0.000262297788)
-    ;;THE PEAK, by exhaustive argmax over a full Era: one block, no ties. Declared
-    ;;because it is a published figure, and a reader should be able to check it against
-    ;;the contract rather than against a document.
     (defconst UNITY|PEAK-BLOCK:integer           101230320)
     (defconst UNITY|PEAK-REWARD:decimal          363280.028626142501)
-    ;;WHERE THE RESIDUE IS PAID: AT THE TIP -- the single highest-paying block of an
-    ;;Era.
-    ;;
-    ;;The Era total is identical wherever one constant is added, so the only question is
-    ;;where the correction can be SEEN. THE CAMEL IS SYMMETRIC AT ITS TAILS: block 1 and
-    ;;block 524,596,891 both pay 100.004552323460, and block 2 and block 524,596,890
-    ;;both pay 100.013656970381. A residue parked on an Era's last block is therefore
-    ;;INDISTINGUISHABLE from the ordinary curve -- nothing in the value would reveal it.
-    ;;The peak is the one block in 524,596,891 whose value is unique, so a correction
-    ;;placed there is self-evident to anyone reading the chain.
-    ;;
-    ;;`UC_UnityEmission` is the CURVE and returns the published peak figure either way.
-    ;;Only `UC_UnityBlockTotal` -- what is actually MINTED -- carries the residue.
-    ;;
-    ;;KEYED ON THE INDEX, NEVER ON A REWARD VALUE. The original Go implementation fires
-    ;;its closing dust correction by testing `BR == HighestComputedBR`, a constant that
-    ;;is NOT the maximum, so it fires at the wrong block. Locating a position by
-    ;;comparing decimals is the bug -- and here it would be a tempting one, because the
-    ;;tip genuinely IS identifiable by value. Use the index.
-    ;;DERIVED, not a second literal. `UNITY|PEAK-BLOCK` is a FACT about the curve;
-    ;;`UNITY|DUST-BLOCK` is the DECISION to pay the residue there. Writing the decision
-    ;;in terms of the fact says exactly that, and means the two can never drift apart
-    ;;by someone editing one of two identical literals.
     (defconst UNITY|DUST-BLOCK:integer           UNITY|PEAK-BLOCK)
-    ;;START-BR -- the curve's floor. A block pays this PLUS the scaled height, so the
-    ;;very first and very last blocks of an Era pay almost exactly this.
     (defconst UNITY|START-BR:decimal             100.0)
     (defconst UNITY|DECIMALS:integer             12)
-    ;;The three 40-decimal seeds (Cryptoplasm-Core BlockChainParameters.go).
     (defconst UNITY|BASE-AREA:decimal            0.7412804842563701273935785745772150152399)
     (defconst UNITY|BASE-HEIGHT:decimal          1.4825609685127402547871571491544300304798)
     (defconst UNITY|AREA-RATIO:decimal           0.0061411618911384368190200232738753822284)
-
-    ;;SPAN -- how many 637-block intervals each node covers. A WEDGE is one interval by
-    ;;definition, so the first fifteen entries are 1; a camel grade covers seven times
-    ;;its child, so the rest climb 1,7,49,...,823543. The descent uses this to decide
-    ;;whether a block falls inside a run or past it: `span = SPAN[child] * count`.
     (defconst UNITY|SPAN:[integer]
         [1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 7 7 49 49 343 343 2401 2401 16807 16807 117649 117649 823543]
     )
-    ;;RISE -- how far the curve has climbed (or fallen) by the END of each node, relative
-    ;;to where it started. THIS IS WHAT MAKES THE DESCENT CONSTANT TIME: stepping over a
-    ;;run of entire sub-camels adds `count * RISE[child]` in one multiplication instead
-    ;;of summing their millions of blocks. Negative for the DOWN grades (PD, ID, BD, ...),
-    ;;which is why the camel returns to its floor at an Era's end.
     (defconst UNITY|RISE:[decimal]
         [
             909.7302802947269378763139749440449711467316
@@ -1099,15 +805,9 @@
             -0.0000000000000000000000000000000000009493
         ]
     )
-    ;;PEAK-INDEX -- where each wedge's apex sits inside its 637 blocks, 1-based. It is
-    ;;the branch point of `UC_UnityWedgeValue`: below it the wedge rises, at it the value
-    ;;is the stored apex, above it the wedge falls.
     (defconst UNITY|PEAK-INDEX:[integer]
         [626 72 474 448 157 339 357 465 417 410 380 414 381 508 191]
     )
-    ;;APEX -- the value AT each wedge's peak index. Not computed from the rise/fall lines:
-    ;;it is the RESIDUAL that makes the wedge's total area come out exactly right, which
-    ;;is why it is a stored constant rather than a formula.
     (defconst UNITY|APEX:[decimal]
         [
             926.6368792463187524595525240796216190462843
@@ -1127,9 +827,6 @@
             281.7017430571879573158485318744846501128118
         ]
     )
-    ;;WEDGE-RISE -- each wedge's net height change end to end. Positive wedges climb,
-    ;;negative ones fall; the falling branch of `UC_UnityWedgeValue` adds it so the wedge
-    ;;lands at the right height for whatever follows.
     (defconst UNITY|WEDGE-RISE:[decimal]
         [
             909.7302802947269378763139749440449711467316
@@ -1149,10 +846,6 @@
             -380.1281559433085894190653590677886632087970
         ]
     )
-    ;;RUNS -- the camel tree itself. One row per grade PU..W, in the order PU,PD,IU,ID,
-    ;;BU,BD,GU,GD,YU,YD,OU,OD,RU,RD,W, each an ordered list of `[child count]` pairs
-    ;;meaning "then `count` copies of node `child`". Every grade is exactly seven camels
-    ;;of the grade below, spread across these runs. Row 15 (W) is a whole Era.
     (defconst UNITY|RUNS:[[[integer]]]
         [
             [[0 1]]
@@ -1172,97 +865,24 @@
             [[27 1] [25 2] [23 3] [21 1] [19 2] [17 1] [15 3] [14 1] [16 3] [18 5] [20 4] [22 5] [24 3] [26 4] [28 5]]
         ]
     )
-    ;;{GEN-EMISSION-END}
-    ;;<=========================================================================>
-    ;;THE FEE ACCOUNTS. Written BELOW the generated region on purpose: these five constants were
-    ;;first placed next to UNITY|DECIMALS, which sits INSIDE `{GEN-EMISSION-BEGIN}`/`{END}`, and
-    ;;the next `_unityemission.py --write` would have deleted them without a word -- taking the
-    ;;escrow and vault account identities with it. The generator's staleness check is what caught
-    ;;that. Nothing hand-written belongs between those markers.
-    ;;
-    ;;THE HOME CHAIN. The Vesta Vault lives on chain 0, so a fee taken anywhere else cannot be
-    ;;injected where it is taken -- the entire escrow mechanism exists to answer that.
     (defconst UNITY|HOME-CHAIN:string            "0")
-    ;;
-    ;;THE ESCROW POT, capability-guarded so no key can ever reach it. EVERY Unity fee lands
-    ;;here, on every chain. Chain 0's is drained by the vault's `inject`; the others are carried
-    ;;to chain 0 by cross-chain traffic first.
-    ;;
-    ;;EACH IS THE SAME STRING ON EVERY CHAIN, AND THAT IS THE POINT. A capability guard hashes
-    ;;the module, the capability name and its arguments; the chain is NOT an input, so all twenty
-    ;;chains derive the identical account. The BALANCES are per-chain, because each chain has its
-    ;;own `coin-table` and the same key names a different row on each. One name, twenty
-    ;;independent pots, nothing to initialise per chain, and no way for two chains to disagree
-    ;;about where the fees went.
     (defconst UNITY|ESCROW-GUARD:guard           (create-capability-guard (UNITY|ESCROW)))
     (defconst UNITY|ESCROW-POOL:string           (create-principal UNITY|ESCROW-GUARD))
-    ;;<=========================================================================>
-    ;;THE WRAP BACKING. Every unit of WRAPPED Unity on the Ouronet side is one unit of native
-    ;;Unity held here. `Unity DPTF supply == this account's balance` is the peg, and
-    ;;`URH_UnitySupplyAudit` checks it.
-    ;;
-    ;;WHY CUSTODY IS UNITY'S AND NOT LIQUID'S, when LIQUID already owns a `c:` account backing
-    ;;WSTOA and UrStoa and the wrap logic is otherwise the same shape. Because of the FEE, not
-    ;;the wrap. A wrapped-Unity transfer burns its volumetric fee on the Ouronet side, and the
-    ;;matching native Unity has to reach the Vesta Vault IN THE SAME TRANSACTION or the peg is
-    ;;briefly wrong. That settlement happens in `TFT::XI_CreditPrimaryFee` -- module 09 --
-    ;;while LIQUID is module 12. TFT cannot acquire `LIQUID|NATIVE-AUTOMATIC`, cannot call
-    ;;LIQUID, and cannot be reordered past LIQUID's own dependencies. Whoever holds the
-    ;;backing must be reachable from 09, and UNITY is, because it now deploys before Core.
-    ;;
-    ;;LIQUID STILL DOES THE WRAPPING. Depositing needs no capability at all -- the wrapper
-    ;;transfers the user's native Unity in, authorised by the user's own guard -- so only the
-    ;;withdraw and the fee settle are entrypoints here.
     (defconst UNITY|WRAP-GUARD:guard             (create-capability-guard (UNITY|WRAP)))
     (defconst UNITY|WRAP-KONTO:string            (create-principal UNITY|WRAP-GUARD))
-    ;;<=========================================================================>
-    ;;THE FEE TALLY -- how much transfer fee has actually reached the Vesta Vault, and in how
-    ;;many events. OBSERVABILITY, NOT ACCOUNTING: nothing prices off it, nothing is paid from
-    ;;it, and a reader that under-counts misreports a statistic rather than losing money. The
-    ;;money itself is accounted by `unity-supply` and audited by `URH_UnitySupplyAudit`.
-    ;;
-    ;;IT LIVES ON CHAIN 0 AND NOWHERE ELSE, because that is where the vault is. A fee raised on
-    ;;chain 5 is escrowed there and tallied only when it finally ARRIVES -- carried across by a
-    ;;departing transfer -- so the figure is network-wide volume that has settled, not chain-0
-    ;;volume. Read it on any other chain and it is zero: correct, and not an error.
-    ;;
-    ;;A SEPARATE TABLE RATHER THAN A FIELD ON THE VAULT ROW, and that is the load-bearing
-    ;;choice. `A_UVV|EjectScore` rewrites the vault row wholesale through `UDC_UVV|VaultData`
-    ;;to retire a Score -- weights to zero, epoch bumped. A volume statistic must SURVIVE that:
-    ;;swapping which Score earns says nothing about how much has moved. On the vault row it
-    ;;would have been reset by an unrelated admin act, and the reset would have looked like a
-    ;;quiet period rather than a bug.
     (defschema UnityFeeTallySchema
         @doc "Cumulative fee value that has reached the vault, and the number of arrivals."
-        fee-injected:decimal        ;;total Unity of FEE that landed in the vault, ever
-        fee-events:integer          ;;how many arrivals -- `injected / events` is the mean
+        fee-injected:decimal        
+        fee-events:integer          
     )
     (deftable UNITY|FeeTally:{UnityFeeTallySchema})
-    ;;<=========================================================================>
     (defschema UnitySealSchema
         @doc "A one-way latch over the inter-module guard chain."
         sealed:bool
     )
     (deftable UNITY|SealTable:{UnitySealSchema})
-    ;;<=========================================================================>
     (defconst UNITY|GENESIS-STOA-HEIGHT:integer     1000000)
     (defconst UNITY|FOUNDATION:string               "stoa-foundation")
-    ;;`UnityEmissionSchema` USED TO BE DEFINED HERE and now lives in `stoa-ns.UnityMakerV1`.
-    ;;That is forced, not stylistic: `URC_Emissions` returns it, and a function returning a
-    ;;schema the IMPLEMENTING MODULE owns cannot be declared in an interface at all -- the
-    ;;interface loads before the module's schemas exist. Moving the schema into the interface
-    ;;is the other horn of that rule, and it is the same shape as `details` already returning
-    ;;`object{stoa-ns.fungible-v1.account-details}`.
-    ;;<=========================================================================>
-    ;;  THE FUNGIBLE SURFACE -- carried from `coin` (00_StoaSandbox/coin.pact).
-    ;;  90 of coin's 207 definitions, closed under reference. The rest are absent
-    ;;  deliberately:
-    ;;    UrStoa VAULT   -- the MODEL for Unity's own vault, adapted, never inherited
-    ;;    UrStoa TOKEN   -- Unity has NO UR-companion token at all
-    ;;    GAS            -- Unity is not the gas token; STOA is
-    ;;    chain-level    -- coinbase/genesis/remediate/allocations belong to `coin`
-    ;;    STOA emission  -- wall-clock, chain-count immune; Unity's is BLOCK-indexed
-    ;;<=========================================================================>
     (defschema coin-schema
         @doc "\
             \ The STOA contract token schema"
@@ -1289,7 +909,7 @@
         source-chain:string
         carried:decimal
     )
-    (deftable coin-table:{coin-schema})             ;;<ORIGINAL>
+    (deftable coin-table:{coin-schema})             
     (deftable LocalSupply:{stoa-ns.stoic-fungible-v1.LocalSupplySchema})
     (defconst COIN_CHARSET                          CHARSET_LATIN1
         "The default coin contract character set"
@@ -1305,15 +925,9 @@
     )
     (defconst CSK                                   (CoinSupplyKey))
     (defconst STOA_PREC                             MINIMUM_PRECISION)
-    ;;
     (defconst MAX_BULK_BATCH                        5000
         "Maximum recipients per bulk transfer call"
     )
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  true / composes only true
-    ;;<=========================================================================>
     (defcap SECURE ()
         true
     )
@@ -1343,37 +957,19 @@
             \ hand every caller the drain."
         true
     )
-
-    ;;{C3}  custom, composing
     (defcap CREDIT (receiver:string)
         @doc "Capability for managing crediting operations"
-        ;;SECURE IS COMPOSED HERE, not only in X_TRANSFER. DEBIT and CREDIT are the two
-        ;;capabilities that gate the balance writers, and they are acquired DIRECTLY on
-        ;;paths that never touch X_TRANSFER -- the cross-chain steps are exactly that.
-        ;;Relying on the composing parent to supply SECURE made the writers reachable on
-        ;;the local path and unreachable on the cross-chain one.
         (compose-capability (SECURE))
         (enforce (!= receiver "") "valid receiver")
     )
-    ;;
-    ;;<=========================================================================>
-    ;;CAPABILITIES
     (defcap UPDATE-LOCAL-SUPPLY:bool ()
         @doc "Required for Local Supply Update"
-        ;;SECURE IS COMPOSED SO THE `W_` WRITERS BELOW THIS PATH ARE REACHABLE. Every writer
-        ;;is SECURE-gated without exception (StoicSyntax Sec7.18), so a capability that leads
-        ;;to a write must carry SECURE or the write is unreachable rather than merely
-        ;;unauthorised.
         (compose-capability (SECURE))
         true
     )
     (defcap ROTATE (account:string)
         @doc "Autonomously managed capability for guard rotation"
         @event
-        ;;SECURE IS COMPOSED SO THE `W_` WRITERS BELOW THIS PATH ARE REACHABLE. Every writer
-        ;;is SECURE-gated without exception (StoicSyntax Sec7.18), so a capability that leads
-        ;;to a write must carry SECURE or the write is unreachable rather than merely
-        ;;unauthorised.
         (compose-capability (SECURE))
         true
     )
@@ -1381,10 +977,6 @@
         @doc "Gate for the inter-module MINT. Holds every check `XE_Mint` needs, so the \
             \ defun body is writes only."
         @event
-        ;;SECURE IS COMPOSED SO THE `W_` WRITERS BELOW THIS PATH ARE REACHABLE. Every writer
-        ;;is SECURE-gated without exception (StoicSyntax Sec7.18), so a capability that leads
-        ;;to a write must carry SECURE or the write is unreachable rather than merely
-        ;;unauthorised.
         (compose-capability (SECURE))
         (UEV_Account account)
         (UEV_Amount amount "Mint amount must be positive")
@@ -1407,17 +999,6 @@
     (defcap BULK_TRANSFER_DETAIL_ANEW:bool
         (sender:string receivers:[string] receiver-guards:[guard] amounts:[decimal])
         @doc "Bulk anew detail gate: guard list shape then compose line-item detail"
-        ;;RESTORED FROM THE LIVE CHAIN 2026-11-09. This `@event` is present in the DEPLOYED coin and
-        ;;was absent from this repo copy -- the single divergence between the two, found by fetching
-        ;;`(at "code" (describe-module "coin"))` and diffing. Deploying the repo version as-is would
-        ;;have SILENTLY REMOVED an event from a live capability, which is not a no-op: anything
-        ;;watching the event stream for bulk-transfer detail would simply stop seeing it, with no
-        ;;error anywhere.
-        ;;
-        ;;NOTHING IN THE GATE CAN SEE THIS. `_livemodules.py --diff` and the parity rule in
-        ;;CLAUDE.md cover `1_SOVEREIGN/`; `00_StoaSandbox/coin.pact` is treated as a sandbox fixture
-        ;;and has no parity check at all, so it drifted from the chain unnoticed. See
-        ;;FINDINGS-2026-11-08.md F9.
         @event
         (enforce
             (= (length receivers) (length receiver-guards))
@@ -1447,11 +1028,9 @@
                     (l5:integer (length anew-rcv))
                     (l6:integer (length anew-amt))
                     (l7:integer (length receiver-guards))
-                    ;;
                     (all-rcv:[string] (+ existing-rcv anew-rcv))
                     (all-amt:[decimal] (+ existing-amt anew-amt))
                     (total-rcv:integer (+ l3 l5))
-                    ;;
                     (are-equal-l3l4:bool (= l3 l4))
                     (are-equal-l5l6:bool (= l5 l6))
                     (iz-l3:bool (>= l3 1))
@@ -1473,7 +1052,6 @@
                 )
                 (enforce iz-hybrid "Hybrid bulk receivers and amounts shape violation")
                 (UEV_Account sender)
-                ;;
                 (UEV_BulkListShape all-rcv all-amt)
                 (UEV_BulkUniqueReceivers all-rcv)
                 (UEV_BulkReceiversNotSender sender all-rcv)
@@ -1494,9 +1072,6 @@
         (compose-capability (X_TRANSFER sender receiver amount))
     )
     (defcap X_TRANSFER:bool (sender:string receiver:string amount:decimal)
-        ;;SECURE IS COMPOSED HERE SO THE FEE CAN BE SETTLED. `XI_UnitySettleFee` is Class 2,
-        ;;and every taxed movement reaches it through this capability; without this line the
-        ;;settle would be unreachable from the one place that must always perform it.
         (compose-capability (SECURE))
         (UEV_Account sender)
         (UEV_Account receiver)
@@ -1509,10 +1084,6 @@
     (defcap TRANSFER_XCHAIN:bool (sender:string receiver:string amount:decimal target-chain:string)
         @doc "TRANSFER_XCHAIN Capability"
         @managed amount TRANSFER_XCHAIN-mgr
-        ;;SECURE IS COMPOSED SO THE `W_` WRITERS BELOW THIS PATH ARE REACHABLE. Every writer
-        ;;is SECURE-gated without exception (StoicSyntax Sec7.18), so a capability that leads
-        ;;to a write must carry SECURE or the write is unreachable rather than merely
-        ;;unauthorised.
         (compose-capability (SECURE))
         (UEV_Account sender)
         (UEV_Account receiver)
@@ -1538,26 +1109,12 @@
         (UEV_Amount total "Bulk total must be positive")
         (compose-capability (DEBIT sender))
     )
-
-    ;;{C4}  ownership / governance
     (defcap DEBIT (sender:string)
         @doc "Capability for managing debiting operations"
-        ;;SECURE IS COMPOSED HERE, not only in X_TRANSFER. DEBIT and CREDIT are the two
-        ;;capabilities that gate the balance writers, and they are acquired DIRECTLY on
-        ;;paths that never touch X_TRANSFER -- the cross-chain steps are exactly that.
-        ;;Relying on the composing parent to supply SECURE made the writers reachable on
-        ;;the local path and unreachable on the cross-chain one.
         (compose-capability (SECURE))
         (enforce-guard (UR_Guard sender))
         (enforce (!= sender "") "valid sender")
     )
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.0}  non-canon names [interface-mandated]
-    ;;<=========================================================================>
-    ;;
-    ;;Protection: Class 3 — Custom: UPDATE-LOCAL-SUPPLY
     (defun X_UpdateLocalSupply (amount:decimal direction:bool)
         (require-capability (UPDATE-LOCAL-SUPPLY))
         (UEV_CoinPrecision amount)
@@ -1574,7 +1131,6 @@
             (WW_LocalSupply updated-supply)
         )
     )
-    ;;
     (defun precision:integer ()
         @doc "Returns the Minimum Precision"
         MINIMUM_PRECISION
@@ -1608,7 +1164,6 @@
         )
         (- managed requested)
     )
-    ;;
     (defun get-balance:decimal (account:string)
         @doc "Gets the balance of a Stoa Account"
         (with-read coin-table account
@@ -1637,7 +1192,6 @@
             )
         )
     )
-    ;;
     (defun create-account:string (account:string guard:guard)
         @doc "<C_CreateAccount>: Creates a new Stoa Account"
         (UEV_Account account)
@@ -1703,16 +1257,11 @@
                         (
                             (carried:decimal (XI_UnityDepart sender receiver amount))
                         )
-                        ;;WHAT LEAVES is the receiver's net plus whatever is being carried to the
-                        ;;vault. A fee injected at home never leaves and is not counted here.
                         (X_UpdateLocalSupply (+ (- amount fee) carried) false)
                         (yield
                             (UDC_AcrossData receiver receiver-guard (- amount fee) here carried)
                             target-chain
                         )
-                        ;;A STEP RETURNS ITS LAST FORM, and `yield` returns the yielded OBJECT --
-                        ;;which fails the `:string` the interface declares the moment anything
-                        ;;calls this in a typed position.
                         (format "{} Unity departed chain {}, {} carried to the vault"
                                 [(- amount fee) here carried])
                     )
@@ -1733,8 +1282,6 @@
                 )
                 (with-capability (UPDATE-LOCAL-SUPPLY)
                     (X_UpdateLocalSupply (+ amount carried) true)
-                    ;;Anything carried is vault money and this is chain 0, so inject it. On the
-                    ;;0 -> n direction nothing is ever carried and this is a no-op.
                     (if (> carried 0.0) (XI_UVV|Receive carried true) "nothing carried")
                 )
                 (format "{} Unity received, {} injected" [amount carried])
@@ -1805,8 +1352,6 @@
                 ,"source-chain"     := source-chain
                 ,"carried"          := carried}
                 (with-capability (UPDATE-LOCAL-SUPPLY)
-                    ;;Everything arrives here; the carried part STAYS as vault money and the
-                    ;;receiver's net moves on, so chain 0 nets the carried sum.
                     (X_UpdateLocalSupply carried true)
                     (if (> carried 0.0) (XI_UVV|Receive carried true) "nothing carried")
                 )
@@ -1836,9 +1381,6 @@
             )
         )
     )
-
-    ;;{5.1}  Construct [UDC]
-    ;;<=========================================================================>
     (defun UDC_AccountDetails:object{stoa-ns.fungible-v1.account-details}
         (a:string b:decimal c:guard)
         {"account"          : a
@@ -1858,8 +1400,6 @@
         ,"source-chain"     : d
         ,"carried"          : e}
     )
-
-    ;;{5.2}  Compute [UC]
     (defun UC_Try:bool (g:guard)
         @doc "Was <g> satisfiable? A try-wrapper, so a failing guard yields `false` instead of \
             \ aborting the transaction. Helper for `UEV_Any`. \
@@ -1872,24 +1412,6 @@
             \ why copying beat shipping `OuronetGuardsV2` to nine chains."
         (try false (enforce-guard g))
     )
-    ;;<=========================================================================>
-    ;;{U}  UNITY EMISSION -- the closed form (the FUNCTIONS; the constants above are
-    ;;     GENERATED by REPL/tools/_unityemission.py).
-    ;;
-    ;;  A block's reward is  100 + AREA-RATIO * height(block).  `height` is a camel
-    ;;  fractal: fifteen 637-block wedges (A..O) composed seven-at-a-time into fifteen
-    ;;  camel grades (PU..W), one White camel spanning an Era of 7^7 * 637 blocks.
-    ;;
-    ;;  LOCATING A BLOCK IS A DESCENT, not a walk. At most nine levels, each a scan of
-    ;;  a fixed table of at most fifteen runs, and every step adds the PRECOMPUTED total
-    ;;  rise of an entire sub-camel rather than summing its blocks. Constant time, no
-    ;;  recursion, no iteration over data -- which is the only reason this curve fits in
-    ;;  Pact at all, and why one block costs ~216 gas.
-    ;;
-    ;;  TOTAL BY CONSTRUCTION: every branch RETURNS, none enforces. That is the invariant
-    ;;  the coinbase path needs -- with no kill switch, an abort in the mint stops block
-    ;;  production.
-    ;;<=========================================================================>
     (defun UCx_UnityRunStep:object (acc:object run:[integer])
         @doc "ONE [child count] run of one camel grade. Either the segment falls inside this run \
             \ -- in which case we descend into <child> and stop -- or it does not, and we step \
@@ -2166,18 +1688,12 @@
             \ per-transfer fee across a bulk. The consequence is worth stating plainly: \
             \ because the VTT is zero below 10 units, a bulk of many small legs is taxed \
             \ nothing at all even when the legs sum to a large amount."
-        ;;`UEV_BulkReceiversNotSender` already refuses a leg back to the sender, so no leg can
-        ;;be a self-move and every one is taxed. The sender is passed to BOTH slots rather than
-        ;;threading the receiver list purely so this reads as the same rule as everywhere else;
-        ;;see `UC_UnityTransferFee` for why self-moves are untaxed.
         (map (lambda (a:decimal) (UC_UnityVolumetricTax a)) amounts)
     )
     (defun UC_UnityNetAmounts:[decimal] (amounts:[decimal])
         @doc "Each bulk leg's amount less its own fee -- what the receivers actually get."
         (zip (-) amounts (UC_UnityBulkFees amounts))
     )
-
-    ;;{5.3}  Read [UR/URC/URCi]
     (defun UR_CriticalImpSealed:bool ()
         @doc "Is the CRITICAL inter-module chain latched shut? Once true, for ever. \
             \ \
@@ -2229,11 +1745,6 @@
         (let
             (
                 (uh:integer     (UC_UnityIndex stoa-height))
-                ;;THE CHAIN COUNT IS READ FROM `coin`, NOT COPIED. It is the chain's own
-                ;;definition of how many chains exist, and a second copy here would be a second
-                ;;thing to update when the fleet grows -- with no error when somebody updates
-                ;;only one of them. Reading it also means a chain-count change needs no UNITY
-                ;;redeploy at all.
                 (chains:integer (length coin.VALID_CHAIN_IDS))
             )
             (let
@@ -2243,10 +1754,6 @@
                 )
                 (let
                     (
-                        ;;THE FOUNDATION SHARE IS TAKEN OFF THE TOP, BEFORE THE SPLIT. An Era's
-                        ;;500,000,000 premine is not mined and is not staked -- it goes whole to
-                        ;;UNITY|FOUNDATION. Splitting it would hand one lucky miner 50,000,000
-                        ;;for a block nobody worked harder on than any other.
                         (splittable:decimal (- total foundation))
                     )
                     (let
@@ -2265,7 +1772,6 @@
             )
         )
     )
-    ;;
     (defun UR_Precision:integer ()
         @doc "Returns the precision of the Stoa Coin"
         (precision)
@@ -2302,22 +1808,11 @@
                     (fold (+) 0.0
                           (map (lambda (k:string) (at "balance" (read coin-table k ["balance"])))
                                (keys coin-table))))
-                ;;WHAT THE VAULT IS ON THE HOOK FOR IS NOT JUST `unity-supply`. Money injected
-                ;;while nobody had a score is held in `zombie-rewards` -- the account holds it,
-                ;;but it is not claimable yet, so it is absent from `unity-supply`. Comparing
-                ;;the balance against claimable alone reports a phantom SURPLUS the size of the
-                ;;limbo, which is how this metric first read -519.72 on a perfectly solvent vault.
                 (owed:decimal (+ (UR_UVV|VaultSupply) (UR_UVV|ZombieRewards)))
                 (held:decimal
                     (at "balance"
                         (with-default-read coin-table UVV|KONTO
                             {"balance" : 0.0} {"balance" := b} {"balance" : b})))
-                ;;HALF OF THE WRAP PEG, AND ONLY HALF -- deliberately. The invariant is
-                ;;`Unity DPTF supply == this balance`, and the DPTF side lives in Ouronet
-                ;;where this module cannot read it and should not try. Reporting the half it
-                ;;CAN see lets an Ouronet-side check, or a test where both are visible, do the
-                ;;subtraction. A number this module invented for the other side would be a
-                ;;second opinion about a fact it has no access to.
                 (backing:decimal
                     (at "balance"
                         (with-default-read coin-table UNITY|WRAP-KONTO
@@ -2355,7 +1850,6 @@
     (defun UR_Guard:guard (account:string)
         (at "guard" (read coin-table account ["guard"]))
     )
-    ;;
     (defun UR_LocalCoinSupply:decimal ()
         (with-default-read LocalSupply CSK
             {"local-circulating": 0.0}
@@ -2374,8 +1868,6 @@
             (UR_BulkTotal (at 1 amounts))
         )
     )
-
-    ;;{5.4}  Validate [UEV/CAP]
     (defun UEV_Any:bool (guards:[guard])
         @doc "Succeeds if AT LEAST ONE guard in <guards> is satisfied; aborts if none are. \
             \ \
@@ -2434,13 +1926,10 @@
     )
     (defun UEV_Rotate:bool (account:string new-guard:guard)
         @doc "Validation for Rotation"
-        ;;1]Enforces existing account guard
         (CAP_Account account)
         (UEV_PureRotate account new-guard)
     )
     (defun UEV_PureRotate:bool (account:string new-guard:guard)
-        ;;1]Allow rotation only for vanity accounts, or
-        ;;  re-rotating a principal account back to its proper guard
         (enforce 
             (or 
                 (not (is-principal account))
@@ -2499,7 +1988,6 @@
         (map (UEV_Account) receivers)
         true
     )
-    ;;
     (defun UEV_Account (account:string)
         @doc "\
             \ Enforce that an account name conforms to the coin contract \
@@ -2546,7 +2034,6 @@
     (defun CAP_Account (account:string)
         (enforce-guard (UR_Guard account))
     )
-    ;;
     (defun UEV_ChainZero ()
         (let
             (
@@ -2555,8 +2042,6 @@
             (enforce (= chain-id "0") "UR-STOA Operations are restricted to ChainId 0")
         )
     )
-
-    ;;{5.5}  Write [W]
     (defun WI_CoinTable:string (account:string row:object{coin-schema})
         @doc "INSERT a brand-new Unity account. Fails if the account already exists, which is \
             \ the point: `create-account` must never silently overwrite a funded row."
@@ -2609,9 +2094,6 @@
         (require-capability (SECURE))
         (write UNITY|SealTable P|I {"sealed" : sealed})
     )
-
-    ;;{5.6}  Aux/X [XI/XE/XB]
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_WrapDeposit:string (depositor:string amount:decimal)
         @doc "Take <amount> of native Unity from <depositor> into the wrap backing, UNTAXED. \
             \ The deposit half of the wrapped-Unity peg. \
@@ -2645,7 +2127,6 @@
             )
         )
     )
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_UnwrapWithdraw:string (receiver:string receiver-guard:guard amount:decimal)
         @doc "Release <amount> of native Unity from the wrap backing to <receiver>. The UNWRAP \
             \ half of the wrapped-Unity peg. \
@@ -2662,24 +2143,16 @@
             \ discrepancy against a system that is fine."
         (P|UEV_IMC)
         (with-capability (SECURE)
-            ;;THE ESCROW DRAIN'S EXACT SHAPE: acquire the account's own capability FIRST so
-            ;;that `DEBIT` finds its guard satisfied, then debit. `XI_UnitySpend` is wrong
-            ;;here -- it applies the TRANSFER FEE, and a redemption is not a transfer between
-            ;;parties. Unwrapping your own Unity must not be taxed.
             (with-capability (UNITY|WRAP)
                 (with-capability (DEBIT UNITY|WRAP-KONTO)
                     (XI_Debit UNITY|WRAP-KONTO amount)
                 )
             )
-            ;;<receiver-guard> IS FOR CREATION, not authorisation -- the same shape as
-            ;;`XE_Mint`. A holder may have wrapped from an account that has since been swept
-            ;;to zero and pruned; they must still be able to redeem.
             (with-capability (CREDIT receiver)
                 (XI_Credit receiver receiver-guard amount)
             )
         )
     )
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_SettleWrappedFee:string (amount:decimal)
         @doc "Move <amount> of native Unity from the wrap backing into the Vesta Vault. The \
             \ settlement half of a WRAPPED Unity transfer's volumetric fee. \
@@ -2709,7 +2182,6 @@
             (XI_UnitySettleFee amount)
         )
     )
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_Mint:string (account:string guard:guard amount:decimal)
         @doc "MINT <amount> of Unity to <account>. The one way Unity comes into existence. \
             \ \
@@ -2736,7 +2208,6 @@
             (X_UpdateLocalSupply amount true)
         )
     )
-    ;;Protection: Class 2 — SECURE
     (defun XI_UnityDepart:decimal (sender:string receiver:string amount:decimal)
         @doc "The source-chain half of EVERY cross-chain route: debit the sender, settle the \
             \ fee, and return what must travel to chain 0 for injection. \
@@ -2763,11 +2234,6 @@
                 (fee:decimal (UC_UnityTransferFee sender receiver amount))
             )
             (XI_Debit sender amount)
-            ;;A ZERO FEE MUST NOT TOUCH AN ACCOUNT, and this is not a tidiness point: `XI_Credit`
-            ;;REFUSES a non-positive amount, so passing a zero fee to either settlement path
-            ;;aborts the whole departure. Two ordinary cases produce one -- a sub-10 transfer,
-            ;;which the VTT taxes at nothing, and a same-address relocation, which is not a
-            ;;transfer at all. Without these guards both were impossible to send across chains.
             (if (UC_UnityIzHomeChain (at "chain-id" (chain-data)))
                 (let
                     (
@@ -2780,14 +2246,11 @@
                         (ignore:string
                             (if (> fee 0.0) (XI_UnityEscrowAccrue fee) "no fee"))
                     )
-                    ;;the escrow is still drained: this chain may be carrying earlier fees home
-                    ;;even when THIS transfer contributed none.
                     (XI_UnityEscrowDrain)
                 )
             )
         )
     )
-    ;;Protection: Class 2 — SECURE
     (defun XI_UnitySettleFee:string (amount:decimal)
         @doc "Put a collected fee where it belongs, which depends on the chain. \
             \ \
@@ -2820,8 +2283,6 @@
             )
         )
     )
-    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_Credit,
-    ;;Protection:          XI_UnitySettleFee
     (defun XI_UnitySpend:string (sender:string receiver:string receiver-guard:guard amount:decimal)
         @doc "ONE taxed movement of Unity: debit the sender the FULL <amount>, credit the \
             \ receiver the NET, and settle the fee. Returns the fee taken. \
@@ -2838,15 +2299,9 @@
             (XI_Debit sender amount)
             (XI_Credit receiver receiver-guard (- amount fee))
             (XI_UnitySettleFee fee)
-            ;;RETURNS A STRING, NOT THE FEE. Every caller is a `:string` entrypoint -- `transfer`
-            ;;and `transfer-create` are declared that way by `fungible-v1` -- so returning the
-            ;;decimal fee here made the whole transfer surface fail its own typecheck at the
-            ;;first real call. The fee is recoverable from `UC_UnityTransferFee` by anyone who
-            ;;wants it, and is stated here so a client does not have to.
             (format "{} Unity moved, {} fee" [amount fee])
         )
     )
-    ;;Protection: Class 2 — SECURE
     (defun XI_UnityEscrowAccrue:string (amount:decimal)
         @doc "Park <amount> of fee in this chain's escrow, because it cannot be injected here. \
             \ \
@@ -2859,7 +2314,6 @@
             (XI_Credit UNITY|ESCROW-POOL UNITY|ESCROW-GUARD amount)
         )
     )
-    ;;Protection: Class 2 — SECURE
     (defun XI_UnityEscrowDrain:decimal ()
         @doc "Empty this chain's fee escrow and RETURN what was in it; 0.0 if it was empty. \
             \ \
@@ -2890,7 +2344,6 @@
             held
         )
     )
-    ;;Protection: Class 3 — Custom: DEBIT
     (defun XI_Debit:string (account:string amount:decimal)
         @doc "Debits <amount> from <account> balance"
         (UEV_Account account)
@@ -2903,7 +2356,6 @@
             (WU_CoinTable|Balance account (- balance amount))
         )
     )
-    ;;Protection: Class 3 — Custom: BULK|X>SPEND, CREDIT
     (defun XI_Credit:string (account:string guard:guard amount:decimal)
         @doc "Credits <amount> to <account> balance"
         (UEV_Account account)
@@ -2920,7 +2372,6 @@
             (UDC_AccountData -1.0 guard)
             {"balance"  := balance
             ,"guard"    := retg}
-            ;We don't want to overwrite an existing guard with the user-supplied one
             (enforce (= retg guard) "Account guards do not match !")
             (let
                 (
@@ -2937,7 +2388,6 @@
             )
         )
     )
-    ;;Protection: Class 3 — Custom: BULK|X>SPEND
     (defun XI_BulkCreditExisting (receivers:[string] amounts:[decimal])
         @doc "Credits each EXISTING receiver in a bulk leg. Gated by BULK|X>SPEND."
         (require-capability (BULK|X>SPEND))
@@ -2949,7 +2399,6 @@
             amounts
         )
     )
-    ;;Protection: Class 3 — Custom: BULK|X>SPEND
     (defun XI_BulkCreditAnew
         (receivers:[string] receiver-guards:[guard] amounts:[decimal])
         @doc "Credits each receiver in a bulk leg, creating the account from the supplied guard. \
@@ -2971,8 +2420,6 @@
             (enumerate 0 (- (length receivers) 1))
         )
     )
-    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_BulkCreditExisting,
-    ;;Protection:          XI_BulkCreditAnew, XI_UnitySettleFee
     (defun XI_BulkSpendHybrid
         (
             sender:string
@@ -2986,13 +2433,10 @@
         (XI_Debit sender total)
         (XI_BulkCreditExisting (at 0 receivers) (UC_UnityNetAmounts (at 0 amounts)))
         (XI_BulkCreditAnew (at 1 receivers) receiver-guards (UC_UnityNetAmounts (at 1 amounts)))
-        ;;ONE settle across BOTH partitions, for the same reason as XI_BulkSpend.
         (XI_UnitySettleFee
             (+ (fold (+) 0.0 (UC_UnityBulkFees (at 0 amounts)))
                (fold (+) 0.0 (UC_UnityBulkFees (at 1 amounts)))))
     )
-    ;;Protection: Class 1 — Innate protection offered by XI_Debit, XI_BulkCreditAnew,
-    ;;Protection:          XI_BulkCreditExisting, XI_UnitySettleFee
     (defun XI_BulkSpend
         ( 
             sender:string
@@ -3013,14 +2457,9 @@
                 (XI_BulkCreditAnew receivers receiver-guards nets)
                 (XI_BulkCreditExisting receivers nets)
             )
-            ;;ONE SETTLE FOR THE WHOLE BATCH -- this is the entire reason the bulk variant
-            ;;exists. N legs produce N fees, but a single escrow credit or a single vault
-            ;;injection, not N of them.
             (XI_UnitySettleFee (fold (+) 0.0 (UC_UnityBulkFees amounts)))
         )
     )
-
-    ;;{5.7}  User [A/C]
     (defun A_SealImp:string ()
         @doc "Latch the CRITICAL inter-module chain shut, FOR EVER. \
             \ \
@@ -3233,213 +2672,40 @@
             )
         )
     )
-
-    ;;<=========================================================================>
-    ;;{6}  [UNITY-VESTA-VAULT Submodule]
-    ;;{UVV.3}  CST
-    ;;<=========================================================================>
-    ;;THE VAULT'S OWN POT AND LEDGER KEY.
     (defconst UVV|VAULT-KEY:string               "UVV")
     (defconst UVV|DALOS-KEY:string               "UVV|DALOS")
     (defconst UVV|GUARD:guard                    (create-capability-guard (UVV|NATIVE-AUTOMATIC)))
     (defconst UVV|KONTO:string                   (create-principal UVV|GUARD))
-    ;;48 DECIMALS, NOT 12. Unity injects a fee from every transfer into a potentially enormous
-    ;;score total. At 12 decimals `floor(small / large)` is zero, and the injection vanishes
-    ;;without an error. RPS already established 48 as the precision that survives that
-    ;;(CT_FVT_RPS_PREC); `coin`'s UrStoa vault uses 12 and has the bug.
     (defconst UVV|RPS-PRECISION:integer          48)
-    ;;<=========================================================================>
-    ;;WHAT THE UNITY VESTA VAULT IS.
-    ;;
-    ;;WHAT IT IS. The place Unity's transfer fees go, and the ledger that decides who is owed
-    ;;what out of them. It is a reward-per-share vault: every injection raises a global
-    ;;`current-rps`, and an account's claim is its score multiplied by the rps GROWTH since it
-    ;;last touched the vault. That makes a payout O(1) no matter how many participants there
-    ;;are -- nothing ever iterates the holders.
-    ;;
-    ;;IT IS MODELLED ON `coin`'s UrStoa vault AND DIFFERS IN FOUR WAYS, each deliberate:
-    ;;
-    ;;  1. IT ACCEPTS AN INJECTION WHEN NOBODY IS STAKED. `coin` computes
-    ;;     `(/ stoa-amount vault-score)` with no zero guard, so an injection into an empty vault
-    ;;     ABORTS on division by zero. Unity cannot afford that: fees arrive from ordinary
-    ;;     transfers, which do not wait for the vault to have participants, and an aborting
-    ;;     inject would abort the transfer that triggered it. Empty-vault injections are parked
-    ;;     in `zombie-rewards` and flushed into the next injection that has somebody to pay.
-    ;;     The pattern is RPS's (04_RPS.pact XI_DistributeInjectAmount), copied rather than
-    ;;     re-derived.
-    ;;  2. NO STAKE / UNSTAKE. Unity is not staked into this vault; weight comes from an
-    ;;     external score pushed in by `XB_UVV|Sync`, so there is one score-setting path
-    ;;     instead of two balance-moving ones.
-    ;;  3. SCORES ARE SET ABSOLUTELY, NEVER ADJUSTED BY A DELTA. Each call re-anchors to the
-    ;;     account's true current score, so a missed or doubled call cannot compound into
-    ;;     permanent drift the way an accumulating delta would.
-    ;;  4. 48-DECIMAL RPS, not `coin`'s 12. Unity injects a fee on every transfer into a
-    ;;     potentially huge score total; at 12 decimals a small injection into a large total
-    ;;     floors to zero and is silently lost. 48 is what RPS already proved necessary
-    ;;     (CT_FVT_RPS_PREC).
-    ;;<=========================================================================>
     (defschema UVV|VaultSchema
         @doc "The vault's single global row -- everything true of the vault as a whole."
-        ;;THE DENOMINATOR. The sum of every participant's LIVE weight, and the number each
-        ;;injection is divided by. Maintained incrementally: every sync moves it by a delta, and
-        ;;an eject sets it to zero in one write. ZERO IS LEGAL and is exactly the case
-        ;;`XI_UVV|Inject` branches on -- `coin`'s vault divides by it regardless and aborts.
         vault-score:decimal
-        ;;WHAT THE VAULT OWES ITS CLAIMANTS, and what the dust sweep hands to the last of them.
-        ;;Raised by every injection that has weight to divide by; lowered by exactly what each
-        ;;collect pays out. The vault's ACCOUNT must hold at least this (`vault-shortfall`).
         unity-supply:decimal
-        ;;REWARD PER SHARE, at 48 decimals. The running total of `injection / weight` over the
-        ;;vault's life. A participant's claim is `weight x (this - the rps it last settled at)`,
-        ;;which is what makes a payout O(1): nothing ever iterates the participants. 48 rather
-        ;;than 12 because a small injection into a large weight floors to zero at 12 and
-        ;;vanishes silently.
         current-rps:decimal
-        ;;THE UNDISTRIBUTED POOL. Two quite different things land here, and both are paid out
-        ;;by the next injection that has weight to divide by:
-        ;;
-        ;;  1. money injected while NOBODY held weight -- there was no denominator, so it waits
-        ;;     here rather than aborting the transfer that produced it
-        ;;  2. ROUNDING REMAINDERS. `floor(effective / weight)` cannot distribute every unit,
-        ;;     and a payout floored to 12 decimals leaves a sliver behind. Both are computed
-        ;;     exactly where they arise and swept in here.
-        ;;
-        ;;THE SECOND IS WHY THIS VAULT NEEDS NO CLAIMANT COUNTERS. `coin`'s vault leaves its
-        ;;remainders inside `unity-supply`, which makes them unreachable by any ordinary collect
-        ;;-- so it needs an `unclaimed-count` to spot the last claimant and hand it the lot.
-        ;;Recycling the remainder at the moment it is created keeps `unity-supply` exactly equal
-        ;;to the sum of outstanding claims, so there is never a residue to chase and nothing to
-        ;;count. It is normal for this to sit permanently non-zero and small.
         zombie-rewards:decimal
-        ;;PARTICIPANTS WITH LIVE WEIGHT -- those currently earning. Observability only: nothing
-        ;;prices off it. It is exact by construction, moved one at a time by `XI_UVV|SetScore`
-        ;;and zeroed outright by an eject.
         nzs-count:integer
-        ;;THE AQP SCORE THIS VAULT DRAWS ITS WEIGHTS FROM, or "" when none is linked. Held as
-        ;;data because the Score is issued by another module on its own schedule, so the vault
-        ;;must be deployable before the thing it reads exists. `UR_UVV|IzScoreCritical` answers
-        ;;from this and nothing else, so no second copy of the fact can disagree with it.
         score-id:string
-        ;;THE GENERATION OF THAT LINK -- see the note below the user schema. Bumped by every
-        ;;eject. A participant row carries the generation its weight belongs to, and a row from
-        ;;an older generation is no longer earning.
         score-epoch:integer
     )
     (defschema UVV|UserSchema
         @doc "One participant's standing in the vault."
-        ;;THIS ACCOUNT'S WEIGHT, set absolutely by `XB_UVV|Sync` -- never adjusted by a delta,
-        ;;so a missed or doubled sync self-corrects instead of compounding into drift.
-        ;;
-        ;;READ IT THROUGH `UR_UVV|UserScore`, NOT DIRECTLY. That reader returns ZERO when the
-        ;;row belongs to a retired generation (see `epoch`), which is what "this account's
-        ;;weight is live" means. The raw number stays here because it is still needed to
-        ;;compute what the account earned BEFORE it was retired.
         user-score:decimal
-        ;;THE RPS THIS ACCOUNT WAS LAST SETTLED AT. Its unbanked claim is
-        ;;`user-score x (ceiling - this)`, so moving this forward is what "banking" means.
         last-rps:decimal
-        ;;ALREADY ACCRUED AND BANKED, NOT YET COLLECTED. Survives everything: a weight change, a
-        ;;retirement, a re-link. Money earned under a weight genuinely held is not unearned by
-        ;;anything that happens later.
         pending-rewards:decimal
-        ;;THE SCORE GENERATION THIS WEIGHT BELONGS TO. Equal to the vault's `score-epoch` while
-        ;;the account is live; behind it once an eject has retired the weight.
         epoch:integer
     )
-    ;;<=========================================================================>
-    ;;WHAT AN EPOCH IS, AND WHY ONE EXISTS AT ALL
-    ;;
-    ;;THE PROBLEM. Ejecting a Score must do to every participant exactly what an unstake does:
-    ;;bank what it has earned, and set its weight to zero. Done directly that is a write per
-    ;;participant -- unbounded, so it cannot fit in one transaction, and a half-finished eject
-    ;;would leave the vault's denominator disagreeing with its rows while injections continue
-    ;;to arrive against it.
-    ;;
-    ;;THE MECHANISM. An eject instead does two O(1) things:
-    ;;
-    ;;   1. it writes down the rps the generation CLOSED at, into UVV|Epoch
-    ;;   2. it increments `score-epoch` and sets `vault-score` to zero
-    ;;
-    ;;A participant row still carries its old weight and its old `epoch`. Two readers do the
-    ;;rest:
-    ;;
-    ;;   `UR_UVV|UserScore`    returns 0 when the row's epoch is behind the vault's, so the
-    ;;                         account holds no LIVE weight and earns nothing further
-    ;;   `URC_UVV|CeilingRps`  returns that generation's CLOSING rps rather than the current
-    ;;                         one, so the account's claim stops growing at the moment of the
-    ;;                         eject -- frozen at exactly what banking would have computed
-    ;;
-    ;;WHY THIS IS NOT A FICTION. `pending + weight x (ceiling - last-rps)` is the SAME NUMBER
-    ;;an eager bank-and-zero would have written into the row. Future injections raise
-    ;;`current-rps` but never a closed generation's ceiling, so a retired account earns nothing
-    ;;more -- identical to holding a weight of zero. The row is brought into line lazily, when
-    ;;the account is next touched: `XI_UVV|Settle` banks that exact figure, drops the weight to
-    ;;zero and stamps the current epoch. The work is not skipped, it is deferred to the one
-    ;;account it concerns, at a moment that already has to write that row anyway.
-    ;;
-    ;;MULTIPLE EJECTS ARE HANDLED, which is why UVV|Epoch is a TABLE and not one field. A row
-    ;;left at generation 3 while the vault has reached 7 is measured against generation 3's
-    ;;close, not the most recent one.
-    ;;
-    ;;WHAT IT COSTS. One counter cannot be kept exact this way. An eject adds `nzs` to
-    ;;`dormant-claim-count`, which over-counts any live participant that happened to be owed
-    ;;nothing -- a figure only a walk could know. Over-counting is the safe direction (it
-    ;;SUPPRESSES the dust sweep; under-counting hands a claimant the whole vault), and
-    ;;`AA_UVV|RecountClaimants` restores exactness. That function exists solely because of this
-    ;;choice; an eager eject would not need it.
-    ;;<=========================================================================>
     (defschema UVV|EpochSchema
         @doc "The reward-per-share at which one score generation CLOSED."
-        ;;WHY A ROW PER GENERATION RATHER THAN ONE FIELD. A participant may sit untouched across
-        ;;several ejects -- at generation 3 while the vault has reached 7 -- and its final
-        ;;accrual must be measured against the close of ITS generation, not the most recent
-        ;;one. A single "previous close" field would pay such an account for a period it did
-        ;;not hold weight, or rob it of one it did.
         close-rps:decimal
     )
-    (deftable UVV|Epoch:{UVV|EpochSchema})              ;;Key = the epoch number, as a string
-    (deftable UVV|Vault:{UVV|VaultSchema})             ;;Key = UVV|VAULT-KEY (single row)
-    ;;KEYED BY OURONET ACCOUNT, NOT BY UNITY ACCOUNT. The weight comes from an AQP Score,
-    ;;which is keyed that way, so anything else would need a mapping that could drift.
-    ;;
-    ;;THIS DISTINCTION IS NOT COSMETIC AND HAS ALREADY COST A BUG. `UVV|SYNC` validated its
-    ;;argument with `UEV_Account` -- the coin contract's ASCII charset check, meant for CHAINWEB
-    ;;accounts -- while every real key here is a 162-character Unicode glyph address. The result
-    ;;was that no genuine participant could ever be given a score. Every parameter on this path
-    ;;is therefore named `ouronet-account`, so the next reader cannot attach the wrong validator
-    ;;without the name contradicting them.
-    (deftable UVV|VaultUser:{UVV|UserSchema})     ;;Key = <ouronet-account>
-
-    ;;THE DALOS HANDLE, AS A STORED VALUE RATHER THAN A NAME.
-    ;;
-    ;;The vault is keyed by OURONET account, so paying a claimant means asking DALOS three
-    ;;things: does the account exist, who owns it, and which Stoa address does it get paid at.
-    ;;UNITY used to name `ouronet-ns.DALOS` directly, and that made the module UNDEPLOYABLE on
-    ;;chains 1-9: Pact resolves a module name when it COMPILES, and DALOS exists on chain 0
-    ;;alone.
-    ;;
-    ;;GATING THE CALL CANNOT FIX THAT, which is the single most useful fact in this block. A
-    ;;reference reached only inside `(if (= chain-id "0") ...)` STILL aborts the deploy --
-    ;;`Module ouronet-ns has no such member: DALOS` -- measured 2026-11-22 on a module whose
-    ;;only use of DALOS sat inside exactly that branch. There is no runtime check that can
-    ;;rescue a load-time name.
-    ;;
-    ;;So the module is a RUNTIME VALUE, typed on `stoa-ns.StoaAccountReaderV1` (which is on
-    ;;every chain) and registered by `A_UVV|RegisterDalos` on chain 0 only. On chains 1-9 this
-    ;;row is never written and never read, because every entrypoint that would reach it is
-    ;;refused by `UEV_UVV|ChainZero` first.
-    ;;
-    ;;IT IS STORED RATHER THAN PASSED IN because `UR_AccountGuard` decides who OWNS a claim
-    ;;and `UR_AccountStoa` decides where it is PAID. A caller-supplied module could answer both
-    ;;dishonestly and redirect somebody else's rewards; registration is an admin act under
-    ;;`GOV|STOA_MASTERS`.
+    (deftable UVV|Epoch:{UVV|EpochSchema})              
+    (deftable UVV|Vault:{UVV|VaultSchema})             
+    (deftable UVV|VaultUser:{UVV|UserSchema})     
     (defschema UVV|DalosSchema
         @doc "The single stored handle on the Ouronet account registry."
         dalos:module{stoa-ns.StoaAccountReaderV1}
     )
-    (deftable UVV|Dalos:{UVV|DalosSchema})        ;;Key = UVV|DALOS-KEY (single row)
-
-    ;;{UVV.4}  CAPABILITIES
+    (deftable UVV|Dalos:{UVV|DalosSchema})        
     (defcap UVV|NATIVE-AUTOMATIC:bool ()
         @doc "Owns the vault's Unity pot. Same reasoning as UNITY|ESCROW: `true`-bodied, and \
             \ the protection is that only this module can acquire it, so no signature reaches \
@@ -3482,23 +2748,6 @@
             \ charset\", which made the vault unusable by exactly the accounts it exists for. \
             \ Ouronet names are DALOS's to validate, and the caller is DALOS-side."
         @event
-        ;;THE PARTICIPANT MUST BE AN ACTIVATED OURONET ACCOUNT, and DALOS is the only thing that
-        ;;can say so -- `UEV_EnforceAccountExists` reads the account's DEB and refuses anything
-        ;;below 1.0. UNITY must not re-derive that test; it cannot see DALOS's table and a second
-        ;;implementation of "is this account real" is a second thing to drift.
-        ;;
-        ;;WITHOUT THIS, ANY STRING COULD BE GIVEN WEIGHT -- and the damage is not that it earns,
-        ;;it is that it can never be PAID. `C_UVV|Collect` resolves a claimant through DALOS, so
-        ;;an account DALOS has never heard of accrues a share of every injection for ever and
-        ;;can never collect it. The vault stays solvent -- the books are exact either way -- but
-        ;;that share is stranded, and nothing in the module can ever release it: there is no
-        ;;surface that writes off a claim. Measured in the harness before this existed.
-        ;;
-        ;;IT IS AN ENFORCE, AND THE SEC4.5 RULE AGAINST THOSE STILL HOLDS. That rule is about
-        ;;enforces on GLOBAL state -- one of those fails identically for every account for ever
-        ;;and cannot be repaired, because any repair write goes through the same broken check.
-        ;;This one reads the state of the ONE account being scored, so a bad argument refuses
-        ;;that call and nothing else.
         (let
             (
                 (ref-DALOS:module{stoa-ns.StoaAccountReaderV1} (UR_UVV|Dalos))
@@ -3507,8 +2756,6 @@
         )
         (compose-capability (SECURE))
     )
-
-    ;;{UVV.5.1}  Construct [UDC]
     (defun UDC_UVV|VaultData:object{UVV|VaultSchema}
         (a:decimal b:decimal c:decimal d:decimal e:integer h:string i:integer)
         @doc "The vault's global row, named. Used by the reader's default and by every writer, \
@@ -3547,8 +2794,6 @@
         , "pending-rewards" : c
         , "epoch"           : d }
     )
-
-    ;;{UVV.5.3}  Read [UR/URC]
     (defun UR_UVV|Dalos:module{stoa-ns.StoaAccountReaderV1} ()
         @doc "The registered Ouronet account registry. \
             \ \
@@ -3593,10 +2838,6 @@
                                     (!= epoch (at "epoch" (UR_UVV|User k)))) ks)))
                     (owed:decimal
                         (fold (+) 0.0 (map (lambda (k:string) (URC_UVV|Claimable k)) ks)))
-                    ;;THE EXACT TOTAL, which is what the books are kept in. `unity-supply` must
-                    ;;EQUAL this -- not merely cover it. Any excess would be stranded residue of
-                    ;;the kind the old last-claimant sweep existed to chase, and its absence is
-                    ;;what lets this vault do without claimant counters at all.
                     (exact:decimal
                         (fold (+) 0.0 (map (lambda (k:string) (URC_UVV|ClaimableExact k)) ks)))
                 )
@@ -3608,8 +2849,6 @@
                 , "claims-total" : owed
                 , "claims-exact" : exact
                 , "claimable"    : (UR_UVV|VaultSupply)
-                ;;MUST BE ZERO. Non-zero means the books have drifted from the claims they
-                ;;represent -- money booked as owed that no participant can claim.
                 , "books-drift"  : (- (UR_UVV|VaultSupply) exact) }
             )
         )
@@ -3763,8 +3002,6 @@
             \ O(1): nothing here walks the participants."
         (floor (URC_UVV|ClaimableExact ouronet-account) UNITY|DECIMALS)
     )
-
-    ;;{UVV.5.4}  Validate [UEV/CAP]
     (defun UEV_UVV|ChainZero ()
         @doc "Aborts unless this is the home chain. THE VAULT IS A CHAIN-0 OBJECT. \
             \ \
@@ -3804,27 +3041,6 @@
             "Unity Vesta Vault operations are restricted to ChainId 0"
         )
     )
-
-    ;;{UVV.5.5}  Write [W]
-    ;;<=========================================================================>
-    ;;THE WRITERS. Raw persistence, one write site each, every one gated on SECURE
-    ;;(StoicSyntax-Prefixes Sec7.18: "`W_` writers are SECURE-protected direct data writers -- all
-    ;;of them, without exception" -- and they are only ever called from inside this module).
-    ;;
-    ;;WHY SEPARATE THEM AT ALL. Before this pass the module wrote to `coin-table` from five
-    ;;different functions. Each was correct, but "where can a balance change?" had five answers
-    ;;and the only way to be sure was to read all five. Now it has one answer per operation, and
-    ;;an audit of the money is an audit of the four functions below.
-    ;;
-    ;;`P|A_Add` IS DELIBERATELY NOT HERE. It writes raw to `P|T`, exactly as the same
-    ;;boilerplate does in every Ouronet module (02_IGNIS.pact `P|A_Add` is the reference). That
-    ;;is standardised structural code, identical across 59 modules, and giving UNITY alone a
-    ;;private variant of it would be the drift, not the fix.
-    ;;
-    ;;THE TWO IMC CHAINS *ARE* HERE -- `WW_ImpChain` and `WW_CriticalIMP` -- because they are
-    ;;not boilerplate in this module. One of them gates block production, and "where can the
-    ;;mint's gate change?" must have exactly one answer.
-    ;;<=========================================================================>
     (defun WW_UVV|Vault:string (row:object{UVV|VaultSchema})
         @doc "UPSERT the vault's global row. Upsert because the first injection writes the row \
             \ every later one updates. \
@@ -3848,11 +3064,6 @@
         (require-capability (SECURE))
         (write UVV|VaultUser ouronet-account row)
     )
-
-    ;;{UVV.5.6}  Aux/X [XI/XE/XB]
-    ;;
-    ;;Protection: Class 5 — IMC is the gate; also acquires (validation, not protection):
-    ;;Protection:          UVV|SYNC
     (defun XB_UVV|Sync:string (ouronet-account:string new-score:decimal)
         @doc "Set <ouronet-account>'s vault weight to <new-score>. The ONE way a score ever changes. \
             \ \
@@ -3873,7 +3084,6 @@
             (XI_UVV|SetScore ouronet-account (if (< new-score 0.0) 0.0 new-score))
         )
     )
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun XE_UVV|LinkScore:string (score-id:string)
         @doc "Point the vault at the AQP Score it draws its weights from. \
             \ \
@@ -3912,7 +3122,6 @@
             (format "UVV linked to Score {}" [score-id])
         )
     )
-    ;;Protection: Class 2 — SECURE
     (defun XI_UVV|Receive:string (amount:decimal fee:bool)
         @doc "Take CUSTODY of <amount> and then account for it -- the pair, in that order. \
             \ \
@@ -3931,12 +3140,6 @@
             (XI_Credit UVV|KONTO UVV|GUARD amount)
         )
         (XI_UVV|Inject amount)
-            ;;THE TALLY, AND <fee> IS WHY IT IS A PARAMETER RATHER THAN A GUESS. Four callers
-            ;;bring FEE here -- the chain-0 settle, the two cross-chain carries, and the bulk
-            ;;path -- and one brings a VOLUNTARY injection, `C_UVV|Inject`, which is somebody
-            ;;donating and not volume that moved. The two are indistinguishable from inside
-            ;;this function, so the caller states which it is. A new call site cannot silently
-            ;;be counted as the wrong kind; it has to answer the question.
             (if fee
                 (let
                     (
@@ -3948,7 +3151,6 @@
                 "not a fee -- not tallied"
             )
     )
-    ;;Protection: Class 2 — SECURE
     (defun XI_UVV|Inject:string (amount:decimal)
         @doc "Put <amount> of Unity into the vault and make it claimable. \
             \ \
@@ -3987,19 +3189,11 @@
                         )
                         (let
                             (
-                                ;;WHAT THE RPS CAN ACTUALLY CARRY. `gained` is floored at 48
-                                ;;decimals, so `gained x weight` is a shade under `effective` --
-                                ;;and that shade is the first of the vault's two dust sources.
                                 (gained:decimal (floor (/ effective score) UVV|RPS-PRECISION))
                             )
                             (WW_UVV|Vault
                             (+ { "current-rps"    : (+ (at "current-rps" v) gained)
-                               ;;THE BOOKS RISE BY WHAT WAS DISTRIBUTED, not by what arrived.
-                               ;;`gained x weight` is exactly the sum of every holder's claim
-                               ;;increase, so `unity-supply` stays equal to the sum of claims.
                                , "unity-supply"   : (+ (at "unity-supply" v) (* gained score))
-                               ;;...AND THE UNDISTRIBUTABLE REMAINDER STAYS IN LIMBO rather than
-                               ;;being booked as owed. It is paid out by the next injection.
                                , "zombie-rewards" : (- effective (* gained score))
                                }
                                v))
@@ -4014,7 +3208,6 @@
             )
         )
     )
-    ;;Protection: Class 2 — SECURE
     (defun XI_UVV|Settle:string (ouronet-account:string)
         @doc "Bank whatever <ouronet-account> has earned since it was last settled, and re-anchor it to \
             \ the current rps. \
@@ -4029,10 +3222,6 @@
                 (u:object{UVV|UserSchema} (UR_UVV|User ouronet-account))
                 (rps:decimal (UR_UVV|VaultRps))
             )
-            ;;BANK, THEN RE-ANCHOR. A stale row is retired HERE, lazily and losslessly: its
-            ;;accrual is banked up to its generation's close, its weight drops to zero, and it
-            ;;is stamped with the current epoch. That is why a re-link needs no loop -- the
-            ;;retirement happens one account at a time, when that account is next touched.
             (let
                 (
                     (stale:bool (!= (at "epoch" u) (at "score-epoch" (UR_UVV|Vault))))
@@ -4041,14 +3230,11 @@
                     (UDC_UVV|UserData
                         (if stale 0.0 (at "user-score" u))
                         rps
-                        ;;BANKED UNROUNDED. Rounding here would quietly shave a sliver off
-                        ;;every weight change; the vault rounds once, when Unity moves.
                         (URC_UVV|ClaimableExact ouronet-account)
                         (at "score-epoch" (UR_UVV|Vault))))
             )
         )
     )
-    ;;Protection: Class 2 — SECURE
     (defun XI_UVV|SetScore:string (ouronet-account:string new-score:decimal)
         @doc "Set <ouronet-account>'s weight to <new-score> ABSOLUTELY, banking what it has \
             \ earned first, and move the vault's totals by the difference. \
@@ -4066,10 +3252,6 @@
         (require-capability (SECURE))
         (let
             (
-                ;;STATE BEFORE, captured before the settle moves anything. Dormancy is about
-                ;;being OWED while not EARNING, so it is asked of the claim and not of the
-                ;;banked balance -- an account can be owed a great deal with `pending-rewards`
-                ;;still at zero, because the accrual has not been banked yet.
                 (was-live:bool (> (UR_UVV|UserScore ouronet-account) 0.0))
                 (was-owed:bool (> (URC_UVV|Claimable ouronet-account) 0.0))
             )
@@ -4080,17 +3262,11 @@
                     (u:object{UVV|UserSchema} (UR_UVV|User ouronet-account))
                     (old:decimal (UR_UVV|UserScore ouronet-account))
                 )
-                ;;RE-STAMPED WITH THE CURRENT EPOCH. Setting a weight is exactly the act that
-                ;;brings an account into the live generation, so one retired by an eject rejoins
-                ;;the moment the new Score reports a value for it.
                 (WW_UVV|User ouronet-account
                     (UDC_UVV|UserData new-score (at "last-rps" u) (at "pending-rewards" u)
                                       (at "score-epoch" v)))
                 (WW_UVV|Vault
                     (+ { "vault-score" : (+ (at "vault-score" v) (- new-score old))
-                       ;;`nzs-count` IS EXACT and stays that way: it moves by one account's
-                       ;;transition at a time and an eject zeroes it outright. Nothing prices
-                       ;;off it -- it exists so an operator can see how many are earning.
                        , "nzs-count"   :
                            (+ (at "nzs-count" v)
                               (- (if (> new-score 0.0) 1 0) (if (> old 0.0) 1 0))) }
@@ -4098,8 +3274,6 @@
             )
         )
     )
-
-    ;;{UVV.5.7}  User [A/C]
     (defun A_UVV|RegisterDalos:string (dalos:module{stoa-ns.StoaAccountReaderV1})
         @doc "REGISTER the Ouronet account registry the vault resolves claimants through. \
             \ \
@@ -4134,7 +3308,6 @@
         )
         (format "Unity Vesta Vault will resolve claimants through {}" [dalos])
     )
-    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
     (defun A_UVV|EjectScore:string ()
         @doc "EJECT the vault's Score: retire every weight it set, bank nothing, lose nothing, \
             \ and leave the vault linked to no Score at all. \
@@ -4173,17 +3346,15 @@
                 (
                     (v:object{UVV|VaultSchema} (UR_UVV|Vault))
                 )
-                ;;RECORD THE CEILING BEFORE MOVING THE EPOCH -- everything retired here measures
-                ;;its final accrual against this number.
                 (WW_UVV|Epoch (at "score-epoch" v) (at "current-rps" v))
                 (WW_UVV|Vault
                     (UDC_UVV|VaultData
-                        0.0                                 ;;no live weight remains
-                        (at "unity-supply" v)               ;;...but what is owed is still owed
+                        0.0                                 
+                        (at "unity-supply" v)               
                         (at "current-rps" v)
                         (at "zombie-rewards" v)
-                        0                                   ;;and no live scorers
-                        ""                                  ;;linked to nothing
+                        0                                   
+                        ""                                  
                         (+ 1 (at "score-epoch" v))))
                 (format "UVV ejected Score {} -- epoch {} closed at rps {}, weights retired"
                         [(at "score-id" v) (at "score-epoch" v) (at "current-rps" v)])
@@ -4201,14 +3372,9 @@
             \ vault a moment later."
         (UEV_UVV|ChainZero)
         (with-capability (UVV|INJECT amount)
-            ;;UNTAXED, AND DELIBERATELY SO. A fee on a gift to the vault would be injected into
-            ;;that same vault a moment later -- circular, and it would be counted twice.
             (with-capability (DEBIT unity-account)
                 (XI_Debit unity-account amount)
             )
-            ;;`false` -- A VOLUNTARY INJECTION IS NOT VOLUME. Somebody is donating Unity to
-            ;;the vault; nothing moved between two parties and no fee was raised. Counting it
-            ;;would let anyone inflate the volume figure at will by injecting to themselves.
             (XI_UVV|Receive amount false)
         )
     )
@@ -4245,10 +3411,6 @@
                         (
                             (payment-account:string (ref-DALOS::UR_AccountStoa ouronet-account))
                         )
-                        ;;VALIDATE BEFORE ANY WRITE. On chain a failed enforce aborts the whole
-                        ;;transaction, so the order is invisible there -- but the canon puts
-                        ;;checks ahead of writes precisely so no reading of the code has to rely
-                        ;;on rollback for its safety.
                         (if (UEV_IzAccount payment-account)
                             true
                             (UEV_Reserved payment-account payment-guard))
@@ -4260,11 +3422,8 @@
                                 0.0
                                 (at "epoch" (UR_UVV|User ouronet-account))))
                         (WW_UVV|Vault
-                            (+ { ;;THE CLAIM IS EXTINGUISHED IN FULL, including the sliver too
-                                 ;;small to pay, so the books never drift from the claims.
+                            (+ { 
                                  "unity-supply"   : (- (UR_UVV|VaultSupply) exact)
-                                 ;;...AND THAT SLIVER IS RECYCLED rather than stranded. It never
-                                 ;;left the vault's account, so it is findable again.
                                , "zombie-rewards" : (+ (UR_UVV|ZombieRewards) (- exact owed)) }
                                (UR_UVV|Vault)))
                         (with-capability (DEBIT UVV|KONTO)
@@ -4284,29 +3443,7 @@
             )
         )
     )
-
 )
-
-;;<=========================================================================>
-;;  TABLES
-;;
-;;  HERE, not in the REPL loader, as of 2026-11-22. They were in
-;;  `REPL/deploy-unity.repl` only -- which made UNITY the ONE module in the
-;;  tree with `deftable` forms and no `create-table` beside them (61 of 62
-;;  ouronet modules carry their own; DPMF is the other exception and is in
-;;  archive mode, where the tables already exist).
-;;
-;;  IT IS NOT A STYLE POINT. `_deploybundle.py` emits a deploy transaction by
-;;  concatenating `.pact` SOURCES, so a `create-table` living in a `.repl`
-;;  loader is invisible to it: the generated `Deploy/` file declared UNITY's
-;;  ten tables and created NONE of them. Pasting that on chain gives a module
-;;  that loads, passes every signature check, and then fails on the first read
-;;  of any table it owns.
-;;
-;;  ORDER: carried fungible surface, then the policy chain and its latch, then
-;;  the vault. No dependency between them -- `create-table` only needs its
-;;  `deftable` -- so this is the reading order, not a required one.
-;;<=========================================================================>
 
 ;; --- tables for 01_UNITY.pact (11 defined) ---
 ;; NEW MODULE this round -- not live on chain, so its tables do
@@ -4324,96 +3461,16 @@
 (create-table UVV|Dalos)
 
 ;; ===== 1_SOVEREIGN/STAGE_01/1_Utilities/01_U_CT.pact ===============
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
 (interface DiaStoaPidV2
     @doc "Exposes the UR Function that Reads STOA Price in Dollars (STOA-PID) via Dia Oracle on Chain 2"
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
     (defun UR_STOA-PID|Price:decimal ())
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
-
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
 (interface OuronetConstantsV2
     @doc "Exported Constants as Functions from this Module via interface"
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
     (defun CT_NS_USE ())
     (defun CT_GOV|UTILS ())
-    ;;
     (defun CT_DPTF-FeeLock ())
     (defun CT_ATS-FeeLock ())
-    ;;
     (defun CT_STOA_PRECISION ())
     (defun CT_MIN_PRECISION ())
     (defun CT_MAX_PRECISION ())
@@ -4428,10 +3485,8 @@
     (defun CT_CAPITAL_LETTERS ())
     (defun CT_NON_CAPITAL_LETTERS ())
     (defun CT_SPECIAL ())
-    ;;
     (defun CT_ET ())
     (defun CT_DEB ())
-    ;;
     (defun CT_C1 ())
     (defun CT_C2 ())
     (defun CT_C3 ())
@@ -4439,7 +3494,6 @@
     (defun CT_C5 ())
     (defun CT_C6 ())
     (defun CT_C7 ())
-    ;;
     (defun CT_N00 ())
     (defun CT_N01 ())
     (defun CT_N11 ())
@@ -4449,7 +3503,6 @@
     (defun CT_N15 ())
     (defun CT_N16 ())
     (defun CT_N17 ())
-    ;;
     (defun CT_N21 ())
     (defun CT_N22 ())
     (defun CT_N23 ())
@@ -4457,7 +3510,6 @@
     (defun CT_N25 ())
     (defun CT_N26 ())
     (defun CT_N27 ())
-    ;;
     (defun CT_N31 ())
     (defun CT_N32 ())
     (defun CT_N33 ())
@@ -4465,7 +3517,6 @@
     (defun CT_N35 ())
     (defun CT_N36 ())
     (defun CT_N37 ())
-    ;;
     (defun CT_N41 ())
     (defun CT_N42 ())
     (defun CT_N43 ())
@@ -4473,7 +3524,6 @@
     (defun CT_N45 ())
     (defun CT_N46 ())
     (defun CT_N47 ())
-    ;;
     (defun CT_N51 ())
     (defun CT_N52 ())
     (defun CT_N53 ())
@@ -4481,7 +3531,6 @@
     (defun CT_N55 ())
     (defun CT_N56 ())
     (defun CT_N57 ())
-    ;;
     (defun CT_N61 ())
     (defun CT_N62 ())
     (defun CT_N63 ())
@@ -4489,7 +3538,6 @@
     (defun CT_N65 ())
     (defun CT_N66 ())
     (defun CT_N67 ())
-    ;;
     (defun CT_N71 ())
     (defun CT_N72 ())
     (defun CT_N73 ())
@@ -4497,15 +3545,7 @@
     (defun CT_N75 ())
     (defun CT_N76 ())
     (defun CT_N77 ())
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
-
 (module U|CT GOV
     @doc "Constants library: exposes Ouronet's global constants as nullary functions \
         \ (implements OuronetConstantsV2 and DiaStoaPidV2). Provides namespace/keyset roots, \
@@ -4513,60 +3553,15 @@
         \ (elite-auryn thresholds) and DEB (elite bonus multipliers) arrays, and elite \
         \ class/tier name strings. Also holds UR_STOA-PID|Price, a stubbed STOA/USD oracle \
         \ price."
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
     (implements OuronetConstantsV2)
     (implements DiaStoaPidV2)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;
     (defconst GOV|DEMIURGOI                             (+ (CT_NS_USE) ".dh_master-keyset"))
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
     (defcap GOV ()                                      (compose-capability (GOV|U|CT_ADMIN)))
     (defcap GOV|U|CT_ADMIN ()                           (enforce-guard (CT_GOV|UTILS)))
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
     (defun CT_NamespaceMain ()                          (at 0 ["ouronet-ns"]))
     (defun CT_NamespaceTest ()                          (at 0 ["free"]))
     (defun CT_NS_USE                                    ()            (CT_NamespaceMain))
     (defun CT_GOV|UTILS ()                              (keyset-ref-guard GOV|DEMIURGOI))
-    ;;
-    ;;
-    ;;#73L fix: removed the tautological `or` - `(CT_NamespaceTest)` is itself defined as
-    ;;`(at 0 ["free"])` = "free" (line 10), so `(= (CT_NS_USE) (CT_NamespaceTest))` and
-    ;;`(= (CT_NS_USE) "free")` were checking the exact same condition twice. Kept the named
-    ;;`(CT_NamespaceTest)` form (clearer, doesn't hardcode the literal). No behavioral change.
     (defun CT_DPTF-FeeLock ()
         (if
             (= (CT_NS_USE) (CT_NamespaceTest))
@@ -4617,7 +3612,6 @@
         2.46 2.59 2.72 2.85 2.98 3.11 3.24
         3.45 3.66 3.87 4.08 4.29 4.50 4.71]
     )
-    ;;
     (defun CT_C1 () (at 0 ["NOVICE"]))
     (defun CT_C2 () (at 0 ["INVESTOR"]))
     (defun CT_C3 () (at 0 ["ENTREPRENEUR"]))
@@ -4625,7 +3619,6 @@
     (defun CT_C5 () (at 0 ["MAGNATE"]))
     (defun CT_C6 () (at 0 ["TYCOON"]))
     (defun CT_C7 () (at 0 ["DEMIURG"]))
-    ;;
     (defun CT_N00 () (at 0 ["Infidel"]))
     (defun CT_N01 () (at 0 ["Indigent"]))
     (defun CT_N11 () (at 0 ["Fledgling"]))
@@ -4635,7 +3628,6 @@
     (defun CT_N15 () (at 0 ["Aspirant"]))
     (defun CT_N16 () (at 0 ["Enthusiast"]))
     (defun CT_N17 () (at 0 ["Partner"]))
-    ;;
     (defun CT_N21 () (at 0 ["Novice Investor"]))
     (defun CT_N22 () (at 0 ["Associate Investor"]))
     (defun CT_N23 () (at 0 ["Junior Investor"]))
@@ -4643,7 +3635,6 @@
     (defun CT_N25 () (at 0 ["Adept Investor"]))
     (defun CT_N26 () (at 0 ["Expert Investor"]))
     (defun CT_N27 () (at 0 ["Elite Investor"]))
-    ;;
     (defun CT_N31 () (at 0 ["Novice Entrepreneur"]))
     (defun CT_N32 () (at 0 ["Associate Entrepreneur"]))
     (defun CT_N33 () (at 0 ["Junior Entrepreneur"]))
@@ -4651,7 +3642,6 @@
     (defun CT_N35 () (at 0 ["Adept Entrepreneur"]))
     (defun CT_N36 () (at 0 ["Expert Entrepreneur"]))
     (defun CT_N37 () (at 0 ["Elite Entrepreneur"]))
-    ;;
     (defun CT_N41 () (at 0 ["Associate Mogul"]))
     (defun CT_N42 () (at 0 ["Junior Mogul"]))
     (defun CT_N43 () (at 0 ["Senior Mogul"]))
@@ -4659,7 +3649,6 @@
     (defun CT_N45 () (at 0 ["Expert Mogul"]))
     (defun CT_N46 () (at 0 ["Elite Mogul"]))
     (defun CT_N47 () (at 0 ["Master Mogul"]))
-    ;;
     (defun CT_N51 () (at 0 ["Associate Magnate"]))
     (defun CT_N52 () (at 0 ["Junior Magnate"]))
     (defun CT_N53 () (at 0 ["Senior Magnate"]))
@@ -4667,7 +3656,6 @@
     (defun CT_N55 () (at 0 ["Expert Magnate"]))
     (defun CT_N56 () (at 0 ["Elite Magnate"]))
     (defun CT_N57 () (at 0 ["Master Magnate"]))
-    ;;
     (defun CT_N61 () (at 0 ["Junior Tycoon"]))
     (defun CT_N62 () (at 0 ["Senior Tycoon"]))
     (defun CT_N63 () (at 0 ["Adept Tycoon"]))
@@ -4675,7 +3663,6 @@
     (defun CT_N65 () (at 0 ["Elite Tycoon"]))
     (defun CT_N66 () (at 0 ["Master Tycoon"]))
     (defun CT_N67 () (at 0 ["Grand-Master Tycoon"]))
-    ;;
     (defun CT_N71 () (at 0 ["Neophyte Demiurg"]))
     (defun CT_N72 () (at 0 ["Acolyte Demiurg"]))
     (defun CT_N73 () (at 0 ["Adept Demiurg"]))
@@ -4683,96 +3670,27 @@
     (defun CT_N75 () (at 0 ["Elite Demiurg"]))
     (defun CT_N76 () (at 0 ["Master Demiurg"]))
     (defun CT_N77 () (at 0 ["Grand-Master Demiurg"]))
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    ;;
     (defun UR_STOA-PID|Price:decimal ()
-        ;;(at "value" (n_bfb76eab37bf8c84359d6552a1d96a309e030b71.dia-oracle.get-value "STOA/USD"))
-        ;;#19H: no live oracle wired up yet - hardcoded to mainnet's approximate STOA/USD price
-        ;;(owner, 2026-08-27) as an interim placeholder. Wire the real oracle call above once
-        ;;one is available, and remove this stub.
         0.1
     )
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
 
 ;; ===== 1_SOVEREIGN/STAGE_01/1_Utilities/02_U_G.pact ================
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
 (interface OuronetGuardsV2
     @doc "Exported Functions from this Module via interface"
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;
     (defun UC_Try (g:guard))
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
     (defun UEV_All:bool (guards:[guard]))
     (defun UEV_Any:bool (guards:[guard]))
     (defun UEV_GuardOfAll:guard (guards:[guard]))
     (defun UEV_GuardOfAny:guard (guards:[guard]))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
-
 (module U|G GOV
     @doc "Guard-combinator helpers (implements OuronetGuardsV2). Provides UEV_All (enforce \
         \ every guard in a list), UEV_Any (succeed if at least one passes, via the UC_Try \
         \ try-wrapper), and UEV_GuardOfAll / UEV_GuardOfAny which package those into \
         \ composite user-guards. Used wherever multiple guards must be enforced together or \
         \ as an either/or."
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
     (implements OuronetGuardsV2)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    ;;
     (defcap GOV ()                                      (compose-capability (GOV|U|G_ADMIN)))
     (defcap GOV|U|G_ADMIN ()
         (let
@@ -4783,43 +3701,10 @@
             (enforce-guard g)
         )
     )
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;
-    ;;
-    ;;
-    ;;
     (defun UC_Try (g:guard)
         @doc "Helper function used in <UEV_Any>"
         (try false (enforce-guard g))
     )
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
     (defun UEV_All:bool (guards:[guard])
         @doc "Enforces all guards in GUARDS"
         (map (enforce-guard) guards)
@@ -4842,58 +3727,14 @@
         (enforce (< 0 (length guards)) "Guard list cannot be empty")
         (create-user-guard (UEV_Any guards))
     )
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
 
 ;; ===== 1_SOVEREIGN/STAGE_01/1_Utilities/03_U_ST.pact ===============
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
 (interface OuronetGasStationV2
     @doc "Exported Ouronet Gas Station Functions"
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
     (defun UR_chain-gas-price ())
     (defun UR_chain-gas-limit ())
-    ;;
     (defun URC_chain-gas-notional ())
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
     (defun UEV_max-gas-notional:guard (gasNotional:decimal))
     (defun UEV_enforce-below-gas-notional (gasNotional:decimal))
     (defun UEV_enforce-below-or-at-gas-notional (gasNotional:decimal))
@@ -4903,31 +3744,14 @@
     (defun UEV_max-gas-limit:guard (gasLimit:integer))
     (defun UEV_enforce-below-gas-limit:bool (gasLimit:integer))
     (defun UEV_enforce-below-or-at-gas-limit:bool (gasLimit:integer))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
-
 (module U|ST GOV
     @doc "Gas-station helper library (implements OuronetGasStationV2). Reads gas price and \
         \ gas limit from chain-data, derives the gas notional (price * limit), and exposes a \
         \ family of UEV_ enforcers and user-guard builders that cap gas notional, gas price, \
         \ and gas limit (below vs below-or-at variants). Underpins Ouronet gas-station \
         \ spending limits."
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
     (implements OuronetGasStationV2)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    ;;
     (defcap GOV ()                                      (compose-capability (GOV|U|ST_ADMIN)))
     (defcap GOV|U|ST_ADMIN ()
         (let
@@ -4938,38 +3762,6 @@
             (enforce-guard g)
         )
     )
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;
-    ;;
-    ;;
-    ;;
     (defun UR_chain-gas-price ()
         @doc "Return gas price from chain-data"
         (at 'gas-price (chain-data))
@@ -4982,7 +3774,6 @@
         @doc "Return gas limit * gas price from chain-data"
         (* (UR_chain-gas-price) (UR_chain-gas-limit))
     )
-    ;;{5.4}  Validate [UEV/CAP]
     (defun UEV_max-gas-notional:guard (gasNotional:decimal)
         @doc "Guard to enforce gas price * gas limit is smaller than or equal to GAS"
         (create-user-guard
@@ -5031,80 +3822,21 @@
             (format "Gas Limit must be smaller than or equal to {}" [gasLimit])
         )
     )
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
 
 ;; ===== 1_SOVEREIGN/STAGE_01/1_Utilities/04_U_RS.pact ===============
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
 (interface ReservedAccountsV2
     @doc "Exported Reserved Account Functions"
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
     (defun UEV_CheckReserved:string (account:string))
     (defun UEV_EnforceReserved:bool (account:string guard:guard))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
-
 (module U|RS GOV
     @doc "Reserved-account helpers (implements ReservedAccountsV2). UEV_CheckReserved \
         \ detects a single-char reserved prefix like 'c:foo' and returns its type; \
         \ UEV_EnforceReserved validates an account against principal/reserved-name \
         \ protocols, rejecting single-key and other reserved-guard violations. Guards \
         \ Ouronet account-name conventions."
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
     (implements ReservedAccountsV2)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    ;;
     (defcap GOV ()                                      (compose-capability (GOV|U|RS_ADMIN)))
     (defcap GOV|U|RS_ADMIN ()
         (let
@@ -5115,39 +3847,6 @@
             (enforce-guard g)
         )
     )
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
-    ;;
-    ;;
-    ;;
     (defun UEV_CheckReserved:string (account:string)
         @doc "Checks account for reserved name and returns type if \
             \ found or empty string. Reserved names start with a \
@@ -5183,51 +3882,11 @@
             )
         )
     )
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
 
 ;; ===== 1_SOVEREIGN/STAGE_01/1_Utilities/05_U_LST.pact ==============
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
 (interface StringProcessorV2
     @doc "Exported List and String Processor Functions"
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;
     (defun UC_AppL:list (in:list item))
     (defun UC_Chain:list (in:list))
     (defun UC_FE (in:list))
@@ -5241,38 +3900,17 @@
     (defun UC_Search:[integer] (searchee:list item))
     (defun UC_SecondListElement (in:list))
     (defun UC_SplitString:[string] (splitter:string splitee:string))
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
     (defun UEV_NotEmpty:bool (x:list))
     (defun UEV_StringPresence (item:string item-lst:[string]))
-    ;;#44M fix: moved from [UC] - was UC_IzUnique, enforces (violates UC_ contract), renamed.
     (defun UEV_IzUnique (lst:[string]))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
-
 (module U|LST GOV
     @doc "List and string processing library (implements StringProcessorV2). Provides pure \
         \ list ops (append, chain, insert, first/last, remove, replace, search) plus \
         \ UC_SplitString for tokenizing on a separator. Validators include UEV_NotEmpty, \
         \ UEV_StringPresence, and UEV_IzUnique (aborts on duplicates). Heavily reused across \
         \ the codebase for building and filtering lists."
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
     (implements StringProcessorV2)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    ;;
     (defcap GOV ()                                      (compose-capability (GOV|U|LST_ADMIN)))
     (defcap GOV|U|LST_ADMIN ()
         (let
@@ -5283,37 +3921,6 @@
             (enforce-guard g)
         )
     )
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;
-    ;;
-    ;;
-    ;;
     (defun UC_AppL:list (in:list item)
         @doc "Append an item at the end of the list"
         (+ in [item])
@@ -5391,7 +3998,7 @@
     (defun UC_SplitString:[string] (splitter:string splitee:string)
         @doc "Splits a string using a single string as splitter"
         (if (= 0 (length splitee))
-            [] ;If the string is empty return a zero length list
+            [] 
             (let*
                 (
                     (sep-pos (UC_Search (str-to-list splitee) splitter))
@@ -5403,14 +4010,6 @@
             )
         )
     )
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;#44M fix: renamed UC_IzUnique -> UEV_IzUnique (was a UC_-prefixed function that enforces,
-    ;;violating the UC_ pure-compute contract - same root cause as #43M). There is no "not
-    ;;unique" case to return false for: a duplicate aborts the whole transaction via enforce,
-    ;;there is no graceful path. The old inline comment ("If all items are unique, the function
-    ;;returns true") misleadingly implied a real false-returning predicate contract that never
-    ;;existed - fixed to state the actual contract plainly.
     (defun UEV_IzUnique (lst:[string])
         @doc "Enforces that <lst> is composed of unique elements. Aborts the transaction on the \
             \ first duplicate found - there is no false-returning case; always returns true."
@@ -5438,12 +4037,6 @@
         @doc "Verify and Enforces that a list is not empty"
         (enforce (UC_IsNotEmpty x) "List cannot be empty")
     )
-    ;;#75L fix: the [bar]-sentinel check alone let a genuinely empty list [] fall through to
-    ;;the generic "not present" message instead of the specific "Empty List detected!" one -
-    ;;both cases still correctly aborted the transaction either way (no functional bug), just
-    ;;with an inconsistent/less helpful message for the real-[] case. Added `(UC_IsNotEmpty
-    ;;item-lst)` to the same enforce so both the [bar] sentinel and a real [] get the specific
-    ;;message.
     (defun UEV_StringPresence (item:string item-lst:[string])
         (let
             (
@@ -5455,37 +4048,11 @@
             (enforce iz-present (format "String {} is not present in list {}." [item item-lst]))
         )
     )
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
 
 ;; ===== 1_SOVEREIGN/STAGE_01/1_Utilities/06_U_INT.pact ==============
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
 (interface OuronetIntegersV2
     @doc "Exported Integer Functions"
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
     (defschema NonceSplitter
         negative-nonces:[integer]
         positive-nonces:[integer]
@@ -5496,63 +4063,23 @@
         negative:[integer]
         positive:[integer]
     )
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
     (defun UDC_SplitIntegers:object{SplitIntegers} (neg:[integer] pos:[integer]))
     (defun UDC_NonceSplitter:object{NonceSplitter} (a:[integer] b:[integer] c:[integer] d:[integer]))
-    ;;{5.2}  Compute [UC]
-    ;;
     (defun UC_SplitAuxiliaryIntegerList:object{SplitIntegers} (primary:[integer] auxiliary:[integer]))
     (defun UC_SplitIntegerList:object{SplitIntegers} (input:[integer]))
     (defun UC_NonceSplitter:object{NonceSplitter} (nonces:[integer] amounts:[integer]))
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
     (defun UEV_ContainsAll:bool (l1:[integer] l2:[integer]))
     (defun UEV_PositionalVariable (integer-to-validate:integer positions:integer message:string))
     (defun UEV_UniformList (input:[integer]))
-    ;;#45M fix: moved from [UC] - was UC_MaxInteger, crashed uncatchably (raw array-bounds
-    ;;error, not even `try`-catchable) on an empty list via `(at 0 lst)`. There is no safe
-    ;;benign default for "max of nothing" (unlike #20H/Fix #18's HybridArray sum-of-nothing=[]
-    ;;case), so the correct fix is a real `enforce`, not a silent default - same root cause/fix
-    ;;shape as #44M's UC_IzUnique -> UEV_IzUnique rename.
     (defun UEV_MaxInteger:integer (lst:[integer]))
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
-
 (module U|INT GOV
     @doc "Integer-list utilities (implements OuronetIntegersV2). Splits integer lists into \
         \ negative/positive partitions and pairs nonces with amounts (UC_NonceSplitter), \
         \ returning SplitIntegers / NonceSplitter objects built by UDC constructors. \
         \ Validators cover UEV_ContainsAll, UEV_PositionalVariable, UEV_UniformList, and \
         \ UEV_MaxInteger (enforced max, rejecting empty lists)."
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
     (implements OuronetIntegersV2)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    ;;
     (defcap GOV ()                                      (compose-capability (GOV|U|INT_ADMIN)))
     (defcap GOV|U|INT_ADMIN ()
         (let
@@ -5563,36 +4090,6 @@
             (enforce-guard g)
         )
     )
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
-    ;;
-    ;;
-    ;;
     (defun UDC_SplitIntegers:object{OuronetIntegersV2.SplitIntegers} (neg:[integer] pos:[integer])
         {"negative" : neg
         ,"positive" : pos}
@@ -5604,7 +4101,6 @@
         ,"negative-counterparts"    : c
         ,"positive-counterparts"    : d}
     )
-    ;;{5.2}  Compute [UC]
     (defun UC_SplitAuxiliaryIntegerList:object{OuronetIntegersV2.SplitIntegers} (primary:[integer] auxiliary:[integer])
         @doc "Splits an auxiliary integer list into 2 integers list, according to the negatives and positives of the primary"
         (let 
@@ -5647,13 +4143,6 @@
             )
         )
     )
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;#45M fix: renamed UC_MaxInteger -> UEV_MaxInteger (was a UC_-prefixed function that crashed
-    ;;uncatchably - a raw array-bounds runtime error, not even `try`-catchable - on an empty
-    ;;list via `(at 0 lst)`). There's no safe benign default for "max of an empty list," so the
-    ;;fix is a real `enforce` converting the crash into a clean, catchable rejection - same
-    ;;root-cause/fix shape as #44M. Body below the enforce is byte-for-byte unchanged.
     (defun UEV_MaxInteger:integer (lst:[integer])
         (enforce (> (length lst) 0) "UEV_MaxInteger: list cannot be empty")
         (fold
@@ -5697,7 +4186,7 @@
         (let
             (
                 (fe:integer (at 0 input))
-            )  ;; Get the first element in the list
+            )  
             (map
                 (lambda
                     (index:integer)
@@ -5708,83 +4197,23 @@
             )
         )
     )
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
 
 ;; ===== 1_SOVEREIGN/STAGE_01/1_Utilities/07_U_DEC.pact ==============
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
 (interface OuronetDecimalsV2
     @doc "Exported Decimal Functions"
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables  ⟨cannot exist in an interface⟩
-    ;;{G4}  capabilities
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables  ⟨cannot exist in an interface⟩
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables  ⟨cannot exist in an interface⟩
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;
     (defun UC_AddArray:[decimal] (array:[[decimal]]))
-    (defun UC_AddHybridArray (lists)) ;;2
+    (defun UC_AddHybridArray (lists)) 
     (defun UC_Max (x y))
-    (defun UCv_Percent:decimal (x:decimal percent:decimal precision:integer)) ;;3
-    (defun UCv_Promille:decimal (x:decimal promille:decimal precision:integer)) ;;1
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
-    ;;
-    (defun UEV_DecimalArray (array:[[decimal]])) ;;1
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
+    (defun UCv_Percent:decimal (x:decimal percent:decimal precision:integer)) 
+    (defun UCv_Promille:decimal (x:decimal promille:decimal precision:integer)) 
+    (defun UEV_DecimalArray (array:[[decimal]])) 
 )
-
 (module U|DEC GOV
     @doc "Decimal math helpers (implements OuronetDecimalsV2). Column-wise adds decimal \
         \ arrays (equal-length and ragged rows), plus UC_Max, UCv_Percent and UCv_Promille. \
         \ UEV_DecimalArray enforces that all inner fee-array lists share one length."
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
     (implements OuronetDecimalsV2)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    ;;
     (defcap GOV ()
         (compose-capability (GOV|U|DEC_ADMIN))
     )
@@ -5797,37 +4226,6 @@
             (enforce-guard g)
         )
     )
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;{3.2}  schemas
-    ;;{3.3}  tables
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;{5.2}  Compute [UC]
-    ;;
-    ;;
-    ;;
-    ;;
     (defun UC_AddArray:[decimal] (array:[[decimal]])
         @doc "Adds all column elements in an array of decimal elements, while ensuring all rows are of equal length"
         (UEV_DecimalArray array)
@@ -5855,11 +4253,6 @@
                     )
                 )
             )
-            ;;#20H fix: empty <lists> (or a set of all-empty inner lists) makes maxl=0, and
-            ;;(enumerate 0 -1) returns [0 -1] rather than [], not [] as one might assume - the
-            ;;same enumerate/negative-range footgun class as #N2's IGNIS UC_FindKeyIndex fix.
-            ;;Guarded explicitly rather than touching the (already-correct, per every real
-            ;;caller) non-empty path below.
             (if (= maxl 0)
                 []
                 (map
@@ -5896,8 +4289,6 @@
         (enforce (and (>= promille 0.0)(<= promille 1000.0)) "Invalid permille amount")
         (floor (* (/ promille 1000.0) x) precision)
     )
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
     (defun UEV_DecimalArray (array:[[decimal]])
         @doc "Enforces all inner list inside an array of decimal elements are of equal size"
         (enforce
@@ -5924,20 +4315,12 @@
             "All Fee-Array Lists must be of equal length !"
         )
     )
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
-
 )
 
 ;; ===== 1_SOVEREIGN/STAGE_01/1_Utilities/08_U_DALOS.pact ============
-;; net: v2   ·   dev: v3   ;; bumped by the StoicSyntax refactor — deploy v3 then set net: v3
 ;; UtilityDalosGlyphsV3: already deployed and unchanged -- see LIVE_INTERFACES
 
-
-;; net: v1   ·   dev: v2   ;; bumped by the StoicSyntax refactor — deploy v2 then set net: v2
 ;; UtilityDalosV2: already deployed and unchanged -- see LIVE_INTERFACES
-
 
 (module U|DALOS GOV
     @doc "DALOS glyph/format utility (implements UtilityDalosV2 and UtilityDalosGlyphsV3). \
@@ -5945,20 +4328,8 @@
         \ with the bar separator, compute elite gas costs/discounts, split amounts, and \
         \ manage role lists. Validators enforce 162-char DALOS/Apollo account formats, \
         \ StoicTag names, decimals, fees, and token name/ticker rules."
-
-    ;;<=========================================================================>
-    ;;{0}  IMPLEMENTERS
-    ;;
     (implements UtilityDalosV2)
     (implements UtilityDalosGlyphsV3)
-
-    ;;<=========================================================================>
-    ;;{1}  GOVERNANCE
-    ;;{G1}  constants
-    ;;{G2}  schemas
-    ;;{G3}  tables
-    ;;{G4}  capabilities
-    ;;
     (defcap GOV ()                                      (compose-capability (GOV|U|DALOS_ADMIN)))
     (defcap GOV|U|DALOS_ADMIN ()
         (let
@@ -5969,21 +4340,6 @@
             (enforce-guard g)
         )
     )
-    ;;{G5}  functions
-
-    ;;<=========================================================================>
-    ;;{2}  POLICY
-    ;;{P1}  constants
-    ;;{P2}  schemas
-    ;;{P3}  tables
-    ;;{P4}  capabilities
-    ;;{P5}  functions
-
-    ;;<=========================================================================>
-    ;;{3}  CST
-    ;;{3.1}  constants
-    ;;
-    ;;
     (defconst DALOS|CHR_AUX
         [ " " "!" "#" "%" "&" "'" "(" ")" "*" "+" "," "-" "." "/" ":" ";" "<" "=" ">" "?" "@" "[" "]" "^" "_" "`" "{" "|" "}" "~" "‰" ]
     )
@@ -6036,21 +4392,6 @@
     (defconst DALOS|EXTENDED                            (+ DALOS|CHR_AUX DALOS|CHARSET))
     (defconst GLYPH|STOICTAG-MIN-LEN:integer            3)
     (defconst GLYPH|STOICTAG-MAX-LEN:integer            256)
-    ;;{3.2}  schemas
-    ;;{3.3}  tables
-
-    ;;<=========================================================================>
-    ;;{4}  CAPABILITIES
-    ;;{C1}  Trivial [bronze]
-    ;;{C2}  Simple
-    ;;{C3}  Composed
-    ;;{C4}  Ownership [gold]
-
-    ;;<=========================================================================>
-    ;;{5}  FUNCTIONS
-    ;;{5.1}  Construct [CT/UDC]
-    ;;
-    ;;
     (defun UDC_Makeid:string (ticker:string)
         @doc "Creates a Token Id from a string source as the Token Ticker \
             \ using the first 12 Characters of the prev-block-hash of (chain-data) as \
@@ -6088,7 +4429,6 @@
             )
         )
     )
-    ;;{5.2}  Compute [UC]
     (defun UC_TenTwentyThirtyFourtySplit:[decimal] (input:decimal ip:integer)
         (let
             (
@@ -6116,13 +4456,13 @@
             \ Sums to 100%: 20+10+(5+5)+20+20+20."
         (let
             (
-                (u:decimal (floor (* 0.1 input) ip))           ;;one 10% unit, floored once
-                (v20a:decimal (* 2.0 u))                       ;;custodians
-                (v10a:decimal u)                               ;;demiourgos treasury
-                (snakes:decimal (floor (* 0.5 u) ip))          ;;snakes — half of the 10% unit
-                (companyshares:decimal (- u snakes))           ;;companyshares — absorbs the half-unit dust
-                (v20b:decimal (* 2.0 u))                       ;;ouroboros liquidity farming
-                (v20c:decimal (* 2.0 u))                       ;;autostaking — auryndex fuel
+                (u:decimal (floor (* 0.1 input) ip))           
+                (v20a:decimal (* 2.0 u))                       
+                (v10a:decimal u)                               
+                (snakes:decimal (floor (* 0.5 u) ip))          
+                (companyshares:decimal (- u snakes))           
+                (v20b:decimal (* 2.0 u))                       
+                (v20c:decimal (* 2.0 u))                       
                 (v20d:decimal (- input (fold (+) 0.0 [(* 2.0 u) u u (* 2.0 u) (* 2.0 u)])))
             )
             [v20a v10a snakes companyshares v20b v20c v20d]
@@ -6200,7 +4540,6 @@
                 )
             )
             (fold (+) "" folded-lst)
-            
         )
     )
     (defun UC_GasCost (base-cost:decimal major:integer minor:integer native:bool)
@@ -6229,12 +4568,10 @@
         (let*
             (
                 (ref-U|CT:module{OuronetConstantsV2} U|CT)
-
                 (cl:[string] (ref-U|CT::CT_CAPITAL_LETTERS))
                 (n:[string] (ref-U|CT::CT_NUMBERS))
                 (ncl:[string] (ref-U|CT::CT_NON_CAPITAL_LETTERS))
                 (s:[string] (ref-U|CT::CT_SPECIAL))
-
                 (c1:bool (or (contains c cl)(contains c n)))
                 (c2:bool (or c1 (contains c ncl) ))
                 (c3:bool (or c1 (contains c s)))
@@ -6303,8 +4640,6 @@
             )
         )
     )
-    ;;{5.3}  Read [UR/URC/URH/URCi/INFO]
-    ;;{5.4}  Validate [UEV/CAP]
     (defun GLYPH|UEV_DalosAccountCheck (account:string)
         @doc "Checks if a string is a valid DALOS Account, using no enforcements "
         (let
@@ -6500,9 +4835,2247 @@
             )
         )
     )
-    ;;{5.5}  Write [W]
-    ;;{5.6}  Aux/X
-    ;;{5.7}  User [A/C]
+)
 
+;; ===== 1_SOVEREIGN/STAGE_01/1_Utilities/09_U_ATS.pact ==============
+(interface UtilityAtsV3
+    @doc "Exported Utility Functions for the ATS and ATSU Modules (V2: StoicTag index helpers)"
+    (defschema Awo
+        reward-tokens:[decimal]
+        cull-time:time
+    )
+    (defun UDC_Elite (x:decimal))
+    (defun UC_IzCullable:bool (input:object{Awo}))
+    (defun UC_IzUnstakeObjectValid:bool (input:object{Awo}))
+    (defun UC_KickStartIndex:decimal (rt-amounts:[decimal] rbt-request-amount:decimal))
+    (defun UCv_MakeHardIntervals:[integer] (start:integer growth:integer))
+    (defun UCv_MakeSoftIntervals:[integer] (start:integer growth:integer))
+    (defun UC_MultiReshapeUnstakeObject:[object{Awo}] (input:[object{Awo}] remove-position:integer))
+    (defun UC_PromilleSplit:[decimal] (promille:decimal input:decimal input-precision:integer))
+    (defun UC_ReshapeUnstakeObject:object{Awo} (input:object{Awo} remove-position:integer))
+    (defun UCv_SolidifyUnstakeObject:object{Awo} (input:object{Awo} remove-position:integer))
+    (defun UCv_SplitBalanceWithBooleans:[decimal] (precision:integer amount:decimal milestones:integer boolean:[bool]))
+    (defun UC_SplitByIndexedRBT:[decimal] (rbt-amount:decimal pair-rbt-supply:decimal index:decimal resident-amounts:[decimal] rt-precisions:[integer]))
+    (defun UC_IzStoicTagIndexChar:bool (c:string))
+    (defun UC_IzStoicTagIndex:bool (name:string))
+    (defun UEV_AutostakeIndex (ats:string))
+    (defun UEV_StoicTagIndex (name:string))
+    (defun UEV_UniqueAtspair (ats:string))
+    (defun UEV_CRF|Positions (fee-positions:integer))
+    (defun UEV_CRF|FeeThresholds (fee-thresholds:[decimal] c-rbt-prec:integer))
+    (defun UEV_CRF|FeeArray (fee-positions:integer fee-thresholds:[decimal] fee-array:[[decimal]]))
+    (defun UEV_Fee (fee:decimal))
+    (defun UEV_Decay (decay:integer))
+    (defun UEV_HibernationFees (peak:decimal decay:decimal))
+    (defun UEV_ColdDurationParameters (soft-or-hard:bool base:integer growth:integer))
+)
+(module U|ATS GOV
+    @doc "Autostake (ATS/ATSU) utility library (implements UtilityAtsV3). Core piece is \
+        \ UDC_Elite, mapping a decimal auryn amount to an elite class/name/tier/DEB object. \
+        \ Provides unstake-object reshaping, reward-token splitting, cold-recovery interval \
+        \ builders, unlock pricing, StoicTag index checks, and a large set of UEV validators \
+        \ for atspair ids, cold-recovery fees/thresholds/arrays, decay, and hibernation \
+        \ fees."
+    (implements UtilityAtsV3)
+    (defcap GOV ()                                      (compose-capability (GOV|U|ATS_ADMIN)))
+    (defcap GOV|U|ATS_ADMIN ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (g:guard (ref-U|CT::CT_GOV|UTILS))
+            )
+            (enforce-guard g)
+        )
+    )
+    (defun UDC_Elite (x:decimal)
+        @doc "Returns an Object following DALOS|EliteSchema given a decimal input amount"
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (et:[decimal] (ref-U|CT::CT_ET))
+                (deb:[decimal] (ref-U|CT::CT_DEB))
+                (c1:string (ref-U|CT::CT_C1))
+                (c2:string (ref-U|CT::CT_C2))
+                (c3:string (ref-U|CT::CT_C3))
+                (c4:string (ref-U|CT::CT_C4))
+                (c5:string (ref-U|CT::CT_C5))
+                (c6:string (ref-U|CT::CT_C6))
+                (c7:string (ref-U|CT::CT_C7))
+                (n00:string (ref-U|CT::CT_N00))
+                (n01:string (ref-U|CT::CT_N01))
+                (n11:string (ref-U|CT::CT_N11))
+                (n12:string (ref-U|CT::CT_N12))
+                (n13:string (ref-U|CT::CT_N13))
+                (n14:string (ref-U|CT::CT_N14))
+                (n15:string (ref-U|CT::CT_N15))
+                (n16:string (ref-U|CT::CT_N16))
+                (n17:string (ref-U|CT::CT_N17))
+                (n21:string (ref-U|CT::CT_N21))
+                (n22:string (ref-U|CT::CT_N22))
+                (n23:string (ref-U|CT::CT_N23))
+                (n24:string (ref-U|CT::CT_N24))
+                (n25:string (ref-U|CT::CT_N25))
+                (n26:string (ref-U|CT::CT_N26))
+                (n27:string (ref-U|CT::CT_N27))
+                (n31:string (ref-U|CT::CT_N31))
+                (n32:string (ref-U|CT::CT_N32))
+                (n33:string (ref-U|CT::CT_N33))
+                (n34:string (ref-U|CT::CT_N34))
+                (n35:string (ref-U|CT::CT_N35))
+                (n36:string (ref-U|CT::CT_N36))
+                (n37:string (ref-U|CT::CT_N37))
+                (n41:string (ref-U|CT::CT_N41))
+                (n42:string (ref-U|CT::CT_N42))
+                (n43:string (ref-U|CT::CT_N43))
+                (n44:string (ref-U|CT::CT_N44))
+                (n45:string (ref-U|CT::CT_N45))
+                (n46:string (ref-U|CT::CT_N46))
+                (n47:string (ref-U|CT::CT_N47))
+                (n51:string (ref-U|CT::CT_N51))
+                (n52:string (ref-U|CT::CT_N52))
+                (n53:string (ref-U|CT::CT_N53))
+                (n54:string (ref-U|CT::CT_N54))
+                (n55:string (ref-U|CT::CT_N55))
+                (n56:string (ref-U|CT::CT_N56))
+                (n57:string (ref-U|CT::CT_N57))
+                (n61:string (ref-U|CT::CT_N61))
+                (n62:string (ref-U|CT::CT_N62))
+                (n63:string (ref-U|CT::CT_N63))
+                (n64:string (ref-U|CT::CT_N64))
+                (n65:string (ref-U|CT::CT_N65))
+                (n66:string (ref-U|CT::CT_N66))
+                (n67:string (ref-U|CT::CT_N67))
+                (n71:string (ref-U|CT::CT_N71))
+                (n72:string (ref-U|CT::CT_N72))
+                (n73:string (ref-U|CT::CT_N73))
+                (n74:string (ref-U|CT::CT_N74))
+                (n75:string (ref-U|CT::CT_N75))
+                (n76:string (ref-U|CT::CT_N76))
+                (n77:string (ref-U|CT::CT_N77))
+            )
+            (cond
+                ((<= x (at 0 et)) { "class": c1, "name": n00, "tier": "0.0", "deb": (at 0 deb)})
+                ((and (> x (at 0 et))(< x (at 1 et))) { "class": c1, "name": n01, "tier": "0.1", "deb": (at 0 deb)})
+                ((and (>= x (at 1 et))(< x (at 2 et))) { "class": c1, "name": n11, "tier": "1.1", "deb": (at 1 deb)})
+                ((and (>= x (at 2 et))(< x (at 3 et))) { "class": c1, "name": n12, "tier": "1.2", "deb": (at 2 deb)})
+                ((and (>= x (at 3 et))(< x (at 4 et))) { "class": c1, "name": n13, "tier": "1.3", "deb": (at 3 deb)})
+                ((and (>= x (at 4 et))(< x (at 5 et))) { "class": c1, "name": n14, "tier": "1.4", "deb": (at 4 deb)})
+                ((and (>= x (at 5 et))(< x (at 6 et))) { "class": c1, "name": n15, "tier": "1.5", "deb": (at 5 deb)})
+                ((and (>= x (at 6 et))(< x (at 7 et))) { "class": c1, "name": n16, "tier": "1.6", "deb": (at 6 deb)})
+                ((and (>= x (at 7 et))(< x (at 8 et))) { "class": c1, "name": n17, "tier": "1.7", "deb": (at 7 deb)})
+                ((and (>= x (at 8 et))(< x (at 9 et))) { "class": c2, "name": n21, "tier": "2.1", "deb": (at 8 deb)})
+                ((and (>= x (at 9 et))(< x (at 10 et))) { "class": c2, "name": n22, "tier": "2.2", "deb": (at 9 deb)})
+                ((and (>= x (at 10 et))(< x (at 11 et))) { "class": c2, "name": n23, "tier": "2.3", "deb": (at 10 deb)})
+                ((and (>= x (at 11 et))(< x (at 12 et))) { "class": c2, "name": n24, "tier": "2.4", "deb": (at 11 deb)})
+                ((and (>= x (at 12 et))(< x (at 13 et))) { "class": c2, "name": n25, "tier": "2.5", "deb": (at 12 deb)})
+                ((and (>= x (at 13 et))(< x (at 14 et))) { "class": c2, "name": n26, "tier": "2.6", "deb": (at 13 deb)})
+                ((and (>= x (at 14 et))(< x (at 15 et))) { "class": c2, "name": n27, "tier": "2.7", "deb": (at 14 deb)})
+                ((and (>= x (at 15 et))(< x (at 16 et))) { "class": c3, "name": n31, "tier": "3.1", "deb": (at 15 deb)})
+                ((and (>= x (at 16 et))(< x (at 17 et))) { "class": c3, "name": n32, "tier": "3.2", "deb": (at 16 deb)})
+                ((and (>= x (at 17 et))(< x (at 18 et))) { "class": c3, "name": n33, "tier": "3.3", "deb": (at 17 deb)})
+                ((and (>= x (at 18 et))(< x (at 19 et))) { "class": c3, "name": n34, "tier": "3.4", "deb": (at 18 deb)})
+                ((and (>= x (at 19 et))(< x (at 20 et))) { "class": c3, "name": n35, "tier": "3.5", "deb": (at 19 deb)})
+                ((and (>= x (at 20 et))(< x (at 21 et))) { "class": c3, "name": n36, "tier": "3.6", "deb": (at 20 deb)})
+                ((and (>= x (at 21 et))(< x (at 22 et))) { "class": c3, "name": n37, "tier": "3.7", "deb": (at 21 deb)})
+                ((and (>= x (at 22 et))(< x (at 23 et))) { "class": c4, "name": n41, "tier": "4.1", "deb": (at 22 deb)})
+                ((and (>= x (at 23 et))(< x (at 24 et))) { "class": c4, "name": n42, "tier": "4.2", "deb": (at 23 deb)})
+                ((and (>= x (at 24 et))(< x (at 25 et))) { "class": c4, "name": n43, "tier": "4.3", "deb": (at 24 deb)})
+                ((and (>= x (at 25 et))(< x (at 26 et))) { "class": c4, "name": n44, "tier": "4.4", "deb": (at 25 deb)})
+                ((and (>= x (at 26 et))(< x (at 27 et))) { "class": c4, "name": n45, "tier": "4.5", "deb": (at 26 deb)})
+                ((and (>= x (at 27 et))(< x (at 28 et))) { "class": c4, "name": n46, "tier": "4.6", "deb": (at 27 deb)})
+                ((and (>= x (at 28 et))(< x (at 29 et))) { "class": c4, "name": n47, "tier": "4.7", "deb": (at 28 deb)})
+                ((and (>= x (at 29 et))(< x (at 30 et))) { "class": c5, "name": n51, "tier": "5.1", "deb": (at 29 deb)})
+                ((and (>= x (at 30 et))(< x (at 31 et))) { "class": c5, "name": n52, "tier": "5.2", "deb": (at 30 deb)})
+                ((and (>= x (at 31 et))(< x (at 32 et))) { "class": c5, "name": n53, "tier": "5.3", "deb": (at 31 deb)})
+                ((and (>= x (at 32 et))(< x (at 33 et))) { "class": c5, "name": n54, "tier": "5.4", "deb": (at 32 deb)})
+                ((and (>= x (at 33 et))(< x (at 34 et))) { "class": c5, "name": n55, "tier": "5.5", "deb": (at 33 deb)})
+                ((and (>= x (at 34 et))(< x (at 35 et))) { "class": c5, "name": n56, "tier": "5.6", "deb": (at 34 deb)})
+                ((and (>= x (at 35 et))(< x (at 36 et))) { "class": c5, "name": n57, "tier": "5.7", "deb": (at 35 deb)})
+                ((and (>= x (at 36 et))(< x (at 37 et))) { "class": c6, "name": n61, "tier": "6.1", "deb": (at 36 deb)})
+                ((and (>= x (at 37 et))(< x (at 38 et))) { "class": c6, "name": n62, "tier": "6.2", "deb": (at 37 deb)})
+                ((and (>= x (at 38 et))(< x (at 39 et))) { "class": c6, "name": n63, "tier": "6.3", "deb": (at 38 deb)})
+                ((and (>= x (at 39 et))(< x (at 40 et))) { "class": c6, "name": n64, "tier": "6.4", "deb": (at 39 deb)})
+                ((and (>= x (at 40 et))(< x (at 41 et))) { "class": c6, "name": n65, "tier": "6.5", "deb": (at 40 deb)})
+                ((and (>= x (at 41 et))(< x (at 42 et))) { "class": c6, "name": n66, "tier": "6.6", "deb": (at 41 deb)})
+                ((and (>= x (at 42 et))(< x (at 43 et))) { "class": c6, "name": n67, "tier": "6.7", "deb": (at 42 deb)})
+                ((and (>= x (at 43 et))(< x (at 44 et))) { "class": c7, "name": n71, "tier": "7.1", "deb": (at 43 deb)})
+                ((and (>= x (at 44 et))(< x (at 45 et))) { "class": c7, "name": n72, "tier": "7.2", "deb": (at 44 deb)})
+                ((and (>= x (at 45 et))(< x (at 46 et))) { "class": c7, "name": n73, "tier": "7.3", "deb": (at 45 deb)})
+                ((and (>= x (at 46 et))(< x (at 47 et))) { "class": c7, "name": n74, "tier": "7.4", "deb": (at 46 deb)})
+                ((and (>= x (at 47 et))(< x (at 48 et))) { "class": c7, "name": n75, "tier": "7.5", "deb": (at 47 deb)})
+                ((and (>= x (at 48 et))(< x (at 49 et))) { "class": c7, "name": n76, "tier": "7.6", "deb": (at 48 deb)})
+                { "class": c7, "name": n77, "tier": "7.7", "deb": (at 49 deb)}
+            )
+        )
+    )
+    (defun UC_IzCullable:bool (input:object{UtilityAtsV3.Awo})
+        (let*
+            (
+                (present-time:time (at "block-time" (chain-data)))
+                (stored-time:time (at "cull-time" input))
+                (diff:decimal (diff-time present-time stored-time))
+            )
+            (if (>= diff 0.0)
+                true
+                false
+            )
+        )
+    )
+    (defun UC_IzUnstakeObjectValid:bool (input:object{UtilityAtsV3.Awo})
+        (let*
+            (
+                (values:[decimal] (at "reward-tokens" input))
+                (sum-values:decimal (fold (+) 0.0 values))
+            )
+            (if (> sum-values 0.0)
+                true
+                false
+            )
+        )
+    )
+    (defun UC_KickStartIndex:decimal (rt-amounts:[decimal] rbt-request-amount:decimal)
+        @doc "Pure compute (audit finding #11M / M2): the index a KickStart with these \
+            \ inputs would produce (sum(rt-amounts) / rbt-request-amount). Returns -1.0 \
+            \ if rbt-request-amount is not strictly positive, so callers can bound-check \
+            \ the result without a raw division-by-zero crash before their own \
+            \ (> rbt-request-amount 0.0) enforce gets a chance to fire with a clearer \
+            \ message - -1.0 trivially fails a >= floor and trivially passes a <= \
+            \ ceiling, deferring to that later, better-worded rejection either way."
+        (if
+            (> rbt-request-amount 0.0)
+            (/ (fold (+) 0.0 rt-amounts) rbt-request-amount)
+            -1.0
+        )
+    )
+    (defun UCv_MakeHardIntervals:[integer] (start:integer growth:integer)
+        @doc "Creates a Soft Interval List"
+        (enforce (= (mod start growth) 0) (format "{} must be divisible by {} and it is not" [start growth]))
+        (let*
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (chain:[integer]
+                    (fold
+                        (lambda
+                            (acc:[integer] item:integer)
+                            (ref-U|LST::UC_AppL acc (+ (ref-U|LST::UC_LE acc) item))
+                        )
+                        [start]
+                        (make-list 48 growth)
+                    )
+                )
+                (big:integer (* 7 growth))
+                (last:integer (ref-U|LST::UC_LE chain))
+                (very-last:integer (+ last big))
+                (final-lst:[integer] (ref-U|LST::UC_AppL chain very-last))
+            )
+            (reverse final-lst)
+        )
+    )
+    (defun UCv_MakeSoftIntervals:[integer] (start:integer growth:integer)
+        @doc "Creates a Soft Interval List of Integers \
+            \ Used when creating|setting-up an Autostake Pair"
+        (enforce (= (mod start growth) 0) (format "{} must be divisible by {} and it is not" [start growth]))
+        (enforce (= (mod growth 3) 0) (format "{} must be divisible by 3 and it is not" [growth]))
+        (let*
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (small:integer (/ growth 3))
+                (medium:integer (* small 2))
+                (chain1:[integer] (fold (lambda (acc:[integer] item:integer) (ref-U|LST::UC_AppL acc (+ (ref-U|LST::UC_LE acc) item))) [start] (make-list 6 growth)))
+                (chain2:[integer] (fold (lambda (acc:[integer] item:integer) (ref-U|LST::UC_AppL acc (+ (ref-U|LST::UC_LE acc) item))) chain1 (+ (make-list 5 medium) (make-list 2 small))))
+                (chain3:[integer] (fold (lambda (acc:[integer] item:integer) (ref-U|LST::UC_AppL acc (+ (ref-U|LST::UC_LE acc) item))) chain2 (+ (make-list 5 medium) (make-list 2 small))))
+                (chain4:[integer] (fold (lambda (acc:[integer] item:integer) (ref-U|LST::UC_AppL acc (+ (ref-U|LST::UC_LE acc) item))) chain3 (+ (make-list 5 medium) (make-list 2 small))))
+                (chain5:[integer] (fold (lambda (acc:[integer] item:integer) (ref-U|LST::UC_AppL acc (+ (ref-U|LST::UC_LE acc) item))) chain4 (+ (make-list 5 medium) (make-list 2 small))))
+                (chain6:[integer] (fold (lambda (acc:[integer] item:integer) (ref-U|LST::UC_AppL acc (+ (ref-U|LST::UC_LE acc) item))) chain5 (+ (make-list 5 medium) (make-list 2 small))))
+                (chain7:[integer] (fold (lambda (acc:[integer] item:integer) (ref-U|LST::UC_AppL acc (+ (ref-U|LST::UC_LE acc) item))) chain6 (+ (make-list 5 medium) (make-list 2 small))))
+                (last:integer (ref-U|LST::UC_LE chain7))
+                (very-last:integer (+ last 24))
+                (final-lst:[integer] (ref-U|LST::UC_AppL chain7 very-last))
+            )
+            (reverse final-lst)
+        )
+    )
+    (defun UC_MultiReshapeUnstakeObject:[object{UtilityAtsV3.Awo}] (input:[object{UtilityAtsV3.Awo}] remove-position:integer)
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+            )
+            (fold
+                (lambda
+                    (acc:[object{UtilityAtsV3.Awo}] item:object{UtilityAtsV3.Awo})
+                    (ref-U|LST::UC_AppL
+                        acc
+                        (UC_ReshapeUnstakeObject item remove-position)
+                    )
+                )
+                []
+                input
+            )
+        )
+    )
+    (defun UC_PromilleSplit:[decimal] (promille:decimal input:decimal input-precision:integer)
+        @doc "Helper Function used in the <ATS|C_ColdRecovery> Function"
+        (let*
+            (
+                (ref-U|DEC:module{OuronetDecimalsV2} U|DEC)
+                (fee:decimal (ref-U|DEC::UCv_Promille input promille input-precision))
+                (remainder:decimal (- input fee))
+            )
+            [remainder fee]
+        )
+    )
+    (defun UC_ReshapeUnstakeObject:object{UtilityAtsV3.Awo} (input:object{UtilityAtsV3.Awo} remove-position:integer)
+        @doc "Drops <remove-position> from <input>'s reward-tokens array and folds its value into slot 0 \
+            \ (the primal RT), mirroring the pool-level primal-RT swap in ATSU.XI_RemoveSecondary. \
+            \ Fix (audit finding #1C / C2c): this MUST run unconditionally — an all-zero (never-touched) \
+            \ Awo still needs its array shrunk to match the post-removal reward-token list, or every later \
+            \ read (URCx_PosObjSt, XIv_StoreUnstakeObject) that structurally compares it against a freshly \
+            \ length-derived zero/negative sentinel will see a stale, longer array and misclassify an \
+            \ empty slot as permanently occupied. UCv_SolidifyUnstakeObject is safe to run unconditionally: \
+            \ merging a 0.0 removee into slot 0 is a no-op on the value, it only ever needs to shrink the array."
+        (UCv_SolidifyUnstakeObject input remove-position)
+    )
+    (defun UCv_SolidifyUnstakeObject:object{UtilityAtsV3.Awo} (input:object{UtilityAtsV3.Awo} remove-position:integer)
+        (let*
+            (
+                (values:[decimal] (at "reward-tokens" input))
+                (cull-time:time (at "cull-time" input))
+                (how-many-rts:integer (length values))
+            )
+            (enforce (and (> remove-position 0) (< remove-position how-many-rts)) "Invalid <remove-position>")
+            (let*
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (primal:decimal (at 0 (at "reward-tokens" input)))
+                    (removee:decimal (at remove-position (at "reward-tokens" input)))
+                    (remove-lst:[decimal] (ref-U|LST::UC_RemoveItemAt values remove-position))
+                    (new-values:[decimal] (ref-U|LST::UC_ReplaceAt remove-lst 0 (+ primal removee)))
+                )
+                { "reward-tokens"   : new-values
+                , "cull-time"       : cull-time}
+            )
+        )
+    )
+    (defun UCv_SplitBalanceWithBooleans:[decimal] (precision:integer amount:decimal milestones:integer boolean:[bool])
+        @doc "Splits an Amount according to specific ATS-Pair Parameters related to the list of Reward Tokens \
+            \ Helper function used in the Autostake Module"
+        (enforce (> milestones 0) "Cannot split with zero milestones")
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (split:decimal (floor (/ amount (dec milestones)) precision))
+                (tr-nr:integer (length (ref-U|LST::UC_Search boolean true)))
+                (multiply:integer (- milestones 1))
+            )
+            (enforce (> split 0.0) (format "Amount {} to small to split into {} milestones" [amount milestones]))
+            (enforce (= milestones tr-nr) "Input Lists do not sync")
+            (let*
+                (
+                    (big-chunk:decimal (floor (* split (dec multiply)) precision))
+                    (last-split:decimal (floor (- amount big-chunk) precision))
+                )
+                (enforce (= (+ big-chunk last-split) amount) (format "Amount of {} could not be split into {} milestones succesfully" [amount milestones]))
+                (let*
+                    (
+                        (output-without-last:[decimal]
+                            (fold
+                                (lambda
+                                    (acc:[decimal] truth:bool)
+                                    (if truth
+                                        (ref-U|LST::UC_AppL acc split)
+                                        (ref-U|LST::UC_AppL acc 0.0)
+                                    )
+                                )
+                                []
+                                boolean
+                            )
+                        )
+                        (positions-lst:[integer] (ref-U|LST::UC_Search output-without-last split))
+                        (last-element-value-position:integer (at (- (length positions-lst) 1) positions-lst) )
+                        (output:[decimal] (ref-U|LST::UC_ReplaceAt output-without-last last-element-value-position last-split))
+                    )
+                    output
+                )
+            )
+        )
+    )
+    (defun UC_SplitByIndexedRBT:[decimal]
+        (
+            rbt-amount:decimal
+            pair-rbt-supply:decimal
+            index:decimal
+            resident-amounts:[decimal]
+            rt-precisions:[integer]
+        )
+        @doc "Called from ATS.ATS|UC_RTSplitAmounts: Splits a RBT value, the <rbt-amount>, using following inputs: \
+            \ Reward-Bearing-Token supply <rbt-supply> of an <atspair> (read below) \
+            \ The <index> of the <atspair> (read below) \
+            \ A list <resident-amounts> respresenting amounts of resident Reward-Tokens of the <atpsair> \
+            \ A list <rt-precision-lst> representing the precision of these Reward-Tokens \
+            \ \
+            \ Resulting a decimal list of Reward-Token Values coresponding to the input <rbt-amount> \
+            \ The Actual computation takes place in the UTILITY Module in the <UC_SplitByIndexedRBT> Function"
+        (if (= rbt-amount pair-rbt-supply)
+            resident-amounts
+            (let*
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (ref-U|INT:module{OuronetIntegersV2} U|INT)
+                    (max-precision:integer (ref-U|INT::UEV_MaxInteger rt-precisions))
+                    (max-pp:integer (at 0 (ref-U|LST::UC_Search rt-precisions max-precision)))
+                    (indexed-rbt:decimal (floor (* rbt-amount index) max-precision))
+                    (resident-sum:decimal (fold (+) 0.0 resident-amounts))
+                    (preliminary-output:[decimal]
+                        (fold
+                            (lambda
+                                (acc:[decimal] index:integer)
+                                (ref-U|LST::UC_AppL acc (floor (* (/ (at index resident-amounts) resident-sum) indexed-rbt) (at index rt-precisions)))
+                            )
+                            []
+                            (enumerate 0 (- (length resident-amounts) 1))
+                        )
+                    )
+                    (po-sum:decimal (fold (+) 0.0 preliminary-output))
+                    (black-sheep:decimal (at max-pp preliminary-output))
+                    (white-sheep:decimal (- indexed-rbt (- po-sum black-sheep)))
+                    (output:[decimal] (ref-U|LST::UC_ReplaceAt preliminary-output max-pp white-sheep))
+                )
+                output
+            )
+        )
+    )
+    (defun UC_IzStoicTagIndexChar:bool (c:string)
+        @doc "True when <c> is a lowercase letter or digit (StoicTag index charset)."
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (ncl:[string] (ref-U|CT::CT_NON_CAPITAL_LETTERS))
+                (n:[string] (ref-U|CT::CT_NUMBERS))
+            )
+            (or (contains c ncl) (contains c n))
+        )
+    )
+    (defun UC_IzStoicTagIndex:bool (name:string)
+        @doc "True when <name> meets Autostake index rules (charset 0, prohibited chars, length) but lowercase letters and digits only."
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (aipc:[string] (ref-U|CT::CT_ACCOUNT_ID_PROH-CHAR))
+                (min:integer (ref-U|CT::CT_MIN_DESIGNATION_LENGTH))
+                (max:integer (ref-U|CT::CT_ACCOUNT_ID_MAX_LENGTH))
+                (al:integer (length name))
+            )
+            (fold (and) true
+                [
+                    (is-charset 0 name)
+                    (not (contains name aipc))
+                    (fold
+                        (lambda (ok:bool c:string) (and ok (UC_IzStoicTagIndexChar c)))
+                        true
+                        (str-to-list name)
+                    )
+                    (>= al min)
+                    (<= al max)
+                ]
+            )
+        )
+    )
+    (defun UEV_AutostakeIndex (ats:string)
+        @doc "Enforces that ATS Index Name <account> ID meets charset and length requirements"
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (ref-U|DALOS:module{UtilityDalosV2} U|DALOS)
+                (aipc:[string] (ref-U|CT::CT_ACCOUNT_ID_PROH-CHAR))
+                (min:integer (ref-U|CT::CT_MIN_DESIGNATION_LENGTH))
+                (max:integer (ref-U|CT::CT_ACCOUNT_ID_MAX_LENGTH))
+                (al:integer (length ats))
+            )
+            (enforce
+                (is-charset 0 ats)
+                (format "Account ID does not conform to the required charset: {}" [ats])
+            )
+            (enforce
+                (not (contains ats aipc))
+                (format "Account ID contained a prohibited character: {}" [ats])
+            )
+            (enforce
+                (ref-U|DALOS::UC_IzStringANC ats false false)
+                "Atspair does not conform character-wise (Alphanumeric)"
+            )
+            (enforce
+                (and
+                    (>= al min)
+                    (<= al max)
+                )
+                "Atspair does not conform to the ATS-Pair Standards for Size!"
+            )
+        )
+    )
+    (defun UEV_StoicTagIndex (name:string)
+        @doc "Enforces StoicTag name: same rules as UEV_AutostakeIndex, but no capital letters."
+        (enforce
+            (UC_IzStoicTagIndex name)
+            (format "StoicTag name {} does not conform to index standards (Autostake rules, lowercase only)" [name])
+        )
+    )
+    (defun UEV_UniqueAtspair (ats:string)
+        @doc "Enforces that an Unique Account designating an <ats> ID meets charset and length requirements \
+            \ Unique Accounts are ATS-IDs (composed of the Index Name - Unique Identifier)"
+        (UEV_AutostakeIndex (take (- (length ats) 13) ats))
+    )
+    (defun UEV_CRF|Positions (fee-positions:integer)
+        @doc "Enforces <fee-positions> are either -1 or betwee 1 and 7 inclusive"
+        (enforce (contains fee-positions (+ [-1] (enumerate 1 7))) (format "Fee Position {} is invalid" [fee-positions]))
+    )
+    (defun UEV_CRF|FeeThresholds (fee-thresholds:[decimal] c-rbt-prec:integer)
+        @doc "Enforces <fee-thresholds> has between 1 and 100 entries (a doc-wording \
+            \ fix, audit finding #15M / M6 - this bounds the COUNT of thresholds, not \
+            \ their values; thresholds are raw cold-RBT token amounts with no inherent \
+            \ value ceiling), each entry conforms with the C-RBT precision, and entries \
+            \ are strictly increasing one after another."
+        (let
+            (
+                (size:integer (length fee-thresholds))
+            )
+            (enforce
+                (and
+                    (>= size 1)
+                    (<= size 100)
+                )
+                "Between 1 and 100 Cold Recovery Fee Threhsolds allowed"
+            )
+            (map
+                (lambda
+                    (idx:integer)
+                    (let
+                        (
+                            (fee-threshold:decimal (at idx fee-thresholds))
+                        )
+                        (if (<= idx (- size 2))
+                            (let
+                                (
+                                    (next-fee-threshold:decimal (at (+ idx 1) fee-thresholds))
+                                )
+                                (enforce (< fee-threshold next-fee-threshold) "Invalid Fee Threhsolds Chain")
+                            )
+                            true
+                        )
+                        (enforce (= (floor fee-threshold c-rbt-prec) fee-threshold) "Invalid Fee Threshold Precision")
+                    )
+                )
+                (enumerate 0 (- size 1))
+            )
+        )
+    )
+    (defun UEV_CRF|FeeArray (fee-positions:integer fee-thresholds:[decimal] fee-array:[[decimal]])
+        (let
+            (
+                (ref-U|DEC:module{OuronetDecimalsV2} U|DEC)
+                (l-ft:integer (length fee-thresholds))
+                (l-fa:integer (length fee-array))
+                (not-zero-fee-array:bool
+                    (not
+                        (fold (and) true
+                            [
+                                (= l-ft 1)
+                                (= (at 0 fee-thresholds) 0.0)
+                                (= l-fa 1)
+                                (= (length (at 0 fee-array)) 1)
+                                (= (at 0 (at 0 fee-array)) 0.0)
+                            ]
+                        )
+                    )
+                )
+            )
+            (ref-U|DEC::UEV_DecimalArray fee-array)
+            (if not-zero-fee-array
+                (do
+                    (if (= fee-positions -1)
+                        (enforce (= l-fa 1) "The input <fee-array> must be of length 1")
+                        (enforce (= l-fa fee-positions) (format "The input <fee-array> must be of length {}" [fee-positions]))
+                    )
+                    (enforce
+                        (= (length (at 0 fee-array)) (+ l-ft 1))
+                        "Inner Lists of the <fee-array> are incompatible with the <fee-thresholds> length"
+                    )
+                )
+                true
+            )
+            (map
+                (lambda
+                    (fee:decimal)
+                    (UEV_Fee fee)
+                )
+                (fold (+) [] fee-array)
+            )
+        )
+    )
+    (defun UEV_Fee (fee:decimal)
+        (enforce
+            (fold (and) true [(>= fee 0.0)(<= fee 999.0)(= (floor fee 4) fee)])
+            "Invalid Autostake Fee Value"
+        )
+    )
+    (defun UEV_Decay (decay:integer)
+        (enforce
+            (and
+                (>= decay 1)
+                (<= decay 9125)
+            )
+            "No More than 25 years (9125 days) can be set for Decay Period"
+        )
+    )
+    (defun UEV_HibernationFees (peak:decimal decay:decimal)
+        @doc "Fix (audit finding #10M / M1): removed a stray, malformed 7th predicate \
+            \ (`(= () 0.0)` - comparing Pact's unit value against 0.0, always false) that \
+            \ made this enforce fail unconditionally for every input. Owner confirmed \
+            \ (2026-08-17) there was no intended 7th bound - simple debris, deleted."
+        (enforce
+            (fold (and) true
+                [
+                    (= (floor peak 4) peak)
+                    (> peak 0.0)
+                    (<= peak 800.0)
+                    (= (floor decay 4) decay)
+                    (> decay 0.0)
+                    (< decay 1.0)
+                ]
+            )
+            "Invalid Hibernation Fees"
+        )
+        (let
+            (
+                (scale:decimal 10000.0)
+                (scaled-a:integer (floor (* peak scale)))
+                (scaled-b:integer (floor (* decay scale)))
+            )
+            (enforce
+                (= (mod scaled-a scaled-b ) 0)
+                "Invalid Hibernation Fees via Scaled Division"
+            )
+        )
+    )
+    (defun UEV_ColdDurationParameters (soft-or-hard:bool base:integer growth:integer)
+        @doc "Fix (audit finding #9H / H4): the soft branch's enforce carried a stray \
+            \ 3rd argument built from an incomplete `format` call (no {} placeholder, \
+            \ no substitution list) - a hard arity error that made the soft-duration \
+            \ path unconditionally uncallable. Collapsed to a single, correctly-formed \
+            \ 2-arg enforce, matching the UCv_MakeSoftIntervals convention above. Fix \
+            \ (audit finding #16M / M7): neither branch required growth > 0. The \
+            \ duration table these parameters build (UCv_MakeSoftIntervals / \
+            \ UCv_MakeHardIntervals) is designed to always decrease wait-time as elite \
+            \ tier increases, never the reverse; a negative growth silently inverted \
+            \ that curve, so added an explicit floor to both branches."
+        (if soft-or-hard
+            (enforce
+                (fold (and) true
+                    [
+                        (> growth 0)
+                        (= (mod base growth) 0)
+                        (= (mod growth 3) 0)
+                    ]
+                )
+                (format "Invalid Soft Cold Recovery Duration Parameters: Base {} Growth {}" [base growth])
+            )
+            (enforce
+                (and
+                    (> growth 0)
+                    (= (mod base growth) 0)
+                )
+                "Invalid Hard Cold Recovery Duration Parameters"
+            )
+        )
+    )
+)
+
+;; ===== 1_SOVEREIGN/STAGE_01/1_Utilities/10_U_DPTF.pact =============
+(interface UtilityDptfV2
+    @doc "Exported Utility Functions for the DPTF Module \
+        \ Commented Functions are internal use only and have no use outside the module"
+    (defschema DispoData
+        @doc "Stores the information needed to compute the maximum Negative Ouro an Account is allowed to overconsume"
+        elite-auryn-amount:decimal
+        auryndex-value:decimal
+        elite-auryndex-value:decimal
+        major-tier:integer
+        minor-tier:integer
+        ouroboros-precision:integer
+    )
+    (defun UDC_EmptyDispo:object{DispoData} ())
+    (defun UC_TwoSplitter:[integer] (input:integer))
+    (defun UC_FourSplitter:[integer] (input:integer))
+    (defun UC_EightSplitter:[integer] (input:integer))
+    (defun UC_OuroDispo:decimal (input:object{DispoData}))
+    (defun UC_VolumetricTax (precision:integer amount:decimal))
+)
+(module U|DPTF GOV
+    @doc "DPTF fungible-token utility library (implements UtilityDptfV2). Provides \
+        \ even-split helpers that divide an integer into 2/4/8 near-equal parts, the \
+        \ DispoData schema plus helpers for computing an account's max negative-Ouro \
+        \ overconsumption, and UC_VolumetricTax for \
+        \ the logarithmic volumetric transaction tax."
+    (implements UtilityDptfV2)
+    (defcap GOV ()                                      (compose-capability (GOV|U|DPTF_ADMIN)))
+    (defcap GOV|U|DPTF_ADMIN ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (g:guard (ref-U|CT::CT_GOV|UTILS))
+            )
+            (enforce-guard g)
+        )
+    )
+    (defun UDC_EmptyDispo:object{UtilityDptfV2.DispoData} ()
+        {"elite-auryn-amount"           :0.0
+        ,"auryndex-value"               :-1.0
+        ,"elite-auryndex-value"         :-1.0
+        ,"major-tier"                   :0
+        ,"minor-tier"                   :0
+        ,"ouroboros-precision"          :24}
+    )
+    (defun UC_TwoSplitter:[integer] (input:integer)
+        (let
+            (
+                (dec-in:decimal (dec input))
+                (div:decimal (/ dec-in 2.0))
+                (rest:decimal (- div (dec (floor div))))
+            )
+            (cond
+                ((= rest 0.0) (make-list 2 (floor div)))
+                ((= rest 0.5) (+ (make-list 1 (+ 1 (floor div))) (make-list 1 (floor div))))
+                [0 0 0 0]
+            )
+        )
+    )
+    (defun UC_FourSplitter:[integer] (input:integer)
+        (let
+            (
+                (dec-in:decimal (dec input))
+                (div:decimal (/ dec-in 4.0))
+                (rest:decimal (- div (dec (floor div))))
+            )
+            (cond
+                ((= rest 0.0) (make-list 4 (floor div)))
+                ((= rest 0.25) (+ (make-list 1 (+ 1 (floor div))) (make-list 3 (floor div))))
+                ((= rest 0.5) (+ (make-list 2 (+ 1 (floor div))) (make-list 2 (floor div))))
+                ((= rest 0.75) (+ (make-list 3 (+ 1 (floor div))) (make-list 1 (floor div))))
+                [0 0 0 0]
+            )
+        )
+    )
+    (defun UC_EightSplitter:[integer] (input:integer)
+        (let
+            (
+                (dec-in:decimal (dec input))
+                (div:decimal (/ dec-in 8.0))
+                (rest:decimal (- div (dec (floor div))))
+            )
+            (cond
+                ((= rest 0.0) (make-list 8 (floor div)))
+                ((= rest 0.125) (+ (make-list 1 (+ 1 (floor div))) (make-list 7 (floor div))))
+                ((= rest 0.25) (+ (make-list 2 (+ 1 (floor div))) (make-list 6 (floor div))))
+                ((= rest 0.375) (+ (make-list 3 (+ 1 (floor div))) (make-list 5 (floor div))))
+                ((= rest 0.5) (+ (make-list 4 (+ 1 (floor div))) (make-list 4 (floor div))))
+                ((= rest 0.625) (+ (make-list 5 (+ 1 (floor div))) (make-list 3 (floor div))))
+                ((= rest 0.75) (+ (make-list 6 (+ 1 (floor div))) (make-list 2 (floor div))))
+                ((= rest 0.875) (+ (make-list 7 (+ 1 (floor div))) (make-list 1 (floor div))))
+                [0 0 0 0]
+            )
+        )
+    )
+    (defun UC_OuroDispo:decimal (input:object{UtilityDptfV2.DispoData})
+        (let
+            (
+                (ea-amount:decimal (at "elite-auryn-amount" input))
+                (a-idx:decimal (at "auryndex-value" input))
+                (ea-idx:decimal (at "elite-auryndex-value" input))
+                (major:decimal (dec (at "major-tier" input)))
+                (minor:decimal (dec (at "minor-tier" input)))
+                (o-prec:integer (at "ouroboros-precision" input))
+                (olp:decimal
+                    (if (< major 3.0)
+                        0.0
+                        (floor (+ (/ (- (+ (* (- major 1) 7.0) minor) 15.0) 10.0) 11.5) 1)
+                    )
+                )
+                (olpd:decimal (floor (/ olp 100.0) 3))
+            )
+            (if (or (= -1.0 a-idx) (= -1.0 ea-idx))
+                0.0
+                (floor (fold (*) 1.0 [a-idx ea-idx ea-amount olpd]) o-prec)
+            )
+        )
+    )
+    (defun UC_VolumetricTax (precision:integer amount:decimal)
+        @doc "Computes Volumetric-Transaction-Tax (VTT) value, given an Input Decimal <amount>"
+        (let*
+            (
+                (amount-int:integer (floor amount))
+                (amount-str:string (int-to-str 10 amount-int))
+                (amount-str-rev-lst:[string] (reverse (str-to-list amount-str)))
+                (amount-dec-rev-lst:[decimal] (map (lambda (x:string) (dec (str-to-int 10 x))) amount-str-rev-lst))
+                (integer-lst:[integer] (enumerate 0 (- (length amount-dec-rev-lst) 1)))
+                (logarithm-lst:[decimal] (map (lambda (u:integer) (UCx_VolumetricPermile precision u)) integer-lst))
+                (multiply-lst:[decimal] (zip (lambda (x:decimal y:decimal) (* x y)) amount-dec-rev-lst logarithm-lst))
+                (volumetric-fee:decimal (floor (fold (+) 0.0 multiply-lst) precision))
+            )
+            volumetric-fee
+        )
+    )
+    (defun UCx_VolumetricPermile:decimal (precision:integer unit:integer)
+        @doc "Auxiliary computation function needed to compute the volumetric the VTT"
+        (let*
+            (
+                (logarithm-base:decimal (if (= unit 0) 0.0 (dec (str-to-int 10 (concat (make-list unit "7"))))))
+                (logarithm-number:decimal (dec (^ 10 unit)))
+                (logarithm:decimal (floor (log logarithm-base logarithm-number) precision))
+                (volumetric-permile:decimal (floor (* logarithm-number (/ logarithm 1000.0)) precision))
+            )
+            volumetric-permile
+        )
+    )
+)
+
+;; ===== 1_SOVEREIGN/STAGE_01/1_Utilities/11_U_VST.pact ==============
+(interface UtilityVstV3
+    @doc "Exported Utility Functions for the VST Module"
+    (defun UC_MakeVestingDateList:[time] (offset:integer duration:integer milestones:integer))
+    (defun UCv_SplitBalanceForVesting:[decimal] (precision:integer amount:decimal milestones:integer))
+    (defun UC_VestingID:[string] (dptf-name:string dptf-ticker:string))
+    (defun UC_SleepingID:[string] (dptf-name:string dptf-ticker:string))
+    (defun UC_HibernationID:[string] (dptf-name:string dptf-ticker:string))
+    (defun UC_FrozenID:[string] (dptf-name:string dptf-ticker:string))
+    (defun UC_ReservedID:[string] (dptf-name:string dptf-ticker:string))
+    (defun UC_EquityID:[string] (sft-name:string sft-ticker:string))
+    (defun UEV_Milestone (milestones:integer))
+    (defun UEV_MilestoneWithTime (offset:integer duration:integer milestones:integer upper-limit-in-seconds:integer))
+    (defun UC_BlessedID:[string] (dptf-name:string dptf-ticker:string))
+)
+(module U|VST GOV
+    @doc "Vesting (VST) utility library (implements UtilityVstV3). Builds milestone date \
+        \ lists and splits balances across milestones, and generates special token \
+        \ name/ticker id pairs for the various locked states — Vested, Sleeping, \
+        \ Hibernating, Frozen, Reserved, and Equity — via a shared helper. Validators bound \
+        \ milestone counts (1-250) and durations (max 25 years)."
+    (implements UtilityVstV3)
+    (defcap GOV ()                                      (compose-capability (GOV|U|VST_ADMIN)))
+    (defcap GOV|U|VST_ADMIN ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (g:guard (ref-U|CT::CT_GOV|UTILS))
+            )
+            (enforce-guard g)
+        )
+    )
+    (defconst BAR                                       (CT_Bar))
+    (defun CT_Bar ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_BAR)
+        )
+    )
+    (defun UC_MakeVestingDateList:[time] (offset:integer duration:integer milestones:integer)
+        @doc "Makes a Times list with unvesting milestones according to vesting parameters"
+        (let*
+            (
+                (present-time:time (at "block-time" (chain-data)))
+                (first-time:time (add-time present-time offset))
+                (times:[time] [first-time])
+            )
+            (if (= milestones 1)
+                [(add-time first-time duration)]
+                (fold
+                    (lambda
+                        (acc:[time] idx:integer)
+                        (let*
+                            (
+                                (to-add:integer (* idx duration))
+                                (new-time:time (add-time first-time to-add))
+                            )
+                            (+ acc [new-time])
+                        )
+                    )
+                    times
+                    (enumerate 1 (- milestones 1))
+                )
+            )
+        )
+    )
+    (defun UCv_SplitBalanceForVesting:[decimal] (precision:integer amount:decimal milestones:integer)
+        @doc "Splits an Amount according to vesting parameters"
+        (UEV_Milestone milestones)
+        (enforce (!= milestones 0) "Cannot split with zero milestones")
+        (let
+            (
+                (split:decimal (floor (/ amount (dec milestones)) precision))
+                (multiply:integer (- milestones 1))
+            )
+            (enforce (> split 0.0) (format "Amount {} too small to split into {} milestones" [amount milestones]))
+            (let*
+                (
+                    (big-chunk:decimal (floor (* split (dec multiply)) precision))
+                    (last-split:decimal (floor (- amount big-chunk) precision))
+                )
+                (enforce (= (+ big-chunk last-split) amount) (format "Amount of {} could not be split into {} milestones succesfully" [amount milestones]))
+                (+ (make-list multiply split) [last-split])
+            )
+        )
+    )
+    (defun UC_VestingID:[string] (dptf-name:string dptf-ticker:string)
+        (UCx_SpecialID dptf-name dptf-ticker "Vested" "V")
+    )
+    (defun UC_SleepingID:[string] (dptf-name:string dptf-ticker:string)
+        (UCx_SpecialID dptf-name dptf-ticker "Sleeping" "Z")
+    )
+    (defun UC_HibernationID:[string] (dptf-name:string dptf-ticker:string)
+        (UCx_SpecialID dptf-name dptf-ticker "Hibernating" "H")
+    )
+    (defun UC_FrozenID:[string] (dptf-name:string dptf-ticker:string)
+        (UCx_SpecialID dptf-name dptf-ticker "Frozen" "F")
+    )
+    (defun UC_ReservedID:[string] (dptf-name:string dptf-ticker:string)
+        (UCx_SpecialID dptf-name dptf-ticker "Reserved" "R")
+    )
+    (defun UC_BlessedID:[string] (dptf-name:string dptf-ticker:string)
+        @doc "Blessed <B|> special true-fungible id. Mirrors Frozen exactly in SHAPE; the two \
+            \ differ in what the variant is FOR, not in how its id is built."
+        (UCx_SpecialID dptf-name dptf-ticker "Blessed" "B")
+    )
+    (defun UC_EquityID:[string] (sft-name:string sft-ticker:string)
+        (UCx_SpecialID sft-name sft-ticker "Equity" "E")  
+    )
+    (defun UCx_SpecialID:[string] (dptf-name:string dptf-ticker:string special-name:string special-prefix:string)
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (max-name:integer (ref-U|CT::CT_MAX_TOKEN_NAME_LENGTH))
+                (max-ticker:integer (ref-U|CT::CT_MAX_TOKEN_TICKER_LENGTH))
+                (caron:string "^")
+                (s1:string (+ special-name caron))
+                (s2:string (+ special-prefix BAR))
+                (l1:integer (- max-name (length s1)))
+                (l2:integer (- max-ticker (length s2)))
+                (vested-name:string (concat [s1 (take l1 dptf-name)]))
+                (vested-ticker:string (concat [s2 (take l2 dptf-ticker)]))
+            )
+            [vested-name vested-ticker]
+        )
+    )
+    (defun UEV_Milestone (milestones:integer)
+        @doc "Restrict Milestone integer between 1 and 250 Milestones"
+        (enforce
+            (and (>= milestones 1) (<= milestones 250))
+            (format "Milestone splitting number {} is out of bounds"[milestones])
+        )
+    )
+    (defun UEV_MilestoneWithTime (offset:integer duration:integer milestones:integer upper-limit-in-seconds:integer)
+        @doc "Validates Milestone duration to be lower than 25 years"
+        (UEV_Milestone milestones)
+        (enforce
+            (and (>= offset 0) (>= duration 0))
+            "Offset and Duration cannot be negative"
+        )
+        (enforce
+            (<= (+ (* milestones duration ) offset) upper-limit-in-seconds)
+            "Upper Lock Time Exceeded"
+        )
+    )
+)
+
+;; ===== 1_SOVEREIGN/STAGE_01/1_Utilities/12_U_SWP.pact ==============
+(interface UtilitySwpV3
+    @doc "Exported Utility Functions for the SWP Module"
+    (defschema DirectRawSwapInput
+        A:decimal
+        X:[decimal]
+        input-amounts:[decimal]
+        input-positions:[integer]
+        output-position:integer
+        output-precision:integer
+        weights:[decimal]
+    )
+    (defschema InverseRawSwapInput
+        A:decimal
+        X:[decimal]
+        output-amount:decimal
+        output-position:integer
+        input-position:integer
+        input-precision:integer
+        weights:[decimal]
+    )
+    (defschema DirectSwapInputData
+        input-ids:[string]
+        input-amounts:[decimal]
+        output-id:string
+    )
+    (defschema ReverseSwapInputData
+        output-id:string
+        output-amount:decimal
+        input-id:string
+    )
+    (defschema DirectTaxedSwapOutput
+        lp-fuel:[decimal]           
+        o-id:string                 
+        o-id-special:decimal        
+        o-id-liquid:decimal         
+        o-id-netto:decimal          
+    )
+    (defschema InverseTaxedSwapOutput
+        o-id-liquid:decimal         
+        o-id-special:decimal        
+        lp-fuel:[decimal]           
+        i-id:string                 
+        i-id-brutto:decimal         
+    )
+    (defschema SwapFeez
+        lp:decimal
+        special:decimal
+        boost:decimal
+    )
+    (defschema VirtualSwapEngine
+        v-tokens:[string]           
+        v-prec:[integer]            
+        account:string              
+        account-supply:[decimal]    
+        swpair:string               
+        X:[decimal]                 
+        A:decimal                   
+        W:[decimal]                 
+        F:object{SwapFeez}          
+        fuel:[decimal]              
+        special:[decimal]           
+        boost:[decimal]             
+        swaps:[object{DirectSwapInputData}] 
+    )
+    (defun UDC_DirectRawSwapInput:object{DirectRawSwapInput} (a:decimal b:[decimal] c:[decimal] d:[integer] e:integer f:integer g:[decimal]))
+    (defun UDC_InverseRawSwapInput:object{InverseRawSwapInput} (a:decimal b:[decimal] c:decimal d:integer e:integer f:integer g:[decimal]))
+    (defun UDC_DirectSwapInputData:object{DirectSwapInputData} (a:[string] b:[decimal] c:string))
+    (defun UDC_ReverseSwapInputData:object{ReverseSwapInputData} (a:string b:decimal c:string))
+    (defun UDC_DirectTaxedSwapOutput:object{DirectTaxedSwapOutput} (a:[decimal] b:string c:decimal d:decimal e:decimal))
+    (defun UDC_InverseTaxedSwapOutput:object{InverseTaxedSwapOutput} (a:decimal b:decimal c:[decimal] d:string e:decimal))
+    (defun UDC_SwapFeez:object{SwapFeez} (a:decimal b:decimal c:decimal))
+    (defun UDC_VirtualSwapEngine:object{VirtualSwapEngine} (a:[string] b:[integer] c:string d:[decimal] e:string f:[decimal] g:decimal h:[decimal] i:object{SwapFeez} j:[decimal] k:[decimal] l:[decimal] m:[object{DirectSwapInputData}]))
+    (defun UC_ComputeY (drsi:object{DirectRawSwapInput}))
+    (defun UCv_ComputeInverseY (irsi:object{InverseRawSwapInput}))
+    (defun UC_YNext (Y:decimal A:decimal D:decimal n:decimal S-Prime:decimal P-Prime:decimal))
+    (defun UC_ZNext (Y:decimal A:decimal D:decimal n:decimal S-Prime:decimal P-Prime:decimal))
+    (defun UC_ComputeD:decimal (A:decimal X:[decimal]))
+    (defun UC_DNext (D:decimal A:decimal X:[decimal]))
+    (defun UC_ComputeWP (drsi:object{DirectRawSwapInput}))
+    (defun UC_ComputeInverseWP (irsi:object{InverseRawSwapInput}))
+    (defun UC_ComputeEP:decimal (drsi:object{DirectRawSwapInput}))
+    (defun UC_ComputeInverseEP:decimal (irsi:object{InverseRawSwapInput}))
+    (defun UC_BalancedLiquidity:[decimal] (ia:decimal ip:integer i-prec X:[decimal] Xp:[integer]))
+    (defun UC_LP:decimal (input-amounts:[decimal] pts:[decimal] lps:decimal lpp:integer))
+    (defun UC_LpID:[string] (token-names:[string] token-tickers:[string] weights:[decimal] amp:decimal))
+    (defun UC_AddSupply:[decimal] (X:[decimal] input-amounts:[decimal] ip:[integer]))
+    (defun UC_RemoveSupply:[decimal] (X:[decimal] output-amount:decimal op:integer))
+    (defun UC_PoolID:string (token-ids:[string] weights:[decimal] amp:decimal))
+    (defun UC_Prefix:string (weights:[decimal] amp:decimal))
+    (defun UC_AreOnPools:[bool] (id1:string id2:string swpairs:[string]))
+    (defun UC_FilterOne:[string] (swpairs:[string] id:string))
+    (defun UC_FilterTwo:[string] (swpairs:[string] id1:string id2:string))
+    (defun UC_IzOnPool:bool (id:string swpair:string))
+    (defun UC_IzOnPools:[bool] (id:string swpairs:[string]))
+    (defun UC_MakeGraphNodes:[string] (input-id:string output-id:string swpairs:[string]))
+    (defun UC_PoolTokensFromPairs:[[string]] (swpairs:[string]))
+    (defun UC_SpecialFeeOutputs:[decimal] (sftp:[decimal] input-amount:decimal output-precision:integer))
+    (defun UC_TokensFromSwpairString:[string] (swpair:string))
+    (defun UC_UniqueTokens:[string] (swpairs:[string]))
+    (defun UC_MakeLiquidityList (swpair:string ptp:integer amount:decimal))
+    (defun UC_IntPow:decimal (base:decimal power:integer))
+    (defun UC_PoolType:string (swpair:string))
+)
+(module U|SWP GOV
+    @doc "Swap-pool math and helper library (implements UtilitySwpV3). Defines swap \
+        \ input/output schemas with UDC constructors, and implements the pool invariant \
+        \ solvers: Curve-style stable-pool math, weighted and equal-weight constant-product \
+        \ swaps and inverses, plus LP and pool-id helpers and swpair/token routing \
+        \ utilities."
+    (implements UtilitySwpV3)
+    (defcap GOV ()                                      (compose-capability (GOV|U|SWP_ADMIN)))
+    (defcap GOV|U|SWP_ADMIN ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (g:guard (ref-U|CT::CT_GOV|UTILS))
+            )
+            (enforce-guard g)
+        )
+    )
+    (defconst BAR                                       (CT_Bar))
+    (defun CT_Bar ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_BAR)
+        )
+    )
+    (defun UDC_DirectRawSwapInput:object{UtilitySwpV3.DirectRawSwapInput}
+        (a:decimal b:[decimal] c:[decimal] d:[integer] e:integer f:integer g:[decimal])
+        {"A"                : a
+        ,"X"                : b
+        ,"input-amounts"    : c
+        ,"input-positions"  : d
+        ,"output-position"  : e
+        ,"output-precision" : f
+        ,"weights"          : g}
+    )
+    (defun UDC_InverseRawSwapInput:object{UtilitySwpV3.InverseRawSwapInput}
+        (a:decimal b:[decimal] c:decimal d:integer e:integer f:integer g:[decimal])
+        {"A"                : a
+        ,"X"                : b
+        ,"output-amount"    : c
+        ,"output-position"  : d
+        ,"input-position"   : e
+        ,"input-precision"  : f
+        ,"weights"          : g}
+    )
+    (defun UDC_DirectSwapInputData:object{UtilitySwpV3.DirectSwapInputData}
+        (a:[string] b:[decimal] c:string)
+        {"input-ids"        : a
+        ,"input-amounts"    : b
+        ,"output-id"        : c}
+    )
+    (defun UDC_ReverseSwapInputData:object{UtilitySwpV3.ReverseSwapInputData}
+        (a:string b:decimal c:string)
+        {"output-id"        : a
+        ,"output-amount"    : b
+        ,"input-id"         : c}
+    )
+    (defun UDC_DirectTaxedSwapOutput:object{UtilitySwpV3.DirectTaxedSwapOutput}
+        (a:[decimal] b:string c:decimal d:decimal e:decimal)
+        {"lp-fuel"          : a
+        ,"o-id"             : b
+        ,"o-id-special"     : c
+        ,"o-id-liquid"      : d
+        ,"o-id-netto"       : e}
+    )
+    (defun UDC_InverseTaxedSwapOutput:object{UtilitySwpV3.InverseTaxedSwapOutput}
+        (a:decimal b:decimal c:[decimal] d:string e:decimal)
+        {"o-id-liquid"      : a
+        ,"o-id-special"     : b
+        ,"lp-fuel"          : c
+        ,"i-id"             : d
+        ,"i-id-brutto"      : e}
+    )
+    (defun UDC_SwapFeez:object{UtilitySwpV3.SwapFeez}
+        (a:decimal b:decimal c:decimal)
+        {"lp"               : a
+        ,"special"          : b
+        ,"boost"            : c}
+    )
+    (defun UDC_VirtualSwapEngine:object{UtilitySwpV3.VirtualSwapEngine}
+        (a:[string] b:[integer] c:string d:[decimal] e:string f:[decimal] g:decimal h:[decimal] i:object{UtilitySwpV3.SwapFeez} j:[decimal] k:[decimal] l:[decimal] m:[object{UtilitySwpV3.DirectSwapInputData}])
+        {"v-tokens"         : a
+        ,"v-prec"           : b
+        ,"account"          : c
+        ,"account-supply"   : d
+        ,"swpair"           : e
+        ,"X"                : f
+        ,"A"                : g
+        ,"W"                : h
+        ,"F"                : i
+        ,"fuel"             : j
+        ,"special"          : k
+        ,"boost"            : l
+        ,"swaps"            : m}
+    )
+    (defun UC_ComputeY 
+        (drsi:object{UtilitySwpV3.DirectRawSwapInput})
+        @doc "Computes <output-amount> of the Swap given the <input-amount>"
+        (let
+            (
+                (A:decimal (at "A" drsi))
+                (X:[decimal] (at "X" drsi))
+                (input-amount:decimal (at 0 (at "input-amounts" drsi)))
+                (ip:integer (at 0 (at "input-positions" drsi)))
+                (op:integer (at "output-position" drsi))
+                (o-prec:integer (at "output-precision" drsi))
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (prec:integer 24)
+                (D:decimal (UC_ComputeD A X))
+                (n:decimal (dec (length X)))
+                (xo:decimal (at op X))
+                (xi:decimal (at ip X))
+                (xi-plus:decimal (+ xi input-amount))
+                (X1:[decimal] (ref-U|LST::UC_ReplaceAt X ip xi-plus))
+                (X2:[decimal] (ref-U|LST::UC_ReplaceAt X1 op -1.0))
+                (X3:[decimal] (ref-U|LST::UC_RemoveItem X2 -1.0))
+                (S-Prime:decimal (floor (fold (+) 0.0 X3) prec))
+                (P-Prime:decimal (floor (fold (*) 1.0 X3) prec))
+                (y0:decimal D)
+                (output-lst:[decimal]
+                    (fold
+                        (lambda
+                            (y-values:[decimal] idx:integer)
+                            (let
+                                (
+                                    (prev-y:decimal (at idx y-values))
+                                    (y-value:decimal (UC_YNext prev-y A D n S-Prime P-Prime))
+                                )
+                                (ref-U|LST::UC_AppL y-values y-value)
+                            )
+                        )
+                        [y0]
+                        (enumerate 0 11)
+                    )
+                )
+            )
+            (floor (- xo (ref-U|LST::UC_LE output-lst)) o-prec)
+        )
+    )
+    (defun UCv_ComputeInverseY
+        (irsi:object{UtilitySwpV3.InverseRawSwapInput})
+        @doc "Computes the <input-amount> for the Swap given the <output-amount>"
+        (let        
+            (
+                (A:decimal (at "A" irsi))
+                (X:[decimal] (at "X" irsi))
+                (output-amount:decimal (at "output-amount" irsi))
+                (op:integer (at "output-position" irsi))
+                (ip:integer (at "input-position" irsi))
+                (i-prec:integer (at "input-precision" irsi))
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (prec:integer 24)
+                (D:decimal (UC_ComputeD A X))
+                (n:decimal (dec (length X)))
+                (xo:decimal (at op X))
+                (xi:decimal (at ip X))
+                (domain-guard:bool
+                    (enforce (< output-amount xo)
+                        "UCv_ComputeInverseY: output-amount must be strictly less than the pool's current output-token reserve"))
+                (xo-minus:decimal (- xo output-amount))
+                (X1:[decimal] (ref-U|LST::UC_ReplaceAt X op xo-minus))
+                (X2:[decimal] (ref-U|LST::UC_ReplaceAt X1 ip -1.0))
+                (X3:[decimal] (ref-U|LST::UC_RemoveItem X2 -1.0))
+                (S-Prime:decimal (floor (fold (+) 0.0 X3) prec))
+                (P-Prime:decimal (floor (fold (*) 1.0 X3) prec))
+                (y0:decimal (+ xi output-amount))
+                (output-lst:[decimal]
+                    (fold
+                        (lambda
+                            (y-values:[decimal] idx:integer)
+                            (let
+                                (
+                                    (prev-y:decimal (at idx y-values))
+                                    (y-value:decimal (UC_ZNext prev-y A D n S-Prime P-Prime))
+                                )
+                                (ref-U|LST::UC_AppL y-values y-value)
+                            )
+                        )
+                        [y0]
+                        (enumerate 0 11)
+                    )
+                )
+            )
+            (ceiling (- (ref-U|LST::UC_LE output-lst) xi) i-prec)
+        )
+    )
+    (defun UC_YNext (Y:decimal A:decimal D:decimal n:decimal S-Prime:decimal P-Prime:decimal)
+        @doc "Swapping 100B for y amount of C >> Equation in a stable swap pool: \
+            \ How much C do you get from swapping 100B ? \
+            \ D-of-[A B C] = D-of-[A (B + 100) (C - y)] \
+            \ Function solves for Y iteratively, where Y = (C - y) [y  = swap value] \
+            \ \
+            \ <input> = 100 ; <output> = ?? \
+            \ \
+            \ S-Prime = A + (B + 100) without (C - ??) \
+            \ P-Prime = A * (B + 100) without (C - ??) \
+            \ \
+            \ c = (D^(n+1))/(n^n * Pp * A * n^n) \
+            \ b = Sp + (D/(A * n^n)) \
+            \ Numerator = Y^2 + c \
+            \ Denominator = 2*Y + b - D \
+            \ YNext = Numerator / Denominator"
+        (let
+            (
+                (prec:integer 24)
+                (n1:decimal (+ 1.0 n))
+                (ni:integer (round n))
+                (nn:decimal (UC_IntPow n ni))
+                (c:decimal (floor (/ (UC_IntPow D (+ ni 1)) (fold (*) 1.0 [nn P-Prime A nn])) prec))
+                (b:decimal (floor (+ S-Prime (/ D (* A nn))) prec))
+                (Ysq:decimal (* Y Y))
+                (numerator:decimal (floor (+ Ysq c) prec))
+                (denominator:decimal (floor (- (+ (* Y 2.0) b) D) prec))
+            )
+            (floor (/ numerator denominator) prec)
+        )
+    )
+    (defun UC_ZNext (Y:decimal A:decimal D:decimal n:decimal S-Prime:decimal P-Prime:decimal)
+        @doc "Swapping ??B for 100C  >> Equation in a stable swap pool: \
+            \ How much B do you need to swap to get 100C ? \
+            \ D-of-[A B C] = D-of-[A (B + y) (C - 100)] \
+            \ Function solves for Y iteratively, where Y = (B + y) [y  = swap value] \
+            \ \
+            \ <input> = ?? ; <output> = 100 \
+            \ \
+            \ S-Prime = A + (C - 100) without (B + ??) \
+            \ P-Prime = A * (C - 100) without (B + ??) \
+            \ \
+            \ c = (D^(n+1))/(n^n * Pp * A * n^n) \
+            \ b = Sp + (D/(A * n^n)) \
+            \ Numerator = Y^2 + c \
+            \ Denominator = 2*Y + b - D \
+            \ YNext = Numerator / Denominator"
+        (UC_YNext Y A D n S-Prime P-Prime)
+    )
+    (defun UC_IntPow:decimal (base:decimal power:integer)
+        @doc "Computes <base>^<power> for a non-negative INTEGER <power> via exact repeated multiplication. \
+            \ C3 fix: Pact's native <^> silently drops to IEEE-754 double precision for decimal \
+            \ exponentiation (confirmed empirically — a ~2550.0 base raised to a whole-number power via \
+            \ <^> differs from the exact repeated-multiplication result by ~1e-2 in absolute terms), which \
+            \ was the true source of the stable-pool round-trip rounding bias, not the floor/ceiling \
+            \ placement. Use this instead of <^> everywhere the exponent is a whole number (token-count- \
+            \ derived powers); genuinely fractional exponents (weighted-pool <x^weight>) still route \
+            \ through native <^> and are NOT fixed by this helper."
+        (fold (*) 1.0 (make-list power base))
+    )
+    (defun UC_ComputeD:decimal (A:decimal X:[decimal])
+        @doc "Computes D Parameter given an amplifier <A> and a value of Pool Tokens \
+        \ Uses <UC_DNext> for aproximation over 12 fixed iterations. \
+        \ #24H fix: was 6 (docstring claimed 5, itself a doc/code mismatch) — measured \
+        \ directly against a 255-iteration reference at 1000x reserve skew \
+        \ (X=[500000,500,500], A=85, a legally reachable pool state): 6 iterations left \
+        \ D off by 0.0078 absolute, while the same computation is already fully \
+        \ converged (bit-identical to 255 iterations) by iteration 10. Pact has no \
+        \ dynamic-length loop / early-exit-on-convergence construct (Turing-incomplete — \
+        \ the iteration count must be a fixed number decided in advance, not runtime- \
+        \ dependent), so the fix is a plain static bump, not an adaptive break: 12 \
+        \ gives 2 iterations of margin past the measured convergence point, for a small, \
+        \ fixed, uniform gas cost on every call regardless of pool state."
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (output-lst:[decimal]
+                    (fold
+                        (lambda
+                            (d-values:[decimal] idx:integer)
+                            (let
+                                (
+                                    (prev-d:decimal (at idx d-values))
+                                    (d-value:decimal (UC_DNext prev-d A X))
+                                )
+                                (ref-U|LST::UC_AppL d-values d-value)
+                            )
+                        )
+                        [(fold (+) 0.0 X)]
+                        (enumerate 0 11)
+                    )
+                )
+            )
+            (ref-U|LST::UC_LE output-lst)
+        )
+    )
+    (defun UC_DNext (D:decimal A:decimal X:[decimal])
+        @doc "Computes Dnext: \
+        \ n = (length X) \
+        \ S=x1+x2+x3+... \
+        \ P=x1*x2*x3*... \
+        \ Dp = (D^(n+1))/(P*n^n) \
+        \ Numerator = (A*n^n*S + Dp*n)*D \
+        \ Denominator = (A*n^n-1)*D + (n+1)*Dp \
+        \ DNext = Numerator / Denominator"
+        (let
+            (
+                (prec:integer 24)
+                (n:decimal (dec (length X)))
+                (S:decimal (fold (+) 0.0 X))
+                (P:decimal (floor (fold (*) 1.0 X) prec))
+                (n1:decimal (+ 1.0 n))
+                (nn:decimal (UC_IntPow n (length X)))
+                (Dp:decimal (floor (/ (UC_IntPow D (+ (length X) 1)) (* nn P)) prec))
+                (v1:decimal (floor (fold (*) 1.0 [A nn S]) prec))
+                (v2:decimal (* Dp n))
+                (v3:decimal (+ v1 v2))
+                (numerator:decimal (floor (* v3 D) prec))
+                (v4:decimal (- (* A nn) 1.0))
+                (v5:decimal (* v4 D))
+                (v6:decimal (floor (* n1 Dp) prec))
+                (denominator:decimal (+ v5 v6))
+            )
+            (floor (/ numerator denominator) prec)
+        )
+    )
+    (defun UC_ComputeWP
+        (drsi:object{UtilitySwpV3.DirectRawSwapInput})
+        @doc "Swapping 100A for y amount of C >> Equation in a weighted constant product pool: \
+            \ How much C do you get for swapping 100A ? \
+            \ xA^wA * xB^wB * xC^wC * xD^wD = (xA + 100)^wA * xB^wB * (xC - y)^wC * xD^wD \
+            \ This functions solves for y"
+        (let
+            (
+                (X:[decimal] (at "X" drsi))
+                (input-amounts:[decimal] (at "input-amounts" drsi))
+                (ip:[integer] (at "input-positions" drsi))
+                (op:integer (at "output-position" drsi))
+                (o-prec:integer (at "output-precision" drsi))
+                (w:[decimal] (at "weights" drsi))
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (raised:[decimal] (zip (lambda (x:decimal y:decimal) (floor (^ x y) 24)) X w))
+                (pool-product:decimal (floor (fold (*) 1.0 raised) 24))
+                (added-supplies:[decimal] (UC_AddSupply X input-amounts ip))
+                (rm-output:[decimal] (ref-U|LST::UC_RemoveItemAt added-supplies op))
+                (rw:[decimal] (ref-U|LST::UC_RemoveItemAt w op))
+                (rm-output-raised:[decimal] (zip (lambda (x:decimal y:decimal) (^ x y)) rm-output rw))
+                (rm-output-raised-multiplied:decimal (floor (fold (*) 1.0 rm-output-raised) 24))
+                (ow:decimal (at op w))
+                (inverse-ow:decimal (floor (/ 1.0 ow) 24))
+                (output-missing-term-raised:decimal (floor (/ pool-product rm-output-raised-multiplied) 24))
+                (output-missing-term:decimal (floor (^ output-missing-term-raised inverse-ow) 24))
+            )
+            (floor (- (at op X) output-missing-term) o-prec)
+        )
+    )
+    (defun UC_ComputeInverseWP
+        (irsi:object{UtilitySwpV3.InverseRawSwapInput})
+        @doc "Swapping ??A for 100C >> Equation in a weighted constant product pool: \
+            \ How much A do you need to swap to get 100C ?  \
+            \ xA^wA * xB^wB * xC^wC * xD^wD = (xA + y)^wA * xB^wB * (xC - 100)^wC * xD^wD \
+            \ This functions solves for y"
+        (let
+            (
+                (X:[decimal] (at "X" irsi))
+                (output-amount:decimal (at "output-amount" irsi))
+                (op:integer (at "output-position" irsi))
+                (ip:integer (at "input-position" irsi))
+                (i-prec:integer (at "input-precision" irsi))
+                (w:[decimal] (at "weights" irsi))
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (raised:[decimal] (zip (lambda (x:decimal y:decimal) (floor (^ x y) 24)) X w))
+                (pool-product:decimal (floor (fold (*) 1.0 raised) 24))
+                (removed-supplies:[decimal] (UC_RemoveSupply X output-amount op))
+                (rm-input:[decimal] (ref-U|LST::UC_RemoveItemAt removed-supplies ip))
+                (rw:[decimal] (ref-U|LST::UC_RemoveItemAt w ip))
+                (rm-input-raised:[decimal] (zip (lambda (x:decimal y:decimal) (^ x y)) rm-input rw))
+                (rm-input-raised-multiplied:decimal (floor (fold (*) 1.0 rm-input-raised) 24))
+                (iw:decimal (at ip w))
+                (inverse-iw:decimal (floor (/ 1.0 iw) 24))
+                (input-missing-term-raised:decimal (floor (/ pool-product rm-input-raised-multiplied) 24))
+                (input-missing-term:decimal (floor (^ input-missing-term-raised inverse-iw) 24))
+            )
+            (ceiling (- input-missing-term (at ip X)) i-prec)
+        )
+    )
+    (defun UC_ComputeEP:decimal 
+        (drsi:object{UtilitySwpV3.DirectRawSwapInput})
+        @doc "Swapping 100A for y amount of C >> Equation in an equal weight constant product pool: \
+            \ xA * xB * xC * xD = (xA + 100) * xB * (xC - y) * xD \
+            \ This Functions solves for y"
+        (let
+            (
+                (X:[decimal] (at "X" drsi))
+                (input-amounts:[decimal] (at "input-amounts" drsi))
+                (ip:[integer] (at "input-positions" drsi))
+                (op:integer (at "output-position" drsi))
+                (o-prec:integer (at "output-precision" drsi))
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (pool-product:decimal (floor (fold (*) 1.0 X) 24))
+                (added-supplies:[decimal] (UC_AddSupply X input-amounts ip))
+                (rm-output:[decimal] (ref-U|LST::UC_RemoveItemAt added-supplies op))
+                (rm-output-multiplied:decimal (floor (fold (*) 1.0 rm-output) 24))
+                (output-missing-term:decimal (floor (/ pool-product rm-output-multiplied) 24))
+            )
+            (floor (- (at op X) output-missing-term) o-prec)
+        )
+    )
+    (defun UC_ComputeInverseEP:decimal
+        (irsi:object{UtilitySwpV3.InverseRawSwapInput})
+        @doc "How Much A is needed to get 100C >> Equation in an equal weight constant product pool: \
+            \ xA * xB * xC * xD = (xA + y) * xB * (xC - 100) * xD \
+            \ This function solves for Y"
+        (let
+            (
+                (X:[decimal] (at "X" irsi))
+                (output-amount:decimal (at "output-amount" irsi))
+                (op:integer (at "output-position" irsi))
+                (ip:integer (at "input-position" irsi))
+                (i-prec:integer (at "input-precision" irsi))
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (pool-product:decimal (floor (fold (*) 1.0 X) 24))
+                (removed-supplies:[decimal] (UC_RemoveSupply X output-amount op))
+                (rm-input:[decimal] (ref-U|LST::UC_RemoveItemAt removed-supplies ip))
+                (rm-input-multiplied:decimal (floor (fold (*) 1.0 rm-input) 24))
+                (input-missing-term:decimal (floor (/ pool-product rm-input-multiplied) 24))
+            )
+            (ceiling (- input-missing-term (at ip X)) i-prec)
+        )
+    )
+    (defun UC_BalancedLiquidity:[decimal] (ia:decimal ip:integer i-prec X:[decimal] Xp:[integer])
+        @doc "Computes Balanced Liquidity Amounts from input sources"
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (ratio:decimal (floor (/ ia (at ip X)) i-prec))
+                (output:[decimal]
+                    (fold
+                        (lambda
+                            (acc:[decimal] idx:integer)
+                            (ref-U|LST::UC_AppL
+                                acc
+                                (if (= idx ip)
+                                    ia
+                                    (floor (* ratio (at idx X)) (at idx Xp))
+                                )
+                            )
+                        )
+                        []
+                        (enumerate 0 (- (length X) 1))
+                    )
+                )
+            )
+            output
+        )
+    )
+    (defun UC_LP:decimal (input-amounts:[decimal] pts:[decimal] lps:decimal lpp:integer)
+        @doc "Computes the amount of LP that would result from <input-amounts> of tokens added to the pool, when \
+            \ the pools has <pts> token supply, and the lp amounts is <lps> and the lp token has <lpp> precision \
+            \ Must only be used when <input-amounts> are balanced, otherwise LP computation results in an inccorect value"
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (nz:[decimal] (ref-U|LST::UC_RemoveItem input-amounts 0.0))
+                (fnz:decimal (at 0 nz))
+                (fnzp:integer (at 0 (ref-U|LST::UC_Search input-amounts fnz)))
+            )
+            (floor (* (/ (at fnzp input-amounts) (at fnzp pts)) lps) lpp)
+        )
+    )
+    (defun UC_LpID:[string] (token-names:[string] token-tickers:[string] weights:[decimal] amp:decimal)
+        @doc "Creates a LP Id from input sources. \
+            \ #40L fix: dropped the cross-module UEV_UniformList length-parity enforce \
+            \ that used to live here — a UC_* purity violation (UC_* may not enforce, \
+            \ even transitively via another module's UEV_*). Confirmed dead defense, \
+            \ not load-bearing: the only real caller (SWP::URC_LpComposer) builds both \
+            \ <token-names> and <token-tickers> from the exact same source list via the \
+            \ exact same enumerate range, so they can never actually differ in length. \
+            \ Residual, not pursued: UC_LpID is declared on the public UtilitySwpV2 \
+            \ interface, so a hypothetical future caller passing mismatched-length \
+            \ lists would hit a plain out-of-bounds crash inside the folds below \
+            \ instead of a clean enforce message — same class of residual risk as M1's \
+            \ own write-up, not a live path today."
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (prefix:string (UC_Prefix weights amp))
+                (l1:integer (length token-names))
+                (minus:string "-")
+                (caron:string "^")
+            )
+            (let
+                (
+                    (lp-name-elements:[string]
+                        (fold
+                            (lambda
+                                (acc:[string] idx:integer)
+                                (if (!= idx (- l1 1))
+                                    (ref-U|LST::UC_AppL acc (+ (at idx token-names) caron))
+                                    (ref-U|LST::UC_AppL acc (at idx token-names))
+                                )
+                            )
+                            []
+                            (enumerate 0 (- l1 1))
+                        )
+                    )
+                    (lp-ticker-elements:[string]
+                        (fold
+                            (lambda
+                                (acc:[string] idx:integer)
+                                (if (!= idx (- l1 1))
+                                    (ref-U|LST::UC_AppL acc (+ (at idx token-tickers) minus))
+                                    (ref-U|LST::UC_AppL acc (at idx token-tickers))
+                                )
+                            )
+                            []
+                            (enumerate 0 (- l1 1))
+                        )
+                    )
+                    (lp-name:string (concat [prefix BAR (concat lp-name-elements)]))
+                    (lp-ticker:string (concat [prefix BAR (concat lp-ticker-elements) BAR "LP"]))
+                )
+                [lp-name lp-ticker]
+            )
+        )
+    )
+    (defun UC_AddSupply:[decimal] (X:[decimal] input-amounts:[decimal] ip:[integer])
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+            )
+            (fold
+                (lambda
+                    (acc:[decimal] idx:integer)
+                    (ref-U|LST::UC_AppL
+                        acc
+                        (+
+                            (if (contains idx ip)
+                                (at (at 0 (ref-U|LST::UC_Search ip idx)) input-amounts)
+                                0.0
+                            )
+                            (at idx X)
+                        )
+                    )
+                )
+                []
+                (enumerate 0 (- (length X) 1))
+            )
+        )
+    )
+    (defun UC_RemoveSupply:[decimal] (X:[decimal] output-amount:decimal op:integer)
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+            )
+            (fold
+                (lambda
+                    (acc:[decimal] idx:integer)
+                    (ref-U|LST::UC_AppL
+                        acc
+                        (-
+                            (at idx X)
+                            (if (= idx op)
+                                output-amount
+                                0.0
+                            )
+                        )
+                    )
+                )
+                []
+                (enumerate 0 (- (length X) 1))
+            )
+        )
+    )
+    (defun UC_PoolID:string (token-ids:[string] weights:[decimal] amp:decimal)
+        @doc "Creates a Swap Pool Id from input sources"
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (prefix:string (UC_Prefix weights amp))
+                (swpair-elements:[string]
+                    (fold
+                        (lambda
+                            (acc:[string] idx:integer)
+                            (if (!= idx (- (length token-ids) 1))
+                                (ref-U|LST::UC_AppL acc (+ (at idx token-ids) BAR))
+                                (ref-U|LST::UC_AppL acc (at idx token-ids))
+                            )
+                        )
+                        []
+                        (enumerate 0 (- (length token-ids) 1))
+                    )
+                )
+            )
+            (concat [prefix BAR (concat swpair-elements)])
+        )
+    )
+    (defun UC_Prefix:string (weights:[decimal] amp:decimal)
+        (let
+            (
+                (ws:decimal (fold (+) 0.0 weights))
+            )
+            (if (= amp -1.0)
+                (if (= ws 1.0)
+                    "W"
+                    "P"
+                )
+                "S"
+            )
+        )
+    )
+    (defun UC_AreOnPools:[bool] (id1:string id2:string swpairs:[string])
+        (if (= 0 (length swpairs))
+            []
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                )
+                (fold
+                    (lambda
+                        (acc:[bool] idx:integer)
+                        (ref-U|LST::UC_AppL
+                            acc
+                            (let*
+                                (
+                                    (pool-tokens:[string] (UC_TokensFromSwpairString (at idx swpairs)))
+                                    (iz-id1:bool (contains id1 pool-tokens))
+                                    (iz-id2:bool (contains id2 pool-tokens))
+                                )
+                                (and iz-id1 iz-id2)
+                            )
+                        )
+                    )
+                    []
+                    (enumerate 0 (- (length swpairs) 1))
+                )
+            )
+        )
+    )
+    (defun UC_FilterOne:[string] (swpairs:[string] id:string)
+        (let*
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (l1:[bool] (UC_IzOnPools id swpairs))
+                (l2:[string] (zip (lambda (s:string b:bool) (if b s BAR)) swpairs l1))
+                (l3:[string] (ref-U|LST::UC_RemoveItem l2 BAR))
+            )
+            l3
+        )
+    )
+    (defun UC_FilterTwo:[string] (swpairs:[string] id1:string id2:string)
+        (let*
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (l1:[bool] (UC_AreOnPools id1 id2 swpairs))
+                (l2:[string] (zip (lambda (s:string b:bool) (if b s BAR)) swpairs l1))
+                (l3:[string] (ref-U|LST::UC_RemoveItem l2 BAR))
+            )
+            l3
+        )
+    )
+    (defun UC_IzOnPool:bool (id:string swpair:string)
+        (contains id (UC_TokensFromSwpairString swpair))
+    )
+    (defun UC_IzOnPools:[bool] (id:string swpairs:[string])
+        (if (= 0 (length swpairs))
+            []
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                )
+                (fold
+                    (lambda
+                        (acc:[bool] idx:integer)
+                        (ref-U|LST::UC_AppL
+                            acc
+                            (UC_IzOnPool id (at idx swpairs))
+                        )
+                    )
+                    []
+                    (enumerate 0 (- (length swpairs) 1))
+                )
+            )
+        )
+    )
+    (defun UC_MakeGraphNodes:[string] (input-id:string output-id:string swpairs:[string])
+        @doc "Builds the BFS node set as every token appearing across the FULL \
+            \ passed-down <swpairs> list (the caller is expected to already have \
+            \ narrowed <swpairs> to whatever universe should be routable, e.g. \
+            \ active-only via <SWP::URC_ActiveSwpairs> — see <SWPI::URC_Hopper>). \
+            \ \
+            \ #13C fix: previously this only kept swpairs directly touching \
+            \ <input-id> or <output-id> (<=1 hop from either end), while \
+            \ <SWPT::URC_TokenNeighbours> (post-#21H: reads SWPT|Graph directly) \
+            \ read the FULL unrestricted set for each node's links — a node envelope \
+            \ narrower than the live edge-set, so BFS could expand into a token \
+            \ with no <GraphNode> entry and corrupt/lose the chain. Building nodes \
+            \ from the full <swpairs> list makes the envelope equal to the \
+            \ edge-set by construction, so that mismatch is now structurally \
+            \ impossible. <input-id>/<output-id> stay in the signature (unused) so \
+            \ this remains a zero-interface-change fix. \
+            \ \
+            \ Uses p2-p7 s2-s7 Swpair Information Data via passed down <swpairs>"
+        (let*
+            (
+                (non-distinct-nodes-array:[[string]] (UC_PoolTokensFromPairs swpairs))
+                (non-distinct-nodes:[string] (fold (+) [] non-distinct-nodes-array))
+            )
+            (distinct non-distinct-nodes)
+        )
+    )
+    (defun UC_PoolTokensFromPairs:[[string]] (swpairs:[string])
+        (if (= 0 (length swpairs))
+            []
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                )
+                (fold
+                    (lambda
+                        (acc:[[string]] idx:integer)
+                        (ref-U|LST::UC_AppL
+                            acc
+                            (UC_TokensFromSwpairString (at idx swpairs))
+                        )
+                    )
+                    []
+                    (enumerate 0 (- (length swpairs) 1))
+                )
+            )
+        )
+    )
+    (defun UC_SpecialFeeOutputs:[decimal] (sftp:[decimal] input-amount:decimal output-precision:integer)
+        (if (= (length sftp) 1)
+            [input-amount]
+            (let
+                (
+                    (ref-U|LST:module{StringProcessorV2} U|LST)
+                    (sftp-sum:decimal (fold (+) 0.0 sftp))
+                    (sftp-wl:[decimal] (drop -1 sftp))
+                    (ipl:[decimal]
+                        (fold
+                            (lambda
+                                (acc:[decimal] idx:integer)
+                                (ref-U|LST::UC_AppL
+                                    acc
+                                    (floor (* (/ (at idx sftp-wl) sftp-sum) input-amount) output-precision)
+                                )
+                            )
+                            []
+                            (enumerate 0 (- (length sftp-wl) 1))
+                        )
+                    )
+                    (ipl-sum:decimal (fold (+) 0.0 ipl))
+                    (last:decimal (- input-amount ipl-sum))
+                )
+                (ref-U|LST::UC_AppL ipl last)
+            )
+        )
+    )
+    (defun UC_TokensFromSwpairString:[string] (swpair:string)
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (bar:string (ref-U|CT::CT_BAR))
+            )
+            (drop 1 (ref-U|LST::UC_SplitString bar swpair))
+        )
+    )
+    (defun UC_UniqueTokens:[string] (swpairs:[string])
+        (distinct (fold (+) [] (UC_PoolTokensFromPairs swpairs)))
+    )
+    (defun UC_MakeLiquidityList (swpair:string ptp:integer amount:decimal)
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+                (how-many-pts:integer (length (UC_TokensFromSwpairString swpair)))
+                (zeroes:[decimal] (make-list how-many-pts 0.0))
+            )
+            (ref-U|LST::UC_ReplaceAt zeroes ptp amount)
+        )
+    )
+    (defun UC_PoolType:string (swpair:string)
+        (take 1 swpair)
+    )
+)
+
+;; ===== 1_SOVEREIGN/STAGE_01/1_Utilities/13_U_BFS.pact ==============
+(interface BreadthFirstSearchV2
+    @doc "Interface exposing a Breadth-First-Search Implementation on Pact \
+    \ Used in the SWP Modules to compute Paths between SWPair Tokens."
+    (defschema GraphNode
+        node:string
+        links:[string]
+    )
+    (defschema BFS
+        visited:[string]
+        que:[object{QE}]
+        chains:[[string]]
+    )
+    (defschema QE
+        node:string
+        chain:[string]
+    )
+    (defun UC_BFS:object{BFS} (graph:[object{GraphNode}] in:string))
+    (defun UC_BFSTargeted:object{BFS} (graph:[object{GraphNode}] in:string target:string))
+)
+(module U|BFS GOV
+    @doc "Breadth-first-search library over token graphs (implements BreadthFirstSearchV2), \
+        \ used by the SWP modules to find swap paths between pool tokens. UC_BFS folds over \
+        \ a graph-node list from a start node, building a BFS object (visited set, queue, \
+        \ discovered chains); UC_BFSTargeted adds early-exit once a target node is reached. \
+        \ Backed by internal queue/chain constructors and node-lookup/filter helpers."
+    (implements BreadthFirstSearchV2)
+    (defcap GOV ()                                      (compose-capability (GOV|U|BFS_ADMIN)))
+    (defcap GOV|U|BFS_ADMIN ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+                (g:guard (ref-U|CT::CT_GOV|UTILS))
+            )
+            (enforce-guard g)
+        )
+    )
+    (defconst BAR (CT_Bar))
+    (defconst EQE
+        [
+            {
+                "node":     BAR,
+                "chain":    [BAR]
+            }
+        ]
+    )
+    (defconst EBFS
+        {
+            "visited":  [BAR],
+            "que":      EQE,
+            "chains":   [[BAR]]
+        }
+    )
+    (defun CT_Bar ()
+        (let
+            (
+                (ref-U|CT:module{OuronetConstantsV2} U|CT)
+            )
+            (ref-U|CT::CT_BAR)
+        )
+    )
+    (defun UDCx_ExtendChain:object{BreadthFirstSearchV2.QE} (input:object{BreadthFirstSearchV2.QE} element:string)
+        @doc "Extends a Que Element with a new element"
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+            )
+            {
+                "node": element,
+                "chain": (ref-U|LST::UC_AppL (at "chain" input) element)
+            }
+        )
+    )
+    (defun UDCx_AddVisited:object{BreadthFirstSearchV2.BFS} (input:object{BreadthFirstSearchV2.BFS} visited:[string])
+        {
+            "visited":  (UCx_ExStrLst (at "visited" input) visited),
+            "que":      (at "que" input),
+            "chains":   (at "chains" input)
+        }
+    )
+    (defun UDCx_AddToQue:object{BreadthFirstSearchV2.BFS} (input:object{BreadthFirstSearchV2.BFS} que:[object{BreadthFirstSearchV2.QE}])
+        {
+            "visited":  (at "visited" input),
+            "que":      (UCx_ExQeLst (at "que" input) que),
+            "chains":   (at "chains" input)
+        }
+    )
+    (defun UDCx_RmFromQue:object{BreadthFirstSearchV2.BFS} (input:object{BreadthFirstSearchV2.BFS})
+        {
+            "visited":  (at "visited" input),
+            "que":      (UCx_RmFirstQeList (at "que" input)),
+            "chains":   (at "chains" input)
+        }
+    )
+    (defun UDCx_AddChains:object{BreadthFirstSearchV2.BFS} (input:object{BreadthFirstSearchV2.BFS} chains-to-add:[[string]])
+        {
+            "visited":  (at "visited" input),
+            "que":      (at "que" input),
+            "chains":   (UCx_ExStrArrLst (at "chains" input) chains-to-add)
+        }
+    )
+    (defun UC_BFS:object{BreadthFirstSearchV2.BFS} (graph:[object{BreadthFirstSearchV2.GraphNode}] in:string)
+        @doc "Implementation of the Breadth First Search Method, outputing a BFS Object, \
+        \ which ultimately contains all chains, starting from a specific <in> node"
+        (fold
+            (lambda
+                (acc:object{BreadthFirstSearchV2.BFS} idx:integer)
+                (if (= idx 0)
+                    (let
+                        (
+                            (links:[string] (UCx_GraphNodeLinks graph in))
+                        )
+                        (if (!= links [BAR])
+                            (let
+                                (
+                                    (primal-que:[object{BreadthFirstSearchV2.QE}] (UCx_PrimalQE links in))
+                                    (chains-to-add:[[string]] (UCx_GetChains primal-que))
+                                    (acc1-visited:object{BreadthFirstSearchV2.BFS} (UDCx_AddVisited acc (+ [in] links)))
+                                    (acc2-que:object{BreadthFirstSearchV2.BFS} (UDCx_AddToQue acc1-visited primal-que))
+                                    (acc3-chains:object{BreadthFirstSearchV2.BFS} (UDCx_AddChains acc2-que chains-to-add))
+                                )
+                                acc3-chains
+                            )
+                            EBFS
+                        )
+                    )
+                    (if (!= acc EBFS)
+                        (let
+                            (
+                                (first-qe:object{BreadthFirstSearchV2.QE} (at 0 (at "que" acc)))
+                                (first-qe-node:string (at "node" first-qe))
+                            )
+                            (if (!= first-qe-node BAR)
+                                (let
+                                    (
+                                        (ref-U|LST:module{StringProcessorV2} U|LST)
+                                        (first-qe-node-links:[string] (UCx_GraphNodeLinks graph first-qe-node))
+                                        (visited:[string] (at "visited" acc))
+                                        (not-visited:[string] (UCx_FilterVisited visited first-qe-node-links))
+                                        (lnv:integer (length not-visited))
+                                        (acc0-rm:object{BreadthFirstSearchV2.BFS} (UDCx_RmFromQue acc))
+                                        (new-que:[object{BreadthFirstSearchV2.QE}]
+                                            (if (= lnv 0)
+                                                EQE
+                                                (fold
+                                                    (lambda
+                                                        (acc:[object{BreadthFirstSearchV2.QE}] idx2:integer)
+                                                        (ref-U|LST::UC_AppL
+                                                            acc
+                                                            (UDCx_ExtendChain first-qe (at idx2 not-visited))
+                                                        )
+                                                    )
+                                                    []
+                                                    (enumerate 0 (- (length not-visited) 1))
+                                                )
+                                            )
+                                        )
+                                        (chains-to-add:[[string]] (UCx_GetChains new-que))
+                                        (acc1-visited:object{BreadthFirstSearchV2.BFS} (UDCx_AddVisited acc0-rm not-visited))
+                                        (acc2-que:object{BreadthFirstSearchV2.BFS}
+                                            (if (!= chains-to-add [[BAR]])
+                                                (UDCx_AddToQue acc1-visited new-que)
+                                                acc1-visited
+                                            )
+                                        )
+                                        (acc3-chains:object{BreadthFirstSearchV2.BFS}
+                                            (if (!= chains-to-add [[BAR]])
+                                                (UDCx_AddChains acc2-que chains-to-add)
+                                                acc2-que
+                                            )
+                                        )
+                                    )
+                                    acc3-chains
+                                )
+                                acc
+                            )
+                        )
+                        EBFS
+                    )
+                )
+            )
+            EBFS
+            (enumerate 0 (- (length graph) 1))
+        )
+    )
+    (defun UC_BFSTargeted:object{BreadthFirstSearchV2.BFS} (graph:[object{BreadthFirstSearchV2.GraphNode}] in:string target:string)
+        @doc "#65hL: <UC_BFS>, with one addition — once <target> has been reached \
+            \ (added to <visited>), every remaining fold iteration becomes a cheap \
+            \ no-op instead of doing real BFS-expansion work, mirroring exactly how \
+            \ this same fold ALREADY short-circuits once the queue naturally empties \
+            \ (the <first-qe-node == BAR> branch below) — this just makes that same \
+            \ short-circuit trigger EARLIER, the moment the caller's actual target is \
+            \ found, instead of only once the full reachable set has been exhausted. \
+            \ <UC_BFS> itself is unchanged — this is additive, for callers \
+            \ (SWPT::URC_ComputeGraphPath and its FromRaw/FromGraph siblings) that \
+            \ only ever want ONE specific target's shortest chain, not chains to \
+            \ every reachable node — <UC_BFS>'s own callers (and any future one) keep \
+            \ getting the full all-chains result, unaffected. \
+            \ Correctness: BFS visits nodes in strictly non-decreasing distance order, \
+            \ so a node's shortest chain is fixed the FIRST time it's visited — \
+            \ skipping further work after <target> is already visited never changes \
+            \ what its own chain entry says, only stops recording chains for nodes \
+            \ that would have been discarded by the caller's own post-filter anyway. \
+            \ Gas shape: the fold itself still always runs exactly <length graph> \
+            \ times (Pact's fold has no native early-return) — the win is in how many \
+            \ of those iterations do REAL (expensive, O(V) neighbor-lookup) work \
+            \ before the cheap no-op path takes over, which is proportional to how \
+            \ many BFS rounds it takes to reach <target> — the closer the target, \
+            \ the fewer real iterations run, not a reduction in total iteration count."
+        (fold
+            (lambda
+                (acc:object{BreadthFirstSearchV2.BFS} idx:integer)
+                (if (= idx 0)
+                    (let
+                        (
+                            (links:[string] (UCx_GraphNodeLinks graph in))
+                        )
+                        (if (!= links [BAR])
+                            (let
+                                (
+                                    (primal-que:[object{BreadthFirstSearchV2.QE}] (UCx_PrimalQE links in))
+                                    (chains-to-add:[[string]] (UCx_GetChains primal-que))
+                                    (acc1-visited:object{BreadthFirstSearchV2.BFS} (UDCx_AddVisited acc (+ [in] links)))
+                                    (acc2-que:object{BreadthFirstSearchV2.BFS} (UDCx_AddToQue acc1-visited primal-que))
+                                    (acc3-chains:object{BreadthFirstSearchV2.BFS} (UDCx_AddChains acc2-que chains-to-add))
+                                )
+                                acc3-chains
+                            )
+                            EBFS
+                        )
+                    )
+                    (if (contains target (at "visited" acc))
+                        acc
+                        (if (!= acc EBFS)
+                            (let
+                                (
+                                    (first-qe:object{BreadthFirstSearchV2.QE} (at 0 (at "que" acc)))
+                                    (first-qe-node:string (at "node" first-qe))
+                                )
+                                (if (!= first-qe-node BAR)
+                                    (let
+                                        (
+                                            (ref-U|LST:module{StringProcessorV2} U|LST)
+                                            (first-qe-node-links:[string] (UCx_GraphNodeLinks graph first-qe-node))
+                                            (visited:[string] (at "visited" acc))
+                                            (not-visited:[string] (UCx_FilterVisited visited first-qe-node-links))
+                                            (lnv:integer (length not-visited))
+                                            (acc0-rm:object{BreadthFirstSearchV2.BFS} (UDCx_RmFromQue acc))
+                                            (new-que:[object{BreadthFirstSearchV2.QE}]
+                                                (if (= lnv 0)
+                                                    EQE
+                                                    (fold
+                                                        (lambda
+                                                            (acc:[object{BreadthFirstSearchV2.QE}] idx2:integer)
+                                                            (ref-U|LST::UC_AppL
+                                                                acc
+                                                                (UDCx_ExtendChain first-qe (at idx2 not-visited))
+                                                            )
+                                                        )
+                                                        []
+                                                        (enumerate 0 (- (length not-visited) 1))
+                                                    )
+                                                )
+                                            )
+                                            (chains-to-add:[[string]] (UCx_GetChains new-que))
+                                            (acc1-visited:object{BreadthFirstSearchV2.BFS} (UDCx_AddVisited acc0-rm not-visited))
+                                            (acc2-que:object{BreadthFirstSearchV2.BFS}
+                                                (if (!= chains-to-add [[BAR]])
+                                                    (UDCx_AddToQue acc1-visited new-que)
+                                                    acc1-visited
+                                                )
+                                            )
+                                            (acc3-chains:object{BreadthFirstSearchV2.BFS}
+                                                (if (!= chains-to-add [[BAR]])
+                                                    (UDCx_AddChains acc2-que chains-to-add)
+                                                    acc2-que
+                                                )
+                                            )
+                                        )
+                                        acc3-chains
+                                    )
+                                    acc
+                                )
+                            )
+                            EBFS
+                        )
+                    )
+                )
+            )
+            EBFS
+            (enumerate 0 (- (length graph) 1))
+        )
+    )
+    (defun UCx_GraphNodeLinks:[string] (graph:[object{BreadthFirstSearchV2.GraphNode}] node:string)
+        @doc "Scans a Graph for a Node, outputing its links. \
+            \ #38M/M4 fix: single-pass <filter> directly over <graph>, matching by \
+            \ the \"node\" field, replacing the old rebuild-the-whole-name-list \
+            \ (UCx_GraphNodes) + linear search (UC_Search) + re-index-by-position \
+            \ chain — that old path did two full O(V) passes plus a reindex per \
+            \ call; this does one. Same O(V) cost per lookup either way (Pact has \
+            \ no O(1) hash-index over a plain list argument, so a full BFS \
+            \ traversal stays O(V^2) overall), but roughly halves the constant \
+            \ factor, measured live (see ROUND-02-FIXES.md Fix #24). Tie-break \
+            \ preserved exactly: first matching entry by original <graph> order, \
+            \ same as the old UC_Search-based lookup. <filter> is empty-list-safe \
+            \ by construction, so the #37M/M3-style length guard isn't needed \
+            \ here. UCx_GraphNodes (its only caller) removed as dead code."
+        (let
+            (
+                (matches:[object{BreadthFirstSearchV2.GraphNode}]
+                    (filter
+                        (lambda (gn:object{BreadthFirstSearchV2.GraphNode}) (= (at "node" gn) node))
+                        graph
+                    )
+                )
+            )
+            (if (= 0 (length matches))
+                [BAR]
+                (at "links" (at 0 matches))
+            )
+        )
+    )
+    (defun UCx_PrimalQE:[object{BreadthFirstSearchV2.QE}] (links:[string] node:string)
+        @doc "Computes the Primal Que Elements in a BFS Object, which is the first Que Element that is created"
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+            )
+            (fold
+                (lambda
+                    (acc:[object{BreadthFirstSearchV2.QE}] idx:integer)
+                    (ref-U|LST::UC_AppL
+                        acc
+                        {
+                            "node":     (at idx links),
+                            "chain":    [node, (at idx links)]
+                        }
+                    )
+                )
+                []
+                (enumerate 0 (- (length links) 1))
+            )
+        )
+    )
+    (defun UCx_GetChains:[[string]] (input:[object{BreadthFirstSearchV2.QE}])
+        @doc "Extracts a list of chains from a list of Que Objects"
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+            )
+            (fold
+                (lambda
+                    (acc:[[string]] idx:integer)
+                    (ref-U|LST::UC_AppL
+                        acc
+                        (at "chain" (at idx input))
+                    )
+                )
+                []
+                (enumerate 0 (- (length input) 1))
+            )
+        )
+    )
+    (defun UCx_FilterVisited:[string] (visited:[string] new-nodes:[string])
+        @doc "Filters a list of new-nodes by a list of visited nodes"
+        (let
+            (
+                (ref-U|LST:module{StringProcessorV2} U|LST)
+            )
+            (fold
+                (lambda
+                    (acc:[string] idx:integer)
+                    (let
+                        (
+                            (elem:string (at idx new-nodes))
+                            (iz-visited:bool (contains elem visited))
+                        )
+                        (if iz-visited
+                            (ref-U|LST::UC_RemoveItem acc elem)
+                            acc
+                        )
+                    )
+                )
+                new-nodes
+                (enumerate 0 (- (length new-nodes) 1))
+            )
+        )
+    )
+    (defun UCx_ExStrLst:[string] (to-extend:[string] elements:[string])
+        (if (= [BAR] to-extend)
+            elements
+            (+ to-extend elements)
+        )
+    )
+    (defun UCx_ExQeLst:[object{BreadthFirstSearchV2.QE}] (input:[object{BreadthFirstSearchV2.QE}] que-element:[object{BreadthFirstSearchV2.QE}])
+        (if (and (= (at 0 EQE) (at 0 input)) (= (length input) 1))
+            que-element
+            (+ input que-element)
+        )
+    )
+    (defun UCx_RmFirstQeList:[object{BreadthFirstSearchV2.QE}] (input:[object{BreadthFirstSearchV2.QE}])
+        (if (> (length input) 1)
+            (drop 1 input)
+            EQE
+        )
+    )
+    (defun UCx_ExStrArrLst:[[string]] (to-extend:[[string]] elements:[[string]])
+        (if (= [[BAR]] to-extend)
+            elements
+            (+ to-extend elements)
+        )
+    )
 )
 

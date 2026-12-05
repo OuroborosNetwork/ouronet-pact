@@ -2156,7 +2156,7 @@
         (let
             (
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 ;;
                 (nns:integer (ref-AQP::UR_AQP|PoolNns pool-id))
             )
@@ -2495,8 +2495,8 @@
         (let
             (
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 (fvt-ids:[string]
                     (distinct
                         (filter
@@ -2658,8 +2658,8 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 ;;
                 (settle-bundle:object
                     (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id)
@@ -2773,7 +2773,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiariesFromLegs legs))
             )
             ;; Phase A — per-leg tracker-zero (nns--/unn--) + cross-pool rollup decrement (side effects first)
@@ -2974,7 +2974,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 ;;
                 (settle-bundle:object
                     (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id)
@@ -3013,8 +3013,8 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
-                (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
+                (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 ;;
                 (settle-bundle:object
                     (RPS.URHC_BuildStakeSettleBundle pool-id beneficiary-id)
@@ -3377,7 +3377,7 @@
             (
                 (ref-IGNIS:module{IgnisCollectorV4} IGNIS)
                 (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV11} AQP-FVT)
+                (ref-FVT:module{AcquisitionFarmsVaultsTreasuriesV12} AQP-FVT)
                 (L:integer (length owner-ids))
                 (unique-beneficiaries:[string] (UC_VacateUniqueBeneficiaries beneficiary-ids))
             )
@@ -3805,7 +3805,7 @@
             (let
                 (
                     (ref-AQP:module{AcquisitionPoolsV5} AQP-POOL)
-                    (ref-SCR:module{AcquisitionScoresV14} AQP-SCORE)
+                    (ref-SCR:module{AcquisitionScoresV15} AQP-SCORE)
                 )
                 ;; 1] nuke each employed score: bulk-zero aggregates + bump vacate-generation (≤7 point writes)
                 (map

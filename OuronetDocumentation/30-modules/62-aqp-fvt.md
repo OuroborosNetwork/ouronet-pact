@@ -56,7 +56,8 @@ _To be written._
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
-> - **functions** in the repository only: `REPL_BootstrapLane`, `REPL_BootstrapTreasury`, `REPL_BootstrapVault`
+> - **capabilities** in the repository only: `FVT|C>ISSUE-FROM-LATCHED-TEMPLATE`
+> - **functions** in the repository only: `C_IssueScoreFromLatchedTemplate`, `REPL_BootstrapLane`, `REPL_BootstrapTreasury`, `REPL_BootstrapVault`, `URC_FarmTemplateBoostShape`, `URC_FarmTemplateBuildable`
 
 **Capabilities** -- 47
 
