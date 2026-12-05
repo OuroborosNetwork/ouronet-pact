@@ -19,49 +19,49 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `lcAsQ9iDlbWjxEUaLJzbTQ-fqKuxvIKim_dI9zjuf6w` |
-| deployed size | 355,271 characters |
-| implements | `OuronetPolicyV2`, `AcquisitionRewardPerShareV15` |
+| module hash | `P493ERGcxaiPro9bsKM0pEADOPwfNpv2xQlcj5BjZSs` |
+| deployed size | 309,816 characters |
+| implements | `OuronetPolicyV2`, `AcquisitionRewardPerShareV16` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact` |
 
 **Tables it owns** — 19
 
 `FVT|T|AgencyFee`, `FVT|T|DsaOracleConfig`, `FVT|T|FarmTemplate`, `FVT|T|ForcedFixCount`, `FVT|T|MemberCounts`, `FVT|T|MemberUserWeight`, `FVT|T|MemberVault`, `FVT|T|MultipletFamily`, `FVT|T|PendingMember`, `FVT|T|QualitySplit`, `FVT|T|RPS|Global`, `FVT|T|RPS|Member`, `FVT|T|RPS|Stream`, `FVT|T|RPS|User`, `FVT|T|RewardAggregate`, `FVT|T|ScoreEntityLink`, `FVT|T|UserPresence`, `P|MT`, `P|T`
 
-**Capabilities** — 10
+**Capabilities** — 11
 
-`FVT|XE>ADMIT-DELEGATION`, `FVT|XE>DISPOSE-ROYALTY`, `FVT|XE>SWEEP-FIX`, `GOV`, `GOV|RPS_ADMIN`, `P|RPS|CALLER`, `P|RPS|REMOTE-GOV`, `P|SECURE-CALLER`, `RPS|XE>WRITE`, `SECURE`
+`FVT|XE>ADMIT-DELEGATION`, `FVT|XE>DISPOSE-ROYALTY`, `FVT|XE>SWEEP-FIX`, `GOV`, `GOV|REPAIR-LANE-POT`, `GOV|RPS_ADMIN`, `P|RPS|CALLER`, `P|RPS|REMOTE-GOV`, `P|SECURE-CALLER`, `RPS|XE>WRITE`, `SECURE`
 
-**Functions** — 381, grouped by what their prefix promises
+**Functions** — 384, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
 | `URCi_` cost readers | 1 | returns what an operation will charge | `URCi_Inject` |
 | `URHC_` heavy derived reads | 3 | a scan, then derivation | `URHC_BelowShareOfPayout`, `URHC_BuildInjectScorePlans`, `URHC_BuildStakeSettleBundle` |
 | `URH_` heavy reads | 4 | a scan -- expensive by construction | `URH_FvtEnabledScoreEntityIdsForFvt`, `URH_FvtPendingIdsForFvt`, `URH_FvtPresentUsers`, `URH_FvtStalePresentUsers` |
-| `URC_` derived reads | 62 | read and derive; no enforce | `URC_BookStakeUnclaimedIgnis`, `URC_BuildPreScoreNzFlags`, `URC_CheckpointStakeRpsIgnis`, `URC_CollectClaimableRewards`, `URC_ComputeTripletLanes`, `URC_DelegationQuintessence` …+56 |
+| `URC_` derived reads | 63 | read and derive; no enforce | `URC_BookStakeUnclaimedIgnis`, `URC_BuildPreScoreNzFlags`, `URC_CheckpointStakeRpsIgnis`, `URC_CollectClaimableRewards`, `URC_CollectShortfall`, `URC_ComputeTripletLanes` …+57 |
 | `UEV_` validators | 5 | read and enforce; may abort the transaction | `UEV_AddRewardLinkContext`, `UEV_QualitySplitContext`, `UEV_TrueFungibleStakeBeneficiaryAccount`, `UEV_TrueFungibleStakeNotReserved`, `UEV_TrueFungibleStakeOwnerAccount` |
 | `UCk_` pure compute (key) | 10 | builds a composite table key | `UCk_FarmPending`, `UCk_ForcedFixCount`, `UCk_MemberUserWeight`, `UCk_MultipletFamily`, `UCk_RpsGlobal`, `UCk_RpsMember` …+4 |
-| `UC_` pure compute | 4 | arguments only -- no reads, no enforce | `UC_ComputeInjectGainedRps`, `UC_EmptyOc`, `UC_GasPrice`, `UC_PerMilleRow` |
+| `UC_` pure compute | 5 | arguments only -- no reads, no enforce | `UC_CapToPot`, `UC_ComputeInjectGainedRps`, `UC_EmptyOc`, `UC_GasPrice`, `UC_PerMilleRow` |
 | `UR_` readers | 2 | table reads; no enforce, no writes | `UR_ExternalOracle`, `UR_OracleValidity` |
 | `WI_` writers (insert) | 7 | one write site each | `WI_FvtRewardAggregate`, `WI_MultipletFamily`, `WI_QualitySplit`, `WI_RpsGlobal`, `WI_RpsMember`, `WI_RpsUser` …+1 |
 | `WU_` writers (update) | 4 | one write site each | `WU_AgencyFee`, `WU_FarmTemplate`, `WU_MemberCounts`, `WU_PendingMember` |
 | `WW_` writers (upsert) | 4 | one write site each | `WW_MemberUserWeight`, `WW_RpsMember`, `WW_RpsStream`, `WW_UserPresence` |
 | `XI_` protected (internal) | 43 | this module only | `XI_AddRewardLink`, `XI_AddScoreEntity`, `XI_BookCollectUnclaimed`, `XI_BookStakeUnclaimedCounts`, `XI_BumpMemberCounts`, `XI_CheckpointStakeRps` …+37 |
 | `XE_` protected (external) | 48 | for other modules; opens with the IMC gate | `XE_AddRewardLink`, `XE_AddScoreEntity`, `XE_AdmitDelegationMember`, `XE_BankScorePendingRewards`, `XE_BookCollectUnclaimed`, `XE_BookStakeUnclaimedCounts` …+42 |
+| `A_` admin | 1 | admin-key mutations | `A_RepairLanePot` |
 | `P|` policy | 9 | inter-module authorisation | `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`, `P|Info` …+3 |
 | *(unclassified)* | 175 | carries no StoicSyntax prefix | `CT_AqpScName`, `CT_Bar`, `GOV|Demiurgoi`, `UDC_FVT|MultipletFamily`, `UDC_FVT|RPS|Global`, `UDC_FVT|RPS|Member` …+169 |
 
 > **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
 >
-> - **capabilities** in the repository only: `GOV|REPAIR-LANE-POT`
-> - **functions** in the repository only: `A_RepairLanePot`, `UC_CapToPot`, `URC_CollectShortfall`
+> - **functions** in the repository only: `URC_InjectDenominatorFresh`
 
-**Capabilities** -- 10
+**Capabilities** -- 11
 
-`FVT|XE>ADMIT-DELEGATION`, `FVT|XE>DISPOSE-ROYALTY`, `FVT|XE>SWEEP-FIX`, `GOV`, `GOV|RPS_ADMIN`, `P|RPS|CALLER`, `P|RPS|REMOTE-GOV`, `P|SECURE-CALLER`, `RPS|XE>WRITE`, `SECURE`
+`FVT|XE>ADMIT-DELEGATION`, `FVT|XE>DISPOSE-ROYALTY`, `FVT|XE>SWEEP-FIX`, `GOV`, `GOV|REPAIR-LANE-POT`, `GOV|RPS_ADMIN`, `P|RPS|CALLER`, `P|RPS|REMOTE-GOV`, `P|SECURE-CALLER`, `RPS|XE>WRITE`, `SECURE`
 
-**Functions** -- 381, grouped by what the prefix promises
+**Functions** -- 384, grouped by what the prefix promises
 
 *Cost readers* (1) — price an operation; the exec path and the preview both call these
 
@@ -75,9 +75,9 @@ _To be written._
 
 `URH_FVT-RG|EnabledRewardRows`, `URH_FVT|SettleFvtRewardBundle`, `URH_FvtEnabledScoreEntityIdsForFvt`, `URH_FvtPendingIdsForFvt`, `URH_FvtPresentUsers`, `URH_FvtStalePresentUsers`
 
-*Derived reads* (62) — read and compute; no enforce
+*Derived reads* (63) — read and compute; no enforce
 
-`URC_BookStakeUnclaimedIgnis`, `URC_BuildPreScoreNzFlags`, `URC_CheckpointStakeRpsIgnis`, `URC_CollectClaimableRewards`, `URC_ComputeTripletLanes`, `URC_DelegationQuintessence`, `URC_FarmInjectDenominatorFresh`, `URC_FarmTemplateFields`, `URC_FvtEnabledMemberCount`, `URC_FvtExists`, `URC_FvtHasEnabledRewardToken`, `URC_FvtHasScoreEntityLinks`, `URC_FvtIzLatched`, `URC_FvtMemberCountsCoherent`, `URC_FvtMemberDebNeedsFix`, `URC_FvtPendingExists`, `URC_FvtResolveClass`, `URC_FvtRewardDptfIdsFromBundle`, `URC_FvtRpsGlobalRowExists`, `URC_FvtRpsMemberRowExists`, `URC_FvtRpsUserRowExists`, `URC_FvtScoreEntityLinkRowExists`, `URC_FvtSweepTotalPresent`, `URC_FvtTier1IndexRps`, `URC_FvtUserHasStaleMember`, `URC_FvtUserHasStaleMemberIn`, `URC_FvtUserStaleMemberCountIn`, `URC_FvtUserStillPresent`, `URC_InjectDenominator`, `URC_LiveClaimable`, `URC_MaxStreamLanes`, `URC_MemberEffectiveCapture`, `URC_MemberEffectiveCaptureUnits`, `URC_MemberFarmWeight`, `URC_MemberLevel2Weight`, `URC_MemberStakedStoaValue`, `URC_MultipletFamilyExists`, `URC_PoolEmployedScoresFvtStakeReady`, `URC_PreScoreWasNonZeroForScore`, `URC_ProjectedIndexAdvance`, `URC_ReleasableToNow`, `URC_ResolveEmployedScoreEntity`, `URC_ResolveScoreEntityGhostWeight`, `URC_ScoreEntityMemberDebWeight`, `URC_ScoreEntityMemberTier2Divisor`, `URC_ScoreEntityMemberWeight`, `URC_ScoreEntityTemplateFields`, `URC_ScoreEntityUserWeight`, `URC_ScoreFvtStakeReady`, `URC_SettleDistinctFvtLinks`, `URC_SettleEligibleEmployedScores`, `URC_SettlePlanEmployedScoreIds`, `URC_SettleScorePlanRows`, `URC_SettleStakePendingIgnis`, `URC_StakeAnyPendingOnFvtRewardLine`, `URC_StakeScoreDeltaSum`, `URC_TripletUserDebSum`, `URC_TripletUserLaneWeightLive`, `URC_UserDominanceFigure`, `URC_UserOwnClaimable`, `URC_UserScoreTripleIsNonZero`, `URC_UserTier1AvailableRewards`
+`URC_BookStakeUnclaimedIgnis`, `URC_BuildPreScoreNzFlags`, `URC_CheckpointStakeRpsIgnis`, `URC_CollectClaimableRewards`, `URC_CollectShortfall`, `URC_ComputeTripletLanes`, `URC_DelegationQuintessence`, `URC_FarmInjectDenominatorFresh`, `URC_FarmTemplateFields`, `URC_FvtEnabledMemberCount`, `URC_FvtExists`, `URC_FvtHasEnabledRewardToken`, `URC_FvtHasScoreEntityLinks`, `URC_FvtIzLatched`, `URC_FvtMemberCountsCoherent`, `URC_FvtMemberDebNeedsFix`, `URC_FvtPendingExists`, `URC_FvtResolveClass`, `URC_FvtRewardDptfIdsFromBundle`, `URC_FvtRpsGlobalRowExists`, `URC_FvtRpsMemberRowExists`, `URC_FvtRpsUserRowExists`, `URC_FvtScoreEntityLinkRowExists`, `URC_FvtSweepTotalPresent`, `URC_FvtTier1IndexRps`, `URC_FvtUserHasStaleMember`, `URC_FvtUserHasStaleMemberIn`, `URC_FvtUserStaleMemberCountIn`, `URC_FvtUserStillPresent`, `URC_InjectDenominator`, `URC_LiveClaimable`, `URC_MaxStreamLanes`, `URC_MemberEffectiveCapture`, `URC_MemberEffectiveCaptureUnits`, `URC_MemberFarmWeight`, `URC_MemberLevel2Weight`, `URC_MemberStakedStoaValue`, `URC_MultipletFamilyExists`, `URC_PoolEmployedScoresFvtStakeReady`, `URC_PreScoreWasNonZeroForScore`, `URC_ProjectedIndexAdvance`, `URC_ReleasableToNow`, `URC_ResolveEmployedScoreEntity`, `URC_ResolveScoreEntityGhostWeight`, `URC_ScoreEntityMemberDebWeight`, `URC_ScoreEntityMemberTier2Divisor`, `URC_ScoreEntityMemberWeight`, `URC_ScoreEntityTemplateFields`, `URC_ScoreEntityUserWeight`, `URC_ScoreFvtStakeReady`, `URC_SettleDistinctFvtLinks`, `URC_SettleEligibleEmployedScores`, `URC_SettlePlanEmployedScoreIds`, `URC_SettleScorePlanRows`, `URC_SettleStakePendingIgnis`, `URC_StakeAnyPendingOnFvtRewardLine`, `URC_StakeScoreDeltaSum`, `URC_TripletUserDebSum`, `URC_TripletUserLaneWeightLive`, `URC_UserDominanceFigure`, `URC_UserOwnClaimable`, `URC_UserScoreTripleIsNonZero`, `URC_UserTier1AvailableRewards`
 
 *Point reads* (96) — one row or field by key
 
@@ -91,13 +91,13 @@ _To be written._
 
 `UDC_FVT|MultipletFamily`, `UDC_FVT|RPS|Global`, `UDC_FVT|RPS|Member`, `UDC_FVT|RPS|Stream`, `UDC_FVT|RPS|User`, `UDC_FVT|ScoreEntityLink`, `UDC_FVT|ScorePreNzFlag`, `UDC_FVT|SettleFvtRewards`, `UDC_FVT|SettleScorePlan`, `UDC_FVT|StakeSettleBundle`
 
-*Pure compute* (4) — arguments only; no reads, no enforce
+*Pure compute* (5) — arguments only; no reads, no enforce
 
-`UC_ComputeInjectGainedRps`, `UC_EmptyOc`, `UC_GasPrice`, `UC_PerMilleRow`
+`UC_CapToPot`, `UC_ComputeInjectGainedRps`, `UC_EmptyOc`, `UC_GasPrice`, `UC_PerMilleRow`
 
-*Admin* (5) — admin-key mutations
+*Admin* (6) — admin-key mutations
 
-`P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`
+`A_RepairLanePot`, `P|A_Add`, `P|A_AddIMP`, `P|A_Define`, `P|A_RemoveIMP`, `P|A_SetIMP`
 
 *External entry* (55) — callable by other modules only
 

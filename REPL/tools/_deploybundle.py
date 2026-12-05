@@ -4235,6 +4235,65 @@ ROUNDS["2026-12-v63-lp-farm-join"] = {
     "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
 }
 
+ROUNDS["2026-12-v64-inject-denominator"] = {
+    "why": "THE INJECT DIVISOR AND THE CLAIM BASIS CAME FROM DIFFERENT SETS. An injection is "
+           "split `index advance = amount / DENOMINATOR` and each holder is paid "
+           "`weight x index advance`, so DENOMINATOR must be the SUM OF THE WEIGHTS THAT WILL "
+           "CLAIM. Nothing enforced it, and on 2026-12-05 it was measured false on 4 of 7 live "
+           "vault/treasuries: "
+           "\n\n"
+           "    BloodshedTreasury      divisor 92,764,411  claimable 15,702,764  -> 0.1693 \n"
+           "    CompanySharesTreasury  divisor    356,000  claimable    127,500  -> 0.3581 \n"
+           "    SnakesTreasury         divisor  1,014,105  claimable    470,920  -> 0.4644 \n"
+           "    SubsidiaryTreasury     divisor    142,633  claimable     77,792  -> 0.5454 \n"
+           "\n"
+           "83% OF EVERY INJECTION INTO BLOODSHEDTREASURY WAS STRANDED ON ARRIVAL -- physically "
+           "in the pot, on the books, unreachable by any claim formula. Predicted from those "
+           "ratios and then confirmed against a live 10 OURO inject into each lane: "
+           "10 x 0.3581 = 3.581 against a measured 3.581461, and 10 x 0.4644 = 4.644 against "
+           "4.643701. Six decimals, derived before the measurement was taken. "
+           "\n\n"
+           "THE CAUSE IS A DELTA-MAINTAINED MIRROR. `UR_FVT|TotalDebScore` is a running total "
+           "updated +x/-x as weight moves and never recomputed, so any path that changes weight "
+           "without applying its delta leaves it permanently wrong. "
+           "\n\n"
+           "THE FARM BRANCH HAD THE SAME DISEASE AND WAS ALREADY HALF-CURED, which is the part "
+           "worth knowing. `UR_FVT|TotalGhostTvlWeight` is equally drifted -- OuroLpFarm reads "
+           "2,356,872 against a fresh 5,104,688 -- but inject already bypassed it via "
+           "`URC_FarmInjectDenominatorFresh` (*\"No cache, no sync -- the value is "
+           "base-dependent so it must be read at inject\"*). The lesson had been learned on one "
+           "branch and never carried to the other, and this function still handed the stale "
+           "cache to anyone who called it on a farm. BOTH branches read fresh now. "
+           "\n\n"
+           "NO INTERFACE CHANGE AND NO NEW FUNCTION, because the justification for the "
+           "point-read was STALE. The @doc said the mirror was required since the function is "
+           "`defcap-safe (UEV_InjectContext)`. It has exactly THREE callers -- "
+           "`URC_ProjectedIndexAdvance`, `XI_DistributeInjectAmount` and AQP-FVT's facade -- and "
+           "NONE is a defcap. `UEV_InjectContext` does not call it at all. A scan is therefore "
+           "permitted, on the same argument `URC_FarmInjectDenominatorFresh` already makes for "
+           "itself: inject is an infrequent, bounded operator path. "
+           "\n\n"
+           "DIRECTION IS WHY V63's CAP DID NOT CATCH THIS, and the pairing is the lesson. A "
+           "divisor reading too LOW over-credits -- insolvency, which is what cost 191 OURO on "
+           "OuroLpFarm and what `UC_CapToPot` now refuses. A divisor reading too HIGH "
+           "under-credits -- rewards strand, nothing ever bounces, and `_lanesolvency.py` "
+           "reported those four lanes as HEALTHY because stranding inflates `available`. The "
+           "audit asked `owed <= available` and could only ever see one of the two signs. It now "
+           "checks the divisor against the claim basis directly, and <<SOLV-20>> asserts the "
+           "same equality across every FVT in the fixture. "
+           "\n\n"
+           "THIS IS NOT THE OURO-LP-FARM CULPRIT. That lane is class 0, uses the fresh farm "
+           "denominator, and never touched this mirror. Same defect FAMILY -- divisor and claim "
+           "basis derived from different sets -- different instance. The farm-side cause remains "
+           "unidentified; its damage is bounded by V63's cap.",
+    "interfaces": [],
+    "also": ["1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact"],
+    "new": [],
+    "extra": [],
+    "init": [],
+    "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -5797,6 +5856,32 @@ LIVE_INTERFACES = {
     # "everything except the interface". Unpinned, this round would have failed the same way
     # V58 did and for a different reason.
     "AcquisitionDominanceV3":              "e7b3ed6881ffd1340579ceb3bed044b6",
+
+    # PureV64, 2026-12-05. THE FIVE INTERFACES V63 PUT ON CHAIN, pinned the round after -- this
+    # registry's own stated pattern: "Every round ends this way, and forgetting it is what
+    # leaves the next round's co-hosted interfaces unpinned." V64 ships ONE module, `04_RPS`,
+    # for a body change (URC_InjectDenominator reads fresh), and `AcquisitionRewardPerShareV16`
+    # is co-hosted in that file -- so without its pin the transaction would carry an interface
+    # that is already deployed and ABORT, taking the module with it.
+    #
+    # Caught by `_liveinterfaces.py --check` against the assembled round, which reported
+    # "1 emitted-but-already-live" and then printed BOTH readings of that red rather than
+    # guessing: a] the round shipped and this is its after-image, b] the bumps were forgotten.
+    # Its evidence line settled it -- all modules on chain carrying every name the round's own
+    # files declare, which is (a).
+    #
+    # THE OTHER FOUR ARE PINNED NOW RATHER THAN WHEN THEY NEXT SHIP, deliberately. Each is
+    # co-hosted with a module some future round will touch, and the failure mode is an aborted
+    # transaction that deploys NOTHING -- not a warning. Confirmed live and signature-matched
+    # against the chain by `--probe` (Deploy/LIVE-INTERFACES.json) before pinning.
+    #
+    # md5 IS OF THE STRIPPED BLOCK, as every pin has been since V63 -- `strip_live_interfaces`
+    # hashes "the block AS EMITTED", and emitted means comments removed.
+    "AcquisitionScoresV15":                  "cf36c98487153fe68196e6f76c0ae7a7",
+    "AcquisitionRewardPerShareV16":          "1951f070d32b3e06ebd3ce5240fbc804",
+    "AcquisitionFarmsVaultsTreasuriesV12":   "8df0a942df1351cb3928c03f31777613",
+    "TalosStageTwo_ClientThreeV18":          "87babbab506ea650d1dc724dd05ef07d",
+    "OUiFourteenV3":                         "1e110124bcff2ed803813e46e1e9c767",
 }
 
 

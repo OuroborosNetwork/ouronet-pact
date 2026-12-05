@@ -133,7 +133,25 @@ PENDING = [
     # `_liveinterfaces.py` filed it as "backlog, not blocking this round" -- correct right up
     # to the moment this round added the file as `extra`. The file's own comment still read
     # "`OUiFourteenV2` has NOT been deployed", written when that was true and never revisited.
-    ("2026-12-v63-lp-farm-join", "Deploy/PureV63"),
+    # 2026-12-v63-lp-farm-join / Deploy/PureV63 DROPPED 2026-12-05: SEALED. `--seal PureV63`
+    # confirmed 5 interfaces live and all 16 modules on chain carrying every name the round's
+    # files declare, and the repair in transaction 10 landed -- `OuroLpFarm|OURO` read
+    # +35.187742843094325223904884 afterwards, with Sum(books) == custody to 24 decimals.
+    #
+    # THE ENTRY HAS TO GO IMMEDIATELY, and this round is the sharpest case yet for the rule.
+    # V64 edits `04_RPS.pact`, which V63 shipped. Re-cutting PureV63 from the current tree would
+    # fold the inject-denominator fix into the bytes that were already sent as V63 -- rewriting
+    # the record of what reached mainnet, which is the one direction of error this tool exists
+    # to prevent. `--check-pending` would have demanded exactly that re-cut the moment RPS was
+    # touched.
+    #
+    # IN FLIGHT 2026-12-05 -- the inject denominator. ONE module, one transaction, NO interface
+    # bump: `URC_InjectDenominator` now reads fresh for both classes instead of trusting a
+    # delta-maintained mirror that had drifted on 4 of 7 live vault/treasuries (83% of every
+    # injection into BloodshedTreasury was stranded on arrival). Drop this entry the moment the
+    # owner reports it sent and `_liveinterfaces.py --seal PureV64` has written SHIPPED.json --
+    # and note the seal will confirm ZERO interfaces, which is correct here, not a failed probe.
+    ("2026-12-v64-inject-denominator", "Deploy/PureV64"),
 ]
 
 SEAL = "SHIPPED.json"

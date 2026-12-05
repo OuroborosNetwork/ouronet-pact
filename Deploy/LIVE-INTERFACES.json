@@ -24,8 +24,14 @@
    "repo_bytes": 9003
   },
   "AcquisitionFarmsVaultsTreasuriesV12": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "e6cb6e17bfa3c528",
+   "live_sig_count": 149,
+   "live_bytes": 16894,
+   "repo_bytes": 19697
   },
   "AcquisitionPoolBootV4": {
    "live": true,
@@ -68,8 +74,14 @@
    "repo_bytes": 2868
   },
   "AcquisitionRewardPerShareV16": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "70e4a2210bcbc001",
+   "live_sig_count": 191,
+   "live_bytes": 18455,
+   "repo_bytes": 18948
   },
   "AcquisitionSchemasV10": {
    "live": true,
@@ -82,8 +94,14 @@
    "repo_bytes": 78166
   },
   "AcquisitionScoresV15": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/02_SCORE.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "0542b0d01e0405dd",
+   "live_sig_count": 172,
+   "live_bytes": 17854,
+   "repo_bytes": 20826
   },
   "AcquisitionVacateV12": {
    "live": true,
@@ -480,8 +498,14 @@
    "repo_bytes": 344
   },
   "OUiFourteenV3": {
-   "live": false,
-   "source": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact"
+   "live": true,
+   "source": "2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "6cbf6b650eff4ae5",
+   "live_sig_count": 11,
+   "live_bytes": 820,
+   "repo_bytes": 2371
   },
   "OUiNineV2": {
    "live": true,
@@ -904,8 +928,14 @@
    "repo_bytes": 13019
   },
   "TalosStageTwo_ClientThreeV18": {
-   "live": false,
-   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact"
+   "live": true,
+   "source": "1_SOVEREIGN/STAGE_02/3_Talos/04_TS02-C3.pact",
+   "identical": false,
+   "signatures_match": true,
+   "live_sig_hash": "5cdcabf995586d7f",
+   "live_sig_count": 133,
+   "live_bytes": 20503,
+   "repo_bytes": 25700
   },
   "TalosStageTwo_ClientTwoV3": {
    "live": true,

@@ -58,6 +58,50 @@ TMPL = '''(let* ((f "%s")(t "%s")(us (ouronet-ns.RPS.URH_FvtPresentUsers f))(ps 
       (fold (+) 0.0 (map (lambda (u:string)
         (ouronet-ns.RPS.URC_LiveClaimable u f (ouronet-ns.AQP-FVT.URC_CollectPoolId st sid) st sid t)) us))))
     ps))})'''
+# ---------------------------------------------------------------------------------------------
+# THE SECOND INVARIANT, AND THE ONE THIS TOOL WAS BLIND TO UNTIL 2026-12-05.
+#
+#     inject DIVISOR  ==  the sum of the WEIGHTS that will claim against it
+#
+# `owed <= available` catches a divisor that reads too LOW (over-credit, insolvency). It CANNOT
+# catch one that reads too HIGH, because stranding inflates `available` and the lane then reports
+# as healthy -- which is exactly what 4 of 7 live vault/treasuries were doing, one of them
+# stranding 83% of every injection. Same defect, opposite sign, and the first version of this
+# file could only see one of them. Checked directly now.
+# ---------------------------------------------------------------------------------------------
+def divisor_audit():
+    print()
+    print(f"{'FVT':<30}{'inject divisor':>20}{'claimable weight':>20}  verdict")
+    bad = 0
+    for f in q('(keys ouronet-ns.AQP-FVT.FVT|T)')["data"]:
+        r = q('(let ((ms (ouronet-ns.RPS.URH_FvtEnabledScoreEntityIdsForFvt "%s")))'
+              ' {"c":(ouronet-ns.RPS.UR_FVT|FvtClass "%s")'
+              ' ,"d":(ouronet-ns.RPS.URC_InjectDenominatorFresh "%s")'
+              ' ,"w":(fold (+) 0.0 (map (lambda (m:string)'
+              '    (ouronet-ns.RPS.URC_ScoreEntityMemberDebWeight'
+              '      (ouronet-ns.RPS.UR_FVT-SEL|ScoreEntityType "%s" m) m)) ms))})'
+              % (f, f, f, f))
+        if r.get("status") != "success":
+            continue
+        cls, d, w = dec(r["data"]["c"]), dec(r["data"]["d"]), dec(r["data"]["w"])
+        if cls == 0:
+            # A farm divides by STOA VALUE, not deb weight -- a different quantity by design,
+            # so the equality does not apply. Its own basis check is per MEMBER (the Tier-2
+            # divisor against the member's user weights) and is asserted in RPS-SOLVENCY.repl.
+            continue
+        if d == 0 and w == 0:
+            v = "both zero"
+        elif abs(d - w) <= D("0.000001"):
+            v = "OK  exact"
+        else:
+            share = (w / d) if d else D(0)
+            v = f"<<< DRIFTED  only {share:.4f} of each inject can be claimed"
+            bad += 1
+        print(f"{f[:28]:<30}{d:>20,.4f}{w:>20,.4f}  {v}")
+    print(f"\nvault/treasury lanes whose divisor != claim basis: {bad}")
+    return bad
+
+
 fvts = q('(keys ouronet-ns.AQP-FVT.FVT|T)')["data"]
 print(f"{'lane':<40} {'owed':>26} {'available':>26} {'gap':>24}")
 tot=D(0); bad=[]
@@ -78,3 +122,5 @@ for f in fvts:
 print("\nINSOLVENT LANES:", len(bad))
 for n,g in bad: print(f"   {n:<40} short by {g}")
 print("TOTAL SHORTFALL:", tot)
+divisor_audit()
+print("\nTOTAL SHORTFALL:", tot) if False else None

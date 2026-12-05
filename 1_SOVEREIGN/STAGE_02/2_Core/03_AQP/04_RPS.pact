@@ -1579,12 +1579,40 @@
     )
 
     (defun URC_InjectDenominator:decimal (fvt-id:string)
-        @doc "Inject RPS divisor: farm S = total-ghost-tvl-weight (LEGACY cache — farms now use \
-            \ URC_FarmInjectDenominatorFresh); vault/treasury = the MAINTAINED total-deb-score mirror \
-            \ (point-read, incrementally kept — M2/#11). No scan, so it is defcap-safe (UEV_InjectContext)."
+        @doc "POINT READ of the maintained divisor mirrors -- farm total-ghost-tvl-weight, \
+            \ vault/treasury total-deb-score. DEFCAP-SAFE, and it has to stay that way: a \
+            \ `select` reached from inside a defcap is refused with `Operation disallowed in \
+            \ read-only or sys-only mode`, measured 2026-12-05 by making this fresh and \
+            \ watching AQP-FULL break. \
+            \ \
+            \ BOTH MIRRORS HAVE DRIFTED AND NEITHER IS USED TO SPLIT MONEY ANY MORE. The \
+            \ inject divides by `URC_InjectDenominatorFresh`; this remains for the gating and \
+            \ preview paths that cannot afford a scan. Do NOT reintroduce it into a \
+            \ distribution path. \
+            \ Full note: rps-design-notes.md 24"
         (if (= (UR_FVT|FvtClass fvt-id) 0)
             (UR_FVT|TotalGhostTvlWeight fvt-id)
             (UR_FVT|TotalDebScore fvt-id)
+        )
+    )
+
+    (defun URC_InjectDenominatorFresh:decimal (fvt-id:string)
+        @doc "THE DIVISOR AN INJECTION IS ACTUALLY SPLIT BY, computed fresh at inject: a farm \
+            \ sums its enabled members staked STOA value; a vault/treasury sums their deb \
+            \ weight -- which is the SAME basis the claims are computed against, so the divisor \
+            \ and the claim basis cannot disagree. \
+            \ \
+            \ IT SCANS, SO IT MAY ONLY BE CALLED FROM A WRITE PATH. `XI_DistributeInjectAmount` \
+            \ is the only caller and is not a defcap; inject is an infrequent, bounded operator \
+            \ path, which is the same argument `URC_FarmInjectDenominatorFresh` already makes. \
+            \ Full note: rps-design-notes.md 24"
+        (if (= (UR_FVT|FvtClass fvt-id) 0)
+            (URC_FarmInjectDenominatorFresh fvt-id)
+            (fold (+) 0.0
+                (map
+                    (lambda (m:string)
+                        (URC_ScoreEntityMemberDebWeight (UR_FVT-SEL|ScoreEntityType fvt-id m) m))
+                    (URH_FvtEnabledScoreEntityIdsForFvt fvt-id)))
         )
     )
 
@@ -5154,12 +5182,12 @@
         (let
             (
                 (zombie:decimal (UR_FVT-RG|ZombieRewards fvt-id reward-dptf-id))
-                (denominator:decimal
-                    (if (= (UR_FVT|FvtClass fvt-id) 0)
-                        (URC_FarmInjectDenominatorFresh fvt-id)
-                        (URC_InjectDenominator fvt-id)
-                    )
-                )
+                ;;FRESH FOR BOTH CLASSES SINCE 2026-12-05. The vault/treasury branch read
+                ;;`URC_InjectDenominator` -- a delta-maintained mirror that had drifted on 4 of
+                ;;7 live lanes, stranding 83% of every injection into BloodshedTreasury. The
+                ;;farm branch was already fresh; the lesson had been learned on one branch and
+                ;;never carried to the other. See rps-design-notes.md 24.
+                (denominator:decimal (URC_InjectDenominatorFresh fvt-id))
             )
             (if (> denominator 0.0)
                 ;; FLUSH — distribute amount + any escrowed zombie to the CURRENT stakers.

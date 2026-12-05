@@ -495,3 +495,64 @@
                     (RPS.URC_CollectShortfall anhd pool-id farm-id 3 triplet-id ouro-id)) ])
             "")))
 (commit-tx)
+
+;;|| NEXT >
+;;||
+;;<=========================================================================>
+
+(begin-tx "TX-SOLV-06 — the inject DIVISOR must equal the CLAIM BASIS, every FVT")
+(print "=== TX-SOLV-06 ======================================================")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;`keys` on a domain table needs module admin -- a REPL-only grant, and the reason this check
+;;lives here rather than in a contract reader: enumerating every FVT is a scan no client path
+;;may perform. The on-chain twin asks the chain one FVT at a time (_lanesolvency.py).
+(env-module-admin AQP-FVT)
+;;THE SECOND DIRECTION, AND THE ONE <<SOLV-1>>..<<SOLV-19>> CANNOT SEE.
+;;
+;;Those assert `owed <= available`, which catches a divisor reading too LOW (over-credit,
+;;insolvency). It CANNOT catch one reading too HIGH: stranding inflates `available`, so the lane
+;;reports HEALTHY while a share of every injection becomes unclaimable on arrival.
+;;
+;;MEASURED ON MAINNET 2026-12-05, on 4 of 7 live vault/treasuries:
+;;
+;;    BloodshedTreasury      divisor 92,764,411  claimable 15,702,764   ->  0.1693
+;;    CompanySharesTreasury  divisor    356,000  claimable    127,500   ->  0.3581
+;;    SnakesTreasury         divisor  1,014,105  claimable    470,920   ->  0.4644
+;;    SubsidiaryTreasury     divisor    142,633  claimable     77,792   ->  0.5454
+;;
+;;83% of every injection into BloodshedTreasury was stranded the moment it landed. Predicted
+;;from those ratios and confirmed against a live 10 OURO inject: 10 x 0.3581 = 3.581 against a
+;;measured 3.581461, and 10 x 0.4644 = 4.644 against 4.643701.
+;;
+;;The cause was `UR_FVT|TotalDebScore`, a DELTA-MAINTAINED mirror that had drifted from the
+;;weights it mirrors. Both branches of URC_InjectDenominator read fresh now.
+;;
+;;A FARM IS EXCLUDED FROM THIS EQUALITY ON PURPOSE -- it divides by staked STOA VALUE, which is
+;;a different quantity from deb weight by design. Its own basis check is per MEMBER and is
+;;<<SOLV-7>> above.
+(let
+    (
+        (fvts:[string] (keys AQP-FVT.FVT|T))
+    )
+    (let
+        (
+            (bad:[string]
+                (filter
+                    (lambda (f:string)
+                        (and (!= (RPS.UR_FVT|FvtClass f) 0)
+                             (> (abs (- (RPS.URC_InjectDenominatorFresh f)
+                                        (fold (+) 0.0
+                                            (map (lambda (m:string)
+                                                     (RPS.URC_ScoreEntityMemberDebWeight
+                                                         (RPS.UR_FVT-SEL|ScoreEntityType f m) m))
+                                                 (RPS.URH_FvtEnabledScoreEntityIdsForFvt f)))))
+                                0.000001)))
+                    fvts))
+        )
+        (map print
+          [ (format "<(SOLV-06)> {} FVT(s) checked" [(length fvts)])
+            (expect (format "<<SOLV-20>> every vault/treasury divides by its OWN claim basis -- drifted: {}" [bad])
+                0 (length bad)) ])
+        ""))
+(commit-tx)

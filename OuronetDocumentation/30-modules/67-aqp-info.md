@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `Dt-mVV_R-SPFrifXIr0DJqIQ4GN7W8ASmxoThEmgiIc` |
-| deployed size | 150,896 characters |
+| module hash | `NZOcdPkxbhY5F__37p_A5xGni1foP3zMMgRoo3-TxTE` |
+| deployed size | 143,297 characters |
 | implements | — |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/09_AQP-INFO.pact` |
 

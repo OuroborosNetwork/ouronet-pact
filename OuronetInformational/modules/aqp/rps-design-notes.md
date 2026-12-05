@@ -668,3 +668,45 @@ It lives on the module rather than in the round because the write is behind `req
 **It is not retired after use.** `UC_CapToPot` refuses to fund anything from a negative pot, so a
 future divergence stops at the lane instead of draining siblings — and this door is the only way
 back out of that state. The check is `REPL/tools/_lanesolvency.py`, before and after.
+
+## 24 — `URC_InjectDenominator`: the divisor and the claim basis must come from the same set
+
+An injection is split `index advance = amount / DENOMINATOR`, and each holder is then paid
+`weight × index advance`. For the money to come out even, `DENOMINATOR` must be **the sum of the
+weights that will claim against it**. Nothing enforced that, and on 2026-12-05 it was measured
+false on 4 of 7 live vault/treasuries:
+
+```
+FVT                     mirror (divisor)   true enabled weight   claimable share
+BloodshedTreasury             92,764,411            15,702,764            0.1693
+CompanySharesTreasury            356,000               127,500            0.3581
+SnakesTreasury                 1,014,105               470,920            0.4644
+SubsidiaryTreasury               142,633                77,792            0.5454
+```
+
+`UR_FVT|TotalDebScore` is a **delta-maintained** mirror — a running total updated `+x`/`−x` as
+weight moves, never recomputed. Any path that changes weight without applying its delta leaves it
+permanently wrong. The consequence is that **83% of every injection into BloodshedTreasury is
+stranded the moment it lands**: physically in the pot, on the books, and unreachable by any claim
+formula. Predicted from the ratios and confirmed against a live 10 OURO inject —
+`10 × 0.3581 = 3.581` vs measured `3.581461`, `10 × 0.4644 = 4.644` vs measured `4.643701`.
+
+**The farm branch had the same disease and had already been half-cured.** `UR_FVT|TotalGhostTvlWeight`
+is equally drifted (OuroLpFarm: cache 2,356,872 vs fresh 5,104,688) but was already being bypassed
+at inject by `URC_FarmInjectDenominatorFresh` — *"No cache, no sync — the value is base-dependent
+so it must be read at inject."* The lesson had been learned on one branch and not carried to the
+other, and this function still returned the stale cache to anyone who called it on a farm.
+
+**Both branches now read fresh.** The `@doc` claimed the point-read was required because the
+function is *"defcap-safe (UEV_InjectContext)"* — that justification was **stale**: it has exactly
+three callers (`URC_ProjectedIndexAdvance`, `XI_DistributeInjectAmount`, and AQP-FVT's facade) and
+none of them is a defcap. `UEV_InjectContext` does not call it at all. A scan is therefore
+permitted, and inject is an infrequent bounded operator path — the same argument
+`URC_FarmInjectDenominatorFresh` already makes for itself.
+
+**DIRECTION IS WHAT MAKES THIS DIFFERENT FROM NOTE 21.** A divisor that reads too HIGH
+under-credits: rewards strand, nothing bounces, and `_lanesolvency.py` reports the lane as
+*healthy* because `available` is too large. A divisor that reads too LOW over-credits, which is
+insolvency. They are the same defect with opposite sign, and the audit tool could only see one of
+them — it asked `owed <= available` and stranding inflates `available`. It now checks the divisor
+against the claim basis directly, which catches both.

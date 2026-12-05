@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `Y8aVKzffrLtM-qqAPY3Nz4GQZaYPp7XT7Hj4lCcl6Us` |
-| deployed size | 67,685 characters |
+| module hash | `zB-5_MzL9mCL9td6DYwX1zPF-6zcheJoECL5205vKAQ` |
+| deployed size | 52,899 characters |
 | implements | `OuronetPolicyV2`, `AcquisitionDominanceV3` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/03b_DOM.pact` |
 

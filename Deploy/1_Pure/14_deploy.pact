@@ -2,15 +2,14 @@
 ;; OURONET DEPLOY -- file 14 of 23
 ;; This is STEP 14 of 24 in the full sequence (see Deploy/MANIFEST.md).
 ;; Steps 1-13 must have run first, including the init steps between deploys.
-;; 1 source file(s), 377,501 gas measured in the REPL gas model, 329,283 bytes
+;; 1 source file(s), 377,501 gas measured in the REPL gas model, 330,695 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact
 ;;
-;; TOTAL: 1 interface(s), 1 module(s), 19 table(s)
+;; TOTAL: 0 interface(s), 1 module(s), 19 table(s)
 ;; What it DEPLOYS, in load order:
 ;;   -- 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact
-;;      interface  AcquisitionRewardPerShareV16
 ;;      module     RPS
 ;;      table      P|T
 ;;      table      P|MT
@@ -39,207 +38,8 @@
 (namespace "ouronet-ns")
 
 ;; ===== 1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact ==============
-(interface AcquisitionRewardPerShareV16
-    @doc "RPS reward-per-share ledger interface (extracted from AQP-FVT, #75). Per-field \
-        \ global/member/user/stream + member-vault + forced-fix readers, the SECURE-composed \
-        \ IMC-gated XE_ writer entrypoints FVT drives, and the royalty-custody XE_/URCi that \
-        \ DSA consumes. Object-returning full-row readers/constructors stay in the RPS module."
-    (defun UC_EmptyOc:object{IgnisCollectorV4.OutputCumulator} ())
-    (defun UCk_MultipletFamily:string (token-0-id:string token-1-id:string token-2-id:string))
-    (defun URC_CollectClaimableRewards:decimal (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun URC_CollectShortfall:decimal (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun UC_CapToPot:decimal (amount:decimal pot:decimal))
-    (defun URC_FvtHasScoreEntityLinks:bool (fvt-id:string))
-    (defun URC_FvtRpsGlobalRowExists:bool (fvt-id:string dptf-id:string))
-    (defun URC_FvtScoreEntityLinkRowExists:bool (fvt-id:string score-entity-id:string))
-    (defun URC_FvtSweepTotalPresent:integer (score-ids:[string]))
-    (defun URC_FvtTier1IndexRps:decimal (fvt-id:string score-entity-id:string dptf-id:string))
-    (defun URC_MultipletFamilyExists:bool (multiplet-family-id:string))
-    (defun URC_ResolveScoreEntityGhostWeight:decimal (score-entity-type:integer score-entity-id:string fvt-class:integer swpair:string))
-    (defun URHC_BuildStakeSettleBundle:object (pool-id:string beneficiary-id:string))
-    (defun URH_FVT-RG|EnabledRewardRows:[string] (fvt-id:string))
-    (defun URH_FvtEnabledScoreEntityIdsForFvt:[string] (fvt-id:string))
-    (defun URH_FvtPresentUsers:[string] (fvt-id:string))
-    (defun URH_FvtStalePresentUsers:[string] (fvt-id:string))
-    (defun UR_FVT-FFC|Count:integer (fvt-id:string dptf-id:string user-id:string))
-    (defun UR_FVT-MF|Active:bool (multiplet-family-id:string))
-    (defun UR_FVT-MV|AvailableRewards:decimal (fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-RG|AvailableRewards:decimal (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|MultipletFamilyId:string (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|RewardEnabled:bool (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|Epoch:integer (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|BelowDptfId:string (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|AboveDptfId:string (fvt-id:string dptf-id:string))
-    (defun WU_RpsGlobal|Epoch:string (fvt-id:string dptf-id:string epoch:integer))
-    (defun XI_DomOpenEpoch:integer (fvt-id:string reward-dptf-id:string))
-    (defun XI_DomScalar:decimal (fvt-id:string))
-    (defun WU_RpsUser|BelowSettle:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string below-share:decimal last-epoch:integer))
-    (defun XI_DomBankBelow:string (user-id:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string new-pending:decimal))
-    (defun URHC_BelowShareOfPayout:decimal (user-id:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string payout:decimal))
-    (defun XI_DomRecord:string (fvt-id:string reward-dptf-id:string score-entity-id:string epoch:integer g:decimal drps:decimal rps-after:decimal))
-    (defun UR_FVT-RG|MinInjectAmount:decimal (fvt-id:string dptf-id:string))
-    (defun XE_SetMinInjectAmount:string (fvt-id:string reward-dptf-id:string min-inject-amount:decimal))
-    (defun XE_FixUserFvtDebIn:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string user-id:string members:[string] reward-rows:[string]))
-    (defun UR_FVT-RG|RewardKind:string (fvt-id:string dptf-id:string))
-    (defun UR_FVT-SEL|Enabled:bool (fvt-id:string score-entity-id:string))
-    (defun UR_FVT-SEL|ScoreEntityType:integer (fvt-id:string score-entity-id:string))
-    (defun UR_FVT|FvtClass:integer (fvt-id:string))
-    (defun UR_FVT|MemberLinkCount:integer (fvt-id:string))
-    (defun UR_FVT|MembershipMode:string (fvt-id:string))
-    (defun UR_FVT|Mosaic:bool (fvt-id:string))
-    (defun UR_FVT|DsaFamilyId:string (fvt-id:string))
-    (defun UR_FVT|DsaUnitScore:integer (fvt-id:string))
-    (defun URC_DelegationQuintessence:decimal (score-entity-id:string))
-    (defun URC_MemberEffectiveCaptureUnits:decimal (fvt-id:string score-entity-id:string))
-    (defun UR_FVT|OwnerKonto:string (fvt-id:string))
-    (defun XE_BurnRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string fvt-id:string reward-dptf-id:string))
-    (defun XE_FuelRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string fvt-id:string reward-dptf-id:string swpair:string))
-    (defun XE_FvtSweepRecomputeChunk:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string score-entity-id:string swept-boost-class-id:string users:[string]))
-    (defun XE_SetAgencyFee:string (fvt-id:string score-entity-id:string operator-konto:string fee-per-mille:integer))
-    (defun XE_WithdrawRoyalty:object{IgnisCollectorV4.OutputCumulator} (patron:string fvt-id:string reward-dptf-id:string destination:string))
-    (defun XE_QualitySplit:string (fvt-id:string dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer]))
-    (defun XE_FvtForcedFixCount|Zero:string (fvt-id:string dptf-id:string user-id:string))
-    (defun XE_MemberVault|AvailableRewards:string (fvt-id:string score-entity-id:string dptf-id:string available-rewards:decimal))
-    (defun XE_RpsGlobal|AvailableRewards:string (fvt-id:string dptf-id:string available-rewards:decimal))
-    (defun A_RepairLanePot:string (patron:string executor:string fvt-id:string reward-dptf-id:string available-rewards:decimal))
-    (defun XE_RpsUser|LastRps:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string last-rps:decimal))
-    (defun XE_RpsUser|PendingRewards:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string pending-rewards:decimal))
-    (defun XE_RpsUser|BelowSettle:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string below-share:decimal last-epoch:integer))
-    (defun XE_2|SettleMemberTier2:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun XE_AddRewardLink:string (fvt-id:string reward-dptf-id:string segmentation:bool reward-kind:string multiplet-family-id:string below-dptf-id:string above-dptf-id:string))
-    (defun XE_AddScoreEntity:string (fvt-id:string score-entity-type:integer score-entity-id:string swpair:string ghost-weight:decimal))
-    (defun XE_BookCollectUnclaimed:object{IgnisCollectorV4.OutputCumulator} (patron:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string payout:decimal))
-    (defun XE_FixUserFvtDeb:object{IgnisCollectorV4.OutputCumulator} (user-id:string fvt-id:string))
-    (defun XE_FixUserFvtDebPenalizedIn:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string reward-dptf-id:string user-id:string members:[string] reward-rows:[string]))
-    (defun XE_FixUserMemberDeb:object{IgnisCollectorV4.OutputCumulator} (user-id:string fvt-id:string score-entity-type:integer score-entity-id:string))
-    (defun XE_FvtAddStream:object{IgnisCollectorV4.OutputCumulator} (op-key:string patron:string injector:string fvt-id:string reward-dptf-id:string amount:decimal duration:integer))
-    (defun XE_FvtInjectCore:object{IgnisCollectorV4.OutputCumulator} (op-key:string patron:string injector:string fvt-id:string reward-dptf-id:string amount:decimal))
-    (defun XE_FvtSweepRecomputeWindow:integer (score-ids:[string] boost-class-id:string win-lo:integer win-hi:integer))
-    (defun XE_IssueMultipletFamily:string (token-0-id:string
-            token-1-id:string
-            token-2-id:string
-            ats-0-1-id:string
-            ats-1-2-id:string))
-    (defun XE_ReleaseStream:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string reward-dptf-id:string))
-    (defun XE_RotateOwnership:string (fvt-id:string new-owner-konto:string))
-    (defun XE_SetMosaic:string (fvt-id:string mosaic:bool))
-    (defun XE_SetSplitMode:string (fvt-id:string split-mode:string))
-    (defun XE_SyncFvtPresence:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string distinct-fvts:[string] direction:bool))
-    (defun XE_ToggleRewardLink:string (fvt-id:string reward-dptf-id:string enabled:bool))
-    (defun XE_ToggleScoreEntityLink:string (fvt-id:string score-entity-id:string enabled:bool))
-    (defun XE_RecomputeMemberCounts:string (fvt-id:string))
-    (defun UR_FVT-MC|Counts:object{AcquisitionSchemasV10.FVT|MemberCounts} (fvt-id:string))
-    (defun URC_FvtEnabledMemberCount:integer (fvt-id:string))
-    (defun URC_FvtMemberCountsCoherent:bool (fvt-id:string))
-    (defun XE_LatchFarmTemplate:string (fvt-id:string score-entity-type:integer score-entity-id:string))
-    (defun XE_ClearFarmTemplate:string (fvt-id:string))
-    (defun XE_RegisterPending:string (fvt-id:string score-entity-id:string registrant:string score-entity-type:integer swpair:string ghost-weight:decimal))
-    (defun XE_DropPending:string (fvt-id:string score-entity-id:string))
-    (defun UCk_FarmPending:string (fvt-id:string score-entity-id:string))
-    (defun UR_FVT-TPL|Template:object{AcquisitionSchemasV10.FVT|FarmTemplate} (fvt-id:string))
-    (defun UR_FVT-TPL|ExemplarId:string (fvt-id:string))
-    (defun URC_FvtIzLatched:bool (fvt-id:string))
-    (defun UR_FVT-PND|Pending:object{AcquisitionSchemasV10.FVT|PendingMember} (fvt-id:string score-entity-id:string))
-    (defun UR_FVT-PND|Registrant:string (fvt-id:string score-entity-id:string))
-    (defun URC_FvtPendingExists:bool (fvt-id:string score-entity-id:string))
-    (defun URH_FvtPendingIdsForFvt:[string] (fvt-id:string))
-    (defun URC_ScoreEntityTemplateFields:object (score-entity-type:integer score-entity-id:string))
-    (defun URC_FarmTemplateFields:object (fvt-id:string))
-    (defun XE_TransferRewardDptfFromVault:object{IgnisCollectorV4.OutputCumulator} (patron:string collector:string pool-id:string fvt-id:string score-entity-type:integer score-entity-id:string reward-dptf-id:string))
-    (defun XE_AdmitDelegationMember:string (fvt-id:string triplet-id:string operator:string))
-    (defun XE_BankScorePendingRewards:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string plan:object))
-    (defun XE_BookStakeUnclaimedCounts:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV10.FVT|StakeSettleBundle}))
-    (defun XE_CheckpointStakeRps:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV10.FVT|StakeSettleBundle}))
-    (defun XE_FvtFixUserChunk:object{IgnisCollectorV4.OutputCumulator} (fvt-id:string reward-dptf-id:string users:[string]))
-    (defun XE_SetExternalOracle:string (on:bool))
-    (defun XE_SetMemberCapture:string (fvt-id:string score-entity-id:string capture-units:decimal capture-weight:decimal oracle-ts:time))
-    (defun XE_SetMemberDelegation:string (fvt-id:string score-entity-id:string delegation:bool))
-    (defun XE_SetDsaVaultPins:string (fvt-id:string dsa-family-id:string dsa-unit-score:integer))
-    (defun XE_SetOracleValidity:string (seconds:integer))
-    (defun XE_SweepSyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string fvt-id:string score-entity-id:string))
-    (defun XE_FvtRewardAggregate:string (fvt-id:string row:object{AcquisitionSchemasV10.FVT|RewardAggregate}))
-    (defun XE_RpsGlobal:string (fvt-id:string dptf-id:string row:object{AcquisitionSchemasV10.FVT|RPS|Global}))
-    (defun XE_ScoreEntityLink:string (fvt-id:string score-entity-id:string row:object{AcquisitionSchemasV10.FVT|ScoreEntityLink}))
-    (defun XE_RpsPreScore:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string pool-id:string settle-bundle:object{AcquisitionSchemasV10.FVT|StakeSettleBundle}))
-    (defun XE_SyncFvtTotalDebMirrors:object{IgnisCollectorV4.OutputCumulator} (pre-member-debs:[object{AcquisitionSchemasV10.FVT|MemberPreDeb}]))
-    (defun XE_SyncTripletLaneWeights:object{IgnisCollectorV4.OutputCumulator} (beneficiary-id:string settle-plans:[object{AcquisitionSchemasV10.FVT|SettleScorePlan}]))
-    (defun UC_ComputeInjectGainedRps:decimal (reward-amount:decimal denominator:decimal))
-    (defun UC_GasPrice:decimal (full-price:decimal trigger:bool))
-    (defun UC_PerMilleRow:bool (row:[integer]))
-    (defun UCk_ForcedFixCount:string (fvt-id:string dptf-id:string user-id:string))
-    (defun UCk_MemberUserWeight:string (user-id:string fvt-id:string score-entity-id:string))
-    (defun UCk_RpsGlobal:string (fvt-id:string dptf-id:string))
-    (defun UCk_RpsMember:string (fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UCk_RpsStream:string (fvt-id:string dptf-id:string position:integer))
-    (defun UCk_RpsUser:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UCk_ScoreEntityLink:string (fvt-id:string score-entity-id:string))
-    (defun UCk_UserPresence:string (fvt-id:string ouronet-account:string))
-    (defun UEV_AddRewardLinkContext (fvt-id:string reward-dptf-id:string reward-kind:string multiplet-family-id:string))
-    (defun UEV_QualitySplitContext (fvt-id:string reward-dptf-id:string mode:string bronze-split:[integer] silver-split:[integer] gold-split:[integer]))
-    (defun UEV_TrueFungibleStakeBeneficiaryAccount (beneficiary-id:string))
-    (defun UEV_TrueFungibleStakeNotReserved (dptf-id:string))
-    (defun UEV_TrueFungibleStakeOwnerAccount (owner-id:string))
-    (defun UR_ExternalOracle:bool ())
-    (defun UR_FVT-AF|FeePerMille:integer (fvt-id:string score-entity-id:string))
-    (defun UR_FVT-AF|Operator:string (fvt-id:string score-entity-id:string))
-    (defun UR_FVT-MF|Ats01Id:string (multiplet-family-id:string))
-    (defun UR_FVT-MF|Ats12Id:string (multiplet-family-id:string))
-    (defun UR_FVT-MF|MultipletFamilyId:string (multiplet-family-id:string))
-    (defun UR_FVT-MF|Rank:integer (multiplet-family-id:string))
-    (defun UR_FVT-MF|Token0Id:string (multiplet-family-id:string))
-    (defun UR_FVT-MF|Token1Id:string (multiplet-family-id:string))
-    (defun UR_FVT-MF|Token2Id:string (multiplet-family-id:string))
-    (defun UR_FVT-MUW|ContribWeight:decimal (user-id:string fvt-id:string score-entity-id:string))
-    (defun UR_FVT-MV|UnclaimedCount:integer (fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-QS|BronzeSplit:[integer] (fvt-id:string dptf-id:string))
-    (defun UR_FVT-QS|GoldSplit:[integer] (fvt-id:string dptf-id:string))
-    (defun UR_FVT-QS|Mode:string (fvt-id:string dptf-id:string))
-    (defun UR_FVT-QS|SilverSplit:[integer] (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|CurrentRps:decimal (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|DptfId:string (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|FvtId:string (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|RoyaltyRewards:decimal (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|Segmentation:bool (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|StreamCount:integer (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|StreamLastRelease:time (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|StreamUnreleased:decimal (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|UnclaimedCount:integer (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RG|ZombieRewards:decimal (fvt-id:string dptf-id:string))
-    (defun UR_FVT-RM|DptfId:string (fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-RM|FvtId:string (fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-RM|LastFarmRpsG:decimal (fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-RM|MemberDebRps:decimal (fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-RM|PendingMemberRewards:decimal (fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-RM|ScoreEntityId:string (fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-RU|DptfId:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-RU|FvtId:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-RU|LastRps:decimal (user-id:string fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-RU|PendingRewards:decimal (user-id:string fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-RU|BelowLastEpochOf:integer (row:object))
-    (defun UR_FVT-RU|BelowShareOf:decimal (row:object))
-    (defun UR_FVT-RU|LastEpoch:integer (user-id:string fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-RU|BelowShare:decimal (user-id:string fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-RU|ScoreEntityId:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-RU|UserId:string (user-id:string fvt-id:string score-entity-id:string dptf-id:string))
-    (defun UR_FVT-SEL|CaptureUnits:decimal (fvt-id:string score-entity-id:string))
-    (defun UR_FVT-SEL|CaptureWeight:decimal (fvt-id:string score-entity-id:string))
-    (defun UR_FVT-SEL|Delegation:bool (fvt-id:string score-entity-id:string))
-    (defun UR_FVT-SEL|FvtId:string (fvt-id:string score-entity-id:string))
-    (defun UR_FVT-SEL|GhostTvlWeight:decimal (fvt-id:string score-entity-id:string))
-    (defun UR_FVT-SEL|OracleTs:time (fvt-id:string score-entity-id:string))
-    (defun UR_FVT-SEL|ScoreEntityId:string (fvt-id:string score-entity-id:string))
-    (defun UR_FVT-SEL|Swpair:string (fvt-id:string score-entity-id:string))
-    (defun UR_FVT-SEL|TotalLaneWeight:decimal (fvt-id:string score-entity-id:string))
-    (defun UR_FVT-UP|IsPresent:bool (fvt-id:string ouronet-account:string))
-    (defun UR_FVT|EnabledRewardCount:integer (fvt-id:string))
-    (defun UR_FVT|SplitMode:string (fvt-id:string))
-    (defun UR_FVT|TotalBaseScore:decimal (fvt-id:string))
-    (defun UR_FVT|TotalBoostedScore:decimal (fvt-id:string))
-    (defun UR_FVT|TotalDebScore:decimal (fvt-id:string))
-    (defun UR_FVT|TotalGhostTvlWeight:decimal (fvt-id:string))
-    (defun UR_FVT|TotalNzsCount:integer (fvt-id:string))
-    (defun UR_OracleValidity:integer ())
-)
+;; AcquisitionRewardPerShareV16: already deployed and unchanged -- see LIVE_INTERFACES
+
 (module RPS GOV
     @doc "Recompute both counters from the membership and write them. THE SCAN IS LEGAL HERE \
             \ and illegal in the admission gate: this runs at the top of its own client function, \
@@ -1388,12 +1188,39 @@
         )
     )
     (defun URC_InjectDenominator:decimal (fvt-id:string)
-        @doc "Inject RPS divisor: farm S = total-ghost-tvl-weight (LEGACY cache — farms now use \
-            \ URC_FarmInjectDenominatorFresh); vault/treasury = the MAINTAINED total-deb-score mirror \
-            \ (point-read, incrementally kept — M2/#11). No scan, so it is defcap-safe (UEV_InjectContext)."
+        @doc "POINT READ of the maintained divisor mirrors -- farm total-ghost-tvl-weight, \
+            \ vault/treasury total-deb-score. DEFCAP-SAFE, and it has to stay that way: a \
+            \ `select` reached from inside a defcap is refused with `Operation disallowed in \
+            \ read-only or sys-only mode`, measured 2026-12-05 by making this fresh and \
+            \ watching AQP-FULL break. \
+            \ \
+            \ BOTH MIRRORS HAVE DRIFTED AND NEITHER IS USED TO SPLIT MONEY ANY MORE. The \
+            \ inject divides by `URC_InjectDenominatorFresh`; this remains for the gating and \
+            \ preview paths that cannot afford a scan. Do NOT reintroduce it into a \
+            \ distribution path. \
+            \ Full note: rps-design-notes.md 24"
         (if (= (UR_FVT|FvtClass fvt-id) 0)
             (UR_FVT|TotalGhostTvlWeight fvt-id)
             (UR_FVT|TotalDebScore fvt-id)
+        )
+    )
+    (defun URC_InjectDenominatorFresh:decimal (fvt-id:string)
+        @doc "THE DIVISOR AN INJECTION IS ACTUALLY SPLIT BY, computed fresh at inject: a farm \
+            \ sums its enabled members staked STOA value; a vault/treasury sums their deb \
+            \ weight -- which is the SAME basis the claims are computed against, so the divisor \
+            \ and the claim basis cannot disagree. \
+            \ \
+            \ IT SCANS, SO IT MAY ONLY BE CALLED FROM A WRITE PATH. `XI_DistributeInjectAmount` \
+            \ is the only caller and is not a defcap; inject is an infrequent, bounded operator \
+            \ path, which is the same argument `URC_FarmInjectDenominatorFresh` already makes. \
+            \ Full note: rps-design-notes.md 24"
+        (if (= (UR_FVT|FvtClass fvt-id) 0)
+            (URC_FarmInjectDenominatorFresh fvt-id)
+            (fold (+) 0.0
+                (map
+                    (lambda (m:string)
+                        (URC_ScoreEntityMemberDebWeight (UR_FVT-SEL|ScoreEntityType fvt-id m) m))
+                    (URH_FvtEnabledScoreEntityIdsForFvt fvt-id)))
         )
     )
     (defun URC_FarmInjectDenominatorFresh:decimal (fvt-id:string)
@@ -4491,12 +4318,7 @@
         (let
             (
                 (zombie:decimal (UR_FVT-RG|ZombieRewards fvt-id reward-dptf-id))
-                (denominator:decimal
-                    (if (= (UR_FVT|FvtClass fvt-id) 0)
-                        (URC_FarmInjectDenominatorFresh fvt-id)
-                        (URC_InjectDenominator fvt-id)
-                    )
-                )
+                (denominator:decimal (URC_InjectDenominatorFresh fvt-id))
             )
             (if (> denominator 0.0)
                 (let*

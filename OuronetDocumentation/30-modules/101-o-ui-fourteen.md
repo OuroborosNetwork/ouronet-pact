@@ -19,38 +19,36 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `G8A2fWOOHsIVAbxWDl0OE_phYrd_at5ArzRiW8NdWIQ` |
-| deployed size | 24,666 characters |
-| implements | `OUiFourteenV2` |
+| module hash | `YGnc8oFj88FZFnXhuj_lexp32vUfRag-tXabPa9STvE` |
+| deployed size | 23,747 characters |
+| implements | `OUiFourteenV3` |
 | repository source | `2_CITIZEN/Stage_Z/AppReads/OuronetUI/14_O-UI-FOURTEEN.pact` |
 
 **Capabilities** — 2
 
 `GOV`, `GOV|O_UI_FOURTEEN_ADMIN`
 
-**Functions** — 12, grouped by what their prefix promises
+**Functions** — 13, grouped by what their prefix promises
 
 | family | n | the promise | names |
 |---|---:|---|---|
-| *(unclassified)* | 12 | carries no StoicSyntax prefix | `GOV|Demiurgoi`, `URC_14|MyScoreInPool`, `URC_14|PoolLabel`, `URC_14|ScoreDefinition`, `URC_14|ScoreEntityFull`, `URC_14|ScoreKind` …+6 |
+| *(unclassified)* | 13 | carries no StoicSyntax prefix | `GOV|Demiurgoi`, `URC_14|LpFarmJoinProgress`, `URC_14|MyScoreInPool`, `URC_14|PoolLabel`, `URC_14|ScoreDefinition`, `URC_14|ScoreEntityFull` …+7 |
 
-> **The repository differs from what is deployed.** Everything above describes the CHAIN, which is what a caller actually reaches. The difference is stated rather than resolved:
->
-> - **functions** in the repository only: `URC_14|LpFarmJoinProgress`
+> Repository and chain agree on every declared shape.
 
 **Capabilities** -- 2
 
 `GOV`, `GOV|O_UI_FOURTEEN_ADMIN`
 
-**Functions** -- 12, grouped by what the prefix promises
+**Functions** -- 13, grouped by what the prefix promises
 
 *Heavy reads* (5) — scan a table -- OFF the execution path, cost grows with data
 
 `URH_14|AllScoreEntities`, `URH_14|MyPoolIds`, `URH_14|MyScoreEntities`, `URH_14|PoolForAsset`, `URH_14|PoolsForAsset`
 
-*Derived reads* (6) — read and compute; no enforce
+*Derived reads* (7) — read and compute; no enforce
 
-`URC_14|MyScoreInPool`, `URC_14|PoolLabel`, `URC_14|ScoreDefinition`, `URC_14|ScoreEntityFull`, `URC_14|ScoreKind`, `URC_14|TripletRungs`
+`URC_14|LpFarmJoinProgress`, `URC_14|MyScoreInPool`, `URC_14|PoolLabel`, `URC_14|ScoreDefinition`, `URC_14|ScoreEntityFull`, `URC_14|ScoreKind`, `URC_14|TripletRungs`
 
 *Governance* (1) — keysets and protocol constants
 

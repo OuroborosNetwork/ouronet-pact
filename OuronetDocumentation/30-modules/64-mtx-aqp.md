@@ -19,8 +19,8 @@ _To be written._
 
 | | |
 |---|---|
-| module hash | `uAhEqy_EoM4uwnQiAUXMWJdrY_uQlaZGxekQudjHt_I` |
-| deployed size | 27,936 characters |
+| module hash | `-2vURZ6BdBihAsiBECZRXz6bFwcjtUJmGotG5KtQJeI` |
+| deployed size | 21,808 characters |
 | implements | `OuronetPolicyV2`, `AqpMtxV2` |
 | repository source | `1_SOVEREIGN/STAGE_02/2_Core/03_AQP/07_MTX-AQP.pact` |
 
