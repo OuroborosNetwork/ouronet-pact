@@ -83,40 +83,47 @@ accordingly so the two cannot collide.
 **the same contract**. *If a module ever branches on the network name, tell us — the premise is
 gone and the canon is wrong until it is fixed.*
 
-## 4. What to deploy — TWO rounds, and the order is forced at every step
+## 4. What to deploy — ONE round, six transactions, order forced at every step
 
-### `Deploy/PureV69` — five transactions
-
-| # | file | chains | signer |
-|---|---|---|---|
-| 00 | `00_deploy.pact` — `StoaChainIdsV1` + `UnityMakerV2` | all ten | `stoa-ns` namespace admin |
-| 01 | `01_deploy.pact` — `coin` + the vault repair | all ten | a Stoa master, **unscoped** |
-| 02 | `02_deploy.pact` — `UNITY`, module-only | all ten | UNITY governance |
-| 03 | `03_MANUAL_register-unity-mint.pact` | all ten | a Stoa master, **unscoped** |
-| 04 | `04_deploy.pact` — `O-UI-TWO`, module-only | **chain 0** | `ouronet-ns` Demiurgoi |
-
-### `Deploy/PureV70` — one transaction, **the only irreversible act**
+`Deploy/PureV69/` — the **chain scope is in every filename**, so you never have to look it up:
 
 | # | file | chains | signer |
 |---|---|---|---|
-| 00 | `00_deploy.pact` — `coin`, with the coinbase calling `UNITY::XE_MintBlock` | all ten | a Stoa master, **unscoped** |
+| 01 | `01_ALLCHAINS_interfaces.pact` — `StoaChainIdsV1` + `UnityMakerV2` | all ten | `stoa-ns` namespace admin |
+| 02 | `02_ALLCHAINS_coin.pact` — coin + vault repair + mint authority | all ten | a Stoa master, **unscoped** |
+| 03 | `03_ALLCHAINS_unity.pact` — UNITY, module-only | all ten | UNITY governance |
+| 04 | `04_ALLCHAINS_MANUAL_register-unity-mint.pact` | all ten | a Stoa master, **unscoped** |
+| 05 | `05_ALLCHAINS_coin-coinbase-mint.pact` — **THE IRREVERSIBLE ONE** | all ten | a Stoa master, **unscoped** |
+| 06 | `06_CHAIN0_o-ui-two.pact` — the dot-pin closure | **chain 0** | `ouronet-ns` Demiurgoi |
 
-**Why each step sits where it does** — none of this is preference:
+`coin` is deployed **twice** — `02` without the coinbase call, `05` with it — and that is a
+property of the gate, not a style choice (see below). Each round file carries its own header
+restating its position and why.
 
-- **69/00 before 69/01** — `coin` now `implements stoa-ns.StoaChainIdsV1`, and an `implements` of
-  a missing interface is **fatal at load**. 01 simply will not deploy without it.
+**Why each step sits where it does:**
+
+- **01 → 02** — `coin` `implements stoa-ns.StoaChainIdsV1`, and an `implements` of a missing
+  interface is **fatal at load**. 02 will not deploy without it.
 - **the interfaces are their own transaction** — a deployed interface can *never* be re-sent,
-  even byte-identically. Bundling them into a module's transaction would make that transaction
-  un-re-sendable, and 69/01 carries a repair block written to be idempotent *precisely so it can*
-  be re-sent after a timeout.
-- **69/01 before 69/02** — UNITY binds `coin` in a modref, and a modref needs its **module**
-  present at load. Measured: `Cannot find module`.
-- **69/01 before 69/03** — the guard registered in 03 is `(create-capability-guard
-  (coin.UNITY|MINT))` and cannot be built before that capability exists.
-- **69/03 before 70/00, ON EVERY CHAIN** — ⛔ **this is the one that bites.** `XE_MintBlock` opens
-  with `(P|UEV_IMC-Critical)`, an `enforce`. Send 70 with the guard unregistered and the coinbase
-  aborts **on every block**, production stops, and 69/03 can then **never be sent**. That is the
-  2026-11-09 outage repeated deliberately.
+  even byte-identically. Bundling them in would make that transaction un-re-sendable, and `02`
+  carries a repair block written to be idempotent *precisely so it can* be re-sent after a
+  timeout.
+- **02 → 03** — UNITY binds `coin` in a modref, and a modref needs its **module** present at
+  load. Measured: `Cannot find module`.
+- **02 → 04** — the guard is `(create-capability-guard (coin.UNITY|MINT))`; it cannot be built
+  before that capability exists.
+- **04 → 05, AND 04 MUST BE CONFIRMED ON ALL TEN CHAINS FIRST.** ⛔ The one that bites.
+  `XE_MintBlock` opens with `(P|UEV_IMC-Critical)`, an `enforce`. Send `05` where the guard is
+  unregistered and that chain's coinbase aborts **every block**, production stops, and `04` can
+  then **never be sent** — a transaction needs a block. **One chain missed is one chain dead.**
+  Verify per chain, `/local` and free:
+  ```
+  (contains (coin.GOV|UNITY|GUARD) (stoa-ns.UNITY.P|UR_CriticalIMP))   ;; must be TRUE
+  ```
+- **05 → 06, and NOT 02 → 06.** `O-UI-TWO` dot-calls `coin`, so its closure pins coin's **hash**.
+  Reshipped after `02` it would be pinned to the *intermediate* coin and `05` would strand it
+  again with `hash not blessed`. A dot-pinned caller reships after the **last** deploy of what it
+  pins.
 
 **Send the whole pipeline, not a sample.** A test that sends the interesting transaction and skips
 the rest has tested a sequence that will never happen.
@@ -152,8 +159,8 @@ deploy, testing nothing; too high and it is a wait, not a test. **Leave room for
 transactions to land first** — if sending takes longer than the window, raise `--advise` and
 regenerate.
 
-> Note: `--mock` currently lowers the height in **PureV69**'s UNITY. PureV70 contains no height,
-> so it needs no mock variant — send the real one.
+> Note: `--mock` lowers the height in file `03` (UNITY) and copies the rest unchanged — no other
+> file in the round contains the genesis height, so nothing else needs a variant.
 
 ## 5. What to observe
 

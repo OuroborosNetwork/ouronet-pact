@@ -2,27 +2,29 @@
 
 > ## STATUS 2026-12-09 — BUILT, GATE GREEN, **NOT SENT**
 >
-> Four transactions. Nothing has been sent. **It must not be sent until the node-replay test in
-> §6 has been run**, which is the owner's acceptance criterion for any `coin` upgrade.
+> **Six transactions, one pipeline.** Nothing has been sent. It must not be sent until the
+> mocknet boundary test has been run — §6, and
+> [`HOW-MOCKNET-TESTING-WORKS.md`](../../OuronetInformational/HOW-MOCKNET-TESTING-WORKS.md).
 
-Two things, plus one auxiliary:
+Three things, in one round:
 
 1. **The UrStoa vault moves to the Unity Vesta Vault architecture** — the last-claimant dust
    sweep is retired and replaced by recycle-at-creation.
-2. **The Unity mint is prepared**, so that native Unity starts being generated at Stoa block
-   1,000,001. This round ships *everything except the coinbase change* — see §4.
-3. **Auxiliary:** the dot-call closure forced by the coin upgrade.
+2. **Native Unity starts being generated at Stoa block 1,000,001** — the mint, its authority,
+   its wiring, and the coinbase call that drives it.
+3. **The dot-call closure** the coin upgrade forces, plus the chain-set read that stops being an
+   inlined copy.
 
 | | |
 |---|---|
-| transactions | **5** |
-| modules | **coin** (root ns) · **stoa-ns.UNITY** · **ouronet-ns.O-UI-TWO** |
-| interfaces shipped | **2 NEW** — `stoa-ns.StoaChainIdsV1` and `stoa-ns.UnityMakerV2` |
-| tables created | **0** — UNITY's eleven are commented for upgrade mode; coin's and O-UI-TWO's declare none |
+| transactions | **6** — numbered 01–06, chain scope in every filename |
+| modules | **coin** (×2 — see §3) · **stoa-ns.UNITY** · **ouronet-ns.O-UI-TWO** |
+| interfaces shipped | **2 NEW** — `stoa-ns.StoaChainIdsV1`, `stoa-ns.UnityMakerV2` |
+| tables created | **0** — UNITY's eleven are commented for upgrade mode; coin and O-UI-TWO declare none |
 | schema fields added | **1** — `UrStoaVaultSchema.zombie-rewards` |
-| fix transactions | **0 separate** — the vault repair rides **inside `01`**, and must |
-| verified | gate **GREEN** 44,6xx assertions · `unity-harness` **661/0** · Stage00a **28/0** · canary **10/0** |
-| **blocked on** | **§6 node replay.** Do not send without it. |
+| fix transactions | **0 separate** — the vault repair rides **inside `02`**, and must |
+| verified | gate **GREEN** 44,6xx assertions · `unity-harness` **670/0** · Stage00a **28/0** · canary **10/0** |
+| **blocked on** | **§6 mocknet run.** `_mocknet.py --presend` refuses until it is recorded. |
 
 ---
 
@@ -32,113 +34,123 @@ Two things, plus one auxiliary:
 last, to flush rounding dust no ordinary collect could reach. That makes `unclaimed-count` a
 **price input** rather than a statistic — and it is delta-maintained across
 inject/stake/unstake/collect. A count reading 1 while two accounts were genuinely owed handed the
-first of them everything. Measured exposure: **116,9xx STOA**.
+first of them everything. Measured exposure: **~116,900 STOA**.
 
 The vault now follows `stoa-ns.UNITY`: each remainder is computed **where it arises** and parked
 in `zombie-rewards` — at injection (`effective − gained×score`) and at payout
 (`exact − floor(exact)`). `stoa-supply` is exactly the sum of outstanding claims, the vault
 empties to zero, and **no payout reads a counter**. Parked dust is a deferral, not a write-off.
 
-**The repair inside `01` is not optional.** Mainnet chain 0 carries ~**0.0998 STOA** booked as
+**The repair inside `02` is not optional.** Mainnet chain 0 carries ~**0.0998 STOA** booked as
 owed and reachable *only* by the sweep. Removing the branch without re-labelling the books would
 strand it for ever. No STOA moves — the repair only splits what the vault already holds into
-*owed* and *not yet distributable*, and it is idempotent (see §7).
+*owed* and *not yet distributable*, and it is idempotent (§7c).
 
-## 2. Why the Unity mint is staged, and why that is not negotiable
+## 2. Why the Unity rollout is staged inside the round
 
-`UNITY.XE_MintBlock` opens with `(P|UEV_IMC-Critical)`, which is an **`enforce`**. The authority
-that satisfies it is `(create-capability-guard (coin.UNITY|MINT))` — a **capability guard**,
-because a coinbase has **no signer** and so has no signature to offer.
+`UNITY.XE_MintBlock` opens with `(P|UEV_IMC-Critical)`, which is an **`enforce`**. What satisfies
+it is a **capability guard** built from `coin.UNITY|MINT`, because a coinbase has **no signer**.
+That forces the order by construction:
 
-That forces the order, by construction rather than by preference:
-
-- the guard **cannot be registered until `coin` defines `UNITY|MINT`** → the coin upgrade first;
-- a coinbase calling the mint **before** registration aborts on **every block, on every chain**;
+- the guard **cannot be registered until `coin` defines the capability** → coin before 04;
+- a coinbase calling the mint **before** registration aborts on **every block, every chain**;
 - and once block production stops, **the registration can never be sent**, because a transaction
   needs a block.
 
-So the coin upgrade splits in two, and only the second half can halt anything:
+So `coin` is deployed **twice in this round** — `02` without the coinbase call, `05` with it —
+and `04` sits between them. That is not a style choice and no design removes it: it is a property
+of the gate.
 
-| step | where | can it halt a chain? |
-|---|---|---|
-| 1 · UNITY + `UnityMakerV2` | **this round, `01`** | no — nothing calls `XE_MintBlock` |
-| 2 · `coin` gains `UNITY\|MINT` + `GOV\|UNITY\|GUARD` | **this round, `00`** | no — dead code |
-| 3 · register the guard on UNITY's critical chain | **this round, `02`** | no — not on a live path |
-| 4 · `coinbase` calls `UNITY::XE_MintBlock` | **A LATER ROUND** | **yes. The only irreversible act.** |
+**The height gate lives in UNITY, not `coin`.** `XE_MintBlock` returns a sentence before Stoa
+height 1,000,001 and **never `enforce`s**, so from `05` onward `coin` calls it on *every* block
+and the cross-module path, the IMC guard and the modref binding all go live at a moment somebody
+**chose** — running ~185,000 times before a single Unity exists. Gate it in `coin` instead and
+the path is first exercised at block 1,000,000, unattended.
 
-**The height gate lives in UNITY, not in `coin`** — deliberately. `XE_MintBlock` returns a
-sentence before Stoa height 1,000,001 and **never `enforce`s**, so once step 4 ships, `coin` calls
-it on *every* block and the cross-module path, the IMC guard and the modref binding all go live at
-a moment somebody **chose** — running ~185,000 times before a single Unity exists. Gate it in
-`coin` instead and the path is first exercised at block 1,000,000, unattended.
+Measured live: `URC_Emissions` returns **all zeros** below 1,000,001 and does not abort. At
+1,000,000 (Unity height 0) it is **500,000,000 to the foundation only**; from height 1, the chain
+and stake shares.
 
-Measured, on the live chain: `URC_Emissions` returns **all zeros** below 1,000,001 and does not
-abort. At 1,000,000 (Unity height 0) it is **500,000,000 to the foundation, 0 to miners, 0 to the
-vault**; from height 1, chain and stake shares only.
-
-## 3. Send order
+## 3. Send order — and the chain scope is in the filename
 
 | # | file | chains | keyset |
 |---|---|---|---|
-| **00** | `00_deploy.pact` — `StoaChainIdsV1` + `UnityMakerV2` | **ALL TEN** | `stoa-ns` namespace admin |
-| **01** | `01_deploy.pact` — coin + vault repair | **ALL TEN** | a Stoa master, **unscoped** |
-| **02** | `02_deploy.pact` — UNITY, module-only | **ALL TEN** | UNITY governance |
-| **03** | `03_MANUAL_register-unity-mint.pact` | **ALL TEN** | a Stoa master, **unscoped** |
-| **04** | `04_deploy.pact` — `O-UI-TWO`, module-only | **chain 0** | `ouronet-ns` Demiurgoi |
+| **01** | `01_ALLCHAINS_interfaces.pact` — `StoaChainIdsV1` + `UnityMakerV2` | **ALL TEN** | `stoa-ns` namespace admin |
+| **02** | `02_ALLCHAINS_coin.pact` — coin + vault repair + mint authority | **ALL TEN** | a Stoa master, **unscoped** |
+| **03** | `03_ALLCHAINS_unity.pact` — UNITY, module-only | **ALL TEN** | UNITY governance |
+| **04** | `04_ALLCHAINS_MANUAL_register-unity-mint.pact` | **ALL TEN** | a Stoa master, **unscoped** |
+| **05** | `05_ALLCHAINS_coin-coinbase-mint.pact` — **THE IRREVERSIBLE ONE** | **ALL TEN** | a Stoa master, **unscoped** |
+| **06** | `06_CHAIN0_o-ui-two.pact` — the dot-pin closure | **chain 0** | `ouronet-ns` Demiurgoi |
 
-**Every step of that order is forced by something, not chosen:**
+**The scope is in the name because getting it wrong is silent.** Sending a chain-0 file to chain 7
+fails loudly; **missing** a chain does not — that chain keeps running the old module and nothing
+reports it. A filename is read every time the file is sent; a line in a card is read once.
 
-- **00 before 01** — `coin` now carries `(implements stoa-ns.StoaChainIdsV1)`, and an
-  `implements` of a missing interface is **fatal at load**. 01 will not deploy without it.
-- **The interfaces are their own transaction** because a deployed interface can **never** be
-  re-sent — Pact refuses even a byte-identical body. Bundling them into a module's transaction
-  would make that transaction un-re-sendable, and 01 carries a repair block written to be
-  idempotent *precisely so it can be re-sent* after a timeout.
-- **01 before 02** — UNITY binds `coin` in a modref, and a modref needs its **module** present
-  at load. Measured, not assumed: binding an undeployed module gives `Cannot find module`.
-- **01 before 03** — the guard registered in 03 is built from `coin.UNITY|MINT` and cannot be
-  constructed before that capability exists.
-- **01 before 04** — the closure must re-pin to the **new** coin.
+**Every step is forced by something:**
+
+- **01 → 02** — `coin` now `implements stoa-ns.StoaChainIdsV1`, and an `implements` of a missing
+  interface is **fatal at load**. 02 will not deploy without it.
+- **the interfaces are their own transaction** — a deployed interface can *never* be re-sent, even
+  byte-identically. Bundling them into a module's transaction would make that transaction
+  un-re-sendable, and `02` carries a repair block written to be idempotent *precisely so it can*
+  be re-sent after a timeout.
+- **02 → 03** — UNITY binds `coin` in a modref, and a modref needs its **module** present at load.
+  Measured: `Cannot find module`.
+- **02 → 04** — the guard is `(create-capability-guard (coin.UNITY|MINT))` and cannot be built
+  before that capability exists.
+- **04 → 05, CONFIRMED ON ALL TEN CHAINS FIRST.** ⛔ This is the one that bites. Send `05` with the
+  guard unregistered anywhere and that chain's coinbase aborts every block and cannot be repaired.
+  **One chain missed is one chain dead.**
+- **05 → 06, and NOT 02 → 06.** `O-UI-TWO` dot-calls `coin`, so its dependency closure pins coin's
+  **hash**. Reshipped after `02` it would be re-pinned to the **intermediate** coin, and `05`
+  would then supersede that hash and leave it aborting with `hash not blessed` all over again. A
+  dot-pinned caller must be reshipped after the **last** deploy of what it pins. *(This was a real
+  bug: as two separate rounds the ordering was invisible — consolidating into one numbered list is
+  what exposed it.)*
 
 **Do not send `A_SealImp`** — sealing the critical chain is the last act of wiring, after a real
 block has been seen to mint.
 
-Gas: `01` exec ~126 K + size 393 ≈ **127 K / 2 M**. `02` size ~**23,819**. `00`/`03`/`04`
-negligible. Nothing is near the limit.
+Before sending `05`, on **every** chain, `/local` and free:
 
-`01`'s repair is a **no-op off chain 0** and that is load-bearing: every vault reader enforces
+```
+(contains (coin.GOV|UNITY|GUARD) (stoa-ns.UNITY.P|UR_CriticalIMP))   ;; must be TRUE
+```
+
+or `python3 REPL/tools/_unitylive.py --node <n> --network <net>`, whose `[2] WIRING` answers it
+per chain and distinguishes *"round not landed"* from *"present but not registered"*.
+
+Gas: `02` exec ~126 K + size ~393; `03` size ~23,800; `05` size ~250. Nothing near the 2 M limit.
+
+`02`'s repair is a **no-op off chain 0** and that is load-bearing: every vault reader enforces
 `UEV_ChainZero`, chains 1–9 have the table and **no row**, so an `update … USV` there would fail
 with *row not found* — and because the repair rides inside the upgrade, that failure would take
 the **module upgrade down with it on nine chains**. The chain-id test therefore comes first. The
 module hash is computed over the `(module …)` form, not the transaction, so appending the repair
 changes no hash and all ten chains report an identical `describe-module` hash.
 
-## 4. What is NOT in this round
+## 4. There is no PureV70, and the coinbase call is generated
 
-**Step 4 — the coinbase change.** It is one call inside `coin.coinbase`, and it is deliberately
-absent from `00_StoaSandbox/coin.pact` so the repo stays at parity with the chain after this round
-lands. Its shape, for the later round:
+An earlier draft split `05` into its own round. **Folded in** (owner, 2026-12-09) — splitting it
+did not make it safer, because the safety comes from the **order** and from `04` being confirmed
+on all ten chains, both of which are properties of this list rather than of how many folders it
+spans.
 
-```pact
-;; inside coinbase, alongside the existing STOA minting
-(with-capability (UNITY|MINT)
-    (let ((ref-UNITY:module{stoa-ns.UnityMakerV2} stoa-ns.UNITY))
-        (ref-UNITY::XE_MintBlock account account-guard
-                                 (at "block-height" (chain-data)))))
-```
+**The mint block is not in `coin.pact`, and that is forced.** A modref *value* binding needs its
+module present at **load** — measured: `Cannot find module`. The Stoa sandbox deploys `coin` at
+phase 04 and UNITY at the end of Stage 1, so putting the call in `coin.pact` would make **every
+REPL suite in the repo fail to load**. The sandbox cannot be reordered either, because UNITY binds
+`coin` for the chain set. So `coin.pact` stays the single hand-maintained source and the live
+mirror, and `05` is **composed** from it plus one anchored block — two hand-kept coin sources
+would drift, and the symptom would be shipping a module that is not the one the gate ran against.
 
-A **modref, not a dot call** — mandatory. A dot call would inline UNITY's dependency closure and
-pin its hash into `coin`, destroying the only remedy the design has: upgrading UNITY alone,
-atomically, without `coin` being touched and without a block being missed.
+Four guards, and they refuse rather than guess: the anchor **exactly once**, `coin` must still
+define `UNITY|MINT`, `coin.pact` must **not** already name `stoa-ns.UNITY`, and the result must
+contain **exactly one** `ref-UNITY::XE_MintBlock`. All four read **stripped code**, not raw text —
+the first version read raw and refused to emit, because `coin.pact` *mentions* `stoa-ns.UNITY`
+three times in comments.
 
-`block-height` is confirmed available (`815,275` read live) and three deployed modules already use
-it.
-
-### The ordering, RESOLVED — it was never a cycle
-
-An earlier draft of this card called the coinbase binding a deploy-order cycle. **It is not**, and
-the owner said so: mainnet deployed `coin`, then UNITY, then upgraded `coin` — and that works.
-Proven in a REPL rather than argued:
+**And the owner's sequence works — proven, not argued:**
 
 ```
 1] coin-A loaded -> stage 1
@@ -148,28 +160,13 @@ Proven in a REPL rather than argued:
 5] and coin-B reaches unity: 2
 ```
 
-What *is* true is narrower: a modref **value** binding needs its module at **load** time —
-`Cannot find module` otherwise — so **coin-B cannot be loaded before UNITY exists.** On chain that
-is satisfied by history. The only thing it breaks is the **REPL sandbox**, which loads `coin` at
-phase 04 and UNITY at the end of Stage 1 and never performs the third step.
-
-**So the sandbox has to do what mainnet did: load coin, then UNITY, then upgrade coin.** That is
-not a new trick here — five places already load a coin artefact mid-run as an upgrade
-(`CANARY-coin-upgrade.repl` ×2, `Stage00a_StoaTests.repl` ×3), and the canary's whole design is
-"load the old coin, then upgrade it".
-
-The one real requirement is that both renderings of `coin` come from **one source**, or they
-drift. `_coindeploy.py` already emits staged artefacts and `--check` diffs them byte-for-byte
-against their sources, so that is an extension of existing machinery rather than new machinery.
-**Not built yet** — it belongs with the coinbase round, not this one.
-
 ## 5. The dot-call answer
 
 **Seven in-module `coin.` sites, three live modules** — the full list asked for:
 
 | module | function | call | verdict |
 |---|---|---|---|
-| `ouronet-ns.O-UI-TWO` | `URC_UrStoa` | `URC_URV\|ClaimableRewards`, `UR_URV\|UserSupply` | **reads coin's tables → would abort. Ships as `03`.** |
+| `ouronet-ns.O-UI-TWO` | `URC_UrStoa` | `URC_URV\|ClaimableRewards`, `UR_URV\|UserSupply` | **reads coin's tables → would abort. Ships as `06`.** |
 | `ouronet-ns.DALOS` | `UEV_enforce-notional-at-floor` | `UC_MinimumGasPriceANU` | pure — cannot abort; stale logic only |
 | `stoa-ns.stoic-xchain` (live body = `…V3.pact`) | `enforce-at-or-below-current-min-gas-price` | `UC_MinimumGasPriceANU` | **the hot path** — pure, cannot abort |
 | | `UDC_XChainGasGuard` | `gas-only` | guard *creation* only; the persisted guard stores a NAME |
@@ -177,7 +174,7 @@ against their sources, so that is an extension of existing machinery rather than
 | | `update-xchain-gas-account` | `C_RotateAccount` | same |
 | `stoa-ns.UNITY` | `URC_Emissions` | `coin.VALID_CHAIN_IDS` | a **constant**, not a call — see §7 |
 
-**`O-UI-TWO` is the only one that must reship**, and it is converted in this round by redeploying
+**`O-UI-TWO` is the only one that must reship**, and it is reshipped in this round by redeploying
 it, not by rewriting it — its two calls are already declared on `stoa-ns.ur-stoic-fungible-v1`,
 which `coin` implements, so converting them to `::` is a two-line follow-up that costs nothing and
 retires the closure permanently. **Recommended but not done here**, because this round's job was
@@ -224,7 +221,7 @@ real round — UNITY's `(defconst UNITY|GENESIS-STOA-HEIGHT:integer …)` — an
 `MOCK.md` carries the proof. The height cannot simply be made configurable: `UC_UnityIndex`
 requires the identity be *"DERIVABLE, never recorded"*, and `read-msg` in a pipeline is forbidden.
 
-**Send `00` → `01` → `02` → `03` → `04`** (§3). Then:
+**Send `01` → `02` → `03` → `04` → `05` → `06`** (§3). Then:
 
 ```bash
 python3 REPL/tools/_unitylive.py  --node http://<mock> --network <mock-net> \

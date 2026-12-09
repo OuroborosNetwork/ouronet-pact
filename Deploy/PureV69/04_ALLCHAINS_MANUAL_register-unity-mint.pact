@@ -1,32 +1,32 @@
 ;; ---------------------------------------------------------------------------
-;;  OURONET DEPLOY -- coin upgrade round, file 03   *** HAND-AUTHORED ***
+;;  OURONET DEPLOY -- PureV69, file 04 of 06  ·  ALL TEN CHAINS
+;;  *** HAND-AUTHORED ***
 ;;  Register `coin`'s mint authority on UNITY's CRITICAL inter-module chain.
-;;  SEND TO ALL TEN CHAINS (0-9), one transaction each.
 ;;  SIGN WITH: a Stoa master key (`GOV|STOA_MASTERS` is an `enforce-one` over
 ;;             seven master keysets, so ONE is enough). Sign it UNSCOPED.
 ;;
-;;  RUNS AFTER 00, 01 AND 02, AND BEFORE ANY COINBASE CHANGE. Every step of
-;;  that order is forced by something, not chosen:
+;;  AFTER 01-03, AND BEFORE 05. Every step of that order is forced by something,
+;;  not chosen:
 ;;
-;;    00  the two interfaces.  `coin` IMPLEMENTS `StoaChainIdsV1`, and an
-;;        `implements` of a missing interface is FATAL AT LOAD -- 01 will not
+;;    01  the two interfaces.  `coin` IMPLEMENTS `StoaChainIdsV1`, and an
+;;        `implements` of a missing interface is FATAL AT LOAD -- 02 will not
 ;;        deploy without it.
-;;    01  `coin` gains `UNITY|MINT` + `GOV|UNITY|GUARD`.  The guard registered
+;;    02  `coin` gains `UNITY|MINT` + `GOV|UNITY|GUARD`.  The guard registered
 ;;        below is `(create-capability-guard (UNITY|MINT))`, so it cannot be
 ;;        BUILT -- let alone registered -- until that capability exists.
-;;    02  UNITY gains `XE_MintBlock`, and binds `coin` through a modref, which
-;;        needs `coin` present at LOAD. Hence after 01, measured rather than
+;;    03  UNITY gains `XE_MintBlock`, and binds `coin` through a modref, which
+;;        needs `coin` present at LOAD. Hence after 02, measured rather than
 ;;        assumed: binding an undeployed module gives `Cannot find module`.
-;;    03  this file.
-;;    --  LATER ROUND: `coinbase` starts calling `UNITY::XE_MintBlock`.
+;;    04  this file.
+;;    05  the coinbase starts calling the mint. THE IRREVERSIBLE ONE.
 ;;
-;;  DOING THIS AFTER THE COINBASE CHANGE IS THE FATAL ORDER, and it is the whole
-;;  reason this is its own transaction. `XE_MintBlock` opens with
-;;  `(P|UEV_IMC-Critical)`, which is an `enforce`. A coinbase calling it with
-;;  `coin`'s guard unregistered would ABORT -- every block, on every chain.
-;;  Block production stops, and because a transaction needs a block, THIS FILE
-;;  COULD NO LONGER BE SENT. The chain would be unrecoverable by any
-;;  transaction. That is the 2026-11-09 outage repeated on purpose.
+;;  *** THIS FILE MUST BE CONFIRMED ON ALL TEN CHAINS BEFORE 05 GOES ANYWHERE. ***
+;;  `XE_MintBlock` opens with `(P|UEV_IMC-Critical)`, which is an `enforce`. A
+;;  coinbase calling it with `coin`'s guard unregistered would ABORT -- every
+;;  block, on every chain. Block production stops, and because a transaction
+;;  needs a block, THIS FILE COULD NO LONGER BE SENT. The chain would be
+;;  unrecoverable by any transaction. That is the 2026-11-09 outage repeated on
+;;  purpose. One chain missed is one chain dead.
 ;;
 ;;  IT IS IDEMPOTENT AND SAFE TO RE-SEND. `P|A_AddCriticalIMP` returns
 ;;  "already registered" rather than erroring, and never grows the chain twice.
@@ -47,6 +47,8 @@
 ;;  it protects against.
 ;;
 ;;  AFTERWARDS, VERIFY ON EVERY CHAIN -- /local, unsigned, free:
+;;      (contains (coin.GOV|UNITY|GUARD) (stoa-ns.UNITY.P|UR_CriticalIMP))
+;;        -> must be TRUE on ALL TEN before file 05 is sent anywhere
 ;;      (length (stoa-ns.UNITY.P|UR_CriticalIMP))     ;; expect 2, not 1
 ;;      (stoa-ns.UNITY.UR_CriticalImpSealed)          ;; expect false
 ;;      (stoa-ns.UNITY.UR_ChainIds)                   ;; the live modref read

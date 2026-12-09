@@ -41,8 +41,8 @@ Two different questions, two different numbers — quoting the wrong one oversta
 | | |
 |---|---:|
 | **distinct assertions written** | **8,539** |
-| assertions **executed** per full gate run | **44,640** |
-| &nbsp;&nbsp;positive (`expect`) | 37,134 |
+| assertions **executed** per full gate run | **44,647** |
+| &nbsp;&nbsp;positive (`expect`) | 37,141 |
 | &nbsp;&nbsp;negative (`expect-failure`) | 7,506 |
 | gate entrypoints | 118 |
 | per-function rows | 6,214 |

@@ -4,7 +4,7 @@
     python3 REPL/tools/_coindeploy.py --write    regenerate the artefact
     python3 REPL/tools/_coindeploy.py --check    offline; fatal inside _gate.py
 
-WHAT IT EMITS. `Deploy/PureV69/01_deploy.pact` = header + `00_StoaSandbox/coin.pact` VERBATIM +
+WHAT IT EMITS. `Deploy/PureV69/02_ALLCHAINS_coin.pact` = header + `00_StoaSandbox/coin.pact` VERBATIM +
 the vault counter repair as a TOP-LEVEL expression. One transaction, sent to all ten chains.
 
 WHY THE ARTEFACT IS GENERATED RATHER THAN HAND-WRITTEN. It was hand-assembled until 2026-11-09,
@@ -52,32 +52,45 @@ ROOT     = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__fil
 COIN     = os.path.join(ROOT, "00_StoaSandbox", "coin.pact")
 ROUND    = os.path.join(ROOT, "Deploy", "PureV69")
 #
-# ── THE ROUND'S ORDER, AND IT IS FORCED AT EVERY STEP ───────────────────────────────────────
+# ── ONE ROUND, NUMBERED FROM 01, WITH THE CHAIN SCOPE IN THE FILENAME ───────────────────────
 #
-#   00  INTERFACES   `StoaChainIdsV1` + `UnityMakerV2`. They depend on nothing and must come
-#                    FIRST: `coin` now `implements StoaChainIdsV1`, and an `implements` of a
-#                    missing interface is fatal at LOAD. They ship as their own transaction
-#                    rather than inside a module's, because a deployed interface can NEVER be
-#                    re-sent -- isolating them keeps every other transaction re-sendable, which
-#                    matters for 01, whose repair block is deliberately idempotent.
-#   01  coin         + the vault repair. After 00 (needs the interface), before 02.
-#   02  UNITY        module only. After 01, because UNITY binds `coin` in a modref and a modref
-#                    needs its MODULE present at load -- measured: `Cannot find module`.
-#   03  register     the IMC guard. After 01, because the guard is built from `coin.UNITY|MINT`
-#                    and cannot be registered before it exists.
-#   04  closure      the dot-pin reship. After 01, so it re-pins to the NEW coin.
+# Owner, 2026-12-09: "we make everything in v69 pipeline with consecutive pact files, numbered
+# from 01 consecutively, and they should have in their name all chain or only chain 0 or
+# something. then we'd know."
 #
-# RENUMBERED 2026-12-09 when `StoaChainIdsV1` was added. coin was 00; it is 01 now. The numbers
-# are the send order and nothing else, so they had to move rather than the interface going in
-# somewhere out of sequence.
-IFACE_OUT   = os.path.join(ROUND, "00_deploy.pact")
-ARTEFACT    = os.path.join(ROUND, "01_deploy.pact")
-UNITY_OUT   = os.path.join(ROUND, "02_deploy.pact")
+#   01_ALLCHAINS_interfaces.pact            StoaChainIdsV1 + UnityMakerV2
+#   02_ALLCHAINS_coin.pact                  coin: vault repair + the mint authority
+#   03_ALLCHAINS_unity.pact                 UNITY: XE_MintBlock, the live chain-set read
+#   04_ALLCHAINS_MANUAL_register-unity-mint.pact
+#   05_ALLCHAINS_coin-coinbase-mint.pact    THE IRREVERSIBLE ONE
+#   06_CHAIN0_o-ui-two.pact                 the dot-pin closure
+#
+# THE SCOPE IS IN THE NAME BECAUSE GETTING IT WRONG IS SILENT. `coin` and UNITY are on all ten
+# chains; `O-UI-TWO` is `ouronet-ns` and chain 0 only. Sending a chain-0 file to chain 7 fails
+# loudly, but MISSING a chain is the dangerous direction -- that chain keeps running the old
+# module and nothing reports it. A filename that states the scope is read every time the file is
+# sent; a line in a card is read once.
+#
+# THERE WAS A PureV70 AND IT IS FOLDED IN HERE. Splitting the coinbase mint into its own round
+# did not make it safer -- the safety comes from the ORDER and from 04 being confirmed on all ten
+# chains first, both of which are properties of this list rather than of how many folders it
+# spans. One pipeline, one card, one numbering.
+#
+# AND FOLDING IT IN FOUND A REAL BUG. `coin` is now deployed TWICE in one round -- 02 and 05 --
+# and `O-UI-TWO` DOT-CALLS coin, so its dependency closure carries coin's HASH. Reshipped after
+# 02 it would be re-pinned to the INTERMEDIATE coin, and then 05 would supersede that hash and
+# leave it aborting with `hash not blessed` again. A dot-pinned caller must be reshipped after
+# the LAST deploy of what it pins, so the closure moved from the middle of the round to the end.
+# As two separate rounds that ordering was invisible; the renumbering is what exposed it.
+IFACE_OUT      = os.path.join(ROUND, "01_ALLCHAINS_interfaces.pact")
+ARTEFACT       = os.path.join(ROUND, "02_ALLCHAINS_coin.pact")
+UNITY_OUT      = os.path.join(ROUND, "03_ALLCHAINS_unity.pact")
+COIN_UNITY_OUT = os.path.join(ROUND, "05_ALLCHAINS_coin-coinbase-mint.pact")
 UNITY_SRC   = os.path.join(ROOT, "0_Stoa", "unity", "01_UNITY.pact")
 UNITY_IFACE = os.path.join(ROOT, "0_Stoa", "unity", "0_Interfaces", "01_UnityMakerV2.pact")
 CHAINIDS_IFACE = os.path.join(ROOT, "0_Stoa", "unity", "0_Interfaces",
                               "06_StoaChainIdsV1.pact")
-CLOSURE_FIRST_INDEX = 4
+CLOSURE_FIRST_INDEX = 6
 
 # ---------------------------------------------------------------------------
 # THE DOT-PIN CLOSURE OF A COIN UPGRADE -- the second half of the round.
@@ -401,7 +414,7 @@ def build():
 
 
 CLOSURE_HEADER = """;; ---------------------------------------------------------------------------
-;;  OURONET DEPLOY -- coin upgrade round, file {idx}
+;;  OURONET DEPLOY -- PureV69, file {idx} of 06  ·  CHAIN 0 ONLY
 ;;  {mod} -- MODULE-ONLY
 ;;
 ;;  GENERATED by `python3 REPL/tools/_coindeploy.py --write`. Do not hand-edit:
@@ -409,7 +422,7 @@ CLOSURE_HEADER = """;; ---------------------------------------------------------
 ;;
 ;;  MODULE-ONLY: {strip}.
 ;;
-;;  *** THIS IS THE DOT-PIN CLOSURE OF THE COIN UPGRADE IN FILE 00. ***
+;;  *** THIS IS THE DOT-PIN CLOSURE OF THE COIN UPGRADES IN 02 AND 05. ***
 ;;  *** IT IS NOT OPTIONAL AND IT CANNOT BE DEFERRED TO A LATER ROUND. ***
 ;;
 ;;  WHY. {why}
@@ -426,8 +439,11 @@ CLOSURE_HEADER = """;; ---------------------------------------------------------
 ;;  may expose MORE than its interface declares. Same rule as PureV2/26_deploy.pact.
 ;;  NO `create-table`: this module declares none.
 ;;
-;;  ORDER: send AFTER file 00. Sent before it, this re-pins to the OLD coin and the
-;;  round achieves nothing.
+;;  ORDER: send LAST, AFTER FILE 05 -- not after 02. `coin` is deployed TWICE in
+;;  this round, and a dot call pins the callee's HASH. Reshipped after 02 this
+;;  would be re-pinned to the INTERMEDIATE coin, and 05 would then supersede
+;;  that hash and leave it aborting with `hash not blessed` all over again. A
+;;  dot-pinned caller must be reshipped after the LAST deploy of what it pins.
 ;;  Source: {src}
 ;; ---------------------------------------------------------------------------
 
@@ -435,16 +451,16 @@ CLOSURE_HEADER = """;; ---------------------------------------------------------
 
 
 UNITY_HEADER = r""";; ---------------------------------------------------------------------------
-;;  OURONET DEPLOY -- coin upgrade round, file 02
-;;  stoa-ns.UNITY -- MODULE UPGRADE (its interfaces ship in file 00)
+;;  OURONET DEPLOY -- PureV69, file 03 of 06  ·  ALL TEN CHAINS
+;;  stoa-ns.UNITY -- MODULE UPGRADE (its interfaces ship in file 01)
 ;;  SEND TO ALL TEN CHAINS (0-9), one transaction each.
 ;;
 ;;  GENERATED by `python3 REPL/tools/_coindeploy.py --write`. Do not hand-edit;
 ;;  `--check` is fatal in the gate.
 ;;
-;;  *** AFTER FILES 00 AND 01, AND BEFORE ANY COINBASE CHANGE. ***
-;;  After 00 because UNITY implements `UnityMakerV2`, which ships there.
-;;  After 01 because UNITY binds `coin` in a modref typed `StoaChainIdsV1`,
+;;  *** AFTER FILES 01 AND 02, AND BEFORE FILE 05. ***
+;;  After 01 because UNITY implements `UnityMakerV2`, which ships there.
+;;  After 02 because UNITY binds `coin` in a modref typed `StoaChainIdsV1`,
 ;;  and a modref needs its MODULE present at LOAD -- measured, not assumed:
 ;;  binding an undeployed module gives `Cannot find module`.
 ;;
@@ -509,9 +525,9 @@ IFACE_HEADER = """;; -----------------------------------------------------------
 ;;  GENERATED by `python3 REPL/tools/_coindeploy.py --write`. Do not hand-edit;
 ;;  `--check` is fatal in the gate.
 ;;
-;;  *** THIS MUST LAND BEFORE FILE 01. ***
+;;  *** THIS MUST LAND BEFORE FILE 02. ***
 ;;  `coin` now carries `(implements stoa-ns.StoaChainIdsV1)`, and an
-;;  `implements` of a missing interface is FATAL AT LOAD -- file 01 simply will
+;;  `implements` of a missing interface is FATAL AT LOAD -- file 02 simply will
 ;;  not deploy without this one.
 ;;
 ;;  WHY THE INTERFACES ARE THEIR OWN TRANSACTION. A deployed interface can
@@ -560,7 +576,8 @@ def closure_files():
             continue
         src = io.open(os.path.join(ROOT, rel), encoding="utf8").read()
         m = re.search(r'^\s*\(implements\s+([\w.]+)', src, re.M)
-        out.append((os.path.join(ROUND, f"{idx:02d}_deploy.pact"), idx, mod,
+        slug = mod.split(".")[-1].lower()
+        out.append((os.path.join(ROUND, f"{idx:02d}_CHAIN0_{slug}.pact"), idx, mod,
                     m.group(1) if m else "(none)", why, rel))
         idx += 1
     return out
@@ -762,37 +779,45 @@ def build_mock_unity(height):
 
 
 def write_mock(height):
-    out = os.path.join(ROUND, f"MOCK-{height}")
+    """The round, verbatim, with ONE file replaced by its lowered-height variant.
+
+    IT MIRRORS THE ROUND RATHER THAN RE-DERIVING IT. Every file is COPIED from the round folder
+    byte for byte, keeping its name -- including the chain scope, which is the thing an operator
+    reads when deciding where to send it -- and only the UNITY transaction is substituted. The
+    first version listed the files it knew about and emitted three of six under the old numbering,
+    which is exactly how a mock stops being the thing under test.
+    """
+    out = os.path.join(ROUND, "MOCK-%d" % height)
     os.makedirs(out, exist_ok=True)
     mock_unity, (n, real_line, mock_line, real_h) = build_mock_unity(height)
 
-    written = []
-    # 00 / 03 are byte-identical to the real round -- coin and the AppReads module contain no
-    # height. Copied rather than regenerated so a divergence is impossible by construction.
-    for name, text in [("00_deploy.pact", build()),
-                       ("01_deploy.pact", mock_unity)]:
-        io.open(os.path.join(out, name), "w", encoding="utf8").write(text)
-        written.append((name, len(text)))
-    for path, idx, mod, iface, why, rel in closure_files():
-        t = build_closure(idx, mod, iface, why, rel)
-        nm = os.path.basename(path)
-        io.open(os.path.join(out, nm), "w", encoding="utf8").write(t)
-        written.append((nm, len(t)))
-    man = os.path.join(ROUND, "02_MANUAL_register-unity-mint.pact")
-    if os.path.exists(man):
-        t = io.open(man, encoding="utf8").read()
-        io.open(os.path.join(out, "02_MANUAL_register-unity-mint.pact"), "w",
-                encoding="utf8").write(t)
-        written.append(("02_MANUAL_register-unity-mint.pact", len(t)))
+    written, copied = [], []
+    for name in sorted(os.listdir(ROUND)):
+        src = os.path.join(ROUND, name)
+        if not (name.endswith(".pact") and os.path.isfile(src)):
+            continue
+        if os.path.abspath(src) == os.path.abspath(UNITY_OUT):
+            io.open(os.path.join(out, name), "w", encoding="utf8").write(mock_unity)
+            written.append((name, len(mock_unity), "MOCK -- genesis height lowered"))
+        else:
+            t = io.open(src, encoding="utf8").read()
+            io.open(os.path.join(out, name), "w", encoding="utf8").write(t)
+            written.append((name, len(t), "verbatim"))
+            copied.append(name)
 
-    doc = f"""# MOCK ROUND -- genesis height {real_h} -> {height}
+    if not any(w[2].startswith("MOCK") for w in written):
+        sys.exit("coin deploy --mock: the UNITY transaction (%s) is not in the round folder, so "
+                 "nothing was lowered. Run --write first."
+                 % os.path.relpath(UNITY_OUT, ROOT))
+
+    doc = """# MOCK ROUND -- genesis height %s -> %d
 
 **DO NOT SEND ANY OF THIS TO MAINNET.** Generated by
-`python3 REPL/tools/_coindeploy.py --mock {height}`.
+`python3 REPL/tools/_coindeploy.py --mock %d`.
 
 ## What it is for
 
-The owner's acceptance criterion for a `coin` upgrade, in his words:
+The owner's acceptance criterion for a `coin` upgrade:
 
 > *"the final green light is earned once we deploy it on a mockup chain running locally on the
 > server from an extracted backup with an artificially lower unity start blockheight. For example
@@ -805,78 +830,86 @@ A REPL cannot stall a chain. `coinbase` runs unattended on every block; an abort
 production, and because a transaction needs a block the repair can then never be sent. The REPL
 proves the arithmetic. Only a node crossing the boundary proves the liveness.
 
+Procedure, including the node side: `OuronetInformational/HOW-MOCKNET-TESTING-WORKS.md` and
+`OuronetInformational/HANDOFFS/HANDOFF-mocknet-node.md`.
+
 ## THE ONLY DIFFERENCE, PROVEN
 
-`01_deploy.pact` differs from `../01_deploy.pact` on **exactly one line**, and the generator
-refuses to write if that is not true (different line count, more than one differing line, or a
-differing line that is not the `defconst` are all hard failures):
+`%s` differs from the real round on **exactly one line**, and the generator refuses to write if
+that is not true -- a different line count, more than one differing line, or a differing line that
+is not the `defconst` are all hard failures, and the comparison is against the artefact ON DISK
+rather than a fresh build, because two sides sharing an origin cannot disagree:
 
 ```
-line {n}
-  real   {real_line}
-  mock   {mock_line}
+line %d
+  real   %s
+  mock   %s
 ```
 
-`00_deploy.pact` and `{', '.join(nm for nm, _ in written if nm.startswith('03'))}` are
-**byte-identical** to the real round -- neither `coin` nor the AppReads module contains the
-height. `02_MANUAL_*` is copied verbatim.
+Every other file is **byte-identical** to the real round and keeps its name, chain scope and all:
+%s
 
-## Why the height is a `defconst` and cannot simply be made configurable
+## Send order is the real round's
 
-`UC_UnityIndex`'s docstring states the reason: the identity
-`unity_height = stoa_height - {real_h}` *"must be DERIVABLE, never recorded, so a Unity-mode
-explorer can compute it rather than trust a ledger."* A stored height is a ledger. And `read-msg`
-in a deploy pipeline is separately forbidden (owner, 2026-12-01). So the constant stays, and the
-mock edits the literal -- under proof.
+Unchanged -- `01` through `06`, and `04` must be confirmed on **all ten chains** before `05` goes
+anywhere. See the round's `DEPLOY.md`.
 
 ## Files
 
-| file | bytes | chains |
+| file | bytes | |
 |---|---:|---|
-""" + "\n".join(f"| `{nm}` | {ln:,} | {'chain 0' if nm.startswith('03') else 'all ten'} |"
-                for nm, ln in sorted(written)) + f"""
+%s
 
-## Choosing `{height}`
+## Choosing `%d`
 
-It must be **ahead of the mock node's current height** -- far enough that you can land all four
-transactions first, close enough to cross within the 10-15 minutes the ruling allows. Read the
-node's height, add a few hundred blocks, and use that. A height already passed makes the mint
-fire during the deploy itself and tests the wrong thing; a height too far away is a wait, not a
-test.
+It must be **ahead of the mock node's current height** -- far enough to land all six transactions
+first, close enough to cross within the 10-15 minutes the ruling allows. Read the node's own rate:
 
-## What to watch, and what "generated correctly" means
+```bash
+python3 REPL/tools/_unitylive.py --node <n> --network <net> --genesis 1000000 --watch 180 --advise 12
+```
 
-Run `python3 REPL/tools/_unitylive.py --node <mock-node-url> --genesis {height}` before and after
-the boundary. It checks the two observations the ruling asks for and reports them separately.
-"""
+A height already passed makes the mint fire during the deploy and tests the wrong thing; a height
+too far away is a wait, not a test. Do not pick it by analogy with mainnet -- CPU mining will not
+match that rate.
+
+## What to watch
+
+`python3 REPL/tools/_unitylive.py --node <n> --network <net> --genesis %d` reports the ruling's
+two observations separately and refuses to let a half-pass read as a pass.
+""" % (real_h, height, height, os.path.basename(UNITY_OUT), n, real_line, mock_line,
+       ", ".join("`%s`" % c for c in copied),
+       "\n".join("| `%s` | %s | %s |" % (nm, format(ln, ","), note)
+                  for nm, ln, note in sorted(written)),
+       height, height)
     io.open(os.path.join(out, "MOCK.md"), "w", encoding="utf8").write(doc)
 
-    print(f"coin deploy --mock: wrote {os.path.relpath(out, ROOT)}/ "
-          f"({len(written)} transaction(s))")
-    for nm, ln in sorted(written):
-        print(f"   {nm:38s} {ln:>9,} bytes")
-    print(f"   PROOF: exactly ONE line differs from the real round -- line {n}, the "
-          f"genesis height {real_h} -> {height}")
-    print(f"   *** MOCK ONLY. DO NOT SEND TO MAINNET. ***")
+    print("coin deploy --mock: wrote %s/ (%d transaction(s))"
+          % (os.path.relpath(out, ROOT), len(written)))
+    for nm, ln, note in sorted(written):
+        print("   %-44s %9s bytes  %s" % (nm, format(ln, ","), note))
+    print("   PROOF: exactly ONE line differs from the real round -- line %d, the genesis height "
+          "%s -> %d" % (n, real_h, height))
+    print("   *** MOCK ONLY. DO NOT SEND TO MAINNET. ***")
     return 0
 
 
 # ---------------------------------------------------------------------------
-# THE COINBASE ROUND -- the one irreversible act, and it ships ALONE.
+# FILE 05 -- THE COINBASE MINT, the one irreversible transaction of the round.
 #
 # TWO COIN DEPLOYS ARE UNAVOIDABLE, and that is a property of the GATE rather than of how the
 # call is written. Any registration involving `coin` needs `coin` to already exist -- the
 # critical-IMP guard is `(create-capability-guard (coin.UNITY|MINT))`, so it cannot be built
 # before that capability does. And the coinbase must not call the mint until the guard is
 # registered, or `P|UEV_IMC-Critical` refuses on EVERY block, block production stops, and the
-# registration can then never be sent because a transaction needs a block. So the order is
-# forced: coin WITHOUT the call -> UNITY -> register -> coin WITH the call.
+# registration can then never be sent because a transaction needs a block. Hence 02 without the
+# call, 04 to register, 05 with the call.
 #
 # WHICH MEANS TWO RENDERINGS OF `coin`, AND ONLY ONE MAY BE HAND-MAINTAINED. Two hand-kept coin
 # sources drift, and the symptom is shipping a module that is not the one the gate ran against.
 # So `00_StoaSandbox/coin.pact` stays the single maintained source and the LIVE mirror -- the
-# sandbox loads it at phase 04 unchanged and PureV69 ships it verbatim -- and the coinbase variant
-# is COMPOSED here from that file plus the one block below.
+# sandbox loads it at phase 04 unchanged and file 02 ships it verbatim -- and file 05 is COMPOSED
+# here from that file plus the one block below.
 #
 # WHY IT IS NOT SIMPLY ADDED TO `coin.pact`. A modref VALUE binding needs its module present at
 # LOAD -- measured, `Cannot find module` -- and the sandbox deploys `coin` at phase 04 while UNITY
@@ -884,13 +917,14 @@ the boundary. It checks the two observations the ruling asks for and reports the
 # load. The sandbox cannot be reordered either: UNITY binds `coin` for the chain set.
 #
 # THE INSERTION IS ANCHORED AND VERIFIED, not spliced hopefully: the anchor must appear exactly
-# once, the result must contain the call exactly once, coin.pact must not already name UNITY, and
-# `--check` diffs the artefact against a fresh composition. The composed coin is also LOADED AND
-# RUN in the REPL, so this is not code that exists only inside a generator.
+# once, the result must contain the call exactly once, coin.pact must not already name UNITY in
+# CODE, and `--check` diffs the artefact against a fresh composition. The composed coin is also
+# LOADED AND RUN in the REPL (`unity-harness.repl` <<U-CB1-7>>), so this is not code that exists
+# only inside a generator.
 COINBASE_ANCHOR = """            (if (= chain-id "0")
                 ;;Chain 0, mint <block-emission> (90% of emission) and <urv-emission> to miner <account>"""
 
-COINBASE_MINT = """            ;;== NATIVE UNITY -- ADDED BY THE COINBASE ROUND (Deploy/PureV70) ==========
+COINBASE_MINT = """            ;;== NATIVE UNITY -- ADDED BY PureV69 FILE 05 ==============================
             ;;
             ;;THE ONE CALL, AND IT RUNS ON EVERY BLOCK FROM THE MOMENT THIS LANDS. That is
             ;;deliberate. `XE_MintBlock` RETURNS a sentence before Unity genesis instead of
@@ -903,9 +937,9 @@ COINBASE_MINT = """            ;;== NATIVE UNITY -- ADDED BY THE COINBASE ROUND 
             ;;`P|UEV_IMC-Critical`, satisfied by holding a REGISTERED CAPABILITY GUARD in scope --
             ;;not by a signature, because a coinbase has no signer to offer. The guard is
             ;;`(create-capability-guard (UNITY|MINT))`, registered on UNITY's critical chain by
-            ;;`Deploy/PureV69/03_MANUAL_register-unity-mint.pact`. THAT STEP MUST ALREADY HAVE RUN
-            ;;ON THIS CHAIN; if it has not, this aborts every block and the chain stops with no
-            ;;way to send the fix.
+            ;;`04_ALLCHAINS_MANUAL_register-unity-mint.pact`. THAT STEP MUST ALREADY HAVE RUN ON
+            ;;THIS CHAIN; if it has not, this aborts every block and the chain stops with no way
+            ;;to send the fix.
             ;;
             ;;A MODREF, NEVER A DOT CALL. A dot call would inline UNITY's dependency closure and
             ;;pin its hash into `coin`, destroying the only remedy this design has: a bad emission
@@ -927,25 +961,23 @@ COINBASE_MINT = """            ;;== NATIVE UNITY -- ADDED BY THE COINBASE ROUND 
             )
 """
 
-COIN_UNITY_OUT = os.path.join(ROOT, "Deploy", "PureV70", "00_deploy.pact")
-
 COIN_UNITY_HEADER = """;; ===========================================================================
-;;  StoaChain - coin contract upgrade  .  THE COINBASE STARTS MINTING UNITY
+;;  OURONET DEPLOY -- PureV69, file 05 of 06  .  ALL TEN CHAINS
+;;  coin  .  THE COINBASE STARTS MINTING UNITY
 ;;  Send this SAME FILE to ALL TEN CHAINS (0-9), as a single transaction each.
 ;;
 ;;  GENERATED by `python3 REPL/tools/_coindeploy.py --write`. Do not hand-edit:
 ;;  the body is `00_StoaSandbox/coin.pact` plus ONE anchored block, and
 ;;  `--check` is fatal in the gate.
 ;;
-;;  *** THIS IS THE ONLY IRREVERSIBLE ACT IN THE WHOLE UNITY ROLLOUT. ***
+;;  *** THIS IS THE ONLY IRREVERSIBLE TRANSACTION IN THE ROUND. ***
 ;;
-;;  EVERY TRANSACTION OF Deploy/PureV69 MUST ALREADY BE ON THIS CHAIN, and
-;;  file 03 of it above all -- the one registering `coin`'s guard on UNITY's
-;;  critical IMP chain. `XE_MintBlock` opens with `(P|UEV_IMC-Critical)`, an
-;;  `enforce`. Send this with the guard unregistered and the coinbase aborts on
-;;  every block, block production stops, and the registration can then NEVER be
-;;  sent -- a transaction needs a block. That is the 2026-11-09 outage,
-;;  deliberately.
+;;  FILES 01-04 MUST ALREADY BE ON THIS CHAIN, and 04 above all -- the one
+;;  registering `coin`'s guard on UNITY's critical IMP chain. `XE_MintBlock`
+;;  opens with `(P|UEV_IMC-Critical)`, an `enforce`. Send this with the guard
+;;  unregistered and the coinbase aborts on every block, block production stops,
+;;  and 04 can then NEVER be sent -- a transaction needs a block. That is the
+;;  2026-11-09 outage, deliberately. ONE CHAIN MISSED IS ONE CHAIN DEAD.
 ;;
 ;;  VERIFY FIRST, on every chain, /local and free:
 ;;      (contains (coin.GOV|UNITY|GUARD) (stoa-ns.UNITY.P|UR_CriticalIMP))
@@ -958,8 +990,12 @@ COIN_UNITY_HEADER = """;; ======================================================
 ;;  why it is worth sending early, so the risky path runs under observation
 ;;  rather than being first touched at the boundary, unattended.
 ;;
-;;  NO VAULT REPAIR IN THIS FILE. That rode inside PureV69/01 and has already
-;;  run; repeating it would be a second, unnecessary write.
+;;  NO VAULT REPAIR IN THIS FILE. That rode inside file 02 and has already run;
+;;  repeating it would be a second, unnecessary write.
+;;
+;;  FILE 06 GOES AFTER THIS ONE. `O-UI-TWO` dot-calls `coin`, so its closure
+;;  pins coin's HASH -- reshipped before this file it would be pinned to the
+;;  coin from 02 and this upgrade would strand it again.
 ;; ===========================================================================
 
 """
@@ -974,20 +1010,18 @@ def build_coin_unity():
                  "exactly 1. `coinbase` has been reshaped -- re-read it and move the anchor "
                  "rather than letting this guess." % n)
     # THE SEMANTIC CHECKS READ CODE, THE ANCHOR READS TEXT, and the difference is not pedantry --
-    # the first version of these guards got it wrong and refused to emit. `coin.pact` MENTIONS
-    # `stoa-ns.UNITY` three times in comments (explaining the mint gate and the vault's dust
-    # design), so a raw `in` saw a reference that does not exist in code. That is the fourth time
-    # this exact trap has bitten in one day: `_xprotect.py` read a docstring as a gate and
-    # mislabelled the mint's protection class; a REPL `contains` over `describe-module`'s `code`
-    # read UNITY's own explanation of a removed line as the line; and now this. The rule is
-    # simple and worth stating once: ANY question about what the code DOES goes through
-    # `strip_code`; only a question about where text SITS may read the raw file.
+    # the first version got it wrong and refused to emit. `coin.pact` MENTIONS `stoa-ns.UNITY`
+    # three times in comments, so a raw `in` saw a reference that does not exist in code. Fourth
+    # time that trap bit in one day (`_xprotect.py` read a docstring as a gate; a REPL `contains`
+    # over `describe-module`'s `code` read a comment as the line it described). The rule: ANY
+    # question about what the code DOES goes through `strip_code`; only a question about where
+    # text SITS may read the raw file.
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
     from _authsurface import strip_code
     code = strip_code(coin)
     if "UNITY|MINT" not in code:
         sys.exit("coin deploy: coin.pact no longer defines `UNITY|MINT` in CODE, so the composed "
-                 "coinbase could not acquire it. PureV69/01 is what adds it.")
+                 "coinbase could not acquire it. File 02 is what adds it.")
     if "stoa-ns.UNITY" in code:
         sys.exit("coin deploy: coin.pact already references `stoa-ns.UNITY` in CODE. The mint "
                  "block must live ONLY in this generator -- in coin.pact it would break every "
@@ -1023,11 +1057,11 @@ def main():
         ut = build_unity()
         io.open(UNITY_OUT, "w", encoding="utf8").write(ut)
         print(f"coin deploy: wrote {os.path.relpath(UNITY_OUT, ROOT)} ({len(ut):,} bytes) "
-              f"-- UnityMakerV2 + UNITY upgrade")
+              f"-- file 03, UNITY module-only")
         os.makedirs(os.path.dirname(COIN_UNITY_OUT), exist_ok=True)
         cu = build_coin_unity()
         io.open(COIN_UNITY_OUT, "w", encoding="utf8").write(cu)
-        print("coin deploy: wrote %s (%s bytes) -- PureV70, the coinbase mint"
+        print("coin deploy: wrote %s (%s bytes) -- file 05, the coinbase mint"
               % (os.path.relpath(COIN_UNITY_OUT, ROOT), format(len(cu), ",")))
         for path, idx, mod, iface, why, rel in closure_files():
             t = build_closure(idx, mod, iface, why, rel)
@@ -1050,7 +1084,7 @@ def main():
             print("  The shipped module body is no longer the one the gate tested.")
             print("  Regenerate with:  python3 REPL/tools/_coindeploy.py --write")
             return 1
-        print(f"coin deploy: clean -- 01_deploy.pact is coin.pact verbatim plus the repair block "
+        print(f"coin deploy: clean -- 02_ALLCHAINS_coin.pact is coin.pact verbatim plus the repair "
               f"({len(text):,} bytes)")
         want_i = build_interfaces()
         if not os.path.exists(IFACE_OUT):
@@ -1096,7 +1130,7 @@ def main():
                   f"({len(want):,} bytes)")
         want_cu = build_coin_unity()
         if not os.path.exists(COIN_UNITY_OUT):
-            print("coin deploy: %s is MISSING (the coinbase round). Run --write."
+            print("coin deploy: %s is MISSING (file 05, the coinbase mint). Run --write."
                   % os.path.relpath(COIN_UNITY_OUT, ROOT))
             rc = 1
         elif io.open(COIN_UNITY_OUT, encoding="utf8").read() != want_cu:
