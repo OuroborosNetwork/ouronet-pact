@@ -932,7 +932,7 @@ def main():
         print(_cs.stderr, end="")
         sys.exit("GATE FAILED: a newly-added schema field is read on the COINBASE path.")
 
-    # THE COIN DEPLOY ARTEFACT. `Deploy/PureV26/00_deploy.pact` was hand-assembled until
+    # THE COIN DEPLOY ARTEFACT. `Deploy/PureV69/00_deploy.pact` was hand-assembled until
     # 2026-11-09 -- the one file in Deploy/ that nothing diffed against its source, which is
     # exactly the gap `_deploybundle.py --check` closes for every other deploy file. It now
     # carries the vault repair as a TOP-LEVEL BLOCK rather than a module function (owner ruling:
@@ -945,6 +945,19 @@ def main():
     if _cd.returncode != 0:
         print(_cd.stderr, end="")
         sys.exit("GATE FAILED: the coin deploy artefact is stale against 00_StoaSandbox/coin.pact.")
+
+    # THE UNITY MINT WIRING. Five definitions across three files whose removal or RENAME stops
+    # block production permanently -- and Unity has NO KILL SWITCH by owner ruling, so the only
+    # remedy for a bad emission is to upgrade UNITY, which requires the chain to still be
+    # producing blocks. Nothing else in the repo would notice any of them disappearing: they are
+    # dead code until the coinbase calls them, and a capability guard is identified by the
+    # capability it NAMES, so a rename is as fatal as a delete and silent either way.
+    _um = subprocess.run([sys.executable, "tools/_unitymintauthority.py", "--check"],
+                         capture_output=True, text=True)
+    print(_um.stdout, end="")
+    if _um.returncode != 0:
+        print(_um.stderr, end="")
+        sys.exit("GATE FAILED: the UNITY mint wiring is broken -- see above.")
 
     # NEW-COLUMN SAFETY, added 2026-11-09, hours after `_coinbasesafety.py` and for the reason
     # that tool could not cover: it checks reachability from ONE entry (`coinbase`), and the same
@@ -1223,6 +1236,19 @@ def main():
     if _mr.returncode != 0:
         print(_mr.stdout + _mr.stderr)
         sys.exit("GATE FAILED: a modref calls a member that does not exist in the implementer.")
+
+    # SUBMODULE CONTIGUITY -- a RATCHET, pinned at 193 breaks of 591 scope-blocks (2026-12-05).
+    # The owner's submodule convention ("we group stuff within a module as if it were its own
+    # module ... it's an arrangement syntax") is a SECOND arrangement axis, and `canon_check.py`
+    # knows only the first: it orders by CLASS band and is blind to the scope segment, so this
+    # drift was invisible for as long as it existed. Ratcheted rather than pass/fail so it can
+    # enter the gate GREEN and block a regression now -- `canon_check.py` is the counter-example,
+    # never wired in and quietly carrying 64 non-canonical files.
+    _sm = subprocess.run([sys.executable, "tools/_submodules.py", "--check"],
+                         capture_output=True, text=True)
+    if _sm.returncode != 0:
+        print(_sm.stdout + _sm.stderr)
+        sys.exit("GATE FAILED: submodule contiguity regressed -- see _submodules.py.")
 
     # VACUOUS ASSERTIONS -- fatal on VACUOUS only; WEAK stays advisory.
     # An assertion that cannot fail is a green light wired to nothing, and it is indistinguishable

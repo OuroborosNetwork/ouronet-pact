@@ -56,7 +56,7 @@
     ;;this module UNITY rather than another fungible. They are SEPARATE because their consumers
     ;;are separate -- `coin` binds the Maker and must not be made to know about a vault, while
     ;;Ouronet's Stage 2 binds the Vault and has no business minting.
-    (implements stoa-ns.UnityMakerV1)
+    (implements stoa-ns.UnityMakerV2)
     (implements stoa-ns.UnityVestaVaultV1)
     (implements stoa-ns.UnityWrapV1)
 
@@ -554,7 +554,8 @@
     ;;<=========================================================================>
     (defconst UNITY|GENESIS-STOA-HEIGHT:integer     1000000)
     (defconst UNITY|FOUNDATION:string               "stoa-foundation")
-    ;;`UnityEmissionSchema` USED TO BE DEFINED HERE and now lives in `stoa-ns.UnityMakerV1`.
+    ;;`UnityEmissionSchema` USED TO BE DEFINED HERE and now lives in `stoa-ns.UnityMakerV2`
+    ;;(V1 until 2026-12-09; the bump added `XE_MintBlock` and a deployed interface cannot change).
     ;;That is forced, not stylistic: `URC_Emissions` returns it, and a function returning a
     ;;schema the IMPLEMENTING MODULE owns cannot be declared in an interface at all -- the
     ;;interface loads before the module's schemas exist. Moving the schema into the interface
@@ -1510,7 +1511,7 @@
         (with-default-read UNITY|SealTable P|I
             {"sealed" : false} {"sealed" := s} s)
     )
-    (defun URC_Emissions:object{stoa-ns.UnityMakerV1.UnityEmissionSchema} (stoa-height:integer)
+    (defun URC_Emissions:object{stoa-ns.UnityMakerV2.UnityEmissionSchema} (stoa-height:integer)
         @doc "The emission record for the Stoa block <stoa-height>. Takes the STOA height, not a \
             \ Unity index, because that is what a coinbase has in hand. \
             \ \
@@ -1536,11 +1537,30 @@
         (let
             (
                 (uh:integer     (UC_UnityIndex stoa-height))
-                ;;THE CHAIN COUNT IS READ FROM `coin`, NOT COPIED. It is the chain's own
-                ;;definition of how many chains exist, and a second copy here would be a second
-                ;;thing to update when the fleet grows -- with no error when somebody updates
-                ;;only one of them. Reading it also means a chain-count change needs no UNITY
-                ;;redeploy at all.
+                ;;THE CHAIN COUNT COMES FROM `coin`, which is the chain's own definition of how
+                ;;many chains exist, rather than a number retyped here.
+                ;;
+                ;;CORRECTED 2026-12-09 -- THIS IS AN INLINED COPY, NOT A LIVE READ, and the
+                ;;comment that stood here claimed the opposite. It said the count "IS READ FROM
+                ;;`coin`, NOT COPIED", that a copy would be "a second thing to update when the
+                ;;fleet grows -- with no error when somebody updates only one of them", and that
+                ;;"a chain-count change needs no UNITY redeploy at all". All three are false, and
+                ;;the first two describe exactly what this line actually is.
+                ;;
+                ;;MEASURED, not reasoned: a two-module REPL experiment upgraded a callee's
+                ;;`defconst` from 2 entries to 4 and the untouched caller kept returning 2. A
+                ;;cross-module constant reference resolves at the CALLER's deploy time and the
+                ;;VALUE is inlined into its dependency closure -- the same mechanism as a dot
+                ;;call, minus the abort, because reading a constant touches no table.
+                ;;
+                ;;WHAT THAT COSTS, AND IT IS NOT COSMETIC. If the fleet ever grows, this keeps
+                ;;dividing by the OLD count until UNITY is redeployed: `chain-emission` comes out
+                ;;too large, every chain pays its producer that too-large share, and
+                ;;`stake-emission` is differenced against the old count as well -- so the braid
+                ;;mints MORE than `block-emission`, miners are overpaid and the vault underpaid,
+                ;;with no error anywhere. **A CHAIN-COUNT CHANGE REQUIRES A UNITY REDEPLOY**, and
+                ;;`chains` is recorded in the output below so an auditor can see which count a
+                ;;given block was computed against. Pinned by `unity-harness.repl` <<U-CHAINS>>.
                 (chains:integer (length coin.VALID_CHAIN_IDS))
             )
             (let
@@ -1576,6 +1596,33 @@
     (defun UR_Precision:integer ()
         @doc "Returns the precision of the Stoa Coin"
         (precision)
+    )
+    (defun UR_GuardOrSupplied:guard (account:string supplied:guard)
+        @doc "<account>'s STORED guard if it has a Unity account, else <supplied>. \
+            \ \
+            \ IT EXISTS TO MAKE MINTING TOTAL, and that is the whole justification. `XI_Credit` \
+            \ ends on `(enforce (= retg guard) \"Account guards do not match !\")` -- a deliberate \
+            \ check that stops a caller OVERWRITING an existing guard. On every ordinary path \
+            \ that enforce is right. On the COINBASE path it is a chain-halt waiting for one \
+            \ mismatched guard: `coin.coinbase` offers the miner's COIN guard, the miner's UNITY \
+            \ account may have been created by a transfer or rotated independently, and the two \
+            \ need not be equal. A single such miner winning a block would abort every attempt \
+            \ to build on that block. \
+            \ \
+            \ Reading the stored guard and handing it straight back makes the comparison \
+            \ TRIVIALLY TRUE, so the check can no longer fire -- WITHOUT weakening it, because \
+            \ nothing is overwritten: the value written is the value already there. <supplied> is \
+            \ used only when there is no row at all, which is the account-creation case the \
+            \ check was never about. \
+            \ \
+            \ `with-default-read` is correct here and the usual caveat does not apply: the hazard \
+            \ it cannot handle is an absent COLUMN in a present ROW, and `guard` is an original \
+            \ column of `coin-table` rather than one added by an upgrade."
+        (with-default-read coin-table account
+            {"guard" : supplied}
+            {"guard" := g}
+            g
+        )
     )
     (defun UR_Details:object{stoa-ns.fungible-v1.account-details} (account:string)
         (details account)
@@ -2041,6 +2088,125 @@
         (with-capability (UNITY|XE>MINT account amount)
             (XI_Credit account guard amount)
             (X_UpdateLocalSupply amount true)
+        )
+    )
+    ;;Protection: Class 2 — SECURE
+    (defun XI_MintTo:string (account:string supplied-guard:guard amount:decimal)
+        @doc "Mint <amount> to <account>, using <account>'s OWN guard when it has one. \
+            \ \
+            \ `XE_Mint` with one difference, and the difference is the point: the guard handed to \
+            \ `XI_Credit` is `UR_GuardOrSupplied`, so the guard-equality `enforce` inside it \
+            \ cannot fail. See that reader for why a coinbase cannot afford it to. <supplied-guard> \
+            \ reaches the ledger only when the account does not exist yet. \
+            \ \
+            \ NOT A REPLACEMENT FOR `XE_Mint`. That one is the inter-module entrypoint and keeps \
+            \ its critical inter-module gate; this is internal, `SECURE`-gated, and reached only \
+            \ from `XE_MintBlock`, which has already passed that gate. \
+            \ \
+            \ THE GATE IS NAMED IN WORDS HERE RATHER THAN SPELLED, deliberately, and the same \
+            \ care is taken in `_ifacecascade.py`'s own header for the same reason: \
+            \ `_xprotect.py` -- which GENERATES the `;;Protection:` line above -- searches the \
+            \ whole function text for the gate token and cannot tell prose from code. With the \
+            \ literal spelled out, this `SECURE`-gated writer was annotated `Class 4 -- IMC`, a \
+            \ security annotation that was false and read as verified. Measured at the same \
+            \ time: 88 functions mention the token only in prose, of which 5 `X_` functions are \
+            \ misclassified by it -- two of them pre-existing. Supply still rises through \
+            \ the same `UNITY|XE>MINT` capability, so the amount is still validated as positive \
+            \ and precision-checked there -- which is exactly why every caller below tests for \
+            \ zero BEFORE calling."
+        (require-capability (SECURE))
+        (with-capability (UNITY|XE>MINT account amount)
+            (XI_Credit account (UR_GuardOrSupplied account supplied-guard) amount)
+            (X_UpdateLocalSupply amount true)
+            ;;NAMED RATHER THAN "Write succeeded" -- this string is carried into the coinbase's
+            ;;own return value, which for a block explorer is the only record of what the mint
+            ;;did. `X_UpdateLocalSupply`'s write message is true and says nothing.
+            (format "minted {} to {}" [amount account])
+        )
+    )
+    ;;Protection: Class 4 — IMC (P|UEV_IMC, which composes SECURE)
+    (defun XE_MintBlock:string (miner:string miner-guard:guard stoa-height:integer)
+        @doc "Pay out ONE Stoa block's entire Unity emission. The single call `coin.coinbase` \
+            \ makes. See `stoa-ns.UnityMakerV2` for why it is one call and not three. \
+            \ \
+            \ TOTAL BY CONSTRUCTION. There is no reachable `enforce` below this line, and each \
+            \ guard against one is named where it sits: \
+            \ \
+            \   pre-genesis   every share is 0, so this RETURNS a sentence. It does not abort, \
+            \                 because a no-op that aborts is not a no-op, and `coin` calls this \
+            \                 on every block from the day it ships -- roughly 185,000 times \
+            \                 before the first Unity exists. \
+            \   zero share    `UNITY|XE>MINT` validates `amount` as POSITIVE, so minting a zero \
+            \                 share aborts. Every branch therefore tests `> 0.0` first. This is \
+            \                 not hypothetical: at Unity height 0 the chain and stake shares are \
+            \                 both zero while the foundation share is 500,000,000, and from \
+            \                 height 1 onward it is the other way round. \
+            \   guard clash   `XI_MintTo` reads the account's own stored guard. \
+            \   empty vault   `XI_UVV|Inject` PARKS when `vault-score` is 0 instead of dividing \
+            \                 by it. The vault has no score until the first Ouronet account is \
+            \                 synced, which may well be after genesis. \
+            \   precision     every figure `URC_Emissions` returns is floored to UNITY|DECIMALS \
+            \                 by the curve, so `UEV_CoinPrecision` cannot fire. \
+            \ \
+            \ THE HOME-CHAIN CONFINEMENT IS AN ARITHMETIC NECESSITY, not a convenience. \
+            \ <chain-emission> is what ONE chain owes its producer and is paid on all ten; \
+            \ <stake-emission> and <foundation-emission> are WHOLE-BLOCK figures. Paying those \
+            \ two on every chain would multiply them by the chain count -- 90 Unity per block \
+            \ becoming 900. `URC_Emissions` guarantees \
+            \ `chain x chains + stake + foundation = block-emission`, and that identity only \
+            \ holds if the braid pays the stake and foundation shares exactly once. \
+            \ \
+            \ MINTED AND INJECTED AS ONE ACT for the vault share. Crediting the vault's account \
+            \ without `XI_UVV|Inject` makes the Unity real and unclaimable; injecting without \
+            \ crediting makes the claims real and unbacked -- the second has happened on this \
+            \ module before, 505.72 Unity, and `URH_UnitySupplyAudit` is what found it."
+        (P|UEV_IMC-Critical)
+        (let
+            (
+                (e:object{stoa-ns.UnityMakerV2.UnityEmissionSchema} (URC_Emissions stoa-height))
+                (home:bool (UC_UnityIzHomeChain (at "chain-id" (chain-data))))
+            )
+            (let
+                (
+                    (chain-share:decimal (at "chain-emission" e))
+                    (stake-share:decimal (at "stake-emission" e))
+                    (found-share:decimal (at "foundation-emission" e))
+                )
+                (if (<= (at "block-emission" e) 0.0)
+                    ;;THE PRE-GENESIS NO-OP. Returns; never enforces.
+                    (format "Unity emission has not begun -- Stoa height {} is below {}"
+                            [stoa-height UNITY|GENESIS-STOA-HEIGHT])
+                    (with-capability (SECURE)
+                        (let
+                            (
+                                ;;1]EVERY CHAIN pays its own producer.
+                                (paid-miner:string
+                                    (if (> chain-share 0.0)
+                                        (XI_MintTo miner miner-guard chain-share)
+                                        "no chain share at this height"))
+                                ;;2]HOME CHAIN ONLY: the stake share, minted into the vault's
+                                ;;account and injected into its books in the same breath.
+                                (paid-vault:string
+                                    (if (and home (> stake-share 0.0))
+                                        (let ((x:string (XI_MintTo UVV|KONTO UVV|GUARD stake-share)))
+                                            (XI_UVV|Inject stake-share))
+                                        "no stake share here"))
+                                ;;3]HOME CHAIN ONLY: an Era's premine, unsplit.
+                                (paid-found:string
+                                    (if (and home (> found-share 0.0))
+                                        (XI_MintTo UNITY|FOUNDATION
+                                                   (keyset-ref-guard "stoa-foundation-keyset")
+                                                   found-share)
+                                        "no foundation share here"))
+                            )
+                            (format "Unity block {}: miner {} +{}, vault +{}, foundation +{} [{} | {} | {}]"
+                                    [(at "unity-block-height" e) miner chain-share
+                                     (if home stake-share 0.0) (if home found-share 0.0)
+                                     paid-miner paid-vault paid-found])
+                        )
+                    )
+                )
+            )
         )
     )
     ;;Protection: Class 2 — SECURE

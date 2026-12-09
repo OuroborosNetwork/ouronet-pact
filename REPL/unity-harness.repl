@@ -50,7 +50,7 @@
         (expect "<<U-IF1>> implements StoaPolicyV1 + four carried + UNITY's own three — all stoa-ns"
             ["stoa-ns.StoaPolicyV1" "stoa-ns.fungible-v1" "stoa-ns.fungible-xchain-v1"
              "stoa-ns.stoic-fungible-v1" "stoa-ns.stoic-bulk-fungible-v2"
-             "stoa-ns.UnityMakerV1" "stoa-ns.UnityVestaVaultV1" "stoa-ns.UnityWrapV1"]
+             "stoa-ns.UnityMakerV2" "stoa-ns.UnityVestaVaultV1" "stoa-ns.UnityWrapV1"]
             (at "interfaces" (describe-module "stoa-ns.UNITY")))
         ;;THE MECHANICAL VERSION OF THE SAME CLAIM: not one interface UNITY implements may live
         ;;in a namespace that is absent off chain 0. An entry-by-entry check, so a future
@@ -62,9 +62,9 @@
         ;;IT BINDS, NOT JUST DECLARES. An `implements` that conforms proves the signatures
         ;;match; it does not prove a CALLER can hold the module in a modref-typed slot, which
         ;;is the thing that was impossible before. These two exercise exactly that.
-        (expect "<<U-IF1b>> UNITY binds in a UnityMakerV1 slot, and the mint is reachable"
+        (expect "<<U-IF1b>> UNITY binds in a UnityMakerV2 slot, and the mint is reachable"
             true
-            (let ((ref-mk:module{stoa-ns.UnityMakerV1} stoa-ns.UNITY))
+            (let ((ref-mk:module{stoa-ns.UnityMakerV2} stoa-ns.UNITY))
                 (> (at "block-emission" (ref-mk::URC_Emissions 1000001)) 0.0)))
         (expect "<<U-IF1c>> ...and in a UnityVestaVaultV1 slot, with no Score linked yet"
             ""
@@ -84,10 +84,10 @@
 (let*
     (
         (g:integer 1000000)
-        (e:object{stoa-ns.UnityMakerV1.UnityEmissionSchema} (UNITY.URC_Emissions (+ g 95021127)))
+        (e:object{stoa-ns.UnityMakerV2.UnityEmissionSchema} (UNITY.URC_Emissions (+ g 95021127)))
         ;;THE SEED BLOCK. It is now an Era's FIRST block, not the previous Era's last
         ;;(owner, 2026-11-19), so this is Era 2 block 1 = stoa 1,000,000 + 524,596,892.
-        (eb:object{stoa-ns.UnityMakerV1.UnityEmissionSchema} (UNITY.URC_Emissions (+ g 524596892)))
+        (eb:object{stoa-ns.UnityMakerV2.UnityEmissionSchema} (UNITY.URC_Emissions (+ g 524596892)))
         (chk:bool true)
     )
     (map print
@@ -221,8 +221,8 @@
     (
         (g:integer 1000000)
         (ERA:integer 524596891)
-        (gen:object{stoa-ns.UnityMakerV1.UnityEmissionSchema} (UNITY.URC_Emissions g))            ;;unity block 0
-        (e2:object{stoa-ns.UnityMakerV1.UnityEmissionSchema} (UNITY.URC_Emissions (+ (+ g ERA) 1)))   ;;era 2 block 1
+        (gen:object{stoa-ns.UnityMakerV2.UnityEmissionSchema} (UNITY.URC_Emissions g))            ;;unity block 0
+        (e2:object{stoa-ns.UnityMakerV2.UnityEmissionSchema} (UNITY.URC_Emissions (+ (+ g ERA) 1)))   ;;era 2 block 1
     )
     (map print
         [
@@ -348,6 +348,23 @@
         (expect "<<U-IMC6f>> ...while the ORDINARY chain is untouched by all of that"
             2 (length (UNITY.P|UR_IMP)))
 
+        ;;=== THE PRODUCTION WIRING -- `coin`'s OWN guard, not a stand-in. ===
+        ;;EVERY CRITICAL-CHAIN TEST ABOVE USES A GUARD BUILT FROM A UNITY CAPABILITY, which
+        ;;proves the mechanism and not the deployment. This is the guard that actually ships:
+        ;;`Deploy/PureV69/02_MANUAL_register-unity-mint.pact` sends exactly this call, and the
+        ;;capability behind it is `coin.UNITY|MINT`, which `coin.coinbase` will hold.
+        ;;
+        ;;IT MUST HAPPEN BEFORE THE SEAL, here and on chain, and that ordering is the entire
+        ;;reason the registration is its own transaction. Register after the coinbase starts
+        ;;calling and `P|UEV_IMC-Critical` refuses on every block; the chain stops; and because
+        ;;a transaction needs a block, the registration can then never be sent at all.
+        (expect "<<U-IMC6g>> registering coin's REAL mint guard grows the critical chain to three"
+            3 (let ((_ (UNITY.P|A_AddCriticalIMP (coin.GOV|UNITY|GUARD))))
+                  (length (UNITY.P|UR_CriticalIMP))))
+        (expect "<<U-IMC6h>> ...and re-sending that exact step is a no-op, as a retry must be"
+            "already registered"
+            (UNITY.P|A_AddCriticalIMP (coin.GOV|UNITY|GUARD)))
+
         ;;SEAL, AND ONLY THE CRITICAL CHAIN SHUTS.
         (expect "<<U-IMC7a>> sealing reports it did so"
             "UNITY critical inter-module guard chain SEALED -- permanently" (UNITY.A_SealImp))
@@ -356,8 +373,10 @@
         (expect "<<U-IMC8>> P|A_AddCriticalIMP is refused once sealed"
             "Critical IMP chain is SEALED -- registration refused"
             (UNITY.P|A_AddCriticalIMP (create-capability-guard (UNITY.TRANSFER "a" "b" 1.0))))
+        ;;THREE, not two, since <<U-IMC6g>>: UNITY's own SECURE default, the GOV|STOA_MASTERS
+        ;;guard the mechanism tests added, and `coin`'s real `GOV|UNITY|GUARD`.
         (expect "<<U-IMC9a>> ...and the critical chain really is unchanged by the refusal"
-            2 (length (UNITY.P|UR_CriticalIMP)))
+            3 (length (UNITY.P|UR_CriticalIMP)))
         ;;THIS IS THE WHOLE REASON THE CHAINS WERE SPLIT. Sealing the mint must NOT freeze the
         ;;score pusher and the link orchestrator -- a single latched chain forced a choice
         ;;between protecting block production and ever linking a Score at all, and sealing
@@ -1745,10 +1764,23 @@
       ;;reach the mint, and after sealing it never will be able to.
       (expect-failure "<<U-SEAL4>> a caller with NO guard in scope is refused by the mint's gate"
         (UNITY.P|UEV_IMC-Critical))
-      ;;DEPLOY RUNBOOK, ASSERTED. The critical chain must already carry `coin`'s guard before
-      ;;A_SealImp is ever sent on chain. Here the count is what this harness registered.
-      (expect "<<U-SEAL5>> the critical chain holds exactly the guards registered before sealing"
-        2 (length (UNITY.P|UR_CriticalIMP)))
+      ;;DEPLOY RUNBOOK, ASSERTED -- AND IT NOW ASSERTS THE ACTUAL RULE, 2026-12-09.
+      ;;
+      ;;This comment always said the right thing: "the critical chain must already carry `coin`'s
+      ;;guard before A_SealImp is ever sent on chain". What it CHECKED was `length == 2`, a count
+      ;;of stand-in guards built from UNITY's own capabilities, because `coin.GOV|UNITY|GUARD`
+      ;;did not exist yet. A count cannot tell you WHICH guards are in the chain, so the runbook
+      ;;rule was stated in prose and tested by proxy -- and the proxy would have passed just as
+      ;;happily with coin's guard absent, which is the one arrangement that halts the chain
+      ;;permanently once the coinbase starts minting.
+      ;;
+      ;;Now that <<U-IMC6g>> registers the real guard, this asserts membership instead. The count
+      ;;is kept as a second line because a chain that grew an unexpected FOURTH entry is also
+      ;;worth knowing about -- but membership is the property the runbook is about.
+      (expect "<<U-SEAL5>> coin's REAL mint guard is in the chain before sealing -- the runbook"
+        true (contains (coin.GOV|UNITY|GUARD) (UNITY.P|UR_CriticalIMP)))
+      (expect "<<U-SEAL5b>> ...and the chain is exactly the three guards registered, no more"
+        3 (length (UNITY.P|UR_CriticalIMP)))
       ;;AND THE HALF THAT MATTERS MOST: the trap in this block's own header is GONE. Linking a
       ;;Score after sealing was the unrecoverable case; it is now an ordinary registration.
       (expect "<<U-SEAL6>> the ORDINARY chain is still open after sealing -- no link trap"
@@ -3178,3 +3210,358 @@
           (ref::UEV_EnforceAccountExists "not-an-ouronet-account")))
   ]))
 (commit-tx)
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+
+(begin-tx "UNITY — XE_MintBlock: the whole per-block payout, and its totality")
+(print "")
+(print "=== U-MB — XE_MintBlock ==============================================================")
+(namespace "stoa-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;================================================================================================
+;;WHY THIS BLOCK EXISTS -- 2026-12-09.
+;;
+;;`XE_MintBlock` is the ONE call `coin.coinbase` makes, and the coinbase has no error tolerance:
+;;an abort there stops block production, and because a transaction needs a block the repair
+;;cannot then be sent AT ALL. StoaChain has already lost ~16h to exactly that. So the property
+;;under test is not "does it pay the right amounts" -- it is TOTALITY. Every branch must RETURN.
+;;
+;;THE GATE IS SATISFIED FROM THE CALL STACK, not by a signature, which is the whole reason the
+;;mint is IMC-gated rather than keyset-gated: a coinbase has no signer. `test-capability` here
+;;stands in for the `(with-capability (UNITY|MINT) ...)` that `coin` will hold, and the critical
+;;IMP chain keeps UNITY's own SECURE guard as its first entry, which is what makes that work.
+;;================================================================================================
+(env-chain-data {"chain-id": "0"})
+(test-capability (UNITY.SECURE))
+;;==== U-MB · 01 · PRE-GENESIS IS A NO-OP THAT RETURNS ====
+(print "--- [U-MB · 01 · pre-genesis is a no-op that RETURNS] ---")
+;;THE SINGLE MOST IMPORTANT ASSERTION IN THIS FILE. `coin` starts calling this the day it ships
+;;and Unity genesis is ~185,000 blocks later, so this branch runs on every block for weeks. If
+;;it aborted instead of returning, the upgrade would halt all ten chains on the first block.
+;;`expect` and not `expect-failure`: the point is that nothing is raised.
+(let
+    (
+        (supply-pre:decimal (UNITY.UR_LocalCoinSupply))
+        (out:string (UNITY.XE_MintBlock "alice" (create-capability-guard (UNITY.SECURE)) 815000))
+    )
+    (map print
+        [
+            (format "<(pre-genesis)> => \"{}\"" [out])
+            (expect "<<U-MB1>> it RETURNS rather than aborting, and says why"
+                true (contains "has not begun" out))
+            (expect "<<U-MB2>> ...and not one Unity was created"
+                supply-pre (UNITY.UR_LocalCoinSupply))
+        ]
+    )
+)
+;;==== U-MB · 02 · UNITY HEIGHT 0 — THE PREMINE, AND TWO ZERO SHARES ====
+(print "--- [U-MB · 02 · unity height 0 — premine only] ---")
+;;AT STOA 1,000,000 THE SPLIT IS DEGENERATE: foundation 500,000,000, chain 0, stake 0. So this
+;;exercises the zero-share guards on BOTH the miner and the vault in the one call where they
+;;genuinely fire. Without them `UNITY|XE>MINT`'s `UEV_Amount ... "must be positive"` aborts --
+;;on the chain's 1,000,000th block, unattended.
+(let
+    (
+        (supply-pre:decimal (UNITY.UR_LocalCoinSupply))
+        (vault-pre:decimal (UNITY.UR_UVV|VaultSupply))
+        (out:string (UNITY.XE_MintBlock "a-miner-at-zero"
+                                        (create-capability-guard (UNITY.SECURE)) 1000000))
+    )
+    (map print
+        [
+            (format "<(uh 0)> => \"{}\"" [out])
+            (expect "<<U-MB3>> the foundation received the whole 500,000,000 premine"
+                500000000.0 (UNITY.UR_Balance "stoa-foundation"))
+            ;;NO ACCOUNT WAS EVEN CREATED, which is the stronger statement: the zero branch did
+            ;;not reach `XI_Credit` at all. A zero-amount credit would have aborted, not created
+            ;;an empty row, so this is also the proof the guard fired rather than the mint.
+            (expect-failure "<<U-MB4>> the miner got NOTHING -- no row was created"
+                "No value found" (UNITY.UR_Balance "a-miner-at-zero"))
+            (expect "<<U-MB5>> the vault's books did not move"
+                vault-pre (UNITY.UR_UVV|VaultSupply))
+            (expect "<<U-MB6>> local supply rose by exactly the premine"
+                (+ supply-pre 500000000.0) (UNITY.UR_LocalCoinSupply))
+        ]
+    )
+)
+(env-gas)
+(print "===^^^===")
+(commit-tx)
+(print "")
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+
+(begin-tx "UNITY — XE_MintBlock: the live split, the braid identity, and the guard hazard")
+(print "")
+(print "=== U-MB2 — the split, the identity, the guard =======================================")
+(namespace "stoa-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+(env-chain-data {"chain-id": "0"})
+(test-capability (UNITY.SECURE))
+;;==== U-MB2 · 01 · UNITY HEIGHT 1 ON THE HOME CHAIN ====
+(print "--- [U-MB2 · 01 · unity height 1 on the home chain] ---")
+;;THE VAULT ASSERTION IS BRANCH-INDEPENDENT ON PURPOSE. `XI_UVV|Inject` either FLUSHES (score>0,
+;;raising `unity-supply`) or PARKS (score=0, raising `zombie-rewards`), and which one runs depends
+;;on whether an Ouronet account has been synced -- fixture state this test must not depend on.
+;;What must hold EITHER WAY is that the vault's books grew by exactly the stake share, so the sum
+;;of the two is the thing asserted. Pinning only `unity-supply` would make this test a hostage to
+;;the harness's ordering.
+(let*
+    (
+        (e:object{stoa-ns.UnityMakerV2.UnityEmissionSchema} (UNITY.URC_Emissions 1000001))
+        (chain-share:decimal (at "chain-emission" e))
+        (stake-share:decimal (at "stake-emission" e))
+        (books-pre:decimal   (+ (UNITY.UR_UVV|VaultSupply) (UNITY.UR_UVV|ZombieRewards)))
+        (vbal-pre:decimal    (UNITY.UR_Balance UNITY.UVV|KONTO))
+        (fnd-pre:decimal     (UNITY.UR_Balance "stoa-foundation"))
+        (supply-pre:decimal  (UNITY.UR_LocalCoinSupply))
+        (out:string (UNITY.XE_MintBlock "miner-one"
+                                        (create-capability-guard (UNITY.SECURE)) 1000001))
+    )
+    (map print
+        [
+            (format "<(uh 1)> => \"{}\"" [out])
+            (expect "<<U-MB2-1>> the miner was paid exactly its chain share"
+                chain-share (UNITY.UR_Balance "miner-one"))
+            ;;MONEY AND BOOKS MOVED TOGETHER. Either alone is a defect this module has already
+            ;;suffered: credit without inject makes the Unity unclaimable, inject without credit
+            ;;makes the claims unbacked -- 505.72 Unity, found by `URH_UnitySupplyAudit`.
+            (expect "<<U-MB2-2>> the vault ACCOUNT received the stake share"
+                (+ vbal-pre stake-share) (UNITY.UR_Balance UNITY.UVV|KONTO))
+            (expect "<<U-MB2-3>> ...and the vault BOOKS grew by the same amount"
+                (+ books-pre stake-share)
+                (+ (UNITY.UR_UVV|VaultSupply) (UNITY.UR_UVV|ZombieRewards)))
+            (expect "<<U-MB2-4>> the foundation got nothing -- the premine is height 0 only"
+                fnd-pre (UNITY.UR_Balance "stoa-foundation"))
+            (expect "<<U-MB2-5>> local supply rose by chain + stake, and nothing else"
+                (+ supply-pre (+ chain-share stake-share)) (UNITY.UR_LocalCoinSupply))
+        ]
+    )
+)
+;;==== U-MB2 · 02 · A NON-HOME CHAIN PAYS ITS MINER AND NOTHING ELSE ====
+(print "--- [U-MB2 · 02 · a non-home chain pays its miner only] ---")
+;;THE ARITHMETIC NECESSITY. <stake-emission> and <foundation-emission> are WHOLE-BLOCK figures,
+;;not per-chain ones. Paying them on every chain would multiply them by the chain count -- 90
+;;Unity a block becoming 900 -- and the braid identity below would fail by a factor of ten.
+(env-chain-data {"chain-id": "7"})
+(let*
+    (
+        (e:object{stoa-ns.UnityMakerV2.UnityEmissionSchema} (UNITY.URC_Emissions 1000002))
+        (chain-share:decimal (at "chain-emission" e))
+        (books-pre:decimal   (+ (UNITY.UR_UVV|VaultSupply) (UNITY.UR_UVV|ZombieRewards)))
+        (vbal-pre:decimal    (UNITY.UR_Balance UNITY.UVV|KONTO))
+        (out:string (UNITY.XE_MintBlock "miner-seven"
+                                        (create-capability-guard (UNITY.SECURE)) 1000002))
+    )
+    (map print
+        [
+            (format "<(chain 7)> => \"{}\"" [out])
+            (expect "<<U-MB2-6>> chain 7's miner was paid its own chain share"
+                chain-share (UNITY.UR_Balance "miner-seven"))
+            (expect "<<U-MB2-7>> the vault ACCOUNT was not touched off the home chain"
+                vbal-pre (UNITY.UR_Balance UNITY.UVV|KONTO))
+            (expect "<<U-MB2-8>> ...and neither were its books"
+                books-pre (+ (UNITY.UR_UVV|VaultSupply) (UNITY.UR_UVV|ZombieRewards)))
+        ]
+    )
+)
+;;==== U-MB2 · 03 · THE BRAID IDENTITY ====
+(print "--- [U-MB2 · 03 · the braid identity] ---")
+;;WHAT THE WHOLE BRAID MINTS FOR ONE BLOCK MUST EQUAL THE BLOCK EMISSION, exactly. Ten chains
+;;each pay <chain-emission>, and chain 0 alone pays <stake-emission> + <foundation-emission>.
+;;`URC_Emissions` constructs `stake` as the REMAINDER rather than by a second multiplication,
+;;which is what makes this exact rather than approximately right -- so a failure here would mean
+;;the home-chain confinement above had been broken, not that the arithmetic had drifted.
+(let*
+    (
+        (e:object{stoa-ns.UnityMakerV2.UnityEmissionSchema} (UNITY.URC_Emissions 1100000))
+        (chains:integer (at "chains" e))
+    )
+    (map print
+        [
+            (format "<(braid)> => {} chains x {} + {} + {}"
+                [chains (at "chain-emission" e) (at "stake-emission" e)
+                 (at "foundation-emission" e)])
+            (expect "<<U-MB2-9>> chains x chain-emission + stake + foundation == block-emission"
+                (at "block-emission" e)
+                (+ (* (dec chains) (at "chain-emission" e))
+                   (+ (at "stake-emission" e) (at "foundation-emission" e))))
+        ]
+    )
+)
+;;==== U-MB2 · 04 · THE GUARD HAZARD — A MINER WHOSE UNITY GUARD DIFFERS STILL GETS PAID ====
+(print "--- [U-MB2 · 04 · the guard hazard] ---")
+;;THIS IS THE CHAIN-HALT THIS DESIGN EXISTS TO PREVENT, and it is reachable with no malice at
+;;all. `XI_Credit` ends on `(enforce (= retg guard) "Account guards do not match !")`, a correct
+;;check that stops a caller overwriting an existing guard. `coin.coinbase` offers the miner's
+;;COIN guard; the miner's UNITY account may have been created by a transfer, or rotated, and the
+;;two need not be equal. One such miner winning one block would abort every attempt to build on
+;;that block -- for ever, with no transaction able to get in to fix it.
+;;
+;;FIRST, PROVE THE HAZARD IS REAL rather than asserting it: the raw `XE_Mint` path, which passes
+;;the caller's guard straight through, refuses.
+(env-chain-data {"chain-id": "0"})
+(let
+    (
+        (own:guard   (create-capability-guard (UNITY.SECURE)))
+        (other:guard (create-capability-guard (UNITY.GOV|STOA_MASTERS)))
+    )
+    (map print
+        [
+            ;;Give the miner a Unity account carrying `own`.
+            (format "<(seed)> => {}" [(UNITY.XE_Mint "miner-rotated" own 5.0)])
+            (expect-failure "<<U-MB2-10>> the RAW mint refuses a mismatched guard -- the hazard"
+                "Account guards do not match"
+                (UNITY.XE_Mint "miner-rotated" other 5.0))
+            ;;...AND NOW THE COINBASE PATH, offering the WRONG guard, pays anyway.
+            (expect "<<U-MB2-11>> XE_MintBlock pays a miner whose stored guard differs"
+                true
+                (let
+                    (
+                        (bal-pre:decimal (UNITY.UR_Balance "miner-rotated"))
+                        (_:string (UNITY.XE_MintBlock "miner-rotated" other 1000003))
+                    )
+                    (> (UNITY.UR_Balance "miner-rotated") bal-pre)))
+            ;;AND IT DID NOT OVERWRITE THE GUARD, which is the half that must still hold: the
+            ;;enforce was made trivially true by passing the stored value, not bypassed.
+            (expect "<<U-MB2-12>> ...and the stored guard is UNCHANGED"
+                own (at "guard" (UNITY.UR_Details "miner-rotated")))
+        ]
+    )
+)
+(env-gas)
+(print "===^^^===")
+(commit-tx)
+(print "")
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+
+(begin-tx "UNITY — the chain count is an INLINED copy, not a live read")
+(print "")
+(print "=== U-CHAINS — the chain count is pinned at deploy, not read live ====================")
+(namespace "stoa-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;================================================================================================
+;;WHY THIS EXISTS -- 2026-12-09. `URC_Emissions` used to claim the chain count "IS READ FROM
+;;`coin`, NOT COPIED" and that "a chain-count change needs no UNITY redeploy at all". Both false.
+;;A cross-module `defconst` reference resolves at the CALLER's deploy time and the VALUE is
+;;inlined into its dependency closure. Measured with a two-module experiment: a callee's constant
+;;grew from 2 entries to 4 and the untouched caller kept returning 2.
+;;
+;;THE CONSEQUENCE IS MONEY. If the fleet grows and UNITY is not redeployed, it keeps dividing by
+;;the old count: `chain-emission` is too large, all ten chains pay it, and `stake-emission` is
+;;differenced against the old count too -- so the braid mints MORE than `block-emission`, miners
+;;are overpaid, the vault underpaid, silently.
+;;
+;;WHAT IS ASSERTED, AND WHAT IS NOT. Not the inlining itself: that is a Pact property and this
+;;suite cannot upgrade `coin` to demonstrate it. What is asserted is the thing a reader must be
+;;able to trust -- that the count UNITY computes with equals the count `coin` declares TODAY, and
+;;that it is reported in the record so a future disagreement is visible rather than silent. If
+;;this assertion ever fails, UNITY is stale and must be redeployed; it is not a test to relax.
+;;================================================================================================
+(let*
+    (
+        (declared:integer (length coin.VALID_CHAIN_IDS))
+        (e:object{stoa-ns.UnityMakerV2.UnityEmissionSchema} (UNITY.URC_Emissions 1000001))
+        (used:integer (at "chains" e))
+    )
+    (map print
+        [
+            (format "<(chains declared / used)> => {} / {}" [declared used])
+            (expect "<<U-CHAINS>> the count UNITY computes with equals what coin declares TODAY"
+                declared used)
+            ;;AND IT IS IN THE RECORD. `chains` is returned by every emission computation
+            ;;precisely so a block's arithmetic can be re-checked years later against the count it
+            ;;actually used, rather than against whatever the count is then.
+            (expect "<<U-CHAINS2>> ...and the record carries it, so staleness is auditable"
+                true (and (contains "chains" e) (> used 0)))
+            ;;THE IDENTITY THAT WOULD BREAK IF IT WERE STALE -- restated here, rather than only in
+            ;;<<U-MB2-9>>, because this is the block that explains WHY it could break.
+            (expect "<<U-CHAINS3>> the braid identity holds at the count in the record"
+                (at "block-emission" e)
+                (+ (* (dec used) (at "chain-emission" e))
+                   (+ (at "stake-emission" e) (at "foundation-emission" e))))
+        ]
+    )
+)
+(env-gas)
+(print "===^^^===")
+(commit-tx)
+(print "")
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+
+(begin-tx "UNITY — END TO END: coin's capability is what lets the coinbase mint")
+(print "")
+(print "=== U-WIRE — the production mint path, with nothing standing in =====================")
+(namespace "stoa-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+(env-chain-data {"chain-id": "0"})
+;;================================================================================================
+;;THE ONE TEST THAT EXERCISES WHAT WILL ACTUALLY RUN ON CHAIN. Everything else proves a piece:
+;;the emission arithmetic, the split, the vault accounting, the IMC mechanism with a stand-in
+;;guard. This proves the JOIN -- that holding `coin.UNITY|MINT` and nothing else is sufficient to
+;;mint, and that holding nothing is not.
+;;
+;;WHY A CAPABILITY AND NOT A SIGNATURE, which is the part that is easy to get wrong: a coinbase
+;;has NO SIGNER. There is no key to put in a keyset and no signature to scope. A capability guard
+;;is satisfied when the capability is IN SCOPE ON THE CALL STACK, which is the only authority a
+;;coinbase can offer. `test-capability` here is standing in for the
+;;`(with-capability (UNITY|MINT) ...)` that `coin.coinbase` will hold around the call -- the same
+;;mechanism, reached the way a REPL can reach it.
+;;
+;;A FRESH TRANSACTION ON PURPOSE. Capabilities do not survive `commit-tx`, so nothing that the
+;;blocks above acquired -- in particular `UNITY.SECURE`, which is itself the critical chain's
+;;first entry -- is in scope here. Without that the positive result below would be worthless:
+;;it would pass whether or not `coin`'s guard were registered at all.
+;;================================================================================================
+;;==== U-WIRE · 01 · WITH NOTHING IN SCOPE, THE MINT IS REFUSED ====
+(print "--- [U-WIRE · 01 · nothing in scope -> refused] ---")
+(map print
+    [
+        (expect-failure "<<U-WIRE1>> the critical gate refuses a caller holding nothing"
+            (UNITY.P|UEV_IMC-Critical))
+        ;;AND THE ENTRYPOINT ITSELF, not just the gate in isolation -- a gate that is declared
+        ;;but not actually reached is the shadowed-guard failure, and it is indistinguishable
+        ;;from an absent one unless the real call is tried.
+        (expect-failure "<<U-WIRE2>> ...and so does XE_MintBlock, at a height that WOULD pay"
+            (UNITY.XE_MintBlock "nobody" (create-capability-guard (UNITY.SECURE)) 1000001))
+    ]
+)
+;;==== U-WIRE · 02 · WITH coin.UNITY|MINT IN SCOPE, IT MINTS ====
+(print "--- [U-WIRE · 02 · coin.UNITY|MINT in scope -> mints] ---")
+;;THE PRODUCTION AUTHORITY. `coin.UNITY|MINT` is dead code in `coin` today -- nothing calls it --
+;;and this is the only place in the repo that demonstrates it is sufficient. If a future `coin`
+;;upgrade renamed or dropped it, this assertion is what notices;
+;;`REPL/tools/_unitymintauthority.py` is the static half of the same guard.
+(test-capability (coin.UNITY|MINT))
+(let*
+    (
+        (e:object{stoa-ns.UnityMakerV2.UnityEmissionSchema} (UNITY.URC_Emissions 1000001))
+        (chain-share:decimal (at "chain-emission" e))
+        (out:string (UNITY.XE_MintBlock "wired-miner"
+                                        (create-capability-guard (UNITY.SECURE)) 1000001))
+    )
+    (map print
+        [
+            (format "<(wired)> => \"{}\"" [out])
+            (expect "<<U-WIRE3>> coin's capability alone satisfies the critical gate and mints"
+                chain-share (UNITY.UR_Balance "wired-miner"))
+            ;;THE GATE PASSED FOR THE RIGHT REASON: the chain holds coin's guard, registered by
+            ;;the step this round ships. Three entries, and coin's is one of them.
+            (expect "<<U-WIRE4>> coin's guard really is on the sealed critical chain"
+                true (contains (coin.GOV|UNITY|GUARD) (UNITY.P|UR_CriticalIMP)))
+            (expect "<<U-WIRE5>> ...and that chain is SEALED, so it can never be repointed"
+                true (UNITY.UR_CriticalImpSealed))
+        ]
+    )
+)
+(env-gas)
+(print "===^^^===")
+(commit-tx)
+(print "")

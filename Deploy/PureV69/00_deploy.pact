@@ -1597,6 +1597,46 @@
     (defun GOV|URV|KONTO ()                                     (create-principal (GOV|URV|GUARD)))
     (defun GOV|URV|GUARD ()                                     (create-capability-guard (URV|NATIVE-AUTOMATIC)))
     ;;
+    ;;<========>
+    ;;UNITY MINT AUTHORITY -- ADDED 2026-12-09, AND IT IS DEAD CODE ON PURPOSE.
+    ;;
+    ;;NOTHING IN THIS MODULE CALLS IT YET, and that is the design rather than an oversight.
+    ;;`stoa-ns.UNITY` gates its mint on `P|UEV_IMC-Critical`, which is satisfied by holding a
+    ;;registered CAPABILITY GUARD in scope -- not by a signature, because a coinbase has no
+    ;;signer to offer. The guard that gets registered is `(GOV|UNITY|GUARD)` below, and it
+    ;;cannot be registered until it EXISTS. So the order is forced, in three separate steps:
+    ;;
+    ;;  1] this upgrade  -- `coin` gains the capability and the guard. Nothing calls them, so
+    ;;                      nothing can break. REVERSIBLE: a later upgrade could drop them.
+    ;;  2] registration  -- `UNITY.P|A_AddCriticalIMP (coin.GOV|UNITY|GUARD)`. Not on a live
+    ;;                      path, so still nothing can break.
+    ;;  3] a LATER coin upgrade -- `coinbase` starts calling `UNITY::XE_MintBlock`. This is the
+    ;;                      irreversible one, and it is sent alone and watched.
+    ;;
+    ;;DOING 1 AND 3 IN ONE TRANSACTION IS THE FATAL WINDOW. The coinbase would call an IMP
+    ;;chain with no entry for it, `P|UEV_IMC-Critical` would refuse, `coinbase` would abort, and
+    ;;every chain would stop -- at which point step 2 can no longer be submitted, because a
+    ;;transaction needs a block. That is the 2026-11-09 outage repeated on purpose.
+    ;;
+    ;;NEITHER DEFINITION MAY EVER BE REMOVED OR RENAMED. Unity has no kill switch; once the
+    ;;coinbase mints, a `coin` upgrade that dropped `UNITY|MINT` would take the guard with it,
+    ;;UNITY's sealed critical chain would stop being satisfiable, and block production would
+    ;;stop permanently. `REPL/tools/_unitymintauthority.py` is fatal in the gate for exactly
+    ;;this, because "never tinker with it" has to be mechanical rather than remembered.
+    ;;{G4}
+    (defcap UNITY|MINT ()
+        @doc "Authority to mint native Unity, held by THIS module and registered as a \
+            \ capability guard on UNITY's CRITICAL inter-module chain. \
+            \ \
+            \ A capability guard is satisfied when the capability is IN SCOPE ON THE CALL \
+            \ STACK. `coinbase` will therefore wrap its mint in `(with-capability (UNITY|MINT) \
+            \ ...)` and UNITY's gate passes with no signature anywhere -- which is the only \
+            \ mechanism available to a coinbase."
+        true
+    )
+    ;;{G5}
+    (defun GOV|UNITY|GUARD ()                                   (create-capability-guard (UNITY|MINT)))
+    ;;
     ;;SCHEMAS-TABLES-CONSTANTS
     ;;{1}
     (defschema UrStoaVaultSchema

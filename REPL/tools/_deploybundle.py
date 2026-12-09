@@ -1987,6 +1987,16 @@ ROUNDS = {
                 "chain as OUiFourteenV1. A SEPARATE module from 13 deliberately -- a read module "
                 "owns no tables, so the two share no state and either may be redeployed without "
                 "re-sending the other. In NO DEPLOY CHAIN, for the same reason as 13.",
+            # 15 JOINS THEM, 2026-12-06. It is the delegated-view read module, LIVE as
+            # OUiFifteenV2 and byte-identical to the tree -- `_livemodules.py --diff` reports no
+            # shape delta for it. It was registered on the V42-era rounds but never on this one,
+            # so an `all_modules` round reported it NEITHER PLANNED NOR EXCLUDED on every run
+            # since, which is the single state this map exists to forbid.
+            "2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact":
+                "APPREADS, OuronetUI entity 15 (the DELEGATED view -- agencies, operator "
+                "panel, capture). LIVE on chain as OUiFifteenV2. In NO DEPLOY CHAIN, for the "
+                "same reason as 13 and 14. Gate-covered by REPL/modules/APPREADS-OuronetUI.repl "
+                "and exercised live by dsa-grand-tour.repl GT-RD.",
             "1_SOVEREIGN/STAGE_01/0_Interfaces/03_Talos.pact": "vestigial registry, declares nothing",
             "1_SOVEREIGN/STAGE_02/0_Interfaces/02_Core.pact": "vestigial registry, declares nothing",
             "1_SOVEREIGN/STAGE_02/0_Interfaces/03_Talos.pact": "vestigial registry, declares nothing",
@@ -2211,7 +2221,7 @@ ROUNDS["2026-11-v31-unity"] = {
            "generated full chain DID mix them (`Deploy/1_Pure/02_deploy.pact` carried UNITY and "
            "IGNIS together), which is how the requirement was noticed. "
            "\n\n"
-           "WHAT IS NEW, never on chain: `UNITY` plus `UnityMakerV1` (the `coin` -> mint "
+           "WHAT IS NEW, never on chain: `UNITY` plus `UnityMakerV2` (the `coin` -> mint "
            "contract), `UnityVestaVaultV1` (the UVV payout surface) and `UnityWrapV1` (the peg: "
            "`XE_WrapDeposit`, `XE_UnwrapWithdraw`, `XE_SettleWrappedFee`). TEN TABLES ship with "
            "the module, and until 2026-11-22 they did not: all ten `create-table` calls lived in "
@@ -2259,7 +2269,7 @@ ROUNDS["2026-11-v31-unity"] = {
         # nothing on their own: `round_modules()` walks 1_SOVEREIGN and 2_CITIZEN only, so the
         # `0_Stoa` files come in through `also` below. Both are needed and they are not redundant
         # -- this key is what `_liveinterfaces.py` reads to know an interface is new on chain.
-        "UnityMakerV1", "UnityVestaVaultV1", "UnityWrapV1",
+        "UnityMakerV2", "UnityVestaVaultV1", "UnityWrapV1",
         # THE TWO SHARED `stoa-ns` INTERFACES, and they are the reason UNITY can be deployed off
         # chain 0 at all. `StoaPolicyV1` mirrors `ouronet-ns.OuronetPolicyV2`, which lives inside
         # `01_DALOS.pact` and so exists on chain 0 alone -- an `implements` of a missing interface
@@ -2278,7 +2288,7 @@ ROUNDS["2026-11-v31-unity"] = {
         # the first transaction of the round, so DALOS in a later file finds them.
         "0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact",
         "0_Stoa/unity/0_Interfaces/05_StoaAccountReaderV1.pact",
-        "0_Stoa/unity/0_Interfaces/01_UnityMakerV1.pact",
+        "0_Stoa/unity/0_Interfaces/01_UnityMakerV2.pact",
         "0_Stoa/unity/0_Interfaces/02_UnityVestaVaultV1.pact",
         "0_Stoa/unity/0_Interfaces/03_UnityWrapV1.pact",
         "0_Stoa/unity/01_UNITY.pact",
@@ -2301,7 +2311,7 @@ ROUNDS["2026-11-v31-unity"] = {
     # planner reads it as a batch boundary, so one declaration drives both and they cannot
     # disagree about where the seam is.
     "chain_all": ["04_StoaPolicyV1.pact", "05_StoaAccountReaderV1.pact",
-                  "01_UnityMakerV1.pact", "02_UnityVestaVaultV1.pact",
+                  "01_UnityMakerV2.pact", "02_UnityVestaVaultV1.pact",
                   "03_UnityWrapV1.pact", "01_UNITY.pact"],
     # Boundaries pinned, not left to the packer. `09_TFT.pact` is the first ouronet module after
     # UNITY in chain order, so breaking before it is what keeps file 00 pure `stoa-ns`.
@@ -4294,6 +4304,116 @@ ROUNDS["2026-12-v64-inject-denominator"] = {
     "excluded": dict(ROUNDS["2026-11-v51-ignis-distributor"]["excluded"]),
 }
 
+ROUNDS["2026-12-v65-dotpin-repair"] = {
+    "why": "ZERO COMMENTS AND ZERO DOT CALLS. Owner ruling 2026-12-05: \"v65 is a multideploy stage that 1) deploys ALL existing ouronet-ns modules anew with zero comments 2) fixes all the fucking dot calls.\" Both are done and both are measured. "
+           "\n\n"
+           "DOT CALLS: 534 -> 0. A dot call is a QUALIFIED NAME REFERENCE -- Pact resolves it at the CALLER's deploy time and copies the callee's dependency closure, hash included, into the caller. Measured cost, identical one-line caller against a callee grown 5 -> 120 functions: 677 -> 11,147 gas with a dot, flat 294 -> 296 with a modref. That is the 38x the owner hit when Pact 5 launched and deploys went to 300k against Kadena's 150k. The hash half took mainnet down on this same day: PureV64 shipped 04_RPS.pact alone and the seven modules that dot-called it kept running pinned copies, aborting with hash not blessed -- staking and all thirteen evictor steps. "
+           "\n\n"
+           "47 DEAD FACADES DELETED rather than converted. 05_FVT.pact carried 63 one-line wrappers whose whole body was (RPS.SameName args); 47 had no caller anywhere in the tree. They existed so an outside reader could spell it AQP-FVT.Fn instead of RPS.Fn, which it never needed. Converting them would have meant adding ~47 interface declarations TO KEEP DEAD CODE CALLABLE. "
+           "\n\n"
+           "COMMENTS: @doc is now stripped at emit alongside ;;. @doc was 24.4% of the sovereign MODULE bytes reaching the chain -- 1,181 KB of 4,843 KB -- and the size charge is SEVENTH POWER, so removing a quarter of the bytes removes ~86% of it. Tree payload 6,085 KB -> 4,388 KB; the from-scratch chain 24 transactions -> 17. Interfaces are deliberately NOT stripped: a deployed interface can never be upgraded, so its bytes are frozen and stripping one would fire a false has CHANGED that no re-pin could honestly fix. "
+           "\n\n"
+           "WHY EVERY MODULE SHIPS: 19 interfaces bump, OuronetDalosV3 -> V4 alone is named by 216 files. A modref typed module{OuronetDalosV4} cannot bind to a module that now implements V4, so the cascade is not optional. Scoping is BY the bumped interfaces below, which is what selects the tree rather than a hand-kept list that could omit one. "
+           "\n\n"
+           "_dotpin.py IS NOW ZERO-TOLERANCE. It used to carry a registry of dot edges annotated \"listed to be seen, not to be fixed\", with --check failing only on an UNREGISTERED edge -- an allow-list that excused all 534 by writing them down. The registry is empty and --check fails on any dot edge in module source.",
+    "interfaces": [
+        "AcquisitionRewardPerShareV17",
+        "AcquisitionFarmsVaultsTreasuriesV13",
+        "AcquisitionVacateV13",
+        "AcquisitionRewardCostsV5",
+        "DsaV10",
+        "AcquisitionScoresV16",
+        "AcquisitionRewardEvictionV5",
+        "AcquisitionPoolsV6",
+        "OuronetDalosV4",
+        "DpdcCreateV4",
+        "DpdcManagementV4",
+        "EquityV7",
+        "DemiourgosPactOrtoFungibleV4",
+        "DpdcV4",
+        "TalosStageTwo_ClientOneV7",
+        "TalosStageTwo_ClientTwoV4",
+        "DemiourgosPactTrueFungibleV5",
+        "KBunniesV1",
+        "StoicIcoV1",
+    ],
+    "also": [],
+    "new": [],
+    "extra": [],
+    "init": [],
+    "excluded": {
+        # CARRIED FORWARD VERBATIM from PureV64. Owner decisions about what is not live,
+        # mint-only, archived or held back -- not scoping accidents. This round selects BY
+        # bumped interface, which reaches EVERYTHING, so without this map it would ship an
+        # archived module and five finished minters.
+        '1_SOVEREIGN/STAGE_01/2_Core/00_DPMF.pact':
+            'ARCHIVE MODE (owner, 2026-09-21) -- never redeployed. Its surviving readers still name'
+            'bumped interfaces, so the scoping selects it; this line is what keeps it out.',
+        '2_CITIZEN/6_OuronetBridge/03_CADUCEUS.pact':
+            'STAGE 3, NOT STARTED (owner, 2026-09-21) -- not live.',
+        '2_CITIZEN/2_BloodshedMinter/01_BSD-L.pact':
+            'MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;'
+            'the mint has happened, so it is not needed in normal operation. KEPT because it is the only'
+            'bulk-modification path for that collection if one is ever needed. Needs a REFACTOR to the'
+            'current interfaces before any redeploy, and a LIVE COMPARISON first -- the live module may'
+            'differ from this source. Excluded until both are done.',
+        '2_CITIZEN/2_BloodshedMinter/02_BSD-E.pact':
+            'MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;'
+            'the mint has happened, so it is not needed in normal operation. KEPT because it is the only'
+            'bulk-modification path for that collection if one is ever needed. Needs a REFACTOR to the'
+            'current interfaces before any redeploy, and a LIVE COMPARISON first -- the live module may'
+            'differ from this source. Excluded until both are done.',
+        '2_CITIZEN/2_BloodshedMinter/03_BSD-R.pact':
+            'MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;'
+            'the mint has happened, so it is not needed in normal operation. KEPT because it is the only'
+            'bulk-modification path for that collection if one is ever needed. Needs a REFACTOR to the'
+            'current interfaces before any redeploy, and a LIVE COMPARISON first -- the live module may'
+            'differ from this source. Excluded until both are done.',
+        '2_CITIZEN/2_BloodshedMinter/04_BSD-C.pact':
+            'MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;'
+            'the mint has happened, so it is not needed in normal operation. KEPT because it is the only'
+            'bulk-modification path for that collection if one is ever needed. Needs a REFACTOR to the'
+            'current interfaces before any redeploy, and a LIVE COMPARISON first -- the live module may'
+            'differ from this source. Excluded until both are done.',
+        '2_CITIZEN/2_BloodshedMinter/05_BSD-SETS.pact':
+            'MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;'
+            'the mint has happened, so it is not needed in normal operation. KEPT because it is the only'
+            'bulk-modification path for that collection if one is ever needed. Needs a REFACTOR to the'
+            'current interfaces before any redeploy, and a LIVE COMPARISON first -- the live module may'
+            'differ from this source. Excluded until both are done.',
+        '2_CITIZEN/3_NosferatuMinter/01_NOSFERATU.pact':
+            'MINT-ONLY, JOB DONE (owner, 2026-09-21).',
+        '2_CITIZEN/Stage_Z/01_DPL-UR.pact':
+            'READS-ONLY deployer module, BLOCKED ON A LIVE READ (owner, 2026-09-21).',
+        '2_CITIZEN/Stage_Z/02_EXPLORER.pact':
+            'WORK IN PROGRESS, read-only (owner, 2026-09-21).',
+        '2_CITIZEN/Stage_Z/AppReads/00_Ids.pact':
+            'ENTITY-ID REGISTRY, NOT YET IN A ROUND (2026-09-24).',
+        '2_CITIZEN/Stage_Z/AppReads/OuronetUI/01_O-UI-ONE.pact':
+            'HELD BACK (owner, 2026-09-24) -- read-layer migration in progress personally.',
+        '2_CITIZEN/Stage_Z/AppReads/OuronetUI/02_O-UI-TWO.pact':
+            'HELD BACK with the rest of the folder.',
+        '2_CITIZEN/Stage_Z/AppReads/OuronetUI/03_O-UI-THREE.pact':
+            'HELD BACK with the rest of the folder.',
+        '2_CITIZEN/Stage_Z/AppReads/OuronetUI/04_O-UI-FOUR.pact':
+            'HELD BACK with the rest of the folder.',
+        '2_CITIZEN/Stage_Z/AppReads/OuronetUI/07_O-UI-SEVEN.pact':
+            'HELD BACK with the rest of the folder.',
+        '2_CITIZEN/Stage_Z/AppReads/OuronetUI/08_O-UI-EIGHT.pact':
+            'HELD BACK with the rest of the folder.',
+        '2_CITIZEN/Stage_Z/AppReads/OuronetUI/09_O-UI-NINE.pact':
+            'HELD BACK with the rest of the folder.',
+        '2_CITIZEN/Stage_Z/AppReads/OuronetUI/10_O-UI-TEN.pact':
+            'HELD BACK with the rest of the folder.',
+        '2_CITIZEN/Stage_Z/AppReads/OuronetUI/12_O-UI-TWELVE.pact':
+            'HELD BACK with the rest of the folder.',
+        '2_CITIZEN/Stage_Z/AppReads/OuronetUI/13_O-UI-THIRTEEN.pact':
+            'LIVE as OUiThirteenV1, but in NO DEPLOY CHAIN -- deployed by hand.',
+        '2_CITIZEN/Stage_Z/AppReads/Pythia/01_P-UI-ONE.pact':
+            'APPREADS, Pythia entity 1 -- shipped by PureV2/19, in no deploy chain.',
+    },
+}
+
 DEFAULT_ROUND = "2026-09-full"
 
 
@@ -4350,6 +4470,121 @@ def report_coverage(rnd, planned):
         CENSUS.extend(unaccounted)
     else:
         print("\n  tree coverage: every .pact is planned or explicitly excluded.")
+
+
+
+ROUNDS["2026-12-v66-agency-name-stem"] = {
+    "why": "ONE FUNCTION, ONE MODULE, AND IT MAKES A SETTING THAT ALREADY WORKED VISIBLE. `AQP-DSA.URC_AgencyDisplayName` resolves an agency's name through three layers -- the VAULT OWNER's `admin-name`, then the OPERATOR's `display-name`, then the triplet's rung stem -- and it answered BAR for the third, leaving the stem to the caller. \\n\\nTHAT MADE THE FIRST TWO LAYERS UNREACHABLE IN PRACTICE. BAR is the answer for nearly every agency, so no client could tell \"no name is set\" from \"this reader does not answer that\", and every one derived the stem unconditionally without ever calling it. A vault owner's rename was therefore stored correctly and displayed NOWHERE. Measured on mainnet 2026-12-05: CustodiansVault's `AProfitableStakeTheLowestFeeEver` carries `admin-name: \"MythicUnicorn\"`, set by its owner, and every surface showed the stem. \\n\\nOWNER RULING, 2026-12-05: \"the pact code had to be made to return the original name if no admin name is set.\" It now derives the stem itself and ALWAYS answers a name, so a client needs no fallback and cannot have one that diverges. The docstring's old argument -- that deriving on chain would create a SECOND definition of the stem -- was backwards: leaving it to the caller is what guaranteed one definition PER CLIENT. \\n\\nTHE DERIVATION: split the entity id on `|`, drop the `T` marker, take each rung's segment before its FIRST `-` (so a suffix containing dashes, `..-PV-YYaQGt-UF`, is harmless), and return the LONGEST COMMON PREFIX. A single score needs no branch -- the one-element fold is the identity. Three unrelated rungs have no stem, and the ENTITY ID is returned rather than a guess, because a label matching nothing a user can search for is worse than an ugly one. \\n\\nINLINE, WITH NO NEW `defun`, AND THAT IS WHY THIS ROUND IS ONE TRANSACTION. A named `UC_` would belong on the interface by the repo's default rule; `DsaV10` is LIVE, so declaring it means `DsaV11` and redeploying its four consumers (`09_AQP-INFO`, `04_TS02-C3`, `04_AQP-BOOT`, `15_O-UI-FIFTEEN`) to publish a helper with exactly one caller, forever. The signature is unchanged, so nothing else moves. CONFIRMED by diffing the DEPLOYED module against the repo: identical `defun`/`defcap` name sets, only the body differs -- `_livemodules.py --diff` shows nothing here because it compares SHAPES. \\n\\nVERIFIED BEFORE IT WAS WRITTEN, against mainnet, all five shapes: triplet -> stem, single score -> stem, dashed suffix -> stem, three unrelated rungs -> the id, empty -> empty. Pinned in `Kursan/dsa-v60-tests.repl` as `<<V60-03>>` A-NAME-2/2a/2b/2c. The assertion that had to CHANGE is the evidence for the whole round: it read `expect \"nothing set -> BAR, the caller derives the stem\"` -- it pinned the broken contract and described the breakage as the design, which is why no test ever caught this.",
+    "interfaces": [],
+    "also": [
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact"
+    ],
+    "new": [],
+    "extra": [],
+    "init": [],
+    "excluded": {
+        "1_SOVEREIGN/STAGE_01/2_Core/00_DPMF.pact": "ARCHIVE MODE (owner, 2026-09-21) -- never redeployed. Its surviving readers still namebumped interfaces, so the scoping selects it; this line is what keeps it out.",
+        "2_CITIZEN/6_OuronetBridge/03_CADUCEUS.pact": "STAGE 3, NOT STARTED (owner, 2026-09-21) -- not live.",
+        "2_CITIZEN/2_BloodshedMinter/01_BSD-L.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;the mint has happened, so it is not needed in normal operation. KEPT because it is the onlybulk-modification path for that collection if one is ever needed. Needs a REFACTOR to thecurrent interfaces before any redeploy, and a LIVE COMPARISON first -- the live module maydiffer from this source. Excluded until both are done.",
+        "2_CITIZEN/2_BloodshedMinter/02_BSD-E.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;the mint has happened, so it is not needed in normal operation. KEPT because it is the onlybulk-modification path for that collection if one is ever needed. Needs a REFACTOR to thecurrent interfaces before any redeploy, and a LIVE COMPARISON first -- the live module maydiffer from this source. Excluded until both are done.",
+        "2_CITIZEN/2_BloodshedMinter/03_BSD-R.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;the mint has happened, so it is not needed in normal operation. KEPT because it is the onlybulk-modification path for that collection if one is ever needed. Needs a REFACTOR to thecurrent interfaces before any redeploy, and a LIVE COMPARISON first -- the live module maydiffer from this source. Excluded until both are done.",
+        "2_CITIZEN/2_BloodshedMinter/04_BSD-C.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;the mint has happened, so it is not needed in normal operation. KEPT because it is the onlybulk-modification path for that collection if one is ever needed. Needs a REFACTOR to thecurrent interfaces before any redeploy, and a LIVE COMPARISON first -- the live module maydiffer from this source. Excluded until both are done.",
+        "2_CITIZEN/2_BloodshedMinter/05_BSD-SETS.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;the mint has happened, so it is not needed in normal operation. KEPT because it is the onlybulk-modification path for that collection if one is ever needed. Needs a REFACTOR to thecurrent interfaces before any redeploy, and a LIVE COMPARISON first -- the live module maydiffer from this source. Excluded until both are done.",
+        "2_CITIZEN/3_NosferatuMinter/01_NOSFERATU.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21).",
+        "2_CITIZEN/Stage_Z/01_DPL-UR.pact": "READS-ONLY deployer module, BLOCKED ON A LIVE READ (owner, 2026-09-21).",
+        "2_CITIZEN/Stage_Z/02_EXPLORER.pact": "WORK IN PROGRESS, read-only (owner, 2026-09-21).",
+        "2_CITIZEN/Stage_Z/AppReads/00_Ids.pact": "ENTITY-ID REGISTRY, NOT YET IN A ROUND (2026-09-24).",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/01_O-UI-ONE.pact": "HELD BACK (owner, 2026-09-24) -- read-layer migration in progress personally.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/02_O-UI-TWO.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/03_O-UI-THREE.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/04_O-UI-FOUR.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/07_O-UI-SEVEN.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/08_O-UI-EIGHT.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/09_O-UI-NINE.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/10_O-UI-TEN.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/12_O-UI-TWELVE.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/13_O-UI-THIRTEEN.pact": "LIVE as OUiThirteenV1, but in NO DEPLOY CHAIN -- deployed by hand.",
+        "2_CITIZEN/Stage_Z/AppReads/Pythia/01_P-UI-ONE.pact": "APPREADS, Pythia entity 1 -- shipped by PureV2/19, in no deploy chain."
+    }
+}
+
+
+
+ROUNDS["2026-12-v67-fee-and-strays"] = {
+    "why": "THREE REPAIRS TO THE REWARD BOOK, AND ONE OF THEM IS MISPAYING OPERATORS TODAY.\n\nONE -- THE AGENCY FEE BELONGS TO THE OPERATOR. DSA|C>SET-AGENCY-FEE enforced (= executor fvt-owner); it now enforces (= executor operator). Owner, 2026-12-06: \"i assumed the operator is able to change his own fee, that was the design intent.\" The Elite floor is untouched and still read from the OPERATOR's tier -- a distinction that had become moot and is load-bearing again on the repair path below.\n\nTWO -- A FEE CAN GO STALE, AND TWO OF FIVE LIVE AGENCIES ARE STALE RIGHT NOW. The fee is stored twice: DSA|Agency.fee-per-mille is what every screen shows, FVT|AgencyFee is what the PAYOUT reads (04_RPS.pact, the member-slice split). The mirror exists because RPS deploys at 04 and DSA at 08 -- RPS cannot reference forward. Measured on mainnet 2026-12-06, and ONE delegation vault exists so this is the whole population: MythicUnicorn advertises 4.9% and is PAID 0.1%; MultiMarketTranzactions advertises 1.1% and is paid 0.1%. It has run in the operators' disfavour, which is why nobody complained.\n\nA FALSE LEAD, RECORDED SO IT IS NOT RE-RUN: the obvious cause is that the self-service open skips the mirror write. IT DOES NOT -- all three writers (C_SetAgencyFee, C_ReopenAgency, C_AdmitAgency) write both stores unconditionally and CC_OpenAgency reaches the third. The divergence is HISTORICAL; current code cannot produce it.\n\nThe gate now detects BOTH failure modes -- row below the operator's floor (a tier can FALL, so a fee legal when set becomes illegal with nobody acting) and mirror != row -- and the VAULT OWNER may REPAIR one, to a value computed in the defcap rather than supplied. TWO ACTIONS, TWO PARTIES, exactly as ruled: *\"i as FVT admin, would only be allowed to repair. he is allowed to set it within its allowed boundries.\"* The owner cannot choose a number; the operator cannot leave an illegal one standing. A PERMISSIONLESS VERSION WAS BUILT AND WITHDRAWN -- it reasoned from the owner's other remark the same day (\"i might forget or never realise there is a fee that is stale\") that handing the repair to one party only relocates the missing incentive, and that one legal outcome means no discretion and therefore needs no permission. That argument was NEVER RULED ON and still looks sound; it was withdrawn on ASYMMETRY, not merit. An over-tight gate is loosened by a later round at the cost of one conjunct; a permissionless door, once live, has ALREADY let anyone write, and Pact cannot un-grant it. To adopt it, delete the `(= executor fvt-owner)` conjunct -- `dsa-v60-tests` <<V60-04>> pins which variant is live, asserting that a STRANGER is refused even with the mirror desynced and that the OWNER succeeds. THE FLOOR IS A MINIMUM, NOT A TARGET -- 49 against a floor of 46 stays 49.\n\nTHREE -- STRAY REWARDS NOW REJOIN THE DISTRIBUTION AT INJECT. 6,960.448354 tokens sit across SEVEN lanes -- 3,752.37 GAS on SubsidiaryTreasury, 1,684.87 on CompanyShares, 1,406.03 on Snakes, and four smaller -- every one attributed to a lane and none claimable by anyone. (An earlier cut of this note said \"across 14 lanes\"; the full sweep of all 30 live lanes found 18 with a drifted counter, of which SEVEN hold a substantial pot and the rest hold floor dust.) The cause: per-leg payouts floor at 24dp and the last-claimant sweep has been unreachable, so the remainder accrued. An inject now folds the stray in when unclaimed-count == 0 -- nobody owed, therefore the whole pot is stray -- clamped to the physical balance exactly as ruled: \"if we have stray 10 tokens, but the wallet only holds 4 tokens, 4 are folded in.\" Routed THROUGH the existing distributor so every escrow and farm-split branch is untouched, and read BEFORE the restore re-arms the count.\n\nFOUR -- THE LANE-COUNTER FIXUP, ONE-SHOT, AS A TOP-LEVEL BLOCK. `Deploy/PureV67/02_MANUAL_fixup-lane-counters.pact` zeroes `unclaimed-count` on the lanes owed nothing, which is the precondition PHASE 2a's fold reads. The sweep fires at unclaimed-count == 1, rebuilt at each accrual from two MAINTAINED counters and decremented per collect. Three paths change weight without reaching that bookkeeping and CANNOT reach it -- AQP-POOL deploys at 03, RPS at 04, so that module holds zero references to this one.\n\nMEASURED ON MAINNET 2026-12-06, all 30 live lanes, which is the whole population: 18 store a positive count against ZERO legs with a positive claimable. OuroLpFarm|OURO 1 against 0; SubsidiaryTreasury|AURYN 33 against 0; BloodshedTreasury|AURYN 17 against 0. Seven of the eighteen hold REAL balances summing to 6,960.448354 tokens -- 3,752.37 GAS on SubsidiaryTreasury alone -- stranded behind a count that can never reach the trigger. The other 12 lanes read 0 and are left alone. Every repaired lane writes the same value, 0, because that IS the measurement: there is no per-lane figure to get wrong.\n\nIT WAS A FUNCTION IN THE FIRST CUT AND THE GATE REFUSED IT, CORRECTLY AND TWICE OVER. `A_RepairLaneCounters` + `GOV|REPAIR-LANE-COUNTERS` were 94 lines of permanent dead surface on a module already past Kadena's load-gas limit -- StoicSyntax 7.24, owner re-ruled 2026-12-01: \"migrating/backfilling must not be done by writing functions ... migration always is done by aquiring module admin, and writing directly at the table level.\" The SECOND reason is not in 7.24 and is worse: THE RECOMPUTE DOES NOT FIT IN A BLOCK. The function derived its own figure by walking every leg through URC_LiveClaimable -- measured per lane against mainnet, SubsidiaryTreasury|AURYN 145 legs 265,609 gas, OuroLpFarm|OURO 27 legs 1,317,533, CustodiansVault|OURO 85 legs 4,124,489 against a 2,000,000 limit. The admin door would have been UNCALLABLE on the lane with the most legs, and the cost is not ordered by leg count so no operator could have predicted which lanes worked. A repair that cannot be called is worse than none, because it looks like one. Both definitions are deleted; the figure is derived off chain, written down with its derivation, and the file carries a /local preflight that must return 0 on all eighteen before it is sent.\n\nFIVE -- A BULKED EVICTION OF A DOMINANCE_SPLIT LANE PAID THE RAW LANE TOKEN, AND HAS BEEN DOING SO ON MAINNET. XI_1|CollectPayCore takes a `move` flag that gates ONLY phase 1; with move = false -- the bulked path -- XE_TransferRewardDptfFromVault never runs, and that is the function holding the branch that calls XI_1|DominanceSplitPay. Every other phase still runs, so the lane's books close to zero as if payment happened, and XE_EvictBulkPay then hands every beneficiary the RAW LANE TOKEN in one multi-bulk transfer.\n\nTHE PARTITION THAT ALLOWED IT was URC_EvictLegIsLadder, which excluded only MULTIPLET_BASE+TRIPLET from bulking and never mentioned DOMINANCE_SPLIT. THE NAME IS THE DEFECT: it asked 'is this a ladder leg' and was USED as 'may this be bulked' -- two questions that agreed only while MULTIPLET_BASE was the sole non-transfer payout. Renamed to URC_EvictLegMustNotBulk and broadened; 08b_EVCT.pact's two call sites follow. NO INTERFACE CHANGE: Pact 5 modref dispatch resolves against the concrete module, verified against the live chain (a genuinely absent name errors, this one answered).\n\nMEASURED ON MAINNET 2026-12-06 by enumerating DPTF|BalanceTable for the token: 74.495309220488 PVESTA sits in FIVE ordinary non-smart user wallets -- a state no correct path can produce, since every one of them BURNS the lane token and mints the two splitees. Those holders were ALSO under-credited, because the elite multiplier M is applied only inside XI_1|DominanceSplitPay: they hold payout x 1 where they were owed payout x M, i.e. 177.604331 of R/CVESTA at their measured multipliers, one holder being at M = 2.8316. And DOM|T|Mint.base-paid recorded none of it, which is why Primal Vesta supply stopped reconciling: 188 minted = 100.495309 circulating + 87.504691 burned, the 74.495309 gap being real circulating supply that skipped the split.\n\nWHY IT SURVIVED: seven REPL suites exercise dominance and NONE reached EvictMulti / FullEvict / EvictPlainLegsBulked / EvictBulkPay, so 08b_EVCT.pact's own claim -- that the bulked total is IDENTICAL to the per-leg path -- was never tested against the one reward kind for which it is false. modules/AQP-DOMINANCE-E2E.repl DE2E-BULK now covers it and was written to FAIL first: against the old predicate both stakers' lane-token balances rose by exactly the injected 10.0 between them, with no splitees minted. It also pins the invariant POSITIVELY -- the splitees DID increase and UR_MintBasePaid DID rise -- because asserting only the absence would pass if the eviction paid nobody.\n\nSIX -- A FEE NOW UNSTALES ITSELF, THE WAY A SCORE DOES. Owner ruling, 2026-12-06: 'The fee can go stale, and has to be unstaled the same way a score goes stale, becuase the operator has no incentive to fix it, and i might forget or never realise there a fee that is stale.' A stale SCORE is force-fixed by PHASE 0 of the inject -- CC_Inject scans URH_FvtStalePresentUsers and maps XE_FixUserFvtDeb* over it before injecting, nobody asked and nothing signed. PHASE 0b of XI_FvtInjectCore now does the same for the fee: scan the vault's enabled members, clamp any mirror outside its legal range, emit RPS|FEE>UNSTALED with the count.\n\nIT RUNS ON MORE PATHS THAN THE SCORE FIX. PHASE 0 sits in FVT's CC_Inject; this sits in the shared core, so the stream drip, the finalize and the MTX defpact all get it. It is O(AGENCIES, not users) -- it walks the vault's enabled members (5 on the live vault), which is strictly less than the O(users) phase it mirrors, so the owner's constraint that an inject must not scale with stakers is kept.\n\nIT NEEDED THE LEGALITY RULE MIRRORED INTO RPS, because UC_AgencyFeeFloor and UC_EliteIndex live in DSA at 08 and RPS is at 04 -- the same layering that forces the fee ROW to be mirrored. A duplicated rule nobody diffs is a silent repricing bug, so <<V60-02>> asserts the two implementations agree on ALL 56 tiers, index and floor, plus eight flat clamp checks. It CANNOT mend mirror-disagrees-with-row (the row is forward of RPS) and does not need to: current code cannot produce that divergence, so it is historical and repaired once by this round's own fee writes. Proven by <<GT-FEEAUTO>>: a mirror written below its floor is healed by an ORDINARY INJECT with no repair transaction, a fee above its floor is untouched, and 900 is clamped to 500.\n\nSEVEN -- THE DSP SETTLE CURSOR COULD NOT SURVIVE A SKIPPED DAY, AND HAD WEDGED THE IGNIS DISTRIBUTOR. URC_IgnisDistributionFirstUnsettled returned last-settled + 1 -- positional arithmetic over a day sequence ASSUMED gapless -- and UR_IgnisDistributionDay is a STRICT read, so a day that was never recorded aborts every settle leg. Measured on mainnet 2026-12-06: day 1 settled, day 2 MISSING (no fire on Dec 5, the schedule having moved 18:00 -> 14:00 so a calendar day passed with no fire), day 3 recorded with 100,000 IGNIS across 6 legs owed. The cursor returned 2 and every fire failed with 'No value found in table ouronet-ns.DSP_IgnisDistribution for key: 2'. It could never self-recover, because nothing can settle a day that does not exist.\n\nBOTH HALVES WERE BROKEN AND FIXING EITHER ALONE WOULD HAVE LEFT IT WEDGED. The second is not visible from the chain and was found only by reading the source: XI_MarkIgnisDistributionLeg advanced the settled mark only when day == last-settled + 1, strict CONTIGUITY, so a fully settled day 3 could never move the mark past the hole and the cursor would hand out day 3 forever.\n\nALL THREE DSP FAMILIES HAD IT, NOT JUST THE ONE THAT BROKE. Ouro and Vesta compute identically off the same cursor shape, so all three are fixed. That mattered immediately: the owner is PAUSING the Vesta minter to fire it manually after this round, which is precisely a skipped calendar day -- it would have wedged exactly like Ignis on its next fire.\n\nNO DATA FIXUP IS NEEDED FOR DAY 2. Once live, the cursor returns 3, the legs settle, and the mark advances 1 -> 3 across the hole; day 3's 100,000 IGNIS pays out on a normal fire. A hole is a day on which nothing was distributed, so there is nothing to settle. DispenserV11 -> V12 because the gap predicates join the interface and a deployed interface cannot be edited; DSP is its only consumer, so the cascade is one module. Pinned by <<TX-BOOT-IGNIS-GAP>>, which rebuilds the mainnet shape and also asserts the two properties a careless fix would lose: a recorded-but-owed day STILL blocks, and the strict read still refuses a missing day.\n\nWHAT IS DELIBERATELY NOT IN THIS ROUND: the Talos wrappers that would stop the counter drifting again. Until they ship, `04_MANUAL_fixup-lane-counters.pact` must be RE-RUN after a drain, backfill or vacate -- a documented procedure rather than automatic. Those are rare admin ops.\n\nAND THE REASON IS NOT WHAT AN EARLIER CUT OF THIS NOTE SAID, which is worth correcting here rather than leaving for the next person to re-derive. It claimed the wrappers \"need FVT|StakeSettleBundle hand-assembled, whose canonical builder excludes this case by construction\". Both halves are false. `URHC_BuildStakeSettleBundle` IS declared on AcquisitionRewardPerShareV17 and is already called through `::` from 06_VCT at ten sites, so Talos can reach it today. It is scoped to the pool's ACTIVE scores, which a drain removes -- but the stake flows solve that by ORDERING, snapshotting the bundle BEFORE the mutation and applying the transitions after, and a wrapper can do the same thing because at build time the score is still active.\n\nTHE REAL BLOCKER, MEASURED 2026-12-06: THERE IS NO DOOR FOR THE USER-LEVEL TRANSITION. The MEMBER-level one has one -- `XE_ToggleScoreEntityLink` moves earning-leg-count, dormant-claim-count and the deb mirror together. The USER-level counters are moved only by `XI_2|BumpSelEarningUsers` / `XI_2|BumpFvtEarningLegs`, reached from `XI_1|BookUnclaimedForFvtRewardLine` via `XI_BookStakeUnclaimedCounts` -- all three `XI_`, internal to RPS, and named in other modules only inside COMMENTS. Nothing on the interface applies them. So the wrappers require a NEW `XE_` on RPS, hence AcquisitionRewardPerShareV17 -> V18 and the 11 modules that name it: RPS, RPSC, FVT, VCT, MTX-AQP, EVCT, DSA, AQP-INFO, TS02-C3, O-UI-FOURTEEN, O-UI-FIFTEEN.\n\nDEPLOY SIZE WAS NEVER THE OBSTACLE, and should not be offered as one. Those 11 are 1,791,293 source bytes, but comments are stripped at emit -- this round measures the ratio at 0.4906 (565,585 source -> 277,456 emitted), putting the cascade near 880 KB, i.e. 4 transactions of ~215 KB for about 110,000 gas in size charges. Cheap, and comparable to rounds already sent. WHAT IS ACTUALLY HARD IS THE SETTLE LOGIC BEING RIGHT: a wrapper that mis-snapshots the pre-state forfeits rewards SILENTLY -- no abort, no event, just a holder paid less than they earned. That is a correctness problem bought with an interface bump, and it wants its own round with its own tests, not a corner of this one.\n\nAFTER DEPLOY, IN THIS ORDER. (1) Repair the two mispaid agencies, SIGNING AS THE VAULT OWNER -- the repair is the owner's alone, and CHECKED because the narrower rule could have made this step impossible: neither stale agency's operator IS the vault owner, so neither could be healed by its own operator and the owner branch is the only route. It is reachable. Writing MythicUnicorn 49 (row 49, mirror 1, floor 46) and MultiMarketTranzactions 11 (row 11, mirror 1, floor 11); the other three of the five read row == mirror >= floor and must not be touched. (2) Run the PREFLIGHT in `04_MANUAL_fixup-lane-counters.pact` -- one /local read per lane, all 18 must return 0 owed -- and send nothing if any does not. (3) Send `04_MANUAL_fixup-lane-counters.pact`, which zeroes unclaimed-count on those 18 of 30 lanes. NO INJECT MAY LAND BETWEEN (2) AND (3): an inject makes every enrolled leg claimable again, so a zero written after one would overwrite a live claim. (4) Inject on the seven lanes holding a substantial pot, which is what fires the PHASE 2a fold. (5) Evict. Then `_liveinterfaces.py --seal PureV67` and `_registrylive.py --record`.",
+    "interfaces": ["DispenserV12"],
+    "also": [
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/05_FVT.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08_DSA.pact",
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/08b_EVCT.pact",
+        "2_CITIZEN/Stage_Z/03_DSP+.pact"
+    ],
+    "new": [],
+    "extra": [],
+    "init": [],
+    "excluded": {
+        "1_SOVEREIGN/STAGE_01/2_Core/00_DPMF.pact": "ARCHIVE MODE (owner, 2026-09-21) -- never redeployed. Its surviving readers still namebumped interfaces, so the scoping selects it; this line is what keeps it out.",
+        "2_CITIZEN/6_OuronetBridge/03_CADUCEUS.pact": "STAGE 3, NOT STARTED (owner, 2026-09-21) -- not live.",
+        "2_CITIZEN/2_BloodshedMinter/01_BSD-L.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;the mint has happened, so it is not needed in normal operation. KEPT because it is the onlybulk-modification path for that collection if one is ever needed. Needs a REFACTOR to thecurrent interfaces before any redeploy, and a LIVE COMPARISON first -- the live module maydiffer from this source. Excluded until both are done.",
+        "2_CITIZEN/2_BloodshedMinter/02_BSD-E.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;the mint has happened, so it is not needed in normal operation. KEPT because it is the onlybulk-modification path for that collection if one is ever needed. Needs a REFACTOR to thecurrent interfaces before any redeploy, and a LIVE COMPARISON first -- the live module maydiffer from this source. Excluded until both are done.",
+        "2_CITIZEN/2_BloodshedMinter/03_BSD-R.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;the mint has happened, so it is not needed in normal operation. KEPT because it is the onlybulk-modification path for that collection if one is ever needed. Needs a REFACTOR to thecurrent interfaces before any redeploy, and a LIVE COMPARISON first -- the live module maydiffer from this source. Excluded until both are done.",
+        "2_CITIZEN/2_BloodshedMinter/04_BSD-C.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;the mint has happened, so it is not needed in normal operation. KEPT because it is the onlybulk-modification path for that collection if one is ever needed. Needs a REFACTOR to thecurrent interfaces before any redeploy, and a LIVE COMPARISON first -- the live module maydiffer from this source. Excluded until both are done.",
+        "2_CITIZEN/2_BloodshedMinter/05_BSD-SETS.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;the mint has happened, so it is not needed in normal operation. KEPT because it is the onlybulk-modification path for that collection if one is ever needed. Needs a REFACTOR to thecurrent interfaces before any redeploy, and a LIVE COMPARISON first -- the live module maydiffer from this source. Excluded until both are done.",
+        "2_CITIZEN/3_NosferatuMinter/01_NOSFERATU.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21).",
+        "2_CITIZEN/Stage_Z/01_DPL-UR.pact": "READS-ONLY deployer module, BLOCKED ON A LIVE READ (owner, 2026-09-21).",
+        "2_CITIZEN/Stage_Z/02_EXPLORER.pact": "WORK IN PROGRESS, read-only (owner, 2026-09-21).",
+        "2_CITIZEN/Stage_Z/AppReads/00_Ids.pact": "ENTITY-ID REGISTRY, NOT YET IN A ROUND (2026-09-24).",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/01_O-UI-ONE.pact": "HELD BACK (owner, 2026-09-24) -- read-layer migration in progress personally.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/02_O-UI-TWO.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/03_O-UI-THREE.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/04_O-UI-FOUR.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/07_O-UI-SEVEN.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/08_O-UI-EIGHT.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/09_O-UI-NINE.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/10_O-UI-TEN.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/12_O-UI-TWELVE.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/13_O-UI-THIRTEEN.pact": "LIVE as OUiThirteenV1, but in NO DEPLOY CHAIN -- deployed by hand.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact": "LIVE as OUiFifteenV2, in NO DEPLOY CHAIN -- deployed by hand like 13 and 14. CONFIRMED UNCHANGED for this round: `_livemodules.py --diff` reports no shape delta for it, and V67 touches 04_RPS and 08_DSA only. The new UI calls it serves (agency overlay, operator panel) are READS over functions it already carries.",
+        "2_CITIZEN/Stage_Z/AppReads/Pythia/01_P-UI-ONE.pact": "APPREADS, Pythia entity 1 -- shipped by PureV2/19, in no deploy chain."
+    }
+}
+
+ROUNDS["2026-12-v68-leg-classifier"] = {
+    "why": "THE COUNTERS NOW MAINTAIN THEMSELVES. One module, one new table, and the end of a class of defect that has produced three hand-written repair files.\n\nWHAT WAS WRONG. `unclaimed-count` gates the last-claimant dust sweep (`== 1`), and on mainnet it could not be reached: StoicismVault-VbI5pmK2CWEf|PVESTA stored unclaimed 28 and earning-leg-count 28 against 23 legs with a live weight and TEN with a positive claimable. Eleven lanes sat above their real claimant count. The cause was structural, not arithmetic: the three per-leg counters were maintained by scattered +/-1 calls at nine mutation sites, several of which never fired, AND `unclaimed-count` was re-derived from `earning-leg-count` at every inject -- so an error in the latter was not merely persistent, it was RE-INJECTED on every accrual. That is why PureV67's `04_MANUAL` repair survived exactly until the next inject. The module already admitted it in prose: *\"the sweep stalls, dust is RETAINED, and the figure corrects itself at the next stake.\"*\n\nTHE FIX IS ONE OWNER. `XI_2|ReclassifyLeg` books the difference between a leg's class BEFORE a mutation and AFTER it, and lives INSIDE the only three writes that exist (`WU_RpsUser|LastRps`, `WU_RpsUser|PendingRewards`, `WU_RpsUser|Weight`), so a caller cannot write a leg without booking it. O(1): a leg's class is a pure function of four scalars on its own row plus its lane row, and nothing about it consults any other user. The inject keeps its closed form -- it is the one event that legitimately flips N legs at once -- and is now correct because its input is.\n\nTHE SIDE-CAR TABLE IS WHY IT WORKS. A delta needs the state as it was BOOKED, and three of the four inputs are stored while the fourth, the DEB weight, lived only in AQP-SCORE and was read LIVE. The one unrecoverable fact was the one that mattered: the weight CROSSING ZERO is the transition the counters exist to record. `FVT|T|RPS|LegWeight` mirrors it, keyed (user, fvt, member) -- THREE parts, not four, because a weight cannot vary by reward lane and `earning-leg-count` has one entry per pair. Keying it per token booked one transition once per lane; measured as stored-earning 3 against 2 real legs. Its own table rather than a field on FVT|RPS|User for three reasons in order: that schema is in the SHARED interface and touching it bumps five interfaces and the whole AQP cluster; a new FIELD on 729 live rows is the migration Pact handles worst (`with-default-read` defaults an absent ROW, never an absent FIELD); and a `read` deserialises the whole row, so a wider FVT|RPS|User would tax every claimable computation for a value wanted once, at write time.\n\nTHE CLAMPS ARE GONE. Every bumper floored its decrement at zero, so a counter could absorb a wrong booking and could never report that it had. They are `enforce` now -- `XIv_2|` with a `;;Enforce:` line each. This is not extra strictness: the tripwire FIRED during development and caught a real missing increment (banking a positive pending makes a leg claimable, and nothing booked it), which a clamp would have hidden exactly as it hid the original.\n\nBLAST RADIUS IS ONE MODULE, measured rather than assumed. `XE_RefreshUserScoreDeb` is the only door to a stored DEB weight and all four of its call sites are inside 04_RPS; the ordinary stake mutates the score in the flow's PHASE 4 and returns to RPS at PHASE 5.1, which already receives `pool-id` and the settle plans. So the booking is internal, NO interface changes, no cascade. None of the signatures that changed is declared on AcquisitionRewardPerShareV17.\n\nPROVEN, NOT ASSERTED. `URHC_LaneCountersCoherent` derives all three counters from the legs and is asserted against the stored triple after every inject, stake, collect and evict -- [6.2.18] <<CTR-01..07>> and [6.2.4] <<CTRW-01..04>>. It also reports `mirror-drift`, the bypass detector: a stored weight disagreeing with the live one is a weight that moved outside the choke point, and it is asserted at 0. That assertion is the thing a caller-passed weight could never have supported, and it is the argument for the side-car. Verification is O(N) and lives ONLY in the REPL and the verifier -- maintenance is O(1) and must stay that way.\n\nAFTER DEPLOY, IN THIS ORDER. (1) `02_MANUAL_create-legweight-table.pact` -- its create-table is suppressed in 01 because the bundler suppresses per MODULE and RPS has seventeen tables that already exist (precedent: AQP-FVT.FVT|T|FarmTemplateBoost, V51). (2) `03_MANUAL_backfill-and-true-up.pact`, which DERIVES every figure ON CHAIN at execution time -- no precomputed constants, so nothing can go stale between reading and sending. It mirrors every pair's live weight and sets all three counters from the legs. Until it runs, an unmirrored pair simply books nothing; the system does not break, it stops healing. (3) `04_MANUAL_fix-below-share.pact`, unrelated to the counters: PureV67's PVESTA restitution wrote `pending-rewards` and left `below-share` at 0, so four StoicismVault claims would pay 100% Condensed to holders who are partly or wholly below their Dominance Point. Additive and clamped, because the live state moved during diagnosis. (4) Re-run 00_VERIFY and diff.",
+    "interfaces": [],
+    "also": [
+        "1_SOVEREIGN/STAGE_02/2_Core/03_AQP/04_RPS.pact"
+    ],
+    "new": [],
+    "extra": [],
+    "init": [],
+    "excluded": {
+        "1_SOVEREIGN/STAGE_01/2_Core/00_DPMF.pact": "ARCHIVE MODE (owner, 2026-09-21) -- never redeployed. Its surviving readers still namebumped interfaces, so the scoping selects it; this line is what keeps it out.",
+        "2_CITIZEN/6_OuronetBridge/03_CADUCEUS.pact": "STAGE 3, NOT STARTED (owner, 2026-09-21) -- not live.",
+        "2_CITIZEN/2_BloodshedMinter/01_BSD-L.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;the mint has happened, so it is not needed in normal operation. KEPT because it is the onlybulk-modification path for that collection if one is ever needed. Needs a REFACTOR to thecurrent interfaces before any redeploy, and a LIVE COMPARISON first -- the live module maydiffer from this source. Excluded until both are done.",
+        "2_CITIZEN/2_BloodshedMinter/02_BSD-E.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;the mint has happened, so it is not needed in normal operation. KEPT because it is the onlybulk-modification path for that collection if one is ever needed. Needs a REFACTOR to thecurrent interfaces before any redeploy, and a LIVE COMPARISON first -- the live module maydiffer from this source. Excluded until both are done.",
+        "2_CITIZEN/2_BloodshedMinter/03_BSD-R.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;the mint has happened, so it is not needed in normal operation. KEPT because it is the onlybulk-modification path for that collection if one is ever needed. Needs a REFACTOR to thecurrent interfaces before any redeploy, and a LIVE COMPARISON first -- the live module maydiffer from this source. Excluded until both are done.",
+        "2_CITIZEN/2_BloodshedMinter/04_BSD-C.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;the mint has happened, so it is not needed in normal operation. KEPT because it is the onlybulk-modification path for that collection if one is ever needed. Needs a REFACTOR to thecurrent interfaces before any redeploy, and a LIVE COMPARISON first -- the live module maydiffer from this source. Excluded until both are done.",
+        "2_CITIZEN/2_BloodshedMinter/05_BSD-SETS.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21). Deployed solely to bulk-mint its NFT collection;the mint has happened, so it is not needed in normal operation. KEPT because it is the onlybulk-modification path for that collection if one is ever needed. Needs a REFACTOR to thecurrent interfaces before any redeploy, and a LIVE COMPARISON first -- the live module maydiffer from this source. Excluded until both are done.",
+        "2_CITIZEN/3_NosferatuMinter/01_NOSFERATU.pact": "MINT-ONLY, JOB DONE (owner, 2026-09-21).",
+        "2_CITIZEN/Stage_Z/01_DPL-UR.pact": "READS-ONLY deployer module, BLOCKED ON A LIVE READ (owner, 2026-09-21).",
+        "2_CITIZEN/Stage_Z/02_EXPLORER.pact": "WORK IN PROGRESS, read-only (owner, 2026-09-21).",
+        "2_CITIZEN/Stage_Z/AppReads/00_Ids.pact": "ENTITY-ID REGISTRY, NOT YET IN A ROUND (2026-09-24).",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/01_O-UI-ONE.pact": "HELD BACK (owner, 2026-09-24) -- read-layer migration in progress personally.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/02_O-UI-TWO.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/03_O-UI-THREE.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/04_O-UI-FOUR.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/07_O-UI-SEVEN.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/08_O-UI-EIGHT.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/09_O-UI-NINE.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/10_O-UI-TEN.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/12_O-UI-TWELVE.pact": "HELD BACK with the rest of the folder.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/13_O-UI-THIRTEEN.pact": "LIVE as OUiThirteenV1, but in NO DEPLOY CHAIN -- deployed by hand.",
+        "2_CITIZEN/Stage_Z/AppReads/OuronetUI/15_O-UI-FIFTEEN.pact": "LIVE as OUiFifteenV2, in NO DEPLOY CHAIN -- deployed by hand like 13 and 14. CONFIRMED UNCHANGED for this round: `_livemodules.py --diff` reports no shape delta for it, and V67 touches 04_RPS and 08_DSA only. The new UI calls it serves (agency overlay, operator panel) are READS over functions it already carries.",
+        "2_CITIZEN/Stage_Z/AppReads/Pythia/01_P-UI-ONE.pact": "APPREADS, Pythia entity 1 -- shipped by PureV2/19, in no deploy chain."
+    }
+}
 
 
 def round_modules(rnd):
@@ -4908,8 +5143,9 @@ def plan(blocks, budget, maxbytes=DEFAULT_MAXBYTES, break_before=frozenset()):
                 # never ship and split transactions that did not need splitting. The emitted
                 # size is still checked FATALLY after writing -- this stays a proxy, and a
                 # proxy that is checked is allowed to be approximate.
-                size_of[p] = len(strip_comments(strip_repl(
-                    open(p, encoding="utf8", errors="replace").read(), p)).encode("utf8"))
+                size_of[p] = len(strip_docs_modules_only(strip_comments(strip_repl(
+                    open(p, encoding="utf8", errors="replace").read(), p)),
+                    os.path.relpath(p, ROOT)).encode("utf8"))
             t += size_of[p]
         return t
 
@@ -5247,6 +5483,81 @@ def strip_comments(src):
     return "\n".join(l for l in "".join(out).split("\n") if l.strip() != "") + "\n"
 
 
+def strip_docs(src):
+    """Remove `@doc "..."` metadata from MODULE blocks. Deploy space is for working code.
+
+    WHY, and the figure is the argument: `@doc` is 24.4% of the sovereign MODULE bytes that
+    reach the chain AFTER `;;` stripping -- 1,181 KB of 4,843 KB. Because the size charge grows
+    as the SEVENTH power of transaction size, removing a quarter of the bytes removes ~86% of
+    the size charge: a 320 KB transaction goes 454,068 -> 64,143 gas. The whole tree goes
+    7,408 KB raw -> 6,085 KB (`;;` only) -> 4,661 KB, and the round goes 20 transactions -> 15.
+    Owner ruling 2026-12-05: "they use deployment space for nothing which for what could be
+    working code."
+
+    Nothing on chain consumes it, which is what makes this safe rather than merely cheap:
+    `Deploy/OURONET-REGISTRY.json` carries no doc field, and `describe-module` is called ZERO
+    times across all 111 `.pact` files -- so no Pact code can observe the difference. The text
+    is not lost; it stays in `1_SOVEREIGN/`, which is the only place it ever lived, and
+    `Deploy/` is regenerated from there under a gate-fatal `--check`.
+
+    INTERFACES ARE DELIBERATELY LEFT ALONE, and this is not timidity -- it would BREAK THE
+    ROUND. `strip_live_interfaces()` md5s each interface block and compares it to a hash pinned
+    from the CHAIN. A deployed interface cannot be upgraded, so a live interface's bytes are
+    frozen forever; stripping one byte makes the pin mismatch and the tool exits with
+    "interface X has CHANGED", which is a false alarm that no re-pin can honestly fix (re-pinning
+    would ship modules against a contract the chain does not have -- that function says so).
+    Interfaces hold only 53 KB of `@doc` (12.1%), so the cost of exempting them is small. A
+    NEWLY BUMPED interface may be stripped once it is authored, since it is not yet on chain.
+    """
+    out, i, n, instr = [], 0, len(src), False
+    while i < n:
+        c = src[i]
+        if instr:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(src[i + 1]); i += 2; continue
+            if c == '"':
+                instr = False
+            i += 1
+            continue
+        if c == '"':
+            instr = True; out.append(c); i += 1; continue
+        if c == "@" and src.startswith("@doc", i) and not (
+                i and (src[i - 1].isalnum() or src[i - 1] in "-|_")):
+            j = i + 4
+            while j < n and src[j] in " \t\r\n":
+                j += 1
+            if j < n and src[j] == '"':
+                k = j + 1
+                while k < n and src[k] != '"':
+                    k += 2 if src[k] == "\\" else 1
+                i = k + 1
+                # swallow trailing blank space left on the line
+                while i < n and src[i] in " \t":
+                    i += 1
+                continue
+        out.append(c); i += 1
+    txt = "".join(out)
+    return "\n".join(l for l in txt.split("\n") if l.strip() != "") + "\n"
+
+
+def strip_docs_modules_only(code, rel):
+    """Apply strip_docs to each top-level `(module ...)` form, leaving interfaces verbatim."""
+    from _pactlex import balanced
+    out, i, n = [], 0, len(code)
+    for m in re.finditer(r'^\(module\s+[A-Za-z0-9|_-]+', code, re.M):
+        if m.start() < i:
+            continue
+        end = balanced(code, m.start())
+        if end < 0:
+            sys.exit(f"_deploybundle: unbalanced module in {rel}")
+        out.append(code[i:m.start()])
+        out.append(strip_docs(code[m.start():end + 1]))
+        i = end + 1
+    out.append(code[i:])
+    return "".join(out)
+
+
 def strip_repl(src, path):
     """Remove every `REPL_*` defun -- interface declaration and module body alike."""
     out, removed = src, []
@@ -5345,30 +5656,91 @@ DEPLOYABLE_RE = re.compile(r'^\((interface|module)\s+([A-Za-z0-9|_\-\.]+)', re.M
 # instruction to version-bump instead. An unversioned interface that changes has exactly one
 # correct answer, and it is not "skip it".
 LIVE_INTERFACES = {
-    # PureV62, pinned 2026-12-04 the same day it shipped -- the step whose OMISSION after V60
-    # cost V62 its first cut. `04_TS02-C3.pact` co-hosts nothing of this, but `08b_EVCT.pact`
-    # does, and the next round to ship that file for any reason would re-emit a live interface
-    # and abort at transaction 01. Verified byte-identical to chain before pinning (2868 B).
-    "AcquisitionRewardEvictionV4": "ac9c42fb3f9cd875e2a1216b06910671",
 
-    # PureV60's THREE, pinned 2026-12-04 — the round shipped that evening and every one of them
-    # is now on chain. THIS IS THE STEP THAT IS EASY TO MISS AND FAILS LOUDLY ONE ROUND LATER:
-    # the next round to ship a file that CO-HOSTS one of these re-emits the interface, and Pact
-    # refuses to upgrade an interface, so transaction 01 aborts and the whole round deploys
-    # nothing. V62 hit exactly that — it ships `04_TS02-C3.pact` for an unrelated reason
-    # (AcquisitionRewardEvictionV4) and died on
+    # PureV65's NINETEEN, pinned 2026-12-05 the day it shipped, straight after
+    # `_liveinterfaces.py --seal` confirmed all 19 live and 67 modules on chain. THIS IS THE
+    # STEP THAT IS EASY TO MISS AND FAILS ONE ROUND LATER: the next round to ship a file that
+    # CO-HOSTS one of these re-emits the interface, and Pact refuses to upgrade an interface,
+    # so transaction 01 aborts and the round deploys nothing. V62 died exactly that way on
+    # `TalosStageTwo_ClientThreeV17`.
     #
-    #     Interface cannot be upgraded: ouronet-ns.TalosStageTwo_ClientThreeV17
-    #
-    # caught by `_livesandbox.py` replaying against live content, which is the only check that
-    # models "what the chain has RIGHT NOW". No offline check can: the tree is self-consistent.
-    #
-    # VERIFIED BOTH WAYS BEFORE PINNING, as this registry's own discipline requires —
-    # `describe-module` against the chain is byte-identical to the tree block for all three
-    # (25,578 B / 8,607 B / 7,375 B). A pin is a claim that the chain already has this exact
-    # text; pinning without checking ships a module against a contract the chain does not have.
-    "TalosStageTwo_ClientThreeV17": "056009361d5549b4c5095625a9c9ab22",
-    "DsaV9":                        "ce8239e42fbda8e3bcdbc0a9a8c22f12",
+    # `Bloodshed` is live and is deliberately NOT here. Its tree text DIFFERS from chain and
+    # its files are excluded from the round (mint-only, job done), so it was not redeployed --
+    # pinning the tree's hash would ship modules against a contract the chain does not have,
+    # which is what `strip_live_interfaces` warns against in its own refusal message.
+    "AcquisitionFarmsVaultsTreasuriesV13": "3d303e9fa61e9fbcb0f18b9bd04c5d9c",
+    "AcquisitionPoolsV6": "65ead8eebdd7a26e2b214ca03a49b614",
+    "AcquisitionRewardCostsV5": "c26dc998296cd4184700093b9aee7fb1",
+    "AcquisitionRewardEvictionV5": "83a8ed116c8d1aaf315d7eb20cee5d7e",
+    "AcquisitionRewardPerShareV17": "50532ab1ace9cfc8379f6caf273eafac",
+    "AcquisitionScoresV16": "8741c319596da44cb005c0a7b81494fb",
+    "AcquisitionVacateV13": "13fc7a9ce6cd48e0f75f3c73ae2360d9",
+    "DemiourgosPactOrtoFungibleV4": "49bce44880fd29b46c492faacb829b1d",
+    "DemiourgosPactTrueFungibleV5": "047115563f63f7fe74a974e642e1068c",
+    "DpdcCreateV4": "415bbdf84d1c8f36127150a06c6c764b",
+    "DpdcManagementV4": "a7e3933b7221b1d135138c40ca2236ea",
+    "DpdcV4": "97da2440da9009dcf9ab7eed7b61cdb6",
+    "DsaV10": "f7592ae37584515b8e21f1e89a239353",
+    "EquityV7": "a6c7d94202ec3b4910c556a1950a1d38",
+    "KBunniesV1": "8fa8d162694f8ce3a0cbc68a151802ef",
+    "OuronetDalosV4": "227ebed4e3d7f93061f22679e17129f4",
+    "StoicIcoV1": "fafc6a073debd8e2e6460e07598be1e9",
+    "TalosStageTwo_ClientOneV7": "69280bc938ebd5134fd6ef2187a1d713",
+    "TalosStageTwo_ClientTwoV4": "50586508a3fd6f3c2cc2d196de81ebed",
+
+    # PINNED 2026-12-05 -- 38 interfaces that are LIVE ON CHAIN and were NEVER PINNED.
+    # The gap was invisible until this round, because an unpinned live interface is only
+    # re-emitted when some file that CO-HOSTS it ships, and every earlier round was narrow
+    # enough to miss these. This one ships 70 modules, so `_livesandbox` died at
+    # transaction 01 re-emitting `BrandingV3` -- Pact cannot upgrade an interface.
+    # Derived by comparing each tree interface against `Deploy/.live-source-cache.json`
+    # (chain `describe-module` output), NOT by trusting the tree: 424 interfaces are live,
+    # 86 of those are also in the tree, and 39 of the 86 had no pin. `Bloodshed` is the
+    # 39th and is deliberately NOT pinned -- its tree text DIFFERS from chain, so pinning
+    # it would ship a module against a contract the chain does not have. Its files are
+    # excluded from the round anyway (mint-only, job done).
+    "AcquisitionSchemasV10": "fcda15f0bff30338474cd4969f859b3a",
+    "AutostakeUsageV5": "a4ea16be2de079628e68b83198ab60aa",
+    "BrandingUsagePrimaryV4": "3eff42d910f337426e41d9e725926331",
+    "BrandingUsageTertiaryV4": "e037508a4d0b6a5d4115e9030f390625",
+    "BrandingV3": "8a0c03fd14adfa73cf644bd5c3231a6f",
+    "BreadthFirstSearchV2": "83bf496b981440968b8b6949e0f8622a",
+    "CodexV5": "2326159a40ddb4d594df699dc11129f5",
+    "DiaStoaPidV2": "5b9d9e4487f13cd5d8c65ba2309711f4",
+    "DpdcFragmentsV4": "7b013168c7f8df56789d3cb3172ba42d",
+    "DpdcIssueV4": "bd5a486854406f7a92a7cae5d74a4ecf",
+    "DpdcRolesV3": "754b2572aff84685c6a0569bcf55dd3e",
+    "DpdcSetsV3": "3b98aded34859791e751aaab335af29e",
+    "DpdcTransferV3": "6262530c6b9373b41932fed6ba4f51a4",
+    "InfoOneV6": "174494b9d69845143f67e32f78260be6",
+    "InfoTwoV4": "f52c37cf5cd53b2a618fa0a1715b9648",
+    "OUiOneV1": "bb5272742a7195dece3bab84b2c37c84",
+    "OUiTwelveV1": "46813142de7c57628c61ecb5165b1c23",
+    "OUiTwoV1": "440d0813fbd26c264ec503f83518f3e3",
+    "OuronetConstantsV2": "edf514bce10ea522bcf46bed49e03911",
+    "OuronetDecimalsV2": "8d9aa5354438b3d2127d7d6239ea9252",
+    "OuronetGasStationV2": "8247e40823c44d709e91007726599dbb",
+    "OuronetGuardsV2": "8b6727b6a0ce781c4e141d9eadb5ea16",
+    "OuronetIdsV1": "3ebbe9559198bf0466922cc4c8a54286",
+    "OuronetIntegersV2": "e84e145227de90bc1586f41ee9664243",
+    "ReservedAccountsV2": "c7be24183403c3874d0d4fdffbd22474",
+    "SaleCustodiansV4": "f0eafacd5f9aad5b8313c4f695d8266a",
+    "SaleSnakesV4": "d52d4ab631bae29e9d491a5df3b7894d",
+    "StoicPayV5": "c550ebbfcee0ef63499174119eab3502",
+    "StringProcessorV2": "515a8111aaa0e5ce1bd867a206fd44c4",
+    "SwapTracerV4": "0071e1e7dd04de41f7a6bd9f427df78c",
+    "SwapperLiquidityV4": "00918ce0715e599faa677114e70f39d0",
+    "TalosStageOne_ClientFourV10": "358b7e22e71854af195f1c32320f2fd7",
+    "TalosStageOne_ClientOneV4": "8f776aae475574903703d69b31d7ec87",
+    "TalosStageOne_ClientPactsV6": "9aad78ae245536e954996c65b539f6cf",
+    "UtilityAtsV3": "49793427ac1c2f8d9ebe94d366d4fb2d",
+    "UtilityDptfV2": "53bb60841b8b033aaa01ce032a2c71e3",
+    "UtilitySwpV3": "48bcb1f464ef2b0f37e155a49c25695d",
+    "UtilityVstV3": "c11bb7ecbc4267507cc5ae2d1b017ffa",
+
+
+
+
     "AcquisitionPoolBootV4":        "5895a056ae34fb4843d0ff2cc9f8af4b",
 
     # LANDED IN PureV31, 2026-11-22, and pinned here because V32 ships the FILE that hosts it.
@@ -5387,35 +5759,9 @@ LIVE_INTERFACES = {
     "OuronetInfoV4":       "ef6c9bff45f2ca1f9fc593943af321d3",
     "StoaLiquidStakingV5": "148a80891d27a0b595a95ce16ef18ef5",
 
-    # PureV47, 2026-11-27. CO-HOSTED beside the FVT module in `05_FVT.pact`, and UNCHANGED --
-    # the round adds a `dsa-family-id` enforce inside two defcaps, which no interface declares.
-    # Verified both ways before pinning, as this registry's discipline requires:
-    # `(at "code" (describe-module "ouronet-ns.AcquisitionFarmsVaultsTreasuriesV10"))` is 19,175
-    # bytes and BYTE-IDENTICAL to the tree block, not one character different. Caught by
-    # `_liveinterfaces.py --check` against the assembled round, which is the only thing that
-    # looks -- the gate is offline and cannot. Unpinned, transaction 02 aborts and deploys
-    # NOTHING, which is the trap V45 hit with `AcquisitionRewardPerShareV14` and V26 hit with
-    # `AcquisitionAnchorsV3`. Third time for this exact shape; the check is why it is cheap now.
-    "AcquisitionFarmsVaultsTreasuriesV10": "982b3012d7cb696c117ba26420fb5c06",
 
-    # PureV52, 2026-12-01. CO-HOSTED beside the AQP-RPSC module in `04b_RPSC.pact`, and
-    # UNCHANGED. Verified both ways before pinning, as this registry's discipline requires:
-    # `(at "code" (describe-module "ouronet-ns.AcquisitionRewardCostsV4"))` is 4,449 bytes and
-    # BYTE-IDENTICAL to the tree block. Caught by `_liveinterfaces.py --check` against the
-    # assembled round -- it reported "EMITTED BUT LIVE ... THIS TRANSACTION WILL ABORT AND
-    # DEPLOY NOTHING", which is transaction 05 of this round and AQP-RPSC with it.
-    #
-    # AND THE REASON IT IS UNCHANGED IS WORTH STATING, because it looks wrong. AQP-RPSC GAINED
-    # SIX FUNCTIONS this round (the cut that moved `URC_FvtHasAnyMemberLink`,
-    # `URC_FvtUserStaleMemberCount`, `URC_StreamStatus`,
-    # `URC_StakeScoreDeltaSumForClasses`, `URC_TierBiggest` out of RPS, plus the new
-    # `URC_LiveClaimableSplit`) and NONE of them is declared in the interface -- confirmed by
-    # grep, not assumed. That is a deliberate MODULE-ONLY exposure and it is forced, not
-    # chosen: V4 is live and an interface cannot be changed, so the alternatives were a V5 bump
-    # with its own cascade for a contract that did not change, or this. HOW-DEPLOY-ROUNDS-WORK.md
-    # item 3 states the rule it rests on -- "a module may expose MORE than its interface
-    # declares, and may not expose less".
-    "AcquisitionRewardCostsV4": "0928f676d4f910f77d6f92fc65cbdc1a",
+
+
 
     # PureV48, 2026-11-27. BOTH are CO-HOSTED beside the U|DALOS module in `08_U_DALOS.pact`,
     # which that round ships as `extra` for a BODY-ONLY change to `UC_StageTwoEmissionSplit`.
@@ -5467,17 +5813,17 @@ LIVE_INTERFACES = {
     # against the generated round before anything was sent; without it this was transaction 01
     # aborting on chain for the second round running.
     "IgnisCollectorV4": "cd823a704a5f6a82cba270d8bd49fdb8",
-    "OuronetInfoV3": "7ddb056871b605d3a752f5160c0949dc",
 
-    "AcquisitionSchemasV4": "e07740d299f7d547009e6af3d46f4a31",
-    "AcquisitionScoresV6": "7c30a230db8dba26a3bfa7f9d44c7e93",
-    "AcquisitionRewardPerShareV7": "0e1f85609780a3a284aa8cd68a2b5b7b",
-    "AcquisitionFarmsVaultsTreasuriesV7": "25d1abb7de350997e150b5f907577586",
-    "AcquisitionVacateV5": "fdecd09e87fcb29b4e60513af876acb4",
-    "AcquisitionRewardEvictionV2": "4c32cf402fcb41ffa47751c4a5bd7267",
 
-    "AcquisitionAnchorsV3": "4b6852c62fea2c76d4eb41b12562bb1b",
-    "AcquisitionRewardCostsV1": "9deaed14927b6d446e4dc17c272cdccb",
+
+
+
+
+
+
+
+
+
 
     # BULK ADD 2026-11-04, for the 7.22 + 7.23 round (PureV20). Same shape as the PureV10 add
     # above and found the same way -- a live sequential simulation, not this repo's gate. The
@@ -5496,14 +5842,10 @@ LIVE_INTERFACES = {
     # normalised to the block in the tree. All nine matched exactly, which is the only thing
     # that makes a skip safe -- see the fatal path in `strip_live_interfaces`.
     "PythiaLedgerV4":              "a7a553a7e5d8c2106ed1cbe88f63cda7",
-    "TalosStageOne_ClientOneV3":   "2af24c22b97880a279653c3284f4759a",
-    "TalosStageOne_ClientFourV9":  "b92f76bedd0a320b2ed327afe55f585e",
+
+
     "DemiourgosLaunchpadV3":       "564c626fbaf69a2d935f5a9971f18b1d",
-    # AcquisitionRewardEvictionV1 was pinned here until 2026-11-08, when B2's bulking added
-    # five UC_ declarations to it. A deployed interface cannot be upgraded in Pact, so it was
-    # version-bumped to V2 and UNPINNED rather than re-pinned -- re-pinning the new hash would
-    # ship AQP-EVCT, AQP-INFO and TS02-C3 against a contract the chain does not have.
-    "TalosStageTwo_ClientThreeV7": "64ee31658d2ed73e92ca7114f7663cae",
+
     # ADDED 2026-11-08, and it would otherwise have KILLED THE V26 ROUND ON CHAIN. AQP-FVT's
     # interface was never pinned here, so the planner emitted it inside the FVT transaction --
     # but `describe-module "ouronet-ns.AcquisitionFarmsVaultsTreasuriesV6"` SUCCEEDS, so it is
@@ -5522,95 +5864,16 @@ LIVE_INTERFACES = {
     # re-pinning the new hash ships every FVT consumer against a contract the chain does not have.
 
     "TalosStageTwo_DemiPadV4":     "c5d626e68be654a365e4f7ace55fbc75",
-    "InfoTwoV3":                   "fff307a398a819eb635103b86a6ed1e0",
-    "OUiThreeV2":                  "2882950784079ea3f45600bb020f5a0d",
-    # ADDED 2026-11-06 for PureV21, and its absence is why that round's first generation
-    # re-sent a live interface. `OuronetDalosV3` has been on chain since the V20-era rounds --
-    # it is listed in an earlier round's `interfaces` (a BUMP record), which is a different
-    # table and does not strip anything. The round carries 01_DALOS.pact for a one-line body
-    # fix, the file declares this interface, and nothing removed it: Pact answers
-    # `Interface cannot be upgraded: ouronet-ns.OuronetDalosV3`.
-    #
-    # THE HASH IS VERIFIED AGAINST THE CHAIN, not computed and trusted. `describe-module
-    # "ouronet-ns.OuronetDalosV3"` returns 11,475 bytes; the repo block is 11,475 bytes and
-    # BYTE-IDENTICAL. That is what this entry asserts -- "already deployed and unchanged" --
-    # so pinning a hash without that comparison would ship a module against a contract the
-    # chain may not have, which is exactly what the sys.exit below exists to prevent.
-    "OuronetDalosV3":              "090169b3b4cff3e8be47446cc14dd563",
-    # BULK ADD 2026-11-07 for PureV23 (equity company governance). Two interfaces BUMP this
-    # round -- `EquityV4`->`V5` and `TalosStageTwo_ClientOneV3`->`V4` -- and a bump drags the
-    # whole FILE in, plus the files of every module that only rebinds a modref. Seven
-    # already-live interfaces are co-hosted in those files and would be re-declared.
-    #
-    # EVERY ONE VERIFIED AGAINST THE CHAIN, not against the repo and not against git:
-    # `(at "code" (describe-module "ouronet-ns.<name>"))` on node2, whitespace-normalised and
-    # compared to the block in the tree. All seven matched, at the byte lengths below.
-    #
-    # THE PINNED HASH IS NOT THAT COMPARISON. `strip_live_interfaces` md5s the block AS EMITTED,
-    # with its original whitespace, so these come from the tool's own `want is None` discovery
-    # pass. The first cut pinned the whitespace-NORMALISED hashes from the chain check and the
-    # tool refused them -- correctly, and that is the guard doing its job: a hash that happens to
-    # be computed differently is indistinguishable from an interface that drifted.
-    # The chain comparison is what makes the skip SAFE; the pin is what keeps it honest later.
-    "DpdcManagementV3":          "12d2de20c2f5a85b0b3135f764195648",   # 5,849 bytes
-    "AcquisitionPoolsV3":        "f5688455f6b40fe2cf4507324c489144",   # 16,761
-    "AcquisitionScoresV5":       "01dac63e03e1e053845745d6c0dcc268",   # 17,028
-    "TalosStageTwo_ClientTwoV3": "131cb092c90ff67abd3941841a7bbde5",   # 9,966
-    "SaleSnakesV3":              "ba8a444e8d6c358e07a7e23f884f7913",   # 2,207
-    "SaleCustodiansV3":          "f8be2bf45caa1f2b44816cc301604020",   # 2,252
-    "DpdcCreateV3":              "cfd4d71e86cf112cb32cb16f604032a1",   # 4,651
 
-    # BULK ADD 2026-10-12, found by the interface-membership sweep's PureV10 round the hard way
-    # -- a real wallet simulation against mainnet, not this repo's own gate (which builds a
-    # chain from scratch, where declaring these for the first time is fine; only a live
-    # simulation can see "this is already there"). 36 modules needed their OWN interface
-    # bumped, and every one of those modules' FILES also co-host unrelated interfaces that
-    # were already live and unchanged -- 39 of them, discovered by diffing this round's
-    # `Deploy/PureV10/*.pact` against the 38 newly-bumped names. Two were investigated
-    # separately rather than added here (neither belongs in this dict -- do not copy this
-    # pattern for them without re-deriving the reasoning):
-    #   EquityV3  -- IS live (confirmed directly, `describe-module "ouronet-ns.EQUITY"`,
-    #     hash-matched against the cache so not drift -- an EARLIER reading here said "NOT
-    #     live" and that reading was simply wrong, caught by `_chaintxsim.py`'s full-round
-    #     replay self-colliding on it). But its OWN body references `IgnisCollectorV4`, same as
-    #     the 21 second-order-cascade interfaces above `round_modules()`'s `interfaces` list
-    #     names -- so it needed a REAL bump (`EquityV3` -> `EquityV4`) via `_ifacecascade.py`,
-    #     not a LIVE_INTERFACES entry. `EquityV4` is what ships this round.
-    #   InfoTwoV2 -- RESOLVED, also via the cascade: it references `SparksV2` (itself a
-    #     second-order-cascade interface), so its live status WAS resolvable after all -- it
-    #     needed a real bump too (now `InfoTwoV4`, after two cascade waves), not a skip.
-    #
-    # Confidence varies by entry and is worth knowing before trusting one blindly:
-    #   34 of the 37 below are CONFIRMED against `Deploy/LIVE-MODULES.json` (a `describe-
-    #     module` snapshot dated 2026-09-29) -- the interface appears in some ALREADY-
-    #     deployed module's own `interfaces` list, which Pact populated from the chain.
-    #   `DpofUdcV2` is NOT in that snapshot (nothing currently IMPLEMENTS it, so
-    #     `describe-module` never surfaces it), but `02_TS01-C1.pact` and
-    #     `02_INFO-ONE+.pact` -- both already-live modules -- type-reference
-    #     `object{DpofUdcV2.RemovableNonces}`, which could not have compiled when THEY were
-    #     deployed unless `DpofUdcV2` already existed on chain at that time.
-    #   `OUiThirteenV1` / `OUiFourteenV1` are NOT in the snapshot either (AppReads pages were
-    #     added to the probe's module list after 2026-09-29), but `Deploy/MANIFEST.md`
-    #     already carries a specific, independently-verified claim for both (shipped in
-    #     `PureV2/33` and `PureV3/08`+`PureV4/06` respectively, the second confirmed by a live
-    #     read: `URH_AQP|AllPoolIds` returning 7 only if that transaction ran).
-    # The hash is still the safety net regardless of how an entry got here: a LOCAL edit to
-    # any of these interfaces after this pin changes the hash and the tool refuses to guess.
-    # ADDED 2026-10-26 for the V15 RPS round, and found the way the two blocks above were:
-    # a REAL `/local` simulation (`_chainsim.py --round Deploy/PureV15`) failed batch 1 with
-    # `Interface cannot be upgraded: ouronet-ns.AcquisitionRewardPerShareV4`. The gate could
-    # not see it -- it builds a chain from scratch, where declaring these the first time is
-    # correct; only a live call knows they are already there.
-    #
-    # All five shipped in the V13/V14 rounds and all five are CONFIRMED live by a direct
-    # `describe-module "ouronet-ns.<name>"` against mainnet on 2026-10-26, not inferred from
-    # a snapshot. The V15 round changes two function BODIES in RPS and removes one dead
-    # internal; it touches no interface, which is why these are skips rather than bumps.
-    "AcquisitionRewardPerShareV4": "f8048d31ba41d24e5569a7c776c7bf26",
-    "AcquisitionFarmsVaultsTreasuriesV4": "326f1113e75af8805cf99f9fd824b2c3",
-    "AcquisitionVacateV4": "2265ecf7435d9c732925555c2463b736",
+    "OUiThreeV2":                  "2882950784079ea3f45600bb020f5a0d",
+
+   # 4,651
+
+
+
+
     "AqpMtxV2": "f575e2edbb5004fe9c646fed6f20f6db",
-    "DsaV3": "a59a37539bb19328986cc6a89cdd0ea0",
+
     "OuronetPolicyV2": "a603c72b5e4bfa670ba65c200b3e5e68",
     "DpofUdcV2": "fea68286aeae9e59d58e34ffe9a5ddd1",
     "OUiNineV2": "0b71b875644e2fdbfcf8c3e292abf970",
@@ -5622,45 +5885,15 @@ LIVE_INTERFACES = {
     "DpdcUdcV2": "f3974b9390c4e043c5dc6229ca7a1100",
     "OUiTenV1": "f252ddbea4c7f5fa8bb2584dcba78650",
     "OUiThirteenV1": "6f8dd96407ea0cccfdac56cf2bebcc4d",
-    "OUiFourteenV1": "1ab48db4b4cbac74320d98d463f7f9b5",
-    "AqpMtxV1": "e4bf6c7eb90c394d333094182b80e7fb",
+
+
     "OUiFourV1": "5fdeec8523caff7b266966af6ffe37c9",
     "CitizenLaunchpadTalosV1": "3a69b8ca0e4fc3c0e514c32f947d019f",
-    "AcquisitionPoolBootV1": "84152db1d6336d1a4e05e3c7f1ce2b09",
-    "DispenserV2": "07f7194b1f4d36a86d997f218fba27db",
-    # ADDED 2026-10-29 for the V17 eviction round, and the five below are the SUCCESSORS of
-    # entries already in this dict -- `AcquisitionPoolBootV1` and `DispenserV2` are two lines
-    # up. That is the tell: these names were bumped by the 2026-10-12 interface-membership
-    # cascade and SHIPPED by PureV10/V13/V14, so the tree's current names are now the live ones
-    # and a round that re-emits them aborts with `Interface cannot be upgraded`. The predecessor
-    # entries stay, because `strip_live_interfaces` matches by name and a name no longer in the
-    # tree simply never matches.
-    #
-    # CONFIRMED, not assumed, by the method this dict's own comment calls CONFIRMED: each one
-    # appears in an ALREADY-DEPLOYED module's `interfaces` list in `Deploy/LIVE-MODULES.json`,
-    # which Pact populated from `describe-module` against the chain --
-    # OuroborosV3 in OUROBOROS, TalosStageOne_ClientTwoV3 in TS01-C2, InfoOneV3 in INFO-ONE,
-    # AcquisitionPoolBootV2 in AQP-BOOT, DispenserV3 in DSP. None of the five is touched by this
-    # round; they are co-hosted in files whose MODULES have to redeploy because
-    # `AutostakeUsageV3 -> V4` reached them, which is the same shape as the 2026-10-12 bulk add.
-    "OuroborosV3": "500137b57698add66440eff63eca6271",
-    # REMOVED 2026-11-18 by the Blessed <B|> cascade -- BOTH must now SHIP, not be stripped.
-    #
-    #   TalosStageOne_ClientTwoV3  -> V4, because it gained VST|C_CreateBlessedLink / VST|C_Bless.
-    #   InfoOneV3                  -> V4, because its body names DemiourgosPactTrueFungibleV4.
-    #
-    # A PIN MEANS "UNCHANGED, SO STRIP AND SKIP". Leaving either here would strip a CHANGED
-    # interface from the round, and every module in that round would then deploy against a
-    # contract the chain does not have -- which is worse than the abort it is meant to prevent,
-    # because it does not fail loudly.
-    #
-    # InfoOneV3 WAS CAUGHT BY THIS FILE'S OWN md5 CHECK AND BY NOTHING ELSE.
-    # `_ifacecascade.py` missed it: its SEED_38 is hardcoded to the 2026-10-12 sweep's seed
-    # wave, InfoOneV3 is a MEMBER of that set, and a member is treated as already-handled
-    # rather than as a candidate. That is correct for the sweep it was written for and wrong
-    # for every cascade after it. See the note added at SEED_38.
-    "AcquisitionPoolBootV2": "228080b382a6b1475bcf0b1ef327d12f",
-    "DispenserV3": "748c97e552905b0d817c4d9cde1d43f2",
+
+
+
+
+
     # REMOVED 2026-10-12 (second pass): OuronetInfoV2, BrandingUsagePrimaryV2,
     # DemiourgosPactTrueFungibleV2, TrueFungibleTransferV2, OuroborosV2, SwapperLiquidityV2,
     # BrandingUsageSecondaryV2, SwapperLiquidityClientV2, TalosStageOne_ClientOneV2,
@@ -5680,92 +5913,32 @@ LIVE_INTERFACES = {
     # they no longer exist under their old names in the tree for `strip_live_interfaces` to
     # even match. See `Deploy/PureV10/README.md` for the full account.
 
-    # ADDED 2026-11-18 for the V28 Blessed round, and found by `_liveinterfaces.py --check`
-    # against the ASSEMBLED round rather than by reasoning about it -- 11 emitted-but-already-
-    # live, reported in under a second.
-    #
-    # ALL TEN ARE `identical: true` IN `Deploy/LIVE-INTERFACES.json`, which is a byte comparison
-    # against `(at "code" (describe-module ...))`, not a signature comparison. That distinction
-    # is the whole safety argument for a pin: an interface whose SIGNATURES match but whose bytes
-    # differ is a judgement call, and one whose bytes are identical is not. None of these needed
-    # a bump; each is co-hosted in a file the cascade dragged into the round for its NEIGHBOUR's
-    # sake -- `08_ATS.pact` hosts AutostakeV4 and AutostakeComputerV3 beside the ATS module,
-    # `15_SWP.pact` hosts SwapperV5, and so on.
-    #
-    # THE ELEVENTH WAS NOT PINNED, AND THAT IS THE ENTRY WORTH READING. `SwapperMtxV5` was also
-    # emitted-but-live, and the same report said `SIGNATURES DIFFER ... needs a VERSION BUMP`:
-    # its own `UR_PoolState` declares `object{SwapperLiquidityV3.PoolState}`, which the Blessed
-    # cascade rewrote to V4. Pinning it would have shipped MTX-SWP and TS01-P against a contract
-    # the chain does not have -- silently, which is worse than the abort a pin prevents. It was
-    # bumped to `SwapperMtxV6` instead, and `_ifacecascade.py`'s hardcoded seed (which could not
-    # propose it) was replaced with a derived one in the same change.
-    # ADDED 2026-11-23 for the V35 DSA-enumerator round. `08_DSA.pact` bumps DsaV4 -> V5, which
-    # drags `04_TS02-C3.pact` in for its eleven modrefs -- and that file CO-HOSTS
-    # TalosStageTwo_ClientThreeV10, live since V31 and untouched by this round.
-    #
-    # `identical: true` in Deploy/LIVE-INTERFACES.json -- a BYTE comparison against
-    # `(at "code" (describe-module …))`, 23,772 B on both sides, not merely a signature match.
-    # That distinction is the whole safety argument for a pin, and it is the one that failed on
-    # `SwapperMtxV5` in V28: live, signatures APPARENTLY fine, bytes different, and it needed a
-    # bump instead. Checked here before pinning rather than after.
-    "TalosStageTwo_ClientThreeV10":        "d4361dde23900fa4022cc8b04f38efca",   # 23,772 B
+   # 23,772 B
     "AutostakeComputerV3":                 "40f951f8e494bee66d0317036bc46f34",   #  2,884 B
     "AutostakeV4":                         "fd424c9fb14a4c37300c39f94dfa1ecd",   # 14,725
-    "DemiourgosPactOrtoFungibleV3":        "cabf80a94f797008d2a2a18ff0107853",   # 14,966
+   # 14,966
     "DpdcNonceV3":                         "04197fa93a5fca269ecb9193de653fe4",   #  4,000
-    "DpdcV3":                              "378dd29992c8af2ffa3dc21c97363342",   # 12,354
+   # 12,354
     "PythiaV7":                            "840c32dc143ba25c29143ceb80ee35a9",   #  6,004
-    "StoaLiquidStakingV3":                 "b94734f05c22ed6d7376b544e0737dec",   #  3,636
+   #  3,636
     "SwapperIssueV5":                      "4daccf552fdbaaa348973764e1b78d14",   # 13,302
     "SwapperUsageV4":                      "bf87e6b2dbe7401aa0235feed6806e98",   #  9,854
     "SwapperV5":                           "34784f3deae020b4b31c1d603a7ca583",   #  9,711
 
-    # ADDED 2026-11-18 for the V29 repurpose round. All five SHIPPED IN V28 THREE HOURS EARLIER,
-    # which is the shortest gap yet between an interface going live and this registry needing to
-    # know -- and the reason the entry exists is unchanged since V26: a bump drags the whole FILE
-    # into the round, and these are the unrelated interfaces co-hosted in those files.
-    #   02_deploy.pact  TS01-C2 bumps  -> drags SWPLC + MTX-SWP, hence three of the five
-    #   04_deploy.pact  AQP-FVT names VestingV5 -> drags AcquisitionFarmsVaultsTreasuriesV8
-    #   05_deploy.pact  DEMIPAD-SPARK names InfoOneV5 -> drags SparksV4
-    # CONFIRMED UNCHANGED, not assumed: `_liveinterfaces.py --check` against the assembled
-    # PureV29 reports all five as EMITTED BUT LIVE with ZERO in the SIGNATURES DIFFER column, so
-    # each is a skip rather than a bump. That distinction is what `SwapperMtxV5` got wrong one
-    # round ago, where pinning would have shipped modules against a contract the chain lacks.
-    # ADDED 2026-11-18 for the V30 de-event round. Both went live in V28/V29 and NEITHER
-    # changed: V30 removes `@event` from capabilities in the MODULE bodies, and an interface
-    # declares no capability bodies, so the interface text is byte-identical to what shipped.
-    # Confirmed rather than assumed -- `_liveinterfaces.py --check` reports both as EMITTED
-    # BUT LIVE with ZERO in the SIGNATURES DIFFER column, which is the distinction between a
-    # safe pin and the `SwapperMtxV5` mistake (pinning a CHANGED interface ships modules
-    # against a contract the chain does not have, silently).
-    "AcquisitionScoresV8":                  "2da68de3b9b364260eec150296d50a17",
+
     "VestingV5":                            "e9b42e0bd129248ab1ded5bee4c56255",
-    "AcquisitionFarmsVaultsTreasuriesV8":   "83fb2a7c29900b7e0d3f17e59d0753d0",
+
     "BrandingUsageSecondaryV4":             "9eb782d4867620462c56d3a823c2f146",
     "SparksV4":                             "627b44180c4a1d3290b8cfcd80769886",
     "SwapperLiquidityClientV4":             "92f0ffaae45f8970f81a482371f571db",
     "SwapperMtxV6":                         "1038b770ad051cb24b466965b49afee9",
 
-    # ADDED 2026-11-22 for V31, and this is THE BACKLOG BECOMING FATAL for the third recorded
-    # time, in the shape this registry's own header predicts: a round drags in whole FILES, and
-    # every unrelated interface co-hosted in one comes along for the ride. V31 bumps five
-    # interfaces whose cascade reaches 22 modules; these NINE live in those modules' files, have
-    # been on chain for rounds, and changed nothing. All nine were reported by
-    # `_liveinterfaces.py --check` AGAINST THE GENERATED ROUND, before anything was sent --
-    # otherwise they are nine separate transactions that abort and deploy nothing, including
-    # `01_deploy.pact`, the one that carries TFT and LIQUID and must land before the rest.
-    #
-    # NOT ONE OF THEM IS A BUMPED INTERFACE. The five this round actually versions
-    # (AcquisitionScoresV9, TalosStageTwo_ClientThreeV10, AcquisitionPoolBootV3,
-    # StoaLiquidStakingV4, TalosStageOne_ClientTwoV6) must be SENT and are deliberately absent
-    # from this registry; pinning one of those would ship a module against a contract the chain
-    # does not have, which is the failure mode the `got != want` branch below refuses by name.
-    "AcquisitionPoolsV4":                   "9d340815be132ba7f33bc916a8e0c55e",
-    "AcquisitionRewardCostsV2":             "d58d3145ab5971be56b7113eef3134ee",
-    "AcquisitionRewardPerShareV9":          "15b552577588e69bbd95f83640431339",
-    "AcquisitionVacateV7":                  "a19649422b529c094f5be53ff699d451",
-    "DsaV4":                                "d0125ee70fd623c0da8e253099d3066f",
-    "InfoOneV5":                            "450434702812fddeeb62ecc30c5e3f6a",
+
+
+
+
+
+
     "OuroborosV4":                          "cf98d79de2647665d8256302358abc4e",
     "TalosStageOne_ClientThreeV6":          "c250358ce660b65d3b1d9023d34154b3",
     "TrueFungibleTransferV4":               "3de68ad0b45d483cce60cdfd4e8461db",
@@ -5777,49 +5950,21 @@ LIVE_INTERFACES = {
     # `_liveinterfaces.py`, which is the check that exists because the V26 round died live at
     # transaction 01 for exactly this.
     "AcquisitionAnchorsV4":                 "5892634dd6c16c59cb61ab9714452717",
-    "AcquisitionPoolBootV3":                "51ce499de816f6f5b12033828aa544e3",
-    "AcquisitionRewardEvictionV3":          "d132219c1b9474ce7ebbad8c1556db3d",
-    "OUiFourteenV2":                        "abd37637910b1a21e970cbc9a39e8bc1",
-    "TalosStageTwo_ClientOneV6":            "d37ed2b115724f295238492102093929",
+
+
+
+
     # Shipped by PureV37 three days ago and unchanged since; `11_deploy.pact` carries the file
     # again only for its DsaV7 modref rename. Found by the fresh `--probe`, not by reasoning --
     # the snapshot predated V37's own landing.
     "OUiFifteenV2":                         "6310daf5328eab88af53c54961b0be7c",
-    # ADDED 2026-11-24 for PureV39. `AcquisitionPoolsV5` was bumped BY PureV38 and its body has
-    # not changed since -- `_liveinterfaces.py` reports `identical: true` against the chain. The
-    # file ships again only because `03_AQP.pact` renames its `AcquisitionSchemasV6` modrefs to
-    # V7, which drags the co-hosted interface along. Caught by `--check` on the written round,
-    # which is the whole reason that check runs against the EMITTED files rather than the plan.
-    "AcquisitionPoolsV5":                   "af076a3199938342f7b6d11c0c084f06",
-    # ADDED 2026-11-25 for PureV41. Both were bumped by EARLIER rounds and are unchanged since --
-    # `DsaV8` by V39, `TalosStageTwo_ClientThreeV13` by V40. Their files ship again only because
-    # the schema cascade renamed modrefs inside them, which drags the co-hosted interface along.
-    "DsaV8":                                "7557c2d38803e7bfa61973eaf5b8dddc",
-    "TalosStageTwo_ClientThreeV13":         "844faee97784d7f4073f8d5504e71554",
 
-    # PureV55, 2026-12-02. THREE INTERFACES THAT WENT LIVE WITH V52 AND NOW COME ALONG FOR THE
-    # RIDE, which is this registry's own stated pattern: "Every round ends this way, and
-    # forgetting it is what leaves the next round's co-hosted interfaces unpinned." All three are
-    # co-hosted in files V55 must ship for the DOT-PIN closure -- AcquisitionRewardPerShareV15
-    # beside RPS in `04_RPS.pact`, AcquisitionFarmsVaultsTreasuriesV11 beside AQP-FVT in
-    # `05_FVT.pact`, AcquisitionVacateV12 beside AQP-VCT in `06_VCT.pact` -- and NONE of them
-    # changed: V55 touches RPS's `XI_1|DominanceSplitPay` body and nothing in FVT or VCT at all.
-    #
-    # Verified both ways before pinning, as this registry's discipline requires:
-    # `(at "code" (describe-module ...))` against mainnet is BYTE-IDENTICAL to the tree block --
-    # 18,601 B, 19,257 B and 7,466 B, not one character different.
-    #
-    # NOTE AcquisitionFarmsVaultsTreasuriesV10 is pinned twenty lines up. V11 superseded it in
-    # V52 and the old pin is now dead rather than wrong -- it names an interface no file emits,
-    # so `--check`'s stale-pin report is the thing that will retire it.
-    #
-    # Caught by `_liveinterfaces.py --check` against the assembled round, which reported all
-    # three as "EMITTED BUT LIVE ... THIS TRANSACTION WILL ABORT AND DEPLOY NOTHING" -- which
-    # would have been transactions 02, 04 and 05, i.e. RPS, AQP-FVT, AQP-VCT, MTX-AQP and
-    # AQP-DSA. `_livesurface.py --round` named the same three independently, in one second.
-    "AcquisitionRewardPerShareV15":        "faf61f3865c4e843b5667ad80425674f",
-    "AcquisitionFarmsVaultsTreasuriesV11": "572957802222cbeb7e7db4085b2b6e7e",
-    "AcquisitionVacateV12":                "0f85fe82be4077ffa6bc7870304fa29a",
+
+
+
+
+
+
 
     # PureV56, 2026-12-03. ONE interface, and it is the one V55 BUMPED -- which is this
     # registry's pattern running one round later: an interface you were right to SEND last time
@@ -5857,29 +6002,9 @@ LIVE_INTERFACES = {
     # V58 did and for a different reason.
     "AcquisitionDominanceV3":              "e7b3ed6881ffd1340579ceb3bed044b6",
 
-    # PureV64, 2026-12-05. THE FIVE INTERFACES V63 PUT ON CHAIN, pinned the round after -- this
-    # registry's own stated pattern: "Every round ends this way, and forgetting it is what
-    # leaves the next round's co-hosted interfaces unpinned." V64 ships ONE module, `04_RPS`,
-    # for a body change (URC_InjectDenominator reads fresh), and `AcquisitionRewardPerShareV16`
-    # is co-hosted in that file -- so without its pin the transaction would carry an interface
-    # that is already deployed and ABORT, taking the module with it.
-    #
-    # Caught by `_liveinterfaces.py --check` against the assembled round, which reported
-    # "1 emitted-but-already-live" and then printed BOTH readings of that red rather than
-    # guessing: a] the round shipped and this is its after-image, b] the bumps were forgotten.
-    # Its evidence line settled it -- all modules on chain carrying every name the round's own
-    # files declare, which is (a).
-    #
-    # THE OTHER FOUR ARE PINNED NOW RATHER THAN WHEN THEY NEXT SHIP, deliberately. Each is
-    # co-hosted with a module some future round will touch, and the failure mode is an aborted
-    # transaction that deploys NOTHING -- not a warning. Confirmed live and signature-matched
-    # against the chain by `--probe` (Deploy/LIVE-INTERFACES.json) before pinning.
-    #
-    # md5 IS OF THE STRIPPED BLOCK, as every pin has been since V63 -- `strip_live_interfaces`
-    # hashes "the block AS EMITTED", and emitted means comments removed.
-    "AcquisitionScoresV15":                  "cf36c98487153fe68196e6f76c0ae7a7",
-    "AcquisitionRewardPerShareV16":          "1951f070d32b3e06ebd3ce5240fbc804",
-    "AcquisitionFarmsVaultsTreasuriesV12":   "8df0a942df1351cb3928c03f31777613",
+
+
+
     "TalosStageTwo_ClientThreeV18":          "87babbab506ea650d1dc724dd05ef07d",
     "OUiFourteenV3":                         "1e110124bcff2ed803813e46e1e9c767",
 }
@@ -5981,6 +6106,7 @@ def write(steps, budget, maxbytes, mode="upgrade", existing=frozenset()):
             psrc = strip_comments(strip_repl(open(p, encoding="utf8", errors="replace").read(), p))
             pcode, ptables = split_tables(psrc)
             pcode = strip_live_interfaces(pcode, rel)
+            pcode = strip_docs_modules_only(pcode, rel)
             body.append(f";;   -- {rel}")
             for kind, name in deployables(pcode):
                 body.append(f";;      {'interface' if kind == 'interface' else 'module   '}  {name}")
@@ -6005,6 +6131,7 @@ def write(steps, budget, maxbytes, mode="upgrade", existing=frozenset()):
             src = strip_comments(strip_repl(open(p, encoding="utf8", errors="replace").read(), p))
             code, tables = split_tables(src)
             code = strip_live_interfaces(code, rel)
+            code = strip_docs_modules_only(code, rel)
             is_new = any(k in rel.replace(os.sep, "/") for k in NEW_KEYS)
             inventory.append((rel, tables))
             body.append(f";; ===== {rel} {'=' * max(0, 60 - len(rel))}")

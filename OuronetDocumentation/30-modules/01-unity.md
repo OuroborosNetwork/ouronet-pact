@@ -63,6 +63,7 @@ _To be written._
 >
 > - **capabilities** on chain only: `BULK_TRANSFER_DETAIL`, `BULK_TRANSFER_DETAIL_ANEW`, `BULK_TRANSFER_DETAIL_HYBRID`, `BULK|X>SPEND`, `TRANSFER`, `TRANSFER_BULK`, `TRANSFER_XCHAIN`, `TRANSFER_XCHAIN_RECD`
 > - **capabilities** in the repository only: `BULK_TRANSFER_DETAIL:bool`, `BULK_TRANSFER_DETAIL_ANEW:bool`, `BULK_TRANSFER_DETAIL_HYBRID:bool`, `BULK|X>SPEND:bool`, `TRANSFER:bool`, `TRANSFER_BULK:bool`, `TRANSFER_XCHAIN:bool`, `TRANSFER_XCHAIN_RECD:bool`
+> - **functions** in the repository only: `UR_GuardOrSupplied`, `XE_MintBlock`, `XI_MintTo`
 
 **Capabilities** -- 25
 
