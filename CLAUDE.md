@@ -302,6 +302,41 @@ is running on StoaChain.** The gate runs against it because it is the live code.
 to it is a divergence; a deploy round exists to end that divergence; **the modification dictates
 the round.**
 
+**AND IF THE ROUND TOUCHES `coin`, READ
+[`OuronetInformational/HOW-MOCKNET-TESTING-WORKS.md`](OuronetInformational/HOW-MOCKNET-TESTING-WORKS.md)
+TOO — IT IS A DIFFERENT TIER OF TESTING.** Owner ruling, 2026-12-09. A change to `coin` is
+verified by **cloning the live chain** onto a single segregated node under a **different network
+name**, deploying the whole pipeline against it, and watching whether the chain keeps mining and
+whether the new behaviour is right past the target block. *"We want for the bugs to break the
+mockup network, not observe all of a sudden that the live network is fucked."*
+
+`coin` is the only module whose code runs **unattended on every block** — `coin.coinbase` is
+called by the miner, not by a user. Everything else can at worst break a transaction; `coin` can
+break **block production**, and that is uniquely unrecoverable: **a halted chain cannot accept its
+own repair, because a transaction needs a block.** StoaChain paid ~16h and a fleet-wide rollback
+for that on 2026-11-09, over one schema column read on the coinbase path — and **no amount of REPL
+testing could have caught it, because a REPL cannot stall.** It has no block production at all.
+
+`REPL/tools/_mocknet.py` enforces it, and **the fatality follows the ACT that needs the
+evidence** rather than sitting in the gate:
+
+| | |
+|---|---|
+| unsent round, no sign-off | **PENDING** — printed on every gate run, blocks nothing |
+| **SEALED** round, no sign-off | **FATAL** — it reached mainnet without the test |
+| sign-off present but unfilled or not GREEN | **FATAL, always** |
+| **`--presend Deploy/<round>`** | **REFUSES** unless there is a complete, GREEN record |
+
+`--presend` is the one to run with your hand on the send button. It is deliberately *not* the
+gate: the node work is often owned by somebody other than whoever is writing contracts, so a
+gate-fatal check would go red for days on an obligation its reader cannot clear — and this repo
+has already recorded what that does, because **a failure that is routine stops being read.**
+
+It cannot verify the run happened — no offline tool can; the evidence is a node that no longer
+exists. So the record is the same shape as `_auditdelta.py`'s JUDGEMENT block: facts are
+generated, judgement is **written**, and a form left as a template fails on purpose. **Clear it by
+running the test, never by filling the form in.**
+
 Three traps, each of which has already been fallen into:
 
 - **`git diff` is not the authority.** It answers "uncommitted", not "undeployed". On 2026-10-24
@@ -402,6 +437,106 @@ over `maxbytes` is **fatal**. A proxy that is CHECKED against the real thing is 
 whose check is advisory is not a budget. The round emits **24** transactions.
 
 - Cross-module calls use **module references** with `::` (e.g. `(ref-M::some-fun ...)`), not `module.function`, so only the used interface members matter for coupling.
+
+  **OWNER RULING, 2026-12-05 — THE STOIC CANON, AND IT IS ABSOLUTE.** *"within a module code,
+  there are no dot calls to another module, this is forbidden. … the only functions that are not
+  called with `::` are the module's own existing functions."* If the callee function is not on an
+  interface, that is not a licence to dot-call it — it is the instruction to **add it, bump the
+  interface, and refactor the cascade**. `bless` is not part of this design; the tree contains
+  zero `bless` calls and must continue to.
+
+  **WHY — THE UPGRADE PHILOSOPHY, and this is the root of it (owner, 2026-12-05).** *"the
+  upgrade philosophy is that we are always using the latest module version, and previous module
+  versions are as if they dont exist for us, thats why we always use dynamic references
+  everywhere."* A dot call IS a version pin — it binds the caller to the callee's code as it
+  stood at the caller's deploy. Ouronet has no concept of a pinned previous version, so a dot
+  call inside a module expresses something the design does not mean. The gas cost and the
+  `hash not blessed` abort below are both just that contradiction surfacing.
+
+  **NO EXCEPTIONS WITHOUT THE OWNER.** *"ALWAYS without any fucking exception, we use dynamic
+  module reference. And any exception for this rule, has to come through me first."* Exactly two
+  cases are even arguable, and **neither applies**: calling a module **we do not own** (there are
+  none — Ouronet is the only builder on StoaChain and everything belongs to it), or
+  **deliberately pinning** a named function from a specific module version (*"WHICH we NEVER
+  DO"*). Anything else is a defect, not a judgement call.
+
+  **SCOPE — this governs MODULE SOURCE, not readers.** *"when calling functions to run, we like
+  `(ouronet-ns.DPTF.UR_AccountBalance)`, to make a read thats normal. But when constructing
+  stuff, we need to be always using `::`"* A client, a tool or a REPL reading the chain by
+  fully-qualified name is fine and always was — nothing is compiled against it, so nothing is
+  inlined and nothing is pinned. The canon binds Pact that gets **deployed**. Two explicit
+  carve-outs, both from the owner: **REPL** — *"in repl i dont give a fuck how you call stuff for
+  testing, it doesnt matter"*; and a **transaction** that merely runs something on chain, e.g. a
+  tx invoking a Talos transfer — *"thats something else entirely, its not sitting in a module, it
+  simply calls a function."* Neither is compiled into a module, so neither can pin or inline.
+  The line is not `.` versus `::`; it is **inside a module** versus **not**.
+
+  **THE NAMES.** A `.` call is a **qualified name reference**: Pact resolves it at the CALLER's
+  deploy time and records the callee's transitive **dependency closure** inside the caller's own
+  module data. A `::` call is a **dynamic module reference** (a *modref*), dispatched at runtime
+  through the interface — nothing is copied in. Every consequence below follows from that one
+  difference.
+
+  **REASON 1 — DEPLOY COST, which is the reason the rule exists (owner, learned the hard way).**
+  *"if i call a rps function with a dot call from fvt, when deploying the FVT module, it would
+  load the RPS module as well, which is a fucking fail, because it increases the deploy cost, and
+  might surpass 2 mil. … when pact 5 launched, deploying went to 300k gas and failed, because on
+  kadena we are at 150k limit."* **MEASURED 2026-12-05**, identical one-line caller, callee grown
+  from 5 to 120 functions:
+
+  | callee fns | caller deploys with `.` | caller deploys with `::` |
+  |---|---|---|
+  | 5   | 677 gas    | 294 gas |
+  | 20  | 2,030 gas  | 295 gas |
+  | 60  | 5,664 gas  | 295 gas |
+  | 120 | 11,147 gas | 296 gas |
+
+  The dot caller's deploy gas is **linear in the callee's size**; the modref caller is **flat**.
+  At 120 functions the dot form costs **38×**. This is not a micro-optimisation: `RPS` carries a
+  **186-function interface** in **304,738 bytes**, and seven modules dot-call it. Live load gas
+  today — `RPS` 377,501 · `FVT` 347,555 · `SCORE` 288,984 · `VCT` 274,864 · `AQP-RPSC` 152,430 ·
+  `DSA` 115,686 · `MTX-AQP` 84,188 · `EVCT` 55,672 — several already past Kadena's 150k, and the
+  inlined closure is part of it. Re-measure with `cd REPL && pact _deploygas.repl`; the sweep must
+  drive these DOWN, which makes the refactor checkable rather than a matter of taste.
+
+  **REASON 2 — IT TOOK MAINNET DOWN on 2026-12-05.** The inlined copy carries the callee's HASH.
+  PureV64 changed one function in `04_RPS.pact` and shipped that file alone; the seven modules
+  that dot-call RPS kept executing their pinned copies, and the first to touch RPS's own tables
+  aborted with `Execution aborted, hash not blessed for module: ouronet-ns.RPS`. Staking and all
+  thirteen evictor steps failed. Blast radius came from the `#75` split having moved **17 of
+  FVT's 19 tables into RPS**: `UR_FVT|OwnerKonto` is used 32 times inside FVT and reads a table
+  FVT no longer owns, so an RPS upgrade breaks every ownership check in the module. In that same
+  file, FVT's 100+ `::` calls into RPS were untouched — one file, one round, both forms, and only
+  the dot form broke.
+
+  **ASK THE PRIOR QUESTION FIRST.** Faced with a dot-call, the instinct is "add the callee to an
+  interface so I can write `::`". Wrong order. First ask **whether the calling function should
+  exist at all.** `05_FVT.pact`'s `#75 FACADE` block held **63** one-line wrappers whose entire
+  body was `(RPS.SameName args)`; **47 had no caller anywhere in the tree.** They existed only so
+  an outside reader could spell it `AQP-FVT.Fn` instead of `RPS.Fn` — which, per the scope note
+  above, it never needed. Converting them would have meant adding ~47 interface declarations **to
+  keep dead code callable**. A pass-through facade is not an abstraction; it is a dot-pin with a
+  docstring. Delete it, and let readers call `(ouronet-ns.RPS.Fn)`.
+
+  **THE WORKLIST, MEASURED 2026-12-05 — and measure it the right way.** **534** in-module dot
+  sites across **27** files and 18 callee modules. Deleting dead pass-throughs clears **48** of
+  them (47 in FVT); the remaining **485** convert to `::`, needing **72** interface additions
+  across **13** interfaces — of which **`STOAICO` and `KBN` have NO interface at all** and must
+  have one authored (`KBN` is the callee from the 2026-10-02 incident). The AQP cluster is 436 of
+  the 534. **Strip string literals and comments before counting, and exclude every name that
+  `(interface …)` declares.** An earlier figure of "689 sites / 98 additions / 22 bumps" was
+  wrong three separate times for the same reason: a raw regex counts `object{OuronetInfoV4.Schema}`
+  type annotations as calls (104 interface names are dotted that way, all legal — `IgnisCollectorV4`
+  alone matches 553 times in the AQP folder) and counts module names written inside `@doc` prose.
+
+  **`REPL/tools/_dotpin.py` MUST BE INVERTED.** It carries a `KNOWN` registry of dot edges
+  annotated *"listed to be seen, not to be fixed"*, and `--check` fails only on a NEW edge — so
+  the 534 existing sites are permanently excused by being listed. Under this ruling the registry
+  is a violation list that must shrink to zero, and `--check` must fail on ANY dot edge.
+  Until the sweep lands, `--cover <round>` is MANDATORY on every round: it reports
+  `DOT-PIN CLOSURE NEEDS 9 -- 8 file(s) LEFT BEHIND` for the round that caused the outage, naming
+  all eight, and it was never run.
+
 - Interfaces (`V1`, `V2`, `V3`, …) carry the full public API — **not "nearly"**: every `C_`/`CC_`/`A_`/`AA_`/`XE_`/`XB_` and every unprotected reader/validator/constructor/compute function belongs in its module's interface by default, as the one place a reader can see a module's whole callable surface without opening the module body (owner ruling, 2026-10-12; this line used to say "nearly," and that wording is what let the gap grow — see `StoicSyntax-Prefixes.md` §5 for the ruling verbatim, the narrow module-schema-return exception, and the current worklist). Interface names always end in a version suffix; each revision advances the suffix by **exactly one**.
 - **Cascade rule**: when interface B → B′, every interface A that names B (via `module{B}` or `object{B.Schema}`) must bump to A′ with the new reference, and every consumer updates in lockstep. Implementing modules `implements` only the **latest** version. Details: `OuronetInformational/ouronet/architecture/INTERFACE_VERSIONING.md`.
 - **Policy**: new/active work stays on `V1` until first mainnet deployment. Bump to `V2` only after live deployment if post-deploy adjustments force a versioned move. Until then `V1` code is edited freely.

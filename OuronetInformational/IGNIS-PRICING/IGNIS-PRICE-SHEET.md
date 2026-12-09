@@ -51,7 +51,7 @@ cross-module callee internals are not re-summed, so delegating ops read a little
 |----------------|---------|------|------:|-----:|----------:|------------------|
 | `A_SetOracleValidity` | `A_SetOracleValidity` | SETUP | **0** | — | free | admin/exempt |
 | `A_ToggleExternalOracle` | `A_ToggleExternalOracle` | SETUP | **0** | — | free | admin/exempt |
-| `C_BurnRoyalty` | `C_BurnRoyalty` | SETUP | **405** | — | $4.05 | deter:royalty-dispose 400 + components:AQP-DSA|C_BurnRoyalty 5 |
+| `C_BurnRoyalty` | `C_BurnRoyalty` | SETUP | **477** | — | $4.77 | deter:royalty-dispose 400 + components:AQP-DSA|C_BurnRoyalty 5 + deter:usage 1 + components:DPTF|C_Burn 71 |
 | `C_CloseAgency` | `C_CloseAgency` | ISSUE | **2011** | — | $20.11 | deter:issue-dsa-agency 2000 + components:AQP-DSA|CC_OpenAgency 11 |
 | `C_DefineDelegationVault` | `C_DefineDelegationVault` | ISSUE | **5011** | — | $50.11 | deter:issue-dsa-vault 5000 + components:AQP-DSA|C_DefineDelegationVault 11 |
 | `C_FuelRoyalty` | `C_FuelRoyalty` | USAGE | **505** | — | $5.05 | deter:royalty-fuel 500 + components:AQP-DSA|C_FuelRoyalty 5 |

@@ -100,7 +100,14 @@ ROUTES = [
      "Use when building, reviewing or sending a Deploy/PureVn round to StoaChain, or when asked "
      "'can I deploy this' or 'make a deploy pipeline'. Covers the parity model, schema backfill "
      "transactions and the post-deploy registry/npm sequence. Mandatory before creating a round.",
-     ["HOW-DEPLOY-ROUNDS-WORK.md", "SPEC-round-simulator.md", "modules/deploy/handoff.md"]),
+     ["HOW-DEPLOY-ROUNDS-WORK.md", "SPEC-round-simulator.md", "modules/deploy/handoff.md",
+      "HOW-MOCKNET-TESTING-WORKS.md"]),
+    ("ouronet-mocknet",
+     "Use when a change touches the `coin` module, or when asked how to test something that "
+     "could stop block production, or when `_mocknet.py` reports a round with no sign-off. The "
+     "coin module runs unattended on every block, so it is verified by cloning the live chain "
+     "onto a renamed segregated node and watching it mine - a REPL cannot stall.",
+     ["HOW-MOCKNET-TESTING-WORKS.md", "HOW-DEPLOY-ROUNDS-WORK.md"]),
     ("ouronet-interface-cascade",
      "Use when changing a Pact interface, bumping a version suffix, editing a defschema an "
      "interface names, or when a module reports 'does not correctly implement X from Interface Y'. "

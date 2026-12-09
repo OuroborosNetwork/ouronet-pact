@@ -13,7 +13,7 @@
 > Dated captures (`memories/`, `HANDOFFS/`, `kursan/`, `agents/`) are **records, not rules**,
 > and are excluded by directory. Generated artefacts are excluded so nobody edits them.
 
-**101 guidance documents.** Read [`SKILL.md`](SKILL.md) first — it gives the ORDER.
+**102 guidance documents.** Read [`SKILL.md`](SKILL.md) first — it gives the ORDER.
 This page gives the COVERAGE.
 
 ## Start here
@@ -30,6 +30,7 @@ This page gives the COVERAGE.
 | [`FINDINGS-2026-11-08.md`](FINDINGS-2026-11-08.md) | LEDGER of the defects surfaced on 2026-11-08 while building equity gating and eviction bulking — what each is, the evidence, and which spec repairs it. |
 | [`HOW-AUDIT-PUBLISHING-WORKS.md`](HOW-AUDIT-PUBLISHING-WORKS.md) | MANDATORY before regenerating the Audit Book or OuronetDocumentation, or whenever new audit data must be processed: the one command, why it blocks, and how to write the judgement block that unblocks it. |
 | [`HOW-DEPLOY-ROUNDS-WORK.md`](HOW-DEPLOY-ROUNDS-WORK.md) | MANDATORY before building a Deploy/PureVn round: parity model, transitive cascade, backfills, post-deploy sequence. |
+| [`HOW-MOCKNET-TESTING-WORKS.md`](HOW-MOCKNET-TESTING-WORKS.md) | MANDATORY before deploying any change to the `coin` module: clone the live chain to a renamed single-node network, deploy the whole pipeline, observe mining and emission. |
 | [`INDEX.md`](INDEX.md) | Directory map of the organized guidance tree — which folder answers which kind of question. |
 | [`LIVE-INTERFACE-VERSIONS.md`](LIVE-INTERFACE-VERSIONS.md) ⛔ **superseded** | SUPERSEDED historical snapshot of live interface versions — do NOT use to pick a version; poll the chain. |
 | [`MODULE-SIZING.md`](MODULE-SIZING.md) | Measured per-module source sizes against StoaChain's 2M block gas limit. |

@@ -13,5 +13,6 @@ description: Use when building, reviewing or sending a Deploy/PureVn round to St
 - [`HOW-DEPLOY-ROUNDS-WORK.md`](../../../OuronetInformational/HOW-DEPLOY-ROUNDS-WORK.md)
 - [`SPEC-round-simulator.md`](../../../OuronetInformational/SPEC-round-simulator.md)
 - [`modules/deploy/handoff.md`](../../../OuronetInformational/modules/deploy/handoff.md)
+- [`HOW-MOCKNET-TESTING-WORKS.md`](../../../OuronetInformational/HOW-MOCKNET-TESTING-WORKS.md)
 
 Full catalogue: [`SKILL-INDEX.md`](../../../OuronetInformational/SKILL-INDEX.md) — every guidance document, generated from the tree.

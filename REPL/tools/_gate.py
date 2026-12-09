@@ -959,6 +959,22 @@ def main():
         print(_um.stderr, end="")
         sys.exit("GATE FAILED: the UNITY mint wiring is broken -- see above.")
 
+    # MOCKNET SIGN-OFF. A round that ships `coin` is verified on a CLONE OF THE LIVE CHAIN or it
+    # is not verified: `coin.coinbase` runs unattended on every block, so it is the one module
+    # that can stop block production -- and a halted chain cannot accept its own repair, because
+    # a transaction needs a block. Canon: OuronetInformational/HOW-MOCKNET-TESTING-WORKS.md.
+    #
+    # A FAILURE HERE IS A PENDING OBLIGATION ON AN UNSENT ROUND, not a defect in the code. It is
+    # fatal anyway, for the same reason `_auditdelta.py`'s missing JUDGEMENT block is: the whole
+    # value of the rule is that it cannot be skipped by forgetting. Clear it by running the
+    # mocknet test and recording it, never by filling the template in.
+    _mn = subprocess.run([sys.executable, "tools/_mocknet.py", "--check"],
+                         capture_output=True, text=True)
+    print(_mn.stdout, end="")
+    if _mn.returncode != 0:
+        print(_mn.stderr, end="")
+        sys.exit("GATE FAILED: a deploy round ships `coin` without a mocknet sign-off.")
+
     # NEW-COLUMN SAFETY, added 2026-11-09, hours after `_coinbasesafety.py` and for the reason
     # that tool could not cover: it checks reachability from ONE entry (`coinbase`), and the same
     # round repeated the same mistake in AQP, which has no coinbase. Four columns were added to

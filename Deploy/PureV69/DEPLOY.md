@@ -182,145 +182,73 @@ the vault and the mint.
 Derived, never remembered: `python3 REPL/tools/_coindeploy.py --closure`. Unregistered caller
 fatal; orphan entry fatal; both negative-tested.
 
-## 6. ⛔ THE GREEN LIGHT — a mock chain, a lowered genesis height, two observations
+## 6. ⛔ THE GREEN LIGHT — the mocknet run
 
-**This is the acceptance criterion.** Owner ruling, 2026-12-09:
+**This round ships `coin`, so it is in the higher tier of testing and cannot be sent on REPL
+evidence alone.** The procedure, the rationale and the four steps are canon and live in ONE
+place:
 
-> *"The thing: when we make the deploy pipeline, we do the normal verification in REPL as much as
-> we can to make sure it works, but the final green light is earned once we deploy it on a mockup
-> chain running locally on the server from an extracted backup with an artificially lower unity
-> start blockheight. For example we deploy the contracts at a given block then wait 10-15 minutes
-> for that blockheight to pass, and observe two things: 1) the deployment don't break and stalled
-> the chain 2) once the blockheight passed unity is generated correctly. Then and only then we
-> have had passed all the tests."*
+### → [`OuronetInformational/HOW-MOCKNET-TESTING-WORKS.md`](../../OuronetInformational/HOW-MOCKNET-TESTING-WORKS.md)
 
-**Why the REPL cannot substitute, stated plainly: a REPL cannot stall.** It has no block
-production at all. `coinbase` runs unattended on every block, an abort there stops production, and
-because a transaction needs a block the repair can then **never be submitted**. The 661 harness
-assertions prove the *arithmetic* of the split. They cannot prove ten real chains kept moving
-across the boundary — and that is the one event nobody gets to retry.
+Read it. It is not restated here, because a second copy of a procedure is a copy that drifts.
+In one line: **clone the live chain onto a single segregated node under a different network name,
+deploy the whole pipeline, and watch whether it keeps mining and whether the money is right past
+the target block.**
 
-### 6.1 Build the mock round
+`python3 REPL/tools/_mocknet.py --check` reports this round as **PENDING** on every gate run —
+visible, and blocking nothing, because the node side is a separate workstream. What refuses is
+**`python3 REPL/tools/_mocknet.py --presend Deploy/PureV69`**, and that is the one to run with
+your hand on the send button. It is cleared by running the test and recording it, never by
+filling the form in: an unfilled or non-GREEN sign-off is fatal everywhere.
+
+### What is specific to THIS round
+
+**The lowered boundary, under proof.** Unity genesis is Stoa block 1,000,001 and the chain is
+~815,000, so waiting for the real boundary is not a test:
 
 ```bash
-python3 REPL/tools/_coindeploy.py --write              # the real round first
-python3 REPL/tools/_coindeploy.py --mock <height>      # e.g. --mock 820000
+python3 REPL/tools/_coindeploy.py --write                 # the real round first
+python3 REPL/tools/_unitylive.py --node http://<mock> --network <mock-net> \
+                                 --genesis 1000000 --watch 180 --advise 12
+# take the height it advises -- measured from THAT node's rate, not mainnet's
+python3 REPL/tools/_coindeploy.py --mock <height>
 ```
 
-This writes `Deploy/PureV69/MOCK-<height>/` plus a `MOCK.md`. Pick `<height>` a few hundred blocks
-**ahead of the mock node's current height** — far enough to land all the transactions first, close
-enough to cross inside 10–15 minutes. A height already passed makes the mint fire during the
-deploy and tests the wrong thing; a height too far away is a wait, not a test.
+`--mock` emits `MOCK-<height>/` and **refuses to write unless exactly one line differs** from the
+real round — UNITY's `(defconst UNITY|GENESIS-STOA-HEIGHT:integer …)` — anchored to the artefact
+**on disk**, which is the only thing that can actually be sent. Four guards, all negative-tested.
+`MOCK.md` carries the proof. The height cannot simply be made configurable: `UC_UnityIndex`
+requires the identity be *"DERIVABLE, never recorded"*, and `read-msg` in a pipeline is forbidden.
 
-**The one difference is PROVEN, not promised.** `01_deploy.pact` differs from the real round on
-exactly one line — UNITY's `(defconst UNITY|GENESIS-STOA-HEIGHT:integer …)` — and the generator
-**refuses to write** otherwise: a different line count, more than one differing line, or a
-differing line that is not that `defconst` are all hard failures. `00` and `03` are byte-identical;
-`02` is copied verbatim. The proof is printed and written into `MOCK.md`.
-
-The reference for that diff is the **artefact on disk**, not a fresh build — the first version
-compared the mock against a build it had just made in the same call, so any drift moved both
-sides identically and "exactly one line differs" was true *by construction*. Negative-tested: it
-let an unrelated change straight through. Four guards now, all fatal.
-
-**The height cannot simply be made configurable instead.** `UC_UnityIndex`'s docstring gives the
-reason: the identity `unity_height = stoa_height − 1,000,000` *"must be DERIVABLE, never recorded,
-so a Unity-mode explorer can compute it rather than trust a ledger."* A stored height is a ledger,
-and `read-msg` in a deploy pipeline is separately forbidden (owner, 2026-12-01). So the constant
-stays and the mock edits the literal, under proof.
-
-### 6.2 Stand the node up — backup flag, **renamed network**, CPU mining
-
-Owner, 2026-12-09, on the actual mechanics:
-
-> *"There is a backup flag with which you can output the whole live blockchain database and we
-> deploy against it, we run a node separately with a different network name and we test against
-> this isolated node which would mine via CPU mining to propagate blocks."*
-
-1. **Dump the live database** with the node's backup flag — the whole thing, all ten chains.
-2. **Restore it into a separate node run under a DIFFERENT NETWORK NAME.** That rename *is* the
-   isolation, and it is a stronger guarantee than a firewall rule: a node on another network
-   **cannot peer with mainnet even by accident**, so there is no configuration you can get wrong
-   that leaks a mock transaction onto the real chain.
-3. **It mines on CPU** to produce its own blocks. Nothing else propagates them, which is exactly
-   what makes observation 1 meaningful: if the coinbase aborts, the miner stops being able to
-   build and the height simply stops.
-
-**Checked, and it is what makes the rename safe: the contracts carry no network dependence at
-all.** The only occurrence of the string in `coin.pact` or `01_UNITY.pact` is a `format` message
-about allocations. So renaming the network cannot change what the code does — the mock runs *the
-same contract*, which is the whole premise of testing on it.
-
-**The name goes in TWO places and both must match, or a healthy node looks like a broken
-contract.** It is a URL path segment — `/chainweb/0.0/<network>/chain/<c>/pact/api/v1/local` —
-**and** the `networkId` inside the signed command. Every read tool now takes it:
+**Send `00` → `01` → `02` → `03`** (§3). Then:
 
 ```bash
-python3 REPL/tools/_unitylive.py  --node http://<mock> --network <mock-net> --genesis <height>
+python3 REPL/tools/_unitylive.py  --node http://<mock> --network <mock-net> \
+                                  --genesis <height> --watch 300
 python3 REPL/tools/_vaultsweep.py --node http://<mock> --network <mock-net>
 ```
 
-(`--node`/`--network` are also read from `OURONET_NODE` / `OURONET_NETWORK`, so you can export
-them once for a session instead of repeating them.)
+**What "generated correctly" means for this round** — `_unitylive.py` checks each of these and
+reports the two observations separately, refusing to let a half-pass read as a pass:
 
-4. **Prove it is producing blocks BEFORE you touch it**, and let it tell you which height to use:
+| check | what a failure would mean |
+|---|---|
+| every chain **still advancing** | the mint aborts on some block — the unrecoverable case |
+| `unbacked = 0`, every chain | Unity exists that no account holds, or the reverse |
+| the foundation holds **500,000,000** | the Unity-height-0 branch did not pay the premine |
+| vault `drift = 0`, `books-drift = 0` | the vault's books disagree with its own rows |
+| vault **balance ≥ books** | claims are unbacked — the money is not there |
+| local supply **> 0** on every chain | the per-chain share is not reaching block producers |
+| the **braid identity** holds | the chain count UNITY was deployed against is stale (§7a) |
+| vault/premine on **chain 0 only** | whole-block shares paid per chain — a 10× over-mint |
+| the URV vault still coherent | the dust retirement broke the vault it was meant to fix |
 
-```bash
-python3 REPL/tools/_unitylive.py --node http://<mock> --network <mock-net> \
-                                --genesis 1000000 --watch 180 --advise 12
-```
+**And observation 2 cannot be satisfied by this round alone.** Step 4 of §2 — the coinbase
+actually calling the mint — is what makes Unity appear, and that round does not exist yet (§4's
+cycle). So: **observation 1 is testable now; observation 2 waits for step 4**, and the mocknet
+must then be re-run carrying both rounds and crossing the boundary with the coinbase live.
 
-`[1] LIVENESS` must be green on all ten chains first — a chain that was already stuck tells you
-nothing about your round. The same run prints **HEIGHT ADVICE**: it measures chain 0's actual
-block rate and names the height that is ~12 minutes out.
-
-**Do not pick that height by analogy with mainnet.** CPU mining will not match mainnet's rate —
-measured on mainnet while writing this, chain 0 gains ~2.1 blocks/min, and a CPU-mined mock may
-be far faster or far slower. A height guessed too low makes the mint fire *during* the deploy and
-tests nothing; too high is an afternoon of waiting, not a test. Take the number the node gives
-you, then **leave room for the four transactions to land first** — if sending them takes longer
-than the window, raise `--advise` and regenerate the mock.
-
-### 6.3 Deploy, then wait
-
-3. Send **`00` → `01` → `02` → `03`** from `MOCK-<height>/`, in that order, on all ten chains
-   (`03` is chain 0 only). The order is forced — §2 and §3.
-4. **Observation 1 — it did not break or stall the chain.** Immediately, and again after a few
-   minutes:
-   ```bash
-   python3 REPL/tools/_unitylive.py --node http://<mock> --network <mock-net> \
-                                   --genesis <height> --watch 300
-   ```
-   Every chain must still advance. Watch also for `hash not blessed` (the dot-pin closure, §5)
-   and `Key not found in object` (the new `zombie-rewards` column on the coinbase path).
-5. **Then wait for the boundary** — 10–15 minutes, by construction of `<height>`.
-6. **Observation 2 — Unity is generated correctly.** Same command. `[4] CORRECTNESS` is what
-   must now be green, and "correctly" means all of:
-
-   | check | what it would mean if it failed |
-   |---|---|
-   | every chain **still advancing** | the mint aborts on some block — the unrecoverable case |
-   | `unbacked = 0`, every chain | Unity exists that no account holds, or the reverse |
-   | the foundation holds **500,000,000** | the Unity-height-0 branch did not pay the premine |
-   | vault `drift = 0`, `books-drift = 0` | the vault's books disagree with its own rows |
-   | vault **balance ≥ books** | claims are unbacked — the money is not there |
-   | local supply **> 0** on every chain | the per-chain share is not reaching block producers |
-   | the **braid identity** holds | the chain count UNITY was deployed against is stale (§7a) |
-   | vault/premine figures on **chain 0 only** | whole-block shares are being paid per chain — a 10× over-mint |
-
-   The tool reports the two observations **separately and refuses to conflate them**: on a chain
-   where the round has not landed, or which has not crossed the boundary, it says so and tells you
-   it is *not* the green light.
-
-### 6.4 And the coinbase round must be replayed the same way
-
-Steps 1–3 of §2 are in this round; **step 4 — the coinbase actually calling the mint — is what
-makes Unity appear at all.** So observation 2 cannot be satisfied by this round alone: the mock
-must carry the coinbase round too, and cross the boundary with it live. Until §4's cycle is
-resolved that round does not exist yet, which means **this round can be mock-tested for
-observation 1 now, and observation 2 only once step 4 is built.**
-
-**If any chain stalls, nothing ships.** The round is cheap to rebuild; a halted mainnet is not.
+Record the run with `python3 REPL/tools/_mocknet.py --template Deploy/PureV69`.
 
 ## 7. Three things found while building this, each now pinned
 

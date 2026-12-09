@@ -249,6 +249,45 @@ Owner-ratified during the #90 sweep. These **extend / amend** §1–§2 (authori
 `C_SPARK|Acquire`, `MTX|2|C_Inject` → `C_MTX|2|Inject`. The earlier `MODULE|PREFIX_Name` Talos form is
 retired. Multi-segment scopes keep their pipes (`C_MTX|2|Inject`).
 
+### Submodules — the scope as an ARRANGEMENT unit (owner convention, written down 2026-12-05)
+
+**What a submodule is.** *"Submodules are a convention of mine where we group stuff within a
+module as if it were its own module. So it's an arrangement syntax."* (owner) The scope segment
+of a name — the `URV` in `XI_URV|Credit`, the `STOA` in `STOA|C_Collect` — names a **submodule**:
+a cluster of definitions that belong together and are read as a unit. `coin` and the Unity
+modules are the reference users of it.
+
+**It is PURELY organisational, and this is the part that must not be misread.** Pact has no
+nested-module construct at all — the parser's own error lists what a module body may hold:
+`[import, defun, defcap, defconst, defschema, deftable, defpact, bless, implements]`. There is no
+`module`. So a submodule gives **no encapsulation, no separate governance, no separate hash and
+no access control**. `URV|` members are reachable from every other line of the module exactly as
+if the pipe were an underscore. Treat it as a filing system, never as a boundary.
+
+**Naming is prefix-first, as above:** `PREFIX_SCOPE|Name`. The class leads, the submodule follows.
+
+**ARRANGEMENT — and the two axes genuinely compete.** The canonical module order in `CLAUDE.md`
+is by CLASS band (schemas → constants → capabilities C1–C4 → functions, true `UC_` first). Order
+by submodule instead and every class band shatters; order by class and **every submodule is
+scattered down the file**, which is what makes the convention feel undocumented — the canon as
+written actively disperses it. Measured across `1_SOVEREIGN`: ordering is class-first in practice,
+and only `09_TFT.pact` reads as cleanly grouped by submodule, and only because each of its scopes
+happens to use a single class.
+
+**The rule, therefore, is CLASS primary and SUBMODULE secondary:** inside a class block, all
+members of one submodule stay **contiguous**, under their own labelled sub-banner, and the
+submodules appear in a consistent order across blocks. That keeps the canonical band order intact
+while making each submodule readable as a run rather than a scatter.
+
+**Current conformance, measured 2026-12-05: 591 scope-blocks, 193 breaks tree-wide — 67.3%
+already contiguous** (`1_SOVEREIGN` alone is 446 / 181; the citizen tree adds 147 / 12).
+Enforced by `REPL/tools/_submodules.py --check`, pinned as a RATCHET at 193 so the gate blocks a
+regression today instead of waiting for a clean sweep — the lesson from `canon_check.py`, which
+was never wired in and quietly accumulated 64 non-canonical files.** So this is existing practice that drifted for want of a check, not a new rule. The
+worst offenders are `01_INFO-TWO.pact` (11 scope-blocks, 88 breaks), `03_DPDC-C.pact` (24) and
+`04_RPS.pact` (13). `tools/canon_check.py` orders by class and is blind to the scope axis, which
+is precisely why the drift was invisible.
+
 **Suffix stacking.** Lowercase specialization markers stack freely: `x`→`xx` (aux-of-aux, e.g. `UCxx_`) and
 combine across roles (`URCi`+`x` = `URCix_`, a cost-reader auxiliary). The prefix still reflects the
 function's own nature; extra `x` layers say "helper of the helper above."
