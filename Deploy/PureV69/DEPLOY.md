@@ -114,11 +114,50 @@ lands. Its shape, for the later round:
 ```
 
 A **modref, not a dot call** — mandatory. A dot call would inline UNITY's dependency closure and
-pin its hash into `coin`, which would destroy the only remedy the design has: upgrading UNITY
-alone, atomically, without `coin` being touched and without a block being missed.
+pin its hash into `coin`, destroying the only remedy the design has: upgrading UNITY alone,
+atomically, without `coin` being touched and without a block being missed.
 
 `block-height` is confirmed available (`815,275` read live) and three deployed modules already use
 it.
+
+### ⚠️ BUT THAT SKETCH AS WRITTEN IS A DEPLOY-ORDER CYCLE — found 2026-12-09, needs a decision
+
+The binding above names **both** an interface (the type) and a concrete module (the value), and
+Pact needs both present at the caller's deploy. `_livesandbox.py` records the rule in its own
+words: *"a modref names an interface as the TYPE and a concrete module as the VALUE, and Pact
+needs BOTH loaded — the interface for the shape, the module because it is being bound. They
+decouple the SHAPE, not the binding."*
+
+So:
+
+- `coin` binding `stoa-ns.UNITY` needs **UNITY deployed first**;
+- UNITY references `coin.VALID_CHAIN_IDS` and so needs **coin deployed first**.
+
+**That is a cycle.** On mainnet it is survivable by accident — both modules already exist, so an
+*upgrade* of either resolves — but it means a **from-scratch deploy of neither is possible**, and
+it breaks the REPL immediately: the Stoa sandbox loads `coin` at phase 4 and UNITY long after, so
+a hard reference from `coin` makes every suite fail to load.
+
+**The resolution is the pattern UNITY already uses for DALOS** — store the modref and register it
+after both exist. `UNITY.UR_UVV|Dalos` reads `module{stoa-ns.StoaAccountReaderV1}` out of a table,
+written by `A_UVV|RegisterDalos`. `coin` would get the same: a stored
+`module{stoa-ns.UnityMakerV2}`, an admin `A_RegisterUnity`, and the coinbase calling through the
+stored handle.
+
+**It is not a drop-in, and that is why it is flagged rather than built:**
+
+- the **type** still needs `UnityMakerV2` present at `coin`'s deploy, so the interface must load
+  **before** `coin` — a Stoa-sandbox reorder touching every suite. (It is sound: the interface
+  references nothing from `coin`. It also *fixes* from-scratch deployability.)
+- a stored modref means a **new table in `coin`**, which an upgrade transaction cannot create —
+  so a separate `*_MANUAL_create-*` step.
+- and the coinbase must stay **total** when nothing is registered yet: a plain `read` of a missing
+  row aborts (deliberately, in UNITY's case), which on the coinbase is a halt. It needs a
+  `with-default-read` **boolean** gate — *is Unity wired?* — and the mint skipped when false. A
+  modref field cannot itself be defaulted; there is no null modref.
+
+That makes the coinbase round **five** steps, not one, and adds a table to `coin`. Worth doing
+properly rather than quickly.
 
 ## 5. The dot-call answer
 
@@ -143,40 +182,101 @@ the vault and the mint.
 Derived, never remembered: `python3 REPL/tools/_coindeploy.py --closure`. Unregistered caller
 fatal; orphan entry fatal; both negative-tested.
 
-## 6. ⛔ HOW THIS MUST BE TESTED BEFORE SENDING — the node replay
+## 6. ⛔ THE GREEN LIGHT — a mock chain, a lowered genesis height, two observations
 
-**This is the acceptance criterion, not a suggestion.** Owner, 2026-12-09:
+**This is the acceptance criterion.** Owner ruling, 2026-12-09:
 
-> *"A proper update would mean: we copy the whole blockchain via an outputs backup, we run a
-> separate node, and we update the node with the code we'll have, on all chains, and see if it
-> stalls or if it works uninterrupted. That's the proper method to be able to say at the end:
-> this coin module upgrade is working and not breaking shit out."*
+> *"The thing: when we make the deploy pipeline, we do the normal verification in REPL as much as
+> we can to make sure it works, but the final green light is earned once we deploy it on a mockup
+> chain running locally on the server from an extracted backup with an artificially lower unity
+> start blockheight. For example we deploy the contracts at a given block then wait 10-15 minutes
+> for that blockheight to pass, and observe two things: 1) the deployment don't break and stalled
+> the chain 2) once the blockheight passed unity is generated correctly. Then and only then we
+> have had passed all the tests."*
 
-Everything in §8 is REPL evidence. **A REPL cannot stall a chain**, and stalling is the failure
-mode that matters: the coinbase runs unattended on every block, and an abort there is
-unrecoverable by any transaction. Only a real node, replaying real history with the new code, can
-answer the question.
+**Why the REPL cannot substitute, stated plainly: a REPL cannot stall.** It has no block
+production at all. `coinbase` runs unattended on every block, an abort there stops production, and
+because a transaction needs a block the repair can then **never be submitted**. The 661 harness
+assertions prove the *arithmetic* of the split. They cannot prove ten real chains kept moving
+across the boundary — and that is the one event nobody gets to retry.
 
-**The procedure:**
+### 6.1 Build the mock round
 
-1. **Snapshot the chain** — a full outputs/pact-state backup of the live node, all ten chains.
-2. **Bring up an isolated node** from that snapshot. It must not peer with mainnet.
-3. **Send `00`, `01`, `02` on all ten chains** on the isolated node, in that order.
-4. **Let it produce blocks.** Watch for:
-   - **every chain still advancing** — chain 0 above all, because the braid cannot advance
-     without it, and the coinbase is what this round touches;
-   - no `hash not blessed` on any path (the dot-pin closure, §5);
-   - no `Key not found in object` (the new `zombie-rewards` column on the coinbase path);
-   - the repair's own return string, once, on chain 0 — compare its before/after split against
-     the figures recorded in §9.
-5. **Run the read-only checks of §9** against the isolated node and confirm `books-drift = 0`.
-6. **Then, and only then, exercise the mint by hand** on the isolated node — call
-   `XE_MintBlock` at heights 815000 / 1000000 / 1000001 and confirm the three behaviours §8
-   asserts in the REPL actually hold on a node.
-7. **Only after step 4 of §2 (the coinbase change) is also replayed this way** should it go to
-   mainnet — and that replay should run **past a simulated block 1,000,001**, because that is the
-   first block on which the mint does anything. Fast-forwarding to it, or temporarily lowering
-   `UNITY|GENESIS-STOA-HEIGHT` **on the isolated node only**, is the way to see the transition.
+```bash
+python3 REPL/tools/_coindeploy.py --write              # the real round first
+python3 REPL/tools/_coindeploy.py --mock <height>      # e.g. --mock 820000
+```
+
+This writes `Deploy/PureV69/MOCK-<height>/` plus a `MOCK.md`. Pick `<height>` a few hundred blocks
+**ahead of the mock node's current height** — far enough to land all the transactions first, close
+enough to cross inside 10–15 minutes. A height already passed makes the mint fire during the
+deploy and tests the wrong thing; a height too far away is a wait, not a test.
+
+**The one difference is PROVEN, not promised.** `01_deploy.pact` differs from the real round on
+exactly one line — UNITY's `(defconst UNITY|GENESIS-STOA-HEIGHT:integer …)` — and the generator
+**refuses to write** otherwise: a different line count, more than one differing line, or a
+differing line that is not that `defconst` are all hard failures. `00` and `03` are byte-identical;
+`02` is copied verbatim. The proof is printed and written into `MOCK.md`.
+
+The reference for that diff is the **artefact on disk**, not a fresh build — the first version
+compared the mock against a build it had just made in the same call, so any drift moved both
+sides identically and "exactly one line differs" was true *by construction*. Negative-tested: it
+let an unrelated change straight through. Four guards now, all fatal.
+
+**The height cannot simply be made configurable instead.** `UC_UnityIndex`'s docstring gives the
+reason: the identity `unity_height = stoa_height − 1,000,000` *"must be DERIVABLE, never recorded,
+so a Unity-mode explorer can compute it rather than trust a ledger."* A stored height is a ledger,
+and `read-msg` in a deploy pipeline is separately forbidden (owner, 2026-12-01). So the constant
+stays and the mock edits the literal, under proof.
+
+### 6.2 Stand the node up
+
+1. **Extract a full backup** of the live node — pact state and block outputs, all ten chains.
+2. **Bring it up locally, isolated.** It must not peer with mainnet. Confirm it is producing
+   blocks *before* you touch it:
+   ```bash
+   python3 REPL/tools/_unitylive.py --node http://<mock> --genesis <height> --watch 180
+   ```
+   `[1] LIVENESS` must be green on all ten chains **first**. A chain that was already stuck tells
+   you nothing about your round.
+
+### 6.3 Deploy, then wait
+
+3. Send **`00` → `01` → `02` → `03`** from `MOCK-<height>/`, in that order, on all ten chains
+   (`03` is chain 0 only). The order is forced — §2 and §3.
+4. **Observation 1 — it did not break or stall the chain.** Immediately, and again after a few
+   minutes:
+   ```bash
+   python3 REPL/tools/_unitylive.py --node http://<mock> --genesis <height> --watch 300
+   ```
+   Every chain must still advance. Watch also for `hash not blessed` (the dot-pin closure, §5)
+   and `Key not found in object` (the new `zombie-rewards` column on the coinbase path).
+5. **Then wait for the boundary** — 10–15 minutes, by construction of `<height>`.
+6. **Observation 2 — Unity is generated correctly.** Same command. `[4] CORRECTNESS` is what
+   must now be green, and "correctly" means all of:
+
+   | check | what it would mean if it failed |
+   |---|---|
+   | every chain **still advancing** | the mint aborts on some block — the unrecoverable case |
+   | `unbacked = 0`, every chain | Unity exists that no account holds, or the reverse |
+   | the foundation holds **500,000,000** | the Unity-height-0 branch did not pay the premine |
+   | vault `drift = 0`, `books-drift = 0` | the vault's books disagree with its own rows |
+   | vault **balance ≥ books** | claims are unbacked — the money is not there |
+   | local supply **> 0** on every chain | the per-chain share is not reaching block producers |
+   | the **braid identity** holds | the chain count UNITY was deployed against is stale (§7a) |
+   | vault/premine figures on **chain 0 only** | whole-block shares are being paid per chain — a 10× over-mint |
+
+   The tool reports the two observations **separately and refuses to conflate them**: on a chain
+   where the round has not landed, or which has not crossed the boundary, it says so and tells you
+   it is *not* the green light.
+
+### 6.4 And the coinbase round must be replayed the same way
+
+Steps 1–3 of §2 are in this round; **step 4 — the coinbase actually calling the mint — is what
+makes Unity appear at all.** So observation 2 cannot be satisfied by this round alone: the mock
+must carry the coinbase round too, and cross the boundary with it live. Until §4's cycle is
+resolved that round does not exist yet, which means **this round can be mock-tested for
+observation 1 now, and observation 2 only once step 4 is built.**
 
 **If any chain stalls, nothing ships.** The round is cheap to rebuild; a halted mainnet is not.
 

@@ -588,8 +588,224 @@ def check_closure():
     return rc, lines
 
 
+# ---------------------------------------------------------------------------
+# THE MOCK ROUND -- the only test that can earn the green light.
+#
+# OWNER RULING, 2026-12-09, and it is the acceptance criterion for this round:
+#
+#   "the final green light is earned once we deploy it on a mockup chain running locally on the
+#    server from an extracted backup with an artificially lower unity start blockheight. For
+#    example we deploy the contracts at a given block then wait 10 15 minutes for that
+#    blockheight to pass, and observe two things: 1) the deployment don't break and stalled the
+#    chain  2) once the blockheight passed unity is generated correctly. Then and only then we
+#    have had passed all the tests."
+#
+# WHY THE REPL CANNOT SUBSTITUTE. A REPL cannot STALL, and stalling is the failure mode that
+# matters: `coinbase` runs unattended on every block, an abort there stops production, and
+# because a transaction needs a block the fix can then never be submitted. Every assertion in
+# `unity-harness.repl` runs inside one process with no block production at all. They prove the
+# arithmetic; they cannot prove liveness.
+#
+# WHY THE HEIGHT HAS TO BE LOWERED, AND WHY THAT IS NOT CHEATING. Unity genesis is Stoa block
+# 1,000,001 and the chain is ~815,000. Waiting for the real boundary is not a test. Lowering it
+# on the mock lets the SAME code cross the SAME boundary within minutes, so the transition --
+# the one event nobody can retry -- is observed before it happens for real.
+#
+# THE RISK THAT BUYS, AND HOW IT IS CLOSED. A mock artefact is NOT the artefact that ships, so
+# every difference is an untested difference. `--mock` therefore DIFFS its own output against the
+# real one and REFUSES unless the only change is that single `defconst` literal. The proof is
+# printed and written into the round folder, so an operator can see what was altered rather than
+# trust that nothing else was.
+#
+# THE HEIGHT CANNOT BE MADE CONFIGURABLE INSTEAD, and it is worth saying why the easy answer is
+# wrong. `UC_UnityIndex`'s own docstring: the identity `unity_height = stoa_height - 1,000,000`
+# "must be DERIVABLE, never recorded, so a Unity-mode explorer can compute it rather than trust a
+# ledger". A stored height is a ledger. `read-msg` is separately forbidden in deploy pipelines
+# (owner, 2026-12-01). So it stays a `defconst`, and the mock edits the literal.
+MOCK_NOTE = """;; ===========================================================================
+;;  *** MOCK ROUND -- DO NOT SEND TO MAINNET ***
+;;
+;;  Identical to `Deploy/PureV69/` except for ONE literal: UNITY's
+;;      (defconst UNITY|GENESIS-STOA-HEIGHT:integer {real})
+;;  is {mock} here, so Unity genesis falls at Stoa block {mock} instead of
+;;  {real}. Nothing else differs -- `_coindeploy.py --mock` diffs its own
+;;  output against the real round and refuses to write unless that is the only
+;;  change. The proof is in MOCK.md beside this file.
+;; ===========================================================================
+
+"""
+
+
+def _genesis_literal(src):
+    m = re.search(r'^(\s*\(defconst\s+UNITY\|GENESIS-STOA-HEIGHT:integer\s+)(\d+)(\))\s*$',
+                  src, re.M)
+    if not m:
+        sys.exit("coin deploy --mock: cannot find `(defconst UNITY|GENESIS-STOA-HEIGHT:integer "
+                 "<n>)` as a single top-level line in 01_UNITY.pact. Refusing to guess which "
+                 "literal to change.")
+    return m
+
+
+def build_mock_unity(height):
+    """The UNITY transaction with the genesis height lowered -- and ONLY that.
+
+    THE PROOF COMPARES AGAINST THE ARTEFACT ON DISK, NOT AGAINST A FRESH BUILD, and the first
+    version of this function got that wrong in a way worth recording. It called `build_unity()`
+    and then derived the mock from that same string by surgery -- so the two sides of the diff
+    came from one call, any drift in the builder moved BOTH identically, and the "exactly one
+    line differs" check was true BY CONSTRUCTION. Negative-tested and it let a second, unrelated
+    change straight through.
+
+    That is the same defect the repo has recorded twice before: `_pkgsync.py` diffing the
+    registry against the package's own bundled COPY of it, and `_uvvcheck.py` deciding a decimal
+    invariant in `float`. A check whose two sides share an origin cannot fail.
+
+    The question that matters is "does the mock differ from WHAT WILL BE SENT by exactly that one
+    literal", and the only thing that will be sent is the file in the round folder. So that file
+    is the reference, and if it is absent or stale this refuses rather than inventing one."""
+    if not os.path.exists(UNITY_OUT):
+        sys.exit("coin deploy --mock: " + os.path.relpath(UNITY_OUT, ROOT) + " does not exist, "
+                 "so there is nothing to prove the mock equal to. Run --write first.")
+    real = io.open(UNITY_OUT, encoding="utf8").read()
+    fresh = build_unity()
+    if real != fresh:
+        sys.exit("coin deploy --mock: " + os.path.relpath(UNITY_OUT, ROOT) + " is STALE against "
+                 "its sources. A mock proved against a stale artefact proves nothing about what "
+                 "would be sent. Run --write first.")
+    m = _genesis_literal(real)
+    if int(m.group(2)) == height:
+        sys.exit(f"coin deploy --mock: the real genesis height is already {height}; a mock that "
+                 f"changes nothing proves nothing.")
+    mock = real[:m.start()] + m.group(1) + str(height) + m.group(3) + real[m.end():]
+
+    # THE PROOF, against the ON-DISK artefact read above: a line-by-line diff that must contain
+    # exactly one change, and that change must be the defconst.
+    rl, ml = real.split("\n"), mock.split("\n")
+    if len(rl) != len(ml):
+        sys.exit("coin deploy --mock: the mock has a different LINE COUNT from the real round. "
+                 "Only one literal may change; refusing to write.")
+    diffs = [(i + 1, a, b) for i, (a, b) in enumerate(zip(rl, ml)) if a != b]
+    if len(diffs) != 1:
+        sys.exit(f"coin deploy --mock: {len(diffs)} line(s) differ from the real round; exactly "
+                 f"1 is allowed. Refusing to write.\n" +
+                 "\n".join(f"   line {n}:\n     real {a.strip()}\n     mock {b.strip()}"
+                           for n, a, b in diffs[:6]))
+    n, a, b = diffs[0]
+    if "UNITY|GENESIS-STOA-HEIGHT" not in a:
+        sys.exit(f"coin deploy --mock: the single differing line is NOT the genesis height:\n"
+                 f"   line {n}: {a.strip()}")
+    note = MOCK_NOTE.format(real=m.group(2), mock=height)
+    return note + mock, (n, a.strip(), b.strip(), m.group(2))
+
+
+def write_mock(height):
+    out = os.path.join(ROUND, f"MOCK-{height}")
+    os.makedirs(out, exist_ok=True)
+    mock_unity, (n, real_line, mock_line, real_h) = build_mock_unity(height)
+
+    written = []
+    # 00 / 03 are byte-identical to the real round -- coin and the AppReads module contain no
+    # height. Copied rather than regenerated so a divergence is impossible by construction.
+    for name, text in [("00_deploy.pact", build()),
+                       ("01_deploy.pact", mock_unity)]:
+        io.open(os.path.join(out, name), "w", encoding="utf8").write(text)
+        written.append((name, len(text)))
+    for path, idx, mod, iface, why, rel in closure_files():
+        t = build_closure(idx, mod, iface, why, rel)
+        nm = os.path.basename(path)
+        io.open(os.path.join(out, nm), "w", encoding="utf8").write(t)
+        written.append((nm, len(t)))
+    man = os.path.join(ROUND, "02_MANUAL_register-unity-mint.pact")
+    if os.path.exists(man):
+        t = io.open(man, encoding="utf8").read()
+        io.open(os.path.join(out, "02_MANUAL_register-unity-mint.pact"), "w",
+                encoding="utf8").write(t)
+        written.append(("02_MANUAL_register-unity-mint.pact", len(t)))
+
+    doc = f"""# MOCK ROUND -- genesis height {real_h} -> {height}
+
+**DO NOT SEND ANY OF THIS TO MAINNET.** Generated by
+`python3 REPL/tools/_coindeploy.py --mock {height}`.
+
+## What it is for
+
+The owner's acceptance criterion for a `coin` upgrade, in his words:
+
+> *"the final green light is earned once we deploy it on a mockup chain running locally on the
+> server from an extracted backup with an artificially lower unity start blockheight. For example
+> we deploy the contracts at a given block then wait 10 15 minutes for that blockheight to pass,
+> and observe two things: 1) the deployment don't break and stalled the chain 2) once the
+> blockheight passed unity is generated correctly. Then and only then we have had passed all the
+> tests."*
+
+A REPL cannot stall a chain. `coinbase` runs unattended on every block; an abort there stops
+production, and because a transaction needs a block the repair can then never be sent. The REPL
+proves the arithmetic. Only a node crossing the boundary proves the liveness.
+
+## THE ONLY DIFFERENCE, PROVEN
+
+`01_deploy.pact` differs from `../01_deploy.pact` on **exactly one line**, and the generator
+refuses to write if that is not true (different line count, more than one differing line, or a
+differing line that is not the `defconst` are all hard failures):
+
+```
+line {n}
+  real   {real_line}
+  mock   {mock_line}
+```
+
+`00_deploy.pact` and `{', '.join(nm for nm, _ in written if nm.startswith('03'))}` are
+**byte-identical** to the real round -- neither `coin` nor the AppReads module contains the
+height. `02_MANUAL_*` is copied verbatim.
+
+## Why the height is a `defconst` and cannot simply be made configurable
+
+`UC_UnityIndex`'s docstring states the reason: the identity
+`unity_height = stoa_height - {real_h}` *"must be DERIVABLE, never recorded, so a Unity-mode
+explorer can compute it rather than trust a ledger."* A stored height is a ledger. And `read-msg`
+in a deploy pipeline is separately forbidden (owner, 2026-12-01). So the constant stays, and the
+mock edits the literal -- under proof.
+
+## Files
+
+| file | bytes | chains |
+|---|---:|---|
+""" + "\n".join(f"| `{nm}` | {ln:,} | {'chain 0' if nm.startswith('03') else 'all ten'} |"
+                for nm, ln in sorted(written)) + f"""
+
+## Choosing `{height}`
+
+It must be **ahead of the mock node's current height** -- far enough that you can land all four
+transactions first, close enough to cross within the 10-15 minutes the ruling allows. Read the
+node's height, add a few hundred blocks, and use that. A height already passed makes the mint
+fire during the deploy itself and tests the wrong thing; a height too far away is a wait, not a
+test.
+
+## What to watch, and what "generated correctly" means
+
+Run `python3 REPL/tools/_unitylive.py --node <mock-node-url> --genesis {height}` before and after
+the boundary. It checks the two observations the ruling asks for and reports them separately.
+"""
+    io.open(os.path.join(out, "MOCK.md"), "w", encoding="utf8").write(doc)
+
+    print(f"coin deploy --mock: wrote {os.path.relpath(out, ROOT)}/ "
+          f"({len(written)} transaction(s))")
+    for nm, ln in sorted(written):
+        print(f"   {nm:38s} {ln:>9,} bytes")
+    print(f"   PROOF: exactly ONE line differs from the real round -- line {n}, the "
+          f"genesis height {real_h} -> {height}")
+    print(f"   *** MOCK ONLY. DO NOT SEND TO MAINNET. ***")
+    return 0
+
+
 def main():
     text = build()
+    if "--mock" in sys.argv:
+        i = sys.argv.index("--mock")
+        if i + 1 >= len(sys.argv) or not sys.argv[i + 1].isdigit():
+            sys.exit("usage: _coindeploy.py --mock <genesis-stoa-height>\n"
+                     "       e.g. --mock 820000 for a mock node sitting near 819,500")
+        return write_mock(int(sys.argv[i + 1]))
     if "--closure" in sys.argv:
         rc, lines = check_closure()
         print("\n".join(lines))
