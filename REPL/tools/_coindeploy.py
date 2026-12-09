@@ -861,6 +861,145 @@ the boundary. It checks the two observations the ruling asks for and reports the
     return 0
 
 
+# ---------------------------------------------------------------------------
+# THE COINBASE ROUND -- the one irreversible act, and it ships ALONE.
+#
+# TWO COIN DEPLOYS ARE UNAVOIDABLE, and that is a property of the GATE rather than of how the
+# call is written. Any registration involving `coin` needs `coin` to already exist -- the
+# critical-IMP guard is `(create-capability-guard (coin.UNITY|MINT))`, so it cannot be built
+# before that capability does. And the coinbase must not call the mint until the guard is
+# registered, or `P|UEV_IMC-Critical` refuses on EVERY block, block production stops, and the
+# registration can then never be sent because a transaction needs a block. So the order is
+# forced: coin WITHOUT the call -> UNITY -> register -> coin WITH the call.
+#
+# WHICH MEANS TWO RENDERINGS OF `coin`, AND ONLY ONE MAY BE HAND-MAINTAINED. Two hand-kept coin
+# sources drift, and the symptom is shipping a module that is not the one the gate ran against.
+# So `00_StoaSandbox/coin.pact` stays the single maintained source and the LIVE mirror -- the
+# sandbox loads it at phase 04 unchanged and PureV69 ships it verbatim -- and the coinbase variant
+# is COMPOSED here from that file plus the one block below.
+#
+# WHY IT IS NOT SIMPLY ADDED TO `coin.pact`. A modref VALUE binding needs its module present at
+# LOAD -- measured, `Cannot find module` -- and the sandbox deploys `coin` at phase 04 while UNITY
+# arrives at the end of Stage 1. Putting the call in `coin.pact` makes EVERY REPL suite fail to
+# load. The sandbox cannot be reordered either: UNITY binds `coin` for the chain set.
+#
+# THE INSERTION IS ANCHORED AND VERIFIED, not spliced hopefully: the anchor must appear exactly
+# once, the result must contain the call exactly once, coin.pact must not already name UNITY, and
+# `--check` diffs the artefact against a fresh composition. The composed coin is also LOADED AND
+# RUN in the REPL, so this is not code that exists only inside a generator.
+COINBASE_ANCHOR = """            (if (= chain-id "0")
+                ;;Chain 0, mint <block-emission> (90% of emission) and <urv-emission> to miner <account>"""
+
+COINBASE_MINT = """            ;;== NATIVE UNITY -- ADDED BY THE COINBASE ROUND (Deploy/PureV70) ==========
+            ;;
+            ;;THE ONE CALL, AND IT RUNS ON EVERY BLOCK FROM THE MOMENT THIS LANDS. That is
+            ;;deliberate. `XE_MintBlock` RETURNS a sentence before Unity genesis instead of
+            ;;enforcing, so for roughly 185,000 blocks it mints nothing -- and the cross-module
+            ;;path, the IMC guard and the modref binding are all exercised from a moment somebody
+            ;;CHOSE, under observation, long before a single Unity exists. Gate it here instead
+            ;;and the path is first tried at block 1,000,000, unattended.
+            ;;
+            ;;`with-capability` IS THE WHOLE AUTHORISATION. UNITY's mint is gated on
+            ;;`P|UEV_IMC-Critical`, satisfied by holding a REGISTERED CAPABILITY GUARD in scope --
+            ;;not by a signature, because a coinbase has no signer to offer. The guard is
+            ;;`(create-capability-guard (UNITY|MINT))`, registered on UNITY's critical chain by
+            ;;`Deploy/PureV69/03_MANUAL_register-unity-mint.pact`. THAT STEP MUST ALREADY HAVE RUN
+            ;;ON THIS CHAIN; if it has not, this aborts every block and the chain stops with no
+            ;;way to send the fix.
+            ;;
+            ;;A MODREF, NEVER A DOT CALL. A dot call would inline UNITY's dependency closure and
+            ;;pin its hash into `coin`, destroying the only remedy this design has: a bad emission
+            ;;is fixed by upgrading UNITY alone -- one module, one namespace, atomic, no block
+            ;;missed, `coin` untouched. Unity has no kill switch, so that remedy is the whole
+            ;;safety story.
+            ;;
+            ;;THE HEIGHT IS READ HERE AND PASSED IN. `block-height` is in `chain-data` on this
+            ;;path -- confirmed live, and three deployed modules already read it. UNITY converts it
+            ;;to a Unity height itself, so `coin` carries no second copy of the genesis offset.
+            (with-capability (UNITY|MINT)
+                (let
+                    (
+                        (ref-UNITY:module{stoa-ns.UnityMakerV2} stoa-ns.UNITY)
+                    )
+                    (ref-UNITY::XE_MintBlock account account-guard
+                                             (at "block-height" (chain-data)))
+                )
+            )
+"""
+
+COIN_UNITY_OUT = os.path.join(ROOT, "Deploy", "PureV70", "00_deploy.pact")
+
+COIN_UNITY_HEADER = """;; ===========================================================================
+;;  StoaChain - coin contract upgrade  .  THE COINBASE STARTS MINTING UNITY
+;;  Send this SAME FILE to ALL TEN CHAINS (0-9), as a single transaction each.
+;;
+;;  GENERATED by `python3 REPL/tools/_coindeploy.py --write`. Do not hand-edit:
+;;  the body is `00_StoaSandbox/coin.pact` plus ONE anchored block, and
+;;  `--check` is fatal in the gate.
+;;
+;;  *** THIS IS THE ONLY IRREVERSIBLE ACT IN THE WHOLE UNITY ROLLOUT. ***
+;;
+;;  EVERY TRANSACTION OF Deploy/PureV69 MUST ALREADY BE ON THIS CHAIN, and
+;;  file 03 of it above all -- the one registering `coin`'s guard on UNITY's
+;;  critical IMP chain. `XE_MintBlock` opens with `(P|UEV_IMC-Critical)`, an
+;;  `enforce`. Send this with the guard unregistered and the coinbase aborts on
+;;  every block, block production stops, and the registration can then NEVER be
+;;  sent -- a transaction needs a block. That is the 2026-11-09 outage,
+;;  deliberately.
+;;
+;;  VERIFY FIRST, on every chain, /local and free:
+;;      (contains (coin.GOV|UNITY|GUARD) (stoa-ns.UNITY.P|UR_CriticalIMP))
+;;        -> must be TRUE on ALL TEN before this is sent anywhere
+;;  or run: python3 REPL/tools/_unitylive.py --node <n> --network <net>
+;;
+;;  WHAT IT DOES NOT DO: mint anything, for about 185,000 blocks. Unity genesis
+;;  is Stoa block 1,000,001 and the chain is near 815,000. `XE_MintBlock`
+;;  RETURNS before then rather than enforcing -- which is why it is safe, and
+;;  why it is worth sending early, so the risky path runs under observation
+;;  rather than being first touched at the boundary, unattended.
+;;
+;;  NO VAULT REPAIR IN THIS FILE. That rode inside PureV69/01 and has already
+;;  run; repeating it would be a second, unnecessary write.
+;; ===========================================================================
+
+"""
+
+
+def build_coin_unity():
+    """`coin.pact` + the coinbase mint block, inserted at one verified anchor."""
+    coin = io.open(COIN, encoding="utf8").read()
+    n = coin.count(COINBASE_ANCHOR)
+    if n != 1:
+        sys.exit("coin deploy: the coinbase anchor appears %d time(s) in coin.pact; expected "
+                 "exactly 1. `coinbase` has been reshaped -- re-read it and move the anchor "
+                 "rather than letting this guess." % n)
+    # THE SEMANTIC CHECKS READ CODE, THE ANCHOR READS TEXT, and the difference is not pedantry --
+    # the first version of these guards got it wrong and refused to emit. `coin.pact` MENTIONS
+    # `stoa-ns.UNITY` three times in comments (explaining the mint gate and the vault's dust
+    # design), so a raw `in` saw a reference that does not exist in code. That is the fourth time
+    # this exact trap has bitten in one day: `_xprotect.py` read a docstring as a gate and
+    # mislabelled the mint's protection class; a REPL `contains` over `describe-module`'s `code`
+    # read UNITY's own explanation of a removed line as the line; and now this. The rule is
+    # simple and worth stating once: ANY question about what the code DOES goes through
+    # `strip_code`; only a question about where text SITS may read the raw file.
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from _authsurface import strip_code
+    code = strip_code(coin)
+    if "UNITY|MINT" not in code:
+        sys.exit("coin deploy: coin.pact no longer defines `UNITY|MINT` in CODE, so the composed "
+                 "coinbase could not acquire it. PureV69/01 is what adds it.")
+    if "stoa-ns.UNITY" in code:
+        sys.exit("coin deploy: coin.pact already references `stoa-ns.UNITY` in CODE. The mint "
+                 "block must live ONLY in this generator -- in coin.pact it would break every "
+                 "REPL suite, because a modref needs its module at LOAD and the sandbox deploys "
+                 "coin before UNITY.")
+    out = coin.replace(COINBASE_ANCHOR, COINBASE_MINT + COINBASE_ANCHOR, 1)
+    if strip_code(out).count("ref-UNITY::XE_MintBlock") != 1:
+        sys.exit("coin deploy: the composed coin does not contain exactly one "
+                 "`ref-UNITY::XE_MintBlock` in code. Refusing to emit.")
+    return COIN_UNITY_HEADER + out.rstrip("\n") + "\n"
+
+
 def main():
     text = build()
     if "--mock" in sys.argv:
@@ -885,6 +1024,11 @@ def main():
         io.open(UNITY_OUT, "w", encoding="utf8").write(ut)
         print(f"coin deploy: wrote {os.path.relpath(UNITY_OUT, ROOT)} ({len(ut):,} bytes) "
               f"-- UnityMakerV2 + UNITY upgrade")
+        os.makedirs(os.path.dirname(COIN_UNITY_OUT), exist_ok=True)
+        cu = build_coin_unity()
+        io.open(COIN_UNITY_OUT, "w", encoding="utf8").write(cu)
+        print("coin deploy: wrote %s (%s bytes) -- PureV70, the coinbase mint"
+              % (os.path.relpath(COIN_UNITY_OUT, ROOT), format(len(cu), ",")))
         for path, idx, mod, iface, why, rel in closure_files():
             t = build_closure(idx, mod, iface, why, rel)
             io.open(path, "w", encoding="utf8").write(t)
@@ -950,6 +1094,19 @@ def main():
                 continue
             print(f"coin deploy: clean -- {os.path.relpath(path, ROOT)} is {rel} module-only "
                   f"({len(want):,} bytes)")
+        want_cu = build_coin_unity()
+        if not os.path.exists(COIN_UNITY_OUT):
+            print("coin deploy: %s is MISSING (the coinbase round). Run --write."
+                  % os.path.relpath(COIN_UNITY_OUT, ROOT))
+            rc = 1
+        elif io.open(COIN_UNITY_OUT, encoding="utf8").read() != want_cu:
+            print("coin deploy: %s is STALE against 00_StoaSandbox/coin.pact."
+                  % os.path.relpath(COIN_UNITY_OUT, ROOT))
+            rc = 1
+        else:
+            print("coin deploy: clean -- %s is coin.pact plus the anchored coinbase mint "
+                  "(%s bytes)" % (os.path.relpath(COIN_UNITY_OUT, ROOT), format(len(want_cu), ",")))
+
         crc, lines = check_closure()
         print("\n".join(lines))
         return rc or crc

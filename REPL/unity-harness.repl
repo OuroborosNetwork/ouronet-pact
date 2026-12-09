@@ -3588,3 +3588,110 @@
 (print "===^^^===")
 (commit-tx)
 (print "")
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+
+(begin-tx "COINBASE ROUND — the finished pipeline: coin.coinbase mints Unity")
+(print "")
+(print "=== U-CB — the coinbase round (Deploy/PureV70) ======================================")
+(namespace "stoa-ns")
+(env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
+;;================================================================================================
+;;THIS IS THE LAST TRANSACTION OF THE WHOLE UNITY ROLLOUT AND THE ONLY IRREVERSIBLE ONE, so it is
+;;the one that most needs to be run rather than reasoned about. It loads THE SHIPPED ARTEFACT --
+;;`Deploy/PureV70/00_deploy.pact`, which is `coin.pact` plus one anchored block -- as a real coin
+;;UPGRADE, exactly as mainnet will receive it, and then calls `coinbase`.
+;;
+;;WHY IT CAN ONLY RUN HERE, at the end of this file. The composed coin binds
+;;`module{stoa-ns.UnityMakerV2} stoa-ns.UNITY`, and a modref VALUE needs its module present at
+;;LOAD -- measured: `Cannot find module`. UNITY is deployed by `deploy-unity.repl` at the end of
+;;Stage 1, so this is the first point in the suite where that binding can resolve. It is also why
+;;the block is NOT in `coin.pact`: the Stoa sandbox deploys coin at phase 04, and putting it there
+;;would make every REPL suite in the repo fail to load.
+;;
+;;AND WHY THE GUARD IS ALREADY REGISTERED. <<U-IMC6g>> above registered `coin.GOV|UNITY|GUARD` on
+;;UNITY's critical chain and <<U-IMC7a>> sealed it -- which is the live ordering: PureV69 file 03
+;;registers, then PureV70 sends this. Reversed, `P|UEV_IMC-Critical` refuses on every block and
+;;the chain stops with no way to send the fix.
+;;================================================================================================
+(env-sigs
+    [ { "key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": [] } ])
+(namespace "")
+(test-capability (coin.GOVERNANCE))
+(load "../Deploy/PureV70/00_deploy.pact")
+(namespace "stoa-ns")
+;;==== U-CB · 01 · BEFORE GENESIS THE COINBASE STILL RUNS AND MINTS NO UNITY ====
+(print "--- [U-CB · 01 · pre-genesis: the coinbase runs, Unity does not] ---")
+;;THE ASSERTION THE WHOLE DESIGN TURNS ON. `coin` starts calling the mint the day this lands, and
+;;Unity genesis is ~185,000 blocks later. If the pre-genesis branch aborted instead of returning,
+;;this upgrade would halt all ten chains on its FIRST block -- and a halted chain cannot accept
+;;its own repair, because a transaction needs a block.
+(env-chain-data {"chain-id": "0", "block-height": 815000})
+(test-capability (coin.COINBASE))
+(let
+    (
+        (usup-pre:decimal (UNITY.UR_LocalCoinSupply))
+        (out:string (coin.coinbase "stoa-foundation"
+                                   (keyset-ref-guard "stoa-foundation-keyset") 0.0))
+    )
+    (map print
+        [
+            (format "<(pre-genesis coinbase)> => \"{}\"" [out])
+            (expect "<<U-CB1>> the coinbase completed -- it did not abort"
+                true (> (length out) 0))
+            (expect "<<U-CB2>> ...and not one Unity was created"
+                usup-pre (UNITY.UR_LocalCoinSupply))
+        ]
+    )
+)
+;;==== U-CB · 02 · PAST GENESIS THE COINBASE MINTS UNITY, THROUGH THE IMC GATE ====
+(print "--- [U-CB · 02 · past genesis: Unity is minted] ---")
+;;THE SAME CALL, ONE BLOCK PAST THE BOUNDARY. Nothing is redeployed between 01 and 02 -- only the
+;;height moves, which is exactly what will happen on chain. This is the transition that cannot be
+;;retried, so it is the one the mocknet test exists to watch on a real node; here it is pinned
+;;arithmetically.
+(env-chain-data {"chain-id": "0", "block-height": 1000001})
+(test-capability (coin.COINBASE))
+(let*
+    (
+        (e:object{stoa-ns.UnityMakerV2.UnityEmissionSchema} (UNITY.URC_Emissions 1000001))
+        (chain-share:decimal (at "chain-emission" e))
+        (stake-share:decimal (at "stake-emission" e))
+        (mbal-pre:decimal    (UNITY.UR_Balance "stoa-foundation"))
+        (vbal-pre:decimal    (UNITY.UR_Balance UNITY.UVV|KONTO))
+        (books-pre:decimal   (+ (UNITY.UR_UVV|VaultSupply) (UNITY.UR_UVV|ZombieRewards)))
+        (usup-pre:decimal    (UNITY.UR_LocalCoinSupply))
+        (out:string (coin.coinbase "stoa-foundation"
+                                   (keyset-ref-guard "stoa-foundation-keyset") 0.0))
+    )
+    (map print
+        [
+            (format "<(post-genesis coinbase)> => \"{}\"" [out])
+            ;;THE MINER'S SHARE. The block producer is paid its per-chain share in Unity, in the
+            ;;same transaction that pays it in STOA.
+            (expect "<<U-CB3>> the miner was paid its Unity chain share"
+                (+ mbal-pre chain-share) (UNITY.UR_Balance "stoa-foundation"))
+            ;;THE VAULT'S SHARE -- MONEY AND BOOKS TOGETHER. Either alone is a defect this module
+            ;;has suffered before: credit without inject makes the Unity unclaimable, inject
+            ;;without credit makes the claims unbacked.
+            (expect "<<U-CB4>> the vault ACCOUNT received the stake share"
+                (+ vbal-pre stake-share) (UNITY.UR_Balance UNITY.UVV|KONTO))
+            (expect "<<U-CB5>> ...and the vault BOOKS grew by the same amount"
+                (+ books-pre stake-share)
+                (+ (UNITY.UR_UVV|VaultSupply) (UNITY.UR_UVV|ZombieRewards)))
+            (expect "<<U-CB6>> local Unity supply rose by chain + stake, and nothing else"
+                (+ usup-pre (+ chain-share stake-share)) (UNITY.UR_LocalCoinSupply))
+            ;;AND THE STOA SIDE IS UNTOUCHED. The Unity mint was INSERTED beside the existing
+            ;;emission, not in place of it; a coinbase that stopped paying STOA would be a far
+            ;;worse regression than one that never paid Unity.
+            (expect "<<U-CB7>> the STOA emission still happened in the same coinbase"
+                true (contains "succesfully mined" out))
+        ]
+    )
+)
+(env-sigs [])
+(env-gas)
+(print "===^^^===")
+(commit-tx)
+(print "")
