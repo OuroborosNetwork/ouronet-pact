@@ -932,7 +932,7 @@ def main():
         print(_cs.stderr, end="")
         sys.exit("GATE FAILED: a newly-added schema field is read on the COINBASE path.")
 
-    # THE COIN DEPLOY ARTEFACT. `Deploy/PureV69/00_deploy.pact` was hand-assembled until
+    # THE COIN DEPLOY ARTEFACT. `Deploy/PureV69/01_deploy.pact` was hand-assembled until
     # 2026-11-09 -- the one file in Deploy/ that nothing diffed against its source, which is
     # exactly the gap `_deploybundle.py --check` closes for every other deploy file. It now
     # carries the vault repair as a TOP-LEVEL BLOCK rather than a module function (owner ruling:

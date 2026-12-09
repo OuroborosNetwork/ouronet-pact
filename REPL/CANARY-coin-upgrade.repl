@@ -140,7 +140,7 @@
 ;;THE REPAIR IS NOT A MODULE FUNCTION (owner ruling, 2026-11-09): it runs once, and Pact can
 ;;never remove a definition from a deployed module, so keeping a one-shot migration inside `coin`
 ;;would be permanent dead surface on all ten chains. It ships as a TOP-LEVEL `let` in
-;;`Deploy/PureV26/00_deploy.pact` instead.
+;;`Deploy/PureV69/01_deploy.pact` instead.
 ;;
 ;;WHICH IS WHY THIS TRANSACTION LOADS THE DEPLOY ARTEFACT AND NOT `coin.pact`. Moving the repair
 ;;out of the module without moving its tests onto the artefact would have converted nine
@@ -187,7 +187,7 @@
 ;;transaction HOLDS MODULE ADMIN (so `keys` and `update` on the vault tables resolve from outside
 ;;the module), that the chain-id test sits ahead of readers that enforce `UEV_ChainZero`, and
 ;;that it parses at all.
-(load "../Deploy/PureV26/00_deploy.pact")
+(load "../Deploy/PureV69/01_deploy.pact")
 ;;==== CANARY-02b · 03 · it CORRECTED the counters ====
 (print "--- [CANARY-02b · 03 · it CORRECTED the counters] ---")
 (let
@@ -245,7 +245,7 @@
 ;;every one of which enforces `UEV_ChainZero`. If the chain-id test were absent or ordered
 ;;after any of those reads, THIS LOAD WOULD ABORT -- and on the real chain that abort takes the
 ;;MODULE UPGRADE with it, on nine of ten chains.
-(load "../Deploy/PureV26/00_deploy.pact")
+(load "../Deploy/PureV69/01_deploy.pact")
 (map print
     [
         ;;THE MODULE IS LIVE HERE ANYWAY, which is what proves the load did not abort: a failed

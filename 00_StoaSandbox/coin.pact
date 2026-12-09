@@ -7,6 +7,17 @@
     (implements stoa-ns.stoic-fungible-v1)          ;;Incorporates <fungible-v1> and <fungible-xchain-v1> with extra functionality
     (implements stoa-ns.stoic-bulk-fungible-v2)     ;;Bulk transfer extension (v2: hybrid bulk transmit)
     (implements stoa-ns.ur-stoic-fungible-v1)       ;;Incorporates UrStoa and UrStoaVault Functionality
+    ;;ADDED 2026-12-09. One function, `UR_ValidChainIds`, so another module can read the chain
+    ;;set at RUN TIME through a modref instead of inlining a copy of `VALID_CHAIN_IDS`.
+    ;;`UNITY.URC_Emissions` referenced that `defconst` directly and therefore held a FROZEN copy
+    ;;of the chain count -- measured, not assumed: a cross-module constant is resolved at the
+    ;;CALLER's deploy and its value inlined. Stale, it makes the braid mint MORE than the block
+    ;;emission. See `0_Stoa/unity/0_Interfaces/06_StoaChainIdsV1.pact`.
+    ;;
+    ;;THIS INTERFACE MUST BE DEPLOYED BEFORE THIS MODULE. An `implements` of a missing interface
+    ;;is fatal at LOAD, so the sandbox loads it in phase 02 with `coin`'s other interfaces, and
+    ;;the deploy round sends it ahead of `coin`.
+    (implements stoa-ns.StoaChainIdsV1)             ;;The chain set, as a run-time readable type
     ;;
     ;;<========>
     ;;GOVERNANCE
@@ -443,6 +454,26 @@
         (/ (dec (UC_MinimumGasPriceANU)) 1000000000000.0)
     )
     ;;{F0}  [UR]
+    (defun UR_ValidChainIds:[string] ()
+        @doc "Every chain id this network has. `VALID_CHAIN_IDS`, reachable through a MODREF. \
+            \ \
+            \ IT EXISTS SO A CALLER DOES NOT HAVE TO INLINE THE CONSTANT. A cross-module \
+            \ reference to a `defconst` is resolved at the CALLER's deploy and the VALUE is \
+            \ copied into its dependency closure -- measured with a two-module experiment, \
+            \ where a callee's constant grown from 2 entries to 4 left the untouched caller \
+            \ still returning 2. `UNITY.URC_Emissions` divides the block emission by this \
+            \ list's length, so a frozen copy there means the braid mints MORE than the block \
+            \ emission if the fleet ever grows: miners overpaid, the Vesta Vault underpaid, \
+            \ silently, every block. \
+            \ \
+            \ A MODREF CALL DISPATCHES AT CALL TIME, which is what makes reading through this \
+            \ genuinely live -- the caller gets whatever `coin` is current, with no redeploy. \
+            \ \
+            \ RETURNS THE LIST, NOT THE COUNT, because its two callers need different things \
+            \ of it: `(length ...)` for the split and `(contains ...)` for the cross-chain \
+            \ guard. Returning a count would push the second one back onto a direct reference."
+        VALID_CHAIN_IDS
+    )
     (defun UR_Precision:integer ()
         @doc "Returns the precision of the Stoa Coin"
         (precision)

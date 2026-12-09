@@ -15,12 +15,12 @@ Two things, plus one auxiliary:
 
 | | |
 |---|---|
-| transactions | **4** |
+| transactions | **5** |
 | modules | **coin** (root ns) · **stoa-ns.UNITY** · **ouronet-ns.O-UI-TWO** |
-| interfaces shipped | **1 NEW** — `stoa-ns.UnityMakerV2` (V1 is live and cannot be changed) |
+| interfaces shipped | **2 NEW** — `stoa-ns.StoaChainIdsV1` and `stoa-ns.UnityMakerV2` |
 | tables created | **0** — UNITY's eleven are commented for upgrade mode; coin's and O-UI-TWO's declare none |
 | schema fields added | **1** — `UrStoaVaultSchema.zombie-rewards` |
-| fix transactions | **0 separate** — the vault repair rides **inside `00`**, and must |
+| fix transactions | **0 separate** — the vault repair rides **inside `01`**, and must |
 | verified | gate **GREEN** 44,6xx assertions · `unity-harness` **661/0** · Stage00a **28/0** · canary **10/0** |
 | **blocked on** | **§6 node replay.** Do not send without it. |
 
@@ -39,7 +39,7 @@ in `zombie-rewards` — at injection (`effective − gained×score`) and at payo
 (`exact − floor(exact)`). `stoa-supply` is exactly the sum of outstanding claims, the vault
 empties to zero, and **no payout reads a counter**. Parked dust is a deferral, not a write-off.
 
-**The repair inside `00` is not optional.** Mainnet chain 0 carries ~**0.0998 STOA** booked as
+**The repair inside `01` is not optional.** Mainnet chain 0 carries ~**0.0998 STOA** booked as
 owed and reachable *only* by the sweep. Removing the branch without re-labelling the books would
 strand it for ever. No STOA moves — the repair only splits what the vault already holds into
 *owed* and *not yet distributable*, and it is idempotent (see §7).
@@ -80,19 +80,33 @@ vault**; from height 1, chain and stake shares only.
 
 | # | file | chains | keyset |
 |---|---|---|---|
-| **00** | `00_deploy.pact` — coin + vault repair | **ALL TEN (0–9)** | a Stoa master, **unscoped** |
-| **01** | `01_deploy.pact` — `UnityMakerV2` + UNITY | **ALL TEN (0–9)** | UNITY governance (`GOV\|STOA_MASTERS`) |
-| **02** | `02_MANUAL_register-unity-mint.pact` | **ALL TEN (0–9)** | a Stoa master, **unscoped** |
-| **03** | `03_deploy.pact` — `O-UI-TWO`, module-only | **chain 0** | `ouronet-ns` Demiurgoi |
+| **00** | `00_deploy.pact` — `StoaChainIdsV1` + `UnityMakerV2` | **ALL TEN** | `stoa-ns` namespace admin |
+| **01** | `01_deploy.pact` — coin + vault repair | **ALL TEN** | a Stoa master, **unscoped** |
+| **02** | `02_deploy.pact` — UNITY, module-only | **ALL TEN** | UNITY governance |
+| **03** | `03_MANUAL_register-unity-mint.pact` | **ALL TEN** | a Stoa master, **unscoped** |
+| **04** | `04_deploy.pact` — `O-UI-TWO`, module-only | **chain 0** | `ouronet-ns` Demiurgoi |
 
-`00` **must** precede `02` (the guard must exist to be registered) and `03` (which re-pins to the
-new coin). `01` must precede `02` in practice and cannot follow `04`. **Do not send `A_SealImp`**
-— sealing the critical chain is the last act of wiring, after a real block has been seen to mint.
+**Every step of that order is forced by something, not chosen:**
 
-Gas: `00` exec **126,195** + size ~344 ≈ **127 K / 2 M**. `01` size ~**28,569**. `02`/`03`
+- **00 before 01** — `coin` now carries `(implements stoa-ns.StoaChainIdsV1)`, and an
+  `implements` of a missing interface is **fatal at load**. 01 will not deploy without it.
+- **The interfaces are their own transaction** because a deployed interface can **never** be
+  re-sent — Pact refuses even a byte-identical body. Bundling them into a module's transaction
+  would make that transaction un-re-sendable, and 01 carries a repair block written to be
+  idempotent *precisely so it can be re-sent* after a timeout.
+- **01 before 02** — UNITY binds `coin` in a modref, and a modref needs its **module** present
+  at load. Measured, not assumed: binding an undeployed module gives `Cannot find module`.
+- **01 before 03** — the guard registered in 03 is built from `coin.UNITY|MINT` and cannot be
+  constructed before that capability exists.
+- **01 before 04** — the closure must re-pin to the **new** coin.
+
+**Do not send `A_SealImp`** — sealing the critical chain is the last act of wiring, after a real
+block has been seen to mint.
+
+Gas: `01` exec ~126 K + size 393 ≈ **127 K / 2 M**. `02` size ~**23,819**. `00`/`03`/`04`
 negligible. Nothing is near the limit.
 
-`00`'s repair is a **no-op off chain 0** and that is load-bearing: every vault reader enforces
+`01`'s repair is a **no-op off chain 0** and that is load-bearing: every vault reader enforces
 `UEV_ChainZero`, chains 1–9 have the table and **no row**, so an `update … USV` there would fail
 with *row not found* — and because the repair rides inside the upgrade, that failure would take
 the **module upgrade down with it on nine chains**. The chain-id test therefore comes first. The
@@ -120,44 +134,34 @@ atomically, without `coin` being touched and without a block being missed.
 `block-height` is confirmed available (`815,275` read live) and three deployed modules already use
 it.
 
-### ⚠️ BUT THAT SKETCH AS WRITTEN IS A DEPLOY-ORDER CYCLE — found 2026-12-09, needs a decision
+### The ordering, RESOLVED — it was never a cycle
 
-The binding above names **both** an interface (the type) and a concrete module (the value), and
-Pact needs both present at the caller's deploy. `_livesandbox.py` records the rule in its own
-words: *"a modref names an interface as the TYPE and a concrete module as the VALUE, and Pact
-needs BOTH loaded — the interface for the shape, the module because it is being bound. They
-decouple the SHAPE, not the binding."*
+An earlier draft of this card called the coinbase binding a deploy-order cycle. **It is not**, and
+the owner said so: mainnet deployed `coin`, then UNITY, then upgraded `coin` — and that works.
+Proven in a REPL rather than argued:
 
-So:
+```
+1] coin-A loaded -> stage 1
+2] unity loaded, sees 2 chains
+3] coin-B loaded -> stage 2 ; unity via modref says 2
+4] unity still answers after coin was upgraded under it: 2
+5] and coin-B reaches unity: 2
+```
 
-- `coin` binding `stoa-ns.UNITY` needs **UNITY deployed first**;
-- UNITY references `coin.VALID_CHAIN_IDS` and so needs **coin deployed first**.
+What *is* true is narrower: a modref **value** binding needs its module at **load** time —
+`Cannot find module` otherwise — so **coin-B cannot be loaded before UNITY exists.** On chain that
+is satisfied by history. The only thing it breaks is the **REPL sandbox**, which loads `coin` at
+phase 04 and UNITY at the end of Stage 1 and never performs the third step.
 
-**That is a cycle.** On mainnet it is survivable by accident — both modules already exist, so an
-*upgrade* of either resolves — but it means a **from-scratch deploy of neither is possible**, and
-it breaks the REPL immediately: the Stoa sandbox loads `coin` at phase 4 and UNITY long after, so
-a hard reference from `coin` makes every suite fail to load.
+**So the sandbox has to do what mainnet did: load coin, then UNITY, then upgrade coin.** That is
+not a new trick here — five places already load a coin artefact mid-run as an upgrade
+(`CANARY-coin-upgrade.repl` ×2, `Stage00a_StoaTests.repl` ×3), and the canary's whole design is
+"load the old coin, then upgrade it".
 
-**The resolution is the pattern UNITY already uses for DALOS** — store the modref and register it
-after both exist. `UNITY.UR_UVV|Dalos` reads `module{stoa-ns.StoaAccountReaderV1}` out of a table,
-written by `A_UVV|RegisterDalos`. `coin` would get the same: a stored
-`module{stoa-ns.UnityMakerV2}`, an admin `A_RegisterUnity`, and the coinbase calling through the
-stored handle.
-
-**It is not a drop-in, and that is why it is flagged rather than built:**
-
-- the **type** still needs `UnityMakerV2` present at `coin`'s deploy, so the interface must load
-  **before** `coin` — a Stoa-sandbox reorder touching every suite. (It is sound: the interface
-  references nothing from `coin`. It also *fixes* from-scratch deployability.)
-- a stored modref means a **new table in `coin`**, which an upgrade transaction cannot create —
-  so a separate `*_MANUAL_create-*` step.
-- and the coinbase must stay **total** when nothing is registered yet: a plain `read` of a missing
-  row aborts (deliberately, in UNITY's case), which on the coinbase is a halt. It needs a
-  `with-default-read` **boolean** gate — *is Unity wired?* — and the mint skipped when false. A
-  modref field cannot itself be defaulted; there is no null modref.
-
-That makes the coinbase round **five** steps, not one, and adds a table to `coin`. Worth doing
-properly rather than quickly.
+The one real requirement is that both renderings of `coin` come from **one source**, or they
+drift. `_coindeploy.py` already emits staged artefacts and `--check` diffs them byte-for-byte
+against their sources, so that is an extension of existing machinery rather than new machinery.
+**Not built yet** — it belongs with the coinbase round, not this one.
 
 ## 5. The dot-call answer
 
@@ -220,7 +224,7 @@ real round — UNITY's `(defconst UNITY|GENESIS-STOA-HEIGHT:integer …)` — an
 `MOCK.md` carries the proof. The height cannot simply be made configurable: `UC_UnityIndex`
 requires the identity be *"DERIVABLE, never recorded"*, and `read-msg` in a pipeline is forbidden.
 
-**Send `00` → `01` → `02` → `03`** (§3). Then:
+**Send `00` → `01` → `02` → `03` → `04`** (§3). Then:
 
 ```bash
 python3 REPL/tools/_unitylive.py  --node http://<mock> --network <mock-net> \
@@ -252,17 +256,28 @@ Record the run with `python3 REPL/tools/_mocknet.py --template Deploy/PureV69`.
 
 ## 7. Three things found while building this, each now pinned
 
-**a] A cross-module `defconst` is INLINED at the caller's deploy.** Measured with a two-module
-experiment: a callee's constant grown from 2 entries to 4 left the untouched caller still
-returning **2**. UNITY's `URC_Emissions` therefore holds a **frozen copy** of
-`coin.VALID_CHAIN_IDS`, and its comment claimed the exact opposite — *"read from `coin`, NOT
-COPIED… a chain-count change needs no UNITY redeploy at all."* All of it false.
+**a] A cross-module `defconst` is INLINED at the caller's deploy — and this round FIXES it.**
+Measured with a two-module experiment: a callee's constant grown from 2 entries to 4 left the
+untouched caller still returning **2**. UNITY's `URC_Emissions` therefore held a **frozen copy**
+of `coin.VALID_CHAIN_IDS`, under a comment claiming the exact opposite — *"read from `coin`, NOT
+COPIED… a chain-count change needs no UNITY redeploy at all."*
 
-It cannot abort (no coin code runs, no coin table is touched), but **a chain-count change requires
-a UNITY redeploy**: otherwise `chain-emission` is divided by the old count, every chain pays that
-too-large share, and `stake-emission` is differenced against the old count too — the braid mints
-*more* than `block-emission`, miners overpaid, vault underpaid, no error anywhere. Corrected in
-source; pinned by `unity-harness.repl` `<<U-CHAINS>>`.
+Stale, it is a money bug: `chain-emission` divided by the old count comes out too large, every
+chain pays that share to its producer, and `stake-emission` is differenced against the same wrong
+count — so the braid mints **more** than `block-emission`. Miners overpaid, the Vesta Vault
+underpaid, every block, with no kill switch.
+
+**Fixed properly rather than documented.** `stoa-ns.StoaChainIdsV1` (file `00`) declares
+`UR_ValidChainIds`; `coin` implements it; UNITY holds `coin` in a **modref** of that type and
+calls it with `::`, which dispatches at **call time**. UNITY now contains **zero** references to
+`coin` — so a future chain-count change needs no UNITY redeploy, which is what the old comment
+wanted to be true.
+
+Guarded two ways: `_unitymintauthority.py` fails if `coin.VALID_CHAIN_IDS` reappears in UNITY's
+code **or** if the modref binding disappears (both negative-tested), and `<<U-CHAINS>>` asserts
+the list UNITY reads *is* the list `coin` declares. The structural half is in the **tool**, not
+the REPL, because `describe-module`'s `code` carries comments — a `contains` over it read UNITY's
+own explanation of the old line as the line itself. That was tried and it failed exactly that way.
 
 **b] `XI_Credit`'s guard check is a reachable abort on the coinbase path.** It ends on
 `(enforce (= retg guard) "Account guards do not match !")` — correct, and it stops a caller

@@ -1537,31 +1537,23 @@
         (let
             (
                 (uh:integer     (UC_UnityIndex stoa-height))
-                ;;THE CHAIN COUNT COMES FROM `coin`, which is the chain's own definition of how
-                ;;many chains exist, rather than a number retyped here.
+                ;;THE CHAIN COUNT IS NOW GENUINELY READ FROM `coin`, through a MODREF, which
+                ;;dispatches at CALL time -- so it is whatever `coin` currently says and needs no
+                ;;UNITY redeploy when the fleet changes. See `UR_ChainIds`.
                 ;;
-                ;;CORRECTED 2026-12-09 -- THIS IS AN INLINED COPY, NOT A LIVE READ, and the
-                ;;comment that stood here claimed the opposite. It said the count "IS READ FROM
-                ;;`coin`, NOT COPIED", that a copy would be "a second thing to update when the
-                ;;fleet grows -- with no error when somebody updates only one of them", and that
-                ;;"a chain-count change needs no UNITY redeploy at all". All three are false, and
-                ;;the first two describe exactly what this line actually is.
+                ;;IT USED TO BE `(length coin.VALID_CHAIN_IDS)`, a direct reference to another
+                ;;module's `defconst`, under a comment claiming exactly the property it did not
+                ;;have: that the count was "READ FROM `coin`, NOT COPIED" and that "a chain-count
+                ;;change needs no UNITY redeploy at all". MEASURED and false -- a cross-module
+                ;;constant is resolved at the CALLER's deploy and its value INLINED, so UNITY
+                ;;held a frozen copy and nothing would have said so. Stale, it makes the braid
+                ;;mint MORE than `block-emission`. Fixed 2026-12-09 by exposing the list as
+                ;;`stoa-ns.StoaChainIdsV1.UR_ValidChainIds` and reading it through the interface.
                 ;;
-                ;;MEASURED, not reasoned: a two-module REPL experiment upgraded a callee's
-                ;;`defconst` from 2 entries to 4 and the untouched caller kept returning 2. A
-                ;;cross-module constant reference resolves at the CALLER's deploy time and the
-                ;;VALUE is inlined into its dependency closure -- the same mechanism as a dot
-                ;;call, minus the abort, because reading a constant touches no table.
-                ;;
-                ;;WHAT THAT COSTS, AND IT IS NOT COSMETIC. If the fleet ever grows, this keeps
-                ;;dividing by the OLD count until UNITY is redeployed: `chain-emission` comes out
-                ;;too large, every chain pays its producer that too-large share, and
-                ;;`stake-emission` is differenced against the old count as well -- so the braid
-                ;;mints MORE than `block-emission`, miners are overpaid and the vault underpaid,
-                ;;with no error anywhere. **A CHAIN-COUNT CHANGE REQUIRES A UNITY REDEPLOY**, and
-                ;;`chains` is recorded in the output below so an auditor can see which count a
-                ;;given block was computed against. Pinned by `unity-harness.repl` <<U-CHAINS>>.
-                (chains:integer (length coin.VALID_CHAIN_IDS))
+                ;;`chains` is still recorded in the output below, and still worth recording: it
+                ;;says which count a given block's arithmetic was computed against, which is the
+                ;;question an auditor has years later. Pinned by <<U-CHAINS>>.
+                (chains:integer (length (UR_ChainIds)))
             )
             (let
                 (
@@ -1596,6 +1588,38 @@
     (defun UR_Precision:integer ()
         @doc "Returns the precision of the Stoa Coin"
         (precision)
+    )
+    (defun UR_ChainIds:[string] ()
+        @doc "Every chain id this network has, asked of `coin` AT CALL TIME. \
+            \ \
+            \ THIS REPLACED A DIRECT REFERENCE TO `coin.VALID_CHAIN_IDS`, and the replacement is \
+            \ a bug fix rather than a tidy-up. The old form's comment claimed the count was \
+            \ *\"READ FROM `coin`, NOT COPIED\"* and that *\"a chain-count change needs no UNITY \
+            \ redeploy at all\"*. Both false: a cross-module CONSTANT is resolved at the \
+            \ CALLER's deploy and its VALUE inlined into the caller's dependency closure -- \
+            \ measured with a two-module experiment where a callee's `defconst` grown from 2 \
+            \ entries to 4 left the untouched caller still returning 2. UNITY therefore held a \
+            \ FROZEN copy of the chain count, and nothing anywhere would have reported it stale. \
+            \ \
+            \ WHAT STALE WOULD HAVE COST, since it is the vault's money: `URC_Emissions` divides \
+            \ by this length. Too small a count makes `chain-emission` too large, every chain \
+            \ pays that share to its producer, and `stake-emission` is differenced against the \
+            \ same wrong count -- so the braid mints MORE than `block-emission`, miners are \
+            \ overpaid, the Vesta Vault is underpaid, and there is no kill switch to stop it. \
+            \ \
+            \ A MODREF IS THE ONLY CONSTRUCT THAT MAKES IT LIVE. `::` dispatches at CALL time, \
+            \ so this returns whatever `coin` is current with no UNITY redeploy -- which is what \
+            \ the old comment wanted to be true. A plain dot call to a `defun` would be no \
+            \ better than the constant was (it inlines the closure and pins the hash) and is \
+            \ forbidden in module source anyway. \
+            \ \
+            \ IT NEEDS `coin` AT UNITY'S LOAD, and that is satisfied rather than assumed: the \
+            \ sandbox deploys `coin` at phase 04 and UNITY at the end of Stage 1, and on chain \
+            \ both have existed since genesis. Only the INTERFACE has to be new, and it ships \
+            \ ahead of `coin` in the round."
+        (let ((ref-coin:module{stoa-ns.StoaChainIdsV1} coin))
+            (ref-coin::UR_ValidChainIds)
+        )
     )
     (defun UR_GuardOrSupplied:guard (account:string supplied:guard)
         @doc "<account>'s STORED guard if it has a Unity account, else <supplied>. \
@@ -1784,7 +1808,7 @@
     (defun UEV_AcrossChainID (across-chain-id:string)
         (enforce (!= "" across-chain-id) "Empty target-chain!")
         (enforce (!= (at "chain-id" (chain-data)) across-chain-id) "Cannot run cross-chain transfers to the same chain")
-        (enforce (contains across-chain-id coin.VALID_CHAIN_IDS) "Target Chain is not a valid chainweb chain id")
+        (enforce (contains across-chain-id (UR_ChainIds)) "Target Chain is not a valid chainweb chain id")
     )
     (defun UEV_Rotate:bool (account:string new-guard:guard)
         @doc "Validation for Rotation"

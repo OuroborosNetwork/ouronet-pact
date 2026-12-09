@@ -78,6 +78,12 @@
 (load "../stoa-ns/interfaces/stoic-bulk-fungible-v1.pact")
 (load "../stoa-ns/interfaces/stoic-bulk-fungible-v2.pact")
 (load "../stoa-ns/interfaces/ur-stoic-fungible-v1.pact")
+;;STOA-SIDE, AUTHORED FOR UNITY, AND IT LOADS HERE RATHER THAN WITH THE OTHER TWO -- 2026-12-09.
+;;`StoaPolicyV1` and `StoaAccountReaderV1` live in `deploy-stoa-interfaces.repl`, which runs at
+;;Stage 1. This one cannot: `coin` IMPLEMENTS it, and an `implements` of a missing interface is
+;;fatal at LOAD, so it has to exist before phase 04. It depends on nothing -- it declares one
+;;function and names no module -- so loading it this early costs nothing.
+(load "../../0_Stoa/unity/0_Interfaces/06_StoaChainIdsV1.pact")
 
 (load "../stoa-ns/modules/stoic-predicates.pact")
 

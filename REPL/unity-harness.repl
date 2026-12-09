@@ -3440,47 +3440,70 @@
 ;;|| NEXT                   >
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
 
-(begin-tx "UNITY — the chain count is an INLINED copy, not a live read")
+(begin-tx "UNITY — the chain count is a LIVE read through a modref, not an inlined copy")
 (print "")
-(print "=== U-CHAINS — the chain count is pinned at deploy, not read live ====================")
+(print "=== U-CHAINS — the chain count is read at CALL time, not baked in ====================")
 (namespace "stoa-ns")
 (env-gasmodel "table")(env-gaslimit 150000000)(env-gas 0)
 ;;================================================================================================
-;;WHY THIS EXISTS -- 2026-12-09. `URC_Emissions` used to claim the chain count "IS READ FROM
-;;`coin`, NOT COPIED" and that "a chain-count change needs no UNITY redeploy at all". Both false.
-;;A cross-module `defconst` reference resolves at the CALLER's deploy time and the VALUE is
-;;inlined into its dependency closure. Measured with a two-module experiment: a callee's constant
-;;grew from 2 entries to 4 and the untouched caller kept returning 2.
+;;WHAT THIS USED TO BE, AND WHY IT CHANGED -- 2026-12-09.
 ;;
-;;THE CONSEQUENCE IS MONEY. If the fleet grows and UNITY is not redeployed, it keeps dividing by
-;;the old count: `chain-emission` is too large, all ten chains pay it, and `stake-emission` is
-;;differenced against the old count too -- so the braid mints MORE than `block-emission`, miners
-;;are overpaid, the vault underpaid, silently.
+;;`URC_Emissions` divided the block emission by `(length coin.VALID_CHAIN_IDS)` -- a direct
+;;reference to another module's `defconst` -- under a comment claiming the count was "READ FROM
+;;`coin`, NOT COPIED" and that "a chain-count change needs no UNITY redeploy at all".
 ;;
-;;WHAT IS ASSERTED, AND WHAT IS NOT. Not the inlining itself: that is a Pact property and this
-;;suite cannot upgrade `coin` to demonstrate it. What is asserted is the thing a reader must be
-;;able to trust -- that the count UNITY computes with equals the count `coin` declares TODAY, and
-;;that it is reported in the record so a future disagreement is visible rather than silent. If
-;;this assertion ever fails, UNITY is stale and must be redeployed; it is not a test to relax.
+;;MEASURED AND FALSE. A two-module experiment grew a callee's `defconst` from 2 entries to 4 and
+;;the untouched caller kept returning 2: a cross-module constant is resolved at the CALLER's
+;;deploy and its VALUE INLINED into the caller's dependency closure. UNITY held a frozen copy.
+;;
+;;THE COST, had it gone stale: `chain-emission` divided by the old count comes out too large,
+;;every chain pays that share to its producer, and `stake-emission` is differenced against the
+;;same wrong count -- so the braid mints MORE than `block-emission`. Miners overpaid, the Vesta
+;;Vault underpaid, every block, with no kill switch.
+;;
+;;THE FIX is `stoa-ns.StoaChainIdsV1`: `coin` exposes the list as `UR_ValidChainIds`, UNITY holds
+;;`coin` in a MODREF of that type, and `::` dispatches at CALL time. That is the only construct
+;;in Pact that gives a genuinely live cross-module read.
 ;;================================================================================================
 (let*
     (
-        (declared:integer (length coin.VALID_CHAIN_IDS))
+        (declared:[string] (coin.UR_ValidChainIds))
+        (through-unity:[string] (UNITY.UR_ChainIds))
         (e:object{stoa-ns.UnityMakerV2.UnityEmissionSchema} (UNITY.URC_Emissions 1000001))
         (used:integer (at "chains" e))
+        (code:string (at "code" (describe-module "stoa-ns.UNITY")))
     )
     (map print
         [
-            (format "<(chains declared / used)> => {} / {}" [declared used])
-            (expect "<<U-CHAINS>> the count UNITY computes with equals what coin declares TODAY"
-                declared used)
-            ;;AND IT IS IN THE RECORD. `chains` is returned by every emission computation
-            ;;precisely so a block's arithmetic can be re-checked years later against the count it
-            ;;actually used, rather than against whatever the count is then.
-            (expect "<<U-CHAINS2>> ...and the record carries it, so staleness is auditable"
+            (format "<(coin says / unity sees / emission used)> => {} / {} / {}"
+                [(length declared) (length through-unity) used])
+            ;;THE STRUCTURAL HALF OF THIS PROOF IS NOT HERE, AND THE REASON IS WORTH KEEPING.
+            ;;The property that actually matters is that UNITY's CODE no longer names
+            ;;`coin.VALID_CHAIN_IDS` -- a frozen copy can only exist if the module references the
+            ;;constant, so its absence is what guarantees the read goes through the modref.
+            ;;Agreement alone cannot show that: an inlined copy agrees too, right up to the day
+            ;;the fleet changes, which is exactly when the old form failed silently.
+            ;;
+            ;;BUT THAT CHECK CANNOT LIVE IN A REPL. `describe-module`'s `code` carries COMMENTS
+            ;;AND DOCSTRINGS, and the prose immediately above explains what the line used to be
+            ;;-- so a `contains` over it reads the explanation as the thing being explained. It
+            ;;was written here first and failed exactly that way: the same prose-as-code trap
+            ;;`_xprotect.py` fell into on the mint's protection line, and the one
+            ;;`_ifacecascade.py`'s header warns about for its own examples.
+            ;;
+            ;;It lives in `REPL/tools/_unitymintauthority.py` instead, which strips comments and
+            ;;strings with the shared parser before looking. Structure belongs to a tool with a
+            ;;parser; BEHAVIOUR belongs here.
+            (expect "<<U-CHAINS1b>> UNITY binds coin through the StoaChainIdsV1 interface"
+                true (contains "stoa-ns.StoaChainIdsV1" code))
+            (expect "<<U-CHAINS2>> the list UNITY reads IS the list coin declares"
+                declared through-unity)
+            (expect "<<U-CHAINS2b>> ...and the emission computed with that same count"
+                (length declared) used)
+            ;;`chains` STAYS IN THE RECORD even though the read is live now, because it answers a
+            ;;different question: which count a given block's arithmetic was computed against.
+            (expect "<<U-CHAINS2c>> the record still carries the count it used"
                 true (and (contains "chains" e) (> used 0)))
-            ;;THE IDENTITY THAT WOULD BREAK IF IT WERE STALE -- restated here, rather than only in
-            ;;<<U-MB2-9>>, because this is the block that explains WHY it could break.
             (expect "<<U-CHAINS3>> the braid identity holds at the count in the record"
                 (at "block-emission" e)
                 (+ (* (dec used) (at "chain-emission" e))

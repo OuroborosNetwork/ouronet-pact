@@ -4,7 +4,7 @@
     python3 REPL/tools/_coindeploy.py --write    regenerate the artefact
     python3 REPL/tools/_coindeploy.py --check    offline; fatal inside _gate.py
 
-WHAT IT EMITS. `Deploy/PureV69/00_deploy.pact` = header + `00_StoaSandbox/coin.pact` VERBATIM +
+WHAT IT EMITS. `Deploy/PureV69/01_deploy.pact` = header + `00_StoaSandbox/coin.pact` VERBATIM +
 the vault counter repair as a TOP-LEVEL expression. One transaction, sent to all ten chains.
 
 WHY THE ARTEFACT IS GENERATED RATHER THAN HAND-WRITTEN. It was hand-assembled until 2026-11-09,
@@ -51,15 +51,33 @@ import io, os, re, sys, textwrap
 ROOT     = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 COIN     = os.path.join(ROOT, "00_StoaSandbox", "coin.pact")
 ROUND    = os.path.join(ROOT, "Deploy", "PureV69")
-ARTEFACT = os.path.join(ROUND, "00_deploy.pact")
-UNITY_OUT   = os.path.join(ROUND, "01_deploy.pact")
+#
+# ── THE ROUND'S ORDER, AND IT IS FORCED AT EVERY STEP ───────────────────────────────────────
+#
+#   00  INTERFACES   `StoaChainIdsV1` + `UnityMakerV2`. They depend on nothing and must come
+#                    FIRST: `coin` now `implements StoaChainIdsV1`, and an `implements` of a
+#                    missing interface is fatal at LOAD. They ship as their own transaction
+#                    rather than inside a module's, because a deployed interface can NEVER be
+#                    re-sent -- isolating them keeps every other transaction re-sendable, which
+#                    matters for 01, whose repair block is deliberately idempotent.
+#   01  coin         + the vault repair. After 00 (needs the interface), before 02.
+#   02  UNITY        module only. After 01, because UNITY binds `coin` in a modref and a modref
+#                    needs its MODULE present at load -- measured: `Cannot find module`.
+#   03  register     the IMC guard. After 01, because the guard is built from `coin.UNITY|MINT`
+#                    and cannot be registered before it exists.
+#   04  closure      the dot-pin reship. After 01, so it re-pins to the NEW coin.
+#
+# RENUMBERED 2026-12-09 when `StoaChainIdsV1` was added. coin was 00; it is 01 now. The numbers
+# are the send order and nothing else, so they had to move rather than the interface going in
+# somewhere out of sequence.
+IFACE_OUT   = os.path.join(ROUND, "00_deploy.pact")
+ARTEFACT    = os.path.join(ROUND, "01_deploy.pact")
+UNITY_OUT   = os.path.join(ROUND, "02_deploy.pact")
 UNITY_SRC   = os.path.join(ROOT, "0_Stoa", "unity", "01_UNITY.pact")
 UNITY_IFACE = os.path.join(ROOT, "0_Stoa", "unity", "0_Interfaces", "01_UnityMakerV2.pact")
-#
-# THE CLOSURE FILES START AT 03, because 01 is the UNITY upgrade and 02 is the hand-authored
-# registration step. Order is the safety property here and it is FORCED, not chosen -- see the
-# round's DEPLOY.md.
-CLOSURE_FIRST_INDEX = 3
+CHAINIDS_IFACE = os.path.join(ROOT, "0_Stoa", "unity", "0_Interfaces",
+                              "06_StoaChainIdsV1.pact")
+CLOSURE_FIRST_INDEX = 4
 
 # ---------------------------------------------------------------------------
 # THE DOT-PIN CLOSURE OF A COIN UPGRADE -- the second half of the round.
@@ -147,18 +165,16 @@ COIN_DOT_CALLERS = {
         "stoa-ns.stoic-xchain", "pure",
         "SUPERSEDED SOURCE of the live module, not a module of its own. Kept for history; "
         "nothing on chain was compiled from it, so it holds no pin."),
-    "0_Stoa/unity/01_UNITY.pact": (
-        "stoa-ns.UNITY", "const",
-        "references `coin.VALID_CHAIN_IDS` -- a CONSTANT, not a call, so it cannot abort: no "
-        "coin code runs and no coin table is touched. What it holds is a FROZEN COPY of the "
-        "chain count, inlined at UNITY's deploy. UNITY must therefore be redeployed whenever "
-        "`VALID_CHAIN_IDS` CHANGES, and not merely whenever `coin` is upgraded. If it ever goes "
-        "stale the braid mints MORE than `block-emission`: `chain-emission` is divided by the "
-        "old count, every chain pays that too-large share, and `stake-emission` is differenced "
-        "against the old count too -- miners overpaid, vault underpaid, no error anywhere. "
-        "Pinned by `unity-harness.repl` <<U-CHAINS>>, which compares the count UNITY computed "
-        "with against what `coin` declares today. UNITY ships in this round anyway, for "
-        "`XE_MintBlock`."),
+    # `0_Stoa/unity/01_UNITY.pact` WAS REGISTERED HERE and the entry is GONE, dropped by this
+    # tool's own orphan check on 2026-12-09. UNITY referenced `coin.VALID_CHAIN_IDS` -- a
+    # cross-module CONSTANT, inlined at UNITY's deploy, so it carried a frozen copy of the chain
+    # count. `stoa-ns.StoaChainIdsV1` replaced it with a MODREF read that dispatches at call
+    # time, and UNITY now contains ZERO references to `coin`. Nothing to register.
+    #
+    # THIS IS WHAT THE ORPHAN CHECK IS FOR. The entry became a written excuse for a site that no
+    # longer existed, and the next thing to reuse that path would have inherited it -- the
+    # `_patronslots.py` failure, where five entries outlived their sites and the tool went on
+    # reporting that every slot was accounted for.
     "0_Stoa/genesis/stoa-genesis-5.pact": (
         "(genesis transaction)", "const",
         "NOT A DEPLOYABLE MODULE -- a historical genesis transaction payload kept as an ordering "
@@ -419,23 +435,25 @@ CLOSURE_HEADER = """;; ---------------------------------------------------------
 
 
 UNITY_HEADER = r""";; ---------------------------------------------------------------------------
-;;  OURONET DEPLOY -- coin upgrade round, file 01
-;;  stoa-ns.UnityMakerV2 (NEW interface) + stoa-ns.UNITY (module UPGRADE)
+;;  OURONET DEPLOY -- coin upgrade round, file 02
+;;  stoa-ns.UNITY -- MODULE UPGRADE (its interfaces ship in file 00)
 ;;  SEND TO ALL TEN CHAINS (0-9), one transaction each.
 ;;
 ;;  GENERATED by `python3 REPL/tools/_coindeploy.py --write`. Do not hand-edit;
 ;;  `--check` is fatal in the gate.
 ;;
-;;  *** THIS MUST LAND BEFORE FILE 02 AND BEFORE ANY COINBASE CHANGE. ***
+;;  *** AFTER FILES 00 AND 01, AND BEFORE ANY COINBASE CHANGE. ***
+;;  After 00 because UNITY implements `UnityMakerV2`, which ships there.
+;;  After 01 because UNITY binds `coin` in a modref typed `StoaChainIdsV1`,
+;;  and a modref needs its MODULE present at LOAD -- measured, not assumed:
+;;  binding an undeployed module gives `Cannot find module`.
 ;;
 ;;  WHAT IS IN IT
-;;    UnityMakerV2   NEW. V1 is live and a deployed interface can NEVER be
-;;                   re-sent or changed, so the bump is a new interface beside
-;;                   it. V2 adds `XE_MintBlock`; UNITY implements V2 only.
 ;;    UNITY          UPGRADE. Adds `XE_MintBlock` (the one call the coinbase
-;;                   will make), `XI_MintTo` and `UR_GuardOrSupplied`, and
-;;                   corrects the chain-count comment -- `coin.VALID_CHAIN_IDS`
-;;                   is an INLINED COPY, not a live read, measured.
+;;                   will make), `XI_MintTo` and `UR_GuardOrSupplied`; and
+;;                   replaces `(length coin.VALID_CHAIN_IDS)` -- an INLINED
+;;                   COPY of the chain count, measured -- with a live modref
+;;                   read through `StoaChainIdsV1`.
 ;;
 ;;  NOTHING CALLS `XE_MintBlock` YET. That is the point of sending it now: the
 ;;  mint exists, is reachable, and can be exercised by hand on chain, weeks
@@ -448,11 +466,12 @@ UNITY_HEADER = r""";; ----------------------------------------------------------
 ;;  They are left visible rather than deleted so an operator can see what the
 ;;  module owns. If you are deploying UNITY to a NEW chain, uncomment them.
 ;;
-;;  WHY UNITY IS IN A COIN ROUND AT ALL, beyond `XE_MintBlock`: it references
-;;  `coin.VALID_CHAIN_IDS`, and a cross-module constant is resolved at the
-;;  CALLER's deploy and INLINED. That cannot abort -- no coin code runs and no
-;;  coin table is touched -- but it does mean UNITY carries a frozen copy of the
-;;  chain count. Re-sending it here re-takes that copy from the coin in file 00.
+;;  WHY UNITY IS IN A COIN ROUND AT ALL, beyond `XE_MintBlock`: it used to hold
+;;  an INLINED copy of `coin.VALID_CHAIN_IDS` -- a frozen chain count that
+;;  nothing would have reported stale. This upgrade is what ends that: from here
+;;  the count is a modref call, resolved against whatever `coin` is current, so
+;;  a future chain-count change needs no UNITY redeploy at all. Which is what
+;;  the old comment claimed and the old code did not do.
 ;; ---------------------------------------------------------------------------
 
 """
@@ -460,12 +479,7 @@ UNITY_HEADER = r""";; ----------------------------------------------------------
 
 def build_unity():
     """Interface V2 + the UNITY module, create-table commented. Raises rather than guessing."""
-    ifc = io.open(UNITY_IFACE, encoding="utf8").read()
-    mod = io.open(UNITY_SRC,   encoding="utf8").read()
-
-    i = re.search(r'^\(interface\s+UnityMakerV2\b', ifc, re.M)
-    if not i:
-        sys.exit("coin deploy: 01_UnityMakerV2.pact has no top-level `(interface UnityMakerV2`.")
+    mod = io.open(UNITY_SRC, encoding="utf8").read()
     m = re.search(r'^\(module\s+UNITY\s', mod, re.M)
     if not m:
         sys.exit("coin deploy: 01_UNITY.pact has no top-level `(module UNITY`.")
@@ -484,8 +498,57 @@ def build_unity():
             + ", ".join(tables) + "\n;; ---------------------------------------------------------------------------\n\n")
     return (UNITY_HEADER.rstrip("\n") + "\n" + note
             + '(namespace "stoa-ns")\n\n'
-            + ifc[i.start():].rstrip("\n") + "\n\n"
             + body.rstrip("\n") + "\n")
+
+
+IFACE_HEADER = """;; ---------------------------------------------------------------------------
+;;  OURONET DEPLOY -- coin upgrade round, file 00
+;;  stoa-ns.StoaChainIdsV1 + stoa-ns.UnityMakerV2   -- TWO NEW INTERFACES
+;;  SEND TO ALL TEN CHAINS (0-9), one transaction each.  SEND THIS FIRST.
+;;
+;;  GENERATED by `python3 REPL/tools/_coindeploy.py --write`. Do not hand-edit;
+;;  `--check` is fatal in the gate.
+;;
+;;  *** THIS MUST LAND BEFORE FILE 01. ***
+;;  `coin` now carries `(implements stoa-ns.StoaChainIdsV1)`, and an
+;;  `implements` of a missing interface is FATAL AT LOAD -- file 01 simply will
+;;  not deploy without this one.
+;;
+;;  WHY THE INTERFACES ARE THEIR OWN TRANSACTION. A deployed interface can
+;;  NEVER be re-sent -- Pact refuses even a byte-identical body. Bundling them
+;;  into a module's transaction would make that transaction un-re-sendable, and
+;;  file 01 carries a repair block written to be idempotent precisely so it CAN
+;;  be re-sent after a timeout. Isolating the interfaces keeps that property.
+;;
+;;  StoaChainIdsV1   one function, `UR_ValidChainIds`, so UNITY can read the
+;;                   chain set through a MODREF at call time. It used to write
+;;                   `(length coin.VALID_CHAIN_IDS)` -- a cross-module CONSTANT,
+;;                   which Pact resolves at the CALLER's deploy and INLINES. So
+;;                   UNITY held a FROZEN copy of the chain count. Stale, the
+;;                   braid mints MORE than the block emission: miners overpaid,
+;;                   the Vesta Vault underpaid, every block, no kill switch.
+;;
+;;  UnityMakerV2     V1 + `XE_MintBlock`. V1 is live and cannot be changed, so
+;;                   this is a new interface beside it; UNITY implements V2 only.
+;;
+;;  NEITHER IS IMPLEMENTED BY ANYTHING YET at the moment this lands, so this
+;;  transaction cannot break a single live path.
+;; ---------------------------------------------------------------------------
+
+"""
+
+
+def build_interfaces():
+    """The two NEW interfaces, in one transaction, ahead of every module."""
+    out = [IFACE_HEADER.rstrip("\n"), "", '(namespace "stoa-ns")', ""]
+    for path, name in ((CHAINIDS_IFACE, "StoaChainIdsV1"), (UNITY_IFACE, "UnityMakerV2")):
+        src = io.open(path, encoding="utf8").read()
+        m = re.search(r'^\(interface\s+' + name + r'\b', src, re.M)
+        if not m:
+            sys.exit(f"coin deploy: {os.path.basename(path)} has no top-level "
+                     f"`(interface {name}`. Refusing to guess.")
+        out += [src[m.start():].rstrip("\n"), ""]
+    return "\n".join(out)
 
 
 def closure_files():
@@ -812,6 +875,10 @@ def main():
         return rc
     if "--write" in sys.argv:
         os.makedirs(ROUND, exist_ok=True)
+        it = build_interfaces()
+        io.open(IFACE_OUT, "w", encoding="utf8").write(it)
+        print(f"coin deploy: wrote {os.path.relpath(IFACE_OUT, ROOT)} ({len(it):,} bytes) "
+              f"-- StoaChainIdsV1 + UnityMakerV2")
         io.open(ARTEFACT, "w", encoding="utf8").write(text)
         print(f"coin deploy: wrote {os.path.relpath(ARTEFACT, ROOT)} ({len(text):,} bytes)")
         ut = build_unity()
@@ -839,8 +906,21 @@ def main():
             print("  The shipped module body is no longer the one the gate tested.")
             print("  Regenerate with:  python3 REPL/tools/_coindeploy.py --write")
             return 1
-        print(f"coin deploy: clean -- 00_deploy.pact is coin.pact verbatim plus the repair block "
+        print(f"coin deploy: clean -- 01_deploy.pact is coin.pact verbatim plus the repair block "
               f"({len(text):,} bytes)")
+        want_i = build_interfaces()
+        if not os.path.exists(IFACE_OUT):
+            print(f"coin deploy: {os.path.relpath(IFACE_OUT, ROOT)} is MISSING (interfaces). "
+                  f"Run --write.")
+            rc = 1
+        elif io.open(IFACE_OUT, encoding="utf8").read() != want_i:
+            print(f"coin deploy: {os.path.relpath(IFACE_OUT, ROOT)} is STALE against its "
+                  f"interface sources.")
+            rc = 1
+        else:
+            print(f"coin deploy: clean -- {os.path.relpath(IFACE_OUT, ROOT)} is StoaChainIdsV1 + "
+                  f"UnityMakerV2 ({len(want_i):,} bytes)")
+
         want_u = build_unity()
         if not os.path.exists(UNITY_OUT):
             print(f"coin deploy: {os.path.relpath(UNITY_OUT, ROOT)} is MISSING (UNITY upgrade). "
@@ -851,8 +931,8 @@ def main():
                   f"0_Stoa/unity/01_UNITY.pact or its V2 interface.")
             rc = 1
         else:
-            print(f"coin deploy: clean -- {os.path.relpath(UNITY_OUT, ROOT)} is UnityMakerV2 + "
-                  f"UNITY, create-table commented ({len(want_u):,} bytes)")
+            print(f"coin deploy: clean -- {os.path.relpath(UNITY_OUT, ROOT)} is UNITY "
+                  f"module-only, create-table commented ({len(want_u):,} bytes)")
 
         # THE CLOSURE FILES ARE DIFFED TOO. A round that ships a stale copy of a dot-pin
         # closure module re-pins it to a source nobody tested, which is the same class of

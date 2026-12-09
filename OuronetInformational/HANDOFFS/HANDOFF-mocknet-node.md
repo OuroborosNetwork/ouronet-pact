@@ -36,15 +36,22 @@ and the canon is wrong until it is fixed.
 
 ## 2. What to deploy on it
 
-`Deploy/PureV69/` — **four transactions, in this order**, and the order is forced rather than
+`Deploy/PureV69/` — **five transactions, in this order**, and the order is forced rather than
 preferred (reasons in `Deploy/PureV69/DEPLOY.md` §2–§3):
 
 | # | file | chains | signer |
 |---|---|---|---|
-| 00 | `00_deploy.pact` — `coin` + the vault repair | **all ten** | a Stoa master, **unscoped** |
-| 01 | `01_deploy.pact` — `UnityMakerV2` + `UNITY` | **all ten** | UNITY governance |
-| 02 | `02_MANUAL_register-unity-mint.pact` | **all ten** | a Stoa master, **unscoped** |
-| 03 | `03_deploy.pact` — `O-UI-TWO`, module-only | **chain 0** | `ouronet-ns` Demiurgoi |
+| 00 | `00_deploy.pact` — `StoaChainIdsV1` + `UnityMakerV2` | **all ten** | `stoa-ns` namespace admin |
+| 01 | `01_deploy.pact` — `coin` + the vault repair | **all ten** | a Stoa master, **unscoped** |
+| 02 | `02_deploy.pact` — `UNITY`, module-only | **all ten** | UNITY governance |
+| 03 | `03_MANUAL_register-unity-mint.pact` | **all ten** | a Stoa master, **unscoped** |
+| 04 | `04_deploy.pact` — `O-UI-TWO`, module-only | **chain 0** | `ouronet-ns` Demiurgoi |
+
+**00 must land before 01**: `coin` implements `StoaChainIdsV1`, and an `implements` of a missing
+interface is fatal at load. **01 before 02**: UNITY binds `coin` in a modref and a modref needs
+its module present at load. **01 before 03**: the guard is built from `coin.UNITY|MINT`. The
+interfaces are their own transaction because a deployed interface can never be re-sent, and 01's
+repair block is deliberately re-sendable.
 
 **Send the whole pipeline, not a sample.** A test that sends the interesting transaction and skips
 the rest has tested a sequence that will never happen.
@@ -77,7 +84,7 @@ python3 REPL/tools/_unitylive.py --node http://<mock> --network <mock-net> \
 
 prints `HEIGHT ADVICE` with the height that is ~12 minutes out. Too low and the mint fires
 *during* the deploy, testing nothing; too high and it is a wait rather than a test. **Leave room
-for all four transactions to land first.**
+for all five transactions to land first.**
 
 ## 3. What to observe
 

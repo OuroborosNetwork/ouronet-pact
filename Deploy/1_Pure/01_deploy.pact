@@ -2,7 +2,7 @@
 ;; OURONET DEPLOY -- file 1 of 17
 ;; This is STEP 1 of 18 in the full sequence (see Deploy/MANIFEST.md).
 ;; NOTHING precedes it.
-;; 20 source file(s), 381,213 gas measured in the REPL gas model, 315,387 bytes
+;; 20 source file(s), 381,213 gas measured in the REPL gas model, 315,527 bytes
 ;;
 ;; Source files in this transaction, IN ORDER (do not reorder):
 ;;   0_Stoa/unity/0_Interfaces/04_StoaPolicyV1.pact
@@ -1449,7 +1449,7 @@
         (let
             (
                 (uh:integer     (UC_UnityIndex stoa-height))
-                (chains:integer (length coin.VALID_CHAIN_IDS))
+                (chains:integer (length (UR_ChainIds)))
             )
             (let
                 (
@@ -1478,6 +1478,11 @@
     )
     (defun UR_Precision:integer ()
         (precision)
+    )
+    (defun UR_ChainIds:[string] ()
+        (let ((ref-coin:module{stoa-ns.StoaChainIdsV1} coin))
+            (ref-coin::UR_ValidChainIds)
+        )
     )
     (defun UR_GuardOrSupplied:guard (account:string supplied:guard)
         (with-default-read coin-table account
@@ -1590,7 +1595,7 @@
     (defun UEV_AcrossChainID (across-chain-id:string)
         (enforce (!= "" across-chain-id) "Empty target-chain!")
         (enforce (!= (at "chain-id" (chain-data)) across-chain-id) "Cannot run cross-chain transfers to the same chain")
-        (enforce (contains across-chain-id coin.VALID_CHAIN_IDS) "Target Chain is not a valid chainweb chain id")
+        (enforce (contains across-chain-id (UR_ChainIds)) "Target Chain is not a valid chainweb chain id")
     )
     (defun UEV_Rotate:bool (account:string new-guard:guard)
         (CAP_Account account)

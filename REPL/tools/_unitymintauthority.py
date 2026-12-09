@@ -106,6 +106,32 @@ def main():
         bad.append("UnityMakerV2 no longer declares `XE_MintBlock`, so the modref call `coin` "
                    "makes cannot bind.")
 
+    # NO INLINED COPY OF `coin`'s CHAIN SET. Added 2026-12-09 with `stoa-ns.StoaChainIdsV1`.
+    #
+    # `URC_Emissions` divides the block emission by the chain count. It used to get that from
+    # `(length coin.VALID_CHAIN_IDS)` -- a cross-module CONSTANT reference, which Pact resolves at
+    # the CALLER's deploy and INLINES. Measured: a callee's `defconst` grown from 2 entries to 4
+    # left the untouched caller still returning 2. So UNITY held a frozen copy and nothing
+    # reported it stale; stale, the braid mints MORE than `block-emission` -- miners overpaid, the
+    # Vesta Vault underpaid, every block, with no kill switch.
+    #
+    # THE CHECK IS STRUCTURAL BECAUSE AGREEMENT IS NOT ENOUGH. An inlined copy agrees with `coin`
+    # right up to the day the fleet changes. What rules it out is the code not NAMING the
+    # constant -- there is then nothing to inline.
+    #
+    # AND IT IS HERE RATHER THAN IN THE REPL because it needs a parser. `describe-module`'s `code`
+    # carries comments and docstrings, and UNITY's prose explains what the line used to be, so a
+    # `contains` over it reads the explanation as the thing being explained -- tried, and it
+    # failed exactly that way. `strip_code` blanks comments and strings first.
+    if re.search(r'coin\.VALID_CHAIN_IDS', unity):
+        bad.append("01_UNITY.pact references `coin.VALID_CHAIN_IDS` in CODE. A cross-module "
+                   "constant is INLINED at the caller's deploy, so that is a frozen copy of the "
+                   "chain count, not a read. Go through `stoa-ns.StoaChainIdsV1`'s "
+                   "`UR_ValidChainIds` with a modref, which dispatches at call time.")
+    if not re.search(r'module\{stoa-ns\.StoaChainIdsV1\}', unity):
+        bad.append("01_UNITY.pact no longer binds `module{stoa-ns.StoaChainIdsV1}`. The chain "
+                   "count has stopped being a live read from `coin`; check what replaced it.")
+
     # THE CRITICAL CHAIN MUST STAY APPEND-ONLY. A remove or set sibling is a halt-the-chain
     # button in an admin surface, which is what the ordinary chain used to be before the split.
     mutators = re.findall(r'^\s*\(defun\s+(P\|A_\w*Critical\w*)', unity, re.M)
@@ -125,8 +151,8 @@ def main():
         return 1
 
     print("unity mint authority: clean -- coin's UNITY|MINT + GOV|UNITY|GUARD, UNITY's "
-          "XE_MintBlock behind P|UEV_IMC-Critical, declared on UnityMakerV2, critical chain "
-          "append-only.")
+          "XE_MintBlock behind P|UEV_IMC-Critical, declared on UnityMakerV2, chain set read "
+          "live through StoaChainIdsV1, critical chain append-only.")
     return 0
 
 

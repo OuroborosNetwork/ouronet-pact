@@ -1,30 +1,32 @@
 ;; ---------------------------------------------------------------------------
-;;  OURONET DEPLOY -- coin upgrade round, file 02   *** HAND-AUTHORED ***
+;;  OURONET DEPLOY -- coin upgrade round, file 03   *** HAND-AUTHORED ***
 ;;  Register `coin`'s mint authority on UNITY's CRITICAL inter-module chain.
 ;;  SEND TO ALL TEN CHAINS (0-9), one transaction each.
 ;;  SIGN WITH: a Stoa master key (`GOV|STOA_MASTERS` is an `enforce-one` over
 ;;             seven master keysets, so ONE is enough). Sign it UNSCOPED.
 ;;
-;;  RUNS AFTER 00 AND 01, AND BEFORE ANY COINBASE CHANGE. The order is forced,
-;;  not chosen:
+;;  RUNS AFTER 00, 01 AND 02, AND BEFORE ANY COINBASE CHANGE. Every step of
+;;  that order is forced by something, not chosen:
 ;;
-;;    00  `coin` gains `UNITY|MINT` + `GOV|UNITY|GUARD`.  The guard registered
+;;    00  the two interfaces.  `coin` IMPLEMENTS `StoaChainIdsV1`, and an
+;;        `implements` of a missing interface is FATAL AT LOAD -- 01 will not
+;;        deploy without it.
+;;    01  `coin` gains `UNITY|MINT` + `GOV|UNITY|GUARD`.  The guard registered
 ;;        below is `(create-capability-guard (UNITY|MINT))`, so it cannot be
 ;;        BUILT -- let alone registered -- until that capability exists.
-;;    01  UNITY gains `XE_MintBlock`.  Not strictly required for this step
-;;        (`P|A_AddCriticalIMP` is already live) but there is no reason to
-;;        register authority for a function that is not there yet.
-;;    02  this file.
+;;    02  UNITY gains `XE_MintBlock`, and binds `coin` through a modref, which
+;;        needs `coin` present at LOAD. Hence after 01, measured rather than
+;;        assumed: binding an undeployed module gives `Cannot find module`.
+;;    03  this file.
 ;;    --  LATER ROUND: `coinbase` starts calling `UNITY::XE_MintBlock`.
 ;;
-;;  DOING 02 AFTER THE COINBASE CHANGE IS THE FATAL ORDER, and it is worth
-;;  spelling out because it is the whole reason this is a separate transaction.
-;;  `XE_MintBlock` opens with `(P|UEV_IMC-Critical)`, which is an `enforce`. A
-;;  coinbase calling it with `coin`'s guard unregistered would ABORT -- every
-;;  block, on every chain. Block production stops, and because a transaction
-;;  needs a block, THIS FILE COULD NO LONGER BE SENT. The chain would be
-;;  unrecoverable by any transaction. That is the 2026-11-09 outage repeated
-;;  deliberately.
+;;  DOING THIS AFTER THE COINBASE CHANGE IS THE FATAL ORDER, and it is the whole
+;;  reason this is its own transaction. `XE_MintBlock` opens with
+;;  `(P|UEV_IMC-Critical)`, which is an `enforce`. A coinbase calling it with
+;;  `coin`'s guard unregistered would ABORT -- every block, on every chain.
+;;  Block production stops, and because a transaction needs a block, THIS FILE
+;;  COULD NO LONGER BE SENT. The chain would be unrecoverable by any
+;;  transaction. That is the 2026-11-09 outage repeated on purpose.
 ;;
 ;;  IT IS IDEMPOTENT AND SAFE TO RE-SEND. `P|A_AddCriticalIMP` returns
 ;;  "already registered" rather than erroring, and never grows the chain twice.
@@ -41,15 +43,17 @@
 ;;  capability guard, and the foundation's is
 ;;  `(keyset-ref-guard "stoa-foundation-keyset")`, the same guard it holds on
 ;;  `coin`. Pre-creating them would add a NON-IDEMPOTENT step to this round
-;;  (`create-account` fails if the account exists), which is a worse trade than
-;;  the thing it protects against.
+;;  (`create-account` fails if the account exists), a worse trade than the thing
+;;  it protects against.
 ;;
 ;;  AFTERWARDS, VERIFY ON EVERY CHAIN -- /local, unsigned, free:
 ;;      (length (stoa-ns.UNITY.P|UR_CriticalIMP))     ;; expect 2, not 1
 ;;      (stoa-ns.UNITY.UR_CriticalImpSealed)          ;; expect false
-;;  Chain 1 of the critical list stays UNITY's own SECURE guard (the default
+;;      (stoa-ns.UNITY.UR_ChainIds)                   ;; the live modref read
+;;  Entry 1 of the critical list stays UNITY's own SECURE guard (the default
 ;;  that keeps the surface gated before anything is registered); the second is
 ;;  the one added here. A chain still reporting 1 did not receive this step.
+;;  Or run:  python3 REPL/tools/_unitylive.py --node <n> --network <net>
 ;; ---------------------------------------------------------------------------
 
 ;;THE DOT CALLS HERE ARE CORRECT AND ARE NOT A CANON VIOLATION. The in-module
