@@ -4,7 +4,7 @@
     python3 REPL/tools/_coindeploy.py --write    regenerate the artefact
     python3 REPL/tools/_coindeploy.py --check    offline; fatal inside _gate.py
 
-WHAT IT EMITS. `Deploy/PureV26/00_deploy.pact` = header + `00_StoaSandbox/coin.pact` VERBATIM +
+WHAT IT EMITS. `Deploy/PureV69/00_deploy.pact` = header + `00_StoaSandbox/coin.pact` VERBATIM +
 the vault counter repair as a TOP-LEVEL expression. One transaction, sent to all ten chains.
 
 WHY THE ARTEFACT IS GENERATED RATHER THAN HAND-WRITTEN. It was hand-assembled until 2026-11-09,
@@ -46,11 +46,106 @@ every field, so a fresh row can never be missing one). Moving the repair out of 
 moving the tests onto the artefact would have turned 9 assertions into untested code that runs
 once, with admin rights, on ten chains.
 """
-import io, os, re, sys
+import io, os, re, sys, textwrap
 
 ROOT     = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 COIN     = os.path.join(ROOT, "00_StoaSandbox", "coin.pact")
-ARTEFACT = os.path.join(ROOT, "Deploy", "PureV26", "00_deploy.pact")
+ROUND    = os.path.join(ROOT, "Deploy", "PureV69")
+ARTEFACT = os.path.join(ROUND, "00_deploy.pact")
+
+# ---------------------------------------------------------------------------
+# THE DOT-PIN CLOSURE OF A COIN UPGRADE -- the second half of the round.
+#
+# A cross-module call written `(coin.fn ...)` inside a module body resolves at the CALLER's
+# deploy time: Pact records coin's dependency closure, CARRYING COIN'S HASH, inside the caller's
+# own module data. Redeploy `coin` and the caller goes on executing its pinned copy. The moment
+# that copy touches coin's OWN TABLES, Pact requires the superseded hash to be `bless`ed --
+# `coin.pact` contains ZERO `bless` forms (checked, not assumed) -- and the transaction aborts:
+#
+#     Execution aborted, hash not blessed for module: coin
+#
+# This is the failure that took `AQP-FVT|CC_Collect` down on mainnet with PureV42, applied to
+# `coin` instead of `RPS`. See `OuronetInformational/HOW-DEPLOY-ROUNDS-WORK.md` 2b.
+#
+# TWO SEVERITIES, AND ONLY ONE SHIPS. The abort needs a DB touch:
+#   `aborts` -- the pinned copy reads or writes a coin table. MUST redeploy in THIS round.
+#   `pure`   -- the pinned function touches no table, so nothing aborts and the caller keeps
+#               running the OLD code silently. Harmless only while that code is unchanged, so
+#               each entry records what it depends on.
+#
+# DERIVED, NOT REMEMBERED: `--closure` re-scans every `.pact` under the trees below for an
+# in-module `(coin.fn` call, with comments and strings stripped by the shared `_authsurface`
+# parser. An UNREGISTERED caller is fatal; a registered caller whose call site has disappeared is
+# an ORPHAN and also fatal -- `_patronslots.py` carried five entries that had outlived their
+# sites, and a written excuse bound to a path is inherited by whatever reuses it.
+COIN_DOT_CALLERS = {
+    # path -> (module, severity, why)
+    "2_CITIZEN/Stage_Z/AppReads/OuronetUI/02_O-UI-TWO.pact": (
+        "O-UI-TWO", "aborts",
+        "URC_UrStoa dot-calls `coin.URC_URV|ClaimableRewards` and `coin.UR_URV|UserSupply`, both "
+        "of which READ `URV|UrStoaVault*`. VERIFIED LIVE 2026-12-09: the reader answers today "
+        "with vault-stoa-supply 116910.44, so its pin is the CURRENT coin hash and this upgrade "
+        "breaks it. It is also semantically stale -- `URC_URV|ClaimableRewards` loses the "
+        "last-claimant branch in this round, so a pinned copy would quote the whole vault."),
+    "1_SOVEREIGN/STAGE_01/2_Core/01_DALOS.pact": (
+        "DALOS", "pure",
+        "one call, `coin.UC_MinimumGasPriceANU`: `chain-data` plus four defconsts, NO table "
+        "read, so the pin cannot abort. This round does not touch that function or its "
+        "constants, so the inlined copy is byte-identical in behaviour. It WOULD go stale if "
+        "GENESIS-TIME / GAS-PRICE-INTERVAL / GENESIS-MIN-GAS-PRICE / MAX-GAS-PRICE ever moved."),
+    # ---- stoa-ns.stoic-xchain: THREE SOURCE FILES, ONE MODULE, AND NOTHING IS BROKEN ----
+    #
+    # CORRECTED 2026-12-09 after the owner said plainly that this module "exists from the Genesis
+    # and is working fine." He is right, and the first version of these entries was wrong twice.
+    #
+    # WRONG #1 -- "V2/V3 are NOT LIVE, so they cannot hold a pin." `describe-module
+    # stoa-ns.stoic-xchainV2` does say `Cannot find module`, and that is the wrong question:
+    # V1/V2/V3 are not three modules, they are three SOURCE VERSIONS of the single module
+    # `stoa-ns.stoic-xchain`. Reading a filename as a module name is how a check ends up
+    # confidently examining a file nobody deployed.
+    #
+    # WHICH ONE IS LIVE, MEASURED NOT GUESSED: `stoa-ns.stoic-xchain.GAS-PRICE-BUFFER-ANU` reads
+    # `10` on chain, and that defconst is declared ONLY in V3 (V2: 0 occurrences). The base file
+    # is 62 lines with ONE function; the live body has six. So V3 is live and the other two are
+    # superseded history.
+    #
+    # WRONG #2 -- "already broken." Nothing is. The function that runs on EVERY cross-chain gas
+    # payment is `enforce-at-or-below-current-min-gas-price`, reached through the user guard
+    # PERSISTED on both gas accounts, and its only coin call is `coin.UC_MinimumGasPriceANU` --
+    # `chain-data` plus four defconsts, NO table read, so there is nothing to abort. Both
+    # accounts are live and have been spending: `kadena-xchain-gas` 9.99679491,
+    # `stoa-xchain-gas` 999.99635240269.
+    #
+    # AND THE DEEPER REASON, which is the part worth keeping: a `create-user-guard` serialises as
+    # a FUNCTION NAME, not a hash. Read off chain, the stored guard is literally
+    #     {"args": [], "fun": "coin.gas-only"}
+    # so Pact resolves `coin.gas-only` at ENFORCEMENT time, against whatever coin is current.
+    # Persisted user guards are therefore immune to a coin upgrade BY CONSTRUCTION -- which is
+    # the owner's "we always run the latest variant of the deployed module" holding at the guard
+    # level, not an accident. A pin is a property of compiled MODULE code; it does not reach into
+    # a guard that stores a name.
+    "00_StoaSandbox/stoa-ns/modules/stoic-xchainV3.pact": (
+        "stoa-ns.stoic-xchain", "pure",
+        "THE LIVE BODY (proven: GAS-PRICE-BUFFER-ANU=10 on chain, declared only here). Hot path "
+        "`enforce-at-or-below-current-min-gas-price` dot-calls only `coin.UC_MinimumGasPriceANU` "
+        "-- pure, no table read -- so no abort, and this round changes neither that function nor "
+        "its constants. `UDC_XChainGasGuard`'s `coin.gas-only` runs only at guard CREATION; the "
+        "persisted guard stores the NAME and resolves live. The two ADMIN functions "
+        "(`create-xchain-gas-account`, `update-xchain-gas-account`) dot-call `C_CreateAccount` / "
+        "`C_RotateAccount`, which DO write coin's tables and so would abort under a stale pin -- "
+        "but both accounts already exist and nothing is pending. If one is ever needed, redeploy "
+        "`stoic-xchain` first; it is a 206-line module and the redeploy is cheap."),
+    "00_StoaSandbox/stoa-ns/modules/stoic-xchainV2.pact": (
+        "stoa-ns.stoic-xchain", "pure",
+        "SUPERSEDED SOURCE of the live module, not a module of its own. Kept for history; "
+        "nothing on chain was compiled from it, so it holds no pin."),
+    "00_StoaSandbox/stoa-ns/modules/stoic-xchain.pact": (
+        "stoa-ns.stoic-xchain", "pure",
+        "SUPERSEDED SOURCE -- the original genesis body, 62 lines and one function. Its "
+        "`enforce-below-or-at-gas-price` froze the ceiling at guard-creation time, which is the "
+        "defect V3's argument-free reader exists to fix. Holds no pin."),
+}
+SCAN_TREES = ("1_SOVEREIGN", "2_CITIZEN", "00_StoaSandbox", "0_Sample")
 
 HEADER = r''';; ═══════════════════════════════════════════════════════════════════════════
 ;;  StoaChain — coin contract upgrade  ·  ONE ATOMIC TRANSACTION
@@ -122,8 +217,11 @@ HEADER = r''';; ═════════════════════�
 REPAIR = r''';; ═══════════════════════════════════════════════════════════════════════════
 ;;  THE REPAIR — part of THIS transaction, and deliberately NOT a module
 ;;  function: it runs once, and Pact cannot remove a definition from a deployed
-;;  module. Idempotent (it RECOUNTS, never increments), so a re-sent transaction
-;;  is harmless.
+;;  module. Idempotent, so a re-sent transaction is harmless -- the counters are
+;;  RECOUNTED rather than incremented, and the books/zombie split is RE-DERIVED
+;;  from the vault's total holdings rather than from one side of it. That second
+;;  half was wrong until 2026-12-09 and is now pinned by a test; see the note on
+;;  the `zombie-rewards` line below for what it cost.
 ;;
 ;;  THE CHAIN-ID TEST MUST COME FIRST. Every vault reader below enforces
 ;;  `UEV_ChainZero`, and chains 1-9 have the vault TABLE with NO row — so on
@@ -135,7 +233,9 @@ REPAIR = r''';; ═════════════════════�
 ;;  ADMIN for the remainder of this transaction.
 ;;
 ;;  Verify afterwards with a /local read:  (coin.URC_URV|VaultCounterAudit)
-;;  -> "healthy": true, and stored-* equal to true-* for all three counters.
+;;  -> "healthy": true, stored-* equal to true-* for all three counters, AND
+;;     "books-drift": 0.0 -- the figure the 2026-12-09 dust retirement is about.
+;;  Or run:  python3 REPL/tools/_vaultsweep.py
 ;; ═══════════════════════════════════════════════════════════════════════════
 (if (!= (at "chain-id" (chain-data)) "0")
     "No UrStoa vault on this chain -- counter repair not applicable"
@@ -161,14 +261,66 @@ REPAIR = r''';; ═════════════════════�
             ;;see, which is why resetting the claimant count to `nzs` alone is unsafe.
             (dormant:[string]
                 (filter (lambda (a:string) (= (coin.UR_URV|UserSupply a) 0.0)) owed))
+            ;;THE EXACT TOTAL OF EVERY CLAIM -- added 2026-12-09 with the dust retirement.
+            ;;`URC_AvailableRewards` is UNROUNDED as of this upgrade, so this is what the books
+            ;;are supposed to equal from here on.
+            (exact:decimal
+                (fold (+) 0.0 (map (lambda (a:string) (coin.URC_AvailableRewards a)) accts)))
+            ;;WHAT THE BOOKS CURRENTLY CLAIM, read BEFORE the update below replaces it.
+            (booked:decimal (coin.UR_URV|VaultSupply))
+            ;;AND WHAT IS ALREADY PARKED -- 0.0 on the first send, via `UR_URV|VaultZombie`'s
+            ;;`contains` fallback, because the column does not yet exist on the stored row. On any
+            ;;LATER send it is the accumulated remainder, and it is read here so the update below
+            ;;can RE-DERIVE the split instead of recomputing one side of it. See the note on the
+            ;;`zombie-rewards` line.
+            (parked:decimal (coin.UR_URV|VaultZombie))
         )
+        ;;  ── THE DUST RETIREMENT ────────────────────────────────────────────────
+        ;;  `stoa-supply` is meant to be EXACTLY the sum of outstanding claims. It is not,
+        ;;  and cannot be, under the design this upgrade replaces: injections booked the whole
+        ;;  arrival while distributing a floored share of it, and collects decremented by the
+        ;;  PAID figure while the claim was extinguished in full. The difference was promised
+        ;;  by the books and reachable only by the last-claimant sweep this upgrade removes.
+        ;;
+        ;;  MEASURED on mainnet chain 0, 2026-12-09, hours before this was written:
+        ;;      STOA balance  116818.652844718452
+        ;;      stoa-supply   116818.652844718452
+        ;;      sum of claims 116818.552974961352   -> 0.099869757100 unreachable
+        ;;
+        ;;  REMOVING THE SWEEP WITHOUT THIS WOULD STRAND THAT STOA FOREVER. Nothing else can
+        ;;  reach it once the branch is gone, so the repair and the code change are one act.
+        ;;
+        ;;  NO STOA MOVES. The vault's balance is untouched; this only re-labels what the vault
+        ;;  already holds, splitting it into "owed to claimants" and "not yet distributable".
+        ;;  `booked - exact` is non-negative by construction on a healthy vault; if a future
+        ;;  state made it negative the vault would be overdrawn, which `books-drift` in
+        ;;  `URC_URV|VaultCounterAudit` is there to surface.
         (update coin.URV|UrStoaVault coin.USV
             {"nzs-count"           : (length staked)
             ,"unclaimed-count"     : (length owed)
-            ,"dormant-claim-count" : (length dormant)}
+            ,"dormant-claim-count" : (length dormant)
+            ,"stoa-supply"         : exact
+            ;;  `(booked + parked) - exact`, AND IT IS A CONSERVATION LAW RATHER THAN A SUM.
+            ;;
+            ;;  This read `(- booked exact)` until 2026-12-09, which is correct EXACTLY ONCE.
+            ;;  After the first run `stoa-supply` IS `exact`, so a second run computes 0.0 and
+            ;;  WIPES every parked remainder -- and the STOA never leaves the vault account, so
+            ;;  nothing looks stolen and `books-drift` still reads zero. It simply stops being
+            ;;  tracked as distributable, which is the precise condition this upgrade exists to
+            ;;  end. The two cases the repair is idempotent FOR -- a retry after a timeout, an
+            ;;  operator unsure whether the first send landed -- are exactly the ones that would
+            ;;  have triggered it.
+            ;;
+            ;;  The vault's holdings are `stoa-supply + zombie-rewards` and this block only ever
+            ;;  RE-LABELS that total, so the honest move is to re-derive the split from the total:
+            ;;  right on the first run (`parked` is 0.0) and on every run after it.
+            ;;  Pinned by `Stage00a_StoaTests.repl` <<TX-F5>> "a re-send PRESERVES parked dust",
+            ;;  which fails on the old form -- measured, 0.000000000038 -> 0.0.
+            ,"zombie-rewards"      : (- (+ booked parked) exact)}
         )
-        (format "UrStoaVault counters repaired from {} user row(s): nzs-count={}, unclaimed-count={}, dormant-claim-count={}"
-            [(length accts) (length staked) (length owed) (length dormant)])
+        (format "UrStoaVault repaired from {} user row(s): nzs-count={}, unclaimed-count={}, dormant-claim-count={}; books {} -> {}, zombie-rewards {} -> {} (vault holdings {} unchanged)"
+            [(length accts) (length staked) (length owed) (length dormant)
+             booked exact parked (- (+ booked parked) exact) (+ booked parked)])
     )
 )
 '''
@@ -186,13 +338,155 @@ def build():
     return HEADER + coin.rstrip("\n") + "\n" + REPAIR
 
 
+CLOSURE_HEADER = """;; ---------------------------------------------------------------------------
+;;  OURONET DEPLOY -- coin upgrade round, file {idx}
+;;  {mod} -- MODULE-ONLY
+;;
+;;  GENERATED by `python3 REPL/tools/_coindeploy.py --write`. Do not hand-edit:
+;;  the module body below is the source verbatim and `--check` is fatal in the gate.
+;;
+;;  MODULE-ONLY: {strip}.
+;;
+;;  *** THIS IS THE DOT-PIN CLOSURE OF THE COIN UPGRADE IN FILE 00. ***
+;;  *** IT IS NOT OPTIONAL AND IT CANNOT BE DEFERRED TO A LATER ROUND. ***
+;;
+;;  WHY. {why}
+;;
+;;  A dot call records coin's dependency closure -- carrying COIN'S HASH -- inside
+;;  this module at ITS deploy time. After file 00 lands, that pinned copy touches a
+;;  coin table, Pact demands the superseded hash be blessed, `coin.pact` blesses
+;;  nothing, and the call aborts with:
+;;      Execution aborted, hash not blessed for module: coin
+;;  Redeploying re-pins it to the new hash. Nothing else does.
+;;
+;;  MODULE-ONLY, and that is forced rather than chosen: `{iface}` is LIVE and
+;;  unchanged by this round, a deployed interface can never be re-sent, and a module
+;;  may expose MORE than its interface declares. Same rule as PureV2/26_deploy.pact.
+;;  NO `create-table`: this module declares none.
+;;
+;;  ORDER: send AFTER file 00. Sent before it, this re-pins to the OLD coin and the
+;;  round achieves nothing.
+;;  Source: {src}
+;; ---------------------------------------------------------------------------
+
+"""
+
+
+def closure_files():
+    """-> [(abs path, index, module, iface, why, source rel)] for every caller that MUST reship."""
+    out, idx = [], 1
+    for rel in sorted(COIN_DOT_CALLERS):
+        mod, sev, why = COIN_DOT_CALLERS[rel]
+        if sev != "aborts":
+            continue
+        src = io.open(os.path.join(ROOT, rel), encoding="utf8").read()
+        m = re.search(r'^\s*\(implements\s+([\w.]+)', src, re.M)
+        out.append((os.path.join(ROUND, f"{idx:02d}_deploy.pact"), idx, mod,
+                    m.group(1) if m else "(none)", why, rel))
+        idx += 1
+    return out
+
+
+def build_closure(idx, mod, iface, why, rel):
+    """Header + `(namespace ...)` + the MODULE form onward. THE INTERFACE IS STRIPPED.
+
+    AND THAT IS FORCED, NOT TIDINESS -- caught by `_liveinterfaces.py` on 2026-12-09, which
+    refused the round rather than let it ship. Ouronet embeds an interface in the same file as
+    the module implementing it, so a verbatim copy carries `(interface OUiTwoV1 ...)` along with
+    the module. Pact CANNOT upgrade an interface, even to a byte-identical body:
+
+        EMITTED BUT LIVE  OUiTwoV1 -- THIS TRANSACTION WILL ABORT AND DEPLOY NOTHING.
+
+    The whole transaction aborts, so the closure would not be re-pinned and the round would
+    silently fail its second half. Same rule as `Deploy/PureV2/26_deploy.pact`: either strip the
+    interface or bump it, never re-send it. Here there is nothing to bump -- this module's source
+    is UNCHANGED by the round; it ships only to re-pin its dot call.
+
+    IT RAISES RATHER THAN GUESSES. If the anchors are not found exactly once, the file's shape
+    has changed and the safe outcome is a failed build, not a best-effort slice that might ship
+    an interface or drop half a module.
+    """
+    src = io.open(os.path.join(ROOT, rel), encoding="utf8").read()
+    ns = re.findall(r'^\(namespace\s+"[^"]+"\)$', src, re.M)
+    if len(ns) != 1:
+        sys.exit(f"coin deploy: {rel} has {len(ns)} top-level `(namespace ...)` line(s); "
+                 f"expected exactly 1. Cannot build a module-only transaction from it.")
+    mstarts = [m.start() for m in re.finditer(r'^\(module\s', src, re.M)]
+    if len(mstarts) != 1:
+        sys.exit(f"coin deploy: {rel} has {len(mstarts)} top-level `(module ...)` form(s); "
+                 f"expected exactly 1.")
+    ifaces = re.findall(r'^\(interface\s+([\w.]+)', src, re.M)
+    body = src[mstarts[0]:].rstrip("\n") + "\n"
+    wrapped = "\n;;  ".join(textwrap.wrap(why, 72))
+    strip_note = (f"stripped {len(ifaces)} embedded interface declaration(s): "
+                  f"{', '.join(ifaces)} -- LIVE, and Pact cannot re-send one"
+                  if ifaces else "the source embeds no interface")
+    return (CLOSURE_HEADER.format(idx=f"{idx:02d}", mod=mod, iface=iface, why=wrapped,
+                                  src=rel, strip=strip_note)
+            + ns[0] + "\n\n" + body)
+
+
+def scan_dot_callers():
+    """Every `.pact` with an in-module `(coin.fn` call -> set of relative paths."""
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from _authsurface import strip_code      # shared parser -- never re-implement stripping
+    pat, found = re.compile(r'\(\s*coin\.[A-Za-z][\w|\-]*'), set()
+    for tree in SCAN_TREES:
+        for dp, _, fns in os.walk(os.path.join(ROOT, tree)):
+            for fn in fns:
+                if not fn.endswith(".pact"):
+                    continue
+                ap = os.path.join(dp, fn)
+                body = strip_code(io.open(ap, encoding="utf8", errors="replace").read())
+                if "(module " in body and pat.search(body):
+                    found.add(os.path.relpath(ap, ROOT))
+    return found
+
+
+def check_closure():
+    """-> (rc, lines). Unregistered caller fatal; registered-but-gone fatal."""
+    found = scan_dot_callers()
+    reg   = set(COIN_DOT_CALLERS)
+    lines, rc = [], 0
+    lines.append(f"coin closure: {len(found)} in-module `coin.` dot-caller(s), "
+                 f"{len(reg)} registered")
+    for rel in sorted(found - reg):
+        rc = 1
+        lines.append(f"   *** UNREGISTERED *** {rel} dot-calls `coin` and is in no closure entry.")
+        lines.append("       A coin upgrade pins it. Decide `aborts` (reship in the round) or")
+        lines.append("       `pure` (no table touch) and add it to COIN_DOT_CALLERS.")
+    for rel in sorted(reg - found):
+        rc = 1
+        lines.append(f"   *** ORPHAN *** {rel} is registered but no longer dot-calls `coin`.")
+        lines.append("       Drop the entry: a written excuse bound to a path outlives its site")
+        lines.append("       and is inherited by whatever reuses it (`_patronslots.py`, 5 entries).")
+    if rc == 0:
+        ships = [r for r in sorted(reg) if COIN_DOT_CALLERS[r][1] == "aborts"]
+        lines.append(f"coin closure: clean -- {len(ships)} caller(s) reship in this round, "
+                     f"{len(reg) - len(ships)} carry a recorded reason not to.")
+    return rc, lines
+
+
 def main():
     text = build()
+    if "--closure" in sys.argv:
+        rc, lines = check_closure()
+        print("\n".join(lines))
+        return rc
     if "--write" in sys.argv:
+        os.makedirs(ROUND, exist_ok=True)
         io.open(ARTEFACT, "w", encoding="utf8").write(text)
         print(f"coin deploy: wrote {os.path.relpath(ARTEFACT, ROOT)} ({len(text):,} bytes)")
-        return 0
+        for path, idx, mod, iface, why, rel in closure_files():
+            t = build_closure(idx, mod, iface, why, rel)
+            io.open(path, "w", encoding="utf8").write(t)
+            print(f"coin deploy: wrote {os.path.relpath(path, ROOT)} ({len(t):,} bytes) "
+                  f"-- dot-pin closure, {mod}")
+        rc, lines = check_closure()
+        print("\n".join(lines))
+        return rc
     if "--check" in sys.argv:
+        rc = 0
         if not os.path.exists(ARTEFACT):
             print(f"coin deploy: {os.path.relpath(ARTEFACT, ROOT)} is MISSING. Run --write.")
             return 1
@@ -206,7 +500,25 @@ def main():
             return 1
         print(f"coin deploy: clean -- 00_deploy.pact is coin.pact verbatim plus the repair block "
               f"({len(text):,} bytes)")
-        return 0
+        # THE CLOSURE FILES ARE DIFFED TOO. A round that ships a stale copy of a dot-pin
+        # closure module re-pins it to a source nobody tested, which is the same class of
+        # failure as shipping a stale coin.
+        for path, idx, mod, iface, why, rel in closure_files():
+            want = build_closure(idx, mod, iface, why, rel)
+            if not os.path.exists(path):
+                print(f"coin deploy: {os.path.relpath(path, ROOT)} is MISSING ({mod} closure). "
+                      f"Run --write.")
+                rc = 1
+                continue
+            if io.open(path, encoding="utf8").read() != want:
+                print(f"coin deploy: {os.path.relpath(path, ROOT)} is STALE against {rel}.")
+                rc = 1
+                continue
+            print(f"coin deploy: clean -- {os.path.relpath(path, ROOT)} is {rel} module-only "
+                  f"({len(want):,} bytes)")
+        crc, lines = check_closure()
+        print("\n".join(lines))
+        return rc or crc
     print(__doc__)
     return 0
 

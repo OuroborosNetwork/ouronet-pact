@@ -766,9 +766,9 @@
 ;;||>>>>>>>>>>>>>>>>>>>>>>>>>
 (print "")
 ;;================================================================================
-(begin-tx "TX-F4b - the LAST staker sweeps the vault to EXACTLY zero")
+(begin-tx "TX-F4b - the vault descends to EXACTLY zero")
 (print "")
-(print "=== TX-F4b — the sweep that was dead code in production ==============================")
+(print "=== TX-F4b — the vault empties completely, with no sweep ============================")
 (namespace "ouronet-ns")
 (env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
 (env-sigs
@@ -779,9 +779,18 @@
 )
 ;;==== TX-F4b · 01 · the LAST staker sweeps ====
 (print "--- [TX-F4b · 01 · the LAST staker sweeps] ---")
-;;THE PAYOFF, and the branch that was unreachable in production. With the count at 1 the final
-;;staker is paid `UR_URV|VaultSupply` in full -- remainder included -- so no residue is left. On
-;;mainnet chain 0 the count sat at 6 and 0.080595445021 STOA had collected behind it.
+;;THE PAYOFF, AND IT NOW HOLDS FOR A DIFFERENT REASON -- 2026-12-09.
+;;
+;;This assertion was written for the LAST-CLAIMANT SWEEP: with the count at 1 the final staker
+;;was paid `UR_URV|VaultSupply` in full, remainder included, so no residue was left behind. That
+;;branch is gone. The vault reaches exactly zero now because it never books a remainder in the
+;;first place -- each one is parked in `zombie-rewards` where it arises, so `stoa-supply` is only
+;;ever the sum of real claims and draining the claims drains the vault.
+;;
+;;THE ASSERTION IS UNCHANGED AND STILL PASSES, which is the useful part: it was written against
+;;the OUTCOME ("the vault ends at EXACTLY 0.0") rather than the mechanism, so replacing the
+;;mechanism did not silently delete the coverage. A test that had asserted `unclaimed-count == 1`
+;;*causes* the payout would have had to be deleted, and the property with it.
 (let
     (
         (uc-pre:integer (coin.UR_URV|VaultUnclaimedCount))
@@ -866,7 +875,7 @@
 ;;original while passing against the copy.
 (namespace "")
 (test-capability (coin.GOVERNANCE))
-(load "../Deploy/PureV26/00_deploy.pact")
+(load "../Deploy/PureV69/00_deploy.pact")
 (namespace "ouronet-ns")
 ;;MODULE ADMIN, because the independent recount below reads the vault's table DIRECTLY with
 ;;`keys` -- a deliberate choice: checking the repair against the module's own readers would let a
@@ -904,13 +913,282 @@
         )
         (namespace "")
         (test-capability (coin.GOVERNANCE))
-        (load "../Deploy/PureV26/00_deploy.pact")
+        (load "../Deploy/PureV69/00_deploy.pact")
         (namespace "ouronet-ns")
         (map print
             [
                 (expect "<<TX-F4c>> a second run changes nothing"
                     [(at "stored-nzs" b) (at "stored-unclaimed" b) (at "stored-dormant" b)]
                     [(coin.UR_URV|VaultNZS) (coin.UR_URV|VaultUnclaimedCount) (coin.UR_URV|VaultDormantCount)])
+            ]
+        )
+    )
+)
+(env-sigs [])
+(env-gas)
+(print "===^^^===")
+(commit-tx)
+(print "")
+
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+;;|| NEXT                   >
+;;||>>>>>>>>>>>>>>>>>>>>>>>>>
+(print "")
+(begin-tx "TX-F5 - the vault is DUST-FREE, and no counter prices a payout")
+(print "")
+(print "=== TX-F5 — dust is recycled where it arises, not swept at the end ==================")
+(namespace "ouronet-ns")
+(env-gasmodel "table")(env-gaslimit 10000000)(env-gas 0)
+;;================================================================================================
+;;WHY THIS BLOCK EXISTS -- 2026-12-09.
+;;
+;;The UrStoa vault used to LET DUST COLLECT and flush it with a last-claimant sweep: when
+;;`unclaimed-count` read 1, that claimant was paid `UR_URV|VaultSupply` -- the entire vault.
+;;That made a DELTA-MAINTAINED COUNTER into a PRICE INPUT, and both 2026-11-09 repairs in this
+;;file exist because of it. Measured on mainnet chain 0 on 2026-12-09, before the change:
+;;stoa-supply 116818.652844718452 against claims 116818.552974961352 -- 0.099869757100 STOA
+;;promised by the books that no ordinary collect could reach.
+;;
+;;It now follows `stoa-ns.UNITY`'s Unity Vesta Vault: each remainder is computed where it arises
+;;and parked in `zombie-rewards` -- at injection (`effective - gained*score`) and at payout
+;;(`exact - floor(exact)`). `stoa-supply` is therefore EXACTLY the sum of outstanding claims.
+;;
+;;TWO DUST SOURCES, SO TWO TESTS, plus the security property that replaces the sweep.
+;;================================================================================================
+(env-sigs
+    [
+        { "key": "5825727fa44c23e1c7345e98922e811ace780618fd7a603d4bbad68d31cdcdba", "caps": [] }
+    ]
+)
+;;==== TX-F5 · 01 · the books equal the claims, exactly ====
+(print "--- [TX-F5 · 01 · the books equal the claims, exactly] ---")
+;;THE INVARIANT THE WHOLE DESIGN IS FOR. `books-drift` is `stoa-supply - sum(exact claims)`.
+;;Positive means STOA booked as owed that nobody can collect -- the residue the sweep chased.
+(let
+    (
+        (a:object (coin.URC_URV|VaultCounterAudit))
+    )
+    (map print
+        [
+            (format "<(supply / claims / zombie)> => {} / {} / {}"
+                [(at "stoa-supply" a) (at "claims-exact" a) (at "zombie-rewards" a)])
+            (expect (format "<<TX-F5>> books-drift is ZERO got={}" [(at "books-drift" a)])
+                0.0 (at "books-drift" a))
+        ]
+    )
+)
+;;==== TX-F5 · 02 · an injection books what it DISTRIBUTES, and parks the rest ====
+(print "--- [TX-F5 · 02 · an injection books what it DISTRIBUTES, and parks the rest] ---")
+;;DUST SOURCE ONE. `gained-rps` is floored at STOA_PREC, so `gained * vault-score` is a shade
+;;under what arrived. The vault used to add the WHOLE arrival to `stoa-supply` and the shade
+;;became unreachable. Here the books may rise by AT MOST the injected amount, and whatever is
+;;left over must be findable in `zombie-rewards` rather than gone.
+(let
+    (
+        (supply-pre:decimal (coin.UR_URV|VaultSupply))
+        (zombie-pre:decimal (coin.UR_URV|VaultZombie))
+        (score:decimal (coin.UR_URV|VaultUrSupply))
+    )
+    (coin.C_URV|CoinbaseInject SKC.CS03_NAME 7.0)
+    (let
+        (
+            (booked:decimal (- (coin.UR_URV|VaultSupply) supply-pre))
+            (parked:decimal (coin.UR_URV|VaultZombie))
+            (a:object (coin.URC_URV|VaultCounterAudit))
+        )
+        (map print
+            [
+                (format "<(score / booked / parked)> => {} / {} / {}" [score booked parked])
+                ;;NOTHING IS CREATED: what the books took plus what was parked is exactly what
+                ;;arrived plus what was already parked.
+                (expect (format "<<TX-F5>> booked + parked == injected + previously parked got={}"
+                            [(+ booked parked)])
+                    (+ 7.0 zombie-pre) (+ booked parked))
+                ;;AND NOTHING IS OVER-PROMISED: the books never rise by more than arrived.
+                (expect (format "<<TX-F5>> the books rose by at most the injection got={}" [booked])
+                    true (<= booked (+ 7.0 zombie-pre)))
+                (expect (format "<<TX-F5>> ...and the books still equal the claims got={}"
+                            [(at "books-drift" a)])
+                    0.0 (at "books-drift" a))
+            ]
+        )
+    )
+)
+;;==== TX-F5 · 03 · dust is BOUNDED, so it cannot accumulate ====
+(print "--- [TX-F5 · 03 · dust is BOUNDED, so it cannot accumulate] ---")
+;;THE PROPERTY THAT REPLACES THE SWEEP. The old vault needed a flush because the residue GREW
+;;without limit -- 0.0998 STOA by 2026-12-09, from 0.0806 a month earlier. Here the remainder of
+;;an injection is `effective - floor(effective/score)*score`, which is strictly less than one
+;;ulp of the rps multiplied by the score: `score * 10^-STOA_PREC`. Every injection starts by
+;;adding the previous remainder back in, so what is parked is always LESS THAN ONE
+;;DISTRIBUTABLE UNIT -- never a growing pile.
+;;
+;;ASSERTED AS A BOUND RATHER THAN A VALUE, deliberately: the exact remainder depends on the
+;;score, which earlier transactions in this file move around. A test pinned to one number would
+;;break on any fixture change and teach the next reader to re-baseline it; the bound is the
+;;actual guarantee.
+(let
+    (
+        (zombie-pre:decimal (coin.UR_URV|VaultZombie))
+        (supply-pre:decimal (coin.UR_URV|VaultSupply))
+        (score:decimal (coin.UR_URV|VaultUrSupply))
+    )
+    (coin.C_URV|CoinbaseInject SKC.CS03_NAME 13.0)
+    (let
+        (
+            (booked:decimal (- (coin.UR_URV|VaultSupply) supply-pre))
+            (parked:decimal (coin.UR_URV|VaultZombie))
+            ;;ONE ULP OF THE INDEX, SPREAD OVER THE WHOLE SCORE -- the largest remainder the
+            ;;arithmetic can possibly leave behind.
+            (max-remainder:decimal (* score 0.000000000001))
+        )
+        (map print
+            [
+                (format "<(parked before / after / bound)> => {} / {} / {}"
+                    [zombie-pre parked max-remainder])
+                ;;CONSERVATION ACROSS THE PAIR: nothing injected or previously parked was lost.
+                (expect (format "<<TX-F5>> booked + parked == injected + carried got={}"
+                            [(+ booked parked)])
+                    (+ 13.0 zombie-pre) (+ booked parked))
+                ;;AND THE CARRIED DUST WAS GENUINELY TAKEN INTO THE POT, not sat on: the only way
+                ;;conservation can hold while `parked` stays under one unit is if the previous
+                ;;remainder was re-divided.
+                (expect (format "<<TX-F5>> what remains parked is under ONE distributable unit got={}" [parked])
+                    true (< parked max-remainder))
+                (expect (format "<<TX-F5>> ...and the books still equal the claims got={}"
+                            [(at "books-drift" (coin.URC_URV|VaultCounterAudit))])
+                    0.0 (at "books-drift" (coin.URC_URV|VaultCounterAudit)))
+            ]
+        )
+    )
+)
+;;==== TX-F5 · 04 · THE COUNTER PRICES NOTHING -- the sweep cannot come back ====
+(print "--- [TX-F5 · 04 · THE COUNTER PRICES NOTHING] ---")
+;;THE SECURITY PROPERTY, and the reason the whole change is worth making.
+;;
+;;Under the old code a claimant collecting while `unclaimed-count` read 1 was paid
+;;`UR_URV|VaultSupply` -- EVERYTHING. So a counter that drifted low handed one account the whole
+;;vault. This drives the counter to exactly that value ARTIFICIALLY, with more than one account
+;;genuinely owed, and asserts the collector is paid its OWN claim and nothing more.
+;;
+;;IT IS DELIBERATELY NOT A TEST THAT THE COUNT IS CORRECT. The old design needed the count to be
+;;correct; this one does not care, and that is the property under test.
+(env-sigs
+    [
+        { "key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74",
+          "caps": [ (coin.URV|COLLECT "stoa-foundation") ] }
+    ]
+)
+(let
+    (
+        (own-claim:decimal (coin.URC_URV|ClaimableRewards "stoa-foundation"))
+        (vault:decimal (coin.UR_URV|VaultSupply))
+        (bal-pre:decimal (coin.get-balance "stoa-foundation"))
+    )
+    (map print
+        [
+            (format "<(own claim / whole vault)> => {} / {}" [own-claim vault])
+            ;;WITHOUT THIS THE TEST IS VACUOUS: if the account's own claim already were the whole
+            ;;vault, being paid the vault would prove nothing.
+            (expect (format "<<TX-F5>> the account is owed strictly LESS than the vault holds got={}" [own-claim])
+                true (< own-claim vault))
+        ]
+    )
+    (test-capability (coin.SECURE))
+    (coin.XI_URV|UpdateUnclaimedCount false)
+    (map print
+        [
+            (format "<(unclaimed forced to)> => {}" [(coin.UR_URV|VaultUnclaimedCount)])
+        ]
+    )
+    (coin.C_URV|Collect "stoa-foundation")
+    (let
+        (
+            (paid:decimal (- (coin.get-balance "stoa-foundation") bal-pre))
+            (a:object (coin.URC_URV|VaultCounterAudit))
+        )
+        (map print
+            [
+                (expect (format "<<TX-F5>> the collector was paid its OWN claim, not the vault got={}" [paid])
+                    own-claim paid)
+                (expect (format "<<TX-F5>> the vault was NOT drained got={}" [(coin.UR_URV|VaultSupply)])
+                    true (> (coin.UR_URV|VaultSupply) 0.0))
+                ;;AND THE BOOKS SURVIVED A WRONG COUNTER ENTIRELY.
+                (expect (format "<<TX-F5>> books-drift is STILL zero, with a corrupt counter got={}"
+                            [(at "books-drift" a)])
+                    0.0 (at "books-drift" a))
+            ]
+        )
+    )
+)
+;;==== TX-F5 · 05 · THE SHIPPED REPAIR PRESERVES PARKED DUST ====
+(print "--- [TX-F5 · 05 · the shipped repair PRESERVES parked dust] ---")
+;;WHY THIS IS HERE AND NOT IN TX-F4c, WHICH IS THE IDEMPOTENCE TEST. That one asserts a re-send
+;;changes nothing -- and it checks the THREE COUNTERS, which was everything the repair touched when
+;;it was written. `zombie-rewards` was added to the same `update` on 2026-12-09 and slipped past
+;;it, because an assertion list enumerates what existed when it was written. F4c also runs BEFORE
+;;any dust exists, so asserting there would have passed on 0.0 == 0.0 and proved nothing.
+;;
+;;WHAT IT CAUGHT. The repair set `zombie-rewards` to `booked - exact` -- correct exactly once.
+;;After it runs, `stoa-supply` IS `exact`, so a SECOND run computes `0.0` and WIPES every parked
+;;remainder. The STOA never leaves the vault account, so nothing looks stolen; it simply stops
+;;being tracked as distributable, which is the precise condition this whole upgrade exists to
+;;end. A retry after a timeout, or an operator unsure whether the first send landed -- the two
+;;cases the repair is idempotent FOR -- would have caused it.
+;;
+;;THE FIX IS A CONSERVATION LAW, not a special case: `(booked + parked) - exact`. The vault's
+;;holdings are `stoa-supply + zombie-rewards`, and the repair only ever RE-LABELS that total, so
+;;re-deriving the split from the total is right on the first run (`parked` is 0.0 via the
+;;`contains` fallback) and on every run after it.
+(let
+    (
+        (supply-pre:decimal (coin.UR_URV|VaultSupply))
+        (zombie-pre:decimal (coin.UR_URV|VaultZombie))
+    )
+    (map print
+        [
+            (format "<(supply / parked, before re-send)> => {} / {}" [supply-pre zombie-pre])
+            ;;WITHOUT THIS THE TEST IS VACUOUS, and vacuously green is how the gap arose: with
+            ;;nothing parked, preserving it is indistinguishable from zeroing it. The injections in
+            ;;`02`/`03` and the payout sliver in `04` are what make this non-zero here.
+            (expect (format "<<TX-F5>> there IS parked dust to lose got={}" [zombie-pre])
+                true (> zombie-pre 0.0))
+        ]
+    )
+    ;;RE-SEND THE REAL TRANSACTION -- the artefact, not a hand-written imitation of it, for the
+    ;;same reason TX-F4c loads it: the repair block is generated, and a copy here would pass while
+    ;;the shipped file was wrong.
+    ;;
+    ;;RE-SIGNED UNSCOPED, and the reason is worth keeping. `04` above signs this same master key
+    ;;SCOPED to `(coin.URV|COLLECT "stoa-foundation")`, because that is what a collect needs. A
+    ;;scoped signature does not satisfy the UNSCOPED `enforce-guard` in `GOV|STOA_MASTERS`, so the
+    ;;module definition fails with "Stoa Masters Permission not satisfied" -- not a governance
+    ;;defect, just the signature carrying a narrower grant than the upgrade needs.
+    (env-sigs
+        [ { "key": "625ad78ab8c1df826d69e1f0e6457334b8e085b7d256d10be41726ced17fdf74", "caps": [] } ])
+    (namespace "")
+    (test-capability (coin.GOVERNANCE))
+    (load "../Deploy/PureV69/00_deploy.pact")
+    (namespace "ouronet-ns")
+    (let
+        (
+            (a:object (coin.URC_URV|VaultCounterAudit))
+        )
+        (map print
+            [
+                (format "<(supply / parked, after re-send)> => {} / {}"
+                    [(coin.UR_URV|VaultSupply) (coin.UR_URV|VaultZombie)])
+                (expect (format "<<TX-F5>> a re-send PRESERVES parked dust got={}" [(coin.UR_URV|VaultZombie)])
+                    zombie-pre (coin.UR_URV|VaultZombie))
+                ;;THE STRONGER STATEMENT, and the one that does not depend on which side of the
+                ;;split is right: the vault's total holdings are unchanged by a re-label.
+                (expect (format "<<TX-F5>> supply + parked is CONSERVED got={}"
+                            [(+ (coin.UR_URV|VaultSupply) (coin.UR_URV|VaultZombie))])
+                    (+ supply-pre zombie-pre)
+                    (+ (coin.UR_URV|VaultSupply) (coin.UR_URV|VaultZombie)))
+                (expect (format "<<TX-F5>> ...and the books still equal the claims got={}"
+                            [(at "books-drift" a)])
+                    0.0 (at "books-drift" a))
             ]
         )
     )

@@ -275,6 +275,12 @@ ACCEPTED_STALE_MODREFS = {
                                                        "-- the reason must NOT quote the modref token "
                                                        "itself, or this file flags its own registry"},
     "REPL/tools/_hardcodedids.py":     {"OuronetDalosV1": "docstring: describes the PRE-sweep live module"},
+    # ADDED 2026-12-09, the hour DALOS moved V3 -> V4 in the tree. The occurrence is a Python
+    # comment quoting a 2026-10-24 source line VERBATIM, as the evidence for why that scan takes
+    # the bound MODULE and not only the interface -- and the comment says in its own words that
+    # it must stay V3. Rewriting it to V4 would falsify the quote and, per the note beside it,
+    # break `_livesandbox_test.py`'s fixture. Nothing is emitted from it.
+    "REPL/tools/_livesandbox.py":       {"OuronetDalosV3": "comment: verbatim quote of a 2026-10-24 load failure, must not track the tree"},
     "REPL/tools/_ignis_price_sheet.py":{"BrandingUsagePrimaryV2": "comment: 'an alias is NOT the module name'",
                                         "AcquisitionPoolsV2": "comment: alias-resolution example"},
     "REPL/tools/_purev2.py":           {"AcquisitionScoresV1": "docstring: why a stale modref stops resolving"},

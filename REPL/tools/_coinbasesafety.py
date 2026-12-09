@@ -30,6 +30,28 @@ This cannot be a REPL test alone: every ordinary fixture builds rows with the ne
 loaded, and `insert` always supplies every field, so a fresh row can never be missing one. The
 companion `REPL/CANARY-coin-upgrade.repl` constructs the old-row/new-code state for real; this
 tool is the cheap static guard that runs on every gate.
+
+A WRITE OF A NEW FIELD IS NOT A HAZARD, AND THE TOOL USED TO CALL IT ONE. Added 2026-12-09.
+Detection was a bare search for the quoted field name anywhere in a reachable function body,
+which cannot tell `(at "f" row)` from `{"f" : v}`. So `XI_URV|SetZombie` -- whose entire body is
+`(update URV|UrStoaVault USV {"zombie-rewards" : amount})` -- was reported `*** UNGUARDED ***`
+and failed the gate.
+
+That verdict is backwards: a write is HOW an absent column comes into existence. Pact merges the
+supplied fields into the stored row, so the write cannot raise on a key the row lacks -- and
+`REPL/CANARY-coin-upgrade.repl` proves it on the real state, running `coin.coinbase` (which
+reaches `XI_URV|Inject` -> `XI_URV|SetZombie`) against a row written by the PRE-UPGRADE module.
+
+THE RULE IS NARROW ON PURPOSE. A mention counts as a write only when EVERY occurrence of the
+quoted name in that body sits in object-KEY position (`"f"` followed by `:`). One occurrence
+anywhere else -- `at`, a `read` field list, a `with-read` binding -- and the function is treated
+as a reader and must carry the `contains` guard. So a function that both writes the field and
+reads it is still held to the read standard, which is the case that matters: the guard is what
+makes the read safe, and writing elsewhere in the same body does nothing for it.
+
+Write-only functions are still PRINTED, as `writes NEW field`. The failure this tool exists to
+prevent cost 16h of chain liveness, so the reviewable thing is the classification, not a silent
+exclusion. Negative-tested: deleting the `contains` from `UR_URV|VaultZombie` must still fail.
 """
 import os, re, sys, io
 
@@ -94,11 +116,26 @@ def main():
     for f, s in sorted(added.items()):
         print(f"   NEW FIELD  {f}  (schema {s})")
 
-    hits = []
+    # A mention is a WRITE only if EVERY occurrence of the quoted name sits in object-KEY
+    # position. One occurrence anywhere else and it is a read -- see the header note.
+    def write_only(body, f):
+        q    = '"' + f + '"'
+        occs = [m.start() for m in re.finditer(re.escape(q), body)]
+        if not occs:
+            return False
+        return all(re.match(r'\s*:', body[o + len(q):]) for o in occs)
+
+    hits, writes = [], []
     for fn in sorted(path):
         for f in added:
             if re.search(r'"' + re.escape(f) + r'"', fns[fn]):
-                hits.append((fn, f))
+                (writes if write_only(fns[fn], f) else hits).append((fn, f))
+
+    if writes:
+        print()
+        for fn, f in writes:
+            print(f"   {fn}  writes NEW field `{f}`  -- not a hazard (a write CREATES the column)")
+
     if not hits:
         print("coinbase safety: clean -- no newly-added field is read on the coinbase path.")
         return 0

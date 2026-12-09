@@ -1560,6 +1560,36 @@
         ;;COPIED rather than re-derived, because two independent derivations of one rule is how the
         ;;doc and the writer came to disagree in the first place.
         dormant-claim-count:integer                             ;;Users owed but no longer accruing
+        ;;ADDED 2026-12-09, and it RETIRES the last-staker sweep rather than repairing it.
+        ;;
+        ;;THE SWEEP WAS THE PROBLEM, NOT ITS COUNTER. `URC_URV|ClaimableRewards` paid the WHOLE
+        ;;vault supply to whichever claimant happened to be last, to flush rounding dust no
+        ;;ordinary collect could reach. That makes `unclaimed-count` a PRICE INPUT rather than a
+        ;;statistic: if it ever reads 1 while two accounts are genuinely owed, the first of them
+        ;;takes everything. The two 2026-11-09 entries above are both repairs to that counter, and
+        ;;both were necessary ONLY because a payout depended on it being exact.
+        ;;
+        ;;THE UNITY VESTA VAULT (`stoa-ns.UNITY`) HAS NO SUCH BRANCH, because it never lets dust
+        ;;accumulate in the first place. Each remainder is computed WHERE IT ARISES and parked
+        ;;here: at injection, `effective - gained*score`; at payout, `exact - floor(exact)`. So
+        ;;`stoa-supply` stays EXACTLY the sum of outstanding claims, the vault can empty to zero,
+        ;;and nothing is left to chase -- which means no payout needs to read a counter at all.
+        ;;Parked dust is not written off: the next injection adds it back to the pot.
+        ;;
+        ;;`unclaimed-count` and `dormant-claim-count` are KEPT and still maintained, now as pure
+        ;;observability. They are also the reason this field exists as a THIRD number rather than
+        ;;a correction to `stoa-supply`: a deployed Pact module can never drop a definition, so the
+        ;;counters stay regardless, and the honest move is to stop pricing off them.
+        ;;
+        ;;MEASURED on mainnet chain 0, 2026-12-09, before this change: stoa-supply
+        ;;116818.652844718452 against claims 116818.552974961352 -- 0.099869757100 STOA promised by
+        ;;the books that no collect could reach, held in the vault account and reachable only by
+        ;;the sweep. The upgrade's repair block moves exactly that figure into this field.
+        zombie-rewards:decimal                                  ;;Undistributable: rounding
+                                                                ;;remainders, plus anything
+                                                                ;;injected with no score to
+                                                                ;;divide by. Paid out by the
+                                                                ;;next injection.
     )
     (defschema UrStoaUserSchema
         user-supply:decimal                                     ;;Stores the URSTOA amount held in Vault by <account>
@@ -1684,6 +1714,38 @@
                 0)
         )
     )
+    (defun UR_URV|VaultZombie:decimal ()
+        @doc "Reads <zombie-rewards>: STOA the vault holds but has not distributed -- rounding \
+            \ remainders, plus anything injected while there was no score to divide by. \
+            \ \
+            \ IT IS NOT PART OF <stoa-supply>. `stoa-supply` is the sum of outstanding CLAIMS, \
+            \ exactly; this is the vault's balance over and above them. The two together are what \
+            \ the vault account holds. \
+            \ \
+            \ THE `contains` IDIOM IS COPIED, NOT RE-DERIVED, from `UR_URV|VaultDormantCount` \
+            \ immediately above -- same hazard, same answer, and the file's own note on the \
+            \ 2026-11-09 fix says why a second derivation of one rule is the thing to avoid. This \
+            \ field is added to a schema whose single row (USV) already exists on chain, so a \
+            \ pre-existing row carries no such COLUMN. `with-default-read` defaults an absent ROW, \
+            \ not an absent column, and `try` does NOT catch the resulting \
+            \ `Key not found in object` either -- both were measured. `contains` tests key \
+            \ presence and raises nothing. \
+            \ \
+            \ THIS READ IS ON THE COINBASE PATH. `XI_URV|Inject` reads it every block on chain 0, \
+            \ and on 2026-11-09 an aborting read here stopped block production network-wide for \
+            \ ~16h -- the braid cannot advance without chain 0, and a transaction needs a block, \
+            \ so the repair could not even be sent. 0.0 is also the correct pre-repair value: \
+            \ before the shipped repair runs, nothing has been classified as undistributed."
+        (UEV_ChainZero)
+        (let
+            (
+                (row:object (read URV|UrStoaVault USV))
+            )
+            (if (contains "zombie-rewards" row)
+                (at "zombie-rewards" row)
+                0.0)
+        )
+    )
     (defun UR_URV|VaultNZS:integer ()
         (UEV_ChainZero)
         (at "nzs-count" (read URV|UrStoaVault USV ["nzs-count"]))
@@ -1736,17 +1798,25 @@
     )
     ;;{F1}  [URC]
     (defun URC_URV|ClaimableRewards:decimal (account:string)
-        @doc "Computes Claimable Reward of Account. When only one staker has unclaimed rewards (unclaimed-count=1), \
-            \ that staker receives the full vault supply to avoid rounding dust."
-        (let 
-            (
-                (available:decimal (URC_AvailableRewards account))
-            )
-            (if (and (= (UR_URV|VaultUnclaimedCount) 1) (> available 0.0))
-                (UR_URV|VaultSupply)
-                available
-            )
-        )
+        @doc "What <account> can actually be PAID: its exact claim, floored to STOA's precision. \
+            \ \
+            \ THERE IS NO LAST-CLAIMANT BRANCH ANY MORE, and that is the point of the change. \
+            \ This used to read: if `unclaimed-count` is 1, pay that account `UR_URV|VaultSupply` \
+            \ -- the WHOLE vault -- to avoid rounding dust, as its own docstring put it. It \
+            \ worked, and it made a delta-\
+            \ maintained counter into a price input: a count that read 1 while two accounts were \
+            \ genuinely owed handed the first of them everything. Both 2026-11-09 entries in the \
+            \ vault schema are repairs to that counter, needed only because of this branch. \
+            \ \
+            \ Each remainder is now swept into `zombie-rewards` the moment it is created -- at \
+            \ injection and again here, in `C_URV|Collect` -- so `stoa-supply` is exactly the sum \
+            \ of outstanding claims, the vault empties to zero when everyone has collected, and \
+            \ there is nothing left for a sweep to chase. `unclaimed-count` now prices nothing. \
+            \ \
+            \ Same design as `URC_UVV|Claimable` in `stoa-ns.UNITY`, deliberately and verbatim in \
+            \ shape: one vault already runs it, and two derivations of one rule is how a doc and \
+            \ its writer come to disagree."
+        (floor (URC_AvailableRewards account) STOA_PREC)
     )
     (defun URC_AvailableRewards (account:string)
         (let
@@ -1757,7 +1827,16 @@
                 (current-rps:decimal (UR_URV|VaultRPS))
                 ;;
                 (diff-rps:decimal (- current-rps last-rps))
-                (gained-pending-rewards:decimal (floor (* current-score diff-rps) STOA_PREC))
+                ;;UNROUNDED, CHANGED 2026-12-09 -- this used to `floor (* current-score diff-rps)`
+                ;;at STOA_PREC, which was the vault's SECOND dust source: every claim was shaved
+                ;;before it was counted, so the sum of claims fell below the books by a sliver per
+                ;;account per injection and only the last-staker sweep could recover it.
+                ;;
+                ;;THE BOOKS ARE KEPT IN THIS FIGURE, exactly as `URC_UVV|ClaimableExact` keeps the
+                ;;Unity vault's. Rounding happens ONCE, where STOA actually moves
+                ;;(`URC_URV|ClaimableRewards`), and the sliver between the two is parked rather
+                ;;than dropped. Rounding here instead would shave every weight change quietly.
+                (gained-pending-rewards:decimal (* current-score diff-rps))
             )
             (+ current-pending-rewards gained-pending-rewards)
         )
@@ -1798,19 +1877,47 @@
         (let
             (
                 (vault-score:decimal (UR_URV|VaultUrSupply))
-                (gained-rps:decimal (floor (/ stoa-amount vault-score) STOA_PREC))
-                (current-rps:decimal (UR_URV|VaultRPS))
-                (new-rps:decimal (+ current-rps gained-rps))
+                ;;WHAT IS ACTUALLY BEING DIVIDED: the arrival plus everything previously left
+                ;;undistributed. This is what releases parked dust -- it is a deferral, never a
+                ;;write-off.
+                (effective:decimal (+ stoa-amount (UR_URV|VaultZombie)))
             )
             ;;0]Move Stoa from Account to the URSTOA-Vault using Unmanaged Transfer via Transmit
             (if coinbase
                 (C_Transmit account URV|KONTO stoa-amount)
                 (C_Transfer account URV|KONTO stoa-amount)
             )
-            ;;1]Update Vault <current-rps> with new value gained from injecting <stoa-amount>
-            (XI_URV|UpdateVaultRPS new-rps)
-            ;;2]Update Vault <stoa-supply> with <stoa-amount>
-            (XI_URV|UpdateVaultSupply stoa-amount true)
+            ;;1-2]DISTRIBUTE, OR PARK IF THERE IS NOBODY TO DIVIDE BY -- REWRITTEN 2026-12-09.
+            ;;
+            ;;It used to raise the rps by `floor(stoa-amount / vault-score)` and then add the FULL
+            ;;`stoa-amount` to `stoa-supply`. Those are two different numbers: the rps is floored
+            ;;at STOA_PREC, so `gained * vault-score` is a shade under what arrived, and the
+            ;;difference was booked as owed while being unreachable by any claim. With
+            ;;`vault-score` near 250,001 that is up to ~2.5e-7 STOA per block, which is where the
+            ;;0.0998 STOA measured on 2026-12-09 came from.
+            ;;
+            ;;THE BOOKS NOW RISE BY WHAT WAS DISTRIBUTED. `gained * vault-score` is exactly the sum
+            ;;of every holder's claim increase, so `stoa-supply` stays equal to the sum of claims.
+            ;;
+            ;;THE ZERO-SCORE BRANCH is not hypothetical bookkeeping: dividing by a zero score is a
+            ;;division by zero, which would abort the COINBASE and halt chain 0. `urstoa-supply` is
+            ;;seeded at 1.0 by genesis and nothing can burn the foundation stake today, so the
+            ;;branch is unreachable -- but it is one arithmetic accident away from being the same
+            ;;outage as 2026-11-09, and parking is the answer the Unity vault already gives.
+            (if (> vault-score 0.0)
+                (let*
+                    (
+                        (gained-rps:decimal (floor (/ effective vault-score) STOA_PREC))
+                        (distributed:decimal (* gained-rps vault-score))
+                    )
+                    (XI_URV|UpdateVaultRPS (+ (UR_URV|VaultRPS) gained-rps))
+                    (XI_URV|UpdateVaultSupply distributed true)
+                    ;;...AND THE UNDISTRIBUTABLE REMAINDER STAYS IN LIMBO rather than being booked
+                    ;;as owed. The next injection adds it back to `effective`.
+                    (XI_URV|SetZombie (- effective distributed))
+                )
+                (XI_URV|SetZombie effective)
+            )
             ;;3]RESTORE <unclaimed-count> -- IMPLEMENTED 2026-11-09.
             ;;
             ;;This slot read "Do not reset <unclaimed-count> on inject so accounts with 0 stake but
@@ -1910,6 +2017,11 @@
         (with-capability (URV|COLLECT account)
             (let
                 (
+                    ;;TWO FIGURES, AND THE DIFFERENCE IS THE POINT. `exact` is what the books
+                    ;;carry; `available-rewards` is what STOA can actually represent. The claim is
+                    ;;extinguished in full and the sliver between them is recycled, so the books
+                    ;;never drift from the claims they stand for.
+                    (exact:decimal (URC_AvailableRewards account))
                     (available-rewards:decimal (URC_URV|ClaimableRewards account))
                 )
                 ;;1]Collect STOA Rewards
@@ -1950,8 +2062,16 @@
                 )
                 ;;4]Update <last-rps> with the Vaults <current-rps>
                 (XI_URV|UpdateUserRPS account (UR_URV|VaultRPS))
-                ;;5]Update Vault Supply
-                (XI_URV|UpdateVaultSupply available-rewards false)
+                ;;5]Update Vault Supply -- BY THE EXACT CLAIM, not the paid figure.
+                ;;
+                ;;CHANGED 2026-12-09. Decrementing by `available-rewards` left the un-payable
+                ;;sliver booked as owed to an account whose claim had just been zeroed, so it
+                ;;became unreachable the instant it was created -- the payout-side half of the
+                ;;dust the last-staker sweep existed to flush.
+                (XI_URV|UpdateVaultSupply exact false)
+                ;;...AND THAT SLIVER IS RECYCLED rather than stranded. It never left the vault
+                ;;account, so it is findable again and goes out with the next injection.
+                (XI_URV|SetZombie (+ (UR_URV|VaultZombie) (- exact available-rewards)))
                 ;;6]Returns Output Text
                 (format "Account {} succesfully collected {} STOA from the UrStoaVault" [account available-rewards])
             )
@@ -1987,6 +2107,13 @@
                         accts))
                 (dormant:[string]
                     (filter (lambda (a:string) (= (UR_URV|UserSupply a) 0.0)) owed))
+                ;;THE EXACT TOTAL, which is what the books are kept in -- the UNROUNDED claim,
+                ;;matching `URC_AvailableRewards`. `stoa-supply` must EQUAL this, not merely cover
+                ;;it: any excess is money booked as owed that no claim can reach, which is exactly
+                ;;the residue the retired last-staker sweep existed to chase. Its absence is what
+                ;;lets this vault do without claimant counters in its payout at all.
+                (exact:decimal
+                    (fold (+) 0.0 (map (lambda (a:string) (URC_AvailableRewards a)) accts)))
             )
             {"rows"                  : (length accts)
             ,"true-nzs"              : (length staked)
@@ -1997,7 +2124,16 @@
             ,"stored-dormant"        : (UR_URV|VaultDormantCount)
             ,"healthy"               : (and (= (length staked) (UR_URV|VaultNZS))
                                        (and (= (length owed) (UR_URV|VaultUnclaimedCount))
-                                            (= (length dormant) (UR_URV|VaultDormantCount))))}
+                                            (= (length dormant) (UR_URV|VaultDormantCount))))
+            ;;ADDED 2026-12-09 WITH THE DUST RETIREMENT. The counters above are now observability
+            ;;only -- nothing prices off them -- so the figure that actually matters moved here.
+            ,"claims-exact"          : exact
+            ,"stoa-supply"           : (UR_URV|VaultSupply)
+            ,"zombie-rewards"        : (UR_URV|VaultZombie)
+            ;;MUST BE ZERO. Non-zero means the books have drifted from the claims they represent.
+            ;;Positive is STOA promised that nobody can collect; negative is the vault owing more
+            ;;than it has booked, which would overdraw it.
+            ,"books-drift"           : (- (UR_URV|VaultSupply) exact)}
         )
     )
     (defun XM_InitialiseUrStoaVault (foundation-account:string)
@@ -2015,7 +2151,12 @@
                 ,"nzs-count"          : 1
                 ,"current-rps"        : 0.0
                 ,"unclaimed-count"    : 0
-                ,"dormant-claim-count": 0}
+                ,"dormant-claim-count": 0
+                ;;A FRESH CHAIN STARTS WITH NOTHING UNDISTRIBUTED. The genesis row must carry
+                ;;every column the schema declares -- an `insert` is checked against the whole
+                ;;schema, unlike the pre-existing mainnet row this field was added around, which
+                ;;is reached through `UR_URV|VaultZombie`'s `contains` fallback instead.
+                ,"zombie-rewards"     : 0.0}
             )
             (insert URV|UrStoaVaultUser foundation-account
                 {"user-supply"      : 1.0
@@ -2046,6 +2187,20 @@
             (update URV|UrStoaVault USV
                 {"urstoa-supply" : new-vault-score}
             )
+        )
+    )
+    (defun XI_URV|SetZombie (amount:decimal)
+        @doc "Set <zombie-rewards> ABSOLUTELY. \
+            \ \
+            \ ABSOLUTE RATHER THAN A DELTA, matching `XI_UVV|Inject`: both writers compute the new \
+            \ remainder in full from the figures they already hold (`effective - distributed` at \
+            \ injection, `zombie + sliver` at payout), so there is nothing a delta would express \
+            \ that this does not. It also means a missed call cannot compound -- the next write \
+            \ re-states the whole value, which is the property the 2026-11 counter repairs existed \
+            \ to restore for `unclaimed-count`."
+        (require-capability (SECURE))
+        (update URV|UrStoaVault USV
+            {"zombie-rewards" : amount}
         )
     )
     (defun XI_URV|UpdateVaultSupply (amount:decimal direction:bool)

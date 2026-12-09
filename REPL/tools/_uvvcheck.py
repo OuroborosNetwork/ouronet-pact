@@ -19,8 +19,15 @@ arithmetic drifts. This script is what would notice.
 
 Reads only -- Pythia dirty reads, no key, no cost. Chain 0, because `UEV_UVV|ChainZero` means
 the vault exists nowhere else.
+
+NOT THE SAME CHECK AS `_vaultsweep.py`, and both are needed. This one is CROSS-MODULE: does
+UNITY agree with AQP-SCORE. That one is INTERNAL: does the UVV agree with its OWN rows
+(`vault-score` vs summed live weight, `unity-supply` vs summed claims, `nzs-count` vs rows with
+live weight) and does the URV's `unclaimed-count` still price its dust sweep correctly. A vault
+can satisfy either one while failing the other.
 """
 import json, subprocess, sys
+from decimal import Decimal
 
 SCORE = "UnifiedMiningIndex-yyjX6W3vjtLJ"
 URL = "https://pythia.ancientholdings.eu/stoachain/read"
@@ -41,9 +48,18 @@ def read(code):
 
 
 def num(v):
+    """A chain numeric as an EXACT `Decimal`, never a float.
+
+    CORRECTED 2026-12-09. This returned `float(...)` and `main()` then decided the invariant
+    with `if v != t`. A float carries ~15-17 significant digits; a DEB score carries more, so
+    two values differing below float resolution compared EQUAL and the check reported
+    "INVARIANT HOLDS". That is the same defect `_countersweep.py` documents from 2026-12-07 --
+    a check whose precision is coarser than the thing it checks cannot fail, and a check that
+    cannot fail is not a check. Pact sends decimals as STRINGS precisely so this is avoidable.
+    """
     if isinstance(v, dict):
-        return float(v.get("decimal", v.get("int", 0)))
-    return float(v)
+        return Decimal(str(v.get("decimal", v.get("int", 0))))
+    return Decimal(str(v))
 
 
 def main():
