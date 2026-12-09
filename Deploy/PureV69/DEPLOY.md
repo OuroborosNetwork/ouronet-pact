@@ -229,16 +229,57 @@ so a Unity-mode explorer can compute it rather than trust a ledger."* A stored h
 and `read-msg` in a deploy pipeline is separately forbidden (owner, 2026-12-01). So the constant
 stays and the mock edits the literal, under proof.
 
-### 6.2 Stand the node up
+### 6.2 Stand the node up — backup flag, **renamed network**, CPU mining
 
-1. **Extract a full backup** of the live node — pact state and block outputs, all ten chains.
-2. **Bring it up locally, isolated.** It must not peer with mainnet. Confirm it is producing
-   blocks *before* you touch it:
-   ```bash
-   python3 REPL/tools/_unitylive.py --node http://<mock> --genesis <height> --watch 180
-   ```
-   `[1] LIVENESS` must be green on all ten chains **first**. A chain that was already stuck tells
-   you nothing about your round.
+Owner, 2026-12-09, on the actual mechanics:
+
+> *"There is a backup flag with which you can output the whole live blockchain database and we
+> deploy against it, we run a node separately with a different network name and we test against
+> this isolated node which would mine via CPU mining to propagate blocks."*
+
+1. **Dump the live database** with the node's backup flag — the whole thing, all ten chains.
+2. **Restore it into a separate node run under a DIFFERENT NETWORK NAME.** That rename *is* the
+   isolation, and it is a stronger guarantee than a firewall rule: a node on another network
+   **cannot peer with mainnet even by accident**, so there is no configuration you can get wrong
+   that leaks a mock transaction onto the real chain.
+3. **It mines on CPU** to produce its own blocks. Nothing else propagates them, which is exactly
+   what makes observation 1 meaningful: if the coinbase aborts, the miner stops being able to
+   build and the height simply stops.
+
+**Checked, and it is what makes the rename safe: the contracts carry no network dependence at
+all.** The only occurrence of the string in `coin.pact` or `01_UNITY.pact` is a `format` message
+about allocations. So renaming the network cannot change what the code does — the mock runs *the
+same contract*, which is the whole premise of testing on it.
+
+**The name goes in TWO places and both must match, or a healthy node looks like a broken
+contract.** It is a URL path segment — `/chainweb/0.0/<network>/chain/<c>/pact/api/v1/local` —
+**and** the `networkId` inside the signed command. Every read tool now takes it:
+
+```bash
+python3 REPL/tools/_unitylive.py  --node http://<mock> --network <mock-net> --genesis <height>
+python3 REPL/tools/_vaultsweep.py --node http://<mock> --network <mock-net>
+```
+
+(`--node`/`--network` are also read from `OURONET_NODE` / `OURONET_NETWORK`, so you can export
+them once for a session instead of repeating them.)
+
+4. **Prove it is producing blocks BEFORE you touch it**, and let it tell you which height to use:
+
+```bash
+python3 REPL/tools/_unitylive.py --node http://<mock> --network <mock-net> \
+                                --genesis 1000000 --watch 180 --advise 12
+```
+
+`[1] LIVENESS` must be green on all ten chains first — a chain that was already stuck tells you
+nothing about your round. The same run prints **HEIGHT ADVICE**: it measures chain 0's actual
+block rate and names the height that is ~12 minutes out.
+
+**Do not pick that height by analogy with mainnet.** CPU mining will not match mainnet's rate —
+measured on mainnet while writing this, chain 0 gains ~2.1 blocks/min, and a CPU-mined mock may
+be far faster or far slower. A height guessed too low makes the mint fire *during* the deploy and
+tests nothing; too high is an afternoon of waiting, not a test. Take the number the node gives
+you, then **leave room for the four transactions to land first** — if sending them takes longer
+than the window, raise `--advise` and regenerate the mock.
 
 ### 6.3 Deploy, then wait
 
@@ -247,7 +288,8 @@ stays and the mock edits the literal, under proof.
 4. **Observation 1 — it did not break or stall the chain.** Immediately, and again after a few
    minutes:
    ```bash
-   python3 REPL/tools/_unitylive.py --node http://<mock> --genesis <height> --watch 300
+   python3 REPL/tools/_unitylive.py --node http://<mock> --network <mock-net> \
+                                   --genesis <height> --watch 300
    ```
    Every chain must still advance. Watch also for `hash not blessed` (the dot-pin closure, §5)
    and `Key not found in object` (the new `zombie-rewards` column on the coinbase path).

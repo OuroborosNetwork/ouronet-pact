@@ -2,8 +2,15 @@
 """_unitylive.py -- is Unity being generated correctly, and is the chain still moving?
 
     python3 REPL/tools/_unitylive.py                                  # mainnet, genesis 1,000,000
-    python3 REPL/tools/_unitylive.py --node http://127.0.0.1:1848 --genesis 820000
-    python3 REPL/tools/_unitylive.py --node ... --genesis 820000 --watch 900
+    python3 REPL/tools/_unitylive.py --node http://127.0.0.1:1848 --network stoa-mock \
+                                     --genesis 820000 --watch 900
+
+THE MOCK NODE IS ISOLATED BY BEING RENAMED. The boundary test restores a live-database backup
+into a separate node given A DIFFERENT NETWORK NAME, which mines on CPU to produce its own
+blocks. The rename is the isolation: the node cannot peer with mainnet even by accident, which a
+firewall rule can always be got wrong about. `--network` is therefore not a convenience -- the
+name is both a URL path segment and the `networkId` inside the signed command, and a query
+carrying the wrong one fails in a way that looks like a broken contract.
 
 THE TWO OBSERVATIONS THIS EXISTS TO MAKE. Owner ruling, 2026-12-09, on what earns a `coin`
 upgrade its green light:
@@ -51,10 +58,14 @@ def arg(flag, default=None):
     return sys.argv[sys.argv.index(flag) + 1] if flag in sys.argv else default
 
 
-def q(base, chain, code, gas=150_000_000):
-    """One `/local` read on one chain. Returns the data, or {"__ERR__": msg}."""
-    url = f"{base.rstrip('/')}/chainweb/0.0/stoa/chain/{chain}/pact/api/v1/local"
-    cmd = json.dumps({"networkId": "stoa", "payload": {"exec": {"data": {}, "code": code}},
+def q(base, chain, code, gas=150_000_000, network="stoa"):
+    """One `/local` read on one chain. Returns the data, or {"__ERR__": msg}.
+
+    THE NETWORK NAME GOES IN TWO PLACES and both must match the node: it is a path segment and
+    it is the `networkId` inside the command. The mock node is isolated BY BEING RENAMED, so
+    getting only one of them right makes a healthy node look like a broken contract."""
+    url = f"{base.rstrip('/')}/chainweb/0.0/{network}/chain/{chain}/pact/api/v1/local"
+    cmd = json.dumps({"networkId": network, "payload": {"exec": {"data": {}, "code": code}},
                       "signers": [], "meta": {"gasLimit": gas, "chainId": chain,
                       "gasPrice": 1e-8, "sender": "", "ttl": 600,
                       "creationTime": int(time.time()) - 60},
@@ -77,20 +88,27 @@ def dec(x):
     return Decimal(str(v)) if v is not None else None
 
 
-def heights(base):
-    return {c: val(q(base, c, '(at "block-height" (chain-data))')) for c in CHAINS}
+def heights(base, network="stoa"):
+    return {c: val(q(base, c, '(at "block-height" (chain-data))', network=network))
+            for c in CHAINS}
 
 
 def main():
     base    = arg("--node", DEFAULT)
+    network = arg("--network", "stoa")
     genesis = int(arg("--genesis", "1000000"))
-    watch   = int(arg("--watch", "60"))
+    watch   = int(arg("--watch", "180"))
+    # BOUND ONCE so no call site can forget the network. The mock node is isolated by being
+    # RENAMED, and a query carrying the wrong name fails in a way that reads like a broken
+    # contract rather than a misaddressed request.
+    Q = lambda c, code: q(base, c, code, network=network)
     bad, warn = [], []
 
     print("=" * 94)
-    print(f"UNITY LIVE CHECK   node={base}   configured genesis height={genesis:,}")
+    print(f"UNITY LIVE CHECK   node={base}   network={network}   "
+          f"configured genesis height={genesis:,}")
     print("=" * 94)
-    if base != DEFAULT:
+    if base != DEFAULT or network != "stoa":
         print("  NOTE: this is NOT the mainnet node. A `--genesis` below 1,000,000 means you are")
         print("        looking at a MOCK chain built for the boundary test -- correct here, and")
         print("        meaningless as a statement about mainnet.")
@@ -111,11 +129,11 @@ def main():
     # then the one real stall is disbelieved too. So a chain is declared moving the MOMENT its
     # height increases, and only a chain that has not moved by the deadline is a failure.
     print(f"[1] LIVENESS -- polling every chain's height until all advance, deadline {watch}s")
-    h0 = heights(base)
+    h0 = heights(base, network)
     moved, h1, t0 = {}, dict(h0), time.time()
     while time.time() - t0 < watch:
         time.sleep(min(15, max(1, watch / 12)))
-        cur = heights(base)
+        cur = heights(base, network)
         for c in CHAINS:
             if isinstance(cur.get(c), int):
                 h1[c] = cur[c]
@@ -140,6 +158,33 @@ def main():
                        f"failure this whole test exists to catch.")
     print(f"    all ten moving after {waited}s" if len(moved) == len(CHAINS)
           else f"    {len(moved)}/10 advanced within {waited}s")
+
+    # ── THE HEIGHT ADVISOR ──────────────────────────────────────────────────────────────────
+    #
+    # The ruling says "wait 10 15 minutes for that blockheight to pass", which only works if the
+    # mock height was chosen from THIS node's block rate. It will not be mainnet's: the mock
+    # mines on CPU, so it may run far faster or far slower, and a height picked by analogy is
+    # either a mint that fires during the deploy (testing nothing) or an afternoon of waiting.
+    #
+    # Measured here rather than assumed, from the two samples just taken on chain 0. It is a
+    # rough rate over a short window -- stated as such -- but it is the right order of magnitude,
+    # which is all the choice needs.
+    want = int(arg("--advise", "12"))
+    a0, a1 = h0.get("0"), h1.get("0")
+    if isinstance(a0, int) and isinstance(a1, int) and a1 > a0 and waited > 0:
+        per_min = (a1 - a0) * 60.0 / waited
+        target  = a1 + int(round(per_min * want))
+        print()
+        print(f"    HEIGHT ADVICE -- chain 0 gained {a1 - a0} block(s) in {waited}s "
+              f"(~{per_min:.1f}/min, rough)")
+        print(f"      a boundary ~{want} min out is height {target:,}:")
+        print(f"        python3 REPL/tools/_coindeploy.py --mock {target}")
+        print(f"      Leave room for the four transactions to land FIRST -- if sending them")
+        print(f"      takes longer than that, raise --advise and regenerate.")
+    elif isinstance(a1, int):
+        print()
+        print("    HEIGHT ADVICE -- chain 0 did not advance in the window, so no rate could be")
+        print(f"      measured. Current height {a1:,}. Sample again with a longer --watch.")
     print()
 
     # ── [2] WIRING ──────────────────────────────────────────────────────────────────────────
@@ -153,9 +198,9 @@ def main():
     #   present, registered    -> wired.
     print("[2] WIRING -- is the mint reachable, and by coin alone?")
     for c in CHAINS:
-        n      = q(base, c, "(length (stoa-ns.UNITY.P|UR_CriticalIMP))")
-        sealed = q(base, c, "(stoa-ns.UNITY.UR_CriticalImpSealed)")
-        g      = q(base, c, "(coin.GOV|UNITY|GUARD)")
+        n      = Q(c, "(length (stoa-ns.UNITY.P|UR_CriticalIMP))")
+        sealed = Q(c, "(stoa-ns.UNITY.UR_CriticalImpSealed)")
+        g      = Q(c, "(coin.GOV|UNITY|GUARD)")
         if isinstance(n, dict) and "__ERR__" in n:
             print(f"    chain {c}: UNITY UNREADABLE -- {n['__ERR__'][:80]}")
             bad.append(f"chain {c}: cannot read UNITY's critical chain")
@@ -171,7 +216,7 @@ def main():
                                   "problem after it."
                                   if noyet else f"coin's guard unreadable: {g['__ERR__'][:80]}"))
             continue
-        hv = q(base, c, "(contains (coin.GOV|UNITY|GUARD) (stoa-ns.UNITY.P|UR_CriticalIMP))")
+        hv = Q(c, "(contains (coin.GOV|UNITY|GUARD) (stoa-ns.UNITY.P|UR_CriticalIMP))")
         print(f"    chain {c}: critical guards={val(n)}  coin-registered={hv}  "
               f"sealed={sealed}   {'ok' if hv is True else '*** NOT REGISTERED ***'}")
         if hv is not True:
@@ -204,7 +249,7 @@ def main():
         for c in CHAINS:
             if not past.get(c):
                 continue
-            sup = q(base, c, "(stoa-ns.UNITY.URH_UnitySupplyAudit)")
+            sup = Q(c, "(stoa-ns.UNITY.URH_UnitySupplyAudit)")
             if isinstance(sup, dict) and "__ERR__" in sup:
                 print(f"    chain {c}: supply audit UNREADABLE -- {sup['__ERR__'][:80]}")
                 bad.append(f"chain {c}: URH_UnitySupplyAudit unreadable")
@@ -226,9 +271,9 @@ def main():
         # confined to the home chain by `XE_MintBlock`; seeing them anywhere else is the
         # chain-count multiplication bug.
         if past.get("0"):
-            fnd = q(base, "0", '(stoa-ns.UNITY.UR_Balance "stoa-foundation")')
-            vau = q(base, "0", "(stoa-ns.UNITY.URH_UVV|ScoreAudit)")
-            vb  = q(base, "0", "(stoa-ns.UNITY.UR_Balance stoa-ns.UNITY.UVV|KONTO)")
+            fnd = Q("0", '(stoa-ns.UNITY.UR_Balance "stoa-foundation")')
+            vau = Q("0", "(stoa-ns.UNITY.URH_UVV|ScoreAudit)")
+            vb  = Q("0", "(stoa-ns.UNITY.UR_Balance stoa-ns.UNITY.UVV|KONTO)")
             f = dec(fnd) if not (isinstance(fnd, dict) and "__ERR__" in fnd) else None
             print(f"    chain 0: foundation holds {f}   (premine is {PREMINE})")
             if f is None:
@@ -256,7 +301,7 @@ def main():
 
             # THE BRAID IDENTITY at the current height -- the arithmetic the home-chain
             # confinement exists to preserve.
-            e = q(base, "0", f'(stoa-ns.UNITY.URC_Emissions {h1.get("0")})')
+            e = Q("0", f'(stoa-ns.UNITY.URC_Emissions {h1.get("0")})')
             if isinstance(e, dict) and "__ERR__" not in e:
                 ch, st = dec(e.get("chain-emission")), dec(e.get("stake-emission"))
                 fo, tot = dec(e.get("foundation-emission")), dec(e.get("block-emission"))
